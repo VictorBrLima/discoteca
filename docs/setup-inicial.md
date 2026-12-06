@@ -24,6 +24,8 @@ O caminho até a Fase 1 publicada tem cinco etapas; marque cada item conforme av
 
 **Etapa 2 — Planejar a Fase 1** (1 ou 2 sessões, sem código)
 
+- [x] Revisão técnica e decisões de rumo em `docs/decisoes/` (hospedagem, modelo de dados, cache e rede, fases)
+- [ ] Tornar o repositório público no GitHub (Settings › General › Danger Zone › Change visibility), conforme a decisão 0001
 - [ ] `/grill-me` sobre a Fase 1 da especificação, respondendo as perguntas até não sobrar dúvida
 - [ ] `/to-spec` para gerar `docs/fase-1.md`
 - [ ] `/egm:egm-review docs/fase-1.md` e decidir cada lacuna apontada
@@ -31,39 +33,46 @@ O caminho até a Fase 1 publicada tem cinco etapas; marque cada item conforme av
 
 **Etapa 3 — Primeira fatia vertical** (a mais importante)
 
-- [ ] Issues 1 a 4: base do app, cliente do MusicBrainz, regras de domínio e busca de artista
-- [ ] Ao final, você digita “Radiohead” no app novo e vê a discografia, com testes passando no GitHub Actions
+- [ ] Issues 1 a 3: base do app, cliente do MusicBrainz e regras de domínio
+- [ ] Ao final, o app está publicado no GitHub Pages, com testes passando no GitHub Actions
 - [ ] `/retro` e ajustes no CLAUDE.md com o que aprendeu
 
 **Etapa 4 — Completar a Fase 1**
 
-- [ ] Issues 5 a 12, uma por vez, sempre pelo ritual de sessão
+- [ ] Issue 4 (banco local e backup) antes de qualquer tela que grave dados
+- [ ] Issues 5 a 8, uma por vez, sempre pelo ritual de sessão
 - [ ] `/impeccable critique` em cada tela nova
 
 **Etapa 5 — Fechar a Fase 1**
 
 - [ ] Rodar a auditoria `security-audit` e corrigir o que for confirmado
-- [ ] Publicar no GitHub Pages e usar o app de verdade por uma semana
-- [ ] Anotar o que incomodou e levar para o planejamento da Fase 2
+- [ ] Importar o backup do protótipo e usar o app de verdade por uma semana
+- [ ] Anotar o que incomodou e levar para o planejamento da Fase 1.5
 
-**Issues da Fase 1**, na ordem em que cada uma depende da anterior:
+**Issues da Fase 1** (substituir o protótipo), na ordem em que cada uma depende da anterior:
 
 | # | Issue | Entrega |
 | --- | --- | --- |
-| 1 | Base do app | Rotas, layout escuro, Tailwind, testes e publicação automática no GitHub Pages pelo GitHub Actions |
-| 2 | Cliente do MusicBrainz | Fila de 1 requisição por segundo, cache e testes com respostas gravadas |
-| 3 | Regras de domínio | Tipo de lançamento e original × remaster, migrados do protótipo com testes |
-| 4 | Busca de artista | Tela Início com resultados do MusicBrainz |
-| 5 | Página do artista | Ficha, discografia com capas, selos e filtros |
-| 6 | Banco local | Ouvido, nota, resenha, data retroativa e desfazer, no Dexie |
-| 7 | Jornada | Modos Essencial, Completo e Arqueólogo, progresso, próximo disco e Primeiras impressões (Last.fm) |
+| 1 | Base do app | Rotas, layout escuro, Tailwind, `base: '/discoteca/'`, Vitest configurado, CI (lint, tipos, testes, build) e publicação automática no GitHub Pages |
+| 2 | Cliente do MusicBrainz | Fila de 1 requisição por segundo entre abas, cache `discoteca-cache` com validade, script de fixtures e medição de chamadas por artista ([0003](decisoes/0003-cache-e-rede.md)) |
+| 3 | Regras de domínio | Tipo de lançamento, original × remaster e edição-base, migrados do protótipo com testes |
+| 4 | Banco local e backup | Esquema por MBID ([0002](decisoes/0002-modelo-de-dados.md)), ouvido, nota, resenha, escutas com data retroativa, desfazer, `storage.persist()`, exportar e importar JSON, importador do protótipo |
+| 5 | Busca de artista | Tela Início com resultados do MusicBrainz |
+| 6 | Página do artista | Ficha, discografia com capas, selos e filtros |
+| 7 | Jornada | Modos Essencial, Completo e Arqueólogo, progresso, próximo disco e Primeiras impressões (Last.fm, com a chave colada no Perfil) |
 | 8 | Página do álbum | Faixas, ♥ em Minhas Músicas, + para listas e seletor de edição com link do Spotify |
-| 9 | Você × crítica e prêmios | Notas e prêmios do Wikidata, escondidos até você avaliar |
-| 10 | Estudo do disco | Texto da Wikipedia organizado em contexto, gravação, recepção e legado |
-| 11 | Ouvindo agora | Tela focada no disco atual |
-| 12 | Diário e backup | Diário por data, exportar e importar JSON |
 
-Na Fase 1, o ♥ e as listas ficam só no app. O envio para as Músicas Curtidas e a criação de playlists no Spotify chegam com o login do Spotify; se quiser antecipar, ele pode virar a issue 13.
+**Issues da Fase 1.5** ([0004](decisoes/0004-fases.md)):
+
+| # | Issue | Entrega |
+| --- | --- | --- |
+| 9 | Você × crítica e prêmios | Notas e prêmios do Wikidata, escondidos até você avaliar; tela funciona bem sem dados |
+| 10 | Estudo do disco | Texto da Wikipedia organizado em contexto, gravação, recepção e legado, com atribuição CC BY-SA |
+| 11 | Ouvindo agora | Tela focada no disco atual |
+| 12 | Diário | Registro por data a partir das escutas, retrospectiva por ano e distribuição das notas |
+| 13 | App instalável | PWA com casca do app e capas offline |
+
+Na Fase 1, o ♥ e as listas ficam só no app. O envio para as Músicas Curtidas e a criação de playlists no Spotify chegam com o login do Spotify; se quiser antecipar, ele pode virar a issue 14.
 
 ### Ritual de cada sessão
 

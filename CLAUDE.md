@@ -21,7 +21,8 @@ Especificação completa: [docs/especificacao.md](docs/especificacao.md). Leia a
 ## Regras
 
 - **Toda chamada de API externa passa pelo cache de `src/api`.** Componentes e telas nunca chamam `fetch` direto; usam os módulos de `src/api`, que guardam as respostas e servem do cache antes de ir à rede.
-- **MusicBrainz: no máximo 1 requisição por segundo.** O limite é aplicado em `src/api`, com uma fila única para todas as chamadas, e não em cada tela. Envie um `User-Agent` identificando o app, como a API exige.
+- **MusicBrainz: no máximo 1 requisição por segundo.** O limite é aplicado em `src/api`, com uma fila única para todas as chamadas, e não em cada tela. No navegador vale o `User-Agent` do próprio navegador; scripts Node (como o que grava fixtures) enviam `Discoteca/0.1 ( https://github.com/VictorBrLima/discoteca )`.
 - **Interface em português.** Todo texto visível ao usuário (rótulos, mensagens, erros) fica em português do Brasil. Nomes no código podem ficar em português, seguindo as pastas (`telas`, `componentes`).
 - **Testes sem rede.** Use as respostas gravadas em `tests/fixtures` com MSW; testes ponta a ponta (Playwright) ficam em `tests/e2e`.
-- **Decisões de rumo** viram uma nota curta em `docs/decisoes/`.
+- **Decisões de rumo** viram uma nota curta em `docs/decisoes/`. Leia as notas existentes antes de mexer em `src/api` ou `src/db`.
+- **Dados do usuário são guardados pelos IDs do MusicBrainz** (grupo de lançamento, gravação, artista), nunca pela posição da faixa. Veja `docs/decisoes/0002-modelo-de-dados.md`.

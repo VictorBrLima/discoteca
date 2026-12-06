@@ -161,6 +161,8 @@ A ordem prioriza o que você vai usar todo dia: primeiro a jornada por artista r
 
 Cada fase termina com o app publicado e usável; a Fase 1 parte do protótipo discoteca.html que já existe.
 
+Em 2026-12-06 a Fase 1 foi dividida em Fase 1 (substituir o protótipo) e Fase 1.5 (crítica, estudos, Ouvindo agora, Diário e PWA); ver [docs/decisoes/0004-fases.md](decisoes/0004-fases.md).
+
 **Pontos em aberto**
 
 - [x] A sincronização entre PC e celular é importante já na Fase 1? Pode ser feita por último e começamos pelo computador.
