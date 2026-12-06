@@ -31,13 +31,13 @@ O caminho até a Fase 1 publicada tem cinco etapas; marque cada item conforme av
 
 **Etapa 3 — Primeira fatia vertical** (a mais importante)
 
-- [ ] Issues 1 a 4: base do app, cliente do MusicBrainz, regras de domínio e busca de artista
+- [ ] Issues 1 a 5: base do app, cliente do MusicBrainz, regras de domínio, índice de busca e busca
 - [ ] Ao final, você digita “Radiohead” no app novo e vê a discografia, com testes passando no GitHub Actions
 - [ ] `/retro` e ajustes no CLAUDE.md com o que aprendeu
 
 **Etapa 4 — Completar a Fase 1**
 
-- [ ] Issues 5 a 12, uma por vez, sempre pelo ritual de sessão
+- [ ] Issues 6 a 14, uma por vez, sempre pelo ritual de sessão
 - [ ] `/impeccable critique` em cada tela nova
 
 **Etapa 5 — Fechar a Fase 1**
@@ -53,17 +53,19 @@ O caminho até a Fase 1 publicada tem cinco etapas; marque cada item conforme av
 | 1 | Base do app | Rotas, layout escuro, Tailwind, testes e publicação automática no GitHub Pages pelo GitHub Actions |
 | 2 | Cliente do MusicBrainz | Fila de 1 requisição por segundo, cache e testes com respostas gravadas |
 | 3 | Regras de domínio | Tipo de lançamento e original × remaster, migrados do protótipo com testes |
-| 4 | Busca de artista | Tela Início com resultados do MusicBrainz |
-| 5 | Página do artista | Ficha, discografia com capas, selos e filtros |
-| 6 | Banco local | Ouvido, nota, resenha, data retroativa e desfazer, no Dexie |
-| 7 | Jornada | Modos Essencial, Completo e Arqueólogo, progresso, próximo disco e Primeiras impressões (Last.fm) |
-| 8 | Página do álbum | Faixas, ♥ em Minhas Músicas, + para listas e seletor de edição com link do Spotify |
-| 9 | Você × crítica e prêmios | Notas e prêmios do Wikidata, escondidos até você avaliar |
-| 10 | Estudo do disco | Texto da Wikipedia organizado em contexto, gravação, recepção e legado |
-| 11 | Ouvindo agora | Tela focada no disco atual |
-| 12 | Diário e backup | Diário por data, exportar e importar JSON |
+| 4 | Índice de busca | Script que gera o índice local com ~1000 artistas, álbuns e músicas mais ouvidos (ListenBrainz) |
+| 5 | Busca | Tela Início com abas Artistas, Álbuns e Músicas, resultado local imediato e MusicBrainz em seguida |
+| 6 | Página do artista | Ficha, discografia com capas, selos e filtros |
+| 7 | Banco local | Escutas (nota, resenha, data retroativa), status e marcadores dos álbuns, desfazer, no Dexie |
+| 8 | Jornada | Modos Essencial, Completo e Arqueólogo, progresso, próximo disco e Primeiras impressões (ListenBrainz) |
+| 9 | Página do álbum | Faixas, ♥ em Minhas Músicas, + para listas e seletor de edição com link do Spotify |
+| 10 | Biblioteca | Álbuns em capas ou lista, filtros por status e marcador com contagem, ordenação |
+| 11 | Você × crítica e prêmios | Notas e prêmios do Wikidata, ocultos até o disco ser ouvido; revelar por disco e “sempre mostrar” |
+| 12 | Estudo do disco | Texto da Wikipedia em contexto, gravação, recepção e legado, e o bloco “Na época” |
+| 13 | Ouvindo agora | Tela focada no disco atual |
+| 14 | Diário e backup | Diário por data, exportar e importar JSON |
 
-Na Fase 1, o ♥ e as listas ficam só no app. O envio para as Músicas Curtidas e a criação de playlists no Spotify chegam com o login do Spotify; se quiser antecipar, ele pode virar a issue 13.
+Na Fase 1, o ♥ e as listas ficam só no app. O envio para as Músicas Curtidas e as playlists no Spotify são a última fase do roteiro (ver Roteiro em [fase-1.md](fase-1.md)), porque o Spotify só libera o uso amplo para empresas com muitos usuários.
 
 ### Ritual de cada sessão
 
