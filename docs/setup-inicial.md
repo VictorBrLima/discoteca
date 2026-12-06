@@ -1,0 +1,296 @@
+# Discoteca — setup, plugins e aprendizado
+
+Dec 6, 2026 · @izabelle
+
+Dos 12 plugins que você listou, 5 entram no projeto, 2 ficam como opcionais e 5 não fazem sentido para a Discoteca. Instale poucos, no escopo do projeto, e escolha um único fluxo de trabalho principal: plugins que se sobrepõem disputam o mesmo contexto e confundem o Claude Code.
+
+## Roteiro para começar
+
+O caminho até a Fase 1 publicada tem cinco etapas; marque cada item conforme avançar. Nas etapas 0 e 1 você só prepara o terreno, e o código de verdade começa na etapa 3.
+
+**Etapa 0 — Preparar a máquina** (cerca de 1 hora)
+
+- [x] Instalar Git, Node.js, GitHub CLI e uv, e fazer `gh auth login` (Instalação, passo 1)
+- [x] Instalar o Claude Code e entrar com sua conta (passo 2)
+- [x] Instalar o VS Code com a extensão do Claude Code, para ver os arquivos enquanto ele trabalha
+
+**Etapa 1 — Criar o projeto e o contexto** (1 sessão)
+
+- [x] Criar o projeto Vite + React + TypeScript e o repositório privado no GitHub (passo 3)
+- [x] Instalar os plugins no escopo do projeto (passo 4) e rodar a primeira sessão (passo 5)
+- [x] Exportar a especificação como Markdown para `docs/especificacao.md` e copiar o `discoteca.html` para `prototipo/`
+- [x] Revisar o CLAUDE.md gerado pelo `/init` com o conteúdo do passo 6
+- [x] Fazer o primeiro commit: “estrutura inicial”
+
+**Etapa 2 — Planejar a Fase 1** (1 ou 2 sessões, sem código)
+
+- [ ] `/grill-me` sobre a Fase 1 da especificação, respondendo as perguntas até não sobrar dúvida
+- [ ] `/to-spec` para gerar `docs/fase-1.md`
+- [ ] `/egm:egm-review docs/fase-1.md` e decidir cada lacuna apontada
+- [ ] `/to-tickets` para criar as issues no GitHub, na ordem da lista “Issues da Fase 1” abaixo
+
+**Etapa 3 — Primeira fatia vertical** (a mais importante)
+
+- [ ] Issues 1 a 4: base do app, cliente do MusicBrainz, regras de domínio e busca de artista
+- [ ] Ao final, você digita “Radiohead” no app novo e vê a discografia, com testes passando no GitHub Actions
+- [ ] `/retro` e ajustes no CLAUDE.md com o que aprendeu
+
+**Etapa 4 — Completar a Fase 1**
+
+- [ ] Issues 5 a 12, uma por vez, sempre pelo ritual de sessão
+- [ ] `/impeccable critique` em cada tela nova
+
+**Etapa 5 — Fechar a Fase 1**
+
+- [ ] Rodar a auditoria `security-audit` e corrigir o que for confirmado
+- [ ] Publicar no GitHub Pages e usar o app de verdade por uma semana
+- [ ] Anotar o que incomodou e levar para o planejamento da Fase 2
+
+**Issues da Fase 1**, na ordem em que cada uma depende da anterior:
+
+| # | Issue | Entrega |
+| --- | --- | --- |
+| 1 | Base do app | Rotas, layout escuro, Tailwind, testes e publicação automática no GitHub Pages pelo GitHub Actions |
+| 2 | Cliente do MusicBrainz | Fila de 1 requisição por segundo, cache e testes com respostas gravadas |
+| 3 | Regras de domínio | Tipo de lançamento e original × remaster, migrados do protótipo com testes |
+| 4 | Busca de artista | Tela Início com resultados do MusicBrainz |
+| 5 | Página do artista | Ficha, discografia com capas, selos e filtros |
+| 6 | Banco local | Ouvido, nota, resenha, data retroativa e desfazer, no Dexie |
+| 7 | Jornada | Modos Essencial, Completo e Arqueólogo, progresso, próximo disco e Primeiras impressões (Last.fm) |
+| 8 | Página do álbum | Faixas, ♥ em Minhas Músicas, + para listas e seletor de edição com link do Spotify |
+| 9 | Você × crítica e prêmios | Notas e prêmios do Wikidata, escondidos até você avaliar |
+| 10 | Estudo do disco | Texto da Wikipedia organizado em contexto, gravação, recepção e legado |
+| 11 | Ouvindo agora | Tela focada no disco atual |
+| 12 | Diário e backup | Diário por data, exportar e importar JSON |
+
+Na Fase 1, o ♥ e as listas ficam só no app. O envio para as Músicas Curtidas e a criação de playlists no Spotify chegam com o login do Spotify; se quiser antecipar, ele pode virar a issue 13.
+
+### Ritual de cada sessão
+
+Uma issue por sessão, sempre no mesmo ciclo:
+
+1. **Abrir:** `git pull`, depois `claude` na pasta do projeto.
+2. **Planejar** (modo plano, Shift+Tab duas vezes):
+
+   ```text
+   Leia o CLAUDE.md e a issue #N. Explique o que vai fazer, quais arquivos vai mexer e quais testes vai escrever. Ainda não escreva código.
+   ```
+3. **Construir:** aprovado o plano, rode `/implement #N`. Acompanhe e interrompa se ele fugir do plano.
+4. **Conferir:** `npm test` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, rode `/impeccable critique`.
+5. **Entender:**
+
+   ```text
+   Explique este diff como se eu fosse júnior: o que cada arquivo faz e por que foi feito assim.
+   ```
+6. **Entregar:** peça o pull request, espere o GitHub Actions ficar verde e faça o merge.
+7. **Fechar:** `/retro` e uma linha em `docs/decisoes/` se algo foi decidido.
+
+Se uma sessão ficar longa ou confusa, peça `/handoff`, abra uma sessão nova e cole o resumo. Contexto limpo dá resultado melhor que insistir na mesma conversa.
+
+## Veredito dos plugins que você listou
+
+Os que entram cobrem planejamento, revisão de especificação, design de interface e segurança; os que ficam de fora resolvem problemas que a Discoteca não tem ou duplicam outro da lista.
+
+| Plugin | O que é | Veredito | Como instalar (no terminal) |
+| --- | --- | --- | --- |
+| [Claude Code Setup](https://github.com/anthropics/claude-plugins-official) | Analisa o repositório (só leitura) e recomenda MCPs, skills, hooks e subagentes | **Entra.** Primeiro a rodar, depois que o projeto existir | `claude plugin install claude-code-setup@claude-plugins-official --scope project` |
+| [Skills For Real Engineers](https://github.com/mattpocock/skills) (Matt Pocock) | 27 skills: entrevista sobre o plano, especificação, tickets, implementação com TDD, code review, ensino | **Entra como fluxo principal.** Conversa com issues do GitHub e tem a skill `teach` | `claude plugin install mattpocock-skills@claude-plugins-official --scope project`, depois `/setup-matt-pocock-skills` |
+| [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) (Google) | Escreve a especificação e chama revisores “sem memória” para achar lacunas antes de codar | **Entra.** Use em cada fase da especificação | `claude plugin marketplace add google/elephant-goldfish-model` e `claude plugin install egm@egm --scope project` |
+| [Impeccable](https://github.com/pbakaus/impeccable) | 24 comandos de design (critique, polish, typeset, layout…) e detector de visual genérico | **Entra.** É o seu kit de interface; funciona com React | `claude plugin marketplace add pbakaus/impeccable`, depois instale pelo `/plugin` e rode `/impeccable init` |
+| [Security Audit](https://github.com/cloudflare/security-audit-skill) (Cloudflare) | Auditoria em seis fases com verificador que tenta derrubar cada achado | **Entra.** Rode antes de publicar e depois do login do Spotify | `npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit` |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Faz o agente escrever menos código; comandos de revisão e auditoria de excesso | **Opcional.** Bom contra código inchado; tem hooks, revise antes | `claude plugin marketplace add DietrichGebert/ponytail` e `claude plugin install ponytail@ponytail --scope project` |
+| [unslop](https://github.com/heydamir/unslop) | Redesenha telas com cara de “feitas por IA” | **Opcional, mais tarde.** Sobrepõe o Impeccable; use como segunda opinião | `claude plugin install unslop --marketplace heydamir/unslop` |
+| [hallmark](https://github.com/Nutlope/hallmark) | Gera páginas HTML/CSS com 50 temas e instala um hook de verificação | **Não.** Feito para páginas soltas, não para app React; duplica o Impeccable | — |
+| [ECC](https://github.com/affaan-m/ECC) | Pacote gigante: 72 agentes, 328 skills, hooks e regras | **Não.** Sobrepõe tudo da lista e pesa no contexto; difícil de aprender com ele | — |
+| [Agent-Reach](https://github.com/Panniantong/Agent-Reach) | CLI para o agente ler X, Reddit, YouTube e redes chinesas | **Não.** Nada a ver com o app, e copia os cookies de login do seu Chrome | — |
+| [Craft Anything](https://github.com/storytold/craft-anything) | App em Rust que estuda um site e recria uma versão dele | **Não.** Não é plugin, está em alfa e clonar o Musicboard não é o objetivo | — |
+| [claude-watermark-remover](https://github.com/haidrrrry/claude-watermark-remover) | Remove marcas de procedência de IA de textos, imagens e documentos | **Não.** Sem uso em código; projeto pequeno (50 estrelas) que instala scripts na sua pasta de skills | — |
+
+Sobre o Superpowers: se ele já aparece no seu Claude Code, ele e as skills do Matt Pocock fazem o mesmo papel (planejar, implementar com TDD, revisar). Escolha um por projeto. Para a Discoteca, sugiro o Matt Pocock e desligar o Superpowers só neste repositório pelo `/plugin` › Installed.
+
+## Outros plugins recomendados
+
+Todos vêm do marketplace oficial da Anthropic, que já vem configurado no Claude Code, e se instalam com `claude plugin install <nome>@claude-plugins-official --scope project`. Os marcados com \* têm nome a confirmar: procure-os em `/plugin` › Discover.
+
+| Plugin | Para que serve na Discoteca |
+| --- | --- |
+| `typescript-lsp` | Dá ao Claude Code os erros de tipo em tempo real, como o VS Code vê |
+| `context7` \* | Documentação atual de React, Vite, Dexie e TanStack Query, em vez da memória do modelo |
+| `playwright` \* | O Claude Code abre o app num navegador, clica e confere se a tela funciona |
+| `github` | Cria issues, lê e comenta pull requests direto da sessão |
+| `commit-commands` | Comandos para commit, push e abrir pull request |
+| `security-guidance` | Avisa sobre riscos de segurança enquanto o código é editado; complementa a auditoria da Cloudflare |
+| `pr-review-toolkit` | Revisão de pull request com agentes especializados (testes, tipos, erros silenciosos) |
+| `explanatory-output-style` | O Claude Code explica o porquê de cada escolha enquanto trabalha; ótimo para aprender |
+| `skill-creator` | Para criar suas próprias skills, como “nova tela da Discoteca”, quando um padrão se repetir |
+
+Deixei de fora o `frontend-design` e o `feature-dev`: o Impeccable nasceu do primeiro, e o fluxo do Matt Pocock cobre o segundo.
+
+## Fluxo de trabalho
+
+O mesmo ciclo vale para cada linha da tabela de funcionalidades: primeiro você e o Claude fecham o que será feito, depois ele constrói em partes pequenas e testadas, e nada entra sem passar pela sua mão.
+
+&#91;embedded content: fluxo por funcionalidade · 10 etapas\]
+
+Na primeira linha você decide; na segunda o Claude Code trabalha e você aprova. Para funcionalidades pequenas, pule o `/egm:egm-review` e vá direto do `/to-spec` para o `/to-tickets`.
+
+## Instalação passo a passo no Windows
+
+São seis etapas, todas no PowerShell; da 4 em diante, rode dentro da pasta do projeto.
+
+**1. Ferramentas base** (Git, Node.js LTS, GitHub CLI e uv para Python)
+
+```powershell
+winget install Git.Git OpenJS.NodeJS.LTS GitHub.cli astral-sh.uv
+gh auth login
+```
+
+**2. Claude Code** (instalador oficial; atualiza sozinho)
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+claude --version
+```
+
+**3. Projeto React com Vite e TypeScript**
+
+```powershell
+npm create vite@latest discoteca -- --template react-ts
+cd discoteca
+npm install
+npm install react-router @tanstack/react-query dexie dexie-react-hooks tailwindcss @tailwindcss/vite
+npm install -D vitest jsdom @testing-library/react @testing-library/jest-dom msw @playwright/test vite-plugin-pwa prettier
+git init
+gh repo create VictorBrLima/discoteca --private --source . --push
+```
+
+**4. Plugins no escopo do projeto** (ficam registrados em `.claude/settings.json`, que vai para o Git)
+
+```powershell
+claude plugin install claude-code-setup@claude-plugins-official --scope project
+claude plugin install mattpocock-skills@claude-plugins-official --scope project
+claude plugin install typescript-lsp@claude-plugins-official --scope project
+claude plugin install github@claude-plugins-official --scope project
+claude plugin install commit-commands@claude-plugins-official --scope project
+claude plugin install security-guidance@claude-plugins-official --scope project
+claude plugin install explanatory-output-style@claude-plugins-official --scope project
+claude plugin marketplace add google/elephant-goldfish-model
+claude plugin install egm@egm --scope project
+claude plugin marketplace add pbakaus/impeccable
+npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit
+```
+
+O Impeccable se instala pelo painel: abra `claude`, rode `/plugin`, encontre-o no Discover e escolha “Install for all collaborators on this repository”. Faça o mesmo para `context7` e `playwright`. Antes de instalar qualquer plugin de terceiros, leia o painel de detalhes: ele mostra os hooks e servidores que o plugin vai rodar.
+
+**5. Primeira sessão**
+
+```text
+claude
+/setup-matt-pocock-skills
+/impeccable init
+"recomende automações para este projeto"   (aciona o Claude Code Setup)
+/init                                        (gera o primeiro CLAUDE.md)
+```
+
+**6. Contexto do projeto**
+
+Exporte a especificação como Markdown para `docs/especificacao.md`, copie o `discoteca.html` para `prototipo/` e revise o CLAUDE.md gerado para que ele diga: objetivo do app, princípios, comandos (`npm run dev`, `npm test`), que toda API passa pelo cache de `src/api`, que o MusicBrainz aceita 1 requisição por segundo e que a interface é em português.
+
+**Spotify:** crie (ou reaproveite) o app no painel de desenvolvedor do Spotify com o redirect `http://127.0.0.1:5173/callback` para desenvolvimento. Desde fevereiro de 2026, o Modo de Desenvolvimento exige Spotify Premium na conta dona do app, limita a 5 usuários e troca endpoints: curtir usa `PUT /me/library`, criar playlist usa `POST /me/playlists` e adicionar faixas usa `POST /playlists/{id}/items`. O login usa PKCE, sem segredo no código.
+
+## Estrutura do projeto React
+
+A regra que mantém o projeto robusto: as telas nunca chamam APIs direto. Elas pedem dados a hooks, os hooks usam os clientes de `src/api` (com cache e limite de requisições) e tudo o que é seu fica em `src/db`. Assim cada camada pode ser testada sozinha.
+
+```text
+discoteca/
+  .claude/
+    settings.json        plugins do projeto (vai para o Git)
+  CLAUDE.md              mapa do projeto para o Claude Code
+  docs/
+    especificacao.md     a especificação
+    decisoes/            uma nota curta por decisão (ADR)
+  prototipo/
+    discoteca.html       referência visual
+  dados/trilhas/         trilhas de gênero em JSON
+  src/
+    api/                 musicbrainz.ts, wikidata.ts, wikipedia.ts, lastfm.ts, listenbrainz.ts, spotify.ts, fila.ts (1 req/s)
+    db/                  esquema Dexie: jornadas, notas, minhasMusicas, listas, estudos
+    dominio/             regras puras: tipo de lançamento, edição original x remaster, progresso
+    hooks/               useArtista, useAlbum, useJornada, useCurtir, useListas
+    telas/               Inicio, Artista, Album, MinhasMusicas, Listas, Diario, Perfil
+    componentes/         Capa, Estrelas, SeloTipo, LinhaFaixa (com ♥ e +), SeletorEdicao
+    App.tsx              rotas
+  tests/
+    fixtures/            respostas gravadas das APIs
+    e2e/                 testes Playwright das jornadas principais
+```
+
+| Camada | Biblioteca | Por quê |
+| --- | --- | --- |
+| Rotas | React Router | URLs para artista, álbum e lista, com voltar do navegador |
+| Dados remotos | TanStack Query | Cache, recarregar em segundo plano, estados de carregando e erro prontos |
+| Dados seus | Dexie (IndexedDB) | Banco no navegador com consultas e versões de esquema |
+| Estilo | Tailwind CSS | Rápido de ajustar e bem conhecido pelo Impeccable e pelo Claude |
+| Testes | Vitest, Testing Library, MSW, Playwright | Unidade, componente, API simulada e fluxo completo no navegador |
+| Instalável | vite-plugin-pwa | Transforma o site em app do celular na fase final |
+
+A pasta `dominio/` é a mais importante para testar: é lá que mora a regra de “o que é disco oficial” e “qual edição é a original”, que já existe no protótipo e deve ser a primeira coisa migrada, com testes.
+
+## MarkItDown
+
+Vale a pena, mas como ferramenta de apoio, não como parte do app. O MarkItDown, da Microsoft, converte PDF, Word, PowerPoint, Excel, HTML, EPUB e outros formatos em Markdown, que é o formato que o Claude lê melhor e gasta menos contexto.
+
+Usos na Discoteca e fora dela:
+
+- Converter a especificação exportada em Word para `docs/especificacao.md`.
+- Transformar artigos, livros ou PDFs sobre história da música em material de base para as trilhas de gênero.
+- No trabalho, converter documentos antes de pedir resumos ou análises ao Claude.
+
+A melhor forma de instalar é como ferramenta isolada pelo uv, que cuida do Python sozinho:
+
+```powershell
+uv tool install "markitdown[all]"
+markitdown arquivo.pdf -o arquivo.md
+```
+
+Cuidados: a saída prioriza estrutura para máquinas, não fidelidade visual; legenda de imagem e transcrição de áudio dependem de serviços online; e ele lê arquivos com as suas permissões, então só converta arquivos de origem confiável.
+
+## Como aprender a criar projetos robustos
+
+O jeito que funciona é usar o Claude Code como um engenheiro sênior que trabalha ao seu lado e explica, não como uma máquina de gerar código. Você só aprende o que lê, questiona e testa.
+
+**Os hábitos**
+
+1. **Uma fatia vertical por vez.** Comece por “buscar artista e listar a discografia” de ponta a ponta (API, regra, tela, teste) antes de abrir a segunda funcionalidade.
+2. **Leia todo pull request antes de aprovar.** Peça “explique este diff como se eu fosse júnior” e pergunte o porquê de cada escolha que não entender.
+3. **Teste primeiro, código depois.** A skill `/tdd` escreve o teste que falha, depois o código que passa. Leia os testes: eles dizem o que o código promete.
+4. **Registre decisões.** Cada escolha relevante (React, Dexie, como detectar remaster) vira uma nota curta em `docs/decisoes/`. A skill `/grill-with-docs` ajuda a escrever.
+5. **Feche cada sessão com `/retro`.** Ela sugere o que melhorar no CLAUDE.md e nas skills; aplique o que fizer sentido.
+
+**Os estudos**
+
+- **`/teach`** (Matt Pocock): peça uma trilha de aulas sobre React, TypeScript ou testes, em várias sessões, usando o próprio código da Discoteca como exemplo.
+- **Modo explicativo:** com o `explanatory-output-style` ligado, o Claude Code comenta as decisões enquanto escreve.
+- **Documentação oficial:** o tutorial do react.dev e o Handbook do TypeScript, 30 minutos por dia, sem IA, para ter base própria.
+
+**O que torna o projeto robusto** (peça ao Claude Code para conferir a cada fase)
+
+- TypeScript em modo estrito e sem `any`.
+- Testes rodando em cada pull request pelo GitHub Actions.
+- Erros de rede tratados na tela (sem internet, API fora, limite atingido).
+- Nada de chave ou token no código; o token do Spotify só no navegador.
+- Acessibilidade básica: navegação por teclado e textos alternativos nas capas.
+- Auditoria da Cloudflare antes de cada publicação importante.
+
+**Suas próprias skills:** quando perceber que repete o mesmo pedido (“crie uma tela nova seguindo o padrão”), transforme-o em skill com o `skill-creator`. Criar skills é o melhor exercício para entender como elas funcionam.
+
+## Fontes
+
+- [Instalação do Claude Code](https://code.claude.com/docs/en/setup)
+- [Instalar e gerenciar plugins no Claude Code](https://code.claude.com/docs/en/plugins/install.md)
+- [Marketplace oficial de plugins da Anthropic](https://github.com/anthropics/claude-plugins-official)
+- [Spotify: guia de migração do Modo de Desenvolvimento, fevereiro de 2026](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide)
+- [Spotify: atualização sobre acesso de desenvolvedores](https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security)
+- [MarkItDown](https://github.com/microsoft/markitdown)
+- Repositórios dos plugins avaliados: links na tabela de veredito.

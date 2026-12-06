@@ -2,7 +2,7 @@
 
 Diário de escuta guiado: o usuário percorre a obra de um artista, ou a história de um gênero, na ordem de lançamento, avalia cada disco e guarda as faixas que marcaram. O Spotify serve só para ouvir; notas, resenhas, favoritas e progresso ficam na Discoteca.
 
-Especificação completa: [docs/Especificação_v1.0.md](docs/Especificação_v1.0.md). Leia antes de implementar qualquer funcionalidade. Referência visual: [prototipo/Discoteca_v0.1.html](prototipo/Discoteca_v0.1.html).
+Especificação completa: [docs/especificacao.md](docs/especificacao.md). Leia antes de implementar qualquer funcionalidade. Referência visual: [prototipo/discoteca.html](prototipo/discoteca.html). Roteiro das etapas, lista de issues da Fase 1 e ritual de cada sessão: [docs/setup-inicial.md](docs/setup-inicial.md).
 
 ## Princípios
 
