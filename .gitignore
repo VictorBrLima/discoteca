@@ -32,5 +32,8 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# Saída de scripts de levantamento (o resumo vai para docs/decisoes)
+scripts/saida/
+
 # Impeccable (cache local)
 .impeccable/hook.cache.json
