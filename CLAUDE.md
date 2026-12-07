@@ -18,6 +18,8 @@ Especificação da fase atual: [docs/fase-1.md](docs/fase-1.md). Leia antes de i
 - `npm run dev`: servidor de desenvolvimento
 - `npm test`: testes (Vitest)
 - `npm run build`: build de produção (site estático, publicado no GitHub Pages)
+- `npm run build:qa`: build do ambiente de QA (publicado em `/discoteca/qa/`)
+- `npm run lint`: oxlint (recusa `any`)
 
 ## Regras
 
