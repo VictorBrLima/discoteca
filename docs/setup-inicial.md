@@ -73,23 +73,25 @@ Na Fase 1, o ♥ e as listas ficam só no app. O envio para as Músicas Curtidas
 
 Uma issue por sessão, sempre no mesmo ciclo:
 
-1. **Abrir:** `git pull`, depois `claude` na pasta do projeto.
+1. **Abrir:** `git switch qa` e `git pull` (as entregas partem do `qa`), depois `claude` na pasta do projeto.
 2. **Planejar** (modo plano, Shift+Tab duas vezes):
 
    ```text
    Leia o CLAUDE.md e a issue #N. Explique o que vai fazer, quais arquivos vai mexer e quais testes vai escrever. Ainda não escreva código.
    ```
-3. **Construir:** aprovado o plano, rode `/implement #N`. Acompanhe e interrompa se ele fugir do plano.
-4. **Conferir:** `npm test` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, rode `/impeccable critique`.
+3. **Construir:** aprovado o plano, rode `/mattpocock-skills:implement #N`. Acompanhe e interrompa se ele fugir do plano.
+4. **Conferir:** `npm run check` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, rode `/impeccable critique`.
 5. **Entender:**
 
    ```text
    Explique este diff como se eu fosse júnior: o que cada arquivo faz e por que foi feito assim.
    ```
-6. **Entregar:** peça o pull request, espere o GitHub Actions ficar verde e faça o merge.
-7. **Fechar:** `/retro` e uma linha em `docs/decisoes/` se algo foi decidido.
+6. **Entregar:** peça o pull request para o `qa`, espere o GitHub Actions ficar verde, faça o merge e confira no QA. A promoção `qa → main` é sua, juntando várias entregas.
+7. **Fechar:** `/mattpocock-skills:retro` e uma linha em `docs/decisoes/` se algo foi decidido.
 
-Se uma sessão ficar longa ou confusa, peça `/handoff`, abra uma sessão nova e cole o resumo. Contexto limpo dá resultado melhor que insistir na mesma conversa.
+As skills `implement`, `retro` e `handoff` só rodam quando você digita o comando: o Claude não as chama sozinho.
+
+Se uma sessão ficar longa ou confusa, peça `/mattpocock-skills:handoff`, abra uma sessão nova e cole o resumo. Contexto limpo dá resultado melhor que insistir na mesma conversa.
 
 ## Veredito dos plugins que você listou
 

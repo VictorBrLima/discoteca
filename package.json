@@ -9,7 +9,8 @@
     "build:qa": "tsc -b && vite build --mode qa",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "check": "oxlint && tsc -b && vitest run"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -5,5 +5,19 @@
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
     "typescript/no-explicit-any": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/telas/**", "src/componentes/**", "src/hooks/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Telas, componentes e hooks não chamam fetch: use os módulos de src/api, que passam pelo cache e pela fila."
+          }
+        ]
+      }
+    }
+  ]
 }

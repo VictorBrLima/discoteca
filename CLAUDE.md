@@ -16,10 +16,9 @@ Especificação da fase atual: [docs/fase-1.md](docs/fase-1.md). Leia antes de i
 ## Comandos
 
 - `npm run dev`: servidor de desenvolvimento
-- `npm test`: testes (Vitest)
+- `npm run check`: oxlint, tipos e testes de uma vez; é o mesmo comando do CI
 - `npm run build`: build de produção (site estático, publicado no GitHub Pages)
 - `npm run build:qa`: build do ambiente de QA (publicado em `/discoteca/qa/`)
-- `npm run lint`: oxlint (recusa `any`)
 
 ## Regras
 
@@ -28,3 +27,4 @@ Especificação da fase atual: [docs/fase-1.md](docs/fase-1.md). Leia antes de i
 - **Interface em português.** Todo texto visível ao usuário (rótulos, mensagens, erros) fica em português do Brasil. Nomes no código podem ficar em português, seguindo as pastas (`telas`, `componentes`).
 - **Testes sem rede.** Use as respostas gravadas em `tests/fixtures` com MSW; testes ponta a ponta (Playwright) ficam em `tests/e2e`.
 - **Decisões de rumo** viram uma nota curta em `docs/decisoes/`.
+- **Bibliotecas mais novas que a documentação.** React Router 8, Vite 8, Vitest 5, MSW 3 e TypeScript 7: confirme a API nos tipos de `node_modules`, porque o Context7 pode servir a documentação de versões anteriores (o MSW 3, por exemplo, trocou `onUnhandledRequest` por `onUnhandledFrame`).
