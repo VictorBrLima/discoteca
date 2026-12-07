@@ -249,8 +249,8 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
 - **Três ambientes:** Dev (servidor local), QA e PRD. Os dois últimos ficam no GitHub Pages do repositório público `VictorBrLima/discoteca`: PRD em `/discoteca/`, a partir do branch `main`, e QA em `/discoteca/qa/`, a partir do branch `qa`.
 - **Modo do Vite:** escolhe o ambiente no build (`vite build --mode qa`). Ele define:
   - o `base`;
-  - o nome do banco do usuário (`discoteca` / `discoteca-qa`);
-  - o nome do banco do cache (`discoteca-cache` / `discoteca-qa-cache`);
+  - o nome do banco do usuário (`discoteca` / `discoteca-qa`; no Dev, `discoteca-dev`);
+  - o nome do banco do cache (`discoteca-cache` / `discoteca-qa-cache`; no Dev, `discoteca-dev-cache`);
   - a faixa “QA” no topo.
 - **Workflow:** um único workflow do GitHub Actions dispara em push para `main` ou `qa`. Ele faz checkout dos dois branches, gera os dois builds, põe o do QA na subpasta `qa/` e publica tudo junto no GitHub Pages.
 - **Fluxo de trabalho:** o pull request de cada issue vai para `qa`. Depois do merge, o dono do app testa no QA. A promoção `qa → main` é decisão dele.
