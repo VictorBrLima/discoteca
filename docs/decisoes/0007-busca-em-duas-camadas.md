@@ -11,8 +11,8 @@ A busca precisa parecer instantânea: sem mínimo de letras e sem espera visíve
 - **Abas** Artistas (padrão) | Álbuns | Músicas. Os itens do usuário vêm primeiro.
 - **Músicas:** uma linha por música, com subtítulo “álbum original • artista”; versões originais antes, ordenadas por popularidade do ListenBrainz (consulta em lote, sem chave); ao vivo, remix, demo e regravações escondidos. Clicar abre o álbum original com a faixa destacada.
 
-O índice embutido é uma issue própria (4), separada da tela de busca (5); a Fase 1 passa a ter 13 issues.
+O índice embutido é uma entrega própria (F1-4), separada da tela de busca (F1-5). Na revisão da Fase 1 ([0010](0010-decisoes-da-revisao-da-fase-1.md)), a aba Músicas passou para depois do marco, como F1-15; a Fase 1 tem 15 entregas.
 
 **Descartado:** mínimo de 3 letras com espera de meio segundo (pouco fluido); buscar os três tipos no MusicBrainz a cada pausa (3 s de fila); selo de faixa explícita (o MusicBrainz não tem o dado).
 
-**A verificar na issue 4:** os rankings gerais de artistas e de músicas do ListenBrainz devolveram uma página anti-robô quando chamados pela linha de comando (o de álbuns funcionou); o script do índice precisa confirmar o acesso.
+**A verificar na F1-4:** os rankings gerais de artistas e de músicas do ListenBrainz devolveram uma página anti-robô quando chamados pela linha de comando (o de álbuns funcionou); o script do índice precisa confirmar o acesso.

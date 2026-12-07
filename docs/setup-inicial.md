@@ -24,20 +24,21 @@ O caminho até a Fase 1 publicada tem cinco etapas; marque cada item conforme av
 
 **Etapa 2 — Planejar a Fase 1** (1 ou 2 sessões, sem código)
 
-- [ ] `/grill-me` sobre a Fase 1 da especificação, respondendo as perguntas até não sobrar dúvida
-- [ ] `/to-spec` para gerar `docs/fase-1.md`
-- [ ] `/egm:egm-review docs/fase-1.md` e decidir cada lacuna apontada
-- [ ] `/to-tickets` para criar as issues no GitHub, na ordem da lista “Issues da Fase 1” abaixo
+- [x] `/grill-me` sobre a Fase 1 da especificação, respondendo as perguntas até não sobrar dúvida
+- [x] `/to-spec` para gerar `docs/fase-1.md`
+- [x] `/egm:egm-review docs/fase-1.md` e decidir cada lacuna apontada
+- [x] `/to-tickets` para criar as issues no GitHub, na ordem das entregas de [fase-1.md](fase-1.md) (Escopo e entrega)
 
 **Etapa 3 — Primeira fatia vertical** (a mais importante)
 
-- [ ] Issues 1 a 5: base do app, cliente do MusicBrainz, regras de domínio, índice de busca e busca
+- [ ] Entregas F1-1 a F1-6: base do app, cliente das APIs, regras de domínio, índice de busca, busca e página do artista
+- [ ] Direção visual com o `/impeccable`, registrada em `DESIGN.md` ([#6](https://github.com/VictorBrLima/discoteca/issues/6)), depois da F1-1 e antes da F1-5
 - [ ] Ao final, você digita “Radiohead” no app novo e vê a discografia, com testes passando no GitHub Actions
 - [ ] `/retro` e ajustes no CLAUDE.md com o que aprendeu
 
 **Etapa 4 — Completar a Fase 1**
 
-- [ ] Issues 6 a 14, uma por vez, sempre pelo ritual de sessão
+- [ ] Entregas F1-7 a F1-15, uma por vez, sempre pelo ritual de sessão (marco usável ao fim da F1-9)
 - [ ] `/impeccable critique` em cada tela nova
 
 **Etapa 5 — Fechar a Fase 1**
@@ -46,24 +47,25 @@ O caminho até a Fase 1 publicada tem cinco etapas; marque cada item conforme av
 - [ ] Publicar no GitHub Pages e usar o app de verdade por uma semana
 - [ ] Anotar o que incomodou e levar para o planejamento da Fase 2
 
-**Issues da Fase 1**, na ordem em que cada uma depende da anterior:
+**Entregas da Fase 1**, em resumo. A lista de referência, com histórias, dependências e o que fica provisório, é a de [fase-1.md](fase-1.md) (Escopo e entrega). “F1-n” é a posição na lista; “#n” é sempre o número de uma issue no GitHub.
 
-| # | Issue | Entrega |
-| --- | --- | --- |
-| 1 | Base do app | Rotas, layout escuro, Tailwind, testes e publicação automática no GitHub Pages pelo GitHub Actions |
-| 2 | Cliente do MusicBrainz | Fila de 1 requisição por segundo, cache e testes com respostas gravadas |
-| 3 | Regras de domínio | Tipo de lançamento e original × remaster, migrados do protótipo com testes |
-| 4 | Índice de busca | Script que gera o índice local com ~1000 artistas, álbuns e músicas mais ouvidos (ListenBrainz) |
-| 5 | Busca | Tela Início com abas Artistas, Álbuns e Músicas, resultado local imediato e MusicBrainz em seguida |
-| 6 | Página do artista | Ficha, discografia com capas, selos e filtros |
-| 7 | Banco local | Escutas (nota, resenha, data retroativa), status e marcadores dos álbuns, desfazer, no Dexie |
-| 8 | Jornada | Modos Essencial, Completo e Arqueólogo, progresso, próximo disco e Primeiras impressões (ListenBrainz) |
-| 9 | Página do álbum | Faixas, ♥ em Minhas Músicas, + para listas e seletor de edição com link do Spotify |
-| 10 | Biblioteca | Álbuns em capas ou lista, filtros por status e marcador com contagem, ordenação |
-| 11 | Você × crítica e prêmios | Notas e prêmios do Wikidata, ocultos até o disco ser ouvido; revelar por disco e “sempre mostrar” |
-| 12 | Estudo do disco | Texto da Wikipedia em contexto, gravação, recepção e legado, e o bloco “Na época” |
-| 13 | Ouvindo agora | Tela focada no disco atual |
-| 14 | Diário e backup | Diário por data, exportar e importar JSON |
+| Entrega | Nome |
+| --- | --- |
+| F1-1 | Base do app |
+| F1-2 | Cliente das APIs |
+| F1-3 | Regras de domínio |
+| F1-4 | Índice de busca |
+| F1-5 | Busca (Artistas e Álbuns) |
+| F1-6 | Página do artista |
+| F1-7 | Banco local e exportação do backup |
+| F1-8 | Jornada |
+| F1-9 | Página do álbum |
+| F1-10 | Biblioteca |
+| F1-11 | Você × crítica e prêmios |
+| F1-12 | Estudo do disco e “Na época” |
+| F1-13 | Ouvindo agora |
+| F1-14 | Diário e importação do backup |
+| F1-15 | Aba Músicas da busca |
 
 Na Fase 1, o ♥ e as listas ficam só no app. O envio para as Músicas Curtidas e as playlists no Spotify são a última fase do roteiro (ver Roteiro em [fase-1.md](fase-1.md)), porque o Spotify só libera o uso amplo para empresas com muitos usuários.
 
@@ -216,11 +218,11 @@ discoteca/
     discoteca.html       referência visual
   dados/trilhas/         trilhas de gênero em JSON
   src/
-    api/                 musicbrainz.ts, wikidata.ts, wikipedia.ts, lastfm.ts, listenbrainz.ts, spotify.ts, fila.ts (1 req/s)
-    db/                  esquema Dexie: jornadas, notas, minhasMusicas, listas, estudos
+    api/                 musicbrainz.ts, wikidata.ts, wikipedia.ts, listenbrainz.ts, fila.ts (1 req/s), cache.ts (banco discoteca-cache)
+    db/                  esquema Dexie: escutas, jornadas, biblioteca, favoritas, listas e demais tabelas de fase-1.md
     dominio/             regras puras: tipo de lançamento, edição original x remaster, progresso
     hooks/               useArtista, useAlbum, useJornada, useCurtir, useListas
-    telas/               Inicio, Artista, Album, MinhasMusicas, Listas, Diario, Perfil
+    telas/               Inicio, Artista, Album, Biblioteca, OuvindoAgora, MinhasMusicas, Listas, Diario, Configuracoes
     componentes/         Capa, Estrelas, SeloTipo, LinhaFaixa (com ♥ e +), SeletorEdicao
     App.tsx              rotas
   tests/
