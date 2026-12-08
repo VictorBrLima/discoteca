@@ -29,6 +29,16 @@ export function dataCompleta(data: Data): string | null {
   return `${ano}-${mes}-${dia}`
 }
 
+/** Comparador para `sort` pela data completada, com as sem data no fim. */
+export function compararDatas(a: Data, b: Data): number {
+  const da = dataCompleta(a)
+  const db = dataCompleta(b)
+  if (da === db) return 0
+  if (da === null) return 1
+  if (db === null) return -1
+  return da < db ? -1 : 1
+}
+
 /**
  * Ordem de lançamento: data completada, depois título em ordem alfabética;
  * sem data no fim. Devolve uma lista nova.
@@ -36,16 +46,10 @@ export function dataCompleta(data: Data): string | null {
 export function ordenarPorData<T extends { titulo: string; data?: Data }>(
   itens: readonly T[],
 ): T[] {
-  return [...itens].sort((a, b) => {
-    const da = dataCompleta(a.data)
-    const db = dataCompleta(b.data)
-    if (da !== db) {
-      if (da === null) return 1
-      if (db === null) return -1
-      return da < db ? -1 : 1
-    }
-    return titulos.compare(a.titulo, b.titulo)
-  })
+  return [...itens].sort(
+    (a, b) =>
+      compararDatas(a.data, b.data) || titulos.compare(a.titulo, b.titulo),
+  )
 }
 
 /** Sem data conta como lançado: o disco entra no total do modo. */
