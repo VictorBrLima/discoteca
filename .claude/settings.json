@@ -9,7 +9,7 @@
     "egm@egm": true,
     "impeccable@impeccable": true,
     "context7@claude-plugins-official": true,
-    "playwright@claude-plugins-official": true,
+    "playwright@claude-plugins-official": false,
     "github@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {

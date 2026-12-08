@@ -35,5 +35,9 @@ playwright/.cache/
 # Saída de scripts de levantamento (o resumo vai para docs/decisoes)
 scripts/saida/
 
-# Impeccable (cache local)
+# Impeccable (cache local; os mockups ficam só no artefato, não no repositório)
 .impeccable/hook.cache.json
+.impeccable/mockups/
+
+# Playwright MCP (capturas e registros locais)
+.playwright-mcp/

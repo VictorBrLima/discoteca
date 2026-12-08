@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { App } from '../../src/App'
@@ -20,7 +20,7 @@ describe('rotas com #', () => {
     abrirApp('#/')
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Início' }),
+      await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
     ).toBeInTheDocument()
   })
 
@@ -35,9 +35,24 @@ describe('rotas com #', () => {
     await usuario.click(screen.getByRole('link', { name: 'Voltar ao Início' }))
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Início' }),
+      await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
     ).toBeInTheDocument()
     expect(window.location.hash).toBe('#/')
+  })
+
+  it('ao trocar de tela, o foco vai para o título da tela nova', async () => {
+    const usuario = userEvent.setup()
+    abrirApp('#/endereco-que-nao-existe')
+
+    await usuario.click(
+      await screen.findByRole('link', { name: 'Voltar ao Início' }),
+    )
+
+    const titulo = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Disco por disco',
+    })
+    await waitFor(() => expect(titulo).toHaveFocus())
   })
 
   it('recarregar a página mantém a tela do endereço com # (história 91)', async () => {
@@ -64,7 +79,7 @@ describe('faixa QA', () => {
   it('não aparece no PRD', async () => {
     abrirApp('#/', prd)
 
-    await screen.findByRole('heading', { level: 1, name: 'Início' })
+    await screen.findByRole('heading', { level: 1, name: 'Disco por disco' })
     expect(screen.queryByText(/ambiente de testes/i)).not.toBeInTheDocument()
   })
 })

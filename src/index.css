@@ -1,1 +1,177 @@
+/* Fontes locais (sem CDN): só os pesos que o DESIGN.md usa. Sem ".css" no
+   fim, porque o exports da Big Shoulders já acrescenta a extensão. */
+@import '@fontsource/big-shoulders-display/700';
+@import '@fontsource/big-shoulders-display/800';
+@import '@fontsource/schibsted-grotesk/400';
+@import '@fontsource/schibsted-grotesk/500';
+@import '@fontsource/schibsted-grotesk/600';
+@import '@fontsource/jetbrains-mono/400';
 @import 'tailwindcss';
+
+/*
+ * Tokens do DESIGN.md (direção "Selo do vinil").
+ * Os dois temas usam os mesmos nomes (regra Same Names): o componente escreve
+ * `bg-fundo` e o valor muda com o tema do aparelho. A troca manual de tema
+ * entra com a tela de Configurações; até lá, vale só prefers-color-scheme.
+ */
+:root {
+  color-scheme: dark;
+  --fundo: #16130f;
+  --superficie: #1f1b16;
+  --superficie-elevada: #29241d;
+  --linha: #3a342b;
+  --contorno: #756b5b;
+  --tinta: #f2efe8;
+  --tinta-suave: #a89f90;
+  --destaque: #e3b23c;
+  --primario: #e3b23c;
+  --primario-hover: #edc25a;
+  --primario-tinta: #16130f;
+  --sulco-atual: #e3b23c;
+  --sulco-apagado: #4f473b;
+  --erro: #d9694c;
+  --faixa-qa: #1c2142;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --fundo: #f2efe8;
+    --superficie: #e8e2d5;
+    --superficie-elevada: #ddd5c4;
+    --linha: #c9c0ad;
+    --contorno: #857a66;
+    --tinta: #16130f;
+    --tinta-suave: #5b5244;
+    --destaque: #2f45b5;
+    --primario: #16130f;
+    --primario-hover: #3a342b;
+    --primario-tinta: #f2efe8;
+    --sulco-atual: #a87708;
+    --sulco-apagado: #b3a98f;
+    --erro: #a8361f;
+    --faixa-qa: #e3e7f8;
+  }
+}
+
+@theme inline {
+  /* Só as cores do DESIGN.md existem como classe: a paleta padrão sai. */
+  --color-*: initial;
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-elevada: var(--superficie-elevada);
+  --color-linha: var(--linha);
+  --color-contorno: var(--contorno);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-destaque: var(--destaque);
+  --color-primario: var(--primario);
+  --color-primario-hover: var(--primario-hover);
+  --color-primario-tinta: var(--primario-tinta);
+  --color-sulco-atual: var(--sulco-atual);
+  --color-sulco-apagado: var(--sulco-apagado);
+  --color-erro: var(--erro);
+  --color-faixa-qa: var(--faixa-qa);
+
+  /* Iguais nos dois temas. */
+  --color-cobalto: #2f45b5;
+  --color-cobalto-fundo: #24379a;
+  --color-cobalto-claro: #dde2f7;
+  --color-mostarda: #e3b23c;
+  --color-papel: #f2efe8;
+  --color-vinil: #16130f;
+
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-cartaz: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Contêiner do app: 1440px, com margem lateral que cresce com a tela. */
+@utility conteudo {
+  margin-inline: auto;
+  max-width: 1440px;
+  padding-inline: clamp(16px, 3.4vw, 48px);
+}
+
+/* Escala tipográfica do DESIGN.md. Big Shoulders só em títulos e números. */
+@utility tipo-display {
+  font: 800 clamp(3rem, 2rem + 5vw, 6rem) / 0.88 var(--font-cartaz);
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+@utility tipo-headline {
+  font: 700 clamp(1.75rem, 1.4rem + 1vw, 2.25rem) / 1 var(--font-cartaz);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+@utility tipo-numeral {
+  font: 700 48px / 1 var(--font-cartaz);
+  font-variant-numeric: tabular-nums;
+}
+@utility tipo-titulo {
+  font: 600 18px / 1.3 var(--font-sans);
+}
+@utility tipo-corpo {
+  font: 400 16px / 1.5 var(--font-sans);
+}
+@utility tipo-rotulo {
+  font: 600 15px / 1.3 var(--font-sans);
+}
+@utility tipo-pequeno {
+  font: 400 14px / 1.45 var(--font-sans);
+}
+@utility tipo-dado {
+  font: 400 12px / 1.4 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+@layer base {
+  html {
+    accent-color: var(--destaque);
+    scrollbar-color: var(--contorno) var(--fundo);
+  }
+
+  body {
+    background: var(--fundo);
+    caret-color: var(--destaque);
+    color: var(--tinta);
+    font: 400 16px / 1.5 var(--font-sans);
+  }
+
+  ::selection {
+    background: #e3b23c;
+    color: #16130f;
+  }
+
+  /* Foco sempre visível (história 90): mostarda no escuro, cobalto no claro. */
+  :focus-visible {
+    outline: 2px solid var(--destaque);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
+
+  /* Sem palavra sozinha na última linha. */
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

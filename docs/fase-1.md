@@ -226,7 +226,7 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 
 | Entrega | Issue | Conteúdo | Histórias | Depende de | Provisório até |
 | --- | --- | --- | --- | --- | --- |
-| F1-1 Base do app | [#3](https://github.com/VictorBrLima/discoteca/issues/3) | Rotas com `#`, layout provisório, Tailwind, Vitest com Testing Library, MSW, `fake-indexeddb` e `@testing-library/user-event`, `strict` explícito no `tsconfig`, regra contra `any` no oxlint, workflow de publicação de QA e PRD, faixa QA | 87, 91–93 | — | Layout definitivo vem do `DESIGN.md` ([#6](https://github.com/VictorBrLima/discoteca/issues/6)), antes da F1-5 |
+| F1-1 Base do app | [#3](https://github.com/VictorBrLima/discoteca/issues/3) | Rotas com `#`, layout inicial, Tailwind, Vitest com Testing Library, MSW, `fake-indexeddb` e `@testing-library/user-event`, `strict` explícito no `tsconfig`, regra contra `any` no oxlint, workflow de publicação de QA e PRD, faixa QA | 87, 91–93 | — | O layout passou a seguir o `DESIGN.md` na [#6](https://github.com/VictorBrLima/discoteca/issues/6) |
 | F1-2 Cliente das APIs | [#4](https://github.com/VictorBrLima/discoteca/issues/4) | Fila do MusicBrainz, novas tentativas, cache, erros e mensagens | 88, 89 | F1-1 | — |
 | F1-3 Regras de domínio | [#5](https://github.com/VictorBrLima/discoteca/issues/5) | Tipo de lançamento, original × reedição (comportamento atual), edição original, datas, progresso, próximo disco, link do Spotify, nota da crítica | — | F1-1 | Correção da #2 antes da F1-9 |
 | F1-4 Índice de busca | [#7](https://github.com/VictorBrLima/discoteca/issues/7) | Script e arquivo do índice local (artistas e álbuns) | — | F1-2 | Músicas entram no índice na F1-15 |
@@ -565,7 +565,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 ### Visual
 
 - **Referências:** o Musicboard inspira as páginas de artista e de álbum. O Letterboxd inspira o Início, o Diário e a forma de avaliar (estrelas grandes, resenha curta). A inspiração é de estrutura e sensação, sem copiar marca nem cores.
-- **Documento de design:** o `/impeccable` registra a direção em `DESIGN.md`, na raiz do repositório, antes da F1-5. O protótipo deixa de ser referência visual, e o layout da F1-1 é provisório. Cada tela nova passa pelo `/impeccable critique`.
+- **Documento de design:** a direção visual está em `DESIGN.md`, na raiz do repositório, e os tokens em `src/index.css` (issue #6, decisão [0012](decisoes/0012-mockup-da-direcao-visual.md)). O protótipo não é referência visual. Cada tela nova segue o `DESIGN.md` e passa pelo `/impeccable critique`.
 
 ## Decisões de teste
 
