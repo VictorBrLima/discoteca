@@ -20,12 +20,12 @@ Sucesso na Fase 1 (marco da F1-9): buscar um artista, começar a jornada, abrir 
 
 ## Positioning
 
-A Discoteca conduz a escuta: diz qual é o próximo disco e quanto falta, na ordem original, sem remasters e coletâneas misturados. E protege a opinião própria: notas da crítica, prêmios, estudo, o bloco "Na época" e a bio do artista ficam ocultos até o usuário ouvir o disco. Os vizinhos (Musicboard, Letterboxd, Spotify) mostram a média dos outros antes de você formar a sua, ou não guardam o que você achou.
+A Discoteca conduz a escuta: diz qual é o próximo disco e quanto falta, na ordem original, sem remasters e coletâneas misturados. E protege a opinião própria: notas da crítica, prêmios, estudo e o bloco "Na época" ficam ocultos até o usuário ouvir o disco. Os vizinhos (Musicboard, Letterboxd, Spotify) mostram a média dos outros antes de você formar a sua, ou não guardam o que você achou.
 
 ## Operating Context
 
 - Ritual do disco: abrir o próximo disco da jornada, tocar no Spotify por um link direto para a edição exibida, ouvir (modo "Ouvindo agora", com a tela acesa), marcar como ouvido, dar nota de 0 a 5 em meias estrelas e escrever uma resenha curta; só então o contexto da época e o estudo do disco se revelam.
-- Telas da Fase 1: Início (busca, "Continuar de onde parei", Quero ouvir), Artista (Jornada, Discografia, Visão geral), Álbum, Biblioteca, Ouvindo agora, Minhas Músicas, Listas, Diário, Configurações.
+- Telas da Fase 1: Início (busca, "Continue sua jornada", Quero ouvir), Artista (Jornada, Discografia, Visão geral), Álbum, Biblioteca, Ouvindo agora, Minhas Músicas, Listas, Diário, Configurações.
 - Dados de fora: MusicBrainz (discografia, capas pelo Cover Art Archive), Wikidata e Wikipedia (crítica, prêmios, estudo), Spotify só como link.
 
 ## Capabilities and Constraints
@@ -33,7 +33,7 @@ A Discoteca conduz a escuta: diz qual é o próximo disco e quanto falta, na ord
 - Site estático (React, Vite, Tailwind 4), publicado no GitHub Pages em três ambientes: Dev, QA (`/discoteca/qa/`, com faixa de aviso) e PRD (`/discoteca/`).
 - Dados do usuário só no navegador (IndexedDB), com backup exportável em JSON; sem conta e sem servidor na Fase 1.
 - Toda a interface em português do Brasil.
-- Termos fixos: status Quero ouvir, Ouvindo, Ouvido; marcadores Prioridade, Abandonado, Arquivado, Favorito; "Jornada"; "Ouvindo agora"; "Minhas Músicas"; "Revelar".
+- Termos fixos: situação Quero ouvir, Ouvindo, Ouvido, Abandonado; Favorito (o coração); "Sua nota"; "Registrar escuta"; "Jornada"; "Ouvindo agora"; "Minhas Músicas"; "Revelar".
 - Capas podem faltar: o app gera uma capa com gradiente e as iniciais.
 - Nenhuma marcação automática: o usuário marca o que ouviu; o app só registra.
 - Especificação completa: `docs/fase-1.md`; decisões em `docs/decisoes/`.
@@ -46,12 +46,12 @@ A Discoteca conduz a escuta: diz qual é o próximo disco e quanto falta, na ord
 
 ## Evidence on Hand
 
-Nenhum depoimento, número de uso ou logotipo existe. Capas e fotos vêm das APIs públicas em tempo de uso; não há acervo próprio de imagens.
+Nenhum depoimento nem número de uso existe. O logotipo Disco·Teca está no DESIGN.md e em `src/componentes/Logotipo.tsx`. Capas e fotos vêm das APIs públicas em tempo de uso; não há acervo próprio de imagens.
 
 ## Product Principles
 
 - **Ordem de lançamento original, sempre.** Remasters e reedições ficam dentro do disco original e nunca alteram a linha do tempo.
-- **Opinião própria primeiro.** O que é dos outros (crítica, prêmios, estudo, bio) aparece depois da sua escuta, salvo se você revelar.
+- **Opinião própria primeiro.** O que é dos outros (crítica, prêmios, estudo) aparece depois da sua escuta, salvo se você revelar; a bio do artista fica numa aba própria, aberta só por escolha.
 - **Um toque leva ao álbum certo no Spotify.** Link direto, nunca uma busca.
 - **Os dados são do usuário.** Ficam no navegador, com backup; conta é opcional e futura.
 - **O app registra, não decide.** Nada de marcação automática.

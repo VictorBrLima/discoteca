@@ -24,6 +24,10 @@ colors:
   tijolo: "#b8361f"
   erro-escuro: "#d9694c"
   erro-claro: "#a8361f"
+  sulco-apagado: "#4f473b"
+  sulco-apagado-claro: "#b3a98f"
+  faixa-qa: "#1c2142"
+  faixa-qa-claro: "#e3e7f8"
 typography:
   display:
     fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
@@ -175,7 +179,7 @@ Duas cores de identidade fixas, o cobalto e a mostarda, sobre um neutro quente q
 - **Cobalto Claro** (cobalto-claro): texto secundário sobre a faixa (6,17:1) e as abas inativas do cabeçalho do Artista.
 
 ### Secondary
-- **Mostarda de Rótulo** (mostarda): no escuro, é o destaque do sistema (9,43:1 sobre o vinil): foco, aba ativa, botão primário, coração marcado, sulco atual, ano do disco atual, contorno do disco atual. Sobre o cobalto, só em texto de 24px ou mais, estrelas e foco (4,05:1). No claro, deixa de ser texto: vira preenchimento de estrelas, o botão do Desfazer e o ponto do logotipo.
+- **Mostarda de Rótulo** (mostarda): no escuro, é o destaque do sistema (9,43:1 sobre o vinil): foco, aba ativa, botão primário, coração marcado, sulco atual, ano do disco atual, contorno do disco atual. Sobre o cobalto, só em texto de 24px ou mais, estrelas e foco (4,05:1). No claro, deixa de ser texto: vira preenchimento de estrelas e o botão do Desfazer; o ponto do logotipo passa ao ocre de sulco.
 - **Mostarda Acesa** (mostarda-acesa): hover do botão primário mostarda.
 
 ### Tertiary
@@ -201,6 +205,8 @@ Tema claro:
 - **Vinil** (vinil): tinta principal e botão primário.
 
 Erro: **Erro Escuro** (erro-escuro, 5,36:1) e **Erro Claro** (erro-claro, 5,69:1) só para a faixa de erro e para Excluir escuta.
+
+Sulcos e aviso: **Sulco Apagado** (sulco-apagado, no escuro) e **Sulco Apagado Claro** (sulco-apagado-claro) para os discos que faltam; **Faixa de QA** (faixa-qa, no escuro) e **Faixa de QA Clara** (faixa-qa-claro) para o fundo da faixa e da etiqueta de QA.
 
 ### Named Rules
 **The Cobalt Band Rule.** O cobalto aparece como faixa inteira de cabeçalho e em poucos pontos de identidade. Nunca vira fundo de seção no corpo da página.
@@ -243,7 +249,7 @@ As fontes entram no app como pacotes locais, não por CDN: o site é estático e
 - **Cabeçalho em faixa** (Artista e Álbum): Voltar no alto; depois três colunas: capa (240px) ou LP do artista (200px), o texto, e a coluna "Sua jornada" (260px) separada por um fio vertical. Até 1180px, a coluna da jornada desce para baixo do texto, em linha; no celular, a capa tem 96px.
 - **Álbum:** abaixo da faixa, a jornada lateral (280px, fixa abaixo do topo e com rolagem própria) e o conteúdo: situação em linha, depois Sua escuta/Crítica e Faixas lado a lado (Faixas com 400px), depois Sobre o disco. Até 1000px, a jornada vira uma fileira horizontal acima do conteúdo.
 - **Artista:** a Visão geral tem o conteúdo à esquerda e a ficha à direita (300px). Abre sempre na Visão geral.
-- **Início:** "Continue sua jornada" em três cards de largura total. Cada card tem só o essencial: a aba cobalto com o nome do artista (link para o Artista), a capa e o título (links para o disco), o ano com a posição ("1972 · Disco 5 de 12") e um único botão, Ouvir no Spotify. Sulcos e contagem de ouvidos ficam no Artista e no Álbum; abaixo, a coluna principal e a coluna de novidades (320px), que acompanha a rolagem até o fim e para ali.
+- **Início:** "Continue sua jornada" em três cards de largura total. Cada card tem só o essencial: a aba cobalto com o nome do artista (link para o Artista), a capa e o título (links para o disco), o ano com a posição ("1972 · Disco 5 de 12") e um único botão, Ouvir no Spotify. Sulcos e contagem de ouvidos ficam no Artista e no Álbum. Sem dados (antes da busca e das jornadas), o Início mostra "Disco por disco", a regra da opinião primeiro com o cadeado, o disco de sulcos vazio e o ritual em três passos. Abaixo dos cards, a coluna principal e a coluna de novidades (320px), que acompanha a rolagem até o fim e para ali.
 - **Ritmo:** 8px de base (4, 8, 12, 16, 24, 32, 40, 48, 56, 64). Entre seções, 48 a 64px; dentro de blocos, 16 a 24px.
 - **Pontos de quebra:** 1180px (colunas laterais descem), 1000px (jornada lateral vira fileira), 760px (celular), 480px (listas sem coluna de números).
 - **Listas que rolam por dentro:** faixas (10 à vista), resenhas da jornada, histórico de escutas e linha do tempo. A página não cresce por causa delas.
@@ -293,7 +299,8 @@ Cantos levemente arredondados e consistentes: 6px em botões, campos, cards, men
 - **Seletor de edição:** no cabeçalho do Álbum, um seletor padrão que mostra a edição inteira; dentro da faixa, com fundo cobalto fundo e borda cobalto claro.
 
 ### Navigation
-- **Topo:** logotipo, busca, Início, Biblioteca, Diário, Minhas Músicas e troca de tema. Link ativo em tinta com sublinhado de 2px na cor de destaque.
+- **Topo:** logotipo, busca, Início, Biblioteca, Diário, Minhas Músicas e troca de tema. Link ativo em tinta com sublinhado de 2px na cor de destaque. Cada parte entra com a sua tela; até a F1-5, o topo tem só o logotipo. No QA, uma etiqueta "QA" fica ao lado do logotipo, porque a faixa de aviso some ao rolar, e o título da aba começa com "QA ·".
+- **Logotipo:** três sulcos em semicírculo sobre "Disco·Teca", em Big Shoulders 800 a 22px (18px no celular), com o ponto no eixo dos sulcos em mostarda (ocre no claro). É marca, não texto: fica fora da escala tipográfica. O favicon é o mesmo desenho reduzido para 16px: dois sulcos grossos e o ponto sobre um quadrado cobalto.
 - **Abas:** texto de 16px em peso 600, sublinhado de 2px na ativa; dentro da faixa, as inativas em cobalto claro. Teclado: setas, Home e End.
 - **Voltar:** no alto de Artista e Álbum, com o nome da tela de destino. Volta pelo caminho percorrido; quem entra direto por um link volta à tela de cima (Álbum → Artista → Início).
 - **Botões de alternar:** um par em pílula sobre superfície (Suas notas e resenhas / Da comunidade).
@@ -305,7 +312,7 @@ Imagem quadrada com 2px de canto. Sem imagem, a capa gerada: gradiente a 145° e
 A foto vira o selo de um vinil: anel preto com sulcos finos em volta, furo no centro na cor do fundo, sombra LP.
 
 ### Sulcos da jornada
-Um anel por disco do artista, de fora para dentro: ouvidos em tinta, o atual em mostarda (ocre no claro), os que faltam apagados. O centro é um selo cobalto (mostarda dentro da faixa). Leva rótulo acessível ("Jornada: disco 5 de 12, 4 ouvidos").
+Um anel por disco do artista, de fora para dentro: ouvidos em tinta, o atual em mostarda (ocre no claro), os que faltam apagados. O centro é um selo cobalto (mostarda dentro da faixa). Sem jornada, o disco aparece com todos os sulcos apagados e sem rótulo, como marca do estado vazio do Início. Leva rótulo acessível ("Jornada: disco 5 de 12, 4 ouvidos").
 
 ### Estrelas em meias
 Cinco estrelas de 0 a 5 em meias. Somente leitura em listas (18px). Interativas (36px) em Sua nota e no diálogo de escuta: a metade esquerda dá meia estrela, e no teclado as setas sobem e descem de meia em meia. No Álbum e no Artista, a nota salva no toque, com aviso e Desfazer.

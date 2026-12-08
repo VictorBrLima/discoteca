@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T03:59:37+00:00",
+  "generatedAt": "2026-12-08T04:44:44+00:00",
   "title": "Design System: Discoteca",
   "extensions": {
     "colorMeta": {
@@ -332,6 +332,66 @@
           "#e68873",
           "#ffb2a0",
           "#ffddce"
+        ]
+      },
+      "sulco-apagado": {
+        "role": "neutral",
+        "displayName": "Sulco Apagado",
+        "canonical": "oklch(40.2% 0.022 78.0)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#29241d",
+          "#474138",
+          "#686054",
+          "#898175",
+          "#aba499",
+          "#cec8bf",
+          "#f3eee7"
+        ]
+      },
+      "sulco-apagado-claro": {
+        "role": "neutral",
+        "displayName": "Sulco Apagado Claro",
+        "canonical": "oklch(73.6% 0.038 89.5)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#2a2517",
+          "#484130",
+          "#69614a",
+          "#8b826b",
+          "#aca590",
+          "#cfc9b8",
+          "#f3eee1"
+        ]
+      },
+      "faixa-qa": {
+        "role": "neutral",
+        "displayName": "Faixa de QA",
+        "canonical": "oklch(26.2% 0.062 274.8)",
+        "tonalRamp": [
+          "#080a18",
+          "#1f2338",
+          "#3a405c",
+          "#575f82",
+          "#7880a5",
+          "#9ca3c4",
+          "#c1c8e3",
+          "#e8edff"
+        ]
+      },
+      "faixa-qa-claro": {
+        "role": "neutral",
+        "displayName": "Faixa de QA Clara",
+        "canonical": "oklch(93.0% 0.023 275.4)",
+        "tonalRamp": [
+          "#0a0b10",
+          "#23252c",
+          "#3f414c",
+          "#5d606e",
+          "#7e8290",
+          "#a1a4b1",
+          "#c6c9d3",
+          "#eceef6"
         ]
       }
     },

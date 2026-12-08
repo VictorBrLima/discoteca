@@ -34,5 +34,5 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Decisões em aberto
 
-- Notas de decisão a registrar: 0012 (o mockup como artefato) e as mudanças de regra (Abandonado como situação, Ouvido abrindo o registro, Sua nota separada das escutas, bio sem trava na aba Biografia, reescutas na Fase 1).
+- As notas 0012 (o mockup) e 0013 (regras que mudaram) estão registradas e aceitas; as histórias da fase-1.md mudam em cada entrega afetada.
 - Tirar do mockup, na Etapa B, o rótulo em mono e caixa alta acima de títulos ("Você está aqui na jornada"): vetado pelo DESIGN.md.
