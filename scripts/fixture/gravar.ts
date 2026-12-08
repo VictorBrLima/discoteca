@@ -2,30 +2,15 @@
 // "Fixtures são respostas gravadas"). A rede, o disco e o relógio chegam
 // como dependências: a linha de comando é scripts/gravar-fixture.mjs.
 
-export const UA = 'Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)'
+import { baixarTexto, RespostaNaoJson, type Rede } from '../rede.ts'
+
+export { UA } from '../rede.ts'
 
 /** Entre um pedido e o seguinte, para respeitar 1 req/s do MusicBrainz. */
 const INTERVALO = 1100
-const TENTATIVAS = 4
 
-export interface Dependencias {
-  obter: (url: string, init?: RequestInit) => Promise<Response>
+export interface Dependencias extends Rede {
   escrever: (caminho: string, texto: string) => Promise<void>
-  esperar: (ms: number) => Promise<void>
-}
-
-const temporario = (status: number) => status === 429 || status >= 500
-
-async function baixar(url: string, deps: Dependencias): Promise<string> {
-  for (let tentativa = 1; ; tentativa++) {
-    const resposta = await deps.obter(url, {
-      headers: { 'User-Agent': UA, Accept: 'application/json' },
-    })
-    if (resposta.ok) return resposta.text()
-    if (!temporario(resposta.status) || tentativa === TENTATIVAS)
-      throw new Error(`HTTP ${resposta.status} em ${url}`)
-    await deps.esperar(3000 * tentativa)
-  }
 }
 
 /**
@@ -39,11 +24,11 @@ export async function gravarFixtures(
 ): Promise<void> {
   for (const [i, { url, arquivo }] of pedidos.entries()) {
     if (i > 0) await deps.esperar(INTERVALO)
-    const texto = await baixar(url, deps)
+    const texto = await baixarTexto(url, deps)
     try {
       JSON.parse(texto)
     } catch {
-      throw new Error(`a resposta de ${url} não é JSON`)
+      throw new RespostaNaoJson(url)
     }
     await deps.escrever(arquivo, texto)
   }

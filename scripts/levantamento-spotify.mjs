@@ -5,6 +5,7 @@
 //        scripts/saida/levantamento-spotify-resumo.md (resumo, refeito ao final e a cada 250 álbuns)
 //
 // Roda fora do app: não usa src/api. Respeita 1 requisição por segundo no MusicBrainz.
+// A nova tentativa e a paginação do ranking ficam em scripts/rede.ts.
 
 import {
   appendFileSync,
@@ -15,9 +16,9 @@ import {
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { obterJson, paginarRanking } from './rede.ts'
 
 const TOTAL = Number(process.argv[2] ?? 5000)
-const UA = 'Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)'
 const PASTA = join(dirname(fileURLToPath(import.meta.url)), 'saida')
 const ARQ = join(PASTA, 'levantamento-spotify.jsonl')
 const RESUMO = join(PASTA, 'levantamento-spotify-resumo.md')
@@ -42,50 +43,20 @@ function reissueTag(r, rgYear) {
   return null
 }
 
-async function obter(url, tentativas = 4) {
-  for (let i = 1; ; i++) {
-    try {
-      const r = await fetch(url, {
-        headers: { 'User-Agent': UA, Accept: 'application/json' },
-      })
-      if (r.ok) return await r.json()
-      if (
-        (r.status === 503 || r.status === 429 || r.status >= 500) &&
-        i < tentativas
-      ) {
-        await dormir(3000 * i)
-        continue
-      }
-      throw new Error(`HTTP ${r.status} em ${url}`)
-    } catch (e) {
-      if (i >= tentativas) throw e
-      await dormir(3000 * i)
-    }
-  }
-}
+const rede = { obter: fetch, esperar: dormir }
 
 let proximoMB = 0
 async function mb(caminho) {
   const espera = proximoMB - Date.now()
   if (espera > 0) await dormir(espera)
   proximoMB = Date.now() + INTERVALO_MB
-  return obter('https://musicbrainz.org/ws/2/' + caminho + '&fmt=json')
+  return obterJson(
+    'https://musicbrainz.org/ws/2/' + caminho + '&fmt=json',
+    rede,
+  )
 }
 
-async function topAlbuns(total) {
-  const lista = []
-  while (lista.length < total) {
-    const n = Math.min(1000, total - lista.length)
-    const j = await obter(
-      `https://api.listenbrainz.org/1/stats/sitewide/release-groups?range=all_time&count=${n}&offset=${lista.length}`,
-    )
-    const pagina = j.payload?.release_groups ?? []
-    if (!pagina.length) break
-    lista.push(...pagina)
-    await dormir(500)
-  }
-  return lista.slice(0, total)
-}
+const topAlbuns = (total) => paginarRanking('release-groups', total, rede)
 
 function classificar(edicoes) {
   const datas = edicoes
