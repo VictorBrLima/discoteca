@@ -13,10 +13,16 @@ export interface RelacaoMB {
 export interface EdicaoMB {
   id: string
   title: string
+  disambiguation?: string
   date?: string
   country?: string | null
   status?: string | null
-  'release-group'?: { id: string; 'primary-type'?: string | null }
+  'release-group'?: {
+    id: string
+    'primary-type'?: string | null
+    'secondary-types'?: string[]
+    'first-release-date'?: string
+  }
   relations?: RelacaoMB[]
 }
 

@@ -25,5 +25,20 @@
         "repo": "pbakaus/impeccable"
       }
     }
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ f=$(node -e \"let s=\\\"\\\";process.stdin.on(\\\"data\\\",d=>s+=d).on(\\\"end\\\",()=>{const j=JSON.parse(s);console.log((j.tool_input&&j.tool_input.file_path)||\\\"\\\")})\"); [ -n \"$f\" ] && cd \"$CLAUDE_PROJECT_DIR\" && npx prettier --write --ignore-unknown --log-level warn \"$f\"; } >/dev/null 2>&1 || true",
+            "timeout": 30,
+            "statusMessage": "Formatando com o Prettier"
+          }
+        ]
+      }
+    ]
   }
 }

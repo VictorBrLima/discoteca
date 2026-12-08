@@ -1,0 +1,68 @@
+// Link do Spotify (fase-1.md, Regras de domínio). `normalizarLinkSpotify` é
+// o `cleanSpotify` do protótipo, mais rígido em dois pontos: o link precisa
+// começar no endereço do Spotify e o ID precisa ter exatamente 22 caracteres.
+
+import type { RelacaoMB } from '../api/musicbrainz'
+import type { EdicaoDoAlbum } from './edicoes'
+
+const LINK =
+  /^(?:https?:\/\/)?open\.spotify\.com\/(?:intl-[a-z]{2}\/)?album\/([A-Za-z0-9]{22})(?:[/?#].*)?$/
+const URI = /^spotify:album:([A-Za-z0-9]{22})$/
+
+/** Devolve `https://open.spotify.com/album/<id>`, ou null se não for álbum. */
+export function normalizarLinkSpotify(
+  texto: string | null | undefined,
+): string | null {
+  const limpo = (texto ?? '').trim()
+  const id = LINK.exec(limpo)?.[1] ?? URI.exec(limpo)?.[1]
+  return id ? `https://open.spotify.com/album/${id}` : null
+}
+
+/** O primeiro link de álbum do Spotify entre as relações da edição. */
+export function linkDaEdicao(edicao: {
+  relations?: RelacaoMB[]
+}): string | null {
+  for (const relacao of edicao.relations ?? []) {
+    const link = normalizarLinkSpotify(relacao.url?.resource)
+    if (link) return link
+  }
+  return null
+}
+
+export interface EscolhaDoLink {
+  url: string
+  origem: 'colado' | 'edicao' | 'outra-edicao'
+  /** A edição de onde o link veio; em `outra-edicao`, é a do aviso. */
+  edicao: EdicaoDoAlbum
+}
+
+/**
+ * O link do botão "Ouvir no Spotify", nesta ordem: o colado para a edição
+ * exibida; o do MusicBrainz da edição exibida; se a exibida for a original,
+ * o da edição mais antiga que tiver, com a edição para o aviso. Sem nenhum,
+ * null: o botão nunca vira busca.
+ */
+export function escolherLinkDoBotao(album: {
+  exibida: EdicaoDoAlbum
+  original: EdicaoDoAlbum | null
+  maisAntigaComLink: EdicaoDoAlbum | null
+  /** O link colado para a edição exibida; cada edição guarda o seu (F1-7). */
+  colado?: string | null
+}): EscolhaDoLink | null {
+  const { exibida, original, maisAntigaComLink } = album
+
+  const colado = normalizarLinkSpotify(album.colado)
+  if (colado) return { url: colado, origem: 'colado', edicao: exibida }
+
+  if (exibida.link)
+    return { url: exibida.link, origem: 'edicao', edicao: exibida }
+
+  if (exibida.edicao.id === original?.edicao.id && maisAntigaComLink?.link)
+    return {
+      url: maisAntigaComLink.link,
+      origem: 'outra-edicao',
+      edicao: maisAntigaComLink,
+    }
+
+  return null
+}

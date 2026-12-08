@@ -79,9 +79,9 @@ Uma issue por sessão, sempre no mesmo ciclo:
    ```text
    Leia o CLAUDE.md e a issue #N. Explique o que vai fazer, quais arquivos vai mexer e quais testes vai escrever. Ainda não escreva código.
    ```
-3. **Construir:** aprovado o plano, rode `/mattpocock-skills:implement #N`. Acompanhe e interrompa se ele fugir do plano.
+3. **Construir:** aprovado o plano, rode `/mattpocock-skills:implement #N`. Acompanhe e interrompa se ele fugir do plano. Cada parte começa com o teste vermelho: crie antes as assinaturas que lançam "não implementado", para cada caso falhar pela regra e não pelo módulo ausente.
 4. **Conferir:** `npm run check` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, rode `/impeccable critique`.
-5. **Revisar:** `/mattpocock-skills:code-review qa`. Revisa o branch desde o `qa` em dois eixos: os padrões do [`CODING_STANDARDS.md`](../CODING_STANDARDS.md) e a especificação (a issue e a `fase-1.md`). Corrija os achados reais antes do pull request.
+5. **Revisar:** `git fetch` e `/mattpocock-skills:code-review origin/qa`. O `origin/qa` é o ponto de onde o branch saiu, mesmo que o `qa` local esteja velho. Revisa o branch desde ele em dois eixos: os padrões do [`CODING_STANDARDS.md`](../CODING_STANDARDS.md) e a especificação (a issue e a `fase-1.md`). Corrija os achados reais antes do pull request.
 6. **Entender:**
 
    ```text
