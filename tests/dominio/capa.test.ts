@@ -23,7 +23,9 @@ describe('iniciais (história 25)', () => {
 })
 
 describe('matiz (história 25)', () => {
-  it('o mesmo título dá sempre a mesma cor, igual à do protótipo', () => {
+  it('OK Computer tem matiz 223, Kid A 47 e élan vital 284, como no protótipo', () => {
+    // Valores do `hue` do protótipo (prototipo/discoteca.html) rodado sobre
+    // estes títulos: a capa gerada mantém a mesma cor de antes.
     expect(matiz('OK Computer')).toBe(223)
     expect(matiz('Kid A')).toBe(47)
     expect(matiz('élan vital')).toBe(284)

@@ -46,6 +46,7 @@ export function escolherLinkDoBotao(album: {
   exibida: EdicaoDoAlbum
   original: EdicaoDoAlbum | null
   maisAntigaComLink: EdicaoDoAlbum | null
+  /** O link colado para a edição exibida; cada edição guarda o seu (F1-7). */
   colado?: string | null
 }): EscolhaDoLink | null {
   const { exibida, original, maisAntigaComLink } = album

@@ -50,7 +50,7 @@ describe('jornada: discos do modo', () => {
         hoje: HOJE,
         comEscuta: nada,
         abandonados: nada,
-      }).discos.map((d) => d.id)
+      }).contados.map((d) => d.id)
 
     expect(ids('essencial')).toEqual(['estudio-1', 'estudio-2'])
     expect(ids('completo')).toEqual(['estudio-1', 'ao-vivo', 'ep', 'estudio-2'])
@@ -75,7 +75,7 @@ describe('jornada: discos do modo', () => {
       comEscuta: nada,
       abandonados: nada,
     })
-    expect(resultado.discos.map((d) => d.id)).toEqual(['lancado', 'sem-data'])
+    expect(resultado.contados.map((d) => d.id)).toEqual(['lancado', 'sem-data'])
     expect(resultado.total).toBe(2)
   })
 })

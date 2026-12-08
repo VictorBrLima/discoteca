@@ -301,7 +301,7 @@ describe('edicoesDoAlbum: seletor', () => {
     expect(seletor[29].edicao.id).toBe('e29')
   })
 
-  it('cada item traz a marca e o link', () => {
+  it('remaster com link aparece no seletor com a marca Remaster e o link', () => {
     const { seletor } = edicoesDoAlbum(
       [
         mb('original', '1990'),

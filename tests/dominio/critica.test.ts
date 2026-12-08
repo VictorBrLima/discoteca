@@ -87,7 +87,7 @@ describe('criticaEmEstrelas (história 57)', () => {
 })
 
 describe('estrelas', () => {
-  it('desenha 5 estrelas cheias, meias e vazias', () => {
+  it('4,5 vira quatro cheias e uma meia; o resto completa com vazias até 5', () => {
     expect(estrelas(4.5)).toEqual(['cheia', 'cheia', 'cheia', 'cheia', 'meia'])
     expect(estrelas(3)).toEqual(['cheia', 'cheia', 'cheia', 'vazia', 'vazia'])
     expect(estrelas(0.5)).toEqual(['meia', 'vazia', 'vazia', 'vazia', 'vazia'])

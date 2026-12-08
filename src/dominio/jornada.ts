@@ -38,21 +38,28 @@ export function jornada<T extends DiscoDaDiscografia>(entrada: {
   hoje: string
   comEscuta: ReadonlySet<string>
   abandonados: ReadonlySet<string>
-}): { discos: T[]; ouvidos: number; total: number; proximo: T | null } {
+}): {
+  /** Os discos que entram no total: do modo, já lançados, em ordem. A linha
+   * do tempo, que mostra também os não lançados, usa `ordenarPorData`. */
+  contados: T[]
+  ouvidos: number
+  total: number
+  proximo: T | null
+} {
   const { modo, hoje, comEscuta, abandonados } = entrada
 
-  const discos = ordenarPorData(
+  const contados = ordenarPorData(
     entrada.discos.filter(
       (d) => estaNoModo(d.tipo, modo) && foiLancado(d.data, hoje),
     ),
   )
 
   return {
-    discos,
-    ouvidos: discos.filter((d) => comEscuta.has(d.id)).length,
-    total: discos.length,
+    contados,
+    ouvidos: contados.filter((d) => comEscuta.has(d.id)).length,
+    total: contados.length,
     proximo:
-      discos.find((d) => !comEscuta.has(d.id) && !abandonados.has(d.id)) ??
+      contados.find((d) => !comEscuta.has(d.id) && !abandonados.has(d.id)) ??
       null,
   }
 }
