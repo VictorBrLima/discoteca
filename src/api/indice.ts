@@ -2,6 +2,9 @@
 // grava em public/ e que o app baixa na primeira busca. Os tipos descrevem o
 // arquivo; o script os importa para escrever exatamente o que o app lê.
 
+import type { Cache } from './cache'
+import type { Cliente } from './cliente'
+
 export interface ArtistaDoIndice {
   mbid: string
   nome: string
@@ -30,4 +33,59 @@ export interface IndiceDeBusca {
   versao: string
   artistas: ArtistaDoIndice[]
   albuns: AlbumDoIndice[]
+}
+
+export interface DependenciasDoIndice {
+  cliente: Cliente
+  cache: Cache
+  /** O arquivo de src/api/indice-atual.json; null antes da primeira geração. */
+  arquivo: string | null
+  /** `import.meta.env.BASE_URL`: "/", "/discoteca/qa/" ou "/discoteca/". */
+  base: string
+}
+
+export interface Indice {
+  /**
+   * O índice, baixado na primeira chamada e guardado no cache. Sem rede e
+   * sem cópia guardada, devolve null: a busca segue só com o MusicBrainz.
+   * Nunca lança.
+   */
+  obter(): Promise<IndiceDeBusca | null>
+}
+
+export function criarIndice({
+  cliente,
+  cache,
+  arquivo,
+  base,
+}: DependenciasDoIndice): Indice {
+  /** O download em andamento ou já feito; buscas ao mesmo tempo esperam o mesmo. */
+  let carregando: Promise<IndiceDeBusca | null> | undefined
+
+  async function carregar(): Promise<IndiceDeBusca | null> {
+    if (!arquivo) return null
+    // Relativo à página: funciona em /, /discoteca/qa/ e /discoteca/.
+    const url = new URL(base + arquivo, document.baseURI).href
+    try {
+      const { dado } = await cliente.obter<IndiceDeBusca>({
+        fonte: 'Discoteca',
+        url,
+        tipo: 'indice',
+      })
+      await cache.apagarDoTipo('indice', url)
+      return dado
+    } catch {
+      // Sem rede, arquivo fora do ar ou que não é JSON: o índice é opcional.
+      // Fica a cópia de uma versão anterior, se houver.
+      carregando = undefined
+      return (await cache.lerDoTipo<IndiceDeBusca>('indice')) ?? null
+    }
+  }
+
+  return {
+    obter() {
+      carregando ??= carregar()
+      return carregando
+    },
+  }
 }

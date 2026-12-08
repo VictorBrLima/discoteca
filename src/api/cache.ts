@@ -13,6 +13,7 @@ export type TipoDeDado =
   | 'listenbrainz'
   | 'wikipedia'
   | 'wikidata'
+  | 'indice'
 
 const DIA = 24 * 60 * 60 * 1000
 
@@ -26,6 +27,8 @@ export const VALIDADE: Record<TipoDeDado, number> = {
   listenbrainz: 7 * DIA,
   wikipedia: 30 * DIA,
   wikidata: 30 * DIA,
+  // A versão vai no nome do arquivo: a cópia guardada nunca vence, é trocada.
+  indice: Infinity,
 }
 
 interface Resposta {
@@ -67,6 +70,24 @@ export class Cache {
 
   async guardar(chave: string, tipo: TipoDeDado, dado: unknown): Promise<void> {
     await this.banco.respostas.put({ chave, tipo, dado, salvoEm: Date.now() })
+  }
+
+  /** A resposta mais recente de um tipo, qualquer que seja a URL. */
+  async lerDoTipo<T>(tipo: TipoDeDado): Promise<T | undefined> {
+    // Poucas respostas por tipo: percorrer a tabela dispensa um índice
+    // novo no esquema (e a migração do banco do cache).
+    const respostas = await this.banco.respostas
+      .filter((r) => r.tipo === tipo)
+      .toArray()
+    const maisRecente = respostas.sort((a, b) => b.salvoEm - a.salvoEm)[0]
+    return maisRecente?.dado as T | undefined
+  }
+
+  /** Apaga as respostas de um tipo, menos a da URL `exceto`. */
+  async apagarDoTipo(tipo: TipoDeDado, exceto: string): Promise<void> {
+    await this.banco.respostas
+      .filter((r) => r.tipo === tipo && r.chave !== exceto)
+      .delete()
   }
 
   async apagarTudo(): Promise<void> {

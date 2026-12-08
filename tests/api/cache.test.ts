@@ -61,6 +61,7 @@ describe('Cache', () => {
       listenbrainz: 7,
       wikipedia: 30,
       wikidata: 30,
+      indice: Infinity,
     })
   })
 
@@ -72,6 +73,34 @@ describe('Cache', () => {
       dado: 'novo',
       vencido: false,
     })
+  })
+
+  it('o índice de busca nunca vence: é trocado quando sai uma versão nova', async () => {
+    await cache.guardar('url-indice', 'indice', 'índice')
+    vi.setSystemTime(Date.now() + 3650 * DIA)
+    expect(await cache.ler('url-indice')).toEqual({
+      dado: 'índice',
+      vencido: false,
+    })
+  })
+
+  it('lê a resposta mais recente de um tipo, qualquer que seja a URL', async () => {
+    expect(await cache.lerDoTipo('indice')).toBeUndefined()
+    await cache.guardar('url-indice-1', 'indice', 'versão 1')
+    vi.setSystemTime(Date.now() + DIA)
+    await cache.guardar('url-indice-2', 'indice', 'versão 2')
+    await cache.guardar('url-busca', 'busca', 'busca mais nova')
+    expect(await cache.lerDoTipo('indice')).toBe('versão 2')
+  })
+
+  it('apaga as respostas de um tipo, menos a indicada e as de outros tipos', async () => {
+    await cache.guardar('url-indice-1', 'indice', 'versão 1')
+    await cache.guardar('url-indice-2', 'indice', 'versão 2')
+    await cache.guardar('url-busca', 'busca', 'busca')
+    await cache.apagarDoTipo('indice', 'url-indice-2')
+    expect(await cache.ler('url-indice-1')).toBeUndefined()
+    expect((await cache.ler('url-indice-2'))?.dado).toBe('versão 2')
+    expect((await cache.ler('url-busca'))?.dado).toBe('busca')
   })
 
   it('pode ser apagado a qualquer momento', async () => {
