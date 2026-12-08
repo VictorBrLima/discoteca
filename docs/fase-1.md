@@ -383,7 +383,7 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
 
 ### Regras de domínio
 
-Migradas do protótipo, com testes.
+Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge do protótipo, vale a [0015](decisoes/0015-regras-da-f1-3-que-divergem-do-prototipo.md).
 
 - **Tipo de lançamento:** usa a classificação do protótipo (`kindOf`): estúdio, EP, single, ao vivo, coletânea, trilha, remix, demo e outros.
   - Os tipos secundários do MusicBrainz têm precedência sobre o primário, nesta ordem: Live, Compilation, Soundtrack, Remix/DJ-mix, Demo.
