@@ -92,7 +92,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 26. Como ouvinte, quero escolher o modo Essencial (só estúdio), Completo (estúdio, EPs e ao vivo) ou Arqueólogo (tudo), para ajustar a jornada ao meu interesse.
 27. Como ouvinte, quero trocar de modo a qualquer momento sem perder o que já ouvi, para aumentar ou reduzir a jornada no meio do caminho.
 28. Como ouvinte, quero ver o progresso como “ouvidos do modo ÷ total do modo”, para saber quanto falta.
-29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os marcados como Abandonado ou Arquivado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
+29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os que estão na situação Abandonado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
 30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) acima da jornada, para provar o estilo antes de encarar a discografia.
 31. Como ouvinte, quero que as Primeiras impressões não apareçam quando não houver dados, sem mensagem de erro, para a tela não ficar poluída.
 32. Como ouvinte, quero que as Primeiras impressões funcionem sem eu criar conta nem colar chave em lugar nenhum.
@@ -404,7 +404,7 @@ Migradas do protótipo, com testes.
   - A discografia carrega até 600 álbuns por artista (6 páginas).
 - **Modos da jornada:** Essencial = estúdio; Completo = estúdio + EP + ao vivo; Arqueólogo = todos os tipos.
 - **Progresso:** discos do modo com escuta ÷ total de discos do modo.
-- **Próximo disco:** o mais antigo do modo sem escuta e sem os marcadores Abandonado ou Arquivado. Os pulados continuam no total do modo.
+- **Próximo disco:** o mais antigo do modo sem escuta e fora da situação Abandonado ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)). Os pulados continuam no total do modo.
 - **Link do Spotify:**
   - **Normalização:** pela regra do protótipo (`cleanSpotify`). Ela aceita `open.spotify.com/album/…`, com ou sem `intl-xx`, e `spotify:album:…`, ignora parâmetros como `?si=` e devolve sempre `https://open.spotify.com/album/<id>`. Um link inválido não é aceito.
   - **Escolha do botão, nesta ordem:**

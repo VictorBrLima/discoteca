@@ -6,7 +6,7 @@ Ao desenhar o mockup da direção visual ([0012](0012-mockup-da-direcao-visual.m
 
 **Decisão:**
 
-- **Situação no lugar de status e marcadores.** Um valor por álbum: Quero ouvir, Ouvindo, Ouvido ou Abandonado. Abandonado deixa de ser marcador e vira situação. Prioridade e Arquivado saem. Favorito vira o coração no cabeçalho do Álbum. Afeta as histórias 29, 70, 71, 73 e 79, a tabela `biblioteca` e o cálculo do próximo disco (F1-7, F1-8, F1-10).
+- **Situação no lugar de status e marcadores.** Um valor por álbum: Quero ouvir, Ouvindo, Ouvido ou Abandonado. Abandonado deixa de ser marcador e vira situação. Prioridade e Arquivado saem. Favorito vira o coração no cabeçalho do Álbum. Afeta as histórias 29, 70, 71, 73 e 79, a tabela `biblioteca` e o cálculo do próximo disco (F1-7, F1-8, F1-10). Ouvido continua calculado: um álbum com escuta é Ouvido, mesmo que a situação guardada seja Abandonado (decidido na F1-3, como na [0009](0009-status-e-marcadores.md)).
 - **Ouvido abre o registro da escuta.** Marcar Ouvido pela primeira vez abre o diálogo da escuta (data, nota, resenha), que só grava em "Salvar escuta". Continua sem marcação automática.
 - **Sua nota separada das escutas.** "Sua nota" é a opinião de agora e salva no toque; cada escuta tem sua própria data, nota e resenha, e pode ser editada ou apagada com Desfazer.
 - **Reescutas já na Fase 1.** "Registrar reescuta" no Álbum, com o histórico de escutas.
