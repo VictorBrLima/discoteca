@@ -23,7 +23,8 @@ Especificação da fase atual: [docs/fase-1.md](docs/fase-1.md). Leia antes de i
 ## Regras
 
 - **Toda chamada de API externa passa pelo cache de `src/api`.** Componentes e telas nunca chamam `fetch` direto; usam os módulos de `src/api`, que guardam as respostas e servem do cache antes de ir à rede.
-- **MusicBrainz: no máximo 1 requisição por segundo.** O limite é aplicado em `src/api`, com uma fila única para todas as chamadas, e não em cada tela. Identifique o app em cada chamada, como a API exige (`Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)`). Navegadores não deixam o `fetch` definir `User-Agent`; o mecanismo usado no navegador é confirmado na F1-2 (ver `docs/fase-1.md`, Camadas).
+- **MusicBrainz: no máximo 1 requisição por segundo.** O limite é aplicado em `src/api`, com uma fila única para todas as chamadas, e não em cada tela. O ListenBrainz tem a mesma regra, numa fila própria.
+- **Identificação no navegador** ([0014](docs/decisoes/0014-identificacao-no-navegador.md)). Wikipedia e Wikidata recebem `Api-User-Agent: Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)`, e a API `action` recebe `origin=*`. MusicBrainz, ListenBrainz e Cover Art Archive não recebem cabeçalho próprio: o CORS deles recusa `Api-User-Agent`, e o navegador não deixa o `fetch` definir o `User-Agent`.
 - **Interface em português.** Todo texto visível ao usuário (rótulos, mensagens, erros) fica em português do Brasil. Nomes no código podem ficar em português, seguindo as pastas (`telas`, `componentes`).
 - **Testes sem rede.** Use as respostas gravadas em `tests/fixtures` com MSW; testes ponta a ponta (Playwright) ficam em `tests/e2e`.
 - **Decisões de rumo** viram uma nota curta em `docs/decisoes/`.
