@@ -1,0 +1,188 @@
+import { describe, expect, it } from 'vitest'
+import discografia from '../fixtures/musicbrainz/discografia-radiohead.json'
+import {
+  jornada,
+  situacaoDoAlbum,
+  type DiscoDaDiscografia,
+} from '../../src/dominio/jornada'
+import { tipoDeLancamento } from '../../src/dominio/tipos'
+
+const HOJE = '2026-12-08'
+
+const disco = (
+  id: string,
+  data: string | undefined,
+  tipo: DiscoDaDiscografia['tipo'] = 'estudio',
+): DiscoDaDiscografia => ({ id, titulo: id, data, tipo })
+
+const nada = new Set<string>()
+
+describe('situacaoDoAlbum (0009, 0013)', () => {
+  it('com escuta é Ouvido e vence a situação guardada, inclusive Abandonado', () => {
+    expect(situacaoDoAlbum(undefined, true)).toBe('ouvido')
+    expect(situacaoDoAlbum('quero-ouvir', true)).toBe('ouvido')
+    expect(situacaoDoAlbum('ouvindo', true)).toBe('ouvido')
+    expect(situacaoDoAlbum('abandonado', true)).toBe('ouvido')
+  })
+
+  it('sem escuta, volta a situação guardada', () => {
+    expect(situacaoDoAlbum('quero-ouvir', false)).toBe('quero-ouvir')
+    expect(situacaoDoAlbum('ouvindo', false)).toBe('ouvindo')
+    expect(situacaoDoAlbum('abandonado', false)).toBe('abandonado')
+    expect(situacaoDoAlbum(undefined, false)).toBeNull()
+  })
+})
+
+describe('jornada: discos do modo', () => {
+  const discos = [
+    disco('ao-vivo', '1995', 'ao-vivo'),
+    disco('estudio-2', '1997'),
+    disco('ep', '1996', 'ep'),
+    disco('single', '1994', 'single'),
+    disco('estudio-1', '1993'),
+  ]
+
+  it('ficam só os tipos do modo, em ordem de lançamento (história 26)', () => {
+    const ids = (modo: 'essencial' | 'completo' | 'arqueologo') =>
+      jornada({
+        discos,
+        modo,
+        hoje: HOJE,
+        comEscuta: nada,
+        abandonados: nada,
+      }).discos.map((d) => d.id)
+
+    expect(ids('essencial')).toEqual(['estudio-1', 'estudio-2'])
+    expect(ids('completo')).toEqual(['estudio-1', 'ao-vivo', 'ep', 'estudio-2'])
+    expect(ids('arqueologo')).toEqual([
+      'estudio-1',
+      'single',
+      'ao-vivo',
+      'ep',
+      'estudio-2',
+    ])
+  })
+
+  it('discos ainda não lançados ficam fora; sem data, no fim e dentro', () => {
+    const resultado = jornada({
+      discos: [
+        disco('futuro', '2027-03-01'),
+        disco('sem-data', undefined),
+        disco('lancado', '2020'),
+      ],
+      modo: 'essencial',
+      hoje: HOJE,
+      comEscuta: nada,
+      abandonados: nada,
+    })
+    expect(resultado.discos.map((d) => d.id)).toEqual(['lancado', 'sem-data'])
+    expect(resultado.total).toBe(2)
+  })
+})
+
+describe('jornada: progresso (história 28)', () => {
+  it('discos do modo com escuta ÷ total do modo', () => {
+    const resultado = jornada({
+      discos: [
+        disco('a', '1990'),
+        disco('b', '1991'),
+        disco('c', '1992'),
+        disco('ep', '1993', 'ep'),
+      ],
+      modo: 'essencial',
+      hoje: HOJE,
+      comEscuta: new Set(['a', 'c', 'ep']),
+      abandonados: nada,
+    })
+    // O EP ouvido não conta no Essencial.
+    expect(resultado).toMatchObject({ ouvidos: 2, total: 3 })
+  })
+
+  it('abandonados continuam no total', () => {
+    const resultado = jornada({
+      discos: [disco('a', '1990'), disco('b', '1991')],
+      modo: 'essencial',
+      hoje: HOJE,
+      comEscuta: nada,
+      abandonados: new Set(['a']),
+    })
+    expect(resultado).toMatchObject({ ouvidos: 0, total: 2 })
+  })
+})
+
+describe('jornada: próximo disco (história 29)', () => {
+  const base = {
+    modo: 'essencial' as const,
+    hoje: HOJE,
+    comEscuta: nada,
+    abandonados: nada,
+  }
+
+  it('é o mais antigo do modo sem escuta', () => {
+    const { proximo } = jornada({
+      ...base,
+      discos: [disco('c', '1992'), disco('a', '1990'), disco('b', '1991')],
+      comEscuta: new Set(['a']),
+    })
+    expect(proximo?.id).toBe('b')
+  })
+
+  it('pula os que estão na situação Abandonado', () => {
+    const { proximo } = jornada({
+      ...base,
+      discos: [disco('a', '1990'), disco('b', '1991'), disco('c', '1992')],
+      comEscuta: new Set(['a']),
+      abandonados: new Set(['b']),
+    })
+    expect(proximo?.id).toBe('c')
+  })
+
+  it('nunca é um disco ainda não lançado', () => {
+    const { proximo } = jornada({
+      ...base,
+      discos: [disco('a', '1990'), disco('futuro', '2027')],
+      comEscuta: new Set(['a']),
+    })
+    expect(proximo).toBeNull()
+  })
+
+  it('pode ser um disco sem data, depois de todos os datados', () => {
+    const { proximo } = jornada({
+      ...base,
+      discos: [disco('sem-data', undefined), disco('a', '1990')],
+      comEscuta: new Set(['a']),
+    })
+    expect(proximo?.id).toBe('sem-data')
+  })
+
+  it('com tudo ouvido ou abandonado, não há próximo', () => {
+    const { proximo } = jornada({
+      ...base,
+      discos: [disco('a', '1990'), disco('b', '1991')],
+      comEscuta: new Set(['a']),
+      abandonados: new Set(['b']),
+    })
+    expect(proximo).toBeNull()
+  })
+})
+
+describe('jornada: Radiohead no modo Essencial', () => {
+  const discos = discografia['release-groups'].map((g) => ({
+    id: g.title,
+    titulo: g.title,
+    data: g['first-release-date'],
+    tipo: tipoDeLancamento(g),
+  }))
+
+  it('ouvidos Pablo Honey e The Bends, abandonado OK Computer: próximo é Kid A', () => {
+    const resultado = jornada({
+      discos,
+      modo: 'essencial',
+      hoje: HOJE,
+      comEscuta: new Set(['Pablo Honey', 'The Bends']),
+      abandonados: new Set(['OK Computer']),
+    })
+    expect(resultado.proximo?.titulo).toBe('Kid A')
+    expect(resultado).toMatchObject({ ouvidos: 2, total: 9 })
+  })
+})
