@@ -44,7 +44,9 @@ export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
   // Sem nada salvo, "Mostrando o que já estava salvo" não seria verdade.
   const semRede = erro.tipo === 'sem-rede'
   const titulo = semRede ? 'Sem internet.' : erro.message
-  const detalhe = semRede ? 'Este conteúdo ainda não foi salvo neste aparelho.' : undefined
+  const detalhe = semRede
+    ? 'Este conteúdo ainda não foi salvo neste aparelho.'
+    : undefined
 
   return (
     <div role="alert" className="flex max-w-[60ch] items-start gap-3 py-6">

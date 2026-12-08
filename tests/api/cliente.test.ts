@@ -7,7 +7,8 @@ import discografia from '../fixtures/musicbrainz/discografia-radiohead.json'
 import resumo from '../fixtures/wikipedia/resumo-radiohead.json'
 import { servidor } from '../msw/servidor'
 
-const IDENTIFICADOR = 'Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)'
+const IDENTIFICADOR =
+  'Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)'
 const DIA = 24 * 60 * 60 * 1000
 const MB = 'https://musicbrainz.org/ws/2/release-group'
 const URL_DISCOGRAFIA = `${MB}?artist=a74b1b7f-71a5-4011-9441-d0b5e4122711&type=album&limit=100&fmt=json`
@@ -22,7 +23,11 @@ beforeEach(() => {
   cache = new Cache('teste-cliente')
   filaMB = new Fila(0)
   // Espera base 0: as novas tentativas acontecem sem esperar de verdade.
-  cliente = criarCliente({ cache, filas: { MusicBrainz: filaMB }, esperaBaseMs: 0 })
+  cliente = criarCliente({
+    cache,
+    filas: { MusicBrainz: filaMB },
+    esperaBaseMs: 0,
+  })
 })
 afterEach(async () => {
   await cache.apagarTudo()
@@ -43,7 +48,11 @@ function responder(url: string, ...respostas: Array<() => Response>) {
 }
 
 const pedirDiscografia = () =>
-  cliente.obter({ fonte: 'MusicBrainz', url: URL_DISCOGRAFIA, tipo: 'discografia' })
+  cliente.obter({
+    fonte: 'MusicBrainz',
+    url: URL_DISCOGRAFIA,
+    tipo: 'discografia',
+  })
 
 describe('cliente das APIs', () => {
   it('a primeira visita vai à rede e guarda a resposta', async () => {
@@ -67,7 +76,10 @@ describe('cliente das APIs', () => {
     await cache.guardar(URL_DISCOGRAFIA, 'discografia', { antigo: true })
     vi.setSystemTime(Date.now() + 8 * DIA)
     responder(MB, () => HttpResponse.json(discografia))
-    expect(await pedirDiscografia()).toEqual({ dado: discografia, vencido: false })
+    expect(await pedirDiscografia()).toEqual({
+      dado: discografia,
+      vencido: false,
+    })
   })
 
   it('sem rede, serve o dado vencido e avisa', async () => {
@@ -106,7 +118,11 @@ describe('cliente das APIs', () => {
       prioridade: 'baixa',
       grupo: 'busca',
     })
-    expect(vez).toHaveBeenCalledWith({ prioridade: 'baixa', grupo: 'busca', signal: undefined })
+    expect(vez).toHaveBeenCalledWith({
+      prioridade: 'baixa',
+      grupo: 'busca',
+      signal: undefined,
+    })
   })
 
   it('cancelar não vira erro, mesmo com dado vencido guardado', async () => {
@@ -133,7 +149,11 @@ describe('identificação (decisão 0014)', () => {
   it('a Wikipedia recebe o Api-User-Agent', async () => {
     const url = 'https://pt.wikipedia.org/api/rest_v1/page/summary/Radiohead'
     const chamadas = responder(url, () => HttpResponse.json(resumo))
-    const r = await cliente.obter({ fonte: 'Wikipedia', url, tipo: 'wikipedia' })
+    const r = await cliente.obter({
+      fonte: 'Wikipedia',
+      url,
+      tipo: 'wikipedia',
+    })
     expect(r.dado).toEqual(resumo)
     expect(chamadas[0].headers.get('Api-User-Agent')).toBe(IDENTIFICADOR)
   })

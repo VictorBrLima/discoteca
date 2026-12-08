@@ -1,0 +1,14 @@
+# Respostas gravadas das APIs: ficam como vieram.
+tests/fixtures
+# Gerados.
+dist
+scripts/saida
+coverage
+playwright-report
+test-results
+# Textos e especificação: o Prettier reformata tabelas e prosa.
+*.md
+# Referência de regras e fluxos, fora do app.
+prototipo
+# Gerado pelo /impeccable.
+.impeccable

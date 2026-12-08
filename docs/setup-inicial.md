@@ -81,13 +81,14 @@ Uma issue por sessão, sempre no mesmo ciclo:
    ```
 3. **Construir:** aprovado o plano, rode `/mattpocock-skills:implement #N`. Acompanhe e interrompa se ele fugir do plano.
 4. **Conferir:** `npm run check` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, rode `/impeccable critique`.
-5. **Entender:**
+5. **Revisar:** `/mattpocock-skills:code-review qa`. Revisa o branch desde o `qa` em dois eixos: os padrões do [`CODING_STANDARDS.md`](../CODING_STANDARDS.md) e a especificação (a issue e a `fase-1.md`). Corrija os achados reais antes do pull request.
+6. **Entender:**
 
    ```text
    Explique este diff como se eu fosse júnior: o que cada arquivo faz e por que foi feito assim.
    ```
-6. **Entregar:** peça o pull request para o `qa`, espere o GitHub Actions ficar verde, faça o merge e confira no QA. A promoção `qa → main` é sua, juntando várias entregas.
-7. **Fechar:** `/mattpocock-skills:retro` e uma linha em `docs/decisoes/` se algo foi decidido.
+7. **Entregar:** peça o pull request para o `qa`, espere o GitHub Actions ficar verde, faça o merge e confira no QA. A promoção `qa → main` é sua, juntando várias entregas.
+8. **Fechar:** `/mattpocock-skills:retro` e uma linha em `docs/decisoes/` se algo foi decidido.
 
 As skills `implement`, `retro` e `handoff` só rodam quando você digita o comando: o Claude não as chama sozinho.
 

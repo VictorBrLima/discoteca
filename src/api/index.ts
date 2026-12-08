@@ -9,7 +9,8 @@ import { criarMusicBrainz } from './musicbrainz'
 
 // O Vitest roda no modo "test", que não é um ambiente publicado.
 const modo = import.meta.env.MODE
-const nomeDoCache = modo === 'test' ? 'discoteca-teste-cache' : ambienteDoModo(modo).bancoCache
+const nomeDoCache =
+  modo === 'test' ? 'discoteca-teste-cache' : ambienteDoModo(modo).bancoCache
 
 export const cache = new Cache(nomeDoCache)
 

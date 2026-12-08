@@ -46,7 +46,8 @@ export type Opcoes = Pick<Pedido, 'prioridade' | 'signal'>
 
 function endereco(caminho: string, parametros: Record<string, string>): string {
   const url = new URL(`${BASE}/${caminho}`)
-  for (const [nome, valor] of Object.entries(parametros)) url.searchParams.set(nome, valor)
+  for (const [nome, valor] of Object.entries(parametros))
+    url.searchParams.set(nome, valor)
   url.searchParams.set('fmt', 'json')
   return url.toString()
 }
@@ -58,12 +59,15 @@ export function criarMusicBrainz(cliente: Cliente) {
      * consulta paginada (decisão 0006) em vez de uma por edição. Se alguma
      * página veio vencida do cache, o resultado inteiro avisa.
      */
-    async edicoes(releaseGroup: string, opcoes: Opcoes = {}): Promise<Resultado<EdicaoMB[]>> {
+    async edicoes(
+      releaseGroup: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<EdicaoMB[]>> {
       const todas: EdicaoMB[] = []
       let vencido = false
       let erro: Resultado<EdicaoMB[]>['erro']
 
-      for (let offset = 0; ; ) {
+      for (let offset = 0; ;) {
         const pagina = await cliente.obter<PaginaDeEdicoes>({
           ...opcoes,
           fonte: 'MusicBrainz',
@@ -79,14 +83,21 @@ export function criarMusicBrainz(cliente: Cliente) {
         vencido ||= pagina.vencido
         erro ??= pagina.erro
         offset += pagina.dado.releases.length
-        if (pagina.dado.releases.length === 0 || offset >= pagina.dado['release-count']) break
+        if (
+          pagina.dado.releases.length === 0 ||
+          offset >= pagina.dado['release-count']
+        )
+          break
       }
 
       return erro ? { dado: todas, vencido, erro } : { dado: todas, vencido }
     },
 
     /** As faixas de uma edição; só da edição exibida, nunca de todas. */
-    faixas(edicao: string, opcoes: Opcoes = {}): Promise<Resultado<EdicaoComFaixasMB>> {
+    faixas(
+      edicao: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<EdicaoComFaixasMB>> {
       return cliente.obter<EdicaoComFaixasMB>({
         ...opcoes,
         fonte: 'MusicBrainz',

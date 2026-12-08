@@ -24,7 +24,10 @@ interface Pedido {
 }
 
 function descartada(): DOMException {
-  return new DOMException('Substituída por um pedido mais recente', 'AbortError')
+  return new DOMException(
+    'Substituída por um pedido mais recente',
+    'AbortError',
+  )
 }
 
 export class Fila {

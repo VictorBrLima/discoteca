@@ -8,15 +8,25 @@
   },
   "overrides": [
     {
-      "files": ["src/telas/**", "src/componentes/**", "src/hooks/**"],
+      "files": ["src/**"],
       "rules": {
         "no-restricted-globals": [
           "error",
           {
             "name": "fetch",
-            "message": "Telas, componentes e hooks não chamam fetch: use os módulos de src/api, que passam pelo cache e pela fila."
+            "message": "Só src/api fala com a rede: use os módulos de lá, que passam pelo cache e pela fila."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Só src/api fala com a rede: use os módulos de lá, que passam pelo cache e pela fila."
           }
         ]
+      }
+    },
+    {
+      "files": ["src/api/**"],
+      "rules": {
+        "no-restricted-globals": "off"
       }
     }
   ]

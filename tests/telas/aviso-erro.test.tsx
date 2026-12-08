@@ -8,7 +8,11 @@ describe('aviso de erro (história 89)', () => {
   it('com dado salvo, a mensagem aparece numa faixa no topo, sem tirar o conteúdo', () => {
     render(
       <>
-        <AvisoErro erro={new ErroApi('sem-rede', 'MusicBrainz')} temDado aoTentarDeNovo={() => {}} />
+        <AvisoErro
+          erro={new ErroApi('sem-rede', 'MusicBrainz')}
+          temDado
+          aoTentarDeNovo={() => {}}
+        />
         <p>Discografia salva</p>
       </>,
     )
@@ -17,7 +21,9 @@ describe('aviso de erro (história 89)', () => {
       'Sem internet. Mostrando o que já estava salvo.',
     )
     expect(screen.getByText('Discografia salva')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Tentar de novo' }),
+    ).not.toBeInTheDocument()
   })
 
   it('sem nada salvo, a mensagem ocupa o lugar do conteúdo, com Tentar de novo', async () => {
@@ -40,7 +46,11 @@ describe('aviso de erro (história 89)', () => {
 
   it('limite de consultas pede para aguardar', () => {
     render(
-      <AvisoErro erro={new ErroApi('limite', 'ListenBrainz', 429)} temDado={false} aoTentarDeNovo={() => {}} />,
+      <AvisoErro
+        erro={new ErroApi('limite', 'ListenBrainz', 429)}
+        temDado={false}
+        aoTentarDeNovo={() => {}}
+      />,
     )
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Muitas consultas seguidas. Aguarde alguns segundos.',
@@ -49,11 +59,17 @@ describe('aviso de erro (história 89)', () => {
 
   it('sem internet e sem nada salvo, não promete mostrar o que estava salvo', () => {
     render(
-      <AvisoErro erro={new ErroApi('sem-rede', 'Wikipedia')} temDado={false} aoTentarDeNovo={() => {}} />,
+      <AvisoErro
+        erro={new ErroApi('sem-rede', 'Wikipedia')}
+        temDado={false}
+        aoTentarDeNovo={() => {}}
+      />,
     )
     const alerta = screen.getByRole('alert')
     expect(alerta).toHaveTextContent('Sem internet.')
-    expect(alerta).toHaveTextContent('Este conteúdo ainda não foi salvo neste aparelho.')
+    expect(alerta).toHaveTextContent(
+      'Este conteúdo ainda não foi salvo neste aparelho.',
+    )
     expect(alerta).not.toHaveTextContent('Mostrando o que já estava salvo')
   })
 })

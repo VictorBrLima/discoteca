@@ -7,7 +7,8 @@ import type { Fila, Prioridade } from './fila'
 import { comTentativas } from './tentativas'
 
 /** Identificador do app (decisão 0014). */
-export const IDENTIFICADOR = 'Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)'
+export const IDENTIFICADOR =
+  'Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)'
 
 export interface Pedido {
   fonte: Fonte
@@ -45,21 +46,33 @@ export interface Dependencias {
  * Como cada fonte identifica o app no navegador (decisão 0014): Wikimedia
  * recebe `Api-User-Agent` e, na API action, `origin=*`; as demais, nada.
  */
-function identificar(fonte: Fonte, url: string): { url: string; headers: HeadersInit } {
+function identificar(
+  fonte: Fonte,
+  url: string,
+): { url: string; headers: HeadersInit } {
   if (fonte !== 'Wikipedia' && fonte !== 'Wikidata') return { url, headers: {} }
   const endereco = new URL(url)
-  if (endereco.pathname.endsWith('/w/api.php')) endereco.searchParams.set('origin', '*')
-  return { url: endereco.toString(), headers: { 'Api-User-Agent': IDENTIFICADOR } }
+  if (endereco.pathname.endsWith('/w/api.php'))
+    endereco.searchParams.set('origin', '*')
+  return {
+    url: endereco.toString(),
+    headers: { 'Api-User-Agent': IDENTIFICADOR },
+  }
 }
 
-export function criarCliente({ cache, filas, esperaBaseMs }: Dependencias): Cliente {
+export function criarCliente({
+  cache,
+  filas,
+  esperaBaseMs,
+}: Dependencias): Cliente {
   return {
     async obter<T>(pedido: Pedido): Promise<Resultado<T>> {
       const { fonte, url, tipo, prioridade, grupo, signal } = pedido
 
       const guardado = await cache.ler<T>(url)
       // Dado no prazo: abre sem ir à rede (história 88).
-      if (guardado && !guardado.vencido) return { dado: guardado.dado, vencido: false }
+      if (guardado && !guardado.vencido)
+        return { dado: guardado.dado, vencido: false }
 
       const fila = filas[fonte]
       const endereco = identificar(fonte, url)
@@ -69,7 +82,10 @@ export function criarCliente({ cache, filas, esperaBaseMs }: Dependencias): Clie
       }
 
       try {
-        const resposta = await comTentativas(fonte, buscar, { signal, esperaBaseMs })
+        const resposta = await comTentativas(fonte, buscar, {
+          signal,
+          esperaBaseMs,
+        })
         const dado = (await resposta.json()) as T
         await cache.guardar(url, tipo, dado)
         return { dado, vencido: false }

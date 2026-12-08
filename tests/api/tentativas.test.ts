@@ -11,7 +11,10 @@ afterEach(() => {
 })
 
 function resposta(status: number, cabecalhos: Record<string, string> = {}) {
-  return new Response(status === 204 ? null : '{}', { status, headers: cabecalhos })
+  return new Response(status === 204 ? null : '{}', {
+    status,
+    headers: cabecalhos,
+  })
 }
 
 /** Um `fazer` que devolve, em ordem, as respostas (ou falhas) dadas. */
@@ -87,7 +90,9 @@ describe('comTentativas', () => {
   it('429 em todas as tentativas vira limite', async () => {
     const fazer = sequencia(429, 429, 429, 429)
     const promessa = comTentativas('ListenBrainz', fazer)
-    const conferencia = expect(promessa).rejects.toMatchObject({ tipo: 'limite' })
+    const conferencia = expect(promessa).rejects.toMatchObject({
+      tipo: 'limite',
+    })
     await vi.advanceTimersByTimeAsync(18000)
     await conferencia
   })
@@ -122,8 +127,12 @@ describe('comTentativas', () => {
   it('sair da tela durante a espera cancela sem nova tentativa', async () => {
     const controle = new AbortController()
     const fazer = sequencia(503, 200)
-    const promessa = comTentativas('MusicBrainz', fazer, { signal: controle.signal })
-    const conferencia = expect(promessa).rejects.toMatchObject({ name: 'AbortError' })
+    const promessa = comTentativas('MusicBrainz', fazer, {
+      signal: controle.signal,
+    })
+    const conferencia = expect(promessa).rejects.toMatchObject({
+      name: 'AbortError',
+    })
 
     await vi.advanceTimersByTimeAsync(1000)
     controle.abort()
