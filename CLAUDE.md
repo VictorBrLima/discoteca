@@ -16,15 +16,14 @@ Especificação da fase atual: [docs/fase-1.md](docs/fase-1.md). Leia antes de i
 ## Comandos
 
 - `npm run dev`: servidor de desenvolvimento
-- `npm run check`: oxlint, tipos e testes de uma vez; é o mesmo comando do CI
+- `npm run check`: oxlint, Prettier, tipos e testes de uma vez; é o mesmo comando do CI
+- `npm run formatar`: corrige a formatação que o `check` acusa
 - `npm run build`: build de produção (site estático, publicado no GitHub Pages)
 - `npm run build:qa`: build do ambiente de QA (publicado em `/discoteca/qa/`)
 
 ## Regras
 
-- **Toda chamada de API externa passa pelo cache de `src/api`.** Componentes e telas nunca chamam `fetch` direto; usam os módulos de `src/api`, que guardam as respostas e servem do cache antes de ir à rede.
-- **MusicBrainz: no máximo 1 requisição por segundo.** O limite é aplicado em `src/api`, com uma fila única para todas as chamadas, e não em cada tela. O ListenBrainz tem a mesma regra, numa fila própria.
-- **Identificação no navegador** ([0014](docs/decisoes/0014-identificacao-no-navegador.md)). Wikipedia e Wikidata recebem `Api-User-Agent: Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)`, e a API `action` recebe `origin=*`. MusicBrainz, ListenBrainz e Cover Art Archive não recebem cabeçalho próprio: o CORS deles recusa `Api-User-Agent`, e o navegador não deixa o `fetch` definir o `User-Agent`.
+- **Toda chamada externa passa por `cliente.obter`** ([src/api/cliente.ts](src/api/cliente.ts)), que aplica o cache, a fila de 1 req/s (MusicBrainz e ListenBrainz), as novas tentativas e a identificação de cada fonte ([0014](docs/decisoes/0014-identificacao-no-navegador.md)). Um módulo de fonte novo segue o modelo de `src/api/musicbrainz.ts`.
 - **Interface em português.** Todo texto visível ao usuário (rótulos, mensagens, erros) fica em português do Brasil. Nomes no código podem ficar em português, seguindo as pastas (`telas`, `componentes`).
 - **Testes sem rede.** Use as respostas gravadas em `tests/fixtures` com MSW; testes ponta a ponta (Playwright) ficam em `tests/e2e`.
 - **Decisões de rumo** viram uma nota curta em `docs/decisoes/`.
