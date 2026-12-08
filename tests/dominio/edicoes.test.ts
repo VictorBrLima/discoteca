@@ -250,7 +250,11 @@ describe('edicoesDoAlbum: edição original', () => {
   })
 
   it('sem edições, não há original', () => {
-    expect(edicoesDoAlbum([], 1990)).toEqual({ original: null, seletor: [] })
+    expect(edicoesDoAlbum([], 1990)).toEqual({
+      original: null,
+      seletor: [],
+      maisAntigaComLink: null,
+    })
   })
 })
 
@@ -361,5 +365,31 @@ describe('edicoesDoAlbum: fixtures reais', () => {
     )
     expect(original?.edicao.id).toBe('ed2c719c-1c8e-488e-8ed3-f4cc68e32a49')
     expect(ids(seletor)).toEqual(['ed2c719c-1c8e-488e-8ed3-f4cc68e32a49'])
+  })
+})
+
+describe('edicoesDoAlbum: mais antiga com link', () => {
+  it('é a primeira com link na ordem, mesmo fora das 30 do seletor', () => {
+    const muitas = Array.from({ length: 35 }, (_, i) =>
+      mb(`e${i}`, String(1990 + i), {
+        title: `Disco ${i}`,
+        link: i === 32 ? LINK_A : undefined,
+      }),
+    )
+    const { maisAntigaComLink } = edicoesDoAlbum(muitas, 1990)
+    expect(maisAntigaComLink?.edicao.id).toBe('e32')
+  })
+
+  it('sem nenhum link, é null', () => {
+    expect(
+      edicoesDoAlbum(koiNoYokan.releases as EdicaoMB[], 2012).maisAntigaComLink,
+    ).toBeNull()
+  })
+
+  it('OK Computer: é a edição digital de 2016', () => {
+    expect(
+      edicoesDoAlbum(okComputer.releases as EdicaoMB[], 1997).maisAntigaComLink
+        ?.edicao.id,
+    ).toBe('30702389-5c67-4438-9ea0-2351c8de0f1d')
   })
 })

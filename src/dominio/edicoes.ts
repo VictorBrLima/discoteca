@@ -54,7 +54,12 @@ const MAXIMO_NO_SELETOR = 30
 export function edicoesDoAlbum(
   edicoes: readonly EdicaoMB[],
   anoDoAlbum: number | null,
-): { original: EdicaoDoAlbum | null; seletor: EdicaoDoAlbum[] } {
+): {
+  original: EdicaoDoAlbum | null
+  seletor: EdicaoDoAlbum[]
+  /** Para o passo 3 do link do botão; pode estar fora das 30 do seletor. */
+  maisAntigaComLink: EdicaoDoAlbum | null
+} {
   const oficiais = edicoes.filter((e) => e.status === 'Official')
   const consideradas = oficiais.length > 0 ? oficiais : edicoes
 
@@ -86,5 +91,9 @@ export function edicoesDoAlbum(
     return true
   })
 
-  return { original, seletor: seletor.slice(0, MAXIMO_NO_SELETOR) }
+  return {
+    original,
+    seletor: seletor.slice(0, MAXIMO_NO_SELETOR),
+    maisAntigaComLink: emOrdem.find((e) => e.link !== null) ?? null,
+  }
 }

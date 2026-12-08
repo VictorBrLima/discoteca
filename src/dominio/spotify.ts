@@ -3,6 +3,7 @@
 // começar no endereço do Spotify e o ID precisa ter exatamente 22 caracteres.
 
 import type { RelacaoMB } from '../api/musicbrainz'
+import type { EdicaoDoAlbum } from './edicoes'
 
 const LINK =
   /^(?:https?:\/\/)?open\.spotify\.com\/(?:intl-[a-z]{2}\/)?album\/([A-Za-z0-9]{22})(?:[/?#].*)?$/
@@ -25,5 +26,42 @@ export function linkDaEdicao(edicao: {
     const link = normalizarLinkSpotify(relacao.url?.resource)
     if (link) return link
   }
+  return null
+}
+
+export interface EscolhaDoLink {
+  url: string
+  origem: 'colado' | 'edicao' | 'outra-edicao'
+  /** A edição de onde o link veio; em `outra-edicao`, é a do aviso. */
+  edicao: EdicaoDoAlbum
+}
+
+/**
+ * O link do botão "Ouvir no Spotify", nesta ordem: o colado para a edição
+ * exibida; o do MusicBrainz da edição exibida; se a exibida for a original,
+ * o da edição mais antiga que tiver, com a edição para o aviso. Sem nenhum,
+ * null: o botão nunca vira busca.
+ */
+export function escolherLinkDoBotao(album: {
+  exibida: EdicaoDoAlbum
+  original: EdicaoDoAlbum | null
+  maisAntigaComLink: EdicaoDoAlbum | null
+  colado?: string | null
+}): EscolhaDoLink | null {
+  const { exibida, original, maisAntigaComLink } = album
+
+  const colado = normalizarLinkSpotify(album.colado)
+  if (colado) return { url: colado, origem: 'colado', edicao: exibida }
+
+  if (exibida.link)
+    return { url: exibida.link, origem: 'edicao', edicao: exibida }
+
+  if (exibida.edicao.id === original?.edicao.id && maisAntigaComLink?.link)
+    return {
+      url: maisAntigaComLink.link,
+      origem: 'outra-edicao',
+      edicao: maisAntigaComLink,
+    }
+
   return null
 }
