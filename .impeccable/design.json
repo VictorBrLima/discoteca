@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T03:59:37+00:00",
+  "title": "Design System: Discoteca",
+  "extensions": {
+    "colorMeta": {
+      "cobalto": {
+        "role": "primary",
+        "displayName": "Cobalto de Selo",
+        "canonical": "oklch(44.6% 0.178 269.2)",
+        "tonalRamp": [
+          "#03032f",
+          "#111c5b",
+          "#25388b",
+          "#3d56be",
+          "#5b79e4",
+          "#82a0fc",
+          "#abc6ff",
+          "#d6edff"
+        ]
+      },
+      "cobalto-fundo": {
+        "role": "primary",
+        "displayName": "Cobalto Fundo",
+        "canonical": "oklch(39.0% 0.162 268.9)",
+        "tonalRamp": [
+          "#03042c",
+          "#121e56",
+          "#273a84",
+          "#3f58b5",
+          "#5e7bdc",
+          "#84a1f5",
+          "#adc7ff",
+          "#d8edff"
+        ]
+      },
+      "cobalto-claro": {
+        "role": "primary",
+        "displayName": "Cobalto Claro",
+        "canonical": "oklch(91.5% 0.029 275.1)",
+        "tonalRamp": [
+          "#090b11",
+          "#22242e",
+          "#3e414e",
+          "#5c6071",
+          "#7d8193",
+          "#a1a4b4",
+          "#c5c8d6",
+          "#ebeef8"
+        ]
+      },
+      "mostarda": {
+        "role": "secondary",
+        "displayName": "Mostarda de Rótulo",
+        "canonical": "oklch(78.8% 0.141 85.2)",
+        "tonalRamp": [
+          "#180600",
+          "#381f00",
+          "#5c3b00",
+          "#835900",
+          "#a67b00",
+          "#c59f4d",
+          "#e4c584",
+          "#ffecba"
+        ]
+      },
+      "mostarda-acesa": {
+        "role": "secondary",
+        "displayName": "Mostarda Acesa",
+        "canonical": "oklch(83.2% 0.131 86.7)",
+        "tonalRamp": [
+          "#170700",
+          "#362000",
+          "#593c00",
+          "#7f5b00",
+          "#a27c0c",
+          "#c1a155",
+          "#e1c68a",
+          "#ffecbe"
+        ]
+      },
+      "vinil": {
+        "role": "neutral",
+        "displayName": "Vinil",
+        "canonical": "oklch(18.9% 0.009 75.1)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272522",
+          "#44413e",
+          "#64615c",
+          "#85827d",
+          "#a8a4a0",
+          "#cbc9c5",
+          "#f0eeeb"
+        ]
+      },
+      "vinil-superficie": {
+        "role": "neutral",
+        "displayName": "Vinil Superfície",
+        "canonical": "oklch(22.5% 0.011 73.3)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#272521",
+          "#45413d",
+          "#65605b",
+          "#86817c",
+          "#a8a49f",
+          "#ccc8c4",
+          "#f1eeea"
+        ]
+      },
+      "vinil-elevado": {
+        "role": "neutral",
+        "displayName": "Vinil Elevado",
+        "canonical": "oklch(26.3% 0.015 76.2)",
+        "tonalRamp": [
+          "#0d0b08",
+          "#282520",
+          "#46413b",
+          "#666059",
+          "#878179",
+          "#a9a49d",
+          "#cdc8c3",
+          "#f1eee9"
+        ]
+      },
+      "vinil-linha": {
+        "role": "neutral",
+        "displayName": "Linha de Vinil",
+        "canonical": "oklch(32.8% 0.018 78.0)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#28241f",
+          "#46413a",
+          "#666057",
+          "#888178",
+          "#aaa49c",
+          "#cdc8c1",
+          "#f2eee8"
+        ]
+      },
+      "vinil-contorno": {
+        "role": "neutral",
+        "displayName": "Contorno de Controle",
+        "canonical": "oklch(53.2% 0.027 79.6)",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2a241c",
+          "#484135",
+          "#696051",
+          "#8b8172",
+          "#aca496",
+          "#cfc8bd",
+          "#f3eee5"
+        ]
+      },
+      "vinil-tinta-suave": {
+        "role": "neutral",
+        "displayName": "Tinta Suave",
+        "canonical": "oklch(70.6% 0.024 80.6)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#29241d",
+          "#474137",
+          "#686053",
+          "#898174",
+          "#aba498",
+          "#cec8be",
+          "#f3eee6"
+        ]
+      },
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "oklch(95.3% 0.010 87.5)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#44423d",
+          "#63615b",
+          "#85827c",
+          "#a7a5a0",
+          "#cbc9c5",
+          "#f0eeeb"
+        ]
+      },
+      "papel-superficie": {
+        "role": "neutral",
+        "displayName": "Papel Superfície",
+        "canonical": "oklch(91.4% 0.019 86.1)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#28251f",
+          "#454239",
+          "#666156",
+          "#878277",
+          "#a9a59b",
+          "#ccc9c1",
+          "#f1eee8"
+        ]
+      },
+      "papel-elevado": {
+        "role": "neutral",
+        "displayName": "Papel Elevado",
+        "canonical": "oklch(87.5% 0.025 85.8)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#28251c",
+          "#474137",
+          "#676153",
+          "#888273",
+          "#aaa498",
+          "#cec9be",
+          "#f2eee6"
+        ]
+      },
+      "papel-linha": {
+        "role": "neutral",
+        "displayName": "Linha de Papel",
+        "canonical": "oklch(81.0% 0.028 85.7)",
+        "tonalRamp": [
+          "#0e0b05",
+          "#29251b",
+          "#474135",
+          "#686051",
+          "#898271",
+          "#aba496",
+          "#cec9bc",
+          "#f3eee4"
+        ]
+      },
+      "papel-contorno": {
+        "role": "neutral",
+        "displayName": "Contorno de Papel",
+        "canonical": "oklch(58.4% 0.032 82.5)",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2a241a",
+          "#494133",
+          "#6a604e",
+          "#8b816e",
+          "#ada494",
+          "#d0c8ba",
+          "#f4eee3"
+        ]
+      },
+      "papel-tinta-suave": {
+        "role": "neutral",
+        "displayName": "Tinta Suave de Papel",
+        "canonical": "oklch(44.3% 0.025 78.9)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#29241c",
+          "#484136",
+          "#686053",
+          "#8a8173",
+          "#aca498",
+          "#cfc8be",
+          "#f3eee6"
+        ]
+      },
+      "ocre-estrela": {
+        "role": "tertiary",
+        "displayName": "Ocre de Estrela",
+        "canonical": "oklch(52.9% 0.104 80.8)",
+        "tonalRamp": [
+          "#160800",
+          "#352000",
+          "#583c00",
+          "#7d5a0f",
+          "#a07c39",
+          "#bfa069",
+          "#e0c599",
+          "#ffecc9"
+        ]
+      },
+      "ocre-sulco": {
+        "role": "tertiary",
+        "displayName": "Ocre de Sulco",
+        "canonical": "oklch(60.3% 0.123 79.3)",
+        "tonalRamp": [
+          "#180600",
+          "#391f00",
+          "#5d3a00",
+          "#835800",
+          "#a67921",
+          "#c59e5c",
+          "#e5c48f",
+          "#ffebc1"
+        ]
+      },
+      "tijolo": {
+        "role": "tertiary",
+        "displayName": "Tijolo",
+        "canonical": "oklch(52.5% 0.170 32.4)",
+        "tonalRamp": [
+          "#250000",
+          "#4d0100",
+          "#791907",
+          "#a8321d",
+          "#d05740",
+          "#ec836e",
+          "#ffaf9c",
+          "#ffdbcb"
+        ]
+      },
+      "erro-escuro": {
+        "role": "neutral",
+        "displayName": "Erro Escuro",
+        "canonical": "oklch(64.9% 0.148 35.6)",
+        "tonalRamp": [
+          "#220000",
+          "#480b00",
+          "#73240e",
+          "#a03d23",
+          "#c66045",
+          "#e38a72",
+          "#ffb49f",
+          "#ffdece"
+        ]
+      },
+      "erro-claro": {
+        "role": "neutral",
+        "displayName": "Erro Claro",
+        "canonical": "oklch(49.7% 0.154 33.3)",
+        "tonalRamp": [
+          "#220000",
+          "#4a0800",
+          "#742110",
+          "#a23a25",
+          "#c95d47",
+          "#e68873",
+          "#ffb2a0",
+          "#ffddce"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Cartaz",
+        "purpose": "Título do disco e do artista na faixa cobalto; um por tela."
+      },
+      "headline": {
+        "displayName": "Seção",
+        "purpose": "Títulos de seção em caixa alta."
+      },
+      "numeral": {
+        "displayName": "Número",
+        "purpose": "Ano do disco e notas do cabeçalho."
+      },
+      "title": {
+        "displayName": "Título de bloco",
+        "purpose": "Blocos dentro de colunas e diálogos."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Texto corrido."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Rótulos, nomes em listas, abas."
+      },
+      "small": {
+        "displayName": "Pequeno",
+        "purpose": "Metadados e notas, em tinta suave."
+      },
+      "data": {
+        "displayName": "Dado",
+        "purpose": "Selo, número de catálogo e atalhos de teclado."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lp",
+        "value": "0 10px 30px -12px rgba(0,0,0,.6)",
+        "purpose": "Foto do artista como LP."
+      },
+      {
+        "name": "menu",
+        "value": "0 18px 40px -16px var(--sh)",
+        "purpose": "Menu de resultados da busca."
+      },
+      {
+        "name": "aviso",
+        "value": "0 14px 32px -10px var(--sh)",
+        "purpose": "Aviso com Desfazer."
+      },
+      {
+        "name": "dialogo",
+        "value": "0 24px 60px -20px var(--sh)",
+        "purpose": "Diálogos."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Curva única de movimento."
+      },
+      {
+        "name": "estado",
+        "value": ".15s",
+        "purpose": "Hover e troca de cor."
+      },
+      {
+        "name": "aviso",
+        "value": ".35s",
+        "purpose": "Entrada e saída do aviso e do topo no celular."
+      },
+      {
+        "name": "revelar",
+        "value": ".6s",
+        "purpose": "Virada do conteúdo que se revela; some com prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "colunas",
+        "value": "1180px"
+      },
+      {
+        "name": "jornada-lateral",
+        "value": "1000px"
+      },
+      {
+        "name": "celular",
+        "value": "760px"
+      },
+      {
+        "name": "estreito",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A ação principal da área, como Ouvir no Spotify ou Salvar escuta. Um por área.",
+      "html": "<button class=\"ds-btn-pri\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M10.2 8.6v6.8l5.6-3.4z\"/></svg>Ouvir no Spotify</button>",
+      "css": ".ds-btn-pri{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#e3b23c;color:#16130f;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:600;font-size:15px;cursor:pointer;transition:background-color .15s}.ds-btn-pri:hover{background:#edc25a}.ds-btn-pri:focus-visible{outline:2px solid #e3b23c;outline-offset:2px}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ações de apoio, como Abrir disco.",
+      "html": "<button class=\"ds-btn-sec\">Abrir disco</button>",
+      "css": ".ds-btn-sec{min-height:44px;padding:0 18px;border:1px solid #756b5b;border-radius:6px;background:transparent;color:#f2efe8;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:600;font-size:15px;cursor:pointer;transition:background-color .15s,border-color .15s}.ds-btn-sec:hover{border-color:#f2efe8;background:#1f1b16}.ds-btn-sec:focus-visible{outline:2px solid #e3b23c;outline-offset:2px}"
+    },
+    {
+      "name": "Campo de busca",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A busca única, no topo.",
+      "html": "<label class=\"ds-q\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M20 20l-4.4-4.4\"/></svg><input placeholder=\"Buscar artista ou álbum\" aria-label=\"Buscar artista ou álbum\"></label>",
+      "css": ".ds-q{position:relative;display:block;width:340px;color:#a89f90}.ds-q svg{position:absolute;left:12px;top:10px}.ds-q input{width:100%;height:40px;padding:0 14px 0 40px;border:1px solid #756b5b;border-radius:6px;background:#1f1b16;color:#f2efe8;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:15px}.ds-q input::placeholder{color:#a89f90}.ds-q input:hover{border-color:#a89f90}.ds-q input:focus-visible{border-color:#e3b23c;outline:2px solid #e3b23c;outline-offset:2px}"
+    },
+    {
+      "name": "Abas",
+      "kind": "nav",
+      "refersTo": "tabs",
+      "description": "Seções de uma tela, com sublinhado na ativa.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">Visão geral</button><button role=\"tab\" aria-selected=\"false\">Discografia</button><button role=\"tab\" aria-selected=\"false\">Jornada</button></div>",
+      "css": ".ds-tabs{display:flex;gap:32px;border-bottom:1px solid #3a342b}.ds-tabs button{padding:12px 0;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:#a89f90;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:600;font-size:16px;cursor:pointer}.ds-tabs button:hover{color:#f2efe8}.ds-tabs [aria-selected=true]{color:#f2efe8;border-color:#e3b23c}.ds-tabs button:focus-visible{outline:2px solid #e3b23c;outline-offset:2px}"
+    },
+    {
+      "name": "Chip de filtro",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Tipos da discografia que se somam.",
+      "html": "<div class=\"ds-chips\"><button aria-pressed=\"true\">Álbuns de estúdio <span>12</span></button><button aria-pressed=\"false\">EPs <span>1</span></button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chips button{min-height:36px;padding:0 12px;border:1px solid #756b5b;border-radius:999px;background:none;color:#a89f90;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:500;font-size:14px;cursor:pointer}.ds-chips span{font-size:12px;opacity:.75}.ds-chips button:hover{color:#f2efe8;border-color:#a89f90}.ds-chips [aria-pressed=true]{background:#f2efe8;border-color:#f2efe8;color:#16130f}.ds-chips button:focus-visible{outline:2px solid #e3b23c;outline-offset:2px}"
+    },
+    {
+      "name": "Etiqueta de situação",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Situação do disco como marca impressa, sempre com o texto.",
+      "html": "<span class=\"ds-tag\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 18 18\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"9\" r=\"7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/><path d=\"M9 2a7 7 0 0 1 0 14z\" fill=\"currentColor\"/></svg>Ouvindo</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid #e3b23c;border-radius:4px;color:#f2efe8;font-family:'Schibsted Grotesk',system-ui,sans-serif;font-size:13px}.ds-tag svg{color:#e3b23c}"
+    },
+    {
+      "name": "Estrelas em meias",
+      "kind": "custom",
+      "refersTo": "stars",
+      "description": "Nota de 0 a 5 em meias estrelas.",
+      "html": "<span class=\"ds-stars\" role=\"img\" aria-label=\"3,5 de 5 estrelas\"><svg viewBox=\"0 0 24 24\" class=\"on\" aria-hidden=\"true\"><path d=\"M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\"/></svg><svg viewBox=\"0 0 24 24\" class=\"on\" aria-hidden=\"true\"><path d=\"M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\"/></svg><svg viewBox=\"0 0 24 24\" class=\"on\" aria-hidden=\"true\"><path d=\"M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\"/></svg><svg viewBox=\"0 0 24 24\" class=\"half\" aria-hidden=\"true\"><path d=\"M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\"/></svg><svg viewBox=\"0 0 24 24\" class=\"off\" aria-hidden=\"true\"><path d=\"M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\"/></svg></span>",
+      "css": ".ds-stars{display:inline-flex;gap:4px}.ds-stars svg{width:24px;height:24px;stroke-width:1.4;stroke-linejoin:round}.ds-stars .on{fill:#e3b23c;stroke:#e3b23c}.ds-stars .half{fill:#e3b23c;stroke:#e3b23c;clip-path:inset(0 50% 0 0)}.ds-stars .off{fill:none;stroke:#8f8678}"
+    },
+    {
+      "name": "Faixa cobalto com sulcos",
+      "kind": "custom",
+      "refersTo": "band",
+      "description": "O selo do sistema: cabeçalho de Artista e Álbum, com a jornada em sulcos.",
+      "html": "<div class=\"ds-band\"><h1>Clube da Esquina</h1><svg width=\"72\" height=\"72\" viewBox=\"0 0 72 72\" role=\"img\" aria-label=\"Jornada: disco 5 de 12, 4 ouvidos\"><g fill=\"none\"><circle cx=\"36\" cy=\"36\" r=\"34.5\" stroke=\"#f2efe8\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"32.4\" stroke=\"#f2efe8\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"30.3\" stroke=\"#f2efe8\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"28.2\" stroke=\"#f2efe8\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"26.1\" stroke=\"#e3b23c\" stroke-width=\"2.1\"/><circle cx=\"36\" cy=\"36\" r=\"24.0\" stroke=\"#a9b4ec\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"21.9\" stroke=\"#a9b4ec\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"19.8\" stroke=\"#a9b4ec\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"17.7\" stroke=\"#a9b4ec\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"15.6\" stroke=\"#a9b4ec\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"13.5\" stroke=\"#a9b4ec\" stroke-width=\"1\"/><circle cx=\"36\" cy=\"36\" r=\"11.4\" stroke=\"#a9b4ec\" stroke-width=\"1\"/></g><circle cx=\"36\" cy=\"36\" r=\"8\" fill=\"#e3b23c\"/><circle cx=\"36\" cy=\"36\" r=\"1.7\" fill=\"#16130f\"/></svg></div>",
+      "css": ".ds-band{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 32px;background:#2f45b5;color:#f2efe8;border-radius:4px}.ds-band h1{margin:0;font:800 56px/.88 'Big Shoulders Display','Arial Narrow',sans-serif;text-transform:uppercase}"
+    },
+    {
+      "name": "Aviso com Desfazer",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Confirma uma ação e permite desfazer por 6 segundos.",
+      "html": "<div class=\"ds-toast\" role=\"status\"><span>Nota 4,5 salva em 7 dez 2026, 21:10.</span><button>Desfazer</button></div>",
+      "css": ".ds-toast{display:inline-flex;align-items:center;gap:16px;padding:10px 10px 10px 16px;background:#f2efe8;color:#16130f;border-radius:6px;box-shadow:0 14px 32px -10px rgba(0,0,0,.7);font-family:'Schibsted Grotesk',system-ui,sans-serif;font-weight:500}.ds-toast button{padding:8px 10px;border:0;border-radius:4px;background:none;color:#2f45b5;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ds-toast button:hover{background:#e3ded3}.ds-toast button:focus-visible{outline:2px solid #2f45b5;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Selo do Vinil",
+    "overview": "Cada tela da Discoteca é tratada como o selo de um disco: uma faixa de papel cobalto, de largura total, onde ficam o título em escala de cartaz e a sua posição na jornada. Em volta, o vinil: fundo fosco escuro (ou papel claro), sem brilho, onde as capas são a principal fonte de cor. O progresso aparece como sulcos de um disco, um anel por álbum do artista.\n\nO sistema é de uso, não de vitrine. A personalidade está concentrada em poucos pontos: os títulos em Big Shoulders, a faixa cobalto, a mostarda que marca o que está ativo e os sulcos. Todo o resto (botões, campos, listas, tabelas) é firme e discreto: cantos de 6px, contorno fino, um botão primário por área. A densidade é média: listas de 48 a 56px por linha, capas em grade, texto do corpo a 16px.\n\nO app protege a opinião do usuário, e o visual cumpre essa regra. O que é dos outros (crítica, prêmios, Na época, Sobre o disco) aparece trancado num bloco tracejado com cadeado e uma frase dizendo quando abre. O sistema recusa o tema escuro de streaming com verde de destaque e a grade genérica de cards de catálogo.",
+    "keyCharacteristics": [
+      "Faixa cobalto de largura total nos cabeçalhos de Artista e Álbum, igual nos dois temas.",
+      "Títulos e números em Big Shoulders Display, em caixa alta e escala de cartaz.",
+      "Mostarda só para o que está ativo: disco atual, estrelas, foco e ação principal no tema escuro.",
+      "Progresso como sulcos de vinil; situação como marca impressa.",
+      "Tema claro e escuro com os mesmos nomes de token; o app segue o tema do aparelho. A troca manual fica no topo e é guardada, e entra junto com a tela de Configurações; até lá, vale só o tema do aparelho.",
+      "Profundidade por camadas de tom, não por sombra."
+    ],
+    "rules": [
+      {
+        "name": "The Cobalt Band Rule",
+        "body": "O cobalto aparece como faixa inteira de cabeçalho e em poucos pontos de identidade. Nunca vira fundo de seção no corpo da página.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mustard Signal Rule",
+        "body": "A mostarda marca só o que está ativo ou é seu: o disco atual, a sua nota, o foco. Se tudo é mostarda, nada está ativo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Names Rule",
+        "body": "Os dois temas usam os mesmos nomes de token (fundo, superfície, linha, contorno, tinta, tinta suave, destaque, primário). Componentes nunca usam hex soltos; trocam de tema só pelos tokens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Poster Scale Rule",
+        "body": "Big Shoulders só em títulos e números. Nunca em parágrafos, botões, rótulos ou listas.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Is Data Rule",
+        "body": "A fonte mono só aparece em dados de catálogo e atalhos de teclado. Não serve de enfeite nem de rótulo de seção.",
+        "section": "typography"
+      },
+      {
+        "name": "The Comma Rule",
+        "body": "Notas usam vírgula decimal (4,5). Números com vírgula não usam algarismos tabulares, que separam a vírgula do número; algarismos tabulares ficam para durações, anos e contagens.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Card Rule",
+        "body": "Cards, colunas e tabelas não têm sombra. Separam-se por tom e por linha.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use os tokens de tema em todo componente, para que o claro e o escuro funcionem sem exceções.",
+      "**Do** mantenha a mostarda sobre o cobalto só em texto de 24px ou mais, estrelas e foco (4,05:1).",
+      "**Do** dê a todo texto ao menos 4,5:1 e a todo contorno de controle ao menos 3:1, nos dois temas.",
+      "**Do** mostre a ordem de lançamento em toda lista de discos, com os anos pulados marcados.",
+      "**Do** use a capa gerada quando a capa faltar, nunca um espaço vazio.",
+      "**Do** respeite `prefers-reduced-motion`: a virada de conteúdo revelado (0,6s) e os deslizes do aviso somem.",
+      "**Do** use uma única curva de movimento, `cubic-bezier(.16,1,.3,1)`, entre 0,15s e 0,35s em estados, e 0,6s só para revelar conteúdo."
+    ],
+    "donts": [
+      "**Don't** use o tema escuro de streaming com verde de destaque, nem as cores e marcas do Musicboard ou do Letterboxd.",
+      "**Don't** borre o que está trancado nem deixe o texto escondido no DOM; use o bloco trancado.",
+      "**Don't** ponha mais de um botão primário na mesma área.",
+      "**Don't** use Big Shoulders em parágrafos, botões ou rótulos.",
+      "**Don't** use rótulos em mono e caixa alta acima de títulos.",
+      "**Don't** dê sombra a cards, colunas ou tabelas.",
+      "**Don't** use o cobalto como fundo de seção no corpo da página."
+    ]
+  }
+}

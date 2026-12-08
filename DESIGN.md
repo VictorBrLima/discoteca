@@ -1,0 +1,354 @@
+---
+name: Discoteca
+description: Diário de escuta guiado, disco por disco, na ordem de lançamento.
+colors:
+  cobalto: "#2f45b5"
+  cobalto-fundo: "#24379a"
+  cobalto-claro: "#dde2f7"
+  mostarda: "#e3b23c"
+  mostarda-acesa: "#edc25a"
+  vinil: "#16130f"
+  vinil-superficie: "#1f1b16"
+  vinil-elevado: "#29241d"
+  vinil-linha: "#3a342b"
+  vinil-contorno: "#756b5b"
+  vinil-tinta-suave: "#a89f90"
+  papel: "#f2efe8"
+  papel-superficie: "#e8e2d5"
+  papel-elevado: "#ddd5c4"
+  papel-linha: "#c9c0ad"
+  papel-contorno: "#857a66"
+  papel-tinta-suave: "#5b5244"
+  ocre-estrela: "#8a6411"
+  ocre-sulco: "#a87708"
+  tijolo: "#b8361f"
+  erro-escuro: "#d9694c"
+  erro-claro: "#a8361f"
+typography:
+  display:
+    fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
+    fontSize: "clamp(3rem, 2rem + 5vw, 6rem)"
+    fontWeight: 800
+    lineHeight: 0.88
+    letterSpacing: "-0.005em"
+  headline:
+    fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
+    fontSize: "clamp(1.75rem, 1.4rem + 1vw, 2.25rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "0.005em"
+  numeral:
+    fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
+    fontSize: "48px"
+    fontWeight: 700
+    lineHeight: 1
+  title:
+    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 600
+    lineHeight: 1.3
+  body:
+    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: 1.3
+  small:
+    fontFamily: "Schibsted Grotesk, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.45
+  data:
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0.02em"
+rounded:
+  sm: "4px"
+  md: "6px"
+  pill: "999px"
+  full: "50%"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "40px"
+  2xl: "56px"
+components:
+  button-primary:
+    backgroundColor: "{colors.mostarda}"
+    textColor: "{colors.vinil}"
+    rounded: "{rounded.md}"
+    padding: "0 18px"
+    height: "44px"
+  button-primary-light:
+    backgroundColor: "{colors.vinil}"
+    textColor: "{colors.papel}"
+    rounded: "{rounded.md}"
+    padding: "0 18px"
+    height: "44px"
+  button-secondary:
+    backgroundColor: "transparent"
+    textColor: "{colors.papel}"
+    rounded: "{rounded.md}"
+    padding: "0 18px"
+    height: "44px"
+  button-small:
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "36px"
+  button-icon:
+    rounded: "{rounded.md}"
+    size: "40px"
+  input:
+    backgroundColor: "{colors.vinil-superficie}"
+    textColor: "{colors.papel}"
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "40px"
+  select:
+    backgroundColor: "{colors.vinil-superficie}"
+    textColor: "{colors.papel}"
+    rounded: "{rounded.md}"
+    padding: "0 40px 0 14px"
+    height: "44px"
+  chip:
+    textColor: "{colors.vinil-tinta-suave}"
+    rounded: "{rounded.pill}"
+    padding: "0 12px"
+    height: "36px"
+  chip-selected:
+    backgroundColor: "{colors.papel}"
+    textColor: "{colors.vinil}"
+    rounded: "{rounded.pill}"
+  tag:
+    textColor: "{colors.papel}"
+    rounded: "{rounded.sm}"
+    padding: "3px 8px"
+  tag-header:
+    textColor: "{colors.papel}"
+    rounded: "{rounded.sm}"
+    padding: "0 14px"
+    height: "40px"
+  band:
+    backgroundColor: "{colors.cobalto}"
+    textColor: "{colors.papel}"
+  card:
+    backgroundColor: "{colors.vinil-superficie}"
+    rounded: "{rounded.md}"
+    padding: "24px"
+---
+
+# Design System: Discoteca
+
+## Overview
+
+**Creative North Star: "O Selo do Vinil"**
+
+Cada tela da Discoteca é tratada como o selo de um disco: uma faixa de papel cobalto, de largura total, onde ficam o título em escala de cartaz e a sua posição na jornada. Em volta, o vinil: fundo fosco escuro (ou papel claro), sem brilho, onde as capas são a principal fonte de cor. O progresso aparece como sulcos de um disco, um anel por álbum do artista.
+
+O sistema é de uso, não de vitrine. A personalidade está concentrada em poucos pontos: os títulos em Big Shoulders, a faixa cobalto, a mostarda que marca o que está ativo e os sulcos. Todo o resto (botões, campos, listas, tabelas) é firme e discreto: cantos de 6px, contorno fino, um botão primário por área. A densidade é média: listas de 48 a 56px por linha, capas em grade, texto do corpo a 16px.
+
+O app protege a opinião do usuário, e o visual cumpre essa regra. O que é dos outros (crítica, prêmios, Na época, Sobre o disco) aparece trancado num bloco tracejado com cadeado e uma frase dizendo quando abre. O sistema recusa o tema escuro de streaming com verde de destaque e a grade genérica de cards de catálogo.
+
+**Key Characteristics:**
+- Faixa cobalto de largura total nos cabeçalhos de Artista e Álbum, igual nos dois temas.
+- Títulos e números em Big Shoulders Display, em caixa alta e escala de cartaz.
+- Mostarda só para o que está ativo: disco atual, estrelas, foco e ação principal no tema escuro.
+- Progresso como sulcos de vinil; situação como marca impressa.
+- Tema claro e escuro com os mesmos nomes de token; o app segue o tema do aparelho. A troca manual fica no topo e é guardada, e entra junto com a tela de Configurações; até lá, vale só o tema do aparelho.
+- Profundidade por camadas de tom, não por sombra.
+
+## Colors
+
+Duas cores de identidade fixas, o cobalto e a mostarda, sobre um neutro quente que muda com o tema: vinil no escuro, papel no claro.
+
+### Primary
+- **Cobalto de Selo** (cobalto): a faixa dos cabeçalhos de Artista e Álbum, a aba do card de "Continue sua jornada" e a barra "Público" no comparativo de notas. No tema claro, é também a cor de destaque: foco, aba ativa, links e marcas ativas (6,93:1 sobre o papel). Fica igual nos dois temas.
+- **Cobalto Fundo** (cobalto-fundo): o hover sobre o cobalto e o fundo de campos dentro da faixa.
+- **Cobalto Claro** (cobalto-claro): texto secundário sobre a faixa (6,17:1) e as abas inativas do cabeçalho do Artista.
+
+### Secondary
+- **Mostarda de Rótulo** (mostarda): no escuro, é o destaque do sistema (9,43:1 sobre o vinil): foco, aba ativa, botão primário, coração marcado, sulco atual, ano do disco atual, contorno do disco atual. Sobre o cobalto, só em texto de 24px ou mais, estrelas e foco (4,05:1). No claro, deixa de ser texto: vira preenchimento de estrelas, o botão do Desfazer e o ponto do logotipo.
+- **Mostarda Acesa** (mostarda-acesa): hover do botão primário mostarda.
+
+### Tertiary
+- **Ocre de Estrela** (ocre-estrela): contorno das estrelas preenchidas no tema claro (4,68:1), para a mostarda não sumir sobre o papel.
+- **Ocre de Sulco** (ocre-sulco): sulco do disco atual e ponto do disco atual na linha do tempo, no tema claro.
+- **Tijolo** (tijolo): coração marcado no tema claro (5,10:1).
+
+### Neutral
+Tema escuro:
+- **Vinil Fosco** (vinil): fundo da página e texto do botão primário.
+- **Vinil Superfície** (vinil-superficie): campos, cards, coluna de ficha, menus e diálogos.
+- **Vinil Elevado** (vinil-elevado): item selecionado, hover dentro de superfícies, trilho das barras de nota.
+- **Linha de Vinil** (vinil-linha): divisórias e bordas de cards.
+- **Contorno de Controle** (vinil-contorno): borda de campos, botões secundários e chips (3,54:1, acima de 3:1 para componentes).
+- **Tinta Suave** (vinil-tinta-suave): texto secundário (7,08:1).
+- **Papel** (papel): tinta principal (16,12:1).
+
+Tema claro:
+- **Papel** (papel): fundo da página.
+- **Papel Superfície** (papel-superficie), **Papel Elevado** (papel-elevado), **Linha de Papel** (papel-linha): os mesmos papéis das superfícies do escuro.
+- **Contorno de Papel** (papel-contorno): bordas de controle e estrelas vazias (3,68:1).
+- **Tinta Suave de Papel** (papel-tinta-suave): texto secundário (6,69:1).
+- **Vinil** (vinil): tinta principal e botão primário.
+
+Erro: **Erro Escuro** (erro-escuro, 5,36:1) e **Erro Claro** (erro-claro, 5,69:1) só para a faixa de erro e para Excluir escuta.
+
+### Named Rules
+**The Cobalt Band Rule.** O cobalto aparece como faixa inteira de cabeçalho e em poucos pontos de identidade. Nunca vira fundo de seção no corpo da página.
+
+**The Mustard Signal Rule.** A mostarda marca só o que está ativo ou é seu: o disco atual, a sua nota, o foco. Se tudo é mostarda, nada está ativo.
+
+**The Same Names Rule.** Os dois temas usam os mesmos nomes de token (fundo, superfície, linha, contorno, tinta, tinta suave, destaque, primário). Componentes nunca usam hex soltos; trocam de tema só pelos tokens.
+
+## Typography
+
+**Display Font:** Big Shoulders Display (com Arial Narrow)
+**Body Font:** Schibsted Grotesk (com system-ui)
+**Label/Mono Font:** JetBrains Mono, só para dados
+
+**Character:** um condensado de cartaz de show em caixa alta, para nomes de discos, artistas, seções e números, contra um grotesco firme e legível em tudo que se lê ou se toca. O contraste entre os dois é a voz do sistema.
+
+As fontes entram no app como pacotes locais, não por CDN: o site é estático e precisa funcionar sem rede.
+
+### Hierarchy
+- **Display** (800, clamp(3rem, 2rem + 5vw, 6rem), 0,88, caixa alta): título do disco e do artista na faixa cobalto; "Continue sua jornada". Um por tela.
+- **Headline** (700, clamp(1.75rem, 1.4rem + 1vw, 2.25rem), 1, caixa alta): títulos de seção (Discografia, Quero ouvir, Sobre o disco, Músicas mais populares).
+- **Numeral** (700, 48px, 1): o ano do disco e as notas do cabeçalho do Artista. No celular, 36px.
+- **Title** (600, 18px, 1,3): títulos de bloco dentro de colunas e diálogos (Ficha, Faixas, Lançamentos).
+- **Body** (400, 16px, 1,5): texto corrido; até 62 a 72 caracteres por linha. A biografia usa 17px e 1,6.
+- **Label** (600, 15px, 1,3): rótulos de campo, nomes em listas, abas (16px).
+- **Small** (400, 14px): metadados, contagens, notas de rodapé, em tinta suave.
+- **Data** (400, 12px, mono, 0,02em): selo, número de catálogo e atalhos de teclado.
+
+### Named Rules
+**The Poster Scale Rule.** Big Shoulders só em títulos e números. Nunca em parágrafos, botões, rótulos ou listas.
+
+**The Mono Is Data Rule.** A fonte mono só aparece em dados de catálogo e atalhos de teclado. Não serve de enfeite nem de rótulo de seção.
+
+**The Comma Rule.** Notas usam vírgula decimal (4,5). Números com vírgula não usam algarismos tabulares, que separam a vírgula do número; algarismos tabulares ficam para durações, anos e contagens.
+
+## Layout
+
+- **Contêiner:** largura máxima de 1440px, com margem lateral de clamp(16px, 3,4vw, 48px).
+- **Topo:** fixo no alto. No computador fica sempre visível; no celular (até 760px), em que ocupa duas linhas, some ao rolar para baixo e volta ao rolar para cima. A busca vive só no topo, e o menu de resultados abre embaixo do campo.
+- **Cabeçalho em faixa** (Artista e Álbum): Voltar no alto; depois três colunas: capa (240px) ou LP do artista (200px), o texto, e a coluna "Sua jornada" (260px) separada por um fio vertical. Até 1180px, a coluna da jornada desce para baixo do texto, em linha; no celular, a capa tem 96px.
+- **Álbum:** abaixo da faixa, a jornada lateral (280px, fixa abaixo do topo e com rolagem própria) e o conteúdo: situação em linha, depois Sua escuta/Crítica e Faixas lado a lado (Faixas com 400px), depois Sobre o disco. Até 1000px, a jornada vira uma fileira horizontal acima do conteúdo.
+- **Artista:** a Visão geral tem o conteúdo à esquerda e a ficha à direita (300px). Abre sempre na Visão geral.
+- **Início:** "Continue sua jornada" em três cards de largura total. Cada card tem só o essencial: a aba cobalto com o nome do artista (link para o Artista), a capa e o título (links para o disco), o ano com a posição ("1972 · Disco 5 de 12") e um único botão, Ouvir no Spotify. Sulcos e contagem de ouvidos ficam no Artista e no Álbum; abaixo, a coluna principal e a coluna de novidades (320px), que acompanha a rolagem até o fim e para ali.
+- **Ritmo:** 8px de base (4, 8, 12, 16, 24, 32, 40, 48, 56, 64). Entre seções, 48 a 64px; dentro de blocos, 16 a 24px.
+- **Pontos de quebra:** 1180px (colunas laterais descem), 1000px (jornada lateral vira fileira), 760px (celular), 480px (listas sem coluna de números).
+- **Listas que rolam por dentro:** faixas (10 à vista), resenhas da jornada, histórico de escutas e linha do tempo. A página não cresce por causa delas.
+
+## Elevation & Depth
+
+O sistema é plano. A profundidade vem de camadas de tom: fundo, superfície e superfície elevada, mais a linha divisória. Sombra existe só em quatro casos, sempre suave e difusa, para o que flutua sobre a página.
+
+### Shadow Vocabulary
+- **LP** (`box-shadow: 0 10px 30px -12px rgba(0,0,0,.6)`): a foto do artista em forma de disco.
+- **Menu** (`box-shadow: 0 18px 40px -16px var(--sh)`): menu de resultados da busca.
+- **Aviso** (`box-shadow: 0 14px 32px -10px var(--sh)`): aviso com Desfazer.
+- **Diálogo** (`box-shadow: 0 24px 60px -20px var(--sh)`): diálogos, com fundo escurecido atrás.
+
+### Named Rules
+**The Flat Card Rule.** Cards, colunas e tabelas não têm sombra. Separam-se por tom e por linha.
+
+## Shapes
+
+Cantos levemente arredondados e consistentes: 6px em botões, campos, cards, menus e diálogos; 4px em etiquetas de situação, abas pequenas e o selo "Disco 5 de 12"; pílula (999px) só nos chips de filtro. O círculo é a forma da marca: LP do artista, sulcos, avatares, pontos da linha do tempo e as marcas de situação. As capas têm 2px de canto e corte quadrado, numa grade rígida. Linhas de 1px; tracejado só para o que está trancado ou vazio.
+
+## Components
+
+### Buttons
+- **Shape:** cantos de 6px; altura de 44px (36px no tamanho pequeno).
+- **Primary:** no escuro, mostarda com texto vinil; no claro, vinil com texto papel. Dentro da faixa cobalto, sempre mostarda. Um por área: Ouvir no Spotify, Registrar escuta, Salvar escuta.
+- **Hover / Focus:** o primário clareia (mostarda acesa) ou acende (vinil para contorno). Foco sempre visível: contorno de 2px na cor de destaque, afastado 2px.
+- **Secondary:** transparente, contorno de controle; no hover, a borda vira tinta e o fundo vira superfície.
+- **Ghost:** só texto, para ações de menor peso (Depois, Editar, Voltar ao padrão).
+- **Icon:** 40px, sem borda; ícones de 20px com traço de 1,6. Coração marcado fica preenchido na cor de coração. Todo botão de ícone tem nome acessível.
+
+### Chips
+- **Style:** pílula, contorno de controle, texto em tinta suave, com a contagem ao lado.
+- **State:** marcado fica preenchido em tinta com texto no fundo e mostra um visto. Usados no filtro de tipos da discografia: os tipos marcados se somam, e o padrão é só Álbuns de estúdio.
+
+### Cards / Containers
+- **Corner Style:** 6px.
+- **Background:** superfície, ou fundo com contorno.
+- **Shadow Strategy:** nenhuma (The Flat Card Rule).
+- **Border:** linha de 1px; o disco atual ganha 2px de mostarda.
+- **Internal Padding:** 20 a 24px.
+- **Card de jornada do Início:** uma aba cobalto em cima com o nome do artista (que leva à página dele); embaixo, a capa, o disco, os sulcos e as duas ações.
+
+### Inputs / Fields
+- **Style:** fundo de superfície, contorno de controle, 6px, 40px de altura (seletores, 44px, com seta de 20px à direita).
+- **Focus:** a borda passa à cor de destaque, além do contorno de foco.
+- **Seletor de edição:** no cabeçalho do Álbum, um seletor padrão que mostra a edição inteira; dentro da faixa, com fundo cobalto fundo e borda cobalto claro.
+
+### Navigation
+- **Topo:** logotipo, busca, Início, Biblioteca, Diário, Minhas Músicas e troca de tema. Link ativo em tinta com sublinhado de 2px na cor de destaque.
+- **Abas:** texto de 16px em peso 600, sublinhado de 2px na ativa; dentro da faixa, as inativas em cobalto claro. Teclado: setas, Home e End.
+- **Voltar:** no alto de Artista e Álbum, com o nome da tela de destino. Volta pelo caminho percorrido; quem entra direto por um link volta à tela de cima (Álbum → Artista → Início).
+- **Botões de alternar:** um par em pílula sobre superfície (Suas notas e resenhas / Da comunidade).
+
+### Capa
+Imagem quadrada com 2px de canto. Sem imagem, a capa gerada: gradiente a 145° entre duas cores do disco e as iniciais em Big Shoulders 800, no canto inferior esquerdo. A capa gerada carrega o nome do disco como texto alternativo.
+
+### Foto do artista como LP
+A foto vira o selo de um vinil: anel preto com sulcos finos em volta, furo no centro na cor do fundo, sombra LP.
+
+### Sulcos da jornada
+Um anel por disco do artista, de fora para dentro: ouvidos em tinta, o atual em mostarda (ocre no claro), os que faltam apagados. O centro é um selo cobalto (mostarda dentro da faixa). Leva rótulo acessível ("Jornada: disco 5 de 12, 4 ouvidos").
+
+### Estrelas em meias
+Cinco estrelas de 0 a 5 em meias. Somente leitura em listas (18px). Interativas (36px) em Sua nota e no diálogo de escuta: a metade esquerda dá meia estrela, e no teclado as setas sobem e descem de meia em meia. No Álbum e no Artista, a nota salva no toque, com aviso e Desfazer.
+
+### Situação
+Quatro opções, nenhuma obrigatória: Quero ouvir (círculo vazado), Ouvindo (meio cheio), Ouvido (cheio), Abandonado (cortado); sem situação, círculo tracejado. A marca vem sempre com o texto. No Álbum, botões em linha; tocar na marcada tira a situação, e Ouvido pela primeira vez abre o registro da escuta.
+
+No cabeçalho do Álbum, a etiqueta de situação fica ao lado do coração com a mesma altura dele (40px, texto de 15px), e os dois alinham pelo topo com a capa. Em listas e tabelas, a etiqueta é a pequena (texto de 13px).
+
+### Escutas
+"Sua nota" é a opinião de agora, salva no toque. Cada escuta (data e hora, nota daquele dia, resenha de até 280 caracteres) passa por um diálogo e só grava em Salvar escuta; Editar reabre o mesmo diálogo, que também exclui. O histórico mostra a mais recente primeiro, com Primeira escuta e Reescuta.
+
+### Bloco trancado
+Contorno tracejado, cadeado na cor de destaque, título dizendo quando abre e uma frase de motivo; a Crítica tem "Revelar agora", com confirmação. O conteúdo trancado não fica no DOM.
+
+### Linha do tempo
+Capas em ordem de lançamento, ponto e ano embaixo, o disco atual centralizado e destacado em mostarda. Anos sem disco aparecem como "+N anos", e na jornada lateral um pontilhado vertical liga os anos.
+
+### Linha de resultado de busca
+Capa ou foto de 44px, nome em peso 600, metadado em tinta suave e, à direita, a situação ou o progresso. A linha ativa tem fundo elevado e contorno na cor de destaque. O menu tem abas Artistas e Álbuns; setas navegam, Enter abre e Esc fecha.
+
+### Faixa de aviso
+Largura total, borda inteira de 1px, ícone e texto, ações à direita. Variantes: QA (borda cobalto, "ambiente de testes"), aviso de backup (borda ocre) e erro (borda de erro).
+
+### Aviso com Desfazer
+No canto inferior esquerdo, invertido (fundo em tinta, texto no fundo), por 6 segundos; o tempo pausa com o mouse ou o foco. Desfazer sublinhado em cobalto (escuro) ou mostarda (claro). No celular, ocupa a largura toda.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use os tokens de tema em todo componente, para que o claro e o escuro funcionem sem exceções.
+- **Do** mantenha a mostarda sobre o cobalto só em texto de 24px ou mais, estrelas e foco (4,05:1).
+- **Do** dê a todo texto ao menos 4,5:1 e a todo contorno de controle ao menos 3:1, nos dois temas.
+- **Do** mostre a ordem de lançamento em toda lista de discos, com os anos pulados marcados.
+- **Do** use a capa gerada quando a capa faltar, nunca um espaço vazio.
+- **Do** respeite `prefers-reduced-motion`: a virada de conteúdo revelado (0,6s) e os deslizes do aviso somem.
+- **Do** use uma única curva de movimento, `cubic-bezier(.16,1,.3,1)`, entre 0,15s e 0,35s em estados, e 0,6s só para revelar conteúdo.
+
+### Don't:
+- **Don't** use o tema escuro de streaming com verde de destaque, nem as cores e marcas do Musicboard ou do Letterboxd.
+- **Don't** borre o que está trancado nem deixe o texto escondido no DOM; use o bloco trancado.
+- **Don't** ponha mais de um botão primário na mesma área.
+- **Don't** use Big Shoulders em parágrafos, botões ou rótulos.
+- **Don't** use rótulos em mono e caixa alta acima de títulos.
+- **Don't** dê sombra a cards, colunas ou tabelas.
+- **Don't** use o cobalto como fundo de seção no corpo da página.
