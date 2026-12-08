@@ -8,8 +8,19 @@ import { criarRoteador } from './rotas.tsx'
 const ambiente = ambienteDoModo(import.meta.env.MODE)
 const roteador = criarRoteador()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App ambiente={ambiente} roteador={roteador} />
-  </StrictMode>,
-)
+function desenhar() {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App ambiente={ambiente} roteador={roteador} />
+    </StrictMode>,
+  )
+}
+
+// Espera a fonte dos títulos para o título de cartaz não aparecer primeiro em
+// Arial e trocar na frente do usuário. A fonte é local e chega rápido; o limite
+// de 800ms garante que o app abre mesmo se ela falhar.
+const fonteDosTitulos = document.fonts
+  .load('800 1em "Big Shoulders Display"')
+  .catch(() => undefined)
+const limite = new Promise((resolver) => setTimeout(resolver, 800))
+void Promise.race([fonteDosTitulos, limite]).then(desenhar)

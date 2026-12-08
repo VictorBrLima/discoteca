@@ -1,25 +1,84 @@
-import { Link, Outlet } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, Outlet, useLocation } from 'react-router'
 import { useAmbiente } from '../contextoAmbiente'
+import { Logotipo } from './Logotipo'
 
-// Layout provisório: o definitivo vem do DESIGN.md (issue #6), antes da F1-5.
+// Topo fixo do DESIGN.md. A busca, a navegação (Biblioteca, Diário, Minhas
+// Músicas) e a troca de tema entram com as telas delas, a partir da F1-5.
 export function Layout() {
   const { faixaQA } = useAmbiente()
+  const { pathname } = useLocation()
+  const conteudo = useRef<HTMLElement>(null)
+  const primeiraTela = useRef(true)
+
+  // Ao trocar de tela, o foco vai para o título dela: quem usa leitor de tela
+  // ouve onde chegou, e o Tab recomeça do conteúdo novo. Na primeira tela o
+  // foco fica onde o navegador o pôs.
+  useEffect(() => {
+    if (primeiraTela.current) {
+      primeiraTela.current = false
+      return
+    }
+    conteudo.current?.querySelector<HTMLElement>('h1')?.focus()
+  }, [pathname])
 
   return (
-    <div className="min-h-dvh bg-stone-50 text-stone-900">
+    <div className="min-h-dvh">
+      <a
+        href="#conteudo"
+        onClick={(evento) => {
+          // As rotas usam o #, então o atalho move o foco em vez de navegar.
+          evento.preventDefault()
+          conteudo.current?.focus()
+        }}
+        className="sr-only z-[60] rounded-md bg-primario px-4 py-2 tipo-rotulo text-primario-tinta focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Pular para o conteúdo
+      </a>
       {faixaQA && (
-        <p className="bg-amber-400 px-4 py-1 text-center text-sm font-semibold text-stone-900">
-          QA: ambiente de testes. Os dados daqui não se misturam com os reais.
-        </p>
+        <div className="border-b border-cobalto bg-faixa-qa">
+          <p className="conteudo flex items-center gap-3 py-2.5 tipo-pequeno">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              className="size-5 flex-none fill-none stroke-destaque"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M9 3h6M10 3v6l-5 9.5A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3M7.5 15h9" />
+            </svg>
+            QA: ambiente de testes. Os dados daqui não se misturam com os reais.
+          </p>
+        </div>
       )}
-      <header className="border-b border-stone-200">
-        <div className="mx-auto max-w-3xl px-4 py-4">
-          <Link to="/" className="text-lg font-bold tracking-tight">
-            Discoteca
+      <header className="sticky top-0 z-50 border-b border-linha bg-fundo">
+        <div className="conteudo flex min-h-[68px] items-center gap-4">
+          <Link
+            to="/"
+            aria-label="Discoteca, Início"
+            className="inline-flex rounded-sm py-1"
+          >
+            <Logotipo />
           </Link>
+          {faixaQA && (
+            // A faixa some ao rolar; a etiqueta fica no topo fixo.
+            <abbr
+              title="Ambiente de testes"
+              className="rounded-sm border border-cobalto bg-faixa-qa px-2 py-0.5 text-[13px] leading-5 font-semibold no-underline"
+            >
+              QA
+            </abbr>
+          )}
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <main
+        ref={conteudo}
+        id="conteudo"
+        tabIndex={-1}
+        className="conteudo pt-12 pb-16 outline-none max-[760px]:pt-8"
+      >
         <Outlet />
       </main>
     </div>
