@@ -17,7 +17,11 @@ let mb: MusicBrainz
 beforeEach(() => {
   cache = new Cache('teste-musicbrainz')
   mb = criarMusicBrainz(
-    criarCliente({ cache, filas: { MusicBrainz: new Fila(0) }, esperaBaseMs: 0 }),
+    criarCliente({
+      cache,
+      filas: { MusicBrainz: new Fila(0) },
+      esperaBaseMs: 0,
+    }),
   )
 })
 afterEach(async () => {
@@ -46,7 +50,11 @@ describe('MusicBrainz', () => {
 
     expect(r.dado).toHaveLength(39)
     expect(r.dado.map((e) => e.id)).toEqual(edicoes.releases.map((e) => e.id))
-    expect(pedidos.map((u) => u.searchParams.get('offset'))).toEqual(['0', '15', '30'])
+    expect(pedidos.map((u) => u.searchParams.get('offset'))).toEqual([
+      '0',
+      '15',
+      '30',
+    ])
     for (const u of pedidos) {
       expect(u.searchParams.get('release-group')).toBe(OK_COMPUTER)
       expect(u.searchParams.get('inc')).toBe('url-rels release-groups')
@@ -57,10 +65,13 @@ describe('MusicBrainz', () => {
   it('traz as faixas só da edição exibida', async () => {
     const pedidos: URL[] = []
     servidor.use(
-      http.get(`https://musicbrainz.org/ws/2/release/${EDICAO_1997}`, ({ request }) => {
-        pedidos.push(new URL(request.url))
-        return HttpResponse.json(faixas)
-      }),
+      http.get(
+        `https://musicbrainz.org/ws/2/release/${EDICAO_1997}`,
+        ({ request }) => {
+          pedidos.push(new URL(request.url))
+          return HttpResponse.json(faixas)
+        },
+      ),
     )
 
     const r = await mb.faixas(EDICAO_1997)

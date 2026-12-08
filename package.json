@@ -10,7 +10,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest",
-    "check": "oxlint && tsc -b && vitest run"
+    "check": "oxlint && prettier --check . && tsc -b && vitest run",
+    "formatar": "prettier --write ."
   },
   "dependencies": {
     "@fontsource/big-shoulders-display": "^5.3.1",

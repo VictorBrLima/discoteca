@@ -22,7 +22,9 @@ describe('Cache', () => {
   })
 
   it('guarda e lê a resposta, ainda no prazo', async () => {
-    await cache.guardar('url-discografia', 'discografia', { titulos: ['OK Computer'] })
+    await cache.guardar('url-discografia', 'discografia', {
+      titulos: ['OK Computer'],
+    })
     expect(await cache.ler('url-discografia')).toEqual({
       dado: { titulos: ['OK Computer'] },
       vencido: false,
@@ -40,7 +42,10 @@ describe('Cache', () => {
   it('o dado vencido continua guardado, para servir quando a rede falha', async () => {
     await cache.guardar('url-busca', 'busca', 'resultado')
     vi.setSystemTime(Date.now() + 30 * DIA)
-    expect(await cache.ler('url-busca')).toEqual({ dado: 'resultado', vencido: true })
+    expect(await cache.ler('url-busca')).toEqual({
+      dado: 'resultado',
+      vencido: true,
+    })
   })
 
   it('cada tipo tem a validade da especificação', () => {
@@ -63,7 +68,10 @@ describe('Cache', () => {
     await cache.guardar('url-busca', 'busca', 'antigo')
     vi.setSystemTime(Date.now() + 2 * DIA)
     await cache.guardar('url-busca', 'busca', 'novo')
-    expect(await cache.ler('url-busca')).toEqual({ dado: 'novo', vencido: false })
+    expect(await cache.ler('url-busca')).toEqual({
+      dado: 'novo',
+      vencido: false,
+    })
   })
 
   it('pode ser apagado a qualquer momento', async () => {

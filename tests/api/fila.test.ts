@@ -71,7 +71,9 @@ describe('Fila', () => {
     pedir('a')
     const cancelado = pedir('saiu da tela', { signal: controle.signal })
     pedir('c')
-    const conferencia = expect(cancelado).rejects.toMatchObject({ name: 'AbortError' })
+    const conferencia = expect(cancelado).rejects.toMatchObject({
+      name: 'AbortError',
+    })
 
     await vi.advanceTimersByTimeAsync(500)
     controle.abort()
@@ -85,7 +87,9 @@ describe('Fila', () => {
 
   it('sinal já cancelado é recusado na entrada', async () => {
     const fila = new Fila(1000)
-    await expect(fila.vez({ signal: AbortSignal.abort() })).rejects.toMatchObject({
+    await expect(
+      fila.vez({ signal: AbortSignal.abort() }),
+    ).rejects.toMatchObject({
       name: 'AbortError',
     })
   })
