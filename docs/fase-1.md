@@ -285,7 +285,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     - fila única de 1 req/s para todas as chamadas ao MusicBrainz;
     - duas prioridades: alta (busca e tela visível) e baixa (pré-carga e revalidação);
     - pedidos de uma tela que o usuário deixou são cancelados com `AbortSignal`, e buscas antigas saem da fila.
-  - **Outras fontes:** Wikipedia, Wikidata, ListenBrainz e Cover Art Archive não passam por essa fila, mas usam o mesmo cache e a mesma política de nova tentativa.
+  - **Outras fontes:** Wikipedia, Wikidata, ListenBrainz e Cover Art Archive não passam por essa fila, mas usam o mesmo cache e a mesma política de nova tentativa. O ListenBrainz tem fila própria, também de 1 req/s, porque o limite dele é o mesmo ([0014](decisoes/0014-identificacao-no-navegador.md)).
   - **Nova tentativa:**
     - até 4 tentativas para 503, 429, outros 5xx e erro de rede;
     - a espera é de 3 s × número da tentativa, ou o tempo do `Retry-After` quando ele vier;
@@ -293,7 +293,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     - é a política de `scripts/levantamento-spotify.mjs`;
     - o TanStack Query roda com `retry: false`, para não multiplicar as tentativas.
   - **Erro final:** `ErroApi`, com tipo `sem-rede`, `fora` ou `limite` (ver Erros).
-  - **Identificação:** navegadores não deixam o `fetch` definir o `User-Agent`. A F1-2 começa conferindo, na documentação atual, como um cliente de navegador se identifica no MusicBrainz e na Wikimedia (a Wikimedia aceita o cabeçalho `Api-User-Agent`), e ajusta a regra do `CLAUDE.md` com o resultado. O identificador é `Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)`.
+  - **Identificação** ([0014](decisoes/0014-identificacao-no-navegador.md)): Wikipedia e Wikidata recebem `Api-User-Agent: Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)`, e a API `action` recebe `origin=*`. MusicBrainz, ListenBrainz e Cover Art Archive não recebem cabeçalho próprio, porque o CORS deles recusa `Api-User-Agent` e o navegador não deixa o `fetch` definir o `User-Agent`.
   - **Cache:**
     - fica num banco próprio, separado do banco do usuário, para que mudar o cache nunca exija migrar dados do usuário; pode ser apagado a qualquer momento;
     - validade por tipo:
@@ -309,6 +309,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
 
     - as capas são imagens do Cover Art Archive e ficam no cache do próprio navegador;
     - a validade diz quando atualizar, não quando apagar: se a rede falha, o app serve o dado vencido e avisa.
+    - na F1-2, o dado vencido é atualizado na hora, com a prioridade de quem pediu. Mostrar o vencido primeiro e revalidar em segundo plano (prioridade baixa) entra na primeira entrega com hooks do TanStack Query (F1-5 ou F1-6).
   - **Edições de um álbum:**
     - uma consulta paginada (`release?release-group=<id>&inc=url-rels+release-groups&limit=100`), como no levantamento [0006](decisoes/0006-levantamento-links-do-spotify.md), em vez de uma consulta por edição;
     - as faixas (`inc=recordings`) só da edição exibida.
@@ -331,8 +332,10 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     | Tipo | Mensagem |
     | --- | --- |
     | `sem-rede` | “Sem internet. Mostrando o que já estava salvo.” |
-    | `fora` | “O <fonte> não respondeu. Tente de novo em alguns minutos.” |
+    | `fora` | “<fonte> não respondeu. Tente de novo em alguns minutos.” |
     | `limite` | “Muitas consultas seguidas. Aguarde alguns segundos.” |
+
+    Sem nada em cache, `sem-rede` não promete o que estava salvo: “Sem internet.” e, abaixo, “Este conteúdo ainda não foi salvo neste aparelho.”
 
 ### Termos
 
