@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import artista from '../fixtures/musicbrainz/artista-radiohead.json'
+import busca from '../fixtures/musicbrainz/busca-artista-radiohead.json'
+import discografia from '../fixtures/musicbrainz/discografia-radiohead.json'
+import { normalizar } from '../../src/dominio/texto'
+
+/** Um nome que aparece na resposta gravada, para o caso usar o dado real. */
+function daFixture(fixture: unknown, nome: string): string {
+  if (!JSON.stringify(fixture).includes(JSON.stringify(nome)))
+    throw new Error(`"${nome}" não está na fixture`)
+  return nome
+}
+
+describe('normalizar', () => {
+  it('"Beyoncé" vira "beyonce" (caso de aceite da busca)', () => {
+    expect(normalizar('Beyoncé')).toBe('beyonce')
+  })
+
+  it('tira acentos e til: "São Paulo" vira "sao paulo"', () => {
+    expect(normalizar(daFixture(busca, 'São Paulo'))).toBe('sao paulo')
+  })
+
+  it('apóstrofo some, reto ou curvo: "Ed O’Brien" vira "ed obrien"', () => {
+    expect(normalizar(daFixture(artista, 'Ed O’Brien'))).toBe('ed obrien')
+    expect(normalizar("Guns N' Roses")).toBe('guns n roses')
+  })
+
+  it('ponto some: "R.E.M." vira "rem"', () => {
+    expect(normalizar('R.E.M.')).toBe('rem')
+  })
+
+  it('a outra pontuação separa palavras', () => {
+    expect(normalizar('AC/DC')).toBe('ac dc')
+    expect(normalizar(daFixture(busca, 'Radiohead & Thom Yorke'))).toBe(
+      'radiohead thom yorke',
+    )
+    // Hífen Unicode (U+2010), vírgula e ponto no mesmo título.
+    expect(normalizar(daFixture(discografia, 'B‐Sides, Vol. 1'))).toBe(
+      'b sides vol 1',
+    )
+  })
+
+  it('espaços repetidos e nas pontas somem', () => {
+    expect(normalizar('  Kid   A ')).toBe('kid a')
+  })
+
+  it('letras de outros alfabetos ficam como estão', () => {
+    expect(normalizar(daFixture(busca, '电台司令'))).toBe('电台司令')
+    expect(normalizar(daFixture(busca, 'レディオヘッド'))).toBe(
+      'レディオヘッド',
+    )
+  })
+})
