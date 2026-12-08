@@ -10,8 +10,13 @@ Regras de julgamento para a revisão. As regras mecânicas ficam no `npm run che
   - cliente das APIs: o que a rede e o cache fazem ("503 tenta de novo depois de 3 s × número da tentativa").
 
   O `describe` pode nomear o módulo; cada `it` diz o comportamento. Testes das próprias ferramentas de teste (como `tests/ferramentas.test.ts`) são exceção declarada no topo do arquivo.
-- **Fixtures são respostas gravadas** das APIs reais, guardadas em `tests/fixtures` com o nome do recurso. Uma fixture escrita à mão diz isso no nome (começa com `exemplo`) e não sustenta regra de domínio.
-- **O valor esperado vem da especificação ou de um exemplo real**, nunca recalculado do jeito que o código calcula.
+- **Fixtures são respostas gravadas** das APIs reais, guardadas em `tests/fixtures` com o nome do recurso e gravadas com `scripts/gravar-fixture.mjs`. Um arquivo de fixture escrito à mão diz isso no nome (começa com `exemplo`) e não sustenta regra de domínio.
+- **Entrada montada no próprio teste isola um caso;** a regra também tem pelo menos um caso sobre fixture gravada. Objetos criados dentro do `it` ou por um auxiliar do arquivo de teste não são fixtures.
+- **O valor esperado vem da especificação ou de um exemplo real**, nunca recalculado do jeito que o código calcula. Numa regra migrada sem mudança do protótipo, o esperado pode vir da função do protótipo rodada sobre a fixture, e um comentário no teste diz isso.
+
+## Domínio
+
+- **As telas usam as regras de `src/dominio`.** Um cálculo de regra feito num componente (filtrar disco original, ordenar por data, escolher o próximo disco ou o link do Spotify) vira função em `src/dominio`, com teste de entrada e saída.
 
 ## Rede
 

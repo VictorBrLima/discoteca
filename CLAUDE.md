@@ -25,6 +25,6 @@ Especificação da fase atual: [docs/fase-1.md](docs/fase-1.md). Leia antes de i
 
 - **Toda chamada externa passa por `cliente.obter`** ([src/api/cliente.ts](src/api/cliente.ts)), que aplica o cache, a fila de 1 req/s (MusicBrainz e ListenBrainz), as novas tentativas e a identificação de cada fonte ([0014](docs/decisoes/0014-identificacao-no-navegador.md)). Um módulo de fonte novo segue o modelo de `src/api/musicbrainz.ts`.
 - **Interface em português.** Todo texto visível ao usuário (rótulos, mensagens, erros) fica em português do Brasil. Nomes no código podem ficar em português, seguindo as pastas (`telas`, `componentes`).
-- **Testes sem rede.** Use as respostas gravadas em `tests/fixtures` com MSW; testes ponta a ponta (Playwright) ficam em `tests/e2e`.
+- **Testes sem rede.** Use as respostas gravadas em `tests/fixtures` (grave novas com `scripts/gravar-fixture.mjs`) com MSW; testes ponta a ponta (Playwright) ficam em `tests/e2e`.
 - **Decisões de rumo** viram uma nota curta em `docs/decisoes/`.
 - **Bibliotecas mais novas que a documentação.** React Router 8, Vite 8, Vitest 5, MSW 3 e TypeScript 7: confirme a API nos tipos de `node_modules`, porque o Context7 pode servir a documentação de versões anteriores (o MSW 3, por exemplo, trocou `onUnhandledRequest` por `onUnhandledFrame`).
