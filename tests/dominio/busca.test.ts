@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { casar, prepararConsulta } from '../../src/dominio/busca'
+import {
+  acrescentarRemotos,
+  casar,
+  prepararConsulta,
+  resultadosLocais,
+  type Candidato,
+  type Consulta,
+} from '../../src/dominio/busca'
 import { normalizar } from '../../src/dominio/texto'
 
 /** Um item como o do índice: o nome e o nome normalizado. */
@@ -144,5 +151,139 @@ describe('nomes que normalizam para texto vazio', () => {
 
   it('um texto com letras não acha um nome só de símbolos', () => {
     naoAcha('divide', '÷')
+  })
+})
+
+function doIndice(mbid: string, nome: string, posicao: number): Candidato {
+  return { mbid, ...item(nome), posicao }
+}
+
+/** Fonte de itens do usuário de teste: jornadas, escutas, ♥ e abertos antes. */
+function doUsuario(mbid: string, nome: string): Candidato {
+  return { mbid, ...item(nome), doUsuario: true }
+}
+
+function consulta(texto: string): Consulta {
+  return prepararConsulta(texto)!
+}
+
+const mbids = (lista: Array<{ mbid: string }>) => lista.map((r) => r.mbid)
+
+describe('resultadosLocais (ordem: usuário, qualidade, posição)', () => {
+  it('itens do usuário vêm primeiro, mesmo com casamento pior', () => {
+    const resultado = resultadosLocais(
+      consulta('radio'),
+      [doUsuario('video-radio', 'Video Radio')],
+      [doIndice('radiohead', 'Radiohead', 1)],
+    )
+    expect(mbids(resultado)).toEqual(['video-radio', 'radiohead'])
+  })
+
+  it('depois, a qualidade do casamento, mesmo contra a posição no índice', () => {
+    const resultado = resultadosLocais(
+      consulta('never'),
+      [],
+      [
+        doIndice('smells', 'Smells Never', 1),
+        doIndice('nevermind', 'Nevermind', 50),
+      ],
+    )
+    expect(mbids(resultado)).toEqual(['nevermind', 'smells'])
+  })
+
+  it('com a mesma qualidade, a melhor posição no índice vem antes', () => {
+    const resultado = resultadosLocais(
+      consulta('r'),
+      [],
+      [
+        doIndice('rihanna', 'Rihanna', 30),
+        doIndice('radiohead', 'Radiohead', 1),
+        doIndice('rammstein', 'Rammstein', 12),
+      ],
+    )
+    expect(mbids(resultado)).toEqual(['radiohead', 'rammstein', 'rihanna'])
+  })
+
+  it('entre itens do usuário, também vale a qualidade do casamento', () => {
+    const resultado = resultadosLocais(
+      consulta('mo'),
+      [doUsuario('modest', 'Modest Mouse'), doUsuario('mo', 'MØ')],
+      [],
+    )
+    expect(mbids(resultado)).toEqual(['mo', 'modest'])
+  })
+
+  it('um item que está no índice e na história do usuário aparece uma vez, como do usuário', () => {
+    const resultado = resultadosLocais(
+      consulta('radio'),
+      [doUsuario('radiohead', 'Radiohead')],
+      [
+        doIndice('radiohead', 'Radiohead', 1),
+        doIndice('radio', 'Radio Ga Ga', 9),
+      ],
+    )
+    expect(mbids(resultado)).toEqual(['radiohead', 'radio'])
+    expect(resultado[0].doUsuario).toBe(true)
+  })
+
+  it('o que não casa fica de fora', () => {
+    const resultado = resultadosLocais(
+      consulta('beyonse'),
+      [doUsuario('radiohead', 'Radiohead')],
+      [doIndice('beyonce', 'Beyoncé', 99), doIndice('bjork', 'Björk', 80)],
+    )
+    expect(mbids(resultado)).toEqual(['beyonce'])
+  })
+
+  it('para no limite, depois de ordenar', () => {
+    const resultado = resultadosLocais(
+      consulta('r'),
+      [],
+      [
+        doIndice('rihanna', 'Rihanna', 30),
+        doIndice('radiohead', 'Radiohead', 1),
+        doIndice('rammstein', 'Rammstein', 12),
+      ],
+      2,
+    )
+    expect(mbids(resultado)).toEqual(['radiohead', 'rammstein'])
+  })
+})
+
+describe('acrescentarRemotos (história 6)', () => {
+  const locais = [
+    doIndice('radiohead', 'Radiohead', 1),
+    doIndice('rammstein', 'Rammstein', 12),
+  ]
+  const remoto = (mbid: string) => ({
+    ...doIndice(mbid, mbid, 0),
+    posicao: undefined,
+  })
+
+  it('os que já estavam na tela ficam nos mesmos lugares, e os remotos entram abaixo na ordem do MusicBrainz', () => {
+    const resultado = acrescentarRemotos(locais, [remoto('b'), remoto('a')])
+    expect(resultado[0]).toBe(locais[0])
+    expect(resultado[1]).toBe(locais[1])
+    expect(mbids(resultado)).toEqual(['radiohead', 'rammstein', 'b', 'a'])
+  })
+
+  it('descarta o remoto com um MBID já mostrado', () => {
+    const resultado = acrescentarRemotos(locais, [
+      remoto('radiohead'),
+      remoto('a'),
+    ])
+    expect(mbids(resultado)).toEqual(['radiohead', 'rammstein', 'a'])
+  })
+
+  it('um MBID repetido na resposta do MusicBrainz aparece uma vez', () => {
+    const resultado = acrescentarRemotos([], [remoto('a'), remoto('a')])
+    expect(mbids(resultado)).toEqual(['a'])
+  })
+
+  it('até 25 remotos', () => {
+    const remotos = Array.from({ length: 30 }, (_, i) => remoto(`r${i}`))
+    const resultado = acrescentarRemotos(locais, remotos)
+    expect(resultado).toHaveLength(2 + 25)
+    expect(resultado.at(-1)!.mbid).toBe('r24')
   })
 })

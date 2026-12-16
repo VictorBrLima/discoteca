@@ -126,3 +126,70 @@ export function casar(consulta: Consulta, item: Comparavel): number | null {
   }
   return erros === 0 ? COMECO_DE_PALAVRAS : COM_ERRO + erros
 }
+
+/** Um candidato da camada local: do índice ou dos itens do usuário. */
+export interface Candidato extends Comparavel {
+  mbid: string
+  /** Posição no índice (1 = o mais ouvido); itens só do usuário não têm. */
+  posicao?: number
+  /** Faz parte da história do usuário: jornada, escuta, ♥ ou aberto antes. */
+  doUsuario?: boolean
+}
+
+/** Quantos resultados do MusicBrainz entram abaixo dos locais. */
+export const LIMITE_REMOTOS = 25
+
+/**
+ * A camada local de uma aba, já ordenada (fase-1.md, Busca, "Ordem dos
+ * resultados"): os itens do usuário primeiro, depois a qualidade do
+ * casamento, depois a posição no índice. Um MBID que está nas duas listas
+ * aparece uma vez, como item do usuário.
+ */
+export function resultadosLocais<T extends Candidato>(
+  consulta: Consulta,
+  doUsuario: readonly T[],
+  doIndice: readonly T[],
+  limite = Infinity,
+): T[] {
+  const vistos = new Set<string>()
+  const casados: Array<{ candidato: T; qualidade: number }> = []
+  for (const candidato of [...doUsuario, ...doIndice]) {
+    if (vistos.has(candidato.mbid)) continue
+    const qualidade = casar(consulta, candidato)
+    if (qualidade === null) continue
+    vistos.add(candidato.mbid)
+    casados.push({ candidato, qualidade })
+  }
+  const usuario = (c: T) => (c.doUsuario ? 0 : 1)
+  const posicao = (c: T) => c.posicao ?? Infinity
+  return casados
+    .sort(
+      (a, b) =>
+        usuario(a.candidato) - usuario(b.candidato) ||
+        a.qualidade - b.qualidade ||
+        posicao(a.candidato) - posicao(b.candidato),
+    )
+    .slice(0, limite)
+    .map((c) => c.candidato)
+}
+
+/**
+ * Os resultados do MusicBrainz abaixo dos que já estão na tela, sem mudar a
+ * posição deles (história 6): na ordem do MusicBrainz, sem os MBIDs já
+ * mostrados, até o limite.
+ */
+export function acrescentarRemotos<T extends { mbid: string }>(
+  visiveis: readonly T[],
+  remotos: readonly T[],
+  limite = LIMITE_REMOTOS,
+): T[] {
+  const vistos = new Set(visiveis.map((v) => v.mbid))
+  const novos: T[] = []
+  for (const remoto of remotos) {
+    if (novos.length >= limite) break
+    if (vistos.has(remoto.mbid)) continue
+    vistos.add(remoto.mbid)
+    novos.push(remoto)
+  }
+  return [...visiveis, ...novos]
+}
