@@ -245,11 +245,11 @@ As fontes entram no app como pacotes locais, não por CDN: o site é estático e
 ## Layout
 
 - **Contêiner:** largura máxima de 1440px, com margem lateral de clamp(16px, 3,4vw, 48px).
-- **Topo:** fixo no alto. No computador fica sempre visível; no celular (até 760px), em que ocupa duas linhas, some ao rolar para baixo e volta ao rolar para cima. A busca vive só no topo, e o menu de resultados abre embaixo do campo.
+- **Topo:** fixo no alto. No computador fica sempre visível; no celular (até 760px), em que ocupa duas linhas, some ao rolar para baixo e volta ao rolar para cima (ainda não implementado: até lá, o topo fica fixo também no celular). A busca vive só no topo: no computador, um campo de até 460px encostado à direita; no celular, uma linha própria abaixo do logotipo. O menu de resultados abre embaixo do campo, alinhado pela direita dele, com até 520px (no celular, a largura do campo).
 - **Cabeçalho em faixa** (Artista e Álbum): Voltar no alto; depois três colunas: capa (240px) ou LP do artista (200px), o texto, e a coluna "Sua jornada" (260px) separada por um fio vertical. Até 1180px, a coluna da jornada desce para baixo do texto, em linha; no celular, a capa tem 96px.
 - **Álbum:** abaixo da faixa, a jornada lateral (280px, fixa abaixo do topo e com rolagem própria) e o conteúdo: situação em linha, depois Sua escuta/Crítica e Faixas lado a lado (Faixas com 400px), depois Sobre o disco. Até 1000px, a jornada vira uma fileira horizontal acima do conteúdo.
 - **Artista:** a Visão geral tem o conteúdo à esquerda e a ficha à direita (300px). Abre sempre na Visão geral.
-- **Início:** "Continue sua jornada" em três cards de largura total. Cada card tem só o essencial: a aba cobalto com o nome do artista (link para o Artista), a capa e o título (links para o disco), o ano com a posição ("1972 · Disco 5 de 12") e um único botão, Ouvir no Spotify. Sulcos e contagem de ouvidos ficam no Artista e no Álbum. Sem dados (antes da busca e das jornadas), o Início mostra "Disco por disco", a regra da opinião primeiro com o cadeado, o disco de sulcos vazio e o ritual em três passos. Abaixo dos cards, a coluna principal e a coluna de novidades (320px), que acompanha a rolagem até o fim e para ali.
+- **Início:** "Continue sua jornada" em três cards de largura total. Cada card tem só o essencial: a aba cobalto com o nome do artista (link para o Artista), a capa e o título (links para o disco), o ano com a posição ("1972 · Disco 5 de 12") e um único botão, Ouvir no Spotify. Sulcos e contagem de ouvidos ficam no Artista e no Álbum. Sem dados (antes da busca e das jornadas), o Início mostra "Disco por disco", o botão secundário "Buscar um artista" (que só leva o foco ao campo do topo: a busca continua uma só), a regra da opinião primeiro com o cadeado, o disco de sulcos vazio e o ritual em três passos. No computador, o disco (260px) fica à esquerda do texto e junto dele, num bloco só; no celular, menor, acima do título. Abaixo dos cards, a coluna principal e a coluna de novidades (320px), que acompanha a rolagem até o fim e para ali.
 - **Ritmo:** 8px de base (4, 8, 12, 16, 24, 32, 40, 48, 56, 64). Entre seções, 48 a 64px; dentro de blocos, 16 a 24px.
 - **Pontos de quebra:** 1180px (colunas laterais descem), 1000px (jornada lateral vira fileira), 760px (celular), 480px (listas sem coluna de números).
 - **Listas que rolam por dentro:** faixas (10 à vista), resenhas da jornada, histórico de escutas e linha do tempo. A página não cresce por causa delas.
@@ -299,7 +299,7 @@ Cantos levemente arredondados e consistentes: 6px em botões, campos, cards, men
 - **Seletor de edição:** no cabeçalho do Álbum, um seletor padrão que mostra a edição inteira; dentro da faixa, com fundo cobalto fundo e borda cobalto claro.
 
 ### Navigation
-- **Topo:** logotipo, busca, Início, Biblioteca, Diário, Minhas Músicas e troca de tema. Link ativo em tinta com sublinhado de 2px na cor de destaque. Cada parte entra com a sua tela; até a F1-5, o topo tem só o logotipo. No QA, uma etiqueta "QA" fica ao lado do logotipo, porque a faixa de aviso some ao rolar, e o título da aba começa com "QA ·".
+- **Topo:** logotipo, busca, Início, Biblioteca, Diário, Minhas Músicas e troca de tema. Link ativo em tinta com sublinhado de 2px na cor de destaque. Cada parte entra com a sua tela: a busca entrou na F1-5; os links entram com as suas telas. No QA, uma etiqueta "QA" fica ao lado do logotipo, porque a faixa de aviso some ao rolar, e o título da aba começa com "QA ·".
 - **Logotipo:** três sulcos em semicírculo sobre "Disco·Teca", em Big Shoulders 800 a 22px (18px no celular), com o ponto no eixo dos sulcos em mostarda (ocre no claro). É marca, não texto: fica fora da escala tipográfica. O favicon é o mesmo desenho reduzido para 16px: dois sulcos grossos e o ponto sobre um quadrado cobalto.
 - **Abas:** texto de 16px em peso 600, sublinhado de 2px na ativa; dentro da faixa, as inativas em cobalto claro. Teclado: setas, Home e End.
 - **Voltar:** no alto de Artista e Álbum, com o nome da tela de destino. Volta pelo caminho percorrido; quem entra direto por um link volta à tela de cima (Álbum → Artista → Início).
@@ -332,7 +332,7 @@ Contorno tracejado, cadeado na cor de destaque, título dizendo quando abre e um
 Capas em ordem de lançamento, ponto e ano embaixo, o disco atual centralizado e destacado em mostarda. Anos sem disco aparecem como "+N anos", e na jornada lateral um pontilhado vertical liga os anos.
 
 ### Linha de resultado de busca
-Capa ou foto de 44px, nome em peso 600, metadado em tinta suave e, à direita, a situação ou o progresso. A linha ativa tem fundo elevado e contorno na cor de destaque. O menu tem abas Artistas e Álbuns; setas navegam, Enter abre e Esc fecha.
+Capa ou foto de 44px, nome em peso 600, metadado em tinta suave e, à direita, a situação ou o progresso. A linha ativa tem fundo elevado e contorno na cor de destaque. O menu tem abas Artistas e Álbuns; setas navegam, Enter abre e Esc fecha. Enquanto o MusicBrainz responde, uma linha em texto pequeno e tinta suave ("Buscando no MusicBrainz…", depois de 6 s "Está demorando…") fica acima das linhas de esqueleto.
 
 ### Faixa de aviso
 Largura total, borda inteira de 1px, ícone e texto, ações à direita. Variantes: QA (borda cobalto, "ambiente de testes"), aviso de backup (borda ocre) e erro (borda de erro).

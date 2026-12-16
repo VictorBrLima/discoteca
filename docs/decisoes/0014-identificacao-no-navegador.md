@@ -9,6 +9,7 @@ O `fetch` do navegador não deixa definir o `User-Agent` (o Chrome o descarta se
 | MusicBrainz | Exige `User-Agent` descritivo; nada sobre clientes de navegador; limite de 1 req/s por IP, 503 ao estourar | `Authorization, Content-Type, User-Agent`, sem `Access-Control-Max-Age` |
 | Wikipedia e Wikidata (API `action`) | Navegador manda o `User-Agent` dele, “isso não viola a política”; pede `Api-User-Agent` | `api-user-agent`, só com `origin=*` na URL |
 | Wikipedia (API REST, `rest_v1`) | Idem | `api-user-agent` entre outros |
+| Wikidata (SPARQL, `query.wikidata.org`; conferido em 16 dez 2026, F1-5) | Idem | `api-user-agent` entre outros, com `Access-Control-Allow-Origin: *` e sem `Access-Control-Max-Age` |
 | ListenBrainz | Exige `User-Agent`; limite de 1 chamada por segundo, 429 ao estourar | `Authorization, Content-Type` |
 | Cover Art Archive | Sem limite hoje, sem exigência de identificação | Sem cabeçalhos extras |
 

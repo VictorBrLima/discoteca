@@ -1,8 +1,9 @@
 import { Sulcos } from '../componentes/Sulcos'
+import { ID_DO_CAMPO_DA_BUSCA } from '../componentes/busca/Busca'
 import { useTituloDaPagina } from '../tituloDaPagina'
 
-// Início sem dados: a busca entra na F1-5; "Continue sua jornada" e
-// "Quero ouvir", na F1-8 e na F1-10. Até lá, o Início explica o ritual.
+// Início sem dados: a busca fica no topo (F1-5); "Continue sua jornada" e
+// "Quero ouvir" entram na F1-8 e na F1-10. Até lá, o Início explica o ritual.
 const PASSOS = [
   {
     titulo: 'Escolha um artista',
@@ -24,7 +25,15 @@ export function Inicio() {
 
   return (
     <section aria-labelledby="inicio-titulo">
-      <div className="grid items-center gap-x-16 md:grid-cols-[minmax(0,40rem)_auto]">
+      <div className="grid items-center gap-x-12 md:grid-cols-[auto_minmax(0,40rem)] md:justify-start">
+        {/* No computador, o disco fica à esquerda do texto, junto dele. */}
+        <Sulcos
+          ouvidos={0}
+          atual={0}
+          total={12}
+          tamanho={260}
+          className="hidden md:block"
+        />
         <div>
           <Sulcos
             ouvidos={0}
@@ -41,10 +50,30 @@ export function Inicio() {
             Disco por disco
           </h1>
           <p className="mt-5 tipo-rotulo">
-            A busca de artistas ainda não abriu. Quando abrir, você começa por
-            aqui.
+            Percorra a obra de um artista na ordem em que os discos saíram.
           </p>
-          <p className="mt-4 flex items-start gap-3 text-tinta-suave">
+          {/* A busca é uma só, no topo: o botão só leva o foco até ela. */}
+          <button
+            type="button"
+            onClick={() =>
+              document.getElementById(ID_DO_CAMPO_DA_BUSCA)?.focus()
+            }
+            className="mt-6 inline-flex min-h-11 items-center gap-2.5 rounded-md border border-contorno px-[18px] tipo-rotulo transition-colors hover:border-tinta hover:bg-superficie"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              className="size-5 flex-none fill-none stroke-current"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            Buscar um artista
+          </button>
+          <p className="mt-6 flex items-start gap-3 text-tinta-suave">
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"
@@ -61,13 +90,6 @@ export function Inicio() {
             abrem depois que você o ouve.
           </p>
         </div>
-        <Sulcos
-          ouvidos={0}
-          atual={0}
-          total={12}
-          tamanho={200}
-          className="hidden md:block"
-        />
       </div>
       <ol className="mt-12 grid gap-x-10 gap-y-8 border-t border-linha pt-8 md:grid-cols-3">
         {PASSOS.map((passo, i) => (

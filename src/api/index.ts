@@ -8,6 +8,7 @@ import { Fila } from './fila'
 import { criarIndice } from './indice'
 import indiceAtual from './indice-atual.json'
 import { criarMusicBrainz } from './musicbrainz'
+import { criarWikidata } from './wikidata'
 
 // O Vitest roda no modo "test", que não é um ambiente publicado.
 const modo = import.meta.env.MODE
@@ -26,6 +27,7 @@ export const cliente = criarCliente({
 })
 
 export const musicbrainz = criarMusicBrainz(cliente)
+export const wikidata = criarWikidata(cliente)
 
 // O arquivo do índice sai de scripts/gerar-indice.mjs; a base faz o mesmo
 // código baixar de /, /discoteca/qa/ ou /discoteca/.

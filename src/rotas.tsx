@@ -1,5 +1,7 @@
 import { createHashRouter } from 'react-router'
 import { Layout } from './componentes/Layout'
+import { Album } from './telas/Album'
+import { Artista } from './telas/Artista'
 import { Inicio } from './telas/Inicio'
 import { NaoEncontrada } from './telas/NaoEncontrada'
 
@@ -13,6 +15,8 @@ export function criarRoteador() {
       Component: Layout,
       children: [
         { index: true, Component: Inicio },
+        { path: 'artista/:mbid', Component: Artista },
+        { path: 'album/:id', Component: Album },
         { path: '*', Component: NaoEncontrada },
       ],
     },

@@ -1,0 +1,168 @@
+// A busca em duas camadas (decisão 0007, fase-1.md, Busca): a camada local
+// responde a cada tecla; o MusicBrainz entra depois de 0,2 s sem digitação,
+// só para a aba ativa e só para o texto mais recente, abaixo dos locais.
+
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { ErroApi } from '../../api'
+import {
+  acrescentarRemotos,
+  prepararConsulta,
+  resultadosLocais,
+} from '../../dominio/busca'
+import {
+  useFontesDaBusca,
+  type AlbumDoUsuario,
+  type ArtistaDoUsuario,
+} from './fontes'
+import {
+  albumDoIndice,
+  albunsDoMusicBrainz,
+  artistaDoIndice,
+  artistasDoMusicBrainz,
+  type Aba,
+  type ResultadoDaBusca,
+} from './resultados'
+
+/** Pausa na digitação antes de consultar o MusicBrainz. */
+export const PAUSA_MS = 200
+/** Resultados locais por aba; os do MusicBrainz vêm abaixo, até 25. */
+export const LIMITE_LOCAIS = 8
+/** Sem resposta do MusicBrainz depois disto, o aviso diz que está demorando. */
+export const AVISO_DE_DEMORA_MS = 6000
+
+export interface EstadoDaBusca {
+  resultados: ResultadoDaBusca[]
+  /** O MusicBrainz ainda não respondeu para o texto atual. */
+  buscandoRemotos: boolean
+  /** A camada do MusicBrainz falhou; os locais continuam. */
+  erroRemoto: ErroApi | null
+  /** O MusicBrainz passou do tempo do aviso de demora sem responder. */
+  demorando: boolean
+}
+
+/**
+ * Os resultados da aba para o texto digitado. `ativa` liga o download do
+ * índice, que acontece ao entrar no campo, antes da primeira tecla.
+ */
+export function useBusca(
+  texto: string,
+  aba: Aba,
+  ativa: boolean,
+): EstadoDaBusca {
+  const {
+    indice,
+    musicbrainz,
+    wikidata,
+    itensDoUsuario,
+    avisoDeDemoraMs = AVISO_DE_DEMORA_MS,
+  } = useFontesDaBusca()
+  const consulta = useMemo(() => prepararConsulta(texto), [texto])
+  const textoLimpo = texto.trim()
+
+  const { data: dadosDoIndice } = useQuery({
+    queryKey: ['indice'],
+    queryFn: () => indice.obter(),
+    enabled: ativa,
+    staleTime: Infinity,
+  })
+
+  const locais = useMemo<ResultadoDaBusca[]>(() => {
+    if (!consulta) return []
+    if (aba === 'artistas')
+      return resultadosLocais<ArtistaDoUsuario & { doUsuario?: boolean }>(
+        consulta,
+        itensDoUsuario.artistas.map((a) => ({ ...a, doUsuario: true })),
+        dadosDoIndice?.artistas ?? [],
+        LIMITE_LOCAIS,
+      ).map(artistaDoIndice)
+    return resultadosLocais<AlbumDoUsuario & { doUsuario?: boolean }>(
+      consulta,
+      itensDoUsuario.albuns.map((a) => ({ ...a, doUsuario: true })),
+      dadosDoIndice?.albuns ?? [],
+      LIMITE_LOCAIS,
+    ).map(albumDoIndice)
+  }, [consulta, aba, dadosDoIndice, itensDoUsuario])
+
+  // O texto só vai ao MusicBrainz depois da pausa.
+  const [textoEstavel, setTextoEstavel] = useState(textoLimpo)
+  useEffect(() => {
+    const relogio = setTimeout(() => setTextoEstavel(textoLimpo), PAUSA_MS)
+    return () => clearTimeout(relogio)
+  }, [textoLimpo])
+
+  const remota = useQuery({
+    queryKey: ['busca', aba, textoEstavel],
+    queryFn: async ({ signal }): Promise<ResultadoDaBusca[]> => {
+      if (aba === 'artistas') {
+        const r = await musicbrainz.buscarArtistas(textoEstavel, { signal })
+        return artistasDoMusicBrainz(r.dado)
+      }
+      const r = await musicbrainz.buscarAlbuns(textoEstavel, { signal })
+      return albunsDoMusicBrainz(r.dado)
+    },
+    enabled: ativa && textoEstavel !== '',
+    staleTime: Infinity,
+  })
+
+  // Resposta de um texto anterior não entra: só a do texto da tela.
+  const emDia = textoEstavel === textoLimpo
+  const remotos = emDia ? remota.data : undefined
+  const semFotos = useMemo(
+    () => (remotos ? acrescentarRemotos(locais, remotos) : locais),
+    [locais, remotos],
+  )
+
+  // Depois que o MusicBrainz responde, uma consulta ao Wikidata busca a foto
+  // dos artistas que não a têm. Falhou: ficam as iniciais, sem aviso.
+  const mbidsSemFoto = useMemo(
+    () =>
+      remotos
+        ? semFotos.flatMap((r) =>
+            r.aba === 'artistas' && !r.foto ? [r.mbid] : [],
+          )
+        : [],
+    [remotos, semFotos],
+  )
+  const { data: fotos } = useQuery({
+    queryKey: ['fotos', mbidsSemFoto],
+    queryFn: async ({ signal }) =>
+      (await wikidata.fotosDosArtistas(mbidsSemFoto, { signal })).dado,
+    enabled: mbidsSemFoto.length > 0,
+    staleTime: Infinity,
+  })
+  const resultados = useMemo(
+    () =>
+      fotos
+        ? semFotos.map((r) => {
+            const foto = r.aba === 'artistas' && !r.foto && fotos.get(r.mbid)
+            return foto ? { ...r, foto } : r
+          })
+        : semFotos,
+    [semFotos, fotos],
+  )
+
+  // Um pedido tirado da fila por um mais novo não é erro para a tela.
+  const erroRemoto =
+    emDia && remota.error instanceof ErroApi ? remota.error : null
+
+  const buscandoRemotos =
+    ativa && textoLimpo !== '' && !erroRemoto && (!emDia || !remota.data)
+
+  // O relógio do aviso recomeça a cada texto ou aba: a chave guarda para qual
+  // busca ele venceu, e uma busca nova não herda o aviso da anterior.
+  const chave = aba + '\n' + textoLimpo
+  const [demorouEm, setDemorouEm] = useState<string | null>(null)
+  useEffect(() => {
+    if (!buscandoRemotos) return
+    const relogio = setTimeout(() => setDemorouEm(chave), avisoDeDemoraMs)
+    return () => clearTimeout(relogio)
+  }, [buscandoRemotos, chave, avisoDeDemoraMs])
+
+  return {
+    resultados,
+    buscandoRemotos,
+    erroRemoto,
+    demorando: buscandoRemotos && demorouEm === chave,
+  }
+}

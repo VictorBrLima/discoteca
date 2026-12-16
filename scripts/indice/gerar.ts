@@ -9,11 +9,15 @@ import type {
   ArtistaDoIndice,
   IndiceDeBusca,
 } from '../../src/api/indice.ts'
+import {
+  fotosDaResposta,
+  urlDasFotos,
+  type RespostaDasFotos,
+} from '../../src/api/wikidata.ts'
 import { INTERVALO, obterJson, paginarRanking, type Rede } from '../rede.ts'
 import {
   artistasDosAlbuns,
   completarArtistas,
-  fotosDaResposta,
   montarAlbuns,
   montarArtistas,
   QUANTIDADE,
@@ -22,7 +26,6 @@ import {
   type ArtistaDoRanking,
   type ArtistaMB,
   type GrupoMB,
-  type RespostaDasFotos,
 } from './montar.ts'
 
 /** Até onde o ranking de álbuns é lido para juntar 1000 discos de estúdio. */
@@ -70,19 +73,6 @@ export function urlDosArtistas(ids: readonly string[]): string {
   url.searchParams.set('query', ids.map((id) => `arid:${id}`).join(' OR '))
   url.searchParams.set('limit', String(LOTE))
   url.searchParams.set('fmt', 'json')
-  return url.toString()
-}
-
-/** O SPARQL do Wikidata: a foto (P18) de cada artista pelo MBID (P434). */
-export function urlDasFotos(ids: readonly string[]): string {
-  const valores = ids.map((id) => JSON.stringify(id)).join(' ')
-  const consulta =
-    `SELECT ?mbid (SAMPLE(?imagem) AS ?foto) WHERE { ` +
-    `VALUES ?mbid { ${valores} } ?item wdt:P434 ?mbid ; wdt:P18 ?imagem . ` +
-    `} GROUP BY ?mbid`
-  const url = new URL('https://query.wikidata.org/sparql')
-  url.searchParams.set('format', 'json')
-  url.searchParams.set('query', consulta)
   return url.toString()
 }
 
