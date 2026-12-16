@@ -29,6 +29,11 @@ export function dataCompleta(data: Data): string | null {
   return `${ano}-${mes}-${dia}`
 }
 
+/** O ano da data, parcial ou completa; sem data, null. */
+export function anoDe(data: Data): number | null {
+  return data ? Number(data.slice(0, 4)) : null
+}
+
 /** Comparador para `sort` pela data completada, com as sem data no fim. */
 export function compararDatas(a: Data, b: Data): number {
   const da = dataCompleta(a)

@@ -7,6 +7,8 @@ export type Fonte =
   | 'Wikipedia'
   | 'Wikidata'
   | 'ListenBrainz'
+  /** Arquivos do próprio app, como o índice de busca. */
+  | 'Discoteca'
 
 export type TipoErro = 'sem-rede' | 'fora' | 'limite'
 

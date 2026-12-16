@@ -3,7 +3,7 @@
 // marca por data erra a edição digital posterior, e a correção é a #2.
 
 import type { EdicaoMB } from '../api/musicbrainz'
-import { compararDatas } from './datas'
+import { anoDe, compararDatas } from './datas'
 import { linkDaEdicao } from './spotify'
 
 export type MarcaDeReedicao = 'Remaster' | 'Edição especial' | 'Reedição'
@@ -18,8 +18,6 @@ export interface EdicaoComTitulo {
 const REMASTER = /remaster/
 const EDICAO_ESPECIAL =
   /deluxe|expanded|special|collector|anniversary|edition|edição|oknotok|bonus/
-
-const anoDe = (data?: string | null) => (data ? Number(data.slice(0, 4)) : null)
 
 /**
  * Marca pelo título e pela desambiguação; sem marca no texto, uma edição

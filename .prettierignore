@@ -3,6 +3,7 @@ tests/fixtures
 # Gerados.
 dist
 scripts/saida
+public/indice-busca-*.json
 coverage
 playwright-report
 test-results

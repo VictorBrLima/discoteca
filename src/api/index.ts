@@ -5,6 +5,8 @@ import { ambienteDoModo } from '../ambiente'
 import { Cache } from './cache'
 import { criarCliente } from './cliente'
 import { Fila } from './fila'
+import { criarIndice } from './indice'
+import indiceAtual from './indice-atual.json'
 import { criarMusicBrainz } from './musicbrainz'
 
 // O Vitest roda no modo "test", que não é um ambiente publicado.
@@ -25,6 +27,16 @@ export const cliente = criarCliente({
 
 export const musicbrainz = criarMusicBrainz(cliente)
 
+// O arquivo do índice sai de scripts/gerar-indice.mjs; a base faz o mesmo
+// código baixar de /, /discoteca/qa/ ou /discoteca/.
+export const indice = criarIndice({
+  cliente,
+  cache,
+  arquivo: indiceAtual.arquivo,
+  base: import.meta.env.BASE_URL,
+})
+
 export { ErroApi } from './erros'
 export type { Fonte, TipoErro } from './erros'
 export type { Resultado } from './cliente'
+export type { AlbumDoIndice, ArtistaDoIndice, IndiceDeBusca } from './indice'

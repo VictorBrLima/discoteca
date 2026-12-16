@@ -207,7 +207,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 | Risco | Efeito | Mitigação | Onde |
 | --- | --- | --- | --- |
 | MusicBrainz ocupado: em 6 dez 2026, metade das tentativas voltou 503, e o limite é 1 req/s ([0007](decisoes/0007-busca-em-duas-camadas.md)) | Telas lentas ou com erro | Camada local na busca; cache persistente; nova tentativa em 503 | F1-2, F1-5 |
-| Rankings de artistas e músicas do ListenBrainz devolveram página antirrobô ([0007](decisoes/0007-busca-em-duas-camadas.md)) | O índice local pode sair só com álbuns | Confirmar o acesso no início da F1-4; se falhar, o índice usa os 1000 álbuns e os artistas desses álbuns | F1-4 |
+| Verificação antirrobô na frente da API do ListenBrainz: intermitente, devolve 200 com uma página HTML e não libera com identificação (conferido em 8 e 15 dez 2026; relatos e fontes na [#7](https://github.com/VictorBrLima/discoteca/issues/7)) | O script do índice pode ficar sem ranking; no navegador, o pedido prévio do CORS também falha | Script: resposta que não é JSON para a geração sem gravar nada, e o dono roda de novo mais tarde; com o ranking de artistas indisponível, os artistas saem dos álbuns. App: o índice é opcional. O efeito nas primeiras impressões fica para decidir na F1-8 | F1-4, F1-8 |
 | Cobertura fraca do ListenBrainz e do Wikidata para artistas brasileiros e menores ([0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md)) | Primeiras impressões e crítica ausentes | Cada bloco some sem erro (histórias 31 e 59) | F1-8, F1-11 |
 | Cobertura de notas da crítica no Wikidata nunca medida | “Sem notas da crítica” pode ser o caso comum | Levantamento sobre os 1000 álbuns mais ouvidos, como o de [0006](decisoes/0006-levantamento-links-do-spotify.md), antes da F1-11 | Antes da F1-11 |
 | Regra de reedição por data ([0006](decisoes/0006-levantamento-links-do-spotify.md)) | Aviso falso de “reedição” em 21,7% do top 1000 | Pendência [#2](https://github.com/VictorBrLima/discoteca/issues/2); a F1-3 migra a regra atual com testes, e a correção entra antes da F1-9, a primeira entrega que mostra o aviso | Antes da F1-9 |
@@ -349,11 +349,15 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
 Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não sustenta uma busca fluida. Medido em 6 dez 2026, cada busca levou de 0,5 s a 1,2 s, e metade das tentativas voltou “servidor ocupado” (503), além do limite de 1 req/s. Por isso a busca tem duas camadas.
 
 - **Índice local (F1-4):**
-  - **Geração:** o script `scripts/gerar-indice.mjs` reaproveita a paginação do ranking do ListenBrainz de `scripts/levantamento-spotify.mjs` e gera `public/indice-busca-<AAAA-MM-DD>.json`.
-  - **Conteúdo:** até 1000 artistas e 1000 álbuns; as 1000 músicas entram na F1-15. Cada item tem MBID, nome, nome sem acentos, artista, ano e posição no ranking.
+  - **Geração:** `node scripts/gerar-indice.mjs` gera `public/indice-busca-<AAAA-MM-DD>.json` e grava em `src/api/indice-atual.json` o nome desse arquivo, que o app importa no build; o índice da data anterior é apagado. A paginação do ranking e a nova tentativa ficam em `scripts/rede.ts`, as mesmas do levantamento de `scripts/levantamento-spotify.mjs`. Toda a rede acontece antes de qualquer escrita: com o ranking de álbuns bloqueado, nada é gravado.
+  - **Álbuns:** os do ranking geral de álbuns do ListenBrainz que `tipoDeLancamento` classifica como disco de estúdio, com o tipo consultado no MusicBrainz em lotes de 100 (`release-group?query=rgid:A OR rgid:B …`). O script lê até 3000 posições do ranking para juntar 1000.
+  - **Conteúdo:** até 1000 artistas e 1000 álbuns; as 1000 músicas entram na F1-15. O formato fica em `src/api/indice.ts`:
+    - artista: MBID, nome, nome sem acentos e posição no ranking;
+    - álbum: MBID, nome, nome sem acentos, crédito do artista, MBID do primeiro artista, ano do primeiro lançamento e posição no ranking de álbuns, contando os que não são de estúdio.
+  - **Nome sem acentos:** `normalizar` (`src/dominio/texto.ts`), a mesma função que a busca aplica ao texto digitado.
   - **Atualização:** o dono do app roda o script de novo quando quiser.
-  - **Download:** o app baixa o arquivo na primeira busca, a partir de `import.meta.env.BASE_URL` (que funciona também em `/qa/`), e o guarda no banco do cache. Quando a data no nome do arquivo muda, a cópia guardada é trocada.
-  - **Alternativa:** se o ranking de artistas ou de músicas estiver bloqueado, o índice usa os álbuns e os artistas desses álbuns (ver Riscos).
+  - **Download:** o app baixa o arquivo na primeira busca, a partir de `import.meta.env.BASE_URL` (que funciona também em `/qa/`), pelo `cliente.obter`, e o guarda no banco do cache, sem prazo de validade. Quando a data no nome do arquivo muda, a cópia guardada é trocada. Sem rede, vale a cópia de uma versão anterior; sem nenhuma, a busca segue só com o MusicBrainz, sem erro. Antes da primeira geração, `indice-atual.json` tem `"arquivo": null`, e o app segue sem índice.
+  - **Alternativa:** se o ranking de artistas falhar (bloqueado pela verificação antirrobô ou fora do ar), o índice usa os artistas dos álbuns, cada um na posição do seu álbum mais bem colocado (ver Riscos).
 - **Camada local:** o índice e os itens do usuário. Os itens do usuário são:
   - artistas com jornada ou Quero ouvir;
   - discos com escuta ou status;

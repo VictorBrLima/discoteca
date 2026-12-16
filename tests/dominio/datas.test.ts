@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import discografia from '../fixtures/musicbrainz/discografia-radiohead.json'
 import {
+  anoDe,
   dataCompleta,
   foiLancado,
   formatarData,
@@ -18,6 +19,20 @@ describe('dataCompleta', () => {
     expect(dataCompleta('')).toBeNull()
     expect(dataCompleta(undefined)).toBeNull()
     expect(dataCompleta(null)).toBeNull()
+  })
+})
+
+describe('anoDe', () => {
+  it('lê o ano de data completa ou parcial', () => {
+    expect(anoDe('1997-06-16')).toBe(1997)
+    expect(anoDe('1997-06')).toBe(1997)
+    expect(anoDe('1997')).toBe(1997)
+  })
+
+  it('sem data devolve null', () => {
+    expect(anoDe('')).toBeNull()
+    expect(anoDe(undefined)).toBeNull()
+    expect(anoDe(null)).toBeNull()
   })
 })
 
