@@ -1,8 +1,12 @@
-// Regras do índice de busca, puras: recebem o que veio do ListenBrainz e do
-// MusicBrainz e devolvem os itens do arquivo. As regras de disco original,
-// ano e nome sem acentos são as de src/dominio, não uma cópia.
+// Regras do índice de busca, puras: recebem o que veio do ListenBrainz, do
+// MusicBrainz e do Wikidata e devolvem os itens do arquivo. As regras de
+// disco original, ano e nome sem acentos são as de src/dominio, não uma cópia.
 
-import type { AlbumDoIndice, ArtistaDoIndice } from '../../src/api/indice.ts'
+import type {
+  AlbumDoIndice,
+  ArtistaDoIndice,
+  IndiceDeBusca,
+} from '../../src/api/indice.ts'
 import { anoDe } from '../../src/dominio/datas.ts'
 import { normalizar } from '../../src/dominio/texto.ts'
 import { tipoDeLancamento } from '../../src/dominio/tipos.ts'
@@ -120,5 +124,87 @@ class ArtistasUnicos {
     if (this.vistos.has(mbid) || this.itens.length >= this.limite) return
     this.vistos.add(mbid)
     this.itens.push({ mbid, nome, nomeSemAcentos: normalizar(nome), posicao })
+  }
+}
+
+/** Um artista da busca do MusicBrainz (`artist?query=arid:…`). */
+export interface ArtistaMB {
+  id: string
+  name: string
+  country?: string | null
+  type?: string | null
+  disambiguation?: string | null
+}
+
+/** A resposta do SPARQL do Wikidata: MBID (P434) e imagem (P18). */
+export interface RespostaDasFotos {
+  results?: {
+    bindings: Array<{ mbid?: { value: string }; foto?: { value: string } }>
+  }
+}
+
+/** O começo da URL que o Wikidata dá a cada imagem do Commons. */
+const CAMINHO_DO_COMMONS = '/wiki/Special:FilePath/'
+
+/** MBID → nome do arquivo da foto no Commons, sem codificação de URL. */
+export function fotosDaResposta(
+  resposta: RespostaDasFotos,
+): Map<string, string> {
+  const fotos = new Map<string, string>()
+  for (const { mbid, foto } of resposta.results?.bindings ?? []) {
+    const [, arquivo] = foto?.value.split(CAMINHO_DO_COMMONS) ?? []
+    if (mbid && arquivo) fotos.set(mbid.value, decodeURIComponent(arquivo))
+  }
+  return fotos
+}
+
+/**
+ * País, tipo e desambiguação do MusicBrainz e a foto do Wikidata, em cada
+ * artista do índice. O que a fonte não tem fica de fora do item.
+ */
+export function completarArtistas(
+  artistas: readonly ArtistaDoIndice[],
+  artistasMB: readonly ArtistaMB[],
+  fotos: ReadonlyMap<string, string>,
+): ArtistaDoIndice[] {
+  const porId = new Map(artistasMB.map((a) => [a.id, a]))
+  return artistas.map((artista) => {
+    const mb = porId.get(artista.mbid)
+    const foto = fotos.get(artista.mbid)
+    return {
+      ...artista,
+      ...(mb?.country && { pais: mb.country }),
+      ...(mb?.type && { tipo: mb.type }),
+      ...(mb?.disambiguation && { desambiguacao: mb.disambiguation }),
+      ...(foto && { foto }),
+    }
+  })
+}
+
+/**
+ * Os itens de um índice já publicado, com o nome sem acentos refeito pelo
+ * `normalizar` atual. Os dados dos artistas ficam de fora: são consultados
+ * de novo.
+ */
+export function renormalizar(indice: IndiceDeBusca): {
+  artistas: ArtistaDoIndice[]
+  albuns: AlbumDoIndice[]
+} {
+  return {
+    artistas: indice.artistas.map(({ mbid, nome, posicao }) => ({
+      mbid,
+      nome,
+      nomeSemAcentos: normalizar(nome),
+      posicao,
+    })),
+    albuns: indice.albuns.map((album) => ({
+      mbid: album.mbid,
+      nome: album.nome,
+      nomeSemAcentos: normalizar(album.nome),
+      artista: album.artista,
+      artistaMbid: album.artistaMbid,
+      ano: album.ano,
+      posicao: album.posicao,
+    })),
   }
 }

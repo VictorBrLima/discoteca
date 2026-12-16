@@ -12,6 +12,16 @@ export interface ArtistaDoIndice {
   nomeSemAcentos: string
   /** Posição no ranking do ListenBrainz (1 = o mais ouvido). */
   posicao: number
+  // Os campos abaixo vêm do MusicBrainz e do Wikidata, na geração. Ficam de
+  // fora do arquivo quando a fonte não tem o dado, para ele não crescer à toa.
+  /** Código ISO do país, como o MusicBrainz escreve ("GB"). */
+  pais?: string
+  /** Tipo em inglês, como o MusicBrainz escreve ("Group", "Person"). */
+  tipo?: string
+  /** O texto que separa homônimos ("1980s–1990s US grunge band"). */
+  desambiguacao?: string
+  /** Nome do arquivo da foto no Wikimedia Commons (Wikidata P18). */
+  foto?: string
 }
 
 export interface AlbumDoIndice {
