@@ -87,6 +87,31 @@ function distanciaAoComeco(
   return Math.min(...antes)
 }
 
+/** As palavras de um nome, já separadas em letras, e o nome todo junto. */
+interface NomePreparado {
+  junto: string
+  /** As palavras e, por último, o nome junto, cada um como lista de letras. */
+  candidatas: string[][]
+}
+
+/**
+ * O nome preparado de cada item, guardado enquanto o item existir: o índice
+ * tem os mesmos objetos a cada tecla, e o trabalho de separar as palavras de
+ * 2000 nomes acontece uma vez só.
+ */
+const preparados = new WeakMap<Comparavel, NomePreparado>()
+
+function preparar(item: Comparavel): NomePreparado {
+  let preparado = preparados.get(item)
+  if (!preparado) {
+    const palavras = item.nomeSemAcentos.split(' ')
+    const junto = palavras.join('')
+    preparado = { junto, candidatas: [...palavras, junto].map((p) => [...p]) }
+    preparados.set(item, preparado)
+  }
+  return preparado
+}
+
 /**
  * Quanto o item casa com a consulta: um número em que menor é melhor
  * (nome igual, nome que começa pelo texto, texto no começo de palavras, com
@@ -105,13 +130,11 @@ export function casar(consulta: Consulta, item: Comparavel): number | null {
 
   const texto = consulta.termos.join(' ')
   const textoJunto = consulta.termos.join('')
-  const palavras = item.nomeSemAcentos.split(' ')
-  const nomeJunto = palavras.join('')
+  const { junto: nomeJunto, candidatas } = preparar(item)
   if (item.nomeSemAcentos === texto || nomeJunto === textoJunto) return IGUAL
   if (item.nomeSemAcentos.startsWith(texto) || nomeJunto.startsWith(textoJunto))
     return COMECO_DO_NOME
 
-  const candidatas = [...palavras, nomeJunto].map((p) => [...p])
   let erros = 0
   for (const termo of consulta.termos) {
     const letras = [...termo]
