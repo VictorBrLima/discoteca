@@ -31,6 +31,8 @@
   --sulco-apagado: #4f473b;
   --erro: #d9694c;
   --faixa-qa: #1c2142;
+  /* Cor das sombras de quem flutua sobre a página (DESIGN.md, Elevation). */
+  --sh: rgb(0 0 0 / 0.6);
 }
 
 @media (prefers-color-scheme: light) {
@@ -51,6 +53,7 @@
     --sulco-apagado: #b3a98f;
     --erro: #a8361f;
     --faixa-qa: #e3e7f8;
+    --sh: rgb(22 19 15 / 0.22);
   }
 }
 
@@ -89,6 +92,8 @@
   --radius-md: 6px;
 
   --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --shadow-menu: 0 18px 40px -16px var(--sh);
 }
 
 /* Contêiner do app: 1440px, com margem lateral que cresce com a tela. */

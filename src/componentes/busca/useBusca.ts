@@ -1,0 +1,116 @@
+// A busca em duas camadas (decisão 0007, fase-1.md, Busca): a camada local
+// responde a cada tecla; o MusicBrainz entra depois de 0,2 s sem digitação,
+// só para a aba ativa e só para o texto mais recente, abaixo dos locais.
+
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo, useState } from 'react'
+import { ErroApi } from '../../api'
+import {
+  acrescentarRemotos,
+  prepararConsulta,
+  resultadosLocais,
+} from '../../dominio/busca'
+import {
+  useFontesDaBusca,
+  type AlbumDoUsuario,
+  type ArtistaDoUsuario,
+} from './fontes'
+import {
+  albumDoIndice,
+  albunsDoMusicBrainz,
+  artistaDoIndice,
+  artistaDoMusicBrainz,
+  type Aba,
+  type ResultadoDaBusca,
+} from './resultados'
+
+/** Pausa na digitação antes de consultar o MusicBrainz. */
+export const PAUSA_MS = 200
+/** Resultados locais por aba; os do MusicBrainz vêm abaixo, até 25. */
+export const LIMITE_LOCAIS = 8
+
+export interface EstadoDaBusca {
+  resultados: ResultadoDaBusca[]
+  /** O MusicBrainz ainda não respondeu para o texto atual. */
+  buscandoRemotos: boolean
+  /** A camada do MusicBrainz falhou; os locais continuam. */
+  erroRemoto: ErroApi | null
+}
+
+/**
+ * Os resultados da aba para o texto digitado. `ativa` liga o download do
+ * índice, que acontece ao entrar no campo, antes da primeira tecla.
+ */
+export function useBusca(
+  texto: string,
+  aba: Aba,
+  ativa: boolean,
+): EstadoDaBusca {
+  const { indice, musicbrainz, itensDoUsuario } = useFontesDaBusca()
+  const consulta = useMemo(() => prepararConsulta(texto), [texto])
+  const textoLimpo = texto.trim()
+
+  const { data: dadosDoIndice } = useQuery({
+    queryKey: ['indice'],
+    queryFn: () => indice.obter(),
+    enabled: ativa,
+    staleTime: Infinity,
+  })
+
+  const locais = useMemo<ResultadoDaBusca[]>(() => {
+    if (!consulta) return []
+    if (aba === 'artistas')
+      return resultadosLocais<ArtistaDoUsuario & { doUsuario?: boolean }>(
+        consulta,
+        itensDoUsuario.artistas.map((a) => ({ ...a, doUsuario: true })),
+        dadosDoIndice?.artistas ?? [],
+        LIMITE_LOCAIS,
+      ).map(artistaDoIndice)
+    return resultadosLocais<AlbumDoUsuario & { doUsuario?: boolean }>(
+      consulta,
+      itensDoUsuario.albuns.map((a) => ({ ...a, doUsuario: true })),
+      dadosDoIndice?.albuns ?? [],
+      LIMITE_LOCAIS,
+    ).map(albumDoIndice)
+  }, [consulta, aba, dadosDoIndice, itensDoUsuario])
+
+  // O texto só vai ao MusicBrainz depois da pausa.
+  const [textoEstavel, setTextoEstavel] = useState(textoLimpo)
+  useEffect(() => {
+    const relogio = setTimeout(() => setTextoEstavel(textoLimpo), PAUSA_MS)
+    return () => clearTimeout(relogio)
+  }, [textoLimpo])
+
+  const remota = useQuery({
+    queryKey: ['busca', aba, textoEstavel],
+    queryFn: async ({ signal }): Promise<ResultadoDaBusca[]> => {
+      if (aba === 'artistas') {
+        const r = await musicbrainz.buscarArtistas(textoEstavel, { signal })
+        return r.dado.map(artistaDoMusicBrainz)
+      }
+      const r = await musicbrainz.buscarAlbuns(textoEstavel, { signal })
+      return albunsDoMusicBrainz(r.dado)
+    },
+    enabled: ativa && textoEstavel !== '',
+    staleTime: Infinity,
+  })
+
+  // Resposta de um texto anterior não entra: só a do texto da tela.
+  const emDia = textoEstavel === textoLimpo
+  const remotos = emDia ? remota.data : undefined
+  const resultados = useMemo(
+    () => (remotos ? acrescentarRemotos(locais, remotos) : locais),
+    [locais, remotos],
+  )
+
+  // Um pedido tirado da fila por um mais novo não é erro para a tela.
+  const erroRemoto =
+    emDia && remota.error instanceof ErroApi ? remota.error : null
+
+  return {
+    resultados,
+    buscandoRemotos:
+      ativa && textoLimpo !== '' && !erroRemoto && (!emDia || !remota.data),
+    erroRemoto,
+  }
+}

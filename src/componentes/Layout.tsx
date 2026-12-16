@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { useAmbiente } from '../contextoAmbiente'
+import { Busca } from './busca/Busca'
 import { Logotipo } from './Logotipo'
 
-// Topo fixo do DESIGN.md. A busca, a navegação (Biblioteca, Diário, Minhas
-// Músicas) e a troca de tema entram com as telas delas, a partir da F1-5.
+// Topo fixo do DESIGN.md, com a busca (F1-5). A navegação (Biblioteca,
+// Diário, Minhas Músicas) e a troca de tema entram com as telas delas.
 export function Layout() {
   const { faixaQA } = useAmbiente()
   const { pathname } = useLocation()
@@ -54,7 +55,7 @@ export function Layout() {
         </div>
       )}
       <header className="sticky top-0 z-50 border-b border-linha bg-fundo">
-        <div className="conteudo flex min-h-[68px] items-center gap-4">
+        <div className="conteudo flex min-h-[68px] flex-wrap items-center gap-x-4 gap-y-3 py-3.5">
           <Link
             to="/"
             aria-label="Discoteca, Início"
@@ -71,6 +72,10 @@ export function Layout() {
               QA
             </abbr>
           )}
+          {/* No celular, a busca desce para uma segunda linha, de largura total. */}
+          <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
+            <Busca />
+          </div>
         </div>
       </header>
       <main

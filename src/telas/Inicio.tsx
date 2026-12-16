@@ -1,8 +1,8 @@
 import { Sulcos } from '../componentes/Sulcos'
 import { useTituloDaPagina } from '../tituloDaPagina'
 
-// Início sem dados: a busca entra na F1-5; "Continue sua jornada" e
-// "Quero ouvir", na F1-8 e na F1-10. Até lá, o Início explica o ritual.
+// Início sem dados: a busca fica no topo (F1-5); "Continue sua jornada" e
+// "Quero ouvir" entram na F1-8 e na F1-10. Até lá, o Início explica o ritual.
 const PASSOS = [
   {
     titulo: 'Escolha um artista',
@@ -24,7 +24,15 @@ export function Inicio() {
 
   return (
     <section aria-labelledby="inicio-titulo">
-      <div className="grid items-center gap-x-16 md:grid-cols-[minmax(0,40rem)_auto]">
+      <div className="grid items-center gap-x-16 md:grid-cols-[auto_minmax(0,40rem)]">
+        {/* No computador, o disco fica à esquerda do texto. */}
+        <Sulcos
+          ouvidos={0}
+          atual={0}
+          total={12}
+          tamanho={200}
+          className="hidden md:block"
+        />
         <div>
           <Sulcos
             ouvidos={0}
@@ -41,8 +49,8 @@ export function Inicio() {
             Disco por disco
           </h1>
           <p className="mt-5 tipo-rotulo">
-            A busca de artistas ainda não abriu. Quando abrir, você começa por
-            aqui.
+            Busque um artista no campo do topo e percorra a obra dele, disco por
+            disco.
           </p>
           <p className="mt-4 flex items-start gap-3 text-tinta-suave">
             <svg
@@ -61,13 +69,6 @@ export function Inicio() {
             abrem depois que você o ouve.
           </p>
         </div>
-        <Sulcos
-          ouvidos={0}
-          atual={0}
-          total={12}
-          tamanho={200}
-          className="hidden md:block"
-        />
       </div>
       <ol className="mt-12 grid gap-x-10 gap-y-8 border-t border-linha pt-8 md:grid-cols-3">
         {PASSOS.map((passo, i) => (
