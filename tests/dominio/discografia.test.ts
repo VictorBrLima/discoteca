@@ -120,14 +120,17 @@ describe('contarPorTipo', () => {
   it('na Radiohead gravada, as coletâneas com outro tipo secundário contam pelo tipo que vence', () => {
     const contagem = contarPorTipo(discosDaDiscografia(radiohead))
 
+    // Primeira página de 100 (de 589), gravada em 16 dez 2026.
     expect(contagem.get('estudio')).toBe(9)
-    // Live vence Compilation (2 discos Compilation+Live); Compilation vence
-    // Demo e Remix (3 discos). Interview vira outros.
-    expect(contagem.get('ao-vivo')).toBe(28)
-    expect(contagem.get('coletanea')).toBe(60)
-    expect(contagem.get('remix')).toBe(1)
-    expect(contagem.get('outros')).toBe(2)
-    expect(contagem.has('single')).toBe(false)
+    expect(contagem.get('ep')).toBe(8)
+    expect(contagem.get('single')).toBe(39)
+    // Live vence o tipo primário: 2 singles ao vivo e 4 EPs ao vivo contam aqui.
+    expect(contagem.get('ao-vivo')).toBe(19)
+    // Compilation vence Demo, Remix e o tipo EP (3 discos).
+    expect(contagem.get('coletanea')).toBe(8)
+    expect(contagem.get('remix')).toBe(14)
+    // Interview, Broadcast sem tipo secundário e o grupo sem tipo.
+    expect(contagem.get('outros')).toBe(3)
   })
 })
 
