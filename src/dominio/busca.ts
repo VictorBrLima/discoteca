@@ -1,0 +1,128 @@
+// Comparação tolerante da busca local (fase-1.md, Busca, "Comparação
+// tolerante"), sem biblioteca. O texto digitado passa pelo mesmo
+// `normalizar` que gerou o `nomeSemAcentos` do índice.
+
+import { normalizar } from './texto'
+
+export interface Consulta {
+  /** Os termos normalizados; vazio quando o texto é só de símbolos ("÷"). */
+  termos: string[]
+  /** O texto digitado em minúsculas e sem espaços, para os nomes só de símbolos. */
+  original: string
+}
+
+/** Um item que a busca compara: o do índice ou um dos itens do usuário. */
+export interface Comparavel {
+  nome: string
+  nomeSemAcentos: string
+}
+
+/**
+ * Qualidade do casamento, da melhor para a pior. Com erro, soma-se o número
+ * de erros: 1 erro dá 3, 2 erros dão 4.
+ */
+const IGUAL = 0
+const COMECO_DO_NOME = 1
+const COMECO_DE_PALAVRAS = 2
+const COM_ERRO = 2
+
+/** Texto em minúsculas e sem espaços, para comparar nomes só de símbolos. */
+function semEspacos(texto: string): string {
+  return texto.toLowerCase().replace(/\s+/g, '')
+}
+
+/** A consulta pronta para comparar com cada item; null se não há o que buscar. */
+export function prepararConsulta(texto: string): Consulta | null {
+  const original = semEspacos(texto)
+  if (!original) return null
+  const normalizado = normalizar(texto)
+  return { termos: normalizado ? normalizado.split(' ') : [], original }
+}
+
+/** Erros aceitos num termo: nenhum até 3 letras, 1 de 4 a 7, 2 a partir de 8. */
+function errosAceitos(tamanho: number): number {
+  if (tamanho >= 8) return 2
+  if (tamanho >= 4) return 1
+  return 0
+}
+
+/**
+ * Menor distância entre o termo e algum começo da palavra, contando letra
+ * trocada, faltando, sobrando ou duas vizinhas invertidas como 1 erro
+ * (distância de Damerau-Levenshtein restrita). Para no limite: acima dele,
+ * devolve limite + 1.
+ */
+function distanciaAoComeco(
+  termo: readonly string[],
+  palavra: readonly string[],
+  limite: number,
+): number {
+  const m = termo.length
+  // Um começo com mais de m + limite letras já passou do limite.
+  const n = Math.min(palavra.length, m + limite)
+  // Três linhas da tabela: a de dois termos atrás serve à inversão.
+  let antes2: number[] = []
+  let antes = Array.from({ length: n + 1 }, (_, j) => j)
+  for (let i = 1; i <= m; i++) {
+    const atual = [i]
+    let menorDaLinha = i
+    for (let j = 1; j <= n; j++) {
+      const custo = termo[i - 1] === palavra[j - 1] ? 0 : 1
+      let d = Math.min(antes[j] + 1, atual[j - 1] + 1, antes[j - 1] + custo)
+      if (
+        i > 1 &&
+        j > 1 &&
+        termo[i - 1] === palavra[j - 2] &&
+        termo[i - 2] === palavra[j - 1]
+      )
+        d = Math.min(d, antes2[j - 2] + 1)
+      atual.push(d)
+      menorDaLinha = Math.min(menorDaLinha, d)
+    }
+    if (menorDaLinha > limite) return limite + 1
+    antes2 = antes
+    antes = atual
+  }
+  // Qualquer começo da palavra serve: o menor valor da última linha.
+  return Math.min(...antes)
+}
+
+/**
+ * Quanto o item casa com a consulta: um número em que menor é melhor
+ * (nome igual, nome que começa pelo texto, texto no começo de palavras, com
+ * erros), ou null se não casa. Cada termo casa com o começo de uma palavra
+ * do nome, ou do nome todo junto ("acdc" acha "AC/DC").
+ */
+export function casar(consulta: Consulta, item: Comparavel): number | null {
+  // Texto só de símbolos: compara com o nome como foi escrito, pelo começo.
+  if (consulta.termos.length === 0) {
+    const nome = semEspacos(item.nome)
+    if (nome === consulta.original) return IGUAL
+    return nome.startsWith(consulta.original) ? COMECO_DO_NOME : null
+  }
+  // Nome só de símbolos ("÷") não casa com texto que tem letras.
+  if (!item.nomeSemAcentos) return null
+
+  const texto = consulta.termos.join(' ')
+  const textoJunto = consulta.termos.join('')
+  const palavras = item.nomeSemAcentos.split(' ')
+  const nomeJunto = palavras.join('')
+  if (item.nomeSemAcentos === texto || nomeJunto === textoJunto) return IGUAL
+  if (item.nomeSemAcentos.startsWith(texto) || nomeJunto.startsWith(textoJunto))
+    return COMECO_DO_NOME
+
+  const candidatas = [...palavras, nomeJunto].map((p) => [...p])
+  let erros = 0
+  for (const termo of consulta.termos) {
+    const letras = [...termo]
+    const limite = errosAceitos(letras.length)
+    let menor = limite + 1
+    for (const palavra of candidatas) {
+      menor = Math.min(menor, distanciaAoComeco(letras, palavra, limite))
+      if (menor === 0) break
+    }
+    if (menor > limite) return null
+    erros += menor
+  }
+  return erros === 0 ? COMECO_DE_PALAVRAS : COM_ERRO + erros
+}
