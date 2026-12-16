@@ -1,14 +1,36 @@
 import { useEffect, useRef } from 'react'
-import { Link, Outlet, useLocation } from 'react-router'
+import {
+  Link,
+  Outlet,
+  useLocation,
+  useMatches,
+  type Params,
+} from 'react-router'
 import { useAmbiente } from '../contextoAmbiente'
 import { Busca } from './busca/Busca'
+import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
 import { Logotipo } from './Logotipo'
 
 // Topo fixo do DESIGN.md, com a busca (F1-5). A navegação (Biblioteca,
 // Diário, Minhas Músicas) e a troca de tema entram com as telas delas.
+/** O que cada rota diz ao Layout pelo `handle`. */
+export interface ManejoDaRota {
+  /** A tela desenha a faixa de largura total; o contêiner fica com ela. */
+  larguraTotal?: boolean
+  /**
+   * Qual tela é esta, para o foco: endereços diferentes da mesma tela (as
+   * abas do Artista) não levam o foco ao título. Sem ela, vale o endereço.
+   */
+  tela?: (params: Params) => string
+}
+
 export function Layout() {
   const { faixaQA } = useAmbiente()
   const { pathname } = useLocation()
+  const rota = useMatches().at(-1)
+  const manejo = rota?.handle as ManejoDaRota | undefined
+  const tela = manejo?.tela?.(rota?.params ?? {}) ?? pathname
+  const caminho = useCaminhoPercorrido()
   const conteudo = useRef<HTMLElement>(null)
   const primeiraTela = useRef(true)
 
@@ -21,71 +43,78 @@ export function Layout() {
       return
     }
     conteudo.current?.querySelector<HTMLElement>('h1')?.focus()
-  }, [pathname])
+  }, [tela])
 
   return (
-    <div className="min-h-dvh">
-      <a
-        href="#conteudo"
-        onClick={(evento) => {
-          // As rotas usam o #, então o atalho move o foco em vez de navegar.
-          evento.preventDefault()
-          conteudo.current?.focus()
-        }}
-        className="sr-only z-[60] rounded-md bg-primario px-4 py-2 tipo-rotulo text-primario-tinta focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      >
-        Pular para o conteúdo
-      </a>
-      {faixaQA && (
-        <div className="border-b border-cobalto bg-faixa-qa">
-          <p className="conteudo flex items-center gap-3 py-2.5 tipo-pequeno">
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-              className="size-5 flex-none fill-none stroke-destaque"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M9 3h6M10 3v6l-5 9.5A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3M7.5 15h9" />
-            </svg>
-            QA: ambiente de testes. Os dados daqui não se misturam com os reais.
-          </p>
-        </div>
-      )}
-      <header className="sticky top-0 z-50 border-b border-linha bg-fundo">
-        <div className="conteudo flex min-h-[68px] flex-wrap items-center gap-x-4 gap-y-3 py-3.5">
-          <Link
-            to="/"
-            aria-label="Discoteca, Início"
-            className="inline-flex rounded-sm py-1"
-          >
-            <Logotipo />
-          </Link>
-          {faixaQA && (
-            // A faixa some ao rolar; a etiqueta fica no topo fixo.
-            <abbr
-              title="Ambiente de testes"
-              className="rounded-sm border border-cobalto bg-faixa-qa px-2 py-0.5 text-[13px] leading-5 font-semibold no-underline"
-            >
-              QA
-            </abbr>
-          )}
-          {/* No celular, a busca desce para uma segunda linha, de largura total. */}
-          <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
-            <Busca />
+    <ContextoCaminho value={caminho}>
+      <div className="min-h-dvh">
+        <a
+          href="#conteudo"
+          onClick={(evento) => {
+            // As rotas usam o #, então o atalho move o foco em vez de navegar.
+            evento.preventDefault()
+            conteudo.current?.focus()
+          }}
+          className="sr-only z-[60] rounded-md bg-primario px-4 py-2 tipo-rotulo text-primario-tinta focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Pular para o conteúdo
+        </a>
+        {faixaQA && (
+          <div className="border-b border-cobalto bg-faixa-qa">
+            <p className="conteudo flex items-center gap-3 py-2.5 tipo-pequeno">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+                className="size-5 flex-none fill-none stroke-destaque"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M9 3h6M10 3v6l-5 9.5A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3M7.5 15h9" />
+              </svg>
+              QA: ambiente de testes. Os dados daqui não se misturam com os
+              reais.
+            </p>
           </div>
-        </div>
-      </header>
-      <main
-        ref={conteudo}
-        id="conteudo"
-        tabIndex={-1}
-        className="conteudo pt-12 pb-16 outline-none max-[760px]:pt-8"
-      >
-        <Outlet />
-      </main>
-    </div>
+        )}
+        <header className="sticky top-0 z-50 border-b border-linha bg-fundo">
+          <div className="conteudo flex min-h-[68px] flex-wrap items-center gap-x-4 gap-y-3 py-3.5">
+            <Link
+              to="/"
+              aria-label="Discoteca, Início"
+              className="inline-flex rounded-sm py-1"
+            >
+              <Logotipo />
+            </Link>
+            {faixaQA && (
+              // A faixa some ao rolar; a etiqueta fica no topo fixo.
+              <abbr
+                title="Ambiente de testes"
+                className="rounded-sm border border-cobalto bg-faixa-qa px-2 py-0.5 text-[13px] leading-5 font-semibold no-underline"
+              >
+                QA
+              </abbr>
+            )}
+            {/* No celular, a busca desce para uma segunda linha, de largura total. */}
+            <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
+              <Busca />
+            </div>
+          </div>
+        </header>
+        <main
+          ref={conteudo}
+          id="conteudo"
+          tabIndex={-1}
+          className={
+            manejo?.larguraTotal
+              ? 'pb-16 outline-none'
+              : 'conteudo pt-12 pb-16 outline-none max-[760px]:pt-8'
+          }
+        >
+          <Outlet />
+        </main>
+      </div>
+    </ContextoCaminho>
   )
 }

@@ -1,7 +1,7 @@
 import { createHashRouter } from 'react-router'
-import { Layout } from './componentes/Layout'
+import { Layout, type ManejoDaRota } from './componentes/Layout'
 import { Album } from './telas/Album'
-import { Artista } from './telas/Artista'
+import { Artista } from './telas/artista/Artista'
 import { Inicio } from './telas/Inicio'
 import { NaoEncontrada } from './telas/NaoEncontrada'
 
@@ -15,7 +15,16 @@ export function criarRoteador() {
       Component: Layout,
       children: [
         { index: true, Component: Inicio },
-        { path: 'artista/:mbid', Component: Artista },
+        {
+          path: 'artista/:mbid/:aba?',
+          Component: Artista,
+          // O cabeçalho em faixa ocupa a largura toda; trocar de aba não é
+          // trocar de tela (o foco fica na aba).
+          handle: {
+            larguraTotal: true,
+            tela: ({ mbid }) => `artista/${mbid}`,
+          } satisfies ManejoDaRota,
+        },
         { path: 'album/:id', Component: Album },
         { path: '*', Component: NaoEncontrada },
       ],
