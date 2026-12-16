@@ -16,7 +16,7 @@ A Discoteca é o hub de quem gosta de música: um lugar para percorrer a obra de
 
 - **Jornada:** discografia em ordem de lançamento original, um disco por vez, com progresso e próximo disco.
 - **Conhecimento:** ao registrar a escuta, o contexto da época e o estudo do disco; ao completar um artista, o estudo da carreira.
-- **Opinião própria primeiro:** a crítica (notas da crítica, prêmios, estudo e bloco “Na época” de cada disco, e a bio do artista) fica oculta até você marcar o disco como ouvido; a bio, até a primeira escuta de um disco do artista. Dá para revelar item a item, com uma confirmação, ou mandar mostrar sempre, nas configurações.
+- **Opinião própria primeiro:** a crítica (notas da crítica, prêmios, estudo e bloco “Na época” de cada disco) fica oculta até você marcar o disco como ouvido. Dá para revelar disco a disco, com uma confirmação, ou mandar mostrar sempre, nas configurações. A bio do artista fica numa aba própria, Biografia, que só abre quando você escolhe ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)).
 - **Biblioteca:** status de cada disco (Quero ouvir, Ouvindo, Ouvido) e marcadores (Prioridade, Abandonado, Arquivado, Favorito), em capas ou em lista, com filtros.
 - **Perfil e analytics:** artistas, discos e gêneros favoritos, e sua história em números.
 - **Novidades:** Em alta, Lançamentos e Por vir, globais, por país e dos artistas que você segue, com avisos.
@@ -77,15 +77,15 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 ### Artista
 
 16. Como ouvinte, quero que a página do artista tenha um cabeçalho com foto, nome, minha nota média e o progresso da jornada, visível em todas as abas, para saber onde estou.
-17. Como ouvinte, quero que a aba Jornada venha primeiro e em destaque na página do artista, para que o método de escuta seja o centro do app.
+17. Como ouvinte, quero que a página do artista tenha as abas Visão geral, Discografia, Jornada e Biografia, nesta ordem, e abra na Visão geral, com a minha jornada sempre à vista no cabeçalho, para que o método de escuta seja o centro do app ([0017](decisoes/0017-pagina-do-artista.md)).
 18. Como ouvinte que ainda não tem jornada com um artista, quero cair na Visão geral com um botão “Começar jornada”, para entender quem ele é antes de começar.
-19. Como ouvinte que já tem jornada com um artista, quero cair direto na aba Jornada com o próximo disco no topo, para continuar sem procurar.
-20. Como ouvinte, quero ver na Visão geral a ficha do artista (origem, início, integrantes atuais e antigos, gêneros), para ter contexto, e a bio, que fica oculta como a crítica (história 52), por costumar trazer opinião e prêmios, até eu ouvir o primeiro disco do artista.
-21. Como ouvinte, quero ver a discografia como linha do tempo com capas e selos de tipo, para enxergar a carreira inteira.
+19. Como ouvinte que já tem jornada com um artista, quero ver na Visão geral o disco da vez, com um atalho para a aba Jornada, para continuar sem procurar ([0017](decisoes/0017-pagina-do-artista.md)).
+20. Como ouvinte, quero ver na Visão geral a ficha do artista (origem, início, integrantes atuais e antigos, gêneros), para ter contexto, e a bio completa numa aba Biografia, que só abre quando eu escolho, por costumar trazer opinião e prêmios ([0017](decisoes/0017-pagina-do-artista.md)).
+21. Como ouvinte, quero ver a discografia em ordem de lançamento, com capa, tipo e ano de cada disco, para enxergar a carreira inteira ([0017](decisoes/0017-pagina-do-artista.md)).
 22. Como ouvinte, quero que a discografia mostre por padrão só os discos originais (o primeiro lançamento de cada álbum de estúdio, sem versões deluxe, ao vivo ou remaster), para não me perder em singles, coletâneas e reedições.
 23. Como ouvinte, quero ligar filtros para ver EPs, singles, ao vivo, coletâneas, trilhas, remixes e demos, para explorar quando quiser.
-24. Como ouvinte, quero que remasters e reedições apareçam dentro do disco original e nunca como entradas separadas na linha do tempo, para a ordem cronológica não se perder.
-25. Como ouvinte, quero ver uma capa gerada (gradiente com iniciais) quando o disco não tiver capa, para a linha do tempo não ficar com buracos.
+24. Como ouvinte, quero que remasters e reedições apareçam dentro do disco original e nunca como entradas separadas na discografia, para a ordem cronológica não se perder.
+25. Como ouvinte, quero ver uma capa gerada (gradiente com iniciais) quando o disco não tiver capa, para a discografia não ficar com buracos.
 
 ### Jornada
 
@@ -125,8 +125,8 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 ### Crítica, contexto e estudo
 
 52. Como ouvinte, quero que a crítica de um disco (notas da crítica, prêmios, estudo e bloco “Na época”) fique escondida até eu marcar o disco como ouvido, para não ser influenciado.
-53. Como ouvinte, quero revelar a crítica de um disco específico antes de ouvi-lo, ou a bio de um artista, confirmando num pop-up, quando eu decidir.
-54. Como ouvinte, quero uma configuração para sempre mostrar a crítica de tudo (discos e bios de artistas), para não precisar esperar a escuta.
+53. Como ouvinte, quero revelar a crítica de um disco específico antes de ouvi-lo, confirmando num pop-up, quando eu decidir.
+54. Como ouvinte, quero uma configuração para sempre mostrar a crítica de todos os discos, para não precisar esperar a escuta.
 55. Como ouvinte, quero que, ao registrar a escuta (ou ao revelar a crítica), apareça um bloco “Na época” com o primeiro parágrafo de contexto da Wikipedia, o ano, a formação (quando for banda) e o que mudou desde o disco anterior, para entender o momento do disco.
 56. Como ouvinte, quero um link do bloco “Na época” para o estudo completo do disco.
 57. Como ouvinte, quero ver a média da crítica convertida em estrelas ao lado da minha nota, para comparar na mesma escala.
@@ -212,7 +212,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 | Cobertura de notas da crítica no Wikidata nunca medida | “Sem notas da crítica” pode ser o caso comum | Levantamento sobre os 1000 álbuns mais ouvidos, como o de [0006](decisoes/0006-levantamento-links-do-spotify.md), antes da F1-11 | Antes da F1-11 |
 | Regra de reedição por data ([0006](decisoes/0006-levantamento-links-do-spotify.md)) | Aviso falso de “reedição” em 21,7% do top 1000 | Pendência [#2](https://github.com/VictorBrLima/discoteca/issues/2); a F1-3 migra a regra atual com testes, e a correção entra antes da F1-9, a primeira entrega que mostra o aviso | Antes da F1-9 |
 | O navegador apaga o IndexedDB por falta de espaço, ou o Safari após 7 dias sem visita | Perda de todos os dados | Exportação JSON desde a F1-7; pedido de armazenamento persistente; lembrete de backup (história 84) | F1-7, F1-14 |
-| Textos da Wikipedia trazem opinião e prêmios (bio do artista, artigo do disco) | Influência antes da escuta | A bio do artista também fica oculta até a primeira escuta de um disco dele ou até ser revelada (histórias 20 e 53) | F1-6, F1-11 |
+| Textos da Wikipedia trazem opinião e prêmios (bio do artista, artigo do disco) | Influência antes da escuta | A bio do artista fica numa aba própria, que só abre quando o usuário escolhe (história 20, [0017](decisoes/0017-pagina-do-artista.md)); o artigo do disco segue a regra da crítica | F1-6, F1-12 |
 | Texto da Wikipedia inserido como HTML | Execução de código na página (XSS) | Texto puro da API de extratos; nenhum HTML do artigo é inserido | F1-6, F1-12 |
 | Importar um arquivo inválido | Apaga os dados e não restaura nada | Validar formato e versão antes de apagar; trocar tudo numa única transação; backup automático antes | F1-14 |
 | Repositório público | Vazamento de segredo | Não há segredo no código: ListenBrainz sem chave, Spotify futuro via PKCE ([0001](decisoes/0001-ambientes-e-github-pages.md)) | — |
@@ -231,12 +231,12 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 | F1-3 Regras de domínio | [#5](https://github.com/VictorBrLima/discoteca/issues/5) | Tipo de lançamento, original × reedição (comportamento atual), edição original, datas, progresso, próximo disco, link do Spotify, nota da crítica | — | F1-1 | Correção da #2 antes da F1-9 |
 | F1-4 Índice de busca | [#7](https://github.com/VictorBrLima/discoteca/issues/7) | Script e arquivo do índice local (artistas e álbuns) | — | F1-2 | Músicas entram no índice na F1-15 |
 | F1-5 Busca | [#8](https://github.com/VictorBrLima/discoteca/issues/8) | Início com a busca e as abas Artistas e Álbuns | 1–9, 14, 15 | F1-3, F1-4, `DESIGN.md` (#6) | A camada “itens do usuário” começa vazia; F1-7 (escutas e status), F1-8 (jornadas) e F1-9 (♥) acrescentam suas fontes |
-| F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Discografia, Visão geral com a ficha e a bio oculta | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso e “Começar jornada” na F1-8; revelar a bio na F1-11 |
+| F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Visão geral com a ficha, Discografia e Biografia ([0017](decisoes/0017-pagina-do-artista.md)) | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso, “Começar jornada” e a aba Jornada na F1-8 |
 | F1-7 Banco local | [#10](https://github.com/VictorBrLima/discoteca/issues/10) | Esquema, escutas, status e marcadores, painel de registro aberto pela discografia, desfazer (escuta e nota), Configurações com exportação, armazenamento persistente | 43–51, 68–72, 84 | F1-6 | ♥ e seu desfazer na F1-9 |
 | F1-8 Jornada | [#11](https://github.com/VictorBrLima/discoteca/issues/11) | Modos, progresso, próximo disco, Primeiras impressões, “Começar jornada”, “Continuar de onde parei” no Início | 18, 19, 26–32, 80 | F1-7 | — |
 | F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Edições, Spotify, ♥, +, Minhas Músicas e Listas, status e marcadores no álbum, painel de registro | 33–42, 76–78 | F1-8, #2 | — |
 | F1-10 Biblioteca | [#14](https://github.com/VictorBrLima/discoteca/issues/14) | Tela, filtros, ordenação, fileira Quero ouvir no Início | 73–75, 79 | F1-9 | — |
-| F1-11 Você × crítica | [#15](https://github.com/VictorBrLima/discoteca/issues/15) | Notas e prêmios do Wikidata, revelação por pop-up e pela configuração, revelar a bio | 52–54, 57–60 | F1-9, levantamento do Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13)) | — |
+| F1-11 Você × crítica | [#15](https://github.com/VictorBrLima/discoteca/issues/15) | Notas e prêmios do Wikidata, revelação por pop-up e pela configuração | 52–54, 57–60 | F1-9, levantamento do Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13)) | — |
 | F1-12 Estudo e “Na época” | [#16](https://github.com/VictorBrLima/discoteca/issues/16) | Estudo pela Wikipedia, bloco “Na época” | 55, 56, 61–63 | F1-11 | — |
 | F1-13 Ouvindo agora | [#17](https://github.com/VictorBrLima/discoteca/issues/17) | Tela focada no disco | 64–67 | F1-9 | — |
 | F1-14 Diário e importação | [#18](https://github.com/VictorBrLima/discoteca/issues/18) | Diário, importação do backup, lembrete de backup | 81–83, 85, 86 | F1-7 | — |
@@ -507,11 +507,10 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/0010-decisoes-da-revisao-da-fase-1.md).
 
-- **O que fica oculto:** a lista é fechada. De um disco: notas da crítica, prêmios, estudo e bloco “Na época”. De um artista: a bio.
+- **O que fica oculto:** a lista é fechada. De um disco: notas da crítica, prêmios, estudo e bloco “Na época”. A bio do artista não fica oculta: fica na aba Biografia, que só abre quando o usuário escolhe ([0017](decisoes/0017-pagina-do-artista.md)).
 - **Quando o disco libera:** o conteúdo do disco aparece quando o álbum é Ouvido. Ao registrar uma escuta, com nota ou sem, aparece a revelação: você × crítica, prêmios e o bloco “Na época”, com link para o estudo completo.
-- **Quando a bio libera:** na primeira escuta de qualquer disco do artista. Antes disso, quem cai na Visão geral vê a ficha (origem, início, integrantes, gêneros) e o botão “Revelar bio”.
 - **Como revelar antes:**
-  - o botão “Revelar”, no item, pede confirmação num pop-up, vale só para aquele disco ou artista e a revelação fica guardada em `revelacoes`;
+  - o botão “Revelar”, no item, pede confirmação num pop-up, vale só para aquele disco e a revelação fica guardada em `revelacoes`;
   - a configuração “Sempre mostrar a crítica” libera tudo.
 - **Bloco “Na época”, em partes. Cada parte some sem erro se faltar o dado:**
   - **Contexto:** o primeiro parágrafo da parte “Contexto” do estudo; sem essa parte, o primeiro parágrafo do artigo.
@@ -547,9 +546,9 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - a fileira Quero ouvir: discos e artistas, com Prioridade primeiro;
   - o lembrete de backup, quando for o caso.
 - **Artista:**
-  - cabeçalho fixo com foto, nome, nota média e progresso;
-  - três abas, nesta ordem: Jornada (primeira e em destaque), Discografia e Visão geral;
-  - a aba aberta ao entrar depende de haver jornada (histórias 18 e 19).
+  - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas;
+  - quatro abas, nesta ordem: Visão geral, Discografia, Jornada (a partir da F1-8) e Biografia;
+  - abre sempre na Visão geral ([0017](decisoes/0017-pagina-do-artista.md)).
 - **Álbum:** capa, data original, tipo, seletor de edição, botão do Spotify, botão “Ouvindo agora”, ouvido com data, nota, resenha, status e marcadores, e faixas com ♥ e +. Depois de ouvido, ou revelado: você × crítica, prêmios, “Na época” e estudo.
 - **Biblioteca:**
   - álbuns em grade de capas ou lista;
@@ -569,7 +568,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 - **Diário:** escutas por data, filtro por ano e distribuição das 11 notas no ano. Cada escuta pode ser editada ou apagada.
 - **Configurações:**
   - exportar e importar o backup;
-  - “Sempre mostrar a crítica”, que vale para discos e bios;
+  - “Sempre mostrar a crítica”, que vale para todos os discos;
   - o aviso de armazenamento não persistente, quando houver.
 
 ### Visual
