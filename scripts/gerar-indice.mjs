@@ -8,7 +8,8 @@
 //
 // Leva alguns segundos: o ranking a 1 req/s e os tipos dos álbuns no
 // MusicBrainz em lotes de 100. Se o ListenBrainz devolver a verificação
-// antirrobô no ranking de álbuns, nada é gravado: tente mais tarde. A
+// antirrobô no ranking de álbuns, nada é gravado: tente mais tarde (confira
+// antes com scripts/conferir-listenbrainz.mjs, que não grava nada). A
 // lógica (e o teste) fica em scripts/indice/gerar.ts.
 
 import { readdir, rm, writeFile } from 'node:fs/promises'
