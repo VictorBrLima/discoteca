@@ -34,6 +34,6 @@ const resumo = await gerarIndice({
 
 console.log(
   `Gravado public/${resumo.arquivo}: ${resumo.artistas} artistas` +
-    (resumo.artistasDosAlbuns ? ' (tirados dos álbuns)' : '') +
+    (resumo.artistasTiradosDosAlbuns ? ' (tirados dos álbuns)' : '') +
     ` e ${resumo.albuns} álbuns.`,
 )

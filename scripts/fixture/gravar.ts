@@ -2,12 +2,9 @@
 // "Fixtures são respostas gravadas"). A rede, o disco e o relógio chegam
 // como dependências: a linha de comando é scripts/gravar-fixture.mjs.
 
-import { baixarTexto, RespostaNaoJson, type Rede } from '../rede.ts'
+import { baixarTexto, INTERVALO, RespostaNaoJson, type Rede } from '../rede.ts'
 
 export { UA } from '../rede.ts'
-
-/** Entre um pedido e o seguinte, para respeitar 1 req/s do MusicBrainz. */
-const INTERVALO = 1100
 
 export interface Dependencias extends Rede {
   escrever: (caminho: string, texto: string) => Promise<void>

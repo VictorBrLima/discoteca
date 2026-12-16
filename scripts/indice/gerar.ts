@@ -4,29 +4,21 @@
 // para um bloqueio no meio do caminho não deixar o índice pela metade.
 
 import type { IndiceDeBusca } from '../../src/api/indice.ts'
-import {
-  obterJson,
-  paginarRanking,
-  RespostaNaoJson,
-  type Rede,
-} from '../rede.ts'
+import { INTERVALO, obterJson, paginarRanking, type Rede } from '../rede.ts'
 import {
   artistasDosAlbuns,
   montarAlbuns,
   montarArtistas,
+  QUANTIDADE,
   type AlbumDoRanking,
   type ArtistaDoRanking,
   type GrupoMB,
 } from './montar.ts'
 
-/** Quantos itens de cada tipo o índice traz (fase-1.md, Busca). */
-const QUANTIDADE = 1000
 /** Até onde o ranking de álbuns é lido para juntar 1000 discos de estúdio. */
 const TETO_DO_RANKING = 3000
 /** Release groups por busca no MusicBrainz, o máximo do `limit`. */
 const LOTE = 100
-/** 1 req/s no MusicBrainz e no ListenBrainz (decisão 0014). */
-const INTERVALO = 1100
 
 const PREFIXO = 'indice-busca-'
 
@@ -46,7 +38,7 @@ export interface Resumo {
   artistas: number
   albuns: number
   /** Os artistas saíram dos álbuns porque o ranking de artistas falhou. */
-  artistasDosAlbuns: boolean
+  artistasTiradosDosAlbuns: boolean
 }
 
 /** A busca em lote do MusicBrainz pelos MBIDs de release group. */
@@ -96,26 +88,27 @@ export async function gerarIndice(deps: Dependencias): Promise<Resumo> {
     deps,
   )
   const { grupos, consultados } = await consultarGrupos(ranking, deps)
-  const albuns = montarAlbuns(ranking.slice(0, consultados), grupos, QUANTIDADE)
+  const albuns = montarAlbuns(ranking.slice(0, consultados), grupos)
   if (albuns.length < QUANTIDADE)
     deps.avisar(
       `Só ${albuns.length} discos de estúdio nos ${consultados} primeiros do ranking.`,
     )
 
   let artistas
-  let doAlbuns = false
+  let tirados = false
   try {
     await deps.esperar(INTERVALO)
     artistas = montarArtistas(
       await paginarRanking<ArtistaDoRanking>('artists', QUANTIDADE, deps),
     )
   } catch (erro) {
-    if (!(erro instanceof RespostaNaoJson)) throw erro
+    // Bloqueado pela verificação antirrobô ou fora do ar: os álbuns já
+    // chegaram, e os artistas deles bastam para o índice.
     deps.avisar(
-      'O ranking de artistas do ListenBrainz está bloqueado (verificação antirrobô): os artistas saem dos álbuns.',
+      `O ranking de artistas do ListenBrainz falhou (${erro instanceof Error ? erro.message : erro}): os artistas saem dos álbuns.`,
     )
-    artistas = artistasDosAlbuns(albuns, grupos, QUANTIDADE)
-    doAlbuns = true
+    artistas = artistasDosAlbuns(albuns, grupos)
+    tirados = true
   }
 
   // 2. Disco: o arquivo novo, o ponteiro do app e, por último, os antigos.
@@ -135,6 +128,6 @@ export async function gerarIndice(deps: Dependencias): Promise<Resumo> {
     arquivo,
     artistas: artistas.length,
     albuns: albuns.length,
-    artistasDosAlbuns: doAlbuns,
+    artistasTiradosDosAlbuns: tirados,
   }
 }

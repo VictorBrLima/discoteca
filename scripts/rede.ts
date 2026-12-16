@@ -6,8 +6,10 @@
 export const UA = 'Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)'
 
 const TENTATIVAS = 4
-/** Entre uma página e a seguinte: 1 req/s do ListenBrainz (decisão 0014). */
-const INTERVALO_LB = 1100
+/** Entre dois pedidos à mesma fonte: 1 req/s do MusicBrainz e do ListenBrainz (decisão 0014), com folga. */
+export const INTERVALO = 1100
+/** O maior `count` que o ranking do ListenBrainz aceita por página. */
+const PAGINA_LB = 1000
 const BASE_LB = 'https://api.listenbrainz.org/1/stats/sitewide/'
 
 const temporario = (status: number) => status === 429 || status >= 500
@@ -62,7 +64,8 @@ export async function obterJson<T>(url: string, rede: Rede): Promise<T> {
   }
 }
 
-export type Ranking = 'artists' | 'release-groups' | 'recordings'
+// As músicas ('recordings') entram na F1-15.
+export type Ranking = 'artists' | 'release-groups'
 
 /**
  * Os `total` primeiros do ranking geral do ListenBrainz, de todos os tempos,
@@ -77,8 +80,8 @@ export async function paginarRanking<T>(
   const chave = ranking.replace('-', '_')
   const lista: T[] = []
   while (lista.length < total) {
-    if (lista.length > 0) await rede.esperar(INTERVALO_LB)
-    const count = Math.min(1000, total - lista.length)
+    if (lista.length > 0) await rede.esperar(INTERVALO)
+    const count = Math.min(PAGINA_LB, total - lista.length)
     const url = `${BASE_LB}${ranking}?range=all_time&count=${count}&offset=${lista.length}`
     const resposta = await obterJson<{ payload?: Record<string, T[]> }>(
       url,

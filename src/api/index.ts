@@ -6,7 +6,7 @@ import { Cache } from './cache'
 import { criarCliente } from './cliente'
 import { Fila } from './fila'
 import { criarIndice } from './indice'
-import atual from './indice-atual.json'
+import indiceAtual from './indice-atual.json'
 import { criarMusicBrainz } from './musicbrainz'
 
 // O Vitest roda no modo "test", que não é um ambiente publicado.
@@ -32,7 +32,7 @@ export const musicbrainz = criarMusicBrainz(cliente)
 export const indice = criarIndice({
   cliente,
   cache,
-  arquivo: atual.arquivo,
+  arquivo: indiceAtual.arquivo,
   base: import.meta.env.BASE_URL,
 })
 

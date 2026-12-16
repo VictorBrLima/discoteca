@@ -14,6 +14,8 @@ interface Cenario {
   coletaneas?: number
   bloquearAlbuns?: boolean
   bloquearArtistas?: boolean
+  /** O ranking de artistas responde sempre "servidor ocupado". */
+  artistasFora?: boolean
   /** Arquivos que já estão em public/. */
   emPublic?: string[]
 }
@@ -25,6 +27,7 @@ function falso(cenario: Cenario = {}) {
     coletaneas = 0,
     bloquearAlbuns = false,
     bloquearArtistas = false,
+    artistasFora = false,
     emPublic = [],
   } = cenario
   const pedidos: string[] = []
@@ -83,7 +86,10 @@ function falso(cenario: Cenario = {}) {
   const deps: Dependencias = {
     obter: async (url) => {
       pedidos.push(url)
-      return new Response(responder(new URL(url)), { status: 200 })
+      const endereco = new URL(url)
+      if (artistasFora && endereco.pathname === '/1/stats/sitewide/artists')
+        return new Response('', { status: 503 })
+      return new Response(responder(endereco), { status: 200 })
     },
     esperar: async (ms) => {
       esperas.push(ms)
@@ -125,7 +131,7 @@ describe('gerarIndice', () => {
       arquivo: `indice-busca-${HOJE}.json`,
       artistas: 2,
       albuns: 3,
-      artistasDosAlbuns: false,
+      artistasTiradosDosAlbuns: false,
     })
     expect(indice().versao).toBe(HOJE)
     expect(indice().artistas.map((a) => a.nome)).toEqual([
@@ -186,11 +192,18 @@ describe('gerarIndice', () => {
       bloquearArtistas: true,
     })
     const resumo = await gerarIndice(deps)
-    expect(resumo.artistasDosAlbuns).toBe(true)
+    expect(resumo.artistasTiradosDosAlbuns).toBe(true)
     expect(indice().artistas.map((a) => a.mbid)).toEqual(
       Array.from({ length: 7 }, (_, i) => `artista-${i}`),
     )
     expect(avisos.join('\n')).toMatch(/ranking de artistas/i)
+  })
+
+  it('com o ranking de artistas fora do ar (503), também usa os artistas dos álbuns', async () => {
+    const { deps, indice } = falso({ albuns: 10, artistasFora: true })
+    const resumo = await gerarIndice(deps)
+    expect(resumo.artistasTiradosDosAlbuns).toBe(true)
+    expect(indice().artistas).toHaveLength(7)
   })
 
   it('com o ranking de álbuns bloqueado, para sem gravar nem apagar nada', async () => {

@@ -7,6 +7,9 @@ import { anoDe } from '../../src/dominio/datas.ts'
 import { normalizar } from '../../src/dominio/texto.ts'
 import { tipoDeLancamento } from '../../src/dominio/tipos.ts'
 
+/** Quantos itens de cada tipo o índice traz (fase-1.md, Busca). */
+export const QUANTIDADE = 1000
+
 /** Artista especial do MusicBrainz para discos de vários artistas. */
 const VARIOS_ARTISTAS = '89ad4ac3-39f7-470e-963a-56509c546377'
 
@@ -44,7 +47,7 @@ export interface GrupoMB {
 export function montarAlbuns(
   ranking: readonly AlbumDoRanking[],
   grupos: readonly GrupoMB[],
-  limite = 1000,
+  limite = QUANTIDADE,
 ): AlbumDoIndice[] {
   const porId = new Map(grupos.map((g) => [g.id, g]))
   const albuns: AlbumDoIndice[] = []
@@ -74,9 +77,9 @@ export function montarAlbuns(
 /** Até `limite` artistas do ranking de artistas. */
 export function montarArtistas(
   ranking: readonly ArtistaDoRanking[],
-  limite = 1000,
+  limite = QUANTIDADE,
 ): ArtistaDoIndice[] {
-  const lista = new Lista(limite)
+  const lista = new ArtistasUnicos(limite)
   for (const [i, item] of ranking.entries())
     if (item.artist_mbid)
       lista.incluir(item.artist_mbid, item.artist_name, i + 1)
@@ -90,10 +93,10 @@ export function montarArtistas(
 export function artistasDosAlbuns(
   albuns: readonly AlbumDoIndice[],
   grupos: readonly GrupoMB[],
-  limite = 1000,
+  limite = QUANTIDADE,
 ): ArtistaDoIndice[] {
   const porId = new Map(grupos.map((g) => [g.id, g]))
-  const lista = new Lista(limite)
+  const lista = new ArtistasUnicos(limite)
   // Os álbuns já vêm na ordem do ranking: o primeiro de cada artista é o
   // mais bem colocado.
   for (const album of albuns)
@@ -104,7 +107,7 @@ export function artistasDosAlbuns(
 }
 
 /** Artistas sem repetição, na ordem em que chegam, até o limite. */
-class Lista {
+class ArtistasUnicos {
   readonly itens: ArtistaDoIndice[] = []
   private readonly vistos = new Set<string>()
   private readonly limite: number
