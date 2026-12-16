@@ -1,3 +1,4 @@
+import { type JsonBodyType } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Cache } from '../../src/api/cache'
@@ -100,7 +101,7 @@ describe('MusicBrainz', () => {
 
 describe('busca no MusicBrainz (F1-5)', () => {
   /** Registra a resposta da busca e guarda os pedidos feitos. */
-  function servirBusca(caminho: string, corpo: unknown) {
+  function servirBusca(caminho: string, corpo: JsonBodyType) {
     const pedidos: URL[] = []
     servidor.use(
       http.get(`https://musicbrainz.org/ws/2/${caminho}`, ({ request }) => {
