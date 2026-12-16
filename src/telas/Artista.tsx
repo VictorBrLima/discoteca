@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { ErroApi } from '../api'
 import { AvisoErro } from '../componentes/AvisoErro'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
 import { metaDoArtista } from '../componentes/metaDoArtista'
+import { NaoEncontrado } from '../componentes/NaoEncontrado'
 import { useTituloDaPagina } from '../tituloDaPagina'
 
 // Página provisória do artista (F1-5): o destino da busca até a F1-6, que
@@ -20,7 +21,13 @@ export function Artista() {
     consulta.error instanceof ErroApi && consulta.error.status === 404
   useTituloDaPagina(naoExiste ? 'Artista não encontrado' : artista?.name)
 
-  if (naoExiste) return <NaoEncontrado />
+  if (naoExiste)
+    return (
+      <NaoEncontrado
+        titulo="Artista não encontrado"
+        texto="O MusicBrainz não conhece este endereço de artista."
+      />
+    )
 
   if (consulta.error instanceof ErroApi)
     return (
@@ -53,29 +60,6 @@ export function Artista() {
           A discografia em ordem de lançamento chega na próxima entrega.
         </p>
       )}
-    </section>
-  )
-}
-
-function NaoEncontrado() {
-  return (
-    <section aria-labelledby="artista-titulo">
-      <h1
-        id="artista-titulo"
-        tabIndex={-1}
-        className="tipo-display outline-none"
-      >
-        Artista não encontrado
-      </h1>
-      <p className="mt-5 max-w-[60ch] text-tinta-suave">
-        O MusicBrainz não conhece este endereço de artista.
-      </p>
-      <Link
-        to="/"
-        className="mt-8 inline-flex min-h-11 items-center rounded-md bg-primario px-[18px] tipo-rotulo text-primario-tinta no-underline transition-colors hover:bg-primario-hover"
-      >
-        Voltar ao Início
-      </Link>
     </section>
   )
 }

@@ -88,6 +88,11 @@ export interface AlbumDaBuscaMB {
   }>
 }
 
+/** Um álbum pelo MBID (`release-group/<id>?inc=artist-credits`). */
+export type AlbumMB = Omit<AlbumDaBuscaMB, 'score'> & {
+  disambiguation?: string
+}
+
 interface PaginaDeAlbuns {
   'release-groups'?: AlbumDaBuscaMB[]
 }
@@ -210,6 +215,17 @@ export function criarMusicBrainz(cliente: Cliente) {
         fonte: 'MusicBrainz',
         tipo: 'artista',
         url: endereco(`artist/${mbid}`, { inc: 'url-rels' }),
+      })
+    },
+
+    /** O álbum (release group) pelo MBID, com o crédito dos artistas. */
+    album(id: string, opcoes: Opcoes = {}): Promise<Resultado<AlbumMB>> {
+      return cliente.obter<AlbumMB>({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        // Dado do álbum, como as edições: 30 dias (fase-1.md, cache).
+        tipo: 'edicoes',
+        url: endereco(`release-group/${id}`, { inc: 'artist-credits' }),
       })
     },
 

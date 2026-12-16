@@ -7,6 +7,7 @@ import { ErroApi } from '../../src/api/erros'
 import { Fila } from '../../src/api/fila'
 import { criarMusicBrainz, type MusicBrainz } from '../../src/api/musicbrainz'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
+import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import edicoes from '../fixtures/musicbrainz/edicoes-ok-computer.json'
@@ -274,5 +275,32 @@ describe('artista no MusicBrainz (página provisória, F1-5)', () => {
       country: 'GB',
       type: 'Group',
     })
+  })
+})
+
+describe('álbum no MusicBrainz (página mínima, F1-5)', () => {
+  it('traz o release group com o crédito do artista', async () => {
+    const pedidos: URL[] = []
+    servidor.use(
+      http.get(
+        `https://musicbrainz.org/ws/2/release-group/${OK_COMPUTER}`,
+        ({ request }) => {
+          pedidos.push(new URL(request.url))
+          return HttpResponse.json(albumOkComputer)
+        },
+      ),
+    )
+
+    const r = await mb.album(OK_COMPUTER)
+
+    expect(pedidos[0].searchParams.get('inc')).toBe('artist-credits')
+    expect(r.dado).toMatchObject({
+      id: OK_COMPUTER,
+      title: 'OK Computer',
+      'first-release-date': '1997-05-21',
+    })
+    expect(r.dado['artist-credit']?.[0].artist.id).toBe(
+      'a74b1b7f-71a5-4011-9441-d0b5e4122711',
+    )
   })
 })
