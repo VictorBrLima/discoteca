@@ -2,37 +2,19 @@
 // início, integrantes atuais e antigos, gêneros e os links que o MusicBrainz
 // traz. Lê o artista com `inc=url-rels+artist-rels+genres+tags`.
 
-/** Uma relação do artista no MusicBrainz, com outro artista ou com um link. */
-export interface RelacaoDoArtistaMB {
-  type: string
-  direction?: string
-  'target-type'?: string
-  artist?: { id: string; name: string }
-  url?: { resource: string }
-  begin?: string | null
-  end?: string | null
-  ended?: boolean
-}
+import type {
+  ArtistaMB,
+  ContagemMB,
+  RelacaoDoArtistaMB,
+} from '../api/musicbrainz'
 
-export interface ContagemMB {
-  name: string
-  count: number
-}
+export type { ContagemMB, RelacaoDoArtistaMB }
 
 /** O que a regra lê do artista do MusicBrainz. */
-export interface ArtistaComFichaMB {
-  type?: string | null
-  area?: { name: string } | null
-  'begin-area'?: { name: string } | null
-  'life-span'?: {
-    begin?: string | null
-    end?: string | null
-    ended?: boolean | null
-  }
-  genres?: ContagemMB[]
-  tags?: ContagemMB[]
-  relations?: RelacaoDoArtistaMB[]
-}
+export type ArtistaComFichaMB = Pick<
+  ArtistaMB,
+  'type' | 'area' | 'begin-area' | 'life-span' | 'genres' | 'tags' | 'relations'
+>
 
 export interface Integrante {
   id: string

@@ -63,14 +63,61 @@ interface PaginaDeArtistas {
   artists?: ArtistaDaBuscaMB[]
 }
 
-/** Um artista pelo MBID (`artist/<mbid>?inc=url-rels`). */
+/** Uma relação do artista: com um link ou com outro artista (integrante, grupo). */
+export interface RelacaoDoArtistaMB extends RelacaoMB {
+  direction?: string
+  'target-type'?: string
+  artist?: { id: string; name: string }
+  begin?: string | null
+  end?: string | null
+  ended?: boolean
+}
+
+/** Gênero ou tag com o número de votos. */
+export interface ContagemMB {
+  name: string
+  count: number
+}
+
+/** Um artista pelo MBID (`artist/<mbid>?inc=url-rels+artist-rels+genres+tags`). */
 export interface ArtistaMB {
   id: string
   name: string
   country?: string | null
   type?: string | null
   disambiguation?: string
-  relations?: RelacaoMB[]
+  area?: { name: string } | null
+  'begin-area'?: { name: string } | null
+  'life-span'?: {
+    begin?: string | null
+    end?: string | null
+    ended?: boolean | null
+  }
+  genres?: ContagemMB[]
+  tags?: ContagemMB[]
+  relations?: RelacaoDoArtistaMB[]
+}
+
+/** Um álbum da discografia (`release-group?artist=`), com os tipos para o filtro. */
+export interface GrupoDaDiscografiaMB {
+  id: string
+  title: string
+  'first-release-date'?: string | null
+  'primary-type'?: string | null
+  'secondary-types'?: string[]
+  disambiguation?: string | null
+}
+
+interface PaginaDaDiscografia {
+  'release-group-count': number
+  'release-groups': GrupoDaDiscografiaMB[]
+}
+
+/** A discografia lida e quantos álbuns o MusicBrainz tem ao todo. */
+export interface DiscografiaMB {
+  grupos: GrupoDaDiscografiaMB[]
+  /** Pode passar de `grupos.length`: a leitura para em LIMITE_DA_DISCOGRAFIA. */
+  total: number
 }
 
 /** Um álbum da busca (`release-group?query=`), com os tipos para o filtro de discos originais. */
@@ -101,6 +148,13 @@ export type Opcoes = Pick<Pedido, 'prioridade' | 'signal'>
 
 /** Resultados por busca (fase-1.md, Busca, "Camada MusicBrainz"). */
 const LIMITE_DA_BUSCA = 25
+
+/**
+ * Até quantos álbuns a discografia lê: 6 páginas de 100, 6 segundos na fila
+ * de 1 req/s na primeira visita. Cobre quase todo artista; quem passa disso
+ * (orquestras, selos) mostra os 600 primeiros e o total.
+ */
+export const LIMITE_DA_DISCOGRAFIA = 600
 
 /** Caracteres da sintaxe Lucene da busca do MusicBrainz. */
 const SINTAXE_DA_BUSCA = /[+\-&|!(){}[\]^"~*?:\\/]/g
@@ -208,14 +262,55 @@ export function criarMusicBrainz(cliente: Cliente) {
       return { ...r, dado: r.dado['release-groups'] ?? [] }
     },
 
-    /** O artista pelo MBID, com os links (Wikidata, site, streaming). */
+    /**
+     * O artista pelo MBID, com os links (Wikidata, site, streaming), as
+     * relações com outros artistas (integrantes, grupos), gêneros e tags.
+     */
     artista(mbid: string, opcoes: Opcoes = {}): Promise<Resultado<ArtistaMB>> {
       return cliente.obter<ArtistaMB>({
         ...opcoes,
         fonte: 'MusicBrainz',
         tipo: 'artista',
-        url: endereco(`artist/${mbid}`, { inc: 'url-rels' }),
+        url: endereco(`artist/${mbid}`, {
+          inc: 'url-rels artist-rels genres tags',
+        }),
       })
+    },
+
+    /**
+     * Todos os álbuns (release groups) do artista, de 100 em 100, até
+     * LIMITE_DA_DISCOGRAFIA. A ordem de lançamento fica com o domínio.
+     */
+    async discografia(
+      mbid: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<DiscografiaMB>> {
+      const grupos: GrupoDaDiscografiaMB[] = []
+      let total = 0
+      let vencido = false
+      let erro: Resultado<DiscografiaMB>['erro']
+
+      while (grupos.length < LIMITE_DA_DISCOGRAFIA) {
+        const pagina = await cliente.obter<PaginaDaDiscografia>({
+          ...opcoes,
+          fonte: 'MusicBrainz',
+          tipo: 'discografia',
+          url: endereco('release-group', {
+            artist: mbid,
+            limit: '100',
+            offset: String(grupos.length),
+          }),
+        })
+        const lidos = pagina.dado['release-groups']
+        grupos.push(...lidos)
+        total = pagina.dado['release-group-count']
+        vencido ||= pagina.vencido
+        erro ??= pagina.erro
+        if (lidos.length === 0 || grupos.length >= total) break
+      }
+
+      const dado = { grupos: grupos.slice(0, LIMITE_DA_DISCOGRAFIA), total }
+      return erro ? { dado, vencido, erro } : { dado, vencido }
     },
 
     /** O álbum (release group) pelo MBID, com o crédito dos artistas. */
