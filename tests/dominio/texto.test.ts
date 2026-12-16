@@ -50,4 +50,18 @@ describe('normalizar', () => {
       'レディオヘッド',
     )
   })
+
+  // Letras próprias, que a decomposição não separa em letra + acento.
+  // Os três primeiros nomes estão no índice gerado em 15 dez 2026.
+  it('letras como ø, æ e ß viram as letras simples que se digitam', () => {
+    expect(normalizar('MØ')).toBe('mo')
+    expect(normalizar('Ænima')).toBe('aenima')
+    expect(normalizar('Ágætis byrjun')).toBe('agaetis byrjun')
+    expect(normalizar('Œuvre')).toBe('oeuvre')
+    expect(normalizar('Straße')).toBe('strasse')
+    expect(normalizar('Łódź')).toBe('lodz')
+    expect(normalizar('Đorđe')).toBe('dorde')
+    expect(normalizar('Þórir Guðmundsson')).toBe('thorir gudmundsson')
+    expect(normalizar('Işık')).toBe('isik')
+  })
 })

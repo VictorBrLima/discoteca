@@ -3,7 +3,27 @@
 // usuário digita com a mesma função.
 
 /** Acentos latinos depois da decomposição (NFD): agudo, til, cedilha… */
-const ACENTOS = /[̀-ͯ]/g
+const ACENTOS = /[\u0300-\u036f]/g
+/**
+ * Letras próprias, que a decomposição não separa em letra + acento, trocadas
+ * pelo que se digita num teclado comum ("MØ" vira "mo", "Ænima" vira
+ * "aenima"). Já em minúsculas.
+ */
+const LETRAS_PROPRIAS: Record<string, string> = {
+  ø: 'o',
+  æ: 'ae',
+  œ: 'oe',
+  ß: 'ss',
+  ł: 'l',
+  đ: 'd',
+  ð: 'd',
+  þ: 'th',
+  ı: 'i',
+}
+const LETRA_PROPRIA = new RegExp(
+  `[${Object.keys(LETRAS_PROPRIAS).join('')}]`,
+  'g',
+)
 /** Apóstrofo reto, curvo e modificador, e ponto: somem sem separar palavras. */
 const QUE_SOMEM = /['’ʼ.]/g
 /** Qualquer outra coisa que não seja letra, número ou sinal de outro alfabeto. */
@@ -12,7 +32,8 @@ const SEPARADORES = /[^\p{L}\p{N}\p{M}]+/gu
 /**
  * Minúsculas, sem acentos e sem pontuação. Apóstrofo e ponto somem
  * ("R.E.M." vira "rem"); a outra pontuação separa palavras ("AC/DC" vira
- * "ac dc"). Letras de outros alfabetos ficam como estão.
+ * "ac dc"). Letras como ø, æ e ß viram as simples ("o", "ae", "ss").
+ * Letras de outros alfabetos ficam como estão.
  */
 export function normalizar(texto: string): string {
   return (
@@ -23,6 +44,7 @@ export function normalizar(texto: string): string {
       .replace(ACENTOS, '')
       .normalize('NFC')
       .toLowerCase()
+      .replace(LETRA_PROPRIA, (letra) => LETRAS_PROPRIAS[letra])
       .replace(QUE_SOMEM, '')
       .replace(SEPARADORES, ' ')
       .trim()
