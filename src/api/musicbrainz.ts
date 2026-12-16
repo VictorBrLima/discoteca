@@ -63,6 +63,25 @@ interface PaginaDeArtistas {
   artists?: ArtistaDaBuscaMB[]
 }
 
+/** Um álbum da busca (`release-group?query=`), com os tipos para o filtro de discos originais. */
+export interface AlbumDaBuscaMB {
+  id: string
+  title: string
+  score: number
+  'primary-type'?: string | null
+  'secondary-types'?: string[]
+  'first-release-date'?: string
+  'artist-credit'?: Array<{
+    name: string
+    joinphrase?: string
+    artist: { id: string; name: string }
+  }>
+}
+
+interface PaginaDeAlbuns {
+  'release-groups'?: AlbumDaBuscaMB[]
+}
+
 export type Opcoes = Pick<Pedido, 'prioridade' | 'signal'>
 
 /** Resultados por busca (fase-1.md, Busca, "Camada MusicBrainz"). */
@@ -150,6 +169,28 @@ export function criarMusicBrainz(cliente: Cliente) {
         }),
       })
       return { ...r, dado: r.dado.artists ?? [] }
+    },
+
+    /**
+     * Álbuns pelo texto digitado, só os de tipo primário Album, na ordem de
+     * relevância. Ao vivo, coletâneas e remixes também são Album: o filtro de
+     * discos originais (tipoDeLancamento) fica com quem monta os resultados.
+     */
+    async buscarAlbuns(
+      texto: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<AlbumDaBuscaMB[]>> {
+      const r = await cliente.obter<PaginaDeAlbuns>({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        tipo: 'busca',
+        grupo: 'busca',
+        url: endereco('release-group', {
+          query: `(${termoDaBusca(texto)}) AND primarytype:album`,
+          limit: String(LIMITE_DA_BUSCA),
+        }),
+      })
+      return { ...r, dado: r.dado['release-groups'] ?? [] }
     },
 
     /** As faixas de uma edição; só da edição exibida, nunca de todas. */

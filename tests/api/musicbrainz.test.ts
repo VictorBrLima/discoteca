@@ -6,6 +6,7 @@ import { criarCliente } from '../../src/api/cliente'
 import { ErroApi } from '../../src/api/erros'
 import { Fila } from '../../src/api/fila'
 import { criarMusicBrainz, type MusicBrainz } from '../../src/api/musicbrainz'
+import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import edicoes from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import faixas from '../fixtures/musicbrainz/faixas-ok-computer.json'
@@ -191,5 +192,61 @@ describe('busca no MusicBrainz (F1-5)', () => {
       'r',
       'rad',
     ])
+  })
+
+  it('busca álbuns pelo texto, só entre os de tipo primário Album, até 25', async () => {
+    const pedidos = servirBusca('release-group', buscaAlbuns)
+
+    await mb.buscarAlbuns('OK Computer')
+
+    expect(pedidos).toHaveLength(1)
+    expect(pedidos[0].searchParams.get('query')).toBe(
+      '(ok computer) AND primarytype:album',
+    )
+    expect(pedidos[0].searchParams.get('limit')).toBe('25')
+  })
+
+  it('devolve os álbuns como vieram, na ordem do MusicBrainz, com os tipos para o filtro de discos originais', async () => {
+    // O filtro (história 9) é regra de domínio e fica na tela, com
+    // tipoDeLancamento: aqui vêm também o remix e as coletâneas.
+    servirBusca('release-group', buscaAlbuns)
+
+    const r = await mb.buscarAlbuns('ok computer')
+
+    expect(r.dado.map((g) => g.id)).toEqual(
+      buscaAlbuns['release-groups'].map((g) => g.id),
+    )
+    expect(r.dado[1]).toMatchObject({
+      title: 'OK Computer (8-bit)',
+      'primary-type': 'Album',
+      'secondary-types': ['Remix'],
+    })
+  })
+
+  it('cada álbum traz score, ano do primeiro lançamento e crédito do artista', async () => {
+    servirBusca('release-group', buscaAlbuns)
+
+    const [ok] = (await mb.buscarAlbuns('ok computer')).dado
+
+    expect(ok).toMatchObject({
+      id: 'b1392450-e666-3926-a536-22c65f834433',
+      title: 'OK Computer',
+      score: 100,
+      'first-release-date': '1997-05-21',
+    })
+    expect(ok['artist-credit']?.[0]).toMatchObject({
+      name: 'Radiohead',
+      artist: { id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711' },
+    })
+  })
+
+  it('a busca de álbuns também escapa a sintaxe', async () => {
+    const pedidos = servirBusca('release-group', { 'release-groups': [] })
+
+    await mb.buscarAlbuns('Back in Black: AC/DC')
+
+    expect(pedidos[0].searchParams.get('query')).toBe(
+      '(back in black\\: ac\\/dc) AND primarytype:album',
+    )
   })
 })
