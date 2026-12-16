@@ -63,6 +63,16 @@ interface PaginaDeArtistas {
   artists?: ArtistaDaBuscaMB[]
 }
 
+/** Um artista pelo MBID (`artist/<mbid>?inc=url-rels`). */
+export interface ArtistaMB {
+  id: string
+  name: string
+  country?: string | null
+  type?: string | null
+  disambiguation?: string
+  relations?: RelacaoMB[]
+}
+
 /** Um álbum da busca (`release-group?query=`), com os tipos para o filtro de discos originais. */
 export interface AlbumDaBuscaMB {
   id: string
@@ -191,6 +201,16 @@ export function criarMusicBrainz(cliente: Cliente) {
         }),
       })
       return { ...r, dado: r.dado['release-groups'] ?? [] }
+    },
+
+    /** O artista pelo MBID, com os links (Wikidata, site, streaming). */
+    artista(mbid: string, opcoes: Opcoes = {}): Promise<Resultado<ArtistaMB>> {
+      return cliente.obter<ArtistaMB>({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        tipo: 'artista',
+        url: endereco(`artist/${mbid}`, { inc: 'url-rels' }),
+      })
     },
 
     /** As faixas de uma edição; só da edição exibida, nunca de todas. */

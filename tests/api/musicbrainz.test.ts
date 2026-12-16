@@ -7,6 +7,7 @@ import { ErroApi } from '../../src/api/erros'
 import { Fila } from '../../src/api/fila'
 import { criarMusicBrainz, type MusicBrainz } from '../../src/api/musicbrainz'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
+import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import edicoes from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import faixas from '../fixtures/musicbrainz/faixas-ok-computer.json'
@@ -248,5 +249,30 @@ describe('busca no MusicBrainz (F1-5)', () => {
     expect(pedidos[0].searchParams.get('query')).toBe(
       '(back in black\\: ac\\/dc) AND primarytype:album',
     )
+  })
+})
+
+describe('artista no MusicBrainz (página provisória, F1-5)', () => {
+  it('traz o artista pelo MBID, com os links', async () => {
+    const pedidos: URL[] = []
+    servidor.use(
+      http.get(
+        'https://musicbrainz.org/ws/2/artist/a74b1b7f-71a5-4011-9441-d0b5e4122711',
+        ({ request }) => {
+          pedidos.push(new URL(request.url))
+          return HttpResponse.json(artistaRadiohead)
+        },
+      ),
+    )
+
+    const r = await mb.artista('a74b1b7f-71a5-4011-9441-d0b5e4122711')
+
+    expect(pedidos[0].searchParams.get('inc')).toBe('url-rels')
+    expect(r.dado).toMatchObject({
+      id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711',
+      name: 'Radiohead',
+      country: 'GB',
+      type: 'Group',
+    })
   })
 })

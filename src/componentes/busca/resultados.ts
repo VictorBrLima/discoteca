@@ -4,6 +4,7 @@
 import type { AlbumDaBuscaMB, ArtistaDaBuscaMB } from '../../api/musicbrainz'
 import { anoDe } from '../../dominio/datas'
 import { tipoDeLancamento } from '../../dominio/tipos'
+import { juntar, metaDoArtista } from '../metaDoArtista'
 import type { AlbumDoUsuario, ArtistaDoUsuario } from './fontes'
 
 export type Aba = 'artistas' | 'albuns'
@@ -29,38 +30,13 @@ export interface ResultadoDeAlbum {
 
 export type ResultadoDaBusca = ResultadoDeArtista | ResultadoDeAlbum
 
-const REGIOES = new Intl.DisplayNames(['pt-BR'], { type: 'region' })
-
-/** O nome do país em português; códigos que não são de país ("XW") somem. */
-function nomeDoPais(codigo: string | null | undefined): string | undefined {
-  if (!codigo) return undefined
-  try {
-    const nome = REGIOES.of(codigo)
-    return nome && nome !== codigo ? nome : undefined
-  } catch {
-    return undefined
-  }
-}
-
-/** Os tipos de artista do MusicBrainz em português; "Other" fica sem texto. */
-const TIPOS: Record<string, string> = {
-  Person: 'Pessoa',
-  Group: 'Banda',
-  Orchestra: 'Orquestra',
-  Choir: 'Coro',
-  Character: 'Personagem',
-}
-
-const juntar = (partes: Array<string | number | null | undefined>) =>
-  partes.filter((p) => p !== undefined && p !== null && p !== '').join(' • ')
-
 export function artistaDoIndice(artista: ArtistaDoUsuario): ResultadoDeArtista {
   return {
     aba: 'artistas',
     mbid: artista.mbid,
     nome: artista.nome,
     desambiguacao: artista.desambiguacao,
-    meta: juntar([nomeDoPais(artista.pais), TIPOS[artista.tipo ?? '']]),
+    meta: metaDoArtista(artista.pais, artista.tipo),
     foto: artista.foto,
   }
 }
@@ -73,7 +49,7 @@ export function artistaDoMusicBrainz(
     mbid: artista.id,
     nome: artista.name,
     desambiguacao: artista.disambiguation || undefined,
-    meta: juntar([nomeDoPais(artista.country), TIPOS[artista.type ?? '']]),
+    meta: metaDoArtista(artista.country, artista.type),
   }
 }
 
