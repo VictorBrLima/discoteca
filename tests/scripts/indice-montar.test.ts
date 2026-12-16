@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import {
   artistasDosAlbuns,
+  completarArtistas,
+  fotosDaResposta,
   montarAlbuns,
   montarArtistas,
+  renormalizar,
   type AlbumDoRanking,
   type ArtistaDoRanking,
   type GrupoMB,
 } from '../../scripts/indice/montar'
+import type { ArtistaDoIndice, IndiceDeBusca } from '../../src/api/indice'
 import rankingGravado from '../fixtures/listenbrainz/ranking-albuns.json'
+import artistasGravados from '../fixtures/musicbrainz/artistas-do-indice.json'
 import gruposGravados from '../fixtures/musicbrainz/grupos-do-ranking.json'
+import fotosGravadas from '../fixtures/wikidata/fotos-dos-artistas.json'
 
 const RADIOHEAD = { id: 'a74b1b7f', name: 'Radiohead' }
 const MILTON = { id: 'milton', name: 'Milton Nascimento' }
@@ -271,5 +277,139 @@ describe('artistasDosAlbuns (ranking de artistas bloqueado)', () => {
       }),
     ]
     expect(artistasDosAlbuns(indice(grupos), grupos, 1)).toHaveLength(1)
+  })
+})
+
+describe('renormalizar (índice refeito a partir do atual)', () => {
+  /** O índice como foi gravado antes do `normalizar` trocar ø, æ e ß. */
+  const antigo: IndiceDeBusca = {
+    versao: '2026-12-15',
+    artistas: [
+      {
+        mbid: 'radiohead',
+        nome: 'Radiohead',
+        nomeSemAcentos: 'radiohead',
+        posicao: 1,
+      },
+      { mbid: 'mo', nome: 'MØ', nomeSemAcentos: 'mø', posicao: 724 },
+    ],
+    albuns: [
+      {
+        mbid: 'aenima',
+        nome: 'Ænima',
+        nomeSemAcentos: 'ænima',
+        artista: 'TOOL',
+        artistaMbid: 'tool',
+        ano: 1996,
+        posicao: 40,
+      },
+      {
+        mbid: 'agaetis',
+        nome: 'Ágætis byrjun',
+        nomeSemAcentos: 'agætis byrjun',
+        artista: 'Sigur Rós',
+        artistaMbid: 'sigur-ros',
+        ano: 1999,
+        posicao: 300,
+      },
+    ],
+  }
+
+  it('recalcula o nome sem acentos com o normalizar atual', () => {
+    const { artistas, albuns } = renormalizar(antigo)
+    expect(artistas.map((a) => a.nomeSemAcentos)).toEqual(['radiohead', 'mo'])
+    expect(albuns.map((a) => a.nomeSemAcentos)).toEqual([
+      'aenima',
+      'agaetis byrjun',
+    ])
+  })
+
+  it('mantém os mesmos itens, na mesma ordem e nas mesmas posições', () => {
+    const { artistas, albuns } = renormalizar(antigo)
+    expect(artistas.map((a) => [a.mbid, a.nome, a.posicao])).toEqual([
+      ['radiohead', 'Radiohead', 1],
+      ['mo', 'MØ', 724],
+    ])
+    expect(albuns).toEqual(
+      antigo.albuns.map((a) => ({ ...a, nomeSemAcentos: expect.any(String) })),
+    )
+  })
+
+  it('não leva os dados de artista do índice anterior: eles são consultados de novo', () => {
+    const { artistas } = renormalizar({
+      ...antigo,
+      artistas: [{ ...antigo.artistas[0], pais: 'GB', foto: 'velha.jpg' }],
+    })
+    expect(artistas[0]).toEqual({
+      mbid: 'radiohead',
+      nome: 'Radiohead',
+      nomeSemAcentos: 'radiohead',
+      posicao: 1,
+    })
+  })
+})
+
+describe('completarArtistas', () => {
+  const doIndice = (
+    mbid: string,
+    nome: string,
+    posicao: number,
+  ): ArtistaDoIndice => ({
+    mbid,
+    nome,
+    nomeSemAcentos: nome.toLowerCase(),
+    posicao,
+  })
+  const NIRVANA = doIndice(
+    '5b11f4ce-a62d-471e-81fc-a69a8278c7da',
+    'Nirvana',
+    12,
+  )
+  const RADIOHEAD_DO_INDICE = doIndice(
+    'a74b1b7f-71a5-4011-9441-d0b5e4122711',
+    'Radiohead',
+    1,
+  )
+  const MO = doIndice('3ab2ee23-1c2f-458c-9c8c-ca4844729120', 'MØ', 724)
+  const FORA = doIndice('fora-das-respostas', 'Fora', 999)
+
+  const fotos = fotosDaResposta(fotosGravadas)
+  const completar = (artistas: ArtistaDoIndice[]) =>
+    completarArtistas(artistas, artistasGravados.artists, fotos)
+
+  it('traz país, tipo e desambiguação como o MusicBrainz escreve, e a foto do Wikidata', () => {
+    expect(completar([NIRVANA])).toEqual([
+      {
+        ...NIRVANA,
+        pais: 'US',
+        tipo: 'Group',
+        desambiguacao: '1980s–1990s US grunge band',
+        foto: 'Nirvana around 1992.jpg',
+      },
+    ])
+  })
+
+  it('a foto é o nome do arquivo no Commons, sem codificação de URL', () => {
+    expect(completar([MO])[0].foto).toBe('Danish singer MØ.jpg')
+  })
+
+  it('sem desambiguação, o campo fica de fora do arquivo', () => {
+    const [radiohead] = completar([RADIOHEAD_DO_INDICE])
+    expect(radiohead).not.toHaveProperty('desambiguacao')
+    expect(radiohead).toMatchObject({ pais: 'GB', tipo: 'Group' })
+  })
+
+  it('artista que não veio nas respostas fica como estava, sem foto', () => {
+    expect(completar([FORA])).toEqual([FORA])
+  })
+
+  it('mantém a ordem e as posições do índice', () => {
+    expect(
+      completar([RADIOHEAD_DO_INDICE, NIRVANA, MO, FORA]).map((a) => a.posicao),
+    ).toEqual([1, 12, 724, 999])
+  })
+
+  it('sem respostas (as duas fontes falharam), devolve os artistas como estavam', () => {
+    expect(completarArtistas([NIRVANA], [], new Map())).toEqual([NIRVANA])
   })
 })

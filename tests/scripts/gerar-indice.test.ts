@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { gerarIndice, type Dependencias } from '../../scripts/indice/gerar'
+import {
+  gerarIndice,
+  refazerIndice,
+  type Dependencias,
+} from '../../scripts/indice/gerar'
 import { RespostaNaoJson } from '../../scripts/rede'
 import type { IndiceDeBusca } from '../../src/api/indice'
 
@@ -18,6 +22,12 @@ interface Cenario {
   artistasFora?: boolean
   /** Arquivos que já estão em public/. */
   emPublic?: string[]
+  /** A busca de artistas por `arid:` no MusicBrainz responde sempre 503. */
+  artistasMBFora?: boolean
+  /** O SPARQL do Wikidata responde sempre 503. */
+  wikidataFora?: boolean
+  /** O índice publicado que `refazerIndice` lê; null quando não há. */
+  indiceAtual?: IndiceDeBusca | null
 }
 
 /** Rede, disco e console falsos que respondem pela URL pedida. */
@@ -29,6 +39,9 @@ function falso(cenario: Cenario = {}) {
     bloquearArtistas = false,
     artistasFora = false,
     emPublic = [],
+    artistasMBFora = false,
+    wikidataFora = false,
+    indiceAtual = null,
   } = cenario
   const pedidos: string[] = []
   const esperas: number[] = []
@@ -80,6 +93,31 @@ function falso(cenario: Cenario = {}) {
       })
       return JSON.stringify({ 'release-groups': grupos })
     }
+    if (url.pathname === '/ws/2/artist') {
+      const ids = [...url.searchParams.get('query')!.matchAll(/arid:(\S+)/g)]
+      const artists = ids.map(([, id]) => ({
+        id,
+        name: id,
+        country: 'GB',
+        type: 'Group',
+        disambiguation: '',
+      }))
+      return JSON.stringify({ artists })
+    }
+    if (url.hostname === 'query.wikidata.org') {
+      const ids = [...url.searchParams.get('query')!.matchAll(/"([^"]+)"/g)]
+      const bindings = ids.map(([, id]) => ({
+        mbid: { type: 'literal', value: id },
+        foto: {
+          type: 'uri',
+          value: `http://commons.wikimedia.org/wiki/Special:FilePath/Foto%20de%20${id}.jpg`,
+        },
+      }))
+      return JSON.stringify({
+        head: { vars: ['mbid', 'foto'] },
+        results: { bindings },
+      })
+    }
     throw new Error(`pedido inesperado: ${url}`)
   }
 
@@ -89,6 +127,10 @@ function falso(cenario: Cenario = {}) {
       const endereco = new URL(url)
       if (artistasFora && endereco.pathname === '/1/stats/sitewide/artists')
         return new Response('', { status: 503 })
+      if (artistasMBFora && endereco.pathname === '/ws/2/artist')
+        return new Response('', { status: 503 })
+      if (wikidataFora && endereco.hostname === 'query.wikidata.org')
+        return new Response('', { status: 503 })
       return new Response(responder(endereco), { status: 200 })
     },
     esperar: async (ms) => {
@@ -96,6 +138,7 @@ function falso(cenario: Cenario = {}) {
     },
     hoje: () => HOJE,
     listarPublic: async () => emPublic,
+    lerIndiceAtual: async () => indiceAtual,
     escrever: async (caminho, texto) => {
       gravados[caminho] = texto
     },
@@ -110,11 +153,14 @@ function falso(cenario: Cenario = {}) {
   const indice = () => JSON.parse(gravados[ARQUIVO]) as IndiceDeBusca
   const pedidosAo = (caminho: string) =>
     pedidos.filter((p) => new URL(p).pathname === caminho)
+  const pedidosA = (servidor: string) =>
+    pedidos.filter((p) => new URL(p).hostname === servidor)
 
   return {
     deps,
     pedidos,
     pedidosAo,
+    pedidosA,
     esperas,
     gravados,
     apagados,
@@ -212,6 +258,146 @@ describe('gerarIndice', () => {
       emPublic: ['indice-busca-2026-11-01.json'],
     })
     await expect(gerarIndice(deps)).rejects.toBeInstanceOf(RespostaNaoJson)
+    expect(gravados).toEqual({})
+    expect(apagados).toEqual([])
+  })
+})
+
+describe('dados dos artistas (país, tipo, desambiguação e foto)', () => {
+  it('a geração a partir dos rankings também completa os artistas', async () => {
+    const { deps, indice } = falso()
+    await gerarIndice(deps)
+    expect(indice().artistas[0]).toEqual({
+      mbid: 'radiohead',
+      nome: 'Radiohead',
+      nomeSemAcentos: 'radiohead',
+      posicao: 1,
+      pais: 'GB',
+      tipo: 'Group',
+      foto: 'Foto de radiohead.jpg',
+    })
+  })
+})
+
+describe('refazerIndice (a partir do índice publicado)', () => {
+  /** O índice publicado, com `n` artistas e o MØ ainda com o nome antigo. */
+  function publicado(n = 2): IndiceDeBusca {
+    return {
+      versao: '2026-12-15',
+      artistas: Array.from({ length: n }, (_, i) =>
+        i === 1
+          ? { mbid: 'mo', nome: 'MØ', nomeSemAcentos: 'mø', posicao: 724 }
+          : {
+              mbid: `artista-${i}`,
+              nome: `Artista ${i}`,
+              nomeSemAcentos: `artista ${i}`,
+              posicao: i + 1,
+            },
+      ),
+      albuns: [
+        {
+          mbid: 'aenima',
+          nome: 'Ænima',
+          nomeSemAcentos: 'ænima',
+          artista: 'TOOL',
+          artistaMbid: 'tool',
+          ano: 1996,
+          posicao: 40,
+        },
+      ],
+    }
+  }
+
+  it('mantém os artistas e os álbuns do índice publicado, com a data de hoje', async () => {
+    const { deps, indice } = falso({ indiceAtual: publicado() })
+    const resumo = await refazerIndice(deps)
+    expect(resumo).toEqual({
+      arquivo: `indice-busca-${HOJE}.json`,
+      artistas: 2,
+      albuns: 1,
+      artistasTiradosDosAlbuns: false,
+    })
+    expect(indice().versao).toBe(HOJE)
+    expect(indice().artistas.map((a) => [a.mbid, a.posicao])).toEqual([
+      ['artista-0', 1],
+      ['mo', 724],
+    ])
+    expect(indice().albuns.map((a) => [a.mbid, a.posicao])).toEqual([
+      ['aenima', 40],
+    ])
+  })
+
+  it('recalcula o nome sem acentos ("MØ" vira "mo", "Ænima" vira "aenima")', async () => {
+    const { deps, indice } = falso({ indiceAtual: publicado() })
+    await refazerIndice(deps)
+    expect(indice().artistas[1].nomeSemAcentos).toBe('mo')
+    expect(indice().albuns[0].nomeSemAcentos).toBe('aenima')
+  })
+
+  it('não vai ao ListenBrainz', async () => {
+    const { deps, pedidosA } = falso({ indiceAtual: publicado() })
+    await refazerIndice(deps)
+    expect(pedidosA('api.listenbrainz.org')).toEqual([])
+  })
+
+  it('completa os artistas: lotes de 100 no MusicBrainz e de 50 no Wikidata, com 1,1 s entre os pedidos', async () => {
+    const { deps, pedidosAo, pedidosA, esperas, indice } = falso({
+      indiceAtual: publicado(250),
+    })
+    await refazerIndice(deps)
+    const lotesMB = pedidosAo('/ws/2/artist').map(
+      (p) => new URL(p).searchParams.get('query')!.split(' OR ').length,
+    )
+    expect(lotesMB).toEqual([100, 100, 50])
+    expect(pedidosA('query.wikidata.org')).toHaveLength(5)
+    expect(esperas.filter((ms) => ms === 1100).length).toBeGreaterThanOrEqual(6)
+    expect(indice().artistas[1]).toMatchObject({
+      pais: 'GB',
+      tipo: 'Group',
+      foto: 'Foto de mo.jpg',
+    })
+  })
+
+  it('com o Wikidata fora, grava o índice sem fotos e avisa', async () => {
+    const { deps, indice, avisos } = falso({
+      indiceAtual: publicado(),
+      wikidataFora: true,
+    })
+    await refazerIndice(deps)
+    expect(indice().artistas[0]).not.toHaveProperty('foto')
+    expect(indice().artistas[0]).toMatchObject({ pais: 'GB' })
+    expect(avisos.join('\n')).toMatch(/Wikidata/)
+  })
+
+  it('com a busca de artistas do MusicBrainz fora, grava o índice sem país e tipo e avisa', async () => {
+    const { deps, indice, avisos } = falso({
+      indiceAtual: publicado(),
+      artistasMBFora: true,
+    })
+    await refazerIndice(deps)
+    expect(indice().artistas[0]).not.toHaveProperty('pais')
+    expect(indice().artistas[0]).toHaveProperty('foto')
+    expect(avisos.join('\n')).toMatch(/MusicBrainz/)
+  })
+
+  it('aponta o app para o arquivo novo e apaga o anterior', async () => {
+    const { deps, gravados, apagados } = falso({
+      indiceAtual: publicado(),
+      emPublic: ['indice-busca-2026-12-15.json', `indice-busca-${HOJE}.json`],
+    })
+    await refazerIndice(deps)
+    expect(JSON.parse(gravados['src/api/indice-atual.json'])).toEqual({
+      arquivo: `indice-busca-${HOJE}.json`,
+    })
+    expect(apagados).toEqual(['public/indice-busca-2026-12-15.json'])
+  })
+
+  it('sem índice publicado, para sem gravar nem apagar nada', async () => {
+    const { deps, gravados, apagados } = falso({
+      indiceAtual: null,
+      emPublic: ['favicon.svg'],
+    })
+    await expect(refazerIndice(deps)).rejects.toThrow(/índice publicado/i)
     expect(gravados).toEqual({})
     expect(apagados).toEqual([])
   })
