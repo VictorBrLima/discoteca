@@ -46,7 +46,7 @@ export function useBusca(
   aba: Aba,
   ativa: boolean,
 ): EstadoDaBusca {
-  const { indice, musicbrainz, itensDoUsuario } = useFontesDaBusca()
+  const { indice, musicbrainz, wikidata, itensDoUsuario } = useFontesDaBusca()
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const textoLimpo = texto.trim()
 
@@ -98,9 +98,38 @@ export function useBusca(
   // Resposta de um texto anterior não entra: só a do texto da tela.
   const emDia = textoEstavel === textoLimpo
   const remotos = emDia ? remota.data : undefined
-  const resultados = useMemo(
+  const semFotos = useMemo(
     () => (remotos ? acrescentarRemotos(locais, remotos) : locais),
     [locais, remotos],
+  )
+
+  // Depois que o MusicBrainz responde, uma consulta ao Wikidata busca a foto
+  // dos artistas que não a têm. Falhou: ficam as iniciais, sem aviso.
+  const mbidsSemFoto = useMemo(
+    () =>
+      remotos
+        ? semFotos.flatMap((r) =>
+            r.aba === 'artistas' && !r.foto ? [r.mbid] : [],
+          )
+        : [],
+    [remotos, semFotos],
+  )
+  const { data: fotos } = useQuery({
+    queryKey: ['fotos', mbidsSemFoto],
+    queryFn: async ({ signal }) =>
+      (await wikidata.fotosDosArtistas(mbidsSemFoto, { signal })).dado,
+    enabled: mbidsSemFoto.length > 0,
+    staleTime: Infinity,
+  })
+  const resultados = useMemo(
+    () =>
+      fotos
+        ? semFotos.map((r) => {
+            const foto = r.aba === 'artistas' && !r.foto && fotos.get(r.mbid)
+            return foto ? { ...r, foto } : r
+          })
+        : semFotos,
+    [semFotos, fotos],
   )
 
   // Um pedido tirado da fila por um mais novo não é erro para a tela.

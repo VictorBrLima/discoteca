@@ -136,27 +136,9 @@ export interface ArtistaMB {
   disambiguation?: string | null
 }
 
-/** A resposta do SPARQL do Wikidata: MBID (P434) e imagem (P18). */
-export interface RespostaDasFotos {
-  results?: {
-    bindings: Array<{ mbid?: { value: string }; foto?: { value: string } }>
-  }
-}
-
-/** O começo da URL que o Wikidata dá a cada imagem do Commons. */
-const CAMINHO_DO_COMMONS = '/wiki/Special:FilePath/'
-
-/** MBID → nome do arquivo da foto no Commons, sem codificação de URL. */
-export function fotosDaResposta(
-  resposta: RespostaDasFotos,
-): Map<string, string> {
-  const fotos = new Map<string, string>()
-  for (const { mbid, foto } of resposta.results?.bindings ?? []) {
-    const [, arquivo] = foto?.value.split(CAMINHO_DO_COMMONS) ?? []
-    if (mbid && arquivo) fotos.set(mbid.value, decodeURIComponent(arquivo))
-  }
-  return fotos
-}
+// A leitura das fotos é a do app (src/api/wikidata.ts), reexportada para os
+// testes do script.
+export { fotosDaResposta } from '../../src/api/wikidata.ts'
 
 /**
  * País, tipo e desambiguação do MusicBrainz e a foto do Wikidata, em cada

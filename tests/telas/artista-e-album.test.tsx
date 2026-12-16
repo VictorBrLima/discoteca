@@ -9,6 +9,7 @@ import { criarCliente } from '../../src/api/cliente'
 import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
+import { criarWikidata } from '../../src/api/wikidata'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
@@ -39,6 +40,9 @@ beforeEach(() => {
       params.id === OK_COMPUTER
         ? HttpResponse.json(albumOkComputer)
         : HttpResponse.json({ error: 'Not Found' }, { status: 404 }),
+    ),
+    http.get('https://query.wikidata.org/sparql', () =>
+      HttpResponse.json({ results: { bindings: [] } }),
     ),
     // Só o Radiohead existe; outro MBID responde 404, como o MusicBrainz.
     http.get('https://musicbrainz.org/ws/2/artist/:mbid', ({ params }) =>
@@ -71,6 +75,7 @@ function abrirApp(hash: string) {
           base: '/',
         }),
         musicbrainz: criarMusicBrainz(cliente),
+        wikidata: criarWikidata(cliente),
         itensDoUsuario: { artistas: [], albuns: [] },
       }}
     />,

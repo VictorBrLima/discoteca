@@ -18,6 +18,7 @@ import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
 import indiceAtual from '../../src/api/indice-atual.json'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
+import { criarWikidata } from '../../src/api/wikidata'
 import type {
   FontesDaBusca,
   ItensDoUsuario,
@@ -25,6 +26,7 @@ import type {
 import { criarRoteador } from '../../src/rotas'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
+import fotosGravadas from '../fixtures/wikidata/fotos-dos-artistas.json'
 import { servidor } from '../msw/servidor'
 // Itens copiados do índice publicado em 16 dez 2026 (Radiohead, Beyoncé,
 // Nirvana, MØ, OK Computer, ÷, × e outros), com os dados reais dos artistas.
@@ -56,6 +58,7 @@ beforeEach(() => {
   servirIndice(indiceDeTeste)
   servirMB('artist', buscaArtistas)
   servirMB('release-group', buscaAlbuns)
+  servirFotos(() => HttpResponse.json(semFotos))
 })
 afterEach(async () => {
   await cache.apagarTudo()
@@ -83,6 +86,19 @@ function servirMB(caminho: string, corpo: JsonBodyType | (() => Response)) {
   )
 }
 
+/** O SPARQL do Wikidata: as fotos dos artistas que só vieram do MusicBrainz. */
+let consultasDeFotos: string[] = []
+const semFotos = { head: { vars: ['mbid', 'foto'] }, results: { bindings: [] } }
+function servirFotos(resposta: () => Response) {
+  consultasDeFotos = []
+  servidor.use(
+    http.get('https://query.wikidata.org/sparql', ({ request }) => {
+      consultasDeFotos.push(new URL(request.url).searchParams.get('query')!)
+      return resposta()
+    }),
+  )
+}
+
 const semItensDoUsuario: ItensDoUsuario = { artistas: [], albuns: [] }
 
 /** O app no Início, com as fontes da busca de teste (fila sem espera). */
@@ -99,6 +115,7 @@ function abrirApp({
   const busca: FontesDaBusca = {
     indice: criarIndice({ cliente, cache, arquivo, base: '/' }),
     musicbrainz: criarMusicBrainz(cliente),
+    wikidata: criarWikidata(cliente),
     itensDoUsuario,
   }
   render(
@@ -410,5 +427,50 @@ describe('busca (F1-5)', () => {
       'aria-selected',
       'true',
     )
+  })
+
+  it('artista que só veio do MusicBrainz ganha a foto do Wikidata no lugar das iniciais (8)', async () => {
+    // Sem o índice, o Radiohead vem só do MusicBrainz, sem foto.
+    servidor.use(
+      http.get(endereco(`/${ARQUIVO}`), () =>
+        HttpResponse.text('não encontrado', { status: 404 }),
+      ),
+    )
+    servirFotos(() => HttpResponse.json(fotosGravadas))
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+
+    const radiohead = await screen.findByRole('option', { name: /^Radiohead,/ })
+    expect(
+      await within(radiohead).findByRole('img', { name: 'Foto de Radiohead' }),
+    ).toHaveAttribute(
+      'src',
+      'https://commons.wikimedia.org/wiki/Special:FilePath/RadioheadO2211125%20composite.jpg?width=88',
+    )
+    // Uma consulta, com os artistas da resposta do MusicBrainz.
+    expect(consultasDeFotos).toHaveLength(1)
+    expect(consultasDeFotos[0]).toContain(`"${RADIOHEAD}"`)
+  })
+
+  it('artista que já tem foto no índice não vai ao Wikidata', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+    await screen.findByRole('option', { name: /On a Friday/ })
+    await waitFor(() => expect(consultasDeFotos).toHaveLength(1))
+
+    expect(consultasDeFotos[0]).not.toContain(`"${RADIOHEAD}"`)
+  })
+
+  it('com o Wikidata fora, ficam as iniciais, sem faixa de erro', async () => {
+    servirFotos(() => new HttpResponse(null, { status: 503 }))
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+
+    const friday = await screen.findByRole('option', { name: /On a Friday/ })
+    await waitFor(() => expect(consultasDeFotos.length).toBeGreaterThan(0))
+    expect(
+      within(friday).getByRole('img', { name: 'On a Friday' }),
+    ).toHaveTextContent('OA')
+    expect(screen.queryByText(/não respondeu/)).not.toBeInTheDocument()
   })
 })

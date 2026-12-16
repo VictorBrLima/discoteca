@@ -3,9 +3,10 @@
 // passam as suas pelo <App busca={…}>.
 
 import { createContext, useContext } from 'react'
-import { indice, musicbrainz } from '../../api'
+import { indice, musicbrainz, wikidata } from '../../api'
 import type { AlbumDoIndice, ArtistaDoIndice, Indice } from '../../api/indice'
 import type { MusicBrainz } from '../../api/musicbrainz'
+import type { Wikidata } from '../../api/wikidata'
 
 /** Um artista da história do usuário, no formato do índice; posição opcional. */
 export type ArtistaDoUsuario = Pick<
@@ -34,12 +35,15 @@ export interface ItensDoUsuario {
 export interface FontesDaBusca {
   indice: Indice
   musicbrainz: MusicBrainz
+  /** A foto dos artistas que não a têm no índice (decisão 0016). */
+  wikidata: Wikidata
   itensDoUsuario: ItensDoUsuario
 }
 
 const PADRAO: FontesDaBusca = {
   indice,
   musicbrainz,
+  wikidata,
   itensDoUsuario: { artistas: [], albuns: [] },
 }
 
