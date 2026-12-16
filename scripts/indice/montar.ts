@@ -1,6 +1,6 @@
 // Regras do índice de busca, puras: recebem o que veio do ListenBrainz, do
-// MusicBrainz e do Wikidata e devolvem os itens do arquivo. As regras de disco original,
-// ano e nome sem acentos são as de src/dominio, não uma cópia.
+// MusicBrainz e do Wikidata e devolvem os itens do arquivo. As regras de
+// disco original, ano e nome sem acentos são as de src/dominio, não uma cópia.
 
 import type {
   AlbumDoIndice,

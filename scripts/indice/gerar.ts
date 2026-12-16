@@ -95,8 +95,34 @@ function emLotes(ids: readonly string[], tamanho: number): string[][] {
 }
 
 /**
- * País, tipo, desambiguação e foto dos artistas. Se uma das fontes falhar,
- * o índice sai sem o dado dela, com um aviso: os dados são um extra.
+ * Consulta os MBIDs em lotes, a 1 req/s. Um lote que falha (servidor ocupado
+ * mesmo depois das novas tentativas) não impede os seguintes: devolve quantos
+ * MBIDs ficaram sem resposta e o último erro.
+ */
+async function emLotesTolerantes(
+  ids: readonly string[],
+  tamanho: number,
+  consultar: (lote: string[]) => Promise<void>,
+  deps: Dependencias,
+): Promise<{ semResposta: number; erro?: unknown }> {
+  let semResposta = 0
+  let erro: unknown
+  for (const lote of emLotes(ids, tamanho)) {
+    await deps.esperar(INTERVALO)
+    try {
+      await consultar(lote)
+    } catch (e) {
+      semResposta += lote.length
+      erro = e
+    }
+  }
+  return { semResposta, erro }
+}
+
+/**
+ * País, tipo, desambiguação e foto dos artistas. Se uma fonte falhar, os
+ * artistas daquele lote saem sem o dado dela, com um aviso: os dados são um
+ * extra.
  */
 async function completar(
   artistas: readonly ArtistaDoIndice[],
@@ -105,43 +131,49 @@ async function completar(
   const ids = artistas.map((a) => a.mbid)
 
   const artistasMB: ArtistaMB[] = []
-  try {
-    for (const lote of emLotes(ids, LOTE)) {
-      await deps.esperar(INTERVALO)
+  const mb = await emLotesTolerantes(
+    ids,
+    LOTE,
+    async (lote) => {
       const resposta = await obterJson<{ artists?: ArtistaMB[] }>(
         urlDosArtistas(lote),
         deps,
       )
       artistasMB.push(...(resposta.artists ?? []))
-    }
-  } catch (erro) {
+    },
+    deps,
+  )
+  if (mb.semResposta > 0)
     deps.avisar(
-      `A busca de artistas do MusicBrainz falhou (${mensagem(erro)}): parte dos artistas fica sem país, tipo e desambiguação.`,
+      `A busca de artistas do MusicBrainz falhou (${mensagem(mb.erro)}): ${mb.semResposta} artistas ficam sem país, tipo e desambiguação.`,
     )
-  }
 
   const fotos = new Map<string, string>()
-  try {
-    for (const lote of emLotes(ids, LOTE_WIKIDATA)) {
-      await deps.esperar(INTERVALO)
+  const wikidata = await emLotesTolerantes(
+    ids,
+    LOTE_WIKIDATA,
+    async (lote) => {
       const resposta = await obterJson<RespostaDasFotos>(
         urlDasFotos(lote),
         deps,
       )
       for (const [mbid, foto] of fotosDaResposta(resposta))
         fotos.set(mbid, foto)
-    }
-  } catch (erro) {
+    },
+    deps,
+  )
+  if (wikidata.semResposta > 0)
     deps.avisar(
-      `O Wikidata falhou (${mensagem(erro)}): parte dos artistas fica sem foto.`,
+      `O Wikidata falhou (${mensagem(wikidata.erro)}): ${wikidata.semResposta} artistas ficam sem foto.`,
     )
-  }
 
   return completarArtistas(artistas, artistasMB, fotos)
 }
 
+/** O motivo da falha, sem a URL, que num lote tem 100 MBIDs. */
 function mensagem(erro: unknown): string {
-  return erro instanceof Error ? erro.message : String(erro)
+  const texto = erro instanceof Error ? erro.message : String(erro)
+  return texto.replace(/ em https?:\/\/\S+/, '')
 }
 
 /** Grava o índice, aponta o app para ele e apaga os de outras datas. */

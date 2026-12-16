@@ -24,6 +24,8 @@ interface Cenario {
   emPublic?: string[]
   /** A busca de artistas por `arid:` no MusicBrainz responde sempre 503. */
   artistasMBFora?: boolean
+  /** Só o lote de artistas do MusicBrainz com este número (1, 2…) responde 503. */
+  loteMBFora?: number
   /** O SPARQL do Wikidata responde sempre 503. */
   wikidataFora?: boolean
   /** O índice publicado que `refazerIndice` lê; null quando não há. */
@@ -40,6 +42,7 @@ function falso(cenario: Cenario = {}) {
     artistasFora = false,
     emPublic = [],
     artistasMBFora = false,
+    loteMBFora,
     wikidataFora = false,
     indiceAtual = null,
   } = cenario
@@ -121,14 +124,19 @@ function falso(cenario: Cenario = {}) {
     throw new Error(`pedido inesperado: ${url}`)
   }
 
+  let lotesMB = 0
   const deps: Dependencias = {
     obter: async (url) => {
       pedidos.push(url)
       const endereco = new URL(url)
       if (artistasFora && endereco.pathname === '/1/stats/sitewide/artists')
         return new Response('', { status: 503 })
-      if (artistasMBFora && endereco.pathname === '/ws/2/artist')
-        return new Response('', { status: 503 })
+      if (endereco.pathname === '/ws/2/artist') {
+        // As novas tentativas repetem a URL: o lote conta uma vez só.
+        if (!pedidos.slice(0, -1).includes(url)) lotesMB++
+        if (artistasMBFora || lotesMB === loteMBFora)
+          return new Response('', { status: 503 })
+      }
       if (wikidataFora && endereco.hostname === 'query.wikidata.org')
         return new Response('', { status: 503 })
       return new Response(responder(endereco), { status: 200 })
@@ -378,6 +386,19 @@ describe('refazerIndice (a partir do índice publicado)', () => {
     expect(indice().artistas[0]).not.toHaveProperty('pais')
     expect(indice().artistas[0]).toHaveProperty('foto')
     expect(avisos.join('\n')).toMatch(/MusicBrainz/)
+  })
+
+  it('um lote do MusicBrainz ocupado não impede os seguintes, e o aviso diz quantos ficaram sem os dados', async () => {
+    const { deps, indice, avisos } = falso({
+      indiceAtual: publicado(250),
+      loteMBFora: 2,
+    })
+    await refazerIndice(deps)
+    const comTipo = indice().artistas.map((a) => 'tipo' in a)
+    expect(comTipo.slice(0, 100).every(Boolean)).toBe(true)
+    expect(comTipo.slice(100, 200).some(Boolean)).toBe(false)
+    expect(comTipo.slice(200).every(Boolean)).toBe(true)
+    expect(avisos.join('\n')).toMatch(/100 artistas/)
   })
 
   it('aponta o app para o arquivo novo e apaga o anterior', async () => {
