@@ -374,7 +374,9 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
   - as buscas antigas saem da fila;
   - trocar de aba consulta aquele tipo;
   - traz até 25 resultados, que entram abaixo dos locais sem deslocá-los, com linhas de esqueleto enquanto chegam;
-  - resultados com um MBID já mostrado são descartados.
+  - enquanto ela não responde, um aviso acima do esqueleto diz “Buscando no MusicBrainz…”; depois de 6 s, “Está demorando. Os resultados locais continuam aqui.” O leitor de tela anuncia os dois;
+  - resultados com um MBID já mostrado são descartados;
+  - artistas de propósito especial do MusicBrainz (`[unknown]`, `[no artist]`, Various Artists e outros, que catalogam discos sem artista definido) ficam fora dos resultados.
 - **Abas:** Artistas (padrão) | Álbuns | Músicas (a partir da F1-15). Enter abre o primeiro resultado da aba ativa.
 - **Ordem dos resultados:**
   1. itens do usuário;
@@ -615,4 +617,5 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 ## Notas
 
 - **Pendência: regra original × reedição.** Muitos discos anteriores ao streaming só têm link do Spotify numa edição digital lançada anos depois. No MusicBrainz, o *OK Computer* tem link só nas edições de 2016 e 2017. A regra atual marca essas edições como “Reedição” por data, e o app avisaria que o link aponta para uma reedição quando provavelmente é o mesmo disco. O levantamento dos 1000 álbuns mais ouvidos do ListenBrainz ([0006](decisoes/0006-levantamento-links-do-spotify.md)) mostrou que isso afeta 21,7% deles (37% do top 100); só 3,1% não têm link nenhum. A correção é a issue [#2](https://github.com/VictorBrLima/discoteca/issues/2) (`pendência`), a resolver antes da F1-9.
+- **Pendências da crítica da busca (F1-5, 16 dez 2026).** O `/impeccable critique` da busca e do Início deu 26/40. A F1-5 corrigiu os quatro achados P1 (menu fora da tela, disco longe do título, Início sem ação, carregamento sem aviso) e o filtro dos artistas de propósito especial. Ficam para as próximas entregas: dica útil no menu sem texto; abas ligadas à lista para o leitor de tela (`tabpanel`); “Tentar de novo” na faixa de erro; botão de limpar o campo; no celular, o topo que some ao rolar, campo de 44px e menu acima do teclado; aviso de lançamento futuro e homônimos na aba Álbuns; atalho `/` para a busca; iniciais em tons da paleta; frase do Início que diga “diário”; título da página do artista sem “Carregando…”; caminho no “Nada encontrado”; texto de 13px no topo fora da escala. O relatório completo fica em `.impeccable/critique/`.
 - **Gestão:** decisões fechadas viram notas curtas em `docs/decisoes/`. Pendências e entregas viram issues no GitHub, com as etiquetas `pendência` e `fase-1`. As entregas foram criadas pelo `/to-tickets` em 6 dez 2026, a partir da tabela de Escopo e entrega (issues #3 a #19).
