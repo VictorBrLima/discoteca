@@ -7,6 +7,8 @@ import {
   type ArtistaDoRanking,
   type GrupoMB,
 } from '../../scripts/indice/montar'
+import rankingGravado from '../fixtures/listenbrainz/ranking-albuns.json'
+import gruposGravados from '../fixtures/musicbrainz/grupos-do-ranking.json'
 
 const RADIOHEAD = { id: 'a74b1b7f', name: 'Radiohead' }
 const MILTON = { id: 'milton', name: 'Milton Nascimento' }
@@ -141,9 +143,17 @@ describe('montarAlbuns', () => {
     ).toEqual(['a', 'b'])
   })
 
-  it.todo(
-    'sobre o ranking gravado: os que não são de estúdio ficam de fora (espera a fixture da parte 3)',
-  )
+  it('sobre o ranking gravado: a trilha de UNDERTALE (43º) fica de fora', () => {
+    const ranking = rankingGravado.payload.release_groups
+    const albuns = montarAlbuns(ranking, gruposGravados['release-groups'])
+    expect(ranking[42].release_group_name).toBe('UNDERTALE: Soundtrack')
+    expect(albuns).toHaveLength(49)
+    expect(albuns.map((a) => a.posicao)).not.toContain(43)
+    expect(albuns.slice(0, 2).map((a) => [a.posicao, a.nome, a.ano])).toEqual([
+      [1, 'OK Computer', 1997],
+      [2, 'Nevermind', 1991],
+    ])
+  })
 })
 
 describe('montarArtistas', () => {
