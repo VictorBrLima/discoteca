@@ -2,8 +2,10 @@ import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
+import { ErroApi } from '../../src/api/erros'
 import { Fila } from '../../src/api/fila'
 import { criarMusicBrainz, type MusicBrainz } from '../../src/api/musicbrainz'
+import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import edicoes from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import faixas from '../fixtures/musicbrainz/faixas-ok-computer.json'
 import { servidor } from '../msw/servidor'
@@ -93,5 +95,100 @@ describe('MusicBrainz', () => {
     await mb.edicoes(OK_COMPUTER)
     await mb.edicoes(OK_COMPUTER)
     expect(chamadas).toBe(1)
+  })
+})
+
+describe('busca no MusicBrainz (F1-5)', () => {
+  /** Registra a resposta da busca e guarda os pedidos feitos. */
+  function servirBusca(caminho: string, corpo: unknown) {
+    const pedidos: URL[] = []
+    servidor.use(
+      http.get(`https://musicbrainz.org/ws/2/${caminho}`, ({ request }) => {
+        pedidos.push(new URL(request.url))
+        return HttpResponse.json(corpo)
+      }),
+    )
+    return pedidos
+  }
+
+  it('busca artistas pelo texto, até 25, na ordem do MusicBrainz', async () => {
+    const pedidos = servirBusca('artist', buscaArtistas)
+
+    const r = await mb.buscarArtistas('Radiohead')
+
+    expect(pedidos).toHaveLength(1)
+    expect(pedidos[0].searchParams.get('query')).toBe('radiohead')
+    expect(pedidos[0].searchParams.get('limit')).toBe('25')
+    expect(r.dado.map((a) => a.name)).toEqual(
+      buscaArtistas.artists.map((a) => a.name),
+    )
+  })
+
+  it('cada artista traz score, país, tipo e desambiguação', async () => {
+    servirBusca('artist', buscaArtistas)
+
+    const r = await mb.buscarArtistas('radiohead')
+
+    expect(r.dado[0]).toMatchObject({
+      id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711',
+      name: 'Radiohead',
+      score: 100,
+      country: 'GB',
+      type: 'Group',
+    })
+    expect(r.dado[1]).toMatchObject({
+      name: 'On a Friday',
+      disambiguation: 'pre‐Radiohead group, until 1991',
+    })
+  })
+
+  it('escapa a sintaxe da busca e usa minúsculas: "AC/DC" e "AND" não quebram a consulta', async () => {
+    const pedidos = servirBusca('artist', { artists: [] })
+
+    await mb.buscarArtistas('AC/DC')
+    await mb.buscarArtistas('Simon AND Garfunkel (live)')
+
+    expect(pedidos.map((u) => u.searchParams.get('query'))).toEqual([
+      'ac\\/dc',
+      'simon and garfunkel \\(live\\)',
+    ])
+  })
+
+  it('com o MusicBrainz fora, a busca falha com o erro da fonte', async () => {
+    servidor.use(
+      http.get(
+        'https://musicbrainz.org/ws/2/artist',
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+    )
+
+    const erro = await mb.buscarArtistas('radiohead').catch((e: unknown) => e)
+
+    expect(erro).toBeInstanceOf(ErroApi)
+    expect(erro).toMatchObject({ fonte: 'MusicBrainz', tipo: 'fora' })
+  })
+
+  it('uma busca nova tira da fila a que ainda esperava a vez (só o texto mais recente)', async () => {
+    const mbComFila = criarMusicBrainz(
+      criarCliente({
+        cache,
+        filas: { MusicBrainz: new Fila(100) },
+        esperaBaseMs: 0,
+      }),
+    )
+    const pedidos = servirBusca('artist', { artists: [] })
+
+    // A primeira passa; a seguinte só tem vez 100 ms depois, e a terceira
+    // chega antes disso e toma o lugar dela.
+    await mbComFila.buscarArtistas('r')
+    const segunda = mbComFila.buscarArtistas('ra')
+    const terceira = mbComFila.buscarArtistas('rad')
+
+    await expect(segunda).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(terceira).resolves.toBeDefined()
+    expect(pedidos.map((u) => u.searchParams.get('query'))).toEqual([
+      'r',
+      'rad',
+    ])
   })
 })

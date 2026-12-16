@@ -48,7 +48,39 @@ export interface EdicaoComFaixasMB {
   media: Array<{ position: number; format?: string | null; tracks: FaixaMB[] }>
 }
 
+/** Um artista da busca (`artist?query=`), com os campos da linha de resultado. */
+export interface ArtistaDaBuscaMB {
+  id: string
+  name: string
+  /** Relevância de 0 a 100; a resposta já vem ordenada por ela. */
+  score: number
+  country?: string | null
+  type?: string | null
+  disambiguation?: string
+}
+
+interface PaginaDeArtistas {
+  artists?: ArtistaDaBuscaMB[]
+}
+
 export type Opcoes = Pick<Pedido, 'prioridade' | 'signal'>
+
+/** Resultados por busca (fase-1.md, Busca, "Camada MusicBrainz"). */
+const LIMITE_DA_BUSCA = 25
+
+/** Caracteres da sintaxe Lucene da busca do MusicBrainz. */
+const SINTAXE_DA_BUSCA = /[+\-&|!(){}[\]^"~*?:\\/]/g
+
+/**
+ * O texto digitado como termo da busca: em minúsculas, para "AND" e "OR" não
+ * virarem operadores, e com a sintaxe escapada, para "AC/DC" não dar erro.
+ */
+export function termoDaBusca(texto: string): string {
+  return texto
+    .trim()
+    .toLowerCase()
+    .replace(SINTAXE_DA_BUSCA, (caractere) => `\\${caractere}`)
+}
 
 function endereco(caminho: string, parametros: Record<string, string>): string {
   const url = new URL(`${BASE}/${caminho}`)
@@ -97,6 +129,27 @@ export function criarMusicBrainz(cliente: Cliente) {
       }
 
       return erro ? { dado: todas, vencido, erro } : { dado: todas, vencido }
+    },
+
+    /**
+     * Artistas pelo texto digitado, na ordem de relevância do MusicBrainz.
+     * Uma busca nova tira da fila a que ainda esperava (grupo `'busca'`).
+     */
+    async buscarArtistas(
+      texto: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<ArtistaDaBuscaMB[]>> {
+      const r = await cliente.obter<PaginaDeArtistas>({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        tipo: 'busca',
+        grupo: 'busca',
+        url: endereco('artist', {
+          query: termoDaBusca(texto),
+          limit: String(LIMITE_DA_BUSCA),
+        }),
+      })
+      return { ...r, dado: r.dado.artists ?? [] }
     },
 
     /** As faixas de uma edição; só da edição exibida, nunca de todas. */
