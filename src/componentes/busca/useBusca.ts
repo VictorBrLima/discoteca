@@ -19,7 +19,7 @@ import {
   albumDoIndice,
   albunsDoMusicBrainz,
   artistaDoIndice,
-  artistaDoMusicBrainz,
+  artistasDoMusicBrainz,
   type Aba,
   type ResultadoDaBusca,
 } from './resultados'
@@ -28,6 +28,8 @@ import {
 export const PAUSA_MS = 200
 /** Resultados locais por aba; os do MusicBrainz vêm abaixo, até 25. */
 export const LIMITE_LOCAIS = 8
+/** Sem resposta do MusicBrainz depois disto, o aviso diz que está demorando. */
+export const AVISO_DE_DEMORA_MS = 6000
 
 export interface EstadoDaBusca {
   resultados: ResultadoDaBusca[]
@@ -35,6 +37,8 @@ export interface EstadoDaBusca {
   buscandoRemotos: boolean
   /** A camada do MusicBrainz falhou; os locais continuam. */
   erroRemoto: ErroApi | null
+  /** O MusicBrainz passou do tempo do aviso de demora sem responder. */
+  demorando: boolean
 }
 
 /**
@@ -46,7 +50,13 @@ export function useBusca(
   aba: Aba,
   ativa: boolean,
 ): EstadoDaBusca {
-  const { indice, musicbrainz, wikidata, itensDoUsuario } = useFontesDaBusca()
+  const {
+    indice,
+    musicbrainz,
+    wikidata,
+    itensDoUsuario,
+    avisoDeDemoraMs = AVISO_DE_DEMORA_MS,
+  } = useFontesDaBusca()
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const textoLimpo = texto.trim()
 
@@ -86,7 +96,7 @@ export function useBusca(
     queryFn: async ({ signal }): Promise<ResultadoDaBusca[]> => {
       if (aba === 'artistas') {
         const r = await musicbrainz.buscarArtistas(textoEstavel, { signal })
-        return r.dado.map(artistaDoMusicBrainz)
+        return artistasDoMusicBrainz(r.dado)
       }
       const r = await musicbrainz.buscarAlbuns(textoEstavel, { signal })
       return albunsDoMusicBrainz(r.dado)
@@ -136,10 +146,23 @@ export function useBusca(
   const erroRemoto =
     emDia && remota.error instanceof ErroApi ? remota.error : null
 
+  const buscandoRemotos =
+    ativa && textoLimpo !== '' && !erroRemoto && (!emDia || !remota.data)
+
+  // O relógio do aviso recomeça a cada texto ou aba: a chave guarda para qual
+  // busca ele venceu, e uma busca nova não herda o aviso da anterior.
+  const chave = aba + '\n' + textoLimpo
+  const [demorouEm, setDemorouEm] = useState<string | null>(null)
+  useEffect(() => {
+    if (!buscandoRemotos) return
+    const relogio = setTimeout(() => setDemorouEm(chave), avisoDeDemoraMs)
+    return () => clearTimeout(relogio)
+  }, [buscandoRemotos, chave, avisoDeDemoraMs])
+
   return {
     resultados,
-    buscandoRemotos:
-      ativa && textoLimpo !== '' && !erroRemoto && (!emDia || !remota.data),
+    buscandoRemotos,
     erroRemoto,
+    demorando: buscandoRemotos && demorouEm === chave,
   }
 }

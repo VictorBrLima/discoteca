@@ -38,6 +38,11 @@ export interface FontesDaBusca {
   /** A foto dos artistas que não a têm no índice (decisão 0016). */
   wikidata: Wikidata
   itensDoUsuario: ItensDoUsuario
+  /**
+   * Depois de quanto tempo sem resposta do MusicBrainz o aviso passa a dizer
+   * que está demorando; padrão de 6 s. Os testes usam um tempo curto.
+   */
+  avisoDeDemoraMs?: number
 }
 
 const PADRAO: FontesDaBusca = {

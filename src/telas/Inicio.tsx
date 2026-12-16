@@ -1,4 +1,5 @@
 import { Sulcos } from '../componentes/Sulcos'
+import { ID_DO_CAMPO_DA_BUSCA } from '../componentes/busca/Busca'
 import { useTituloDaPagina } from '../tituloDaPagina'
 
 // Início sem dados: a busca fica no topo (F1-5); "Continue sua jornada" e
@@ -24,13 +25,13 @@ export function Inicio() {
 
   return (
     <section aria-labelledby="inicio-titulo">
-      <div className="grid items-center gap-x-16 md:grid-cols-[auto_minmax(0,40rem)]">
-        {/* No computador, o disco fica à esquerda do texto. */}
+      <div className="grid items-center gap-x-12 md:grid-cols-[auto_minmax(0,40rem)] md:justify-start">
+        {/* No computador, o disco fica à esquerda do texto, junto dele. */}
         <Sulcos
           ouvidos={0}
           atual={0}
           total={12}
-          tamanho={200}
+          tamanho={260}
           className="hidden md:block"
         />
         <div>
@@ -49,10 +50,30 @@ export function Inicio() {
             Disco por disco
           </h1>
           <p className="mt-5 tipo-rotulo">
-            Busque um artista no campo do topo e percorra a obra dele, disco por
-            disco.
+            Percorra a obra de um artista na ordem em que os discos saíram.
           </p>
-          <p className="mt-4 flex items-start gap-3 text-tinta-suave">
+          {/* A busca é uma só, no topo: o botão só leva o foco até ela. */}
+          <button
+            type="button"
+            onClick={() =>
+              document.getElementById(ID_DO_CAMPO_DA_BUSCA)?.focus()
+            }
+            className="mt-6 inline-flex min-h-11 items-center gap-2.5 rounded-md border border-contorno px-[18px] tipo-rotulo transition-colors hover:border-tinta hover:bg-superficie"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              className="size-5 flex-none fill-none stroke-current"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            Buscar um artista
+          </button>
+          <p className="mt-6 flex items-start gap-3 text-tinta-suave">
             <svg
               viewBox="0 0 24 24"
               aria-hidden="true"

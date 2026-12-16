@@ -53,6 +53,38 @@ export function artistaDoMusicBrainz(
   }
 }
 
+/**
+ * Artistas de propósito especial do MusicBrainz ([unknown], [no artist],
+ * Various Artists…): servem para catalogar discos sem artista definido e
+ * não têm obra para percorrer. Além destes MBIDs fixos, todos trazem
+ * "Special Purpose" na desambiguação.
+ */
+const ARTISTAS_ESPECIAIS = new Set([
+  '125ec42a-7229-4250-afc5-e057484327fe', // [unknown]
+  'eec63d3c-3308-4fc5-bc59-bd4d0be0b4a7', // [no artist]
+  '89ad4ac3-39f7-470e-963a-56509c546377', // Various Artists
+  'f731ccc4-e22a-43af-a747-64213329e088', // [anonymous]
+  '9be7f096-97ec-4615-8957-8d40b5dcbc41', // [traditional]
+  '33cf029c-63b0-41a0-9855-be2a3665fb3b', // [data]
+  '314e1c25-dde7-4e4d-b2f4-0a7b9f7c56dc', // [dialogue]
+])
+
+function artistaEspecial(artista: ArtistaDaBuscaMB): boolean {
+  return (
+    ARTISTAS_ESPECIAIS.has(artista.id) ||
+    /special purpose/i.test(artista.disambiguation ?? '')
+  )
+}
+
+/** Os artistas da busca do MusicBrainz, sem os de propósito especial. */
+export function artistasDoMusicBrainz(
+  artistas: readonly ArtistaDaBuscaMB[],
+): ResultadoDeArtista[] {
+  return artistas
+    .filter((artista) => !artistaEspecial(artista))
+    .map(artistaDoMusicBrainz)
+}
+
 export function albumDoIndice(album: AlbumDoUsuario): ResultadoDeAlbum {
   return {
     aba: 'albuns',

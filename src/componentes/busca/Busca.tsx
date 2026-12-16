@@ -10,6 +10,9 @@ import { LinhaDeResultado } from './LinhaDeResultado'
 import type { Aba, ResultadoDaBusca } from './resultados'
 import { useBusca } from './useBusca'
 
+/** O id do campo, para o Início levar o foco até ele (botão Buscar um artista). */
+export const ID_DO_CAMPO_DA_BUSCA = 'campo-da-busca'
+
 const ABAS: Array<{ aba: Aba; rotulo: string; vazio: string }> = [
   {
     aba: 'artistas',
@@ -39,7 +42,7 @@ export function Busca() {
   const [usada, setUsada] = useState(false)
   const [ativa, setAtiva] = useState(-1)
 
-  const { resultados, buscandoRemotos, erroRemoto } = useBusca(
+  const { resultados, buscandoRemotos, erroRemoto, demorando } = useBusca(
     texto,
     aba,
     usada,
@@ -117,6 +120,17 @@ export function Busca() {
     if (!caixa.current?.contains(evento.relatedTarget)) setAberto(false)
   }
 
+  function textoDoStatus(): string {
+    if (buscandoRemotos) {
+      if (!demorando) return 'Buscando no MusicBrainz…'
+      return resultados.length > 0
+        ? 'Está demorando. Os resultados locais continuam aqui.'
+        : 'Está demorando. A busca no MusicBrainz continua.'
+    }
+    const n = resultados.length
+    return `${n} ${n === 1 ? 'resultado' : 'resultados'}`
+  }
+
   const abaAtual = ABAS.find((a) => a.aba === aba)!
 
   return (
@@ -134,6 +148,7 @@ export function Busca() {
       </svg>
       <input
         ref={campo}
+        id={ID_DO_CAMPO_DA_BUSCA}
         type="search"
         role="combobox"
         aria-label="Buscar artistas e álbuns"
@@ -162,7 +177,7 @@ export function Busca() {
       />
 
       {aberto && (
-        <div className="absolute top-full right-0 left-0 z-50 mt-2 max-h-[min(70vh,640px)] min-w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[760px]:min-w-0">
+        <div className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[760px]:left-0 max-[760px]:w-auto">
           <div
             role="tablist"
             aria-label="Tipo de resultado"
@@ -218,6 +233,19 @@ export function Busca() {
               </ul>
             )}
 
+            {/* Um só status, sempre na página: o texto muda e o leitor de tela
+                o anuncia. Enquanto o MusicBrainz responde, fica visível. */}
+            <p
+              role="status"
+              className={
+                mostrarLista && buscandoRemotos
+                  ? 'px-3 pt-1 pb-2 tipo-pequeno text-tinta-suave'
+                  : 'sr-only'
+              }
+            >
+              {mostrarLista ? textoDoStatus() : ''}
+            </p>
+
             {mostrarLista && buscandoRemotos && <Esqueleto />}
 
             {mostrarLista && erroRemoto && (
@@ -248,12 +276,6 @@ export function Busca() {
                   Nada encontrado para “{texto.trim()}”.
                 </p>
               )}
-
-            <p role="status" className="sr-only">
-              {mostrarLista && !buscandoRemotos
-                ? `${resultados.length} ${resultados.length === 1 ? 'resultado' : 'resultados'}`
-                : ''}
-            </p>
           </div>
         </div>
       )}

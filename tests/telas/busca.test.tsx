@@ -7,7 +7,7 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { type JsonBodyType } from 'msw'
+import { delay, type JsonBodyType } from 'msw'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { App } from '../../src/App'
@@ -105,7 +105,12 @@ const semItensDoUsuario: ItensDoUsuario = { artistas: [], albuns: [] }
 function abrirApp({
   itensDoUsuario = semItensDoUsuario,
   arquivo = ARQUIVO,
-}: { itensDoUsuario?: ItensDoUsuario; arquivo?: string } = {}) {
+  avisoDeDemoraMs,
+}: {
+  itensDoUsuario?: ItensDoUsuario
+  arquivo?: string
+  avisoDeDemoraMs?: number
+} = {}) {
   window.location.hash = '#/'
   const cliente = criarCliente({
     cache,
@@ -117,6 +122,7 @@ function abrirApp({
     musicbrainz: criarMusicBrainz(cliente),
     wikidata: criarWikidata(cliente),
     itensDoUsuario,
+    avisoDeDemoraMs,
   }
   render(
     <App
@@ -294,6 +300,72 @@ describe('busca (F1-5)', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('option', { name: /Radiohead/ })).toBeVisible()
     expect(screen.queryByTestId('esqueleto')).not.toBeInTheDocument()
+  })
+
+  it('enquanto o MusicBrainz não responde, um aviso diz que a busca continua (crítica F4)', async () => {
+    servirMB('artist', () => delay('infinite') as never)
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+
+    const aviso = await screen.findByText('Buscando no MusicBrainz…')
+    expect(aviso).toHaveAttribute('role', 'status')
+    expect(screen.getByRole('option', { name: /Radiohead/ })).toBeVisible()
+  })
+
+  it('se o MusicBrainz demora, o aviso diz que os resultados locais continuam (crítica F4)', async () => {
+    servirMB('artist', () => delay('infinite') as never)
+    const { usuario, campo } = abrirApp({ avisoDeDemoraMs: 50 })
+    await usuario.type(campo, 'radiohead')
+
+    expect(
+      await screen.findByText(
+        'Está demorando. Os resultados locais continuam aqui.',
+      ),
+    ).toHaveAttribute('role', 'status')
+  })
+
+  it('artistas de propósito especial do MusicBrainz ficam fora dos resultados (crítica F6)', async () => {
+    const especiais = [
+      {
+        id: '125ec42a-7229-4250-afc5-e057484327fe',
+        name: '[unknown]',
+        disambiguation:
+          'Special Purpose Artist - Do not add releases here, if possible.',
+      },
+      {
+        id: 'eec63d3c-3308-4fc5-bc59-bd4d0be0b4a7',
+        name: '[no artist]',
+        disambiguation: 'Special Purpose Artist',
+      },
+      {
+        id: '00000000-0000-4000-8000-000000000001',
+        name: '[radio special]',
+        disambiguation: 'special purpose artist',
+      },
+    ]
+    servirMB('artist', {
+      ...buscaArtistas,
+      artists: [...buscaArtistas.artists, ...especiais],
+    })
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+    await screen.findByRole('option', { name: /On a Friday/ })
+    await esperarRemotos()
+
+    const nomes = nomesNaLista()
+    expect(nomes).not.toContain('[unknown]')
+    expect(nomes).not.toContain('[no artist]')
+    expect(nomes).not.toContain('[radio special]')
+  })
+
+  it('o botão "Buscar um artista" do Início leva o foco ao campo do topo (crítica F3)', async () => {
+    const { usuario, campo } = abrirApp()
+
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Buscar um artista' }),
+    )
+
+    expect(campo).toHaveFocus()
   })
 
   it('sem o índice, a busca segue só com o MusicBrainz, sem erro', async () => {
