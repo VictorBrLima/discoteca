@@ -10,6 +10,7 @@ import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
+import { criarWikipedia } from '../../src/api/wikipedia'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
@@ -76,6 +77,7 @@ function abrirApp(hash: string) {
         }),
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
+        wikipedia: criarWikipedia(cliente),
         itensDoUsuario: { artistas: [], albuns: [] },
       }}
     />,

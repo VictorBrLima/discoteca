@@ -19,6 +19,7 @@ import {
   type Aba,
 } from './abas'
 import { AbasDoArtista } from './AbasDoArtista'
+import { Biografia } from './Biografia'
 import { Discografia } from './Discografia'
 import { VisaoGeral } from './VisaoGeral'
 
@@ -94,6 +95,9 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
             )}
             {id === aba && id === 'discografia' && (
               <Discografia mbid={mbid} nome={artista?.name} />
+            )}
+            {id === aba && id === 'biografia' && (
+              <Biografia mbid={mbid} artista={artista} />
             )}
           </div>
         ))}

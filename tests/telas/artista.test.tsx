@@ -10,6 +10,7 @@ import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
+import { criarWikipedia } from '../../src/api/wikipedia'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaBeyonce from '../fixtures/musicbrainz/artista-beyonce.json'
@@ -17,6 +18,9 @@ import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import { paginasDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
+import linksRadiohead from '../fixtures/wikidata/links-radiohead.json'
+import bioEn from '../fixtures/wikipedia/bio-radiohead-en.json'
+import bioPt from '../fixtures/wikipedia/bio-radiohead-pt.json'
 import { servidor } from '../msw/servidor'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
@@ -27,10 +31,23 @@ const FOTO = 'Radiohead em 2016.jpg'
 const endereco = (caminho: string) => new URL(caminho, location.href).href
 
 let cache: Cache
+/** Pedidos à Wikipedia, para conferir que a bio só vem quando a aba abre. */
+let pedidosAWikipedia: URL[]
 
 beforeEach(() => {
   cache = new Cache('teste-artista')
+  pedidosAWikipedia = []
   servidor.use(
+    http.get('https://www.wikidata.org/w/api.php', () =>
+      HttpResponse.json(linksRadiohead),
+    ),
+    http.get(
+      'https://:lingua.wikipedia.org/w/api.php',
+      ({ request, params }) => {
+        pedidosAWikipedia.push(new URL(request.url))
+        return HttpResponse.json(params.lingua === 'pt' ? bioPt : bioEn)
+      },
+    ),
     http.get(endereco('/indice-de-teste.json'), () =>
       HttpResponse.json(indiceDeTeste),
     ),
@@ -102,6 +119,7 @@ function abrirApp(hash: string) {
         }),
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
+        wikipedia: criarWikipedia(cliente),
         itensDoUsuario: { artistas: [], albuns: [] },
       }}
     />,
@@ -572,5 +590,102 @@ describe('Discografia (histórias 21 a 25)', () => {
         'O MusicBrainz lista 700 lançamentos; aqui estão os 600 primeiros.',
       ),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Biografia (decisão 0017)', () => {
+  const painel = () => screen.getByRole('tabpanel', { name: 'Biografia' })
+
+  it('o artigo da Wikipedia em português, com as seções e sem referências', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+
+    expect(
+      await within(painel()).findByText(/^Radiohead é uma banda britânica/),
+    ).toBeInTheDocument()
+    expect(
+      within(painel()).getByRole('heading', { level: 2, name: 'Biografia' }),
+    ).toBeInTheDocument()
+    expect(
+      within(painel()).getByRole('heading', { level: 3, name: 'História' }),
+    ).toBeInTheDocument()
+    expect(
+      within(painel()).getByRole('heading', {
+        level: 4,
+        name: 'Formação e primeiros anos (1985-1991)',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(painel()).queryByRole('heading', { name: 'Referências' }),
+    ).not.toBeInTheDocument()
+    expect(within(painel()).queryByText(/em inglês/)).not.toBeInTheDocument()
+  })
+
+  it('credita a Wikipedia e a licença, com link para o artigo', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    await within(painel()).findByText(/^Radiohead é uma banda britânica/)
+
+    expect(
+      within(painel()).getByRole('link', {
+        name: 'Radiohead, na Wikipedia (abre em outra aba)',
+      }),
+    ).toHaveAttribute('href', 'https://pt.wikipedia.org/wiki/Radiohead')
+    expect(
+      within(painel()).getByRole('link', {
+        name: 'CC BY-SA 4.0 (abre em outra aba)',
+      }),
+    ).toHaveAttribute(
+      'href',
+      'https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR',
+    )
+  })
+
+  it('sem artigo em português, o inglês com o aviso (história 62)', async () => {
+    servidor.use(
+      http.get('https://www.wikidata.org/w/api.php', () =>
+        HttpResponse.json({
+          entities: {
+            Q44190: {
+              sitelinks: { enwiki: { site: 'enwiki', title: 'Radiohead' } },
+            },
+          },
+        }),
+      ),
+    )
+    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+
+    expect(
+      await within(painel()).findByText(/^Radiohead are an English rock band/),
+    ).toBeInTheDocument()
+    expect(
+      within(painel()).getByText(
+        'Em inglês: a Wikipedia em português ainda não tem este artigo.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('sem artigo em nenhuma das duas, diz isso', async () => {
+    servidor.use(
+      http.get('https://www.wikidata.org/w/api.php', () =>
+        HttpResponse.json({ entities: { Q44190: { sitelinks: {} } } }),
+      ),
+    )
+    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+
+    expect(
+      await within(painel()).findByText(
+        'A Wikipedia não tem um artigo sobre Radiohead.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('a bio só é buscada quando a aba abre', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    await screen.findByRole('complementary', { name: 'Ficha do artista' })
+    expect(pedidosAWikipedia).toHaveLength(0)
+
+    await usuario.click(aba('Biografia'))
+
+    await within(painel()).findByText(/^Radiohead é uma banda britânica/)
+    expect(pedidosAWikipedia).toHaveLength(1)
   })
 })

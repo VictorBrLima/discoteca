@@ -3,10 +3,11 @@
 // passam as suas pelo <App busca={…}>.
 
 import { createContext, useContext } from 'react'
-import { indice, musicbrainz, wikidata } from '../../api'
+import { indice, musicbrainz, wikidata, wikipedia } from '../../api'
 import type { AlbumDoIndice, ArtistaDoIndice, Indice } from '../../api/indice'
 import type { MusicBrainz } from '../../api/musicbrainz'
 import type { Wikidata } from '../../api/wikidata'
+import type { Wikipedia } from '../../api/wikipedia'
 
 /** Um artista da história do usuário, no formato do índice; posição opcional. */
 export type ArtistaDoUsuario = Pick<
@@ -37,6 +38,8 @@ export interface FontesDaBusca {
   musicbrainz: MusicBrainz
   /** A foto dos artistas que não a têm no índice (decisão 0016). */
   wikidata: Wikidata
+  /** A biografia do artista (aba Biografia). */
+  wikipedia: Wikipedia
   itensDoUsuario: ItensDoUsuario
   /**
    * Depois de quanto tempo sem resposta do MusicBrainz o aviso passa a dizer
@@ -49,6 +52,7 @@ const PADRAO: FontesDaBusca = {
   indice,
   musicbrainz,
   wikidata,
+  wikipedia,
   itensDoUsuario: { artistas: [], albuns: [] },
 }
 

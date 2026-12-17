@@ -181,3 +181,18 @@ function nomeDoLink(tipo: string, endereco: string): string | null {
   if (tipo === 'official homepage') return 'Site oficial'
   return SERVICOS.find(([dominio]) => dominio.test(url.hostname))?.[1] ?? null
 }
+
+/**
+ * O código do artista no Wikidata ("Q44190"), pela relação do MusicBrainz;
+ * é por ele que a Biografia acha o artigo da Wikipedia.
+ */
+export function wikidataDoArtista(
+  artista: Pick<ArtistaComFichaMB, 'relations'>,
+): string | null {
+  for (const r of artista.relations ?? []) {
+    if (r.type !== 'wikidata' || r.ended || !r.url) continue
+    const codigo = /\/wiki\/(Q\d+)$/.exec(r.url.resource)?.[1]
+    if (codigo) return codigo
+  }
+  return null
+}

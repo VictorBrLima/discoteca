@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   fichaDoArtista,
   linksDoArtista,
+  wikidataDoArtista,
   type ArtistaComFichaMB,
   type RelacaoDoArtistaMB,
 } from '../../src/dominio/artista'
@@ -169,5 +170,23 @@ describe('linksDoArtista', () => {
         ],
       }),
     ).toEqual([{ nome: 'Site oficial', url: 'http://artista.example/' }])
+  })
+})
+
+describe('wikidataDoArtista', () => {
+  it('Radiohead: o código Q pela relação do MusicBrainz', () => {
+    expect(wikidataDoArtista(radiohead)).toBe('Q44190')
+  })
+
+  it('sem relação, ou com endereço que não é de item, não há código', () => {
+    expect(wikidataDoArtista({})).toBeNull()
+    expect(
+      wikidataDoArtista({
+        relations: [
+          link('wikidata', 'https://www.wikidata.org/wiki/Property:P434'),
+          link('wikidata', 'https://www.wikidata.org/wiki/Q1', true),
+        ],
+      }),
+    ).toBeNull()
   })
 })
