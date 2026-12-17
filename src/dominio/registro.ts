@@ -103,3 +103,11 @@ export function textoDaNota(nota: number): string {
 export function textoDasEstrelas(nota: Nota | undefined): string {
   return nota === undefined ? 'Sem nota' : `${textoDaNota(nota)} de 5 estrelas`
 }
+
+/** O nome de cada situação, como a tela mostra. */
+export const NOMES_DAS_SITUACOES: Record<Situacao, string> = {
+  'quero-ouvir': 'Quero ouvir',
+  ouvindo: 'Ouvindo',
+  ouvido: 'Ouvido',
+  abandonado: 'Abandonado',
+}
