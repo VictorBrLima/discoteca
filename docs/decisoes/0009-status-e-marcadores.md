@@ -1,6 +1,6 @@
 # 0009 — Status e marcadores dos álbuns
 
-6 dez 2026 · aceita
+6 dez 2026 · aceita · substituída pela [0013](0013-regras-que-mudaram-no-mockup.md) e pela [0019](0019-registro-na-f1-7.md)
 
 Organização da Biblioteca, adaptada de apps de coleção de jogos para música.
 

@@ -326,7 +326,7 @@ Quatro opções, nenhuma obrigatória: Quero ouvir (círculo vazado), Ouvindo (m
 No cabeçalho do Álbum, a etiqueta de situação fica ao lado do coração com a mesma altura dele (40px, texto de 15px), e os dois alinham pelo topo com a capa. Em listas e tabelas, a etiqueta é a pequena (texto de 13px).
 
 ### Escutas
-"Sua nota" é a opinião de agora, salva no toque. Cada escuta (data e hora, nota daquele dia, resenha de até 280 caracteres) passa por um diálogo e só grava em Salvar escuta; Editar reabre o mesmo diálogo, que também exclui. O histórico mostra a mais recente primeiro, com Primeira escuta e Reescuta.
+"Sua nota" é a opinião de agora, salva no toque. Cada escuta (o dia, nunca futuro; a nota daquele dia; resenha de até 280 caracteres) passa por um diálogo e só grava em Salvar escuta; Editar reabre o mesmo diálogo, que também exclui. O histórico mostra a mais recente primeiro, com Primeira escuta e Reescuta.
 
 ### Bloco trancado
 Contorno tracejado, cadeado na cor de destaque, título dizendo quando abre e uma frase de motivo; a Crítica tem "Revelar agora", com confirmação. O conteúdo trancado não fica no DOM.

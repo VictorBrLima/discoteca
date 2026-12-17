@@ -17,7 +17,7 @@ A Discoteca é o hub de quem gosta de música: um lugar para percorrer a obra de
 - **Jornada:** discografia em ordem de lançamento original, um disco por vez, com progresso e próximo disco.
 - **Conhecimento:** ao registrar a escuta, o contexto da época e o estudo do disco; ao completar um artista, o estudo da carreira.
 - **Opinião própria primeiro:** a crítica (notas da crítica, prêmios, estudo e bloco “Na época” de cada disco) fica oculta até você marcar o disco como ouvido. Dá para revelar disco a disco, com uma confirmação, ou mandar mostrar sempre, nas configurações. A bio do artista fica numa aba própria, Biografia, que só abre quando você escolhe ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)).
-- **Biblioteca:** status de cada disco (Quero ouvir, Ouvindo, Ouvido) e marcadores (Prioridade, Abandonado, Arquivado, Favorito), em capas ou em lista, com filtros.
+- **Biblioteca:** a situação de cada disco (Quero ouvir, Ouvindo, Ouvido, Abandonado) e o ♥ do álbum, em capas ou em lista, com filtros.
 - **Perfil e analytics:** artistas, discos e gêneros favoritos, e sua história em números.
 - **Novidades:** Em alta, Lançamentos e Por vir, globais, por país e dos artistas que você segue, com avisos.
 - **Comunidade interna:** compartilhar resenhas e listas com outras pessoas dentro da Discoteca. A partir da Fase 8 a conta é obrigatória, e quem já usava leva os dados locais junto; publicar na comunidade continua opcional ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)).
@@ -108,19 +108,19 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 39. Como ouvinte, quero que o ♥ dado numa faixa continue valendo quando troco de edição, para não perder favoritas por causa de um remaster.
 40. Como ouvinte, quero usar o + ao lado de uma faixa para colocá-la em uma lista existente ou criar uma lista na hora.
 41. Como ouvinte, quero que uma faixa possa estar em várias listas.
-42. Como ouvinte, quero dar ao álbum, na própria página dele, um status e marcadores (ver Biblioteca), para organizar sem sair do disco.
+42. Como ouvinte, quero dar ao álbum, na própria página dele, uma situação e o ♥ (ver Biblioteca), para organizar sem sair do disco.
 
 ### Registro
 
-43. Como ouvinte, quero marcar um disco como ouvido, para registrar a escuta.
+43. Como ouvinte, quero marcar um disco como ouvido, para registrar a escuta, e registrar de novo quando ouvir outra vez (reescuta) ([0019](decisoes/0019-registro-na-f1-7.md)).
 44. Como ouvinte, quero registrar que ouvi ontem ou na semana passada, para não perder escutas que esqueci de marcar.
-45. Como ouvinte, quero dar nota de 0 a 5 estrelas em meias estrelas.
+45. Como ouvinte, quero dar nota de 0 a 5 estrelas em meias estrelas: Sua nota, a opinião de agora, e uma nota a cada escuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 46. Como ouvinte, quero que 0 estrelas seja uma nota válida, diferente de “sem nota”, para registrar que detestei.
 47. Como ouvinte, quero poder registrar uma escuta sem nota, para avaliar depois.
-48. Como ouvinte, quero escrever uma resenha curta do disco.
+48. Como ouvinte, quero escrever uma resenha curta do disco, de até 280 caracteres, em cada escuta.
 49. Como ouvinte, quero ver um aviso com “Desfazer” por alguns segundos depois de marcar ouvido, dar ♥ ou nota, para corrigir um toque errado.
-50. Como ouvinte, quero que, ao registrar uma escuta, o álbum apareça como Ouvido no lugar de Quero ouvir ou Ouvindo, e que o status anterior volte se eu apagar a última escuta.
-51. Como ouvinte, quero que nenhuma escuta, nota ou ♥ seja registrada sem uma ação minha, para que o registro reflita só o que eu fiz.
+50. Como ouvinte, quero que, ao registrar uma escuta, o álbum apareça como Ouvido no lugar de Quero ouvir, Ouvindo ou Abandonado, e que a situação anterior volte se eu apagar a última escuta.
+51. Como ouvinte, quero que nenhuma escuta, nota ou ♥ seja registrada sem uma ação minha, e que dar nota ou ♥ não marque o disco como ouvido, para que o registro reflita só o que eu fiz.
 
 ### Crítica, contexto e estudo
 
@@ -146,10 +146,10 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 
 ### Biblioteca
 
-68. Como ouvinte, quero dar a um álbum o status Quero ouvir ou Ouvindo, para organizar o que vem pela frente.
-69. Como ouvinte, quero que o status Ouvido venha das minhas escutas, sem marcar duas vezes, para biblioteca e diário nunca divergirem.
-70. Como ouvinte, quero combinar os marcadores Prioridade, Abandonado, Arquivado e Favorito num mesmo álbum.
-71. Como ouvinte, quero que Arquivado tire o álbum da Biblioteca e do Início sem apagar nada, e que um filtro mostre os arquivados.
+68. Como ouvinte, quero dar a um álbum a situação Quero ouvir, Ouvindo ou Abandonado, para organizar o que vem pela frente e o que deixei no meio ([0019](decisoes/0019-registro-na-f1-7.md)).
+69. Como ouvinte, quero que a situação Ouvido venha das minhas escutas, sem marcar duas vezes, para biblioteca e diário nunca divergirem.
+70. Como ouvinte, quero marcar um álbum com ♥, para guardar os favoritos, separado do ♥ das faixas ([0019](decisoes/0019-registro-na-f1-7.md)).
+71. Como ouvinte, quero que a situação Abandonado e o ♥ convivam com as escutas, sem apagar nada do que registrei ([0019](decisoes/0019-registro-na-f1-7.md)).
 72. Como ouvinte, quero marcar um artista como Quero ouvir.
 73. Como ouvinte, quero uma tela Biblioteca com todos os álbuns que têm status, marcador ou escuta, exceto os arquivados, em grade de capas ou em lista.
 74. Como ouvinte, quero filtrar a Biblioteca por status e por marcador, vendo quantos álbuns há em cada filtro.
@@ -232,9 +232,9 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 | F1-4 Índice de busca | [#7](https://github.com/VictorBrLima/discoteca/issues/7) | Script e arquivo do índice local (artistas e álbuns) | — | F1-2 | Músicas entram no índice na F1-15 |
 | F1-5 Busca | [#8](https://github.com/VictorBrLima/discoteca/issues/8) | Início com a busca e as abas Artistas e Álbuns | 1–9, 14, 15 | F1-3, F1-4, `DESIGN.md` (#6) | A camada “itens do usuário” começa vazia; F1-7 (escutas e status), F1-8 (jornadas) e F1-9 (♥) acrescentam suas fontes |
 | F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Visão geral com a ficha, Discografia e Biografia ([0017](decisoes/0017-pagina-do-artista.md)) | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso, “Começar jornada” e a aba Jornada na F1-8 |
-| F1-7 Banco local | [#10](https://github.com/VictorBrLima/discoteca/issues/10) | Esquema, escutas, status e marcadores, painel de registro aberto pela discografia, desfazer (escuta e nota), Configurações com exportação, armazenamento persistente | 43–51, 68–72, 84 | F1-6 | ♥ e seu desfazer na F1-9 |
+| F1-7 Banco local | [#10](https://github.com/VictorBrLima/discoteca/issues/10) | Esquema, escutas e reescutas, situação, Sua nota e ♥ do álbum, registro pela tabela da Discografia, nota média do artista, desfazer, Configurações com exportação, armazenamento persistente ([0019](decisoes/0019-registro-na-f1-7.md)) | 43–51, 68–72, 84 | F1-6 | ♥ das faixas na F1-9; coluna Crítica na F1-11 |
 | F1-8 Jornada | [#11](https://github.com/VictorBrLima/discoteca/issues/11) | Modos, progresso, próximo disco, Primeiras impressões, “Começar jornada”, “Continuar de onde parei” no Início | 18, 19, 26–32, 80 | F1-7 | — |
-| F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Edições, Spotify, ♥, +, Minhas Músicas e Listas, status e marcadores no álbum, painel de registro | 33–42, 76–78 | F1-8, #2 | — |
+| F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Edições, Spotify, ♥, +, Minhas Músicas e Listas, situação e ♥ no álbum, histórico de escutas com o diálogo de escuta da F1-7 | 33–42, 76–78 | F1-8, #2 | — |
 | F1-10 Biblioteca | [#14](https://github.com/VictorBrLima/discoteca/issues/14) | Tela, filtros, ordenação, fileira Quero ouvir no Início | 73–75, 79 | F1-9 | — |
 | F1-11 Você × crítica | [#15](https://github.com/VictorBrLima/discoteca/issues/15) | Notas e prêmios do Wikidata, revelação por pop-up e pela configuração | 52–54, 57–60 | F1-9, levantamento do Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13)) | — |
 | F1-12 Estudo e “Na época” | [#16](https://github.com/VictorBrLima/discoteca/issues/16) | Estudo pela Wikipedia, bloco “Na época” | 55, 56, 61–63 | F1-11 | — |
@@ -361,7 +361,7 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
   - **Alternativa:** se o ranking de artistas falhar (bloqueado pela verificação antirrobô ou fora do ar), o índice usa os artistas dos álbuns, cada um na posição do seu álbum mais bem colocado (ver Riscos).
 - **Camada local:** o índice e os itens do usuário. Os itens do usuário são:
   - artistas com jornada ou Quero ouvir;
-  - discos com escuta ou status;
+  - discos com escuta, situação ou ♥;
   - faixas com ♥;
   - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado.
 - **Comparação tolerante:**
@@ -441,9 +441,9 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 | Tabela | Chave | Campos |
 | --- | --- | --- |
-| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0 a 5 em passos de 0,5, ou ausente), `resenha` (ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `jornadas` | `artistaId` | `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `proximo` (retrato do próximo disco), `criadoEm`, `alteradoEm` |
-| `biblioteca` | `albumId` | `status` (`quero-ouvir`, `ouvindo` ou ausente), `marcadores` (lista com `prioridade`, `abandonado`, `arquivado`, `favorito`), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |
 | `listas` | `id` (UUID) | `nome`, `criadoEm`, `alteradoEm` |
 | `itensLista` | `id` (UUID) | `listaId`, `gravacaoId`, `albumId`, `retrato` (faixa), `criadoEm` (define a ordem de inclusão) |
@@ -475,16 +475,18 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 **Nota e escutas**
 - A nota vai de 0 a 5 em meias estrelas (11 valores). Zero é nota válida; “sem nota” é a ausência de nota.
-- A nota atual de um álbum é a da escuta mais recente que tem nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
+- Sua nota é a opinião de agora, guardada no álbum (`biblioteca.nota`), e muda no toque das estrelas. Cada escuta tem a nota daquele dia.
+- Salvar a escuta mais recente com nota também põe essa nota em Sua nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
+- A nota média do artista é a média de Sua nota nos discos dele que têm nota.
 - A data de uma escuta é um dia e não pode ser no futuro.
-- Marcar como ouvido um disco que já está Ouvido abre a escuta existente para edição. Re-escutas ficam para depois.
+- Registrar de novo um disco Ouvido cria uma reescuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 
-**Status e marcadores** (ver [0009](decisoes/0009-status-e-marcadores.md))
-- O status guardado é Quero ouvir ou Ouvindo. Ouvido é calculado: um álbum com pelo menos uma escuta é Ouvido, e isso vence o status guardado. Apagar a última escuta devolve o status guardado.
-- Os marcadores são combináveis.
-- Um álbum está na Biblioteca quando tem status, marcador ou escuta.
+**Situação e ♥ do álbum** (ver [0013](decisoes/0013-regras-que-mudaram-no-mockup.md) e [0019](decisoes/0019-registro-na-f1-7.md), que substituem a [0009](decisoes/0009-status-e-marcadores.md))
+- A situação guardada é Quero ouvir, Ouvindo ou Abandonado. Ouvido é calculado: um álbum com pelo menos uma escuta é Ouvido, e isso vence a situação guardada. Apagar a última escuta devolve a situação guardada.
+- O ♥ do álbum é independente da situação e das escutas.
+- Um álbum está na Biblioteca quando tem situação, ♥, Sua nota ou escuta.
 
-**Desfazer:** marcar como ouvido, dar ♥ e dar nota mostram um aviso com “Desfazer” por 5 segundos.
+**Desfazer:** salvar e apagar escuta, dar ♥ e dar nota mostram um aviso com “Desfazer” por 6 segundos, com o tempo parado enquanto o mouse ou o foco estão nele (DESIGN.md, Aviso com Desfazer).
 
 **Armazenamento persistente:** o app pede ao navegador na primeira gravação. Se o navegador recusar, as Configurações mostram um aviso.
 
@@ -590,7 +592,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
      - filtros e contagens da Biblioteca;
      - importar e exportar.
   2. **Regras de domínio:** funções puras testadas por entrada e saída. Cobre:
-     - status calculado a partir das escutas;
+     - situação Ouvido calculada a partir das escutas;
      - formação na data do disco e mudanças desde o anterior;
      - ordenação dos resultados de busca (e agrupamento das músicas, a partir da F1-15);
      - álbum de origem de uma música (F1-15);
