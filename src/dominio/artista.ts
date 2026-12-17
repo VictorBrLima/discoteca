@@ -165,13 +165,19 @@ const SERVICOS: Array<[RegExp, (typeof ORDEM_DOS_LINKS)[number]]> = [
   [/(^|\.)soundcloud\.com$/, 'SoundCloud'],
 ]
 
+/**
+ * O nome do link, ou null para deixá-lo de fora. O endereço vem de edição
+ * aberta no MusicBrainz e vai para um href: só http e https passam, também
+ * no site oficial, para um "javascript:" nunca virar link.
+ */
 function nomeDoLink(tipo: string, endereco: string): string | null {
-  if (tipo === 'official homepage') return 'Site oficial'
-  let host: string
+  let url: URL
   try {
-    host = new URL(endereco).hostname
+    url = new URL(endereco)
   } catch {
     return null
   }
-  return SERVICOS.find(([dominio]) => dominio.test(host))?.[1] ?? null
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+  if (tipo === 'official homepage') return 'Site oficial'
+  return SERVICOS.find(([dominio]) => dominio.test(url.hostname))?.[1] ?? null
 }

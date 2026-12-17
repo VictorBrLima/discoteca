@@ -156,4 +156,18 @@ describe('linksDoArtista', () => {
       }),
     ).toEqual([{ nome: 'X', url: 'https://x.com/artista' }])
   })
+
+  it('só aceita http e https, também no site oficial (o dado vem de edição aberta)', () => {
+    expect(
+      linksDoArtista({
+        relations: [
+          link('official homepage', 'javascript:alert(1)'),
+          link('official homepage', 'data:text/html,oi'),
+          link('official homepage', 'não é endereço'),
+          link('social network', 'ftp://instagram.com/artista'),
+          link('official homepage', 'http://artista.example/'),
+        ],
+      }),
+    ).toEqual([{ nome: 'Site oficial', url: 'http://artista.example/' }])
+  })
 })
