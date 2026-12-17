@@ -1,0 +1,194 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+import { DialogoDeEscuta } from '../../src/componentes/DialogoDeEscuta'
+import type { RetratoDeAlbum } from '../../src/dados/banco'
+
+const OK_COMPUTER: RetratoDeAlbum = {
+  albumId: 'b1392450-e666-3926-a536-22c65f834433',
+  titulo: 'OK Computer',
+  artista: 'Radiohead',
+  artistaId: 'a74b1b7f-71a5-4011-9441-d0b5e4122711',
+  ano: 1997,
+}
+const HOJE = '2026-12-17'
+
+type Props = ComponentProps<typeof DialogoDeEscuta>
+
+function abrir(props: Partial<Props> = {}) {
+  const acoes = {
+    aoSalvar: vi.fn<Props['aoSalvar']>(() => Promise.resolve()),
+    aoExcluir: vi.fn<NonNullable<Props['aoExcluir']>>(() => Promise.resolve()),
+    aoFechar: vi.fn(),
+  }
+  render(
+    <DialogoDeEscuta
+      modo="registrar"
+      retrato={OK_COMPUTER}
+      hoje={HOJE}
+      {...acoes}
+      {...props}
+    />,
+  )
+  return { usuario: userEvent.setup(), ...acoes }
+}
+
+const dialogo = () => screen.getByRole('dialog')
+const data = () => screen.getByLabelText('Quando você ouviu')
+const resenha = () => screen.getByLabelText(/Resenha/)
+const estrelas = () => screen.getByRole('slider', { name: 'Nota desta escuta' })
+const botao = (nome: string) => screen.getByRole('button', { name: nome })
+
+describe('DialogoDeEscuta, registrar', () => {
+  it('abre com o disco, o dia de hoje, sem nota e sem resenha', () => {
+    abrir()
+
+    expect(dialogo()).toHaveAccessibleName('Registrar escuta')
+    expect(dialogo()).toHaveAccessibleDescription(
+      'OK Computer · Radiohead, 1997',
+    )
+    expect(data()).toHaveValue(HOJE)
+    expect(data()).toHaveAttribute('max', HOJE)
+    expect(estrelas()).toHaveAttribute('aria-valuetext', 'Sem nota')
+    expect(resenha()).toHaveValue('')
+    expect(
+      screen.queryByRole('button', { name: 'Excluir escuta' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('Salvar escuta sem nota envia só o dia', async () => {
+    const { usuario, aoSalvar, aoFechar } = abrir()
+
+    await usuario.click(botao('Salvar escuta'))
+
+    expect(aoSalvar).toHaveBeenCalledWith({ data: HOJE })
+    expect(aoFechar).toHaveBeenCalledTimes(1)
+  })
+
+  it('envia o dia escolhido, a nota e a resenha, com o contador', async () => {
+    const { usuario, aoSalvar } = abrir()
+
+    fireEvent.change(data(), { target: { value: '2026-12-10' } })
+    estrelas().focus()
+    await usuario.keyboard('{End}{ArrowLeft}')
+    await usuario.type(resenha(), 'Paranoid Android ainda assusta.')
+    expect(screen.getByText('31/280')).toBeInTheDocument()
+    await usuario.click(botao('Salvar escuta'))
+
+    expect(aoSalvar).toHaveBeenCalledWith({
+      data: '2026-12-10',
+      nota: 4.5,
+      resenha: 'Paranoid Android ainda assusta.',
+    })
+  })
+
+  it('zero estrelas vai como nota 0', async () => {
+    const { usuario, aoSalvar } = abrir()
+
+    estrelas().focus()
+    await usuario.keyboard('{Home}')
+    await usuario.click(botao('Salvar escuta'))
+
+    expect(aoSalvar).toHaveBeenCalledWith({ data: HOJE, nota: 0 })
+  })
+
+  it('dia no futuro não salva e diz por quê', async () => {
+    const { usuario, aoSalvar, aoFechar } = abrir()
+
+    fireEvent.change(data(), { target: { value: '2026-12-18' } })
+    await usuario.click(botao('Salvar escuta'))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'A data da escuta não pode ser no futuro.',
+    )
+    expect(aoSalvar).not.toHaveBeenCalled()
+    expect(aoFechar).not.toHaveBeenCalled()
+  })
+
+  it('sem dia, pede para escolher', async () => {
+    const { usuario, aoSalvar } = abrir()
+
+    fireEvent.change(data(), { target: { value: '' } })
+    await usuario.click(botao('Salvar escuta'))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Escolha o dia em que você ouviu.',
+    )
+    expect(aoSalvar).not.toHaveBeenCalled()
+  })
+
+  it('resenha acima de 280 caracteres não salva', async () => {
+    const { usuario, aoSalvar } = abrir()
+
+    fireEvent.change(resenha(), { target: { value: 'a'.repeat(281) } })
+    expect(screen.getByText('281/280')).toBeInTheDocument()
+    await usuario.click(botao('Salvar escuta'))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'A resenha tem no máximo 280 caracteres.',
+    )
+    expect(aoSalvar).not.toHaveBeenCalled()
+  })
+
+  it('se salvar falhar, mostra a mensagem e não fecha', async () => {
+    const { usuario, aoFechar } = abrir({
+      aoSalvar: () => Promise.reject(new Error('Esta escuta não existe mais.')),
+    })
+
+    await usuario.click(botao('Salvar escuta'))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Esta escuta não existe mais.',
+    )
+    expect(aoFechar).not.toHaveBeenCalled()
+  })
+
+  it('Cancelar fecha sem salvar', async () => {
+    const { usuario, aoSalvar, aoFechar } = abrir()
+
+    await usuario.click(botao('Cancelar'))
+
+    expect(aoSalvar).not.toHaveBeenCalled()
+    expect(aoFechar).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('DialogoDeEscuta, reescuta e edição', () => {
+  it('a reescuta tem o próprio título', () => {
+    abrir({ modo: 'reescuta' })
+
+    expect(dialogo()).toHaveAccessibleName('Registrar reescuta')
+  })
+
+  const EDICAO = {
+    modo: 'editar' as const,
+    inicial: { data: '2026-12-01', nota: 3, resenha: 'Frio.' },
+  }
+
+  it('a edição abre com a escuta e salva as alterações', async () => {
+    const { usuario, aoSalvar } = abrir(EDICAO)
+
+    expect(dialogo()).toHaveAccessibleName('Editar escuta')
+    expect(data()).toHaveValue('2026-12-01')
+    expect(estrelas()).toHaveAttribute('aria-valuetext', '3 de 5 estrelas')
+    expect(resenha()).toHaveValue('Frio.')
+
+    await usuario.click(botao('Salvar alterações'))
+    expect(aoSalvar).toHaveBeenCalledWith({
+      data: '2026-12-01',
+      nota: 3,
+      resenha: 'Frio.',
+    })
+  })
+
+  it('a edição exclui a escuta e fecha', async () => {
+    const { usuario, aoExcluir, aoSalvar, aoFechar } = abrir(EDICAO)
+
+    await usuario.click(botao('Excluir escuta'))
+
+    expect(aoExcluir).toHaveBeenCalledTimes(1)
+    expect(aoSalvar).not.toHaveBeenCalled()
+    expect(aoFechar).toHaveBeenCalledTimes(1)
+  })
+})
