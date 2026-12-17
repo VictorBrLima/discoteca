@@ -313,13 +313,15 @@ function DialogoDaLinha({
 }) {
   const registro = useRegistro()
   const avisar = useAvisar()
+  // O dia de hoje fica fixo enquanto o diálogo está aberto.
+  const [hoje] = useState(() => hojeLocal(new Date()))
   const { titulo } = retrato
   return (
     <DialogoDeEscuta
       modo={modo}
       retrato={retrato}
       inicial={escuta}
-      hoje={hojeLocal(new Date())}
+      hoje={hoje}
       aoSalvar={async (dados) => {
         if (escuta) {
           const desfazer = await registro.editarEscuta(escuta.id, dados)
