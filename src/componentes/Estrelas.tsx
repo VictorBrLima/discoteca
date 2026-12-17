@@ -25,7 +25,7 @@ function Estrela({ cheia, tamanho }: { cheia: number; tamanho: number }) {
   )
   return (
     <span
-      className="relative flex-none"
+      className="relative block flex-none"
       style={{ width: tamanho, height: tamanho }}
     >
       {desenho('fill-none stroke-contorno')}

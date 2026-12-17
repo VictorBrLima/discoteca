@@ -185,7 +185,13 @@ export function MenuDeSituacao({
         aria-label={`Situação de ${titulo}: ${nome}`}
         onClick={() => setAberto((a) => !a)}
         onKeyDown={teclarNoBotao}
-        className="inline-flex min-h-8 items-center gap-1.5 rounded-sm border border-contorno/60 py-0.5 pr-1 pl-2 text-[13px] font-semibold whitespace-nowrap text-tinta transition-colors hover:border-tinta hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+        // Sem situação, o botão fica quieto, sem contorno (a etiqueta vazia do
+        // mockup): a tabela não repete uma moldura em cada linha.
+        className={`inline-flex min-h-8 items-center gap-1.5 rounded-sm border py-0.5 pr-1 pl-2 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-tinta hover:bg-superficie hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
+          situacao
+            ? 'border-contorno/60 text-tinta'
+            : 'border-transparent text-tinta-suave'
+        }`}
       >
         <MarcaDaSituacao situacao={situacao} />
         {nome}

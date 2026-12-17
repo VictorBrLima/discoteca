@@ -113,7 +113,7 @@ export function SuaNota({ titulo, nota, aoSalvar }: Props) {
       >
         <EstrelasDeLeitura nota={nota} />
         {nota !== undefined && (
-          <span className="min-w-[2.2ch] text-sm font-semibold tabular-nums">
+          <span className="min-w-[2.2ch] text-sm font-semibold">
             {textoDaNota(nota)}
           </span>
         )}
