@@ -1,0 +1,153 @@
+// Sua nota numa linha de lista (DESIGN.md, Estrelas; decisão 0019): as
+// estrelas de leitura num botão que abre um painel com as estrelas grandes,
+// porque as de 18px dariam alvos de 9px. A nota salva no toque, com aviso e
+// Desfazer; o Desfazer volta a nota de quando o painel abriu.
+
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+} from 'react'
+import type { Nota } from '../dados/banco'
+import type { Desfazer } from '../dados/registro'
+import { textoDaNota, textoDasEstrelas } from '../dominio/registro'
+import { useAvisar } from './avisos'
+import { EstrelasDeLeitura, EstrelasInterativas } from './Estrelas'
+import { usePosicaoFlutuante } from './posicaoFlutuante'
+
+interface Props {
+  titulo: string
+  nota: Nota | undefined
+  /** Grava Sua nota; undefined tira a nota. */
+  aoSalvar: (nota: Nota | undefined) => Promise<Desfazer>
+}
+
+export function SuaNota({ titulo, nota, aoSalvar }: Props) {
+  const avisar = useAvisar()
+  const [aberto, setAberto] = useState(false)
+  // O valor do painel muda no toque, antes de o banco responder.
+  const [valor, setValor] = useState(nota)
+  const embrulho = useRef<HTMLDivElement>(null)
+  const botao = useRef<HTMLButtonElement>(null)
+  const painel = useRef<HTMLDivElement>(null)
+  const posicao = usePosicaoFlutuante(botao, painel, aberto)
+  // O desfazer da primeira gravação desde que o painel abriu.
+  const desfazerDaVez = useRef<Desfazer | undefined>(undefined)
+  const idDoRotulo = useId()
+
+  useEffect(() => {
+    if (aberto)
+      painel.current?.querySelector<HTMLElement>('[role="slider"]')?.focus()
+  }, [aberto])
+
+  // Clicar fora fecha, sem mexer no foco.
+  useEffect(() => {
+    if (!aberto) return
+    const fora = (evento: PointerEvent) => {
+      if (!embrulho.current?.contains(evento.target as Node)) setAberto(false)
+    }
+    document.addEventListener('pointerdown', fora)
+    return () => document.removeEventListener('pointerdown', fora)
+  }, [aberto])
+
+  function abrir() {
+    setValor(nota)
+    desfazerDaVez.current = undefined
+    setAberto(true)
+  }
+
+  function fechar() {
+    setAberto(false)
+    botao.current?.focus()
+  }
+
+  async function mudar(nova: Nota | undefined) {
+    setValor(nova)
+    try {
+      const desfazer = await aoSalvar(nova)
+      desfazerDaVez.current ??= desfazer
+      avisar({
+        texto:
+          nova === undefined
+            ? `Nota tirada de ${titulo}.`
+            : `Sua nota de ${titulo}: ${textoDaNota(nova)}.`,
+        desfazer: desfazerDaVez.current,
+      })
+    } catch {
+      avisar({ texto: 'Não deu para salvar a nota. Tente de novo.' })
+    }
+  }
+
+  function teclar(evento: KeyboardEvent) {
+    if (evento.key === 'Escape' || evento.key === 'Enter') {
+      evento.preventDefault()
+      fechar()
+    }
+  }
+
+  // O toque numa estrela já salvou: o painel fecha.
+  function clicar(evento: MouseEvent) {
+    if ((evento.target as Element).closest('[data-valor]')) fechar()
+  }
+
+  // O Tab para fora do painel o fecha.
+  function sairDoFoco(evento: FocusEvent) {
+    if (!painel.current?.contains(evento.relatedTarget as Node | null))
+      setAberto(false)
+  }
+
+  return (
+    <div ref={embrulho} className="inline-block">
+      <button
+        ref={botao}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={aberto}
+        aria-label={`Sua nota de ${titulo}: ${textoDasEstrelas(nota)}`}
+        onClick={() => (aberto ? setAberto(false) : abrir())}
+        className="inline-flex min-h-8 items-center gap-2 rounded-sm px-1.5 whitespace-nowrap transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+      >
+        <EstrelasDeLeitura nota={nota} />
+        {nota !== undefined && (
+          <span className="min-w-[2.2ch] text-sm font-semibold tabular-nums">
+            {textoDaNota(nota)}
+          </span>
+        )}
+      </button>
+      {aberto && (
+        <div
+          ref={painel}
+          role="dialog"
+          aria-labelledby={idDoRotulo}
+          style={posicao}
+          onKeyDown={teclar}
+          onClick={clicar}
+          onBlur={sairDoFoco}
+          className="z-40 flex flex-col gap-3 rounded-md border border-linha bg-superficie p-4 shadow-menu"
+        >
+          <p id={idDoRotulo} className="max-w-72 text-sm font-semibold">
+            Sua nota de {titulo}
+          </p>
+          <div className="flex items-center gap-4">
+            <EstrelasInterativas
+              valor={valor}
+              aoMudar={(nova) => void mudar(nova)}
+              rotuladoPor={idDoRotulo}
+            />
+            {/* O slider já diz o valor; o texto é para quem vê. */}
+            <output
+              aria-hidden="true"
+              className={`min-w-[4.5rem] ${valor === undefined ? 'text-tinta-suave' : 'font-semibold'}`}
+            >
+              {valor === undefined ? 'Sem nota' : textoDaNota(valor)}
+            </output>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

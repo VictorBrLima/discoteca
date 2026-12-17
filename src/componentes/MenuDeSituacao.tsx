@@ -15,6 +15,7 @@ import {
 import type { SituacaoGuardada } from '../dados/banco'
 import { NOMES_DAS_SITUACOES, type Situacao } from '../dominio/registro'
 import { IconeAbrir, IconeEditar, IconeNovamente, IconeVisto } from './icones'
+import { usePosicaoFlutuante } from './posicaoFlutuante'
 
 /** O círculo da situação: vazado, meio cheio, cheio, cortado ou tracejado. */
 export function MarcaDaSituacao({
@@ -86,6 +87,8 @@ export function MenuDeSituacao({
   const embrulho = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
   const itens = useRef<(HTMLButtonElement | null)[]>([])
+  const menu = useRef<HTMLDivElement>(null)
+  const posicao = usePosicaoFlutuante(botao, menu, aberto)
   const nome = situacao ? NOMES_DAS_SITUACOES[situacao] : 'Sem situação'
 
   const opcoes: Opcao[] =
@@ -193,8 +196,10 @@ export function MenuDeSituacao({
           id={idDoMenu}
           role="menu"
           aria-label={`Situação de ${titulo}`}
+          ref={menu}
+          style={posicao}
           onKeyDown={teclarNoMenu}
-          className="absolute top-full left-0 z-40 mt-1 min-w-60 rounded-md border border-linha bg-superficie py-1 shadow-menu"
+          className="z-40 min-w-60 rounded-md border border-linha bg-superficie py-1 shadow-menu"
         >
           {opcoes.map((opcao, i) => (
             <button
