@@ -1,14 +1,35 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
+import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
+import {
+  DialogoDeEscuta,
+  type ModoDoDialogo,
+} from '../../componentes/DialogoDeEscuta'
+import { IconeCoracao } from '../../componentes/icones'
+import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
+import { SuaNota } from '../../componentes/SuaNota'
+import type {
+  Escuta,
+  Nota,
+  RetratoDeAlbum,
+  SituacaoGuardada,
+} from '../../dados/banco'
+import {
+  useRegistroDosDiscos,
+  type RegistroDoDisco,
+} from '../../dados/consultasDoRegistro'
+import { useRegistro } from '../../dados/contextoBanco'
+import type { Desfazer } from '../../dados/registro'
 import {
   contarPorTipo,
   filtrarPorTipos,
   TIPOS_PADRAO,
   type DiscoDoArtista,
 } from '../../dominio/discografia'
+import { hojeLocal } from '../../dominio/registro'
 import type { TipoDeLancamento } from '../../dominio/tipos'
 import { nomeDoTipo, TIPOS_NOS_CHIPS } from './nomesDosTipos'
 import { useDiscografia } from './useDiscografia'
@@ -33,17 +54,38 @@ function resumo(quantos: number, padrao: boolean): string {
     : `${quantos} discos, em ordem de lançamento`
 }
 
+/** O diálogo de escuta aberto: o disco e, na edição, a escuta. */
+interface DialogoAberto {
+  modo: ModoDoDialogo
+  retrato: RetratoDeAlbum
+  escuta?: Escuta
+}
+
 /**
  * Aba Discografia (histórias 21 a 25, decisão 0017): a tabela dos release
  * groups em ordem de lançamento original. Por padrão, só os álbuns de
  * estúdio; os chips somam outros tipos. Os discos de estúdio levam o número
- * da ordem deles na carreira, que não muda com o filtro.
+ * da ordem deles na carreira, que não muda com o filtro. Cada linha registra
+ * a situação, Sua nota, o ♥ e as escutas do disco (F1-7, decisão 0019).
  */
 export function Discografia({ mbid, nome }: Props) {
   const consulta = useDiscografia(mbid)
   const [tipos, setTipos] =
     useState<ReadonlySet<TipoDeLancamento>>(TIPOS_PADRAO)
   const chipDoPadrao = useRef<HTMLButtonElement>(null)
+  const registro = useRegistro()
+  const avisar = useAvisar()
+  const [dialogo, setDialogo] = useState<DialogoAberto>()
+  const discosLidos = consulta.data?.discos
+  const doUsuario = useRegistroDosDiscos(discosLidos?.map((d) => d.id) ?? [])
+
+  // O retrato guardado com cada registro segue o MusicBrainz de agora.
+  useEffect(() => {
+    if (!discosLidos || nome === undefined) return
+    registro
+      .atualizarRetratos(discosLidos.map((d) => retratoDe(d, nome, mbid)))
+      .catch(() => {})
+  }, [registro, discosLidos, nome, mbid])
 
   if (consulta.error instanceof ErroApi)
     return (
@@ -82,6 +124,38 @@ export function Discografia({ mbid, nome }: Props) {
       else novos.add(tipo)
       return novos
     })
+  }
+
+  /** Roda uma gravação da linha; a falha vira aviso, sem Desfazer. */
+  function gravar(acao: () => Promise<void>, falha: string) {
+    acao().catch(() => avisar({ texto: falha }))
+  }
+
+  function acoesDe(disco: DiscoDoArtista, nome: string): AcoesDaLinha {
+    const retrato = retratoDe(disco, nome, mbid)
+    const titulo = disco.titulo
+    return {
+      guardar: (situacao) =>
+        gravar(
+          () => registro.definirSituacao(retrato, situacao).then(() => {}),
+          'Não deu para guardar a situação. Tente de novo.',
+        ),
+      registrar: (ouvido) =>
+        setDialogo({ modo: ouvido ? 'reescuta' : 'registrar', retrato }),
+      editar: (escuta) => setDialogo({ modo: 'editar', retrato, escuta }),
+      darNota: (nota) => registro.darNota(retrato, nota),
+      favoritar: () =>
+        gravar(async () => {
+          const { favorito, desfazer } =
+            await registro.alternarFavorito(retrato)
+          avisar({
+            texto: favorito
+              ? `${titulo} está nos seus favoritos.`
+              : `${titulo} saiu dos seus favoritos.`,
+            desfazer,
+          })
+        }, 'Não deu para guardar o ♥. Tente de novo.'),
+    }
   }
 
   function voltarAoPadrao() {
@@ -164,9 +238,9 @@ export function Discografia({ mbid, nome }: Props) {
             : 'Nenhum disco destes tipos.'}
         </p>
       ) : (
-        // Até as colunas Situação, Sua nota e Crítica chegarem (F1-7, F1-11),
-        // a tabela fica estreita: o ano perto do título (F5 da crítica).
-        <div className="max-w-[52rem] overflow-x-auto">
+        // Até a coluna Crítica chegar (F1-11), a tabela não ocupa a largura
+        // toda: o ano fica perto do título (F5 da crítica da F1-6).
+        <div className="max-w-[64rem] overflow-x-auto">
           <table className="w-full border-collapse text-[15px]">
             <caption className="sr-only">
               Discografia de {nome ?? 'este artista'} em ordem de lançamento
@@ -179,8 +253,14 @@ export function Discografia({ mbid, nome }: Props) {
                 <th scope="col" className="py-2.5 pr-4 font-semibold">
                   Disco
                 </th>
-                <th scope="col" className="w-20 py-2.5 font-semibold">
+                <th scope="col" className="w-20 py-2.5 pr-4 font-semibold">
                   Ano
+                </th>
+                <th scope="col" className="py-2.5 pr-4 font-semibold">
+                  Situação
+                </th>
+                <th scope="col" className="py-2.5 font-semibold">
+                  Sua nota
                 </th>
               </tr>
             </thead>
@@ -190,23 +270,105 @@ export function Discografia({ mbid, nome }: Props) {
                   key={disco.id}
                   disco={disco}
                   numero={numeros.get(disco.id)}
+                  doUsuario={doUsuario?.get(disco.id)}
+                  acoes={nome === undefined ? undefined : acoesDe(disco, nome)}
                 />
               ))}
             </tbody>
           </table>
         </div>
       )}
+      {dialogo && (
+        <DialogoDaLinha
+          aberto={dialogo}
+          aoFechar={() => setDialogo(undefined)}
+        />
+      )}
     </section>
   )
+}
+
+/** O disco como o registro guarda, com o nome do artista da página. */
+function retratoDe(
+  disco: DiscoDoArtista,
+  artista: string,
+  artistaId: string,
+): RetratoDeAlbum {
+  return {
+    albumId: disco.id,
+    titulo: disco.titulo,
+    artista,
+    artistaId,
+    ano: disco.ano,
+  }
+}
+
+/** O diálogo de escuta aberto por uma linha, com os avisos e o Desfazer. */
+function DialogoDaLinha({
+  aberto: { modo, retrato, escuta },
+  aoFechar,
+}: {
+  aberto: DialogoAberto
+  aoFechar: () => void
+}) {
+  const registro = useRegistro()
+  const avisar = useAvisar()
+  const { titulo } = retrato
+  return (
+    <DialogoDeEscuta
+      modo={modo}
+      retrato={retrato}
+      inicial={escuta}
+      hoje={hojeLocal(new Date())}
+      aoSalvar={async (dados) => {
+        if (escuta) {
+          const desfazer = await registro.editarEscuta(escuta.id, dados)
+          avisar({ texto: `Escuta de ${titulo} atualizada.`, desfazer })
+          return
+        }
+        const { desfazer } = await registro.registrarEscuta(retrato, dados)
+        avisar({
+          texto:
+            modo === 'reescuta'
+              ? `Reescuta de ${titulo} registrada.`
+              : `Escuta de ${titulo} registrada.`,
+          desfazer,
+        })
+      }}
+      aoExcluir={
+        escuta &&
+        (async () => {
+          const desfazer = await registro.apagarEscuta(escuta.id)
+          avisar({ texto: `Escuta de ${titulo} apagada.`, desfazer })
+        })
+      }
+      aoFechar={aoFechar}
+    />
+  )
+}
+
+/** O que cada linha faz no registro; sem o nome do artista, nada. */
+interface AcoesDaLinha {
+  guardar: (situacao: SituacaoGuardada | undefined) => void
+  /** ouvido: o disco já tem escuta, e a nova é uma reescuta. */
+  registrar: (ouvido: boolean) => void
+  editar: (escuta: Escuta) => void
+  darNota: (nota: Nota | undefined) => Promise<Desfazer>
+  favoritar: () => void
 }
 
 function LinhaDoDisco({
   disco,
   numero,
+  doUsuario,
+  acoes,
 }: {
   disco: DiscoDoArtista
   numero?: number
+  doUsuario?: RegistroDoDisco
+  acoes?: AcoesDaLinha
 }) {
+  const ultima = doUsuario?.ultima
   return (
     <tr className="border-b border-linha/60">
       <td className="py-2 pr-4 text-tinta-suave tabular-nums">{numero}</td>
@@ -230,9 +392,46 @@ function LinhaDoDisco({
               </span>
             )}
           </span>
+          {acoes && doUsuario && (
+            <button
+              type="button"
+              aria-pressed={doUsuario.favorito}
+              aria-label={`Favoritar o álbum ${disco.titulo}`}
+              onClick={acoes.favoritar}
+              className={`ml-auto inline-flex size-9 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
+                doUsuario.favorito
+                  ? 'text-coracao'
+                  : 'text-tinta-suave hover:text-tinta'
+              }`}
+            >
+              <IconeCoracao marcado={doUsuario.favorito} />
+            </button>
+          )}
         </span>
       </td>
-      <td className="py-2 text-tinta-suave tabular-nums">{disco.ano ?? '–'}</td>
+      <td className="py-2 pr-4 text-tinta-suave tabular-nums">
+        {disco.ano ?? '–'}
+      </td>
+      <td className="py-2 pr-4">
+        {acoes && doUsuario && (
+          <MenuDeSituacao
+            titulo={disco.titulo}
+            situacao={doUsuario.situacao}
+            aoGuardar={acoes.guardar}
+            aoRegistrar={() => acoes.registrar(doUsuario.situacao === 'ouvido')}
+            aoEditarUltima={() => ultima && acoes.editar(ultima)}
+          />
+        )}
+      </td>
+      <td className="py-2">
+        {acoes && doUsuario && (
+          <SuaNota
+            titulo={disco.titulo}
+            nota={doUsuario.nota}
+            aoSalvar={acoes.darNota}
+          />
+        )}
+      </td>
     </tr>
   )
 }

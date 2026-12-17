@@ -17,6 +17,11 @@ import { criarIndice } from '../../src/api/indice'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import {
+  BancoDoUsuario,
+  type ItemDaBiblioteca,
+  type RetratoDeAlbum,
+} from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaBeyonce from '../fixtures/musicbrainz/artista-beyonce.json'
@@ -37,11 +42,14 @@ const FOTO = 'Radiohead em 2016.jpg'
 const endereco = (caminho: string) => new URL(caminho, location.href).href
 
 let cache: Cache
+/** Um banco do usuário por teste. */
+let banco: BancoDoUsuario
 /** Pedidos à Wikipedia, para conferir que a bio só vem quando a aba abre. */
 let pedidosAWikipedia: URL[]
 
 beforeEach(() => {
   cache = new Cache('teste-artista')
+  banco = new BancoDoUsuario('teste-artista-usuario')
   pedidosAWikipedia = []
   servidor.use(
     http.get('https://www.wikidata.org/w/api.php', () =>
@@ -103,6 +111,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   await cache.apagarTudo()
+  await banco.delete()
 })
 
 function abrirApp(hash: string) {
@@ -116,6 +125,7 @@ function abrirApp(hash: string) {
     <App
       ambiente={ambienteDoModo('production')}
       roteador={criarRoteador()}
+      banco={banco}
       busca={{
         indice: criarIndice({
           cliente,
@@ -502,7 +512,7 @@ describe('Discografia (histórias 21 a 25)', () => {
     screen.findByRole('table', {
       name: 'Discografia de Radiohead em ordem de lançamento',
     })
-  /** As linhas do corpo da tabela, cada uma como [Nº, Disco, Ano]. */
+  /** As linhas do corpo da tabela, cada uma como [Nº, Disco, Ano]; as colunas do registro têm testes próprios. */
   const linhas = (t: HTMLElement) =>
     within(t)
       .getAllByRole('row')
@@ -510,6 +520,7 @@ describe('Discografia (histórias 21 a 25)', () => {
       .map((linha) =>
         within(linha)
           .getAllByRole('cell')
+          .slice(0, 3)
           .map((c) => c.textContent),
       )
   const chip = (nome: RegExp) => screen.getByRole('button', { name: nome })
@@ -522,7 +533,7 @@ describe('Discografia (histórias 21 a 25)', () => {
       within(t)
         .getAllByRole('columnheader')
         .map((c) => c.textContent),
-    ).toEqual(['Nº', 'Disco', 'Ano'])
+    ).toEqual(['Nº', 'Disco', 'Ano', 'Situação', 'Sua nota'])
     expect(linhas(t)).toEqual([
       ['1', 'Pablo Honey', '1993'],
       ['2', 'The Bends', '1994'],
@@ -802,5 +813,280 @@ describe('Biografia (decisão 0017)', () => {
 
     await within(painel()).findByText(/^Radiohead é uma banda britânica/)
     expect(pedidosAWikipedia).toHaveLength(1)
+  })
+})
+
+const RETRATO_OK_COMPUTER: RetratoDeAlbum = {
+  albumId: OK_COMPUTER,
+  titulo: 'OK Computer',
+  artista: 'Radiohead',
+  artistaId: RADIOHEAD,
+  ano: 1997,
+}
+const KID_A = 'e75c0549-ad55-39e3-8025-c72c5d4a3c5d'
+const QUANDO = '2026-12-01T12:00:00.000Z'
+
+/** Um item da biblioteca já gravado, como se o usuário o tivesse feito. */
+function itemDe(
+  retrato: RetratoDeAlbum,
+  campos: Partial<ItemDaBiblioteca>,
+): ItemDaBiblioteca {
+  return {
+    albumId: retrato.albumId,
+    retrato,
+    criadoEm: QUANDO,
+    alteradoEm: QUANDO,
+    ...campos,
+  }
+}
+
+describe('registro pela Discografia (F1-7, decisão 0019)', () => {
+  const situacao = () =>
+    screen.findByRole('button', { name: /^Situação de OK Computer/ })
+  const suaNota = () =>
+    screen.findByRole('button', { name: /^Sua nota de OK Computer/ })
+  const coracao = () =>
+    screen.findByRole('button', { name: 'Favoritar o álbum OK Computer' })
+  const aviso = () => screen.getByRole('status')
+  const item = () => banco.biblioteca.get(OK_COMPUTER)
+
+  it('cada linha tem a Situação, Sua nota e o ♥, vazios no começo', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    const t = await screen.findByRole('table')
+    expect(
+      within(t)
+        .getAllByRole('columnheader')
+        .map((c) => c.textContent),
+    ).toEqual(['Nº', 'Disco', 'Ano', 'Situação', 'Sua nota'])
+    expect(await situacao()).toHaveAccessibleName(
+      'Situação de OK Computer: Sem situação',
+    )
+    expect(await suaNota()).toHaveAccessibleName(
+      'Sua nota de OK Computer: Sem nota',
+    )
+    expect(await coracao()).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('a situação escolhida no menu fica no banco, com o retrato do disco', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    await usuario.click(await situacao())
+    await usuario.click(screen.getByRole('menuitemradio', { name: 'Ouvindo' }))
+
+    await waitFor(async () =>
+      expect(await item()).toMatchObject({
+        situacao: 'ouvindo',
+        retrato: RETRATO_OK_COMPUTER,
+      }),
+    )
+    await waitFor(async () =>
+      expect(await situacao()).toHaveAccessibleName(
+        'Situação de OK Computer: Ouvindo',
+      ),
+    )
+  })
+
+  it('Ouvido abre o diálogo; salvar registra a escuta, a nota vira Sua nota e o Desfazer volta tudo', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    await usuario.click(await situacao())
+    await usuario.click(
+      screen.getByRole('menuitem', { name: 'Ouvido: registrar a escuta' }),
+    )
+    const dialogo = screen.getByRole('dialog', { name: 'Registrar escuta' })
+    await usuario.click(
+      within(dialogo).getByRole('slider', { name: 'Nota desta escuta' }),
+    )
+    await usuario.keyboard('{End}')
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Salvar escuta' }),
+    )
+
+    await waitFor(async () =>
+      expect(await situacao()).toHaveAccessibleName(
+        'Situação de OK Computer: Ouvido',
+      ),
+    )
+    expect(await suaNota()).toHaveAccessibleName(
+      'Sua nota de OK Computer: 5 de 5 estrelas',
+    )
+    expect(await banco.escutas.count()).toBe(1)
+    expect(aviso()).toHaveTextContent('Escuta de OK Computer registrada.')
+
+    await usuario.click(
+      within(aviso()).getByRole('button', { name: 'Desfazer' }),
+    )
+
+    await waitFor(async () =>
+      expect(await situacao()).toHaveAccessibleName(
+        'Situação de OK Computer: Sem situação',
+      ),
+    )
+    expect(await banco.escutas.count()).toBe(0)
+    expect(await item()).toBeUndefined()
+  })
+
+  it('num disco Ouvido, editar a última escuta e excluí-la devolve a situação guardada', async () => {
+    await banco.biblioteca.put(
+      itemDe(RETRATO_OK_COMPUTER, { situacao: 'quero-ouvir' }),
+    )
+    await banco.escutas.bulkPut([
+      {
+        id: 'antiga',
+        albumId: OK_COMPUTER,
+        data: '2026-11-02',
+        retrato: RETRATO_OK_COMPUTER,
+        criadoEm: QUANDO,
+        alteradoEm: QUANDO,
+      },
+      {
+        id: 'recente',
+        albumId: OK_COMPUTER,
+        data: '2026-11-20',
+        nota: 4,
+        resenha: 'Melhor que da primeira vez.',
+        retrato: RETRATO_OK_COMPUTER,
+        criadoEm: QUANDO,
+        alteradoEm: QUANDO,
+      },
+    ])
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    expect(await situacao()).toHaveAccessibleName(
+      'Situação de OK Computer: Ouvido',
+    )
+    await usuario.click(await situacao())
+    await usuario.click(
+      screen.getByRole('menuitem', { name: 'Editar a última escuta' }),
+    )
+    const dialogo = screen.getByRole('dialog', { name: 'Editar escuta' })
+    expect(within(dialogo).getByLabelText('Quando você ouviu')).toHaveValue(
+      '2026-11-20',
+    )
+    expect(within(dialogo).getByLabelText('Resenha (opcional)')).toHaveValue(
+      'Melhor que da primeira vez.',
+    )
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Excluir escuta' }),
+    )
+
+    await waitFor(() =>
+      expect(aviso()).toHaveTextContent('Escuta de OK Computer apagada.'),
+    )
+    expect(await banco.escutas.get('recente')).toBeUndefined()
+    // Ainda há a escuta antiga: o disco continua Ouvido.
+    expect(await situacao()).toHaveAccessibleName(
+      'Situação de OK Computer: Ouvido',
+    )
+  })
+
+  it('o ♥ do álbum fica no banco e tem Desfazer', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    await usuario.click(await coracao())
+
+    await waitFor(async () =>
+      expect(await coracao()).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect((await item())?.favorito).toBe(true)
+    expect(aviso()).toHaveTextContent('OK Computer está nos seus favoritos.')
+
+    await usuario.click(
+      within(aviso()).getByRole('button', { name: 'Desfazer' }),
+    )
+    await waitFor(async () =>
+      expect(await coracao()).toHaveAttribute('aria-pressed', 'false'),
+    )
+    expect(await item()).toBeUndefined()
+  })
+
+  it('Sua nota pela célula salva no toque, sem marcar o disco como ouvido', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    await usuario.click(await suaNota())
+    const painel = screen.getByRole('dialog', {
+      name: 'Sua nota de OK Computer',
+    })
+    await usuario.click(
+      painel.querySelector<HTMLElement>('[data-valor="3.5"]')!,
+    )
+
+    await waitFor(async () => expect((await item())?.nota).toBe(3.5))
+    await waitFor(async () =>
+      expect(await suaNota()).toHaveAccessibleName(
+        'Sua nota de OK Computer: 3,5 de 5 estrelas',
+      ),
+    )
+    expect(await situacao()).toHaveAccessibleName(
+      'Situação de OK Computer: Sem situação',
+    )
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('troca o retrato guardado pelo que o MusicBrainz diz agora', async () => {
+    await banco.biblioteca.put(
+      itemDe(
+        { ...RETRATO_OK_COMPUTER, titulo: 'Ok Computer (antigo)' },
+        { situacao: 'quero-ouvir' },
+      ),
+    )
+    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    await waitFor(async () =>
+      expect((await item())?.retrato).toEqual(RETRATO_OK_COMPUTER),
+    )
+  })
+})
+
+describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
+  const media = () => screen.findByRole('group', { name: 'Sua média' })
+  const queroOuvir = () =>
+    screen.findByRole('button', { name: 'Quero ouvir Radiohead' })
+
+  it('sem nenhuma nota, a média diz isso', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    expect(await media()).toHaveTextContent('Nenhum disco com nota')
+  })
+
+  it('a média é a de Sua nota nos discos do artista', async () => {
+    await banco.biblioteca.bulkPut([
+      itemDe(RETRATO_OK_COMPUTER, { nota: 4 }),
+      itemDe(
+        {
+          albumId: KID_A,
+          titulo: 'Kid A',
+          artista: 'Radiohead',
+          artistaId: RADIOHEAD,
+          ano: 2000,
+        },
+        { nota: 2.5, situacao: 'abandonado' },
+      ),
+    ])
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    await waitFor(async () => expect(await media()).toHaveTextContent('3,3'))
+    expect(await media()).toHaveTextContent('2 discos com nota')
+  })
+
+  it('Quero ouvir marca o artista no banco e desmarca no segundo toque', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    await titulo()
+
+    await usuario.click(await queroOuvir())
+
+    await waitFor(async () =>
+      expect(await queroOuvir()).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(await banco.artistasQueroOuvir.get(RADIOHEAD)).toMatchObject({
+      retrato: 'Radiohead',
+    })
+
+    await usuario.click(await queroOuvir())
+    await waitFor(async () =>
+      expect(await queroOuvir()).toHaveAttribute('aria-pressed', 'false'),
+    )
+    expect(await banco.artistasQueroOuvir.count()).toBe(0)
   })
 })

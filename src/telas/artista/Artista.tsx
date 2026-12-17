@@ -1,13 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
+import { useId } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import { AvisoErro } from '../../componentes/AvisoErro'
+import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { FotoComoLP } from '../../componentes/FotoComoLP'
+import { IconeVisto } from '../../componentes/icones'
+import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { metaDoArtista } from '../../componentes/metaDoArtista'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Voltar } from '../../componentes/Voltar'
+import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
+import { useRegistro } from '../../dados/contextoBanco'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { NaoEncontrada } from '../NaoEncontrada'
 import {
@@ -164,11 +170,88 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           {estudio && estudio.length > 0 && (
             <p className="mt-1 text-tinta-suave">{resumoDosDiscos(estudio)}</p>
           )}
+          {artista && <SeuRegistro mbid={mbid} nome={artista.name} />}
         </div>
         <div className="col-span-full mt-1">
           <AbasDoArtista mbid={mbid} atual={aba} />
         </div>
       </div>
     </section>
+  )
+}
+
+/** A média é sempre com uma casa, como no mockup: "4,0". */
+const textoDaMedia = (media: number) =>
+  media.toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+
+function discosComNota(n: number): string {
+  if (n === 0) return 'Nenhum disco com nota'
+  return n === 1 ? '1 disco com nota' : `${n} discos com nota`
+}
+
+/**
+ * Sua média (história 16) e o Quero ouvir do artista (história 72), no
+ * cabeçalho: a média de Sua nota nos discos dele, sem crítica nem público
+ * até as fases que os trazem.
+ */
+function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
+  const doUsuario = useRegistroDoArtista(mbid)
+  const registro = useRegistro()
+  const avisar = useAvisar()
+  const idDaMedia = useId()
+  if (!doUsuario) return null
+  const { media, queroOuvir } = doUsuario
+
+  function alternar() {
+    registro
+      .alternarArtistaQueroOuvir(mbid, nome)
+      .catch(() =>
+        avisar({ texto: 'Não deu para guardar o Quero ouvir. Tente de novo.' }),
+      )
+  }
+
+  return (
+    <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 max-[760px]:mt-4">
+      <div
+        role="group"
+        aria-labelledby={idDaMedia}
+        className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5"
+      >
+        <span id={idDaMedia} className="text-[13px] text-tinta-suave">
+          Sua média
+        </span>
+        <span className="font-cartaz text-[40px] leading-none font-extrabold">
+          {media === null ? (
+            <span aria-hidden="true">–</span>
+          ) : (
+            textoDaMedia(media)
+          )}
+        </span>
+        <span className="text-xs text-tinta-suave">
+          {discosComNota(doUsuario.discosComNota)}
+        </span>
+      </div>
+      <button
+        type="button"
+        aria-pressed={queroOuvir}
+        aria-label={`Quero ouvir ${nome}`}
+        onClick={alternar}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors ${
+          queroOuvir
+            ? 'border-tinta bg-tinta text-cobalto'
+            : 'border-contorno text-tinta hover:bg-superficie'
+        }`}
+      >
+        {queroOuvir ? (
+          <IconeVisto className="size-[18px]" />
+        ) : (
+          <MarcaDaSituacao situacao="quero-ouvir" />
+        )}
+        Quero ouvir
+      </button>
+    </div>
   )
 }
