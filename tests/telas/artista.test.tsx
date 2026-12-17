@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -151,6 +157,37 @@ describe('cabeçalho do artista (F1-6)', () => {
     expect(foto).toHaveAttribute(
       'src',
       expect.stringContaining(encodeURIComponent(FOTO)),
+    )
+  })
+
+  it('outro artista recomeça a página: a foto que falhou no anterior não some no seguinte', async () => {
+    const fotoDaBeyonce = 'Beyoncé em 2023.jpg'
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json({
+          results: {
+            bindings: [RADIOHEAD, BEYONCE].map((mbid, i) => ({
+              mbid: { value: mbid },
+              foto: {
+                value: `http://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent([FOTO, fotoDaBeyonce][i])}`,
+              },
+            })),
+          },
+        }),
+      ),
+    )
+    abrirApp(`#/artista/${RADIOHEAD}`)
+    fireEvent.error(
+      await screen.findByRole('img', { name: 'Foto de Radiohead' }),
+    )
+
+    window.location.hash = `#/artista/${BEYONCE}`
+
+    expect(
+      await screen.findByRole('img', { name: 'Foto de Beyoncé' }),
+    ).toHaveAttribute(
+      'src',
+      expect.stringContaining(encodeURIComponent(fotoDaBeyonce)),
     )
   })
 

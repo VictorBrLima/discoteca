@@ -43,7 +43,9 @@ export function Artista() {
   if (aba === 'futura')
     return <Navigate to={enderecoDaAba(mbid, 'visao-geral')} replace />
 
-  return <PaginaDoArtista mbid={mbid} aba={aba} />
+  // A key recomeça o estado local (foto que falhou, chips marcados) quando só
+  // o artista muda, porque a rota reaproveita o componente.
+  return <PaginaDoArtista key={mbid} mbid={mbid} aba={aba} />
 }
 
 function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
