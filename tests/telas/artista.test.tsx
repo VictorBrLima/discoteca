@@ -413,3 +413,164 @@ describe('Visão geral (decisão 0017)', () => {
     expect(await titulo()).toBeInTheDocument()
   })
 })
+
+describe('Discografia (histórias 21 a 25)', () => {
+  const tabela = () =>
+    screen.findByRole('table', {
+      name: 'Discografia de Radiohead em ordem de lançamento',
+    })
+  /** As linhas do corpo da tabela, cada uma como [Nº, Disco, Ano]. */
+  const linhas = (t: HTMLElement) =>
+    within(t)
+      .getAllByRole('row')
+      .slice(1)
+      .map((linha) =>
+        within(linha)
+          .getAllByRole('cell')
+          .map((c) => c.textContent),
+      )
+  const chip = (nome: RegExp) => screen.getByRole('button', { name: nome })
+
+  it('por padrão, só os discos de estúdio originais, numerados na ordem', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    const t = await tabela()
+    expect(
+      within(t)
+        .getAllByRole('columnheader')
+        .map((c) => c.textContent),
+    ).toEqual(['Nº', 'Disco', 'Ano'])
+    expect(linhas(t)).toEqual([
+      ['1', 'Pablo Honey', '1993'],
+      ['2', 'The Bends', '1994'],
+      ['3', 'OK Computer', '1997'],
+      ['4', 'Kid A', '2000'],
+      ['5', 'Amnesiac', '2001'],
+      ['6', 'Hail to the Thief', '2003'],
+      ['7', 'In Rainbows', '2007'],
+      ['8', 'The King of Limbs', '2011'],
+      ['9', 'A Moon Shaped Pool', '2016'],
+    ])
+    expect(
+      within(t).getByRole('link', { name: 'OK Computer' }),
+    ).toHaveAttribute('href', `#/album/${OK_COMPUTER}`)
+    expect(chip(/^Álbuns de estúdio/)).toHaveAttribute('aria-pressed', 'true')
+    expect(chip(/^Álbuns de estúdio/)).toHaveAccessibleName(
+      'Álbuns de estúdio, 9',
+    )
+    expect(
+      screen.getByText('9 álbuns de estúdio originais, em ordem de lançamento'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Voltar ao padrão' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('um chip por tipo, com a contagem; as contagens somam os 589 lançamentos', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    await tabela()
+
+    const filtro = screen.getByRole('group', { name: 'Mostrar' })
+    expect(
+      within(filtro)
+        .getAllByRole('button')
+        .map((b) => b.getAttribute('aria-label')),
+    ).toEqual([
+      'Álbuns de estúdio, 9',
+      'EPs, 18',
+      'Singles, 63',
+      'Coletâneas, 63',
+      'Ao vivo, 395',
+      'Trilhas sonoras, 2',
+      'Remixes, 26',
+      'Demos, 3',
+      'Outros, 10',
+    ])
+  })
+
+  it('os tipos ligados se somam, na ordem de lançamento, com o tipo escrito e sem número', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const t = await tabela()
+
+    await usuario.click(chip(/^EPs/))
+
+    expect(chip(/^EPs/)).toHaveAttribute('aria-pressed', 'true')
+    const titulos = linhas(t).map(([, disco]) => disco)
+    expect(titulos).toHaveLength(27)
+    const ep = titulos.indexOf('My Iron LungEP')
+    expect(ep).toBeGreaterThan(titulos.indexOf('Pablo Honey'))
+    expect(ep).toBeLessThan(titulos.indexOf('The Bends'))
+    expect(linhas(t)[ep]).toEqual(['', 'My Iron LungEP', '1994'])
+    expect(
+      screen.getByText('27 discos, em ordem de lançamento'),
+    ).toBeInTheDocument()
+  })
+
+  it('Voltar ao padrão aparece fora do padrão e devolve só os de estúdio', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const t = await tabela()
+    await usuario.click(chip(/^EPs/))
+    await usuario.click(chip(/^Álbuns de estúdio/))
+
+    expect(linhas(t)).toHaveLength(18)
+    await usuario.click(
+      screen.getByRole('button', { name: 'Voltar ao padrão' }),
+    )
+
+    expect(linhas(t)).toHaveLength(9)
+    expect(chip(/^EPs/)).toHaveAttribute('aria-pressed', 'false')
+    // O botão some; o foco vai para o chip do padrão, não para o nada.
+    expect(chip(/^Álbuns de estúdio/)).toHaveFocus()
+  })
+
+  it('sem nenhum tipo marcado, a tabela dá lugar a um aviso', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    await tabela()
+    await usuario.click(chip(/^Álbuns de estúdio/))
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Nenhum tipo marcado. Marque um tipo para ver os discos.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('sem nenhum lançamento no MusicBrainz, diz isso sem mostrar filtro', async () => {
+    abrirApp(`#/artista/${BEYONCE}/discografia`)
+
+    expect(
+      await screen.findByText('O MusicBrainz não lista discos de Beyoncé.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('group', { name: 'Mostrar' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('com mais de 600 lançamentos, diz quantos o MusicBrainz tem e quantos aparecem', async () => {
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group', ({ request }) => {
+        const offset = Number(
+          new URL(request.url).searchParams.get('offset') ?? 0,
+        )
+        const pagina = paginasDaRadiohead[0]
+        return HttpResponse.json({
+          ...pagina,
+          'release-group-count': 700,
+          'release-group-offset': offset,
+          'release-groups': pagina['release-groups'].map((g) => ({
+            ...g,
+            id: `${offset}-${g.id}`,
+          })),
+        })
+      }),
+    )
+    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+
+    expect(
+      await screen.findByText(
+        'O MusicBrainz lista 700 lançamentos; aqui estão os 600 primeiros.',
+      ),
+    ).toBeInTheDocument()
+  })
+})
