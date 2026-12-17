@@ -8,6 +8,8 @@ import {
   type FontesDaBusca,
 } from './componentes/busca/fontes'
 import { criarClienteDeConsultas } from './consultas'
+import { BancoDoUsuario } from './dados/banco'
+import { ContextoBanco } from './dados/contextoBanco'
 import { ContextoAmbiente } from './contextoAmbiente'
 import type { criarRoteador } from './rotas'
 
@@ -16,20 +18,28 @@ interface Props {
   roteador: ReturnType<typeof criarRoteador>
   /** As fontes da busca; os testes passam as suas, sem a fila de 1 req/s. */
   busca?: FontesDaBusca
+  /** O banco do usuário; os testes passam um com nome próprio. */
+  banco?: BancoDoUsuario
 }
 
-export function App({ ambiente, roteador, busca }: Props) {
+export function App({ ambiente, roteador, busca, banco }: Props) {
   // Um cliente por app montado; nos testes, cada render começa do zero.
   const [consultas] = useState(criarClienteDeConsultas)
   const buscaPadrao = useFontesDaBusca()
+  // Criado uma vez por app; o nome separa Dev, QA e PRD (decisão 0011).
+  const [bancoPadrao] = useState(
+    () => banco ?? new BancoDoUsuario(ambiente.bancoUsuario),
+  )
 
   return (
     <ContextoAmbiente value={ambiente}>
-      <ContextoBusca value={busca ?? buscaPadrao}>
-        <QueryClientProvider client={consultas}>
-          <RouterProvider router={roteador} />
-        </QueryClientProvider>
-      </ContextoBusca>
+      <ContextoBanco value={bancoPadrao}>
+        <ContextoBusca value={busca ?? buscaPadrao}>
+          <QueryClientProvider client={consultas}>
+            <RouterProvider router={roteador} />
+          </QueryClientProvider>
+        </ContextoBusca>
+      </ContextoBanco>
     </ContextoAmbiente>
   )
 }
