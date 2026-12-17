@@ -8,7 +8,13 @@ import {
   type ItemDaBiblioteca,
   type RetratoDeAlbum,
 } from '../../src/dados/banco'
-import { ContextoBanco, useBanco } from '../../src/dados/contextoBanco'
+import {
+  ContextoBanco,
+  ContextoRegistro,
+  useBanco,
+  useRegistro,
+} from '../../src/dados/contextoBanco'
+import { criarRegistro } from '../../src/dados/registro'
 
 const OK_COMPUTER: RetratoDeAlbum = {
   albumId: 'b1392450-e666-3926-a536-22c65f834433',
@@ -117,6 +123,24 @@ describe('useBanco', () => {
   it('fora do app, avisa que precisa estar dentro de <App>', () => {
     expect(() => renderHook(() => useBanco())).toThrow(
       'useBanco precisa estar dentro de <App>.',
+    )
+  })
+})
+
+describe('useRegistro', () => {
+  it('devolve o registro que o app forneceu', () => {
+    const registro = criarRegistro(banco, { persistir: undefined })
+    const embrulho = ({ children }: { children: ReactNode }) =>
+      createElement(ContextoRegistro, { value: registro }, children)
+
+    const { result } = renderHook(() => useRegistro(), { wrapper: embrulho })
+
+    expect(result.current).toBe(registro)
+  })
+
+  it('fora do app, avisa que precisa estar dentro de <App>', () => {
+    expect(() => renderHook(() => useRegistro())).toThrow(
+      'useRegistro precisa estar dentro de <App>.',
     )
   })
 })

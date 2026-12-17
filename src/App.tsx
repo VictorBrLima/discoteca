@@ -10,7 +10,8 @@ import {
 import { ProvedorDeAvisos } from './componentes/ProvedorDeAvisos'
 import { criarClienteDeConsultas } from './consultas'
 import { BancoDoUsuario } from './dados/banco'
-import { ContextoBanco } from './dados/contextoBanco'
+import { ContextoBanco, ContextoRegistro } from './dados/contextoBanco'
+import { criarRegistro } from './dados/registro'
 import { ContextoAmbiente } from './contextoAmbiente'
 import type { criarRoteador } from './rotas'
 
@@ -31,17 +32,20 @@ export function App({ ambiente, roteador, busca, banco }: Props) {
   const [bancoPadrao] = useState(
     () => banco ?? new BancoDoUsuario(ambiente.bancoUsuario),
   )
+  const [registro] = useState(() => criarRegistro(bancoPadrao))
 
   return (
     <ContextoAmbiente value={ambiente}>
       <ContextoBanco value={bancoPadrao}>
-        <ContextoBusca value={busca ?? buscaPadrao}>
-          <QueryClientProvider client={consultas}>
-            <ProvedorDeAvisos>
-              <RouterProvider router={roteador} />
-            </ProvedorDeAvisos>
-          </QueryClientProvider>
-        </ContextoBusca>
+        <ContextoRegistro value={registro}>
+          <ContextoBusca value={busca ?? buscaPadrao}>
+            <QueryClientProvider client={consultas}>
+              <ProvedorDeAvisos>
+                <RouterProvider router={roteador} />
+              </ProvedorDeAvisos>
+            </QueryClientProvider>
+          </ContextoBusca>
+        </ContextoRegistro>
       </ContextoBanco>
     </ContextoAmbiente>
   )
