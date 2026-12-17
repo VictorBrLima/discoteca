@@ -40,7 +40,8 @@ export function AbasDoArtista({ mbid, atual }: Props) {
       role="tablist"
       aria-label="Seções do artista"
       onKeyDown={aoTeclar}
-      className="-mx-1 flex gap-8 overflow-x-auto px-1 [scrollbar-width:none] max-[760px]:gap-6"
+      // Quebra a linha em vez de rolar: a rolagem cortaria o anel de foco.
+      className="flex flex-wrap gap-x-8 max-[760px]:gap-x-6"
     >
       {ABAS.map(({ id, nome }) => {
         const selecionada = id === atual
