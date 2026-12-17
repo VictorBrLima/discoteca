@@ -118,14 +118,16 @@ export function MenuDeSituacao({
           },
         ]
 
-  // Ao abrir, o foco vai à opção marcada, ou à primeira.
+  // Ao abrir, o foco vai à opção marcada, ou à primeira. É um número, e não
+  // a lista de opções, para o efeito não rodar de novo a cada render e puxar
+  // o foco de volta enquanto o usuário anda pelo menu.
+  const inicial = Math.max(
+    0,
+    opcoes.findIndex((o) => o.marcada),
+  )
   useEffect(() => {
-    if (!aberto) return
-    const marcada = opcoes.findIndex((o) => o.marcada)
-    itens.current[Math.max(0, marcada)]?.focus()
-    // Só ao abrir: as opções mudam a cada render, e o foco não pode pular
-    // de volta para a marcada enquanto o usuário anda pelo menu.
-  }, [aberto])
+    if (aberto) itens.current[inicial]?.focus()
+  }, [aberto, inicial])
 
   // Clicar fora fecha, sem mexer no foco.
   useEffect(() => {
