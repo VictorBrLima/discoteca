@@ -9,7 +9,7 @@ Especificação da fase atual: [docs/fase-1.md](docs/fase-1.md). Leia antes de i
 - **Ordem de lançamento original, sempre.** Remasters e reedições ficam agrupados dentro do disco original e nunca alteram a linha do tempo.
 - **Discos originais por padrão.** Disco original é o primeiro lançamento de cada álbum de estúdio, sem versões deluxe, ao vivo ou remaster. EPs, singles, coletâneas, ao vivo e remixes aparecem só com o filtro ligado.
 - **Um toque leva ao álbum certo no Spotify.** Link direto para a edição exibida (por padrão, a original), nunca uma busca.
-- **Os dados são do usuário; conta e comunidade são opcionais.** Ficam no navegador (IndexedDB via Dexie), com backup exportável. O app funciona sem conta; a comunidade, quando existir, é interna e não publica em outras redes.
+- **Os dados são do usuário.** Até a Fase 7 ficam só no navegador (IndexedDB via Dexie), com backup exportável. A partir da Fase 8, todo uso exige conta: o servidor guarda os dados e os sincroniza entre o app e o site, sem perder o que já estava no navegador, e exportar e apagar a conta ficam sempre disponíveis ([0018](docs/decisoes/0018-conta-obrigatoria-na-fase-8.md)). A comunidade é opcional, interna e não publica em outras redes.
 - **Opinião própria primeiro.** Notas da crítica, prêmios, estudo e bloco “Na época” ficam ocultos até o disco ser ouvido, salvo se o usuário revelar. A bio do artista fica numa aba própria (Biografia), que só abre quando o usuário escolhe (decisão [0013](docs/decisoes/0013-regras-que-mudaram-no-mockup.md)).
 - **Nada de marcação automática.** O usuário marca o que ouviu; o app só registra.
 

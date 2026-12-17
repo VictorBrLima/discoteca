@@ -20,7 +20,7 @@ A Discoteca é o hub de quem gosta de música: um lugar para percorrer a obra de
 - **Biblioteca:** status de cada disco (Quero ouvir, Ouvindo, Ouvido) e marcadores (Prioridade, Abandonado, Arquivado, Favorito), em capas ou em lista, com filtros.
 - **Perfil e analytics:** artistas, discos e gêneros favoritos, e sua história em números.
 - **Novidades:** Em alta, Lançamentos e Por vir, globais, por país e dos artistas que você segue, com avisos.
-- **Comunidade interna:** compartilhar resenhas e listas com outras pessoas dentro da Discoteca. A conta é opcional: o app funciona sem ela, e quem criar uma depois leva os dados locais junto.
+- **Comunidade interna:** compartilhar resenhas e listas com outras pessoas dentro da Discoteca. A partir da Fase 8 a conta é obrigatória, e quem já usava leva os dados locais junto; publicar na comunidade continua opcional ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)).
 - **Spotify:** um toque abre o disco certo, desde a Fase 1. Playlists sincronizadas só na Fase 10, se o Spotify liberar o uso amplo.
 
 ## Roteiro
@@ -36,7 +36,7 @@ Uma área do produto por fase, para publicar, usar e ajustar antes de seguir. Ca
 | 5 | Trilhas de gênero: jornada pela história de um gênero | Reaproveita a jornada por artista |
 | 6 | Novidades: seguir artistas; Em alta, Lançamentos e Por vir, globais, por país e dos artistas seguidos; recomendações | Começa por “seguir artista”, que é a base dos lançamentos dos seus artistas; vem antes dos avisos da Fase 7 |
 | 7 | App instalável e avisos: PWA, uso offline, notificação de lançamentos | Avisos dependem do app instalável e das Novidades |
-| 8 | Conta e sincronização: conta simples e opcional; dados locais sobem sem perda e passam a valer em vários aparelhos | Primeiro servidor do projeto |
+| 8 | Conta e sincronização: conta obrigatória; os dados locais sobem sem perda e passam a valer no app e no site | Primeiro servidor do projeto ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)) |
 | 9 | Comunidade: compartilhar resenhas e listas dentro do app, seguir pessoas, feed | Depende da conta |
 | 10 | Spotify conectado: login, envio de ♥ às Músicas Curtidas, playlists sincronizadas | Por último e condicional: em Modo de Desenvolvimento o Spotify aceita no máximo 5 usuários; a cota ampliada, pelas regras divulgadas em 2025, exige empresa registrada, serviço lançado e 250 mil usuários ativos por mês ([0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md)) |
 
@@ -191,12 +191,12 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 | --- | --- | --- | --- |
 | Site estático no GitHub Pages, repositório público | GitHub Pro para Pages privado; serviço externo de previews | Custo; mais uma conta para manter | [0001](decisoes/0001-ambientes-e-github-pages.md) |
 | Rotas com `#` | `404.html` que redireciona para o app | Mais frágil | [0002](decisoes/0002-rotas-com-hash.md) |
-| Dados só no navegador até a Fase 8 | Servidor próprio desde a Fase 1 | O app continua estático e gratuito; o primeiro servidor só se justifica com conta e sincronização | Roteiro; [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) |
+| Dados só no navegador até a Fase 8 | Servidor próprio desde a Fase 1 | O app continua estático e gratuito; o primeiro servidor só se justifica com conta e sincronização | Roteiro; [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md); [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md) |
 | Cada escuta é um registro próprio | Campos ouvido, nota e resenha por álbum, como no protótipo | Não sustenta diário por data, data retroativa nem re-escutas sem migração | [0003](decisoes/0003-escutas-e-ids-do-musicbrainz.md) |
 | Cache das APIs persistente no IndexedDB | Cache só em memória, como no protótipo | Com 1 req/s, cada recarga refaria todas as consultas | [0004](decisoes/0004-cache-persistente.md) |
 | ListenBrainz para Primeiras impressões e popularidade | Last.fm | O Last.fm exige chave de API; o ListenBrainz não, e já usa IDs do MusicBrainz | [0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md) |
 | Busca em duas camadas (local e MusicBrainz) | Mínimo de 3 letras com espera; buscar os três tipos a cada pausa | Pouco fluido; cerca de 3 s de fila | [0007](decisoes/0007-busca-em-duas-camadas.md) |
-| Conta opcional | Comunidade ou login obrigatórios | Contraria “os dados são seus” | [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) |
+| Conta obrigatória a partir da Fase 8; comunidade opcional | Conta opcional, com o app funcionando também sem ela | Dois caminhos de dados em cada tela, e os recursos do site (contagens, Em alta, ranking) fora do alcance de quem não tem conta | [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md), que substitui a [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) neste ponto |
 | Spotify conectado só na Fase 10 | Playlists do Spotify como prioridade | Cota de 5 usuários em Modo de Desenvolvimento | [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) |
 | Ouvido calculado a partir das escutas | Ouvido marcado à mão; status “Na biblioteca” | Biblioteca e diário divergiriam; com streaming não existe “ter o disco” | [0009](decisoes/0009-status-e-marcadores.md) |
 | Estudo do disco direto da Wikipedia | Estudos gerados pelo Claude | Custo por uso da API | [especificacao.md](especificacao.md), Fontes |
