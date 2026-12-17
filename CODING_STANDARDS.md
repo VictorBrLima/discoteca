@@ -18,6 +18,10 @@ Regras de julgamento para a revisão. As regras mecânicas ficam no `npm run che
 
 - **As telas usam as regras de `src/dominio`.** Um cálculo de regra feito num componente (filtrar disco original, ordenar por data, escolher o próximo disco ou o link do Spotify) vira função em `src/dominio`, com teste de entrada e saída.
 
+## Telas
+
+- **Uma tela cujo componente sobrevive à troca de parâmetro da rota** (`/artista/A` → `/artista/B`) recomeça o estado local com `key` pelo parâmetro, e um teste navega de um para o outro. Sem isso, o estado do anterior vaza para o seguinte (na F1-6, uma foto que falhou escondia a do artista seguinte).
+
 ## Rede
 
 - Só `src/api` fala com a rede. O oxlint barra `fetch` e `XMLHttpRequest` em todo o `src` fora de `src/api`; a revisão cobre o que ele não vê, como `window.fetch`, `globalThis.fetch` ou um `fetch` passado por parâmetro.
