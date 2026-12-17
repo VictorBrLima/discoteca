@@ -1,4 +1,5 @@
 import type { ErroApi } from '../api'
+import { IconeAlerta } from './icones'
 
 interface Props {
   erro: ErroApi
@@ -10,23 +11,6 @@ interface Props {
   aoTentarDeNovo: () => void
 }
 
-function IconeAlerta() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-      className="size-5 flex-none fill-none stroke-erro"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5.5M12 16.5v.01" />
-    </svg>
-  )
-}
-
 /** Faixa de aviso de erro do DESIGN.md (história 89). */
 export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
   if (temDado) {
@@ -35,7 +19,7 @@ export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
         role="status"
         className="mb-8 flex items-center gap-3 rounded-md border border-erro px-4 py-2.5 tipo-pequeno"
       >
-        <IconeAlerta />
+        <IconeAlerta className="size-5 text-erro" />
         {erro.message}
       </div>
     )
@@ -50,7 +34,7 @@ export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
 
   return (
     <div role="alert" className="flex max-w-[60ch] items-start gap-3 py-6">
-      <IconeAlerta />
+      <IconeAlerta className="size-5 text-erro" />
       <div>
         <p className="tipo-titulo">{titulo}</p>
         {detalhe && <p className="mt-1 text-tinta-suave">{detalhe}</p>}
