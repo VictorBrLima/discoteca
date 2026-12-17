@@ -12,12 +12,16 @@ import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
+import artistaBeyonce from '../fixtures/musicbrainz/artista-beyonce.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
+import { paginasDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+const BEYONCE = '859d0860-d480-4efd-970c-c05d5f1776b8'
+const THOM_YORKE = '8ed2e0b3-aa4c-4e13-bec3-dc7393ed4d6b'
 const OK_COMPUTER = 'b1392450-e666-3926-a536-22c65f834433'
 const FOTO = 'Radiohead em 2016.jpg'
 const endereco = (caminho: string) => new URL(caminho, location.href).href
@@ -38,9 +42,17 @@ beforeEach(() => {
         ? HttpResponse.json(albumOkComputer)
         : HttpResponse.json({ error: 'Not Found' }, { status: 404 }),
     ),
-    http.get('https://musicbrainz.org/ws/2/release-group', () =>
-      HttpResponse.json({ 'release-group-count': 0, 'release-groups': [] }),
-    ),
+    // A discografia do Radiohead, página pelo offset; outro artista, vazia.
+    http.get('https://musicbrainz.org/ws/2/release-group', ({ request }) => {
+      const url = new URL(request.url)
+      const offset = Number(url.searchParams.get('offset') ?? 0)
+      const pagina = paginasDaRadiohead.find(
+        (p) => p['release-group-offset'] === offset,
+      )
+      return url.searchParams.get('artist') === RADIOHEAD && pagina
+        ? HttpResponse.json(pagina)
+        : HttpResponse.json({ 'release-group-count': 0, 'release-groups': [] })
+    }),
     // A foto do Radiohead no Wikidata, no formato da consulta SPARQL.
     http.get('https://query.wikidata.org/sparql', () =>
       HttpResponse.json({
@@ -56,11 +68,13 @@ beforeEach(() => {
         },
       }),
     ),
-    // Só o Radiohead existe; outro MBID responde 404, como o MusicBrainz.
+    // Só o Radiohead e a Beyoncé existem; outro MBID responde 404.
     http.get('https://musicbrainz.org/ws/2/artist/:mbid', ({ params }) =>
       params.mbid === RADIOHEAD
         ? HttpResponse.json(artistaRadiohead)
-        : HttpResponse.json({ error: 'Not Found' }, { status: 404 }),
+        : params.mbid === BEYONCE
+          ? HttpResponse.json(artistaBeyonce)
+          : HttpResponse.json({ error: 'Not Found' }, { status: 404 }),
     ),
   )
 })
@@ -292,5 +306,110 @@ describe('Voltar (DESIGN.md, Navigation)', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Visão geral (decisão 0017)', () => {
+  const painel = () => screen.getByRole('tabpanel', { name: 'Visão geral' })
+
+  it('os discos de estúdio originais em ordem de lançamento, cada um levando ao álbum', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    const secao = await screen.findByRole('region', {
+      name: 'Discos de estúdio',
+    })
+    const discos = await within(secao).findAllByRole('link')
+    expect(discos.map((d) => d.textContent)).toEqual([
+      'Pablo Honey1993',
+      // O primeiro lançamento foi no Japão, em dezembro de 1994.
+      'The Bends1994',
+      'OK Computer1997',
+      'Kid A2000',
+      'Amnesiac2001',
+      'Hail to the Thief2003',
+      'In Rainbows2007',
+      'The King of Limbs2011',
+      'A Moon Shaped Pool2016',
+    ])
+    expect(discos[2]).toHaveAttribute('href', `#/album/${OK_COMPUTER}`)
+    expect(
+      within(secao).getByText('9 discos, de 1993 a 2016'),
+    ).toBeInTheDocument()
+  })
+
+  it('a Ficha de uma banda: origem, formação, integrantes com link e gêneros', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    const ficha = await screen.findByRole('complementary', {
+      name: 'Ficha do artista',
+    })
+    const valor = (rotulo: string) =>
+      within(ficha).getByText(rotulo, { selector: 'dt' }).nextElementSibling
+    expect(valor('Origem')).toHaveTextContent('Abingdon-on-Thames')
+    expect(valor('Formação')).toHaveTextContent('1991')
+    expect(valor('Gêneros')).toHaveTextContent(/alternative rock/)
+    expect(
+      within(ficha).getByRole('link', { name: 'Thom Yorke' }),
+    ).toHaveAttribute('href', `#/artista/${THOM_YORKE}`)
+    expect(within(ficha).queryByText('Nascimento')).not.toBeInTheDocument()
+  })
+
+  it('a Ficha de uma pessoa diz Nascimento, com a data por extenso', async () => {
+    abrirApp(`#/artista/${BEYONCE}`)
+
+    const ficha = await screen.findByRole('complementary', {
+      name: 'Ficha do artista',
+    })
+    const valor = (rotulo: string) =>
+      within(ficha).getByText(rotulo, { selector: 'dt' }).nextElementSibling
+    expect(valor('Nascimento')).toHaveTextContent('4 set 1981')
+    expect(valor('Origem')).toHaveTextContent('Houston')
+    expect(valor('Grupos')).toHaveTextContent(/Destiny’s Child/)
+    expect(within(ficha).queryByText('Integrantes')).not.toBeInTheDocument()
+  })
+
+  it('os links do artista abrem em outra aba, e dizem isso', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    const ficha = await screen.findByRole('complementary', {
+      name: 'Ficha do artista',
+    })
+    const site = within(ficha).getByRole('link', {
+      name: 'Site oficial (abre em outra aba)',
+    })
+    expect(site).toHaveAttribute('href', 'https://radiohead.com/')
+    expect(site).toHaveAttribute('target', '_blank')
+    expect(site).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('sem discos de estúdio, diz isso e leva à Discografia', async () => {
+    const usuario = abrirApp(`#/artista/${BEYONCE}`)
+
+    expect(
+      await within(painel()).findByText(
+        'O MusicBrainz não lista discos de estúdio de Beyoncé.',
+      ),
+    ).toBeInTheDocument()
+    await usuario.click(
+      within(painel()).getByRole('link', {
+        name: 'Ver a discografia completa',
+      }),
+    )
+    expect(aba('Discografia')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('com a discografia fora do ar, o aviso fica no painel e o cabeçalho continua', async () => {
+    servidor.use(
+      http.get(
+        'https://musicbrainz.org/ws/2/release-group',
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+    )
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    expect(await within(painel()).findByRole('alert')).toHaveTextContent(
+      'MusicBrainz não respondeu.',
+    )
+    expect(await titulo()).toBeInTheDocument()
   })
 })

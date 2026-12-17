@@ -1,7 +1,7 @@
 import { useState } from 'react'
+import { Capa } from '../Capa'
 import { Iniciais } from '../Iniciais'
 import {
-  enderecoDaCapa,
   enderecoDaFoto,
   nomeAcessivel,
   type ResultadoDaBusca,
@@ -74,25 +74,12 @@ function FotoDoArtista({ nome, foto }: { nome: string; foto?: string }) {
 }
 
 function CapaDoAlbum({ nome, mbid }: { nome: string; mbid: string }) {
-  const [falhou, setFalhou] = useState(false)
-  if (falhou)
-    return (
-      <Iniciais
-        texto={nome}
-        rotulo={`Capa de ${nome}`}
-        redondo={false}
-        className="size-11"
-      />
-    )
   return (
-    <img
-      src={enderecoDaCapa(mbid)}
-      alt={`Capa de ${nome}`}
-      width={44}
-      height={44}
-      loading="lazy"
-      onError={() => setFalhou(true)}
-      className="size-11 flex-none rounded-[2px] bg-superficie-elevada object-cover"
+    <Capa
+      titulo={nome}
+      releaseGroup={mbid}
+      rotulo={`Capa de ${nome}`}
+      className="size-11"
     />
   )
 }

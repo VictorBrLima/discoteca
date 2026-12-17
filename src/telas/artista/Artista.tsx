@@ -19,6 +19,7 @@ import {
   type Aba,
 } from './abas'
 import { AbasDoArtista } from './AbasDoArtista'
+import { VisaoGeral } from './VisaoGeral'
 
 /** Maior tamanho do LP no cabeçalho (DESIGN.md, Cabeçalho em faixa). */
 const LARGURA_DO_LP = 200
@@ -86,7 +87,11 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
             hidden={id !== aba}
             tabIndex={0}
             className="outline-offset-4"
-          />
+          >
+            {id === aba && id === 'visao-geral' && (
+              <VisaoGeral mbid={mbid} artista={artista} />
+            )}
+          </div>
         ))}
       </div>
     </>
