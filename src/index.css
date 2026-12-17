@@ -114,6 +114,19 @@
   --shadow-dialogo: 0 24px 60px -20px var(--sh);
 }
 
+/* A entrada do aviso com Desfazer: sobe 12px e aparece (DESIGN.md, Motion).
+   Só com motion-safe: quem pede menos movimento vê o aviso parado. */
+@theme {
+  --animate-aviso: aviso-entra 0.35s var(--ease-saida);
+
+  @keyframes aviso-entra {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+}
+
 /* Contêiner do app: 1440px, com margem lateral que cresce com a tela. */
 @utility conteudo {
   margin-inline: auto;

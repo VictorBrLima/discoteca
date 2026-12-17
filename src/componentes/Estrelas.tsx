@@ -4,13 +4,8 @@
 
 import { useState, type KeyboardEvent } from 'react'
 import type { Nota } from '../dados/banco'
-import { textoDaNota } from '../dominio/registro'
+import { textoDasEstrelas } from '../dominio/registro'
 import { CAMINHO_DA_ESTRELA } from './icones'
-
-/** "3,5 de 5 estrelas", "0 de 5 estrelas" ou "Sem nota". */
-export function textoDasEstrelas(nota: Nota | undefined): string {
-  return nota === undefined ? 'Sem nota' : `${textoDaNota(nota)} de 5 estrelas`
-}
 
 /** Uma estrela: o contorno vazio e, por cima, o preenchimento cortado. */
 function Estrela({ cheia, tamanho }: { cheia: number; tamanho: number }) {

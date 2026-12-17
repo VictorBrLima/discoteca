@@ -98,3 +98,8 @@ export function notaMedia(notas: readonly Nota[]): number | null {
 export function textoDaNota(nota: number): string {
   return nota.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
 }
+
+/** "3,5 de 5 estrelas", "0 de 5 estrelas" ou "Sem nota": o nome das estrelas. */
+export function textoDasEstrelas(nota: Nota | undefined): string {
+  return nota === undefined ? 'Sem nota' : `${textoDaNota(nota)} de 5 estrelas`
+}
