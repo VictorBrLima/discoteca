@@ -122,9 +122,12 @@ export function nomeAcessivel(resultado: ResultadoDaBusca): string {
   return partes.join(', ')
 }
 
-/** A foto do Commons em 88px, o dobro da linha, para telas densas. */
-export function enderecoDaFoto(arquivo: string): string {
-  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}?width=88`
+/**
+ * A foto do Commons na largura pedida; o padrão, 88px, é o dobro da linha de
+ * resultado, para telas densas.
+ */
+export function enderecoDaFoto(arquivo: string, largura = 88): string {
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}?width=${largura}`
 }
 
 /** A capa do disco original no Cover Art Archive, em 250px. */

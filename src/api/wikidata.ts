@@ -41,6 +41,20 @@ export function fotosDaResposta(
 
 export type Opcoes = Pick<Pedido, 'signal'>
 
+/** A resposta do wbgetentities com props=sitelinks. */
+interface RespostaDosArtigos {
+  entities?: Record<
+    string,
+    { sitelinks?: Partial<Record<'ptwiki' | 'enwiki', { title: string }>> }
+  >
+}
+
+/** O título do artigo do artista em cada Wikipedia que o app lê. */
+export interface ArtigosDaWikipedia {
+  pt?: string
+  en?: string
+}
+
 export function criarWikidata(cliente: Cliente) {
   return {
     /**
@@ -59,6 +73,33 @@ export function criarWikidata(cliente: Cliente) {
         url: urlDasFotos(mbids),
       })
       return { ...r, dado: fotosDaResposta(r.dado) }
+    },
+
+    /**
+     * Os títulos do artigo na Wikipedia em português e em inglês, pelos
+     * sitelinks do item. Sem artigo numa língua, ela fica de fora.
+     */
+    async artigosDaWikipedia(
+      qid: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<ArtigosDaWikipedia>> {
+      const url = new URL('https://www.wikidata.org/w/api.php')
+      url.searchParams.set('action', 'wbgetentities')
+      url.searchParams.set('ids', qid)
+      url.searchParams.set('props', 'sitelinks')
+      url.searchParams.set('sitefilter', 'ptwiki|enwiki')
+      url.searchParams.set('format', 'json')
+      const r = await cliente.obter<RespostaDosArtigos>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: url.toString(),
+      })
+      const links = r.dado.entities?.[qid]?.sitelinks ?? {}
+      const artigos: ArtigosDaWikipedia = {}
+      if (links.ptwiki?.title) artigos.pt = links.ptwiki.title
+      if (links.enwiki?.title) artigos.en = links.enwiki.title
+      return { ...r, dado: artigos }
     },
   }
 }

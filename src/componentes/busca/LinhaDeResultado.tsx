@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { iniciais, matiz } from '../../dominio/capa'
+import { Capa } from '../Capa'
+import { Iniciais } from '../Iniciais'
 import {
-  enderecoDaCapa,
   enderecoDaFoto,
   nomeAcessivel,
   type ResultadoDaBusca,
@@ -56,36 +56,10 @@ export function LinhaDeResultado({ resultado, id, ativa, aoEscolher }: Props) {
   )
 }
 
-/** Iniciais sobre o gradiente da capa gerada (DESIGN.md, Capa). */
-function Iniciais({
-  texto,
-  rotulo,
-  redondo,
-}: {
-  texto: string
-  rotulo: string
-  redondo: boolean
-}) {
-  const h = matiz(texto)
-  return (
-    <span
-      role="img"
-      aria-label={rotulo}
-      style={{
-        background: `linear-gradient(145deg, hsl(${h} 45% 30%), hsl(${h + 50} 50% 45%))`,
-      }}
-      className={`flex size-11 flex-none items-end p-1 font-cartaz text-[15px] leading-none font-extrabold text-papel ${
-        redondo ? 'justify-center rounded-full pb-3' : 'rounded-[2px]'
-      }`}
-    >
-      {iniciais(texto)}
-    </span>
-  )
-}
-
 function FotoDoArtista({ nome, foto }: { nome: string; foto?: string }) {
   const [falhou, setFalhou] = useState(false)
-  if (!foto || falhou) return <Iniciais texto={nome} rotulo={nome} redondo />
+  if (!foto || falhou)
+    return <Iniciais texto={nome} rotulo={nome} redondo className="size-11" />
   return (
     <img
       src={enderecoDaFoto(foto)}
@@ -100,18 +74,12 @@ function FotoDoArtista({ nome, foto }: { nome: string; foto?: string }) {
 }
 
 function CapaDoAlbum({ nome, mbid }: { nome: string; mbid: string }) {
-  const [falhou, setFalhou] = useState(false)
-  if (falhou)
-    return <Iniciais texto={nome} rotulo={`Capa de ${nome}`} redondo={false} />
   return (
-    <img
-      src={enderecoDaCapa(mbid)}
-      alt={`Capa de ${nome}`}
-      width={44}
-      height={44}
-      loading="lazy"
-      onError={() => setFalhou(true)}
-      className="size-11 flex-none rounded-[2px] bg-superficie-elevada object-cover"
+    <Capa
+      titulo={nome}
+      releaseGroup={mbid}
+      rotulo={`Capa de ${nome}`}
+      className="size-11"
     />
   )
 }

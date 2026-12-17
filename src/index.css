@@ -103,6 +103,22 @@
   padding-inline: clamp(16px, 3.4vw, 48px);
 }
 
+/*
+ * Faixa cobalto dos cabeçalhos de Artista e Álbum, igual nos dois temas. Os
+ * tokens mudam só dentro dela (regra Same Names): texto em papel, secundário
+ * em cobalto claro, destaque e foco em mostarda.
+ */
+@utility faixa {
+  --tinta: #f2efe8;
+  --tinta-suave: #dde2f7;
+  --contorno: #dde2f7;
+  --destaque: #e3b23c;
+  --superficie: #24379a;
+  --superficie-elevada: #24379a;
+  background: #2f45b5;
+  color: var(--tinta);
+}
+
 /* Escala tipográfica do DESIGN.md. Big Shoulders só em títulos e números. */
 @utility tipo-display {
   font: 800 clamp(3rem, 2rem + 5vw, 6rem) / 0.88 var(--font-cartaz);

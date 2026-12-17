@@ -10,6 +10,7 @@ import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
+import { criarWikipedia } from '../../src/api/wikipedia'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
@@ -76,69 +77,13 @@ function abrirApp(hash: string) {
         }),
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
+        wikipedia: criarWikipedia(cliente),
         itensDoUsuario: { artistas: [], albuns: [] },
       }}
     />,
   )
   return userEvent.setup()
 }
-
-describe('página provisória do artista (até a F1-6)', () => {
-  it('#/artista/<mbid> mostra o nome, o país e o tipo', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Radiohead' }),
-    ).toBeInTheDocument()
-    expect(screen.getByText('Reino Unido • Banda')).toBeInTheDocument()
-    await waitFor(() => expect(document.title).toBe('Radiohead · Discoteca'))
-  })
-
-  it('chega pela busca: Enter no artista abre a página dele', async () => {
-    const usuario = abrirApp('#/')
-    await usuario.type(
-      screen.getByRole('combobox', { name: 'Buscar artistas e álbuns' }),
-      'radiohead',
-    )
-    await screen.findByRole('option', { name: /^Radiohead,/ })
-    await usuario.keyboard('{Enter}')
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Radiohead' }),
-    ).toBeInTheDocument()
-  })
-
-  it('MBID que o MusicBrainz não conhece: artista não encontrado', async () => {
-    abrirApp('#/artista/nao-existe')
-
-    expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'Artista não encontrado',
-      }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'Voltar ao Início' }),
-    ).toBeInTheDocument()
-  })
-
-  it('com o MusicBrainz fora, mostra o aviso com Tentar de novo', async () => {
-    servidor.use(
-      http.get(
-        'https://musicbrainz.org/ws/2/artist/:mbid',
-        () => new HttpResponse(null, { status: 503 }),
-      ),
-    )
-    abrirApp(`#/artista/${RADIOHEAD}`)
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
-    )
-    expect(
-      screen.getByRole('button', { name: 'Tentar de novo' }),
-    ).toBeInTheDocument()
-  })
-})
 
 describe('página mínima do álbum (até a F1-9)', () => {
   it('#/album/<release group> mostra o nome, o ano e o atalho para o artista (14)', async () => {

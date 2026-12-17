@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import discografia from '../fixtures/musicbrainz/discografia-radiohead.json'
+import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import { estaNoModo, tipoDeLancamento } from '../../src/dominio/tipos'
 
 const grupo = (primario: string | null, ...secundarios: string[]) => ({
@@ -8,7 +8,7 @@ const grupo = (primario: string | null, ...secundarios: string[]) => ({
 })
 
 const doRadiohead = (titulo: string) => {
-  const achado = discografia['release-groups'].find((g) => g.title === titulo)
+  const achado = gruposDaRadiohead.find((g) => g.title === titulo)
   if (!achado) throw new Error(`"${titulo}" não está no fixture`)
   return achado
 }

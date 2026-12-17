@@ -19,6 +19,7 @@ import { criarIndice } from '../../src/api/indice'
 import indiceAtual from '../../src/api/indice-atual.json'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
+import { criarWikipedia } from '../../src/api/wikipedia'
 import type {
   FontesDaBusca,
   ItensDoUsuario,
@@ -121,6 +122,7 @@ function abrirApp({
     indice: criarIndice({ cliente, cache, arquivo, base: '/' }),
     musicbrainz: criarMusicBrainz(cliente),
     wikidata: criarWikidata(cliente),
+    wikipedia: criarWikipedia(cliente),
     itensDoUsuario,
     avisoDeDemoraMs,
   }

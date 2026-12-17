@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import artista from '../fixtures/musicbrainz/artista-radiohead.json'
 import busca from '../fixtures/musicbrainz/busca-artista-radiohead.json'
-import discografia from '../fixtures/musicbrainz/discografia-radiohead.json'
+import { gruposDaRadiohead as discografia } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import { normalizar } from '../../src/dominio/texto'
 
 /** Um nome que aparece na resposta gravada, para o caso usar o dado real. */

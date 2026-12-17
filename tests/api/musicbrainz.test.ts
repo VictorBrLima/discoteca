@@ -5,7 +5,13 @@ import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { ErroApi } from '../../src/api/erros'
 import { Fila } from '../../src/api/fila'
-import { criarMusicBrainz, type MusicBrainz } from '../../src/api/musicbrainz'
+import {
+  criarMusicBrainz,
+  LIMITE_DA_DISCOGRAFIA,
+  type MusicBrainz,
+} from '../../src/api/musicbrainz'
+import { fichaDoArtista, linksDoArtista } from '../../src/dominio/artista'
+import { paginasDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
@@ -253,12 +259,14 @@ describe('busca no MusicBrainz (F1-5)', () => {
   })
 })
 
-describe('artista no MusicBrainz (página provisória, F1-5)', () => {
-  it('traz o artista pelo MBID, com os links', async () => {
+const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+
+describe('artista no MusicBrainz (F1-6)', () => {
+  it('traz o artista pelo MBID com links, integrantes, gêneros e tags, que a Ficha lê', async () => {
     const pedidos: URL[] = []
     servidor.use(
       http.get(
-        'https://musicbrainz.org/ws/2/artist/a74b1b7f-71a5-4011-9441-d0b5e4122711',
+        `https://musicbrainz.org/ws/2/artist/${RADIOHEAD}`,
         ({ request }) => {
           pedidos.push(new URL(request.url))
           return HttpResponse.json(artistaRadiohead)
@@ -266,15 +274,115 @@ describe('artista no MusicBrainz (página provisória, F1-5)', () => {
       ),
     )
 
-    const r = await mb.artista('a74b1b7f-71a5-4011-9441-d0b5e4122711')
+    const r = await mb.artista(RADIOHEAD)
 
-    expect(pedidos[0].searchParams.get('inc')).toBe('url-rels')
+    expect(pedidos[0].searchParams.get('inc')).toBe(
+      'url-rels artist-rels genres tags',
+    )
     expect(r.dado).toMatchObject({
-      id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711',
+      id: RADIOHEAD,
       name: 'Radiohead',
       country: 'GB',
       type: 'Group',
     })
+    // O tipo da API serve direto às regras do domínio.
+    expect(fichaDoArtista(r.dado).integrantesAtuais).toHaveLength(5)
+    expect(linksDoArtista(r.dado)[0].nome).toBe('Site oficial')
+  })
+})
+
+/** Serve as páginas gravadas pelo offset pedido, como o MusicBrainz. */
+function servirDiscografia(
+  paginas: ReadonlyArray<{
+    'release-group-count': number
+    'release-group-offset': number
+    'release-groups': unknown[]
+  }>,
+) {
+  const pedidos: URL[] = []
+  servidor.use(
+    http.get('https://musicbrainz.org/ws/2/release-group', ({ request }) => {
+      const url = new URL(request.url)
+      pedidos.push(url)
+      const offset = Number(url.searchParams.get('offset') ?? 0)
+      const pagina = paginas.find((p) => p['release-group-offset'] === offset)
+      return HttpResponse.json(
+        (pagina ?? {
+          ...paginas[0],
+          'release-group-offset': offset,
+          'release-groups': [],
+        }) as JsonBodyType,
+      )
+    }),
+  )
+  return pedidos
+}
+
+describe('discografia no MusicBrainz (F1-6)', () => {
+  it('traz todos os álbuns do artista, de 100 em 100', async () => {
+    const pedidos = servirDiscografia(paginasDaRadiohead)
+
+    const r = await mb.discografia(RADIOHEAD)
+
+    expect(r.dado.total).toBe(589)
+    expect(r.dado.grupos).toHaveLength(589)
+    expect(new Set(r.dado.grupos.map((g) => g.id)).size).toBe(589)
+    expect(pedidos.map((u) => u.searchParams.get('offset'))).toEqual([
+      '0',
+      '100',
+      '200',
+      '300',
+      '400',
+      '500',
+    ])
+    for (const u of pedidos) {
+      expect(u.searchParams.get('artist')).toBe(RADIOHEAD)
+      expect(u.searchParams.get('limit')).toBe('100')
+    }
+    expect(r.dado.grupos.find((g) => g.title === 'OK Computer')).toMatchObject({
+      'primary-type': 'Album',
+      'first-release-date': '1997-05-21',
+    })
+  })
+
+  it(`para em ${LIMITE_DA_DISCOGRAFIA} álbuns e devolve o total do MusicBrainz`, async () => {
+    // Um artista com 1.000 álbuns: as páginas repetem as da Radiohead com
+    // ids novos, para cada uma ser diferente.
+    const paginas = Array.from({ length: 10 }, (_, i) => ({
+      'release-group-count': 1000,
+      'release-group-offset': i * 100,
+      'release-groups': paginasDaRadiohead[0]['release-groups'].map((g) => ({
+        ...g,
+        id: `${i}-${g.id}`,
+      })),
+    }))
+    const pedidos = servirDiscografia(paginas)
+
+    const r = await mb.discografia(RADIOHEAD)
+
+    expect(pedidos).toHaveLength(6)
+    expect(r.dado.grupos).toHaveLength(LIMITE_DA_DISCOGRAFIA)
+    expect(r.dado.total).toBe(1000)
+  })
+
+  it('uma página vazia encerra a leitura, mesmo que o total diga que há mais', async () => {
+    const pedidos = servirDiscografia([
+      { ...paginasDaRadiohead[0], 'release-group-count': 250 },
+    ])
+
+    const r = await mb.discografia(RADIOHEAD)
+
+    expect(pedidos).toHaveLength(2)
+    expect(r.dado.grupos).toHaveLength(100)
+    expect(r.dado.total).toBe(250)
+  })
+
+  it('a discografia já carregada abre do cache, sem ir à rede', async () => {
+    const pedidos = servirDiscografia(paginasDaRadiohead)
+    await mb.discografia(RADIOHEAD)
+    const r = await mb.discografia(RADIOHEAD)
+    expect(pedidos).toHaveLength(6)
+    expect(r.dado.grupos).toHaveLength(589)
   })
 })
 
