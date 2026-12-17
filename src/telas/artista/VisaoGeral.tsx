@@ -3,7 +3,6 @@ import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Capa } from '../../componentes/Capa'
-import type { DiscoDoArtista } from '../../dominio/discografia'
 import { enderecoDaAba } from './abas'
 import { FichaDoArtista } from './FichaDoArtista'
 import { useDiscografia } from './useDiscografia'
@@ -26,20 +25,8 @@ export function VisaoGeral({ mbid, artista }: Props) {
   )
 }
 
-/** "9 discos, de 1993 a 2016"; com um ano só, "em 2001". */
-function resumoDosDiscos(discos: readonly DiscoDoArtista[]): string {
-  const quantos = discos.length === 1 ? '1 disco' : `${discos.length} discos`
-  const anos = discos.map((d) => d.ano).filter((a) => a !== null)
-  if (anos.length === 0) return quantos
-  const primeiro = Math.min(...anos)
-  const ultimo = Math.max(...anos)
-  return primeiro === ultimo
-    ? `${quantos}, em ${primeiro}`
-    : `${quantos}, de ${primeiro} a ${ultimo}`
-}
-
 const GRADE =
-  'grid grid-cols-6 gap-5 max-[1180px]:grid-cols-3 max-[760px]:grid-cols-2 max-[760px]:gap-4'
+  'grid grid-cols-6 gap-5 max-[1180px]:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] max-[760px]:grid-cols-2 max-[760px]:gap-4'
 
 function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
   const consulta = useDiscografia(mbid)
@@ -47,14 +34,9 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
 
   return (
     <section aria-labelledby="discos-de-estudio" className="min-w-0">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h2 id="discos-de-estudio" className="tipo-headline">
-          Discos de estúdio
-        </h2>
-        {estudio && estudio.length > 0 && (
-          <p className="text-tinta-suave">{resumoDosDiscos(estudio)}</p>
-        )}
-      </div>
+      <h2 id="discos-de-estudio" className="mb-6 tipo-headline">
+        Discos de estúdio
+      </h2>
 
       {consulta.error instanceof ErroApi ? (
         <AvisoErro
@@ -92,10 +74,13 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
         </div>
       ) : (
         <ul className={GRADE}>
-          {estudio.map((disco) => (
+          {estudio.map((disco, i) => (
             <li key={disco.id}>
               <Link
                 to={`/album/${disco.id}`}
+                aria-label={[disco.titulo, `disco ${i + 1}`, disco.ano]
+                  .filter((parte) => parte !== null)
+                  .join(', ')}
                 className="group flex flex-col gap-1 no-underline"
               >
                 <Capa
@@ -106,11 +91,10 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
                 <span className="leading-tight font-semibold group-hover:underline">
                   {disco.titulo}
                 </span>
-                {disco.ano !== null && (
-                  <span className="text-sm text-tinta-suave tabular-nums">
-                    {disco.ano}
-                  </span>
-                )}
+                {/* O número da carreira, o mesmo Nº da Discografia (F4). */}
+                <span className="text-sm text-tinta-suave tabular-nums">
+                  {disco.ano !== null ? `${i + 1} · ${disco.ano}` : i + 1}
+                </span>
               </Link>
             </li>
           ))}

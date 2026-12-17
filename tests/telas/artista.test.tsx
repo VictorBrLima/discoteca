@@ -337,21 +337,29 @@ describe('Visão geral (decisão 0017)', () => {
       name: 'Discos de estúdio',
     })
     const discos = await within(secao).findAllByRole('link')
-    expect(discos.map((d) => d.textContent)).toEqual([
-      'Pablo Honey1993',
+    // Cada capa diz a posição na carreira, a mesma do Nº da Discografia (F4).
+    expect(discos.map((d) => d.getAttribute('aria-label'))).toEqual([
+      'Pablo Honey, disco 1, 1993',
       // O primeiro lançamento foi no Japão, em dezembro de 1994.
-      'The Bends1994',
-      'OK Computer1997',
-      'Kid A2000',
-      'Amnesiac2001',
-      'Hail to the Thief2003',
-      'In Rainbows2007',
-      'The King of Limbs2011',
-      'A Moon Shaped Pool2016',
+      'The Bends, disco 2, 1994',
+      'OK Computer, disco 3, 1997',
+      'Kid A, disco 4, 2000',
+      'Amnesiac, disco 5, 2001',
+      'Hail to the Thief, disco 6, 2003',
+      'In Rainbows, disco 7, 2007',
+      'The King of Limbs, disco 8, 2011',
+      'A Moon Shaped Pool, disco 9, 2016',
     ])
+    expect(discos[6]).toHaveTextContent('In Rainbows7 · 2007')
     expect(discos[2]).toHaveAttribute('href', `#/album/${OK_COMPUTER}`)
+  })
+
+  it('a faixa resume os discos de estúdio, embaixo do país e do tipo (F1)', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    const faixa = await screen.findByRole('region', { name: 'Radiohead' })
     expect(
-      within(secao).getByText('9 discos, de 1993 a 2016'),
+      await within(faixa).findByText('9 discos de estúdio, de 1993 a 2016'),
     ).toBeInTheDocument()
   })
 
@@ -384,6 +392,26 @@ describe('Visão geral (decisão 0017)', () => {
     expect(valor('Origem')).toHaveTextContent('Houston')
     expect(valor('Grupos')).toHaveTextContent(/Destiny’s Child/)
     expect(within(ficha).queryByText('Integrantes')).not.toBeInTheDocument()
+  })
+
+  it('os links ficam em Ouvir e Redes (F2)', async () => {
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    const ficha = await screen.findByRole('complementary', {
+      name: 'Ficha do artista',
+    })
+    const nomes = (grupo: string) =>
+      within(within(ficha).getByRole('region', { name: grupo }))
+        .getAllByRole('link')
+        .map((l) => l.textContent)
+    expect(nomes('Ouvir')).toEqual(['Spotify', 'Bandcamp', 'SoundCloud'])
+    expect(nomes('Redes')).toEqual([
+      'Site oficial',
+      'Instagram',
+      'X',
+      'TikTok',
+      'Facebook',
+    ])
   })
 
   it('os links do artista abrem em outra aba, e dizem isso', async () => {
@@ -676,6 +704,40 @@ describe('Biografia (decisão 0017)', () => {
         'A Wikipedia não tem um artigo sobre Radiohead.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('o índice "Nesta página" leva o foco ao título da seção (F6)', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    await within(painel()).findByText(/^Radiohead é uma banda britânica/)
+
+    const indice = within(painel()).getByRole('navigation', {
+      name: 'Nesta página',
+    })
+    const itens = within(indice).getAllByRole('button')
+    expect(itens.map((b) => b.textContent)).toEqual(
+      expect.arrayContaining(['História', 'Estilo', 'Membros']),
+    )
+    // Só as seções principais (h3) entram no índice.
+    expect(
+      within(indice).queryByRole('button', {
+        name: 'Formação e primeiros anos (1985-1991)',
+      }),
+    ).not.toBeInTheDocument()
+
+    await usuario.click(within(indice).getByRole('button', { name: 'Membros' }))
+    expect(
+      within(painel()).getByRole('heading', { level: 3, name: 'Membros' }),
+    ).toHaveFocus()
+  })
+
+  it('Voltar ao topo, no fim do artigo, leva o foco de volta às abas (F6)', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    await within(painel()).findByText(/^Radiohead é uma banda britânica/)
+
+    await usuario.click(
+      within(painel()).getByRole('button', { name: 'Voltar ao topo' }),
+    )
+    expect(aba('Biografia')).toHaveFocus()
   })
 
   it('a bio só é buscada quando a aba abre', async () => {

@@ -5,6 +5,7 @@ import {
   fichaDoArtista,
   linksDoArtista,
   type Integrante,
+  type LinkDoArtista,
 } from '../../dominio/artista'
 import { formatarData } from '../../dominio/datas'
 
@@ -30,7 +31,7 @@ function ListaDeArtistas({
         <li key={id}>
           <Link
             to={`/artista/${id}`}
-            className="underline decoration-destaque decoration-1 hover:text-destaque"
+            className="inline-flex min-h-6 items-center underline decoration-destaque decoration-1 hover:text-destaque"
           >
             {nome}
           </Link>
@@ -138,29 +139,55 @@ export function FichaDoArtista({ artista }: { artista: ArtistaMB }) {
         )}
       </section>
 
-      {links.length > 0 && (
-        <section aria-labelledby="links-titulo">
-          <h2 id="links-titulo" className="mb-2 tipo-titulo">
-            Links
-          </h2>
-          <ul className="grid gap-1">
-            {links.map(({ nome, url }) => (
-              <li key={nome}>
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${nome} (abre em outra aba)`}
-                  className="inline-flex min-h-8 items-center gap-1.5 underline decoration-destaque decoration-1 hover:text-destaque"
-                >
-                  {nome}
-                  <SetaParaFora />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <GrupoDeLinks
+        id="links-ouvir"
+        titulo="Ouvir"
+        links={links.filter((l) => SERVICOS_DE_OUVIR.has(l.nome))}
+      />
+      <GrupoDeLinks
+        id="links-redes"
+        titulo="Redes"
+        links={links.filter((l) => !SERVICOS_DE_OUVIR.has(l.nome))}
+      />
     </aside>
+  )
+}
+
+/** Onde se ouve o artista; o resto (site, redes sociais, vídeo) vai em Redes. */
+const SERVICOS_DE_OUVIR = new Set(['Spotify', 'Bandcamp', 'SoundCloud'])
+
+/** Um grupo de links externos da Ficha; sem links, o grupo não aparece. */
+function GrupoDeLinks({
+  id,
+  titulo,
+  links,
+}: {
+  id: string
+  titulo: string
+  links: readonly LinkDoArtista[]
+}) {
+  if (links.length === 0) return null
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id} className="mb-2 tipo-titulo">
+        {titulo}
+      </h2>
+      <ul className="grid gap-1">
+        {links.map(({ nome, url }) => (
+          <li key={nome}>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${nome} (abre em outra aba)`}
+              className="inline-flex min-h-8 items-center gap-1.5 underline decoration-destaque decoration-1 hover:text-destaque"
+            >
+              {nome}
+              <SetaParaFora />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

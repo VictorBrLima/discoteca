@@ -164,7 +164,9 @@ export function Discografia({ mbid, nome }: Props) {
             : 'Nenhum disco destes tipos.'}
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        // Até as colunas Situação, Sua nota e Crítica chegarem (F1-7, F1-11),
+        // a tabela fica estreita: o ano perto do título (F5 da crítica).
+        <div className="max-w-[52rem] overflow-x-auto">
           <table className="w-full border-collapse text-[15px]">
             <caption className="sr-only">
               Discografia de {nome ?? 'este artista'} em ordem de lançamento
@@ -218,7 +220,7 @@ function LinhaDoDisco({
           <span className="flex min-w-0 flex-col">
             <Link
               to={`/album/${disco.id}`}
-              className="underline decoration-destaque decoration-1 underline-offset-4 hover:text-destaque"
+              className="inline-flex min-h-6 items-center self-start underline decoration-destaque decoration-1 underline-offset-4 hover:text-destaque"
             >
               {disco.titulo}
             </Link>

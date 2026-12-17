@@ -21,6 +21,8 @@ import {
 import { AbasDoArtista } from './AbasDoArtista'
 import { Biografia } from './Biografia'
 import { Discografia } from './Discografia'
+import { resumoDosDiscos } from './resumoDosDiscos'
+import { useDiscografia } from './useDiscografia'
 import { VisaoGeral } from './VisaoGeral'
 
 /** Maior tamanho do LP no cabeçalho (DESIGN.md, Cabeçalho em faixa). */
@@ -123,6 +125,10 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
   })
   const foto = fotos.data?.dado.get(mbid)
   const meta = artista ? metaDoArtista(artista.country, artista.type) : ''
+  // A mesma consulta da Visão geral e da Discografia: nenhum pedido a mais.
+  const estudio = useDiscografia(mbid).data?.discos.filter(
+    (d) => d.tipo === 'estudio',
+  )
 
   return (
     <section
@@ -130,7 +136,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
       aria-busy={!artista}
       className="faixa"
     >
-      <div className="conteudo grid grid-cols-[200px_minmax(0,1fr)] items-center gap-x-12 gap-y-5 pt-5 max-[1180px]:grid-cols-[160px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:items-start max-[760px]:gap-4 max-[760px]:pt-4">
+      <div className="conteudo grid grid-cols-[200px_minmax(0,1fr)] items-center gap-x-12 gap-y-4 pt-4 max-[1180px]:grid-cols-[160px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:items-start max-[760px]:gap-4 max-[760px]:pt-4">
         <div className="col-span-full">
           <Voltar />
         </div>
@@ -152,7 +158,12 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
               {artista.disambiguation}
             </p>
           )}
-          {meta && <p className="mt-2 text-tinta-suave">{meta}</p>}
+          {meta && <p className="mt-3 text-tinta-suave">{meta}</p>}
+          {estudio && estudio.length > 0 && (
+            <p className="mt-1 text-tinta-suave tabular-nums">
+              {resumoDosDiscos(estudio)}
+            </p>
+          )}
         </div>
         <div className="col-span-full mt-1">
           <AbasDoArtista mbid={mbid} atual={aba} />
