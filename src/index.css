@@ -31,6 +31,12 @@
   --sulco-apagado: #4f473b;
   --erro: #d9694c;
   --faixa-qa: #1c2142;
+  /* Coração marcado, estrelas e o Desfazer do aviso invertido (DESIGN.md). */
+  --coracao: #e3b23c;
+  --estrela: #e3b23c;
+  --estrela-contorno: #e3b23c;
+  --desfazer: #2f45b5;
+  --desfazer-hover: #e3ded3;
   /* Cor das sombras de quem flutua sobre a página (DESIGN.md, Elevation). */
   --sh: rgb(0 0 0 / 0.6);
 }
@@ -53,6 +59,11 @@
     --sulco-apagado: #b3a98f;
     --erro: #a8361f;
     --faixa-qa: #e3e7f8;
+    --coracao: #b8361f;
+    --estrela: #e3b23c;
+    --estrela-contorno: #8a6411;
+    --desfazer: #e3b23c;
+    --desfazer-hover: #2a251e;
     --sh: rgb(22 19 15 / 0.22);
   }
 }
@@ -75,6 +86,11 @@
   --color-sulco-apagado: var(--sulco-apagado);
   --color-erro: var(--erro);
   --color-faixa-qa: var(--faixa-qa);
+  --color-coracao: var(--coracao);
+  --color-estrela: var(--estrela);
+  --color-estrela-contorno: var(--estrela-contorno);
+  --color-desfazer: var(--desfazer);
+  --color-desfazer-hover: var(--desfazer-hover);
 
   /* Iguais nos dois temas. */
   --color-cobalto: #2f45b5;
@@ -94,6 +110,8 @@
   --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
 
   --shadow-menu: 0 18px 40px -16px var(--sh);
+  --shadow-aviso: 0 14px 32px -10px var(--sh);
+  --shadow-dialogo: 0 24px 60px -20px var(--sh);
 }
 
 /* Contêiner do app: 1440px, com margem lateral que cresce com a tela. */
