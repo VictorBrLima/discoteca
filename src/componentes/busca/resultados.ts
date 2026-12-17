@@ -36,7 +36,7 @@ export function artistaDoIndice(artista: ArtistaDoUsuario): ResultadoDeArtista {
     mbid: artista.mbid,
     nome: artista.nome,
     desambiguacao: artista.desambiguacao,
-    meta: metaDoArtista(artista.pais, artista.tipo),
+    meta: artista.meta ?? metaDoArtista(artista.pais, artista.tipo),
     foto: artista.foto,
   }
 }
@@ -90,7 +90,7 @@ export function albumDoIndice(album: AlbumDoUsuario): ResultadoDeAlbum {
     aba: 'albuns',
     mbid: album.mbid,
     nome: album.nome,
-    meta: juntar([album.ano, album.artista]),
+    meta: album.meta ?? juntar([album.ano, album.artista]),
   }
 }
 

@@ -78,7 +78,6 @@ function abrirApp(hash: string) {
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
         wikipedia: criarWikipedia(cliente),
-        itensDoUsuario: { artistas: [], albuns: [] },
       }}
     />,
   )

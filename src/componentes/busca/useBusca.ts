@@ -15,6 +15,7 @@ import {
   type AlbumDoUsuario,
   type ArtistaDoUsuario,
 } from './fontes'
+import { useItensDoUsuario } from './itensDoUsuario'
 import {
   albumDoIndice,
   albunsDoMusicBrainz,
@@ -54,9 +55,9 @@ export function useBusca(
     indice,
     musicbrainz,
     wikidata,
-    itensDoUsuario,
     avisoDeDemoraMs = AVISO_DE_DEMORA_MS,
   } = useFontesDaBusca()
+  const itensDoUsuario = useItensDoUsuario()
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const textoLimpo = texto.trim()
 
@@ -67,22 +68,41 @@ export function useBusca(
     staleTime: Infinity,
   })
 
+  // O item do usuário que também está no índice ganha os dados de lá (país,
+  // tipo, foto, posição): sozinho, um Quero ouvir só tem o nome.
+  const doUsuario = useMemo(() => {
+    const artistas = new Map(dadosDoIndice?.artistas.map((a) => [a.mbid, a]))
+    const albuns = new Map(dadosDoIndice?.albuns.map((a) => [a.mbid, a]))
+    return {
+      artistas: itensDoUsuario.artistas.map((a) => ({
+        ...artistas.get(a.mbid),
+        ...a,
+        doUsuario: true,
+      })),
+      albuns: itensDoUsuario.albuns.map((a) => ({
+        ...albuns.get(a.mbid),
+        ...a,
+        doUsuario: true,
+      })),
+    }
+  }, [itensDoUsuario, dadosDoIndice])
+
   const locais = useMemo<ResultadoDaBusca[]>(() => {
     if (!consulta) return []
     if (aba === 'artistas')
       return resultadosLocais<ArtistaDoUsuario & { doUsuario?: boolean }>(
         consulta,
-        itensDoUsuario.artistas.map((a) => ({ ...a, doUsuario: true })),
+        doUsuario.artistas,
         dadosDoIndice?.artistas ?? [],
         LIMITE_LOCAIS,
       ).map(artistaDoIndice)
     return resultadosLocais<AlbumDoUsuario & { doUsuario?: boolean }>(
       consulta,
-      itensDoUsuario.albuns.map((a) => ({ ...a, doUsuario: true })),
+      doUsuario.albuns,
       dadosDoIndice?.albuns ?? [],
       LIMITE_LOCAIS,
     ).map(albumDoIndice)
-  }, [consulta, aba, dadosDoIndice, itensDoUsuario])
+  }, [consulta, aba, dadosDoIndice, doUsuario])
 
   // O texto só vai ao MusicBrainz depois da pausa.
   const [textoEstavel, setTextoEstavel] = useState(textoLimpo)

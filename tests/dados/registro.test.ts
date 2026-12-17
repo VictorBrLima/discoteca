@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BancoDoUsuario, type RetratoDeAlbum } from '../../src/dados/banco'
-import { criarRegistro, type Registro } from '../../src/dados/registro'
+import {
+  criarRegistro,
+  LIMITE_DE_BUSCAS_ABERTAS,
+  type Registro,
+} from '../../src/dados/registro'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const OK_COMPUTER: RetratoDeAlbum = {
@@ -286,5 +290,51 @@ describe('atualizarRetratos', () => {
       novo,
     )
     expect(await banco.biblioteca.count()).toBe(1)
+  })
+})
+
+describe('guardarBuscaAberta', () => {
+  const RETRATO = { nome: 'Radiohead', meta: 'Reino Unido • Banda' }
+
+  it('guarda o resultado aberto com o retrato e a hora', async () => {
+    await registro.guardarBuscaAberta('artista', RADIOHEAD, RETRATO)
+
+    expect(await banco.buscasAbertas.toArray()).toEqual([
+      {
+        id: 'id-1',
+        tipo: 'artista',
+        alvoId: RADIOHEAD,
+        retrato: RETRATO,
+        criadoEm: new Date(2026, 11, 17, 15, 0).toISOString(),
+      },
+    ])
+  })
+
+  it('abrir de novo o mesmo resultado troca o registro, sem repetir', async () => {
+    await registro.guardarBuscaAberta('artista', RADIOHEAD, RETRATO)
+    await registro.guardarBuscaAberta('artista', RADIOHEAD, {
+      ...RETRATO,
+      foto: 'Radiohead.jpg',
+    })
+
+    const abertas = await banco.buscasAbertas.toArray()
+    expect(abertas).toHaveLength(1)
+    expect(abertas[0]).toMatchObject({
+      id: 'id-2',
+      retrato: { foto: 'Radiohead.jpg' },
+    })
+  })
+
+  it(`lembra só os ${LIMITE_DE_BUSCAS_ABERTAS} mais recentes`, async () => {
+    for (let i = 0; i <= LIMITE_DE_BUSCAS_ABERTAS; i++)
+      await registro.guardarBuscaAberta('album', `disco-${i}`, {
+        nome: `Disco ${i}`,
+        meta: '',
+      })
+
+    expect(await banco.buscasAbertas.count()).toBe(LIMITE_DE_BUSCAS_ABERTAS)
+    expect(
+      await banco.buscasAbertas.where('alvoId').equals('disco-0').count(),
+    ).toBe(0)
   })
 })

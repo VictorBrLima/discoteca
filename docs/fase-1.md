@@ -361,9 +361,10 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
   - **Alternativa:** se o ranking de artistas falhar (bloqueado pela verificação antirrobô ou fora do ar), o índice usa os artistas dos álbuns, cada um na posição do seu álbum mais bem colocado (ver Riscos).
 - **Camada local:** o índice e os itens do usuário. Os itens do usuário são:
   - artistas com jornada ou Quero ouvir;
-  - discos com escuta, situação ou ♥;
+  - discos com escuta, situação, Sua nota ou ♥;
   - faixas com ♥;
-  - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado.
+  - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado. Cada um guarda o que a linha mostrava (nome, ano e artista ou país e tipo, foto), um por resultado, e a busca lembra os 100 mais recentes.
+  - Um item do usuário que também está no índice ganha os dados de lá (país, tipo, foto); um disco com registro mostra o ano e o artista do registro.
 - **Comparação tolerante:**
   - o texto é comparado em minúsculas, sem acentos e sem pontuação, casando pelo início das palavras;
   - aceita 1 erro (letra trocada, faltando, sobrando ou invertida) em termos de 4 a 7 letras, e 2 erros a partir de 8;

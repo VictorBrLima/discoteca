@@ -12,12 +12,17 @@ import {
 } from '../dominio/registro'
 import type {
   BancoDoUsuario,
+  BuscaAberta,
   Escuta,
   ItemDaBiblioteca,
   Nota,
+  RetratoDaBusca,
   RetratoDeAlbum,
   SituacaoGuardada,
 } from './banco'
+
+/** Quantos resultados abertos a busca lembra; os mais antigos saem. */
+export const LIMITE_DE_BUSCAS_ABERTAS = 100
 
 /** Volta o banco ao estado de antes da operação. */
 export type Desfazer = () => Promise<void>
@@ -63,6 +68,15 @@ export interface Registro {
   ): Promise<{ marcado: boolean; desfazer: Desfazer }>
   /** Troca o retrato dos registros que já existem; não cria nenhum. */
   atualizarRetratos(retratos: readonly RetratoDeAlbum[]): Promise<void>
+  /**
+   * Lembra um resultado aberto pela busca (fase-1.md, Busca, "Camada
+   * local"): um registro por alvo, o mais recente; sem Desfazer.
+   */
+  guardarBuscaAberta(
+    tipo: BuscaAberta['tipo'],
+    alvoId: string,
+    retrato: RetratoDaBusca,
+  ): Promise<void>
 }
 
 export function criarRegistro(
@@ -282,6 +296,26 @@ export function criarRegistro(
         { artistas: [artistaId] },
       )
       return { marcado: resultado, desfazer }
+    },
+
+    async guardarBuscaAberta(tipo, alvoId, retrato) {
+      const criadoEm = agora().toISOString()
+      const { buscasAbertas } = banco
+      await banco.transaction('rw', buscasAbertas, async () => {
+        await buscasAbertas.where('alvoId').equals(alvoId).delete()
+        await buscasAbertas.add({
+          id: novoId(),
+          tipo,
+          alvoId,
+          retrato,
+          criadoEm,
+        })
+        const sobra = (await buscasAbertas.count()) - LIMITE_DE_BUSCAS_ABERTAS
+        if (sobra > 0)
+          await buscasAbertas.bulkDelete(
+            await buscasAbertas.orderBy('criadoEm').limit(sobra).primaryKeys(),
+          )
+      })
     },
 
     async atualizarRetratos(retratos) {

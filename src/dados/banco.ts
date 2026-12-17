@@ -109,12 +109,21 @@ export interface Revelacao {
   criadoEm: string
 }
 
+/** O que a linha do resultado mostra, para listá-lo de novo sem rede. */
+export interface RetratoDaBusca {
+  nome: string
+  /** "Reino Unido • Banda", "1997 • Radiohead"; vazio quando não há. */
+  meta: string
+  desambiguacao?: string
+  /** Nome do arquivo da foto no Commons. */
+  foto?: string
+}
+
 export interface BuscaAberta {
   id: string
   tipo: 'artista' | 'album' | 'musica'
   alvoId: string
-  /** O nome do resultado aberto, para listá-lo sem rede. */
-  retrato: string
+  retrato: RetratoDaBusca
   criadoEm: string
 }
 
