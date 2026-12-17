@@ -241,11 +241,18 @@ export function Discografia({ mbid, nome }: Props) {
         // Até a coluna Crítica chegar (F1-11), a tabela não ocupa a largura
         // toda: o ano fica perto do título (F5 da crítica da F1-6).
         <div className="max-w-[64rem] overflow-x-auto">
-          <table className="w-full border-collapse text-[15px]">
+          {/* No celular, cada linha vira uma grade de duas linhas (o disco
+              em cima; ano, situação e nota embaixo), sem rolar para o lado.
+              Os roles explícitos guardam a tabela para leitores de tela, que
+              alguns navegadores perdem quando o display muda. */}
+          <table
+            role="table"
+            className="w-full border-collapse text-[15px] max-[760px]:block"
+          >
             <caption className="sr-only">
               Discografia de {nome ?? 'este artista'} em ordem de lançamento
             </caption>
-            <thead>
+            <thead role="rowgroup" className="max-[760px]:sr-only">
               <tr className="border-b border-linha text-left text-sm text-tinta-suave">
                 <th scope="col" className="w-12 py-2.5 pr-4 font-semibold">
                   Nº
@@ -264,7 +271,7 @@ export function Discografia({ mbid, nome }: Props) {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="max-[760px]:block">
               {visiveis.map((disco) => (
                 <LinhaDoDisco
                   key={disco.id}
@@ -349,6 +356,14 @@ function DialogoDaLinha({
   )
 }
 
+/**
+ * A linha: no computador, uma linha de tabela; até 760px, uma grade com o
+ * disco em cima e o ano (embaixo da capa), a situação e a nota embaixo; até
+ * 480px, sem a coluna Nº (DESIGN.md, Pontos de quebra).
+ */
+const LINHA =
+  'border-b border-linha/60 max-[760px]:grid max-[760px]:grid-cols-[1.75rem_3rem_auto_minmax(0,1fr)] max-[760px]:items-center max-[760px]:gap-x-3.5 max-[760px]:gap-y-2 max-[760px]:py-3 max-[480px]:grid-cols-[3rem_auto_minmax(0,1fr)]'
+
 /** O que cada linha faz no registro; sem o nome do artista, nada. */
 interface AcoesDaLinha {
   guardar: (situacao: SituacaoGuardada | undefined) => void
@@ -372,9 +387,17 @@ function LinhaDoDisco({
 }) {
   const ultima = doUsuario?.ultima
   return (
-    <tr className="border-b border-linha/60">
-      <td className="py-2 pr-4 text-tinta-suave tabular-nums">{numero}</td>
-      <td className="py-2 pr-4">
+    <tr role="row" className={LINHA}>
+      <td
+        role="cell"
+        className="py-2 pr-4 text-tinta-suave tabular-nums max-[760px]:col-start-1 max-[760px]:row-start-1 max-[760px]:p-0 max-[480px]:hidden"
+      >
+        {numero}
+      </td>
+      <td
+        role="cell"
+        className="py-2 pr-4 max-[760px]:col-[2/-1] max-[760px]:row-start-1 max-[760px]:p-0 max-[480px]:col-[1/-1]"
+      >
         <span className="flex items-center gap-3.5">
           <Capa
             titulo={disco.titulo}
@@ -411,10 +434,16 @@ function LinhaDoDisco({
           )}
         </span>
       </td>
-      <td className="py-2 pr-4 text-tinta-suave tabular-nums">
+      <td
+        role="cell"
+        className="py-2 pr-4 text-tinta-suave tabular-nums max-[760px]:col-start-2 max-[760px]:row-start-2 max-[760px]:p-0 max-[760px]:text-center max-[760px]:text-sm max-[480px]:col-start-1"
+      >
         {disco.ano ?? '–'}
       </td>
-      <td className="py-2 pr-4">
+      <td
+        role="cell"
+        className="py-2 pr-4 max-[760px]:col-start-3 max-[760px]:row-start-2 max-[760px]:p-0 max-[480px]:col-start-2"
+      >
         {acoes && doUsuario && (
           <MenuDeSituacao
             titulo={disco.titulo}
@@ -425,7 +454,10 @@ function LinhaDoDisco({
           />
         )}
       </td>
-      <td className="py-2">
+      <td
+        role="cell"
+        className="py-2 max-[760px]:col-start-4 max-[760px]:row-start-2 max-[760px]:p-0 max-[480px]:col-start-3"
+      >
         {acoes && doUsuario && (
           <SuaNota
             titulo={disco.titulo}
