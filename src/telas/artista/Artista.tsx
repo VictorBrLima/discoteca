@@ -160,9 +160,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           )}
           {meta && <p className="mt-3 text-tinta-suave">{meta}</p>}
           {estudio && estudio.length > 0 && (
-            <p className="mt-1 text-tinta-suave tabular-nums">
-              {resumoDosDiscos(estudio)}
-            </p>
+            <p className="mt-1 text-tinta-suave">{resumoDosDiscos(estudio)}</p>
           )}
         </div>
         <div className="col-span-full mt-1">
