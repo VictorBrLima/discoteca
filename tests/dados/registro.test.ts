@@ -1,0 +1,290 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { BancoDoUsuario, type RetratoDeAlbum } from '../../src/dados/banco'
+import { criarRegistro, type Registro } from '../../src/dados/registro'
+
+const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+const OK_COMPUTER: RetratoDeAlbum = {
+  albumId: 'b1392450-e666-3926-a536-22c65f834433',
+  titulo: 'OK Computer',
+  artista: 'Radiohead',
+  artistaId: RADIOHEAD,
+  ano: 1997,
+}
+
+let banco: BancoDoUsuario
+let registro: Registro
+let persistir: ReturnType<typeof vi.fn<() => Promise<boolean>>>
+
+beforeEach(() => {
+  banco = new BancoDoUsuario('teste-registro')
+  persistir = vi.fn(() => Promise.resolve(true))
+  // Um minuto a mais a cada leitura do relógio, a partir de 17 dez 2026, 15h.
+  let minutos = 0
+  let ids = 0
+  registro = criarRegistro(banco, {
+    agora: () => new Date(2026, 11, 17, 15, minutos++),
+    novoId: () => `id-${++ids}`,
+    persistir,
+  })
+})
+afterEach(async () => {
+  await banco.delete()
+})
+
+const suaNota = async () =>
+  (await banco.biblioteca.get(OK_COMPUTER.albumId))?.nota
+
+describe('registrarEscuta', () => {
+  it('grava o dia, a nota, a resenha e o retrato; desfazer apaga a escuta', async () => {
+    const { escuta, desfazer } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-17',
+      nota: 4.5,
+      resenha: 'Paranoid Android ainda assusta.',
+    })
+
+    expect(await banco.escutas.get(escuta.id)).toMatchObject({
+      albumId: OK_COMPUTER.albumId,
+      data: '2026-12-17',
+      nota: 4.5,
+      resenha: 'Paranoid Android ainda assusta.',
+      retrato: OK_COMPUTER,
+    })
+    await desfazer()
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('escuta sem nota e sem resenha é válida e não guarda os campos', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-10',
+    })
+
+    const gravada = await banco.escutas.get(escuta.id)
+    expect(gravada).not.toHaveProperty('nota')
+    expect(gravada).not.toHaveProperty('resenha')
+    expect(await suaNota()).toBeUndefined()
+  })
+
+  it('a mais recente com nota atualiza Sua nota; desfazer volta as duas', async () => {
+    await registro.darNota(OK_COMPUTER, 3)
+    const { desfazer } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-17',
+      nota: 0,
+    })
+
+    expect(await suaNota()).toBe(0)
+    await desfazer()
+    expect(await suaNota()).toBe(3)
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('uma escuta antiga registrada agora não muda Sua nota', async () => {
+    await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-16',
+      nota: 4,
+    })
+    await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2025-03-01',
+      nota: 1,
+    })
+
+    expect(await suaNota()).toBe(4)
+  })
+
+  it('recusa dia futuro, nota fora das meias estrelas e resenha longa, sem gravar', async () => {
+    await expect(
+      registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-18' }),
+    ).rejects.toThrow('A data da escuta não pode ser no futuro.')
+    await expect(
+      registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-17', nota: 3.2 }),
+    ).rejects.toThrow('A nota vai de 0 a 5, em meias estrelas.')
+    await expect(
+      registro.registrarEscuta(OK_COMPUTER, {
+        data: '2026-12-17',
+        resenha: 'a'.repeat(281),
+      }),
+    ).rejects.toThrow('A resenha tem no máximo 280 caracteres.')
+
+    expect(await banco.escutas.count()).toBe(0)
+  })
+})
+
+describe('editarEscuta e apagarEscuta', () => {
+  it('editar muda os campos e a data de alteração; desfazer volta como era', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-15',
+      nota: 3,
+      resenha: 'Frio.',
+    })
+
+    const desfazer = await registro.editarEscuta(escuta.id, {
+      data: '2026-12-14',
+      nota: 4,
+    })
+
+    const editada = await banco.escutas.get(escuta.id)
+    expect(editada).toMatchObject({ data: '2026-12-14', nota: 4 })
+    expect(editada).not.toHaveProperty('resenha')
+    expect(editada!.alteradoEm > escuta.alteradoEm).toBe(true)
+    expect(editada!.criadoEm).toBe(escuta.criadoEm)
+    expect(await suaNota()).toBe(4)
+    await desfazer()
+    expect(await banco.escutas.get(escuta.id)).toEqual(escuta)
+    expect(await suaNota()).toBe(3)
+  })
+
+  it('apagar a escuta não mexe em Sua nota; desfazer devolve a escuta', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-17',
+      nota: 5,
+    })
+
+    const desfazer = await registro.apagarEscuta(escuta.id)
+
+    expect(await banco.escutas.count()).toBe(0)
+    expect(await suaNota()).toBe(5)
+    await desfazer()
+    expect(await banco.escutas.get(escuta.id)).toEqual(escuta)
+  })
+})
+
+describe('definirSituacao', () => {
+  it('guarda, troca e tira a situação, sem criar escuta; desfazer volta', async () => {
+    await registro.definirSituacao(OK_COMPUTER, 'quero-ouvir')
+    const desfazer = await registro.definirSituacao(OK_COMPUTER, 'abandonado')
+
+    expect(await banco.biblioteca.get(OK_COMPUTER.albumId)).toMatchObject({
+      situacao: 'abandonado',
+      retrato: OK_COMPUTER,
+    })
+    await desfazer()
+    expect((await banco.biblioteca.get(OK_COMPUTER.albumId))?.situacao).toBe(
+      'quero-ouvir',
+    )
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('tirar a única marca do álbum o tira da biblioteca', async () => {
+    await registro.definirSituacao(OK_COMPUTER, 'ouvindo')
+
+    await registro.definirSituacao(OK_COMPUTER, undefined)
+
+    expect(await banco.biblioteca.count()).toBe(0)
+  })
+})
+
+describe('alternarFavorito', () => {
+  it('liga e desliga o ♥, sem escuta nem situação; desfazer volta', async () => {
+    const ligado = await registro.alternarFavorito(OK_COMPUTER)
+
+    expect(ligado.favorito).toBe(true)
+    expect(await banco.biblioteca.get(OK_COMPUTER.albumId)).toMatchObject({
+      favorito: true,
+    })
+    expect(await banco.escutas.count()).toBe(0)
+
+    const desligado = await registro.alternarFavorito(OK_COMPUTER)
+    expect(desligado.favorito).toBe(false)
+    expect(await banco.biblioteca.count()).toBe(0)
+
+    await desligado.desfazer()
+    expect((await banco.biblioteca.get(OK_COMPUTER.albumId))?.favorito).toBe(
+      true,
+    )
+  })
+})
+
+describe('darNota', () => {
+  it('guarda Sua nota, zero incluído, sem marcar como ouvido; desfazer volta', async () => {
+    await registro.darNota(OK_COMPUTER, 4)
+    const desfazer = await registro.darNota(OK_COMPUTER, 0)
+
+    expect(await suaNota()).toBe(0)
+    expect(await banco.escutas.count()).toBe(0)
+    await desfazer()
+    expect(await suaNota()).toBe(4)
+  })
+
+  it('tirar a nota deixa o álbum sem nota, e sem outra marca sai da biblioteca', async () => {
+    await registro.darNota(OK_COMPUTER, 2.5)
+
+    await registro.darNota(OK_COMPUTER, undefined)
+
+    expect(await banco.biblioteca.count()).toBe(0)
+  })
+
+  it('recusa nota fora das meias estrelas', async () => {
+    await expect(registro.darNota(OK_COMPUTER, 6)).rejects.toThrow(
+      'A nota vai de 0 a 5, em meias estrelas.',
+    )
+  })
+})
+
+describe('alternarArtistaQueroOuvir', () => {
+  it('marca e desmarca o artista; desfazer volta', async () => {
+    const marcado = await registro.alternarArtistaQueroOuvir(
+      RADIOHEAD,
+      'Radiohead',
+    )
+
+    expect(marcado.marcado).toBe(true)
+    expect(await banco.artistasQueroOuvir.get(RADIOHEAD)).toMatchObject({
+      retrato: 'Radiohead',
+    })
+    await marcado.desfazer()
+    expect(await banco.artistasQueroOuvir.count()).toBe(0)
+  })
+})
+
+describe('armazenamento persistente', () => {
+  it('é pedido na primeira gravação, uma vez só, e o resultado fica guardado', async () => {
+    await registro.darNota(OK_COMPUTER, 4)
+    await registro.alternarFavorito(OK_COMPUTER)
+
+    expect(persistir).toHaveBeenCalledTimes(1)
+    expect(await banco.configuracoes.get('persistencia')).toEqual({
+      chave: 'persistencia',
+      valor: 'concedida',
+    })
+  })
+
+  it('recusado, fica guardado como recusado', async () => {
+    persistir.mockResolvedValue(false)
+
+    await registro.darNota(OK_COMPUTER, 4)
+
+    expect((await banco.configuracoes.get('persistencia'))?.valor).toBe(
+      'recusada',
+    )
+  })
+
+  it('sem a API no navegador, fica guardado como indisponível', async () => {
+    const semApi = criarRegistro(banco, { persistir: undefined })
+
+    await semApi.darNota(OK_COMPUTER, 4)
+
+    expect((await banco.configuracoes.get('persistencia'))?.valor).toBe(
+      'indisponivel',
+    )
+  })
+})
+
+describe('atualizarRetratos', () => {
+  it('troca o retrato das escutas e da biblioteca, sem criar registros', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-17',
+    })
+    await registro.darNota(OK_COMPUTER, 4)
+    const novo = { ...OK_COMPUTER, titulo: 'OK Computer (corrigido)' }
+
+    await registro.atualizarRetratos([
+      novo,
+      { ...OK_COMPUTER, albumId: 'sem-registro' },
+    ])
+
+    expect((await banco.escutas.get(escuta.id))?.retrato).toEqual(novo)
+    expect((await banco.biblioteca.get(OK_COMPUTER.albumId))?.retrato).toEqual(
+      novo,
+    )
+    expect(await banco.biblioteca.count()).toBe(1)
+  })
+})
