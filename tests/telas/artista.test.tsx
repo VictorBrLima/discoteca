@@ -652,7 +652,7 @@ describe('Discografia (histórias 21 a 25)', () => {
 
     expect(
       await screen.findByText(
-        'O MusicBrainz lista 700 lançamentos; aqui estão os 600 primeiros.',
+        'O MusicBrainz lista 700 lançamentos; a Discoteca lê só 600, e algum disco pode ficar de fora.',
       ),
     ).toBeInTheDocument()
   })
@@ -660,6 +660,22 @@ describe('Discografia (histórias 21 a 25)', () => {
 
 describe('Biografia (decisão 0017)', () => {
   const painel = () => screen.getByRole('tabpanel', { name: 'Biografia' })
+
+  it('o artigo em português existe mas volta sem texto: cai para o inglês', async () => {
+    servidor.use(
+      http.get('https://pt.wikipedia.org/w/api.php', () =>
+        HttpResponse.json({
+          batchcomplete: true,
+          query: { pages: [{ pageid: 1, ns: 0, title: 'Radiohead' }] },
+        }),
+      ),
+    )
+    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+
+    expect(
+      await within(painel()).findByText(/^Radiohead are an English rock band/),
+    ).toBeInTheDocument()
+  })
 
   it('o artigo da Wikipedia em português, com as seções e sem referências', async () => {
     abrirApp(`#/artista/${RADIOHEAD}/biografia`)

@@ -89,11 +89,14 @@ function integrantes(relacoes: readonly RelacaoDoArtistaMB[]) {
   }
   // Sem ano de entrada primeiro (costumam ser os fundadores), depois pelo ano;
   // empate pelo nome.
-  const ordem = [...porId.values()].sort(
-    (a, b) =>
-      (a.desde ?? -Infinity) - (b.desde ?? -Infinity) ||
-      nomes.compare(a.nome, b.nome),
-  )
+  const ordem = [...porId.values()].sort((a, b) => {
+    if (a.desde !== b.desde) {
+      if (a.desde === null) return -1
+      if (b.desde === null) return 1
+      return a.desde - b.desde
+    }
+    return nomes.compare(a.nome, b.nome)
+  })
   const sem = ({ atual: _atual, ...resto }: Integrante & { atual: boolean }) =>
     resto
   return {

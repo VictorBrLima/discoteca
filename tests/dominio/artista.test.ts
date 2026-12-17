@@ -92,6 +92,24 @@ describe('fichaDoArtista', () => {
     ])
   })
 
+  it('integrantes sem ano de entrada vêm primeiro, entre si pelo nome', () => {
+    const ficha = fichaDoArtista({
+      relations: [
+        integrante('Zeca', { begin: '1990' }),
+        integrante('Lia'),
+        integrante('Bruno', { begin: '1985' }),
+        integrante('Ari'),
+      ],
+    })
+
+    expect(ficha.integrantesAtuais.map((i) => i.nome)).toEqual([
+      'Ari',
+      'Lia',
+      'Bruno',
+      'Zeca',
+    ])
+  })
+
   it('sem gêneros curados, usa as tags mais votadas', () => {
     const ficha = fichaDoArtista({
       genres: [],

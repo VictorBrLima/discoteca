@@ -26,21 +26,20 @@ export function useBiografia(mbid: string, artista?: ArtistaMB) {
       const qid = artista ? wikidataDoArtista(artista) : null
       if (!qid) return null
       const artigos = (await wikidata.artigosDaWikipedia(qid, { signal })).dado
-      const idioma: Idioma | undefined = artigos.pt
-        ? 'pt'
-        : artigos.en
-          ? 'en'
-          : undefined
-      if (!idioma) return null
-      const extrato = (
-        await wikipedia.extrato(idioma, artigos[idioma]!, { signal })
-      ).dado
-      if (!extrato) return null
-      return {
-        idioma,
-        titulo: extrato.titulo,
-        biografia: biografiaDoTexto(extrato.texto),
+      // Um artigo em português que volta sem texto cede a vez ao inglês.
+      for (const idioma of ['pt', 'en'] as const) {
+        const titulo = artigos[idioma]
+        if (!titulo) continue
+        const extrato = (await wikipedia.extrato(idioma, titulo, { signal }))
+          .dado
+        if (extrato)
+          return {
+            idioma,
+            titulo: extrato.titulo,
+            biografia: biografiaDoTexto(extrato.texto),
+          }
       }
+      return null
     },
   })
 }

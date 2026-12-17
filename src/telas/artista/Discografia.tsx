@@ -152,8 +152,8 @@ export function Discografia({ mbid, nome }: Props) {
 
       {discos.length < total && (
         <p className="mb-4 text-sm text-tinta-suave">
-          O MusicBrainz lista {total} lançamentos; aqui estão os {discos.length}{' '}
-          primeiros.
+          O MusicBrainz lista {total} lançamentos; a Discoteca lê só{' '}
+          {discos.length}, e algum disco pode ficar de fora.
         </p>
       )}
 
