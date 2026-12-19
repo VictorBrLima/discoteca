@@ -26,6 +26,9 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
   const album = consultaDoAlbum.data?.dado
   if (faixas.length === 0 && !album) return null
 
+  // Só com o álbum, a capa pequena ao lado do título, como no celular.
+  const emColuna = faixas.length > 0
+
   return (
     <section aria-labelledby="impressoes-titulo">
       <h2 id="impressoes-titulo" className="tipo-headline">
@@ -68,18 +71,20 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
           </div>
         )}
         {album && (
-          <div className="w-60 max-w-full flex-none max-[760px]:w-full">
+          <div
+            className={`max-w-full flex-none max-[760px]:w-full ${emColuna ? 'w-60' : ''}`}
+          >
             <h3 className="mb-2 text-sm font-semibold text-tinta-suave">
               Álbum
             </h3>
             <Link
               to={`/album/${album.id}`}
-              className="group flex flex-col gap-1 no-underline max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-4"
+              className={`group flex no-underline ${emColuna ? 'flex-col gap-1 max-[760px]:flex-row max-[760px]:items-center max-[760px]:gap-4' : 'items-center gap-4'}`}
             >
               <Capa
                 titulo={album.titulo}
                 releaseGroup={album.id}
-                className="mb-1.5 w-full transition-opacity group-hover:opacity-85 max-[760px]:mb-0 max-[760px]:w-24"
+                className={`transition-opacity group-hover:opacity-85 ${emColuna ? 'mb-1.5 w-full max-[760px]:mb-0 max-[760px]:w-24' : 'w-24'}`}
               />
               <span className="min-w-0">
                 <span className="block font-semibold break-words group-hover:underline">

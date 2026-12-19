@@ -58,7 +58,7 @@ export function Layout() {
             evento.preventDefault()
             conteudo.current?.focus()
           }}
-          className="sr-only z-[60] rounded-md bg-primario px-4 py-2 tipo-rotulo text-primario-tinta focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="sr-only z-[60] rounded-md bg-primario tipo-rotulo text-primario-tinta focus:not-sr-only focus:px-4 focus:py-2 focus:fixed focus:top-3 focus:left-3"
         >
           Pular para o conteúdo
         </a>

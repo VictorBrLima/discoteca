@@ -35,8 +35,7 @@ export function LinhaDoTempo({
     )
   }
 
-  // O disco da vez fica no centro ao abrir e sempre que ele ou o modo muda.
-  useEffect(() => {
+  function centralizar() {
     const el = fileira.current
     const item = daVez.current
     if (el && item)
@@ -45,12 +44,22 @@ export function LinhaDoTempo({
         behavior: 'instant',
       })
     medir()
-  }, [proximo?.id, modo, linha.length])
+  }
 
+  // O disco da vez fica no centro ao abrir e sempre que ele, o modo ou a
+  // largura muda. No celular, a barra do navegador muda só a altura: aí a
+  // fileira fica onde o usuário a deixou.
   useEffect(() => {
-    window.addEventListener('resize', medir)
-    return () => window.removeEventListener('resize', medir)
-  }, [])
+    centralizar()
+    let largura = window.innerWidth
+    const aoMudarATela = () => {
+      if (window.innerWidth === largura) return
+      largura = window.innerWidth
+      centralizar()
+    }
+    window.addEventListener('resize', aoMudarATela)
+    return () => window.removeEventListener('resize', aoMudarATela)
+  }, [proximo?.id, modo, linha.length])
 
   const andar = (sentido: 1 | -1) => {
     const el = fileira.current
@@ -89,7 +98,7 @@ export function LinhaDoTempo({
       <button
         type="button"
         onClick={aoPular}
-        className="sr-only rounded-md border border-contorno px-4 py-2 font-semibold focus:not-sr-only focus:mb-3"
+        className="sr-only rounded-md border border-contorno font-semibold focus:not-sr-only focus:mb-3 focus:px-4 focus:py-2"
       >
         Pular a linha do tempo
       </button>
