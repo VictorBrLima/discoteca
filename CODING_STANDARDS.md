@@ -21,6 +21,13 @@ Regras de julgamento para a revisão. As regras mecânicas ficam no `npm run che
 ## Telas
 
 - **Uma tela cujo componente sobrevive à troca de parâmetro da rota** (`/artista/A` → `/artista/B`) recomeça o estado local com `key` pelo parâmetro, e um teste navega de um para o outro. Sem isso, o estado do anterior vaza para o seguinte (na F1-6, uma foto que falhou escondia a do artista seguinte).
+- **Um painel ou menu que abre por um botão tem um teste que o fecha pelo mesmo botão.** Quando ele também fecha ao perder o foco, esse tratamento ignora o próprio botão e o foco sem destino (`relatedTarget` nulo, comum no Safari). Sem isso, o clique fecha pela perda de foco e abre de novo em seguida (aconteceu com o painel de nota, na F1-7).
+
+## Dados
+
+- **O Desfazer volta só o que a própria ação mudou**, nunca o registro inteiro. Com mais de um aviso na tela, um teste desfaz primeiro a ação mais antiga e confere que a mais nova continua (na F1-7, desfazer a nota levaria junto o ♥ dado depois).
+- **Uma gravação não espera um pedido ao navegador nem à pessoa**, como a permissão de armazenamento persistente. O pedido corre à parte, e a falha dele não impede o registro.
+- **Uma promessa guardada para reuso é descartada quando falha.** Senão, a falha vale até a página ser recarregada.
 
 ## Rede
 
