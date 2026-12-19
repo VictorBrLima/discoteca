@@ -79,8 +79,10 @@ Uma issue por sessão, sempre no mesmo ciclo:
    ```text
    Leia o CLAUDE.md e a issue #N. Explique o que vai fazer, quais arquivos vai mexer e quais testes vai escrever. Ainda não escreva código.
    ```
+
+   Se a entrega usa uma lista que vem de uma API, conte os itens por tipo e abra alguns antes de escrever a regra. Os discos piratas da Radiohead estavam nas respostas gravadas desde a F1-6 e só foram notados na crítica da F1-8.
 3. **Construir:** aprovado o plano, rode `/mattpocock-skills:implement #N`. Acompanhe e interrompa se ele fugir do plano. Cada parte começa com o teste vermelho: crie antes as assinaturas que lançam "não implementado", para cada caso falhar pela regra e não pelo módulo ausente. Um caso que confirma uma regra já escrita (como um caso sobre fixture gravada depois) é visto falhando com a regra desligada por um instante.
-4. **Conferir:** `npm run check` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, tire capturas em 320, 360, 390 e 1440px, medindo se algo passa da largura, e rode `/impeccable critique`.
+4. **Conferir:** `npm run check` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, tire capturas em 320, 360, 390 e 1440px, medindo se algo passa da largura, e rode `/impeccable critique`. Depois da última mudança de código, e antes de abrir o pull request, rode `npm run e2e`: ele não faz parte do GitHub Actions.
 5. **Revisar:** `git fetch` e `/mattpocock-skills:code-review origin/qa`. O `origin/qa` é o ponto de onde o branch saiu, mesmo que o `qa` local esteja velho. Revisa o branch desde ele em dois eixos: os padrões do [`CODING_STANDARDS.md`](../CODING_STANDARDS.md) e a especificação (a issue e a `fase-1.md`). Corrija os achados reais antes do pull request.
 6. **Entender:**
 
