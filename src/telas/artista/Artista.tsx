@@ -148,12 +148,16 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
         <div className="col-span-full">
           <Voltar />
         </div>
-        <FotoComoLP
-          nome={artista?.name ?? ''}
-          foto={foto}
-          largura={LARGURA_DO_LP}
-        />
-        <div className="min-w-0">
+        {/* No computador, o LP acompanha o texto e o registro; no celular, o
+            registro desce para uma linha de largura total. */}
+        <div className="row-span-2 max-[760px]:row-span-1">
+          <FotoComoLP
+            nome={artista?.name ?? ''}
+            foto={foto}
+            largura={LARGURA_DO_LP}
+          />
+        </div>
+        <div className="min-w-0 self-end max-[760px]:self-start">
           <h1
             id="artista-titulo"
             tabIndex={-1}
@@ -170,8 +174,8 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           {estudio && estudio.length > 0 && (
             <p className="mt-1 text-tinta-suave">{resumoDosDiscos(estudio)}</p>
           )}
-          {artista && <SeuRegistro mbid={mbid} nome={artista.name} />}
         </div>
+        {artista && <SeuRegistro mbid={mbid} nome={artista.name} />}
         <div className="col-span-full mt-1">
           <AbasDoArtista mbid={mbid} atual={aba} />
         </div>
@@ -214,11 +218,11 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
   }
 
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 max-[760px]:mt-4">
+    <div className="col-start-2 mt-1 flex flex-wrap items-center gap-x-5 gap-y-3 self-start max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0 max-[760px]:gap-x-3">
       <div
         role="group"
         aria-labelledby={idDaMedia}
-        className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5"
+        className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5 max-[760px]:px-4 max-[760px]:py-2"
       >
         <span id={idDaMedia} className="text-[13px] text-tinta-suave">
           Sua média

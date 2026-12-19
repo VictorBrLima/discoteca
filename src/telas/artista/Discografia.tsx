@@ -187,7 +187,9 @@ export function Discografia({ mbid, nome }: Props) {
         >
           Mostrar
         </span>
-        <div className="flex flex-wrap gap-2">
+        {/* No celular, uma linha só que rola para o lado, até a borda da
+            tela: o chip cortado mostra que há mais. */}
+        <div className="flex flex-wrap gap-2 max-[760px]:-mx-4 max-[760px]:w-[calc(100%+2rem)] max-[760px]:scroll-px-4 max-[760px]:flex-nowrap max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:py-1 max-[760px]:[scrollbar-width:none]">
           {TIPOS_NOS_CHIPS.filter(({ tipo }) => contagem.has(tipo)).map(
             ({ tipo, plural }) => {
               const marcado = tipos.has(tipo)
@@ -200,7 +202,7 @@ export function Discografia({ mbid, nome }: Props) {
                   aria-pressed={marcado}
                   aria-label={`${plural}, ${n}`}
                   onClick={() => alternar(tipo)}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
+                  className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
                     marcado
                       ? 'border-tinta bg-tinta text-fundo'
                       : 'border-contorno text-tinta-suave hover:border-tinta-suave hover:text-tinta'
@@ -382,10 +384,11 @@ function DialogoDaLinha({
 /**
  * A linha: no computador, uma linha de tabela; até 760px, uma grade com o
  * disco em cima e o ano (embaixo da capa), a situação e a nota embaixo; até
- * 480px, sem a coluna Nº (DESIGN.md, Pontos de quebra).
+ * 480px, sem a coluna Nº (DESIGN.md, Pontos de quebra). A coluna da situação
+ * tem largura fixa, para as estrelas começarem no mesmo ponto em toda linha.
  */
 const LINHA =
-  'border-b border-linha/60 max-[760px]:grid max-[760px]:grid-cols-[1.75rem_3rem_auto_minmax(0,1fr)] max-[760px]:items-center max-[760px]:gap-x-3.5 max-[760px]:gap-y-2 max-[760px]:py-3 max-[480px]:grid-cols-[3rem_auto_minmax(0,1fr)]'
+  'border-b border-linha/60 max-[760px]:grid max-[760px]:grid-cols-[1.75rem_3rem_9.25rem_minmax(0,1fr)] max-[760px]:items-center max-[760px]:gap-x-3.5 max-[760px]:gap-y-2 max-[760px]:py-3 max-[480px]:grid-cols-[3rem_9.25rem_minmax(0,1fr)] max-[480px]:gap-x-3'
 
 /** O que cada linha faz no registro; sem o nome do artista, nada. */
 interface AcoesDaLinha {
@@ -446,7 +449,7 @@ function LinhaDoDisco({
               aria-pressed={doUsuario.favorito}
               aria-label={`Favoritar o álbum ${disco.titulo}`}
               onClick={acoes.favoritar}
-              className={`ml-auto inline-flex size-9 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
+              className={`relative ml-auto inline-flex size-9 flex-none items-center justify-center rounded-md transition-colors after:absolute after:-inset-1 hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
                 doUsuario.favorito
                   ? 'text-coracao'
                   : 'text-tinta-suave hover:text-tinta'

@@ -133,7 +133,7 @@ export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
         aria-expanded={aberto}
         aria-label={`Sua nota de ${titulo}: ${textoDasEstrelas(nota)}`}
         onClick={() => (aberto ? setAberto(false) : abrir())}
-        className="inline-flex min-h-8 items-center gap-2 rounded-sm px-1.5 whitespace-nowrap transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+        className="relative inline-flex min-h-8 items-center gap-2 after:absolute after:inset-x-0 after:-inset-y-1.5 rounded-sm px-1.5 whitespace-nowrap transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
       >
         <EstrelasDeLeitura nota={nota} />
         {nota !== undefined && (
