@@ -31,7 +31,8 @@ export function linkDaEdicao(edicao: {
 
 export interface EscolhaDoLink {
   url: string
-  origem: 'colado' | 'edicao' | 'outra-edicao'
+  /** Só `outra-edicao` pede aviso; `mesmo-disco` é o original em digital. */
+  origem: 'colado' | 'edicao' | 'mesmo-disco' | 'outra-edicao'
   /** A edição de onde o link veio; em `outra-edicao`, é a do aviso. */
   edicao: EdicaoDoAlbum
 }
@@ -39,8 +40,8 @@ export interface EscolhaDoLink {
 /**
  * O link do botão "Ouvir no Spotify", nesta ordem: o colado para a edição
  * exibida; o do MusicBrainz da edição exibida; se a exibida for a original,
- * o da edição mais antiga que tiver, com a edição para o aviso. Sem nenhum,
- * null: o botão nunca vira busca.
+ * o do mesmo disco relançado ou, sem ele, o da edição mais antiga que tiver,
+ * com a edição para o aviso. Sem nenhum, null: o botão nunca vira busca.
  */
 export function escolherLinkDoBotao(album: {
   exibida: EdicaoDoAlbum
@@ -60,7 +61,7 @@ export function escolherLinkDoBotao(album: {
   if (exibida.edicao.id === original?.edicao.id && maisAntigaComLink?.link)
     return {
       url: maisAntigaComLink.link,
-      origem: 'outra-edicao',
+      origem: maisAntigaComLink.marca === null ? 'mesmo-disco' : 'outra-edicao',
       edicao: maisAntigaComLink,
     }
 

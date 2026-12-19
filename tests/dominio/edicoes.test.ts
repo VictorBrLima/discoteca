@@ -3,8 +3,17 @@ import okComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import blonde from '../fixtures/musicbrainz/edicoes-blonde.json'
 import surferRosa from '../fixtures/musicbrainz/edicoes-surfer-rosa.json'
 import koiNoYokan from '../fixtures/musicbrainz/edicoes-koi-no-yokan.json'
-import { edicoesDoAlbum, marcaDeReedicao } from '../../src/dominio/edicoes'
+import abbeyRoad from '../fixtures/musicbrainz/edicoes-abbey-road.json'
+import darkSide1 from '../fixtures/musicbrainz/edicoes-dark-side.json'
+import darkSide2 from '../fixtures/musicbrainz/edicoes-dark-side-2.json'
+import {
+  edicoesDoAlbum,
+  faixasDoLancamento,
+  marcaDeReedicao,
+} from '../../src/dominio/edicoes'
 import type { EdicaoMB } from '../../src/api/musicbrainz'
+
+const darkSide = [...darkSide1.releases, ...darkSide2.releases] as EdicaoMB[]
 
 const edicao = (title: string, date?: string, disambiguation?: string) => ({
   title,
@@ -15,18 +24,27 @@ const edicao = (title: string, date?: string, disambiguation?: string) => ({
 /** Quantas edições do fixture recebem cada marca. */
 function contarMarcas(edicoes: EdicaoMB[], anoDoAlbum: number) {
   const contagem: Record<string, number> = {}
+  const faixas = faixasDoLancamento(edicoes, anoDoAlbum)
   for (const e of edicoes) {
-    const marca = marcaDeReedicao(e, anoDoAlbum) ?? 'sem marca'
+    const marca = marcaDeReedicao(e, anoDoAlbum, faixas) ?? 'sem marca'
     contagem[marca] = (contagem[marca] ?? 0) + 1
   }
   return contagem
 }
 
 const porId = (edicoes: EdicaoMB[], id: string) => {
-  const achada = edicoes.find((e) => e.id === id)
+  const achada = edicoes.find((e) => e.id.startsWith(id))
   if (!achada) throw new Error(`edição ${id} não está no fixture`)
   return achada
 }
+
+/** A marca de uma edição do fixture; o começo do id basta. */
+const marcaNo = (edicoes: EdicaoMB[], id: string, anoDoAlbum: number) =>
+  marcaDeReedicao(
+    porId(edicoes, id),
+    anoDoAlbum,
+    faixasDoLancamento(edicoes, anoDoAlbum),
+  )
 
 describe('marcaDeReedicao (história 24)', () => {
   it('"remaster" no título ou na desambiguação é Remaster', () => {
@@ -63,7 +81,7 @@ describe('marcaDeReedicao (história 24)', () => {
       )
   })
 
-  it('mais de um ano depois do álbum é Reedição; até um ano, não', () => {
+  it('sem saber as faixas, mais de um ano depois é Reedição; até um ano, não', () => {
     expect(marcaDeReedicao(edicao('X', '1999'), 1997)).toBe('Reedição')
     expect(marcaDeReedicao(edicao('X', '1998-12-31'), 1997)).toBeNull()
     expect(marcaDeReedicao(edicao('X', '1997-06-16'), 1997)).toBeNull()
@@ -75,42 +93,55 @@ describe('marcaDeReedicao (história 24)', () => {
   })
 
   describe('fixtures reais, um por caso do levantamento 0006', () => {
-    it('OK Computer (link só em data posterior): trava o comportamento atual', () => {
+    it('OK Computer: a edição digital de 2016, com as faixas de 1997, é o mesmo disco', () => {
       const edicoes = okComputer.releases as EdicaoMB[]
-      // Comportamento atual, que a #2 vai corrigir: a edição digital de
-      // 2016, a única sem marca no título que tem link do Spotify, sai como
-      // "Reedição" só pela data.
-      expect(
-        marcaDeReedicao(
-          porId(edicoes, '30702389-5c67-4438-9ea0-2351c8de0f1d'),
-          1997,
-        ),
-      ).toBe('Reedição')
-      expect(
-        marcaDeReedicao(
-          porId(edicoes, 'd7881c68-914a-4da3-8a7d-be89f0201307'),
-          1997,
-        ),
-      ).toBe('Edição especial')
+      expect(marcaNo(edicoes, '30702389', 1997)).toBeNull()
+      expect(marcaNo(edicoes, 'd7881c68', 1997)).toBe('Edição especial')
       expect(contarMarcas(edicoes, 1997)).toEqual({
-        'sem marca': 17,
-        Reedição: 13,
+        'sem marca': 25,
+        Reedição: 5,
         'Edição especial': 9,
       })
     })
 
-    it('OK Computer: repress de 1999 é Reedição e "special collector’s edition" é Edição especial', () => {
+    it('OK Computer: o repress de 1999 é o mesmo disco; a edição de 2009 com CD extra é Reedição', () => {
       const edicoes = okComputer.releases as EdicaoMB[]
-      const repress = edicoes.find(
-        (e) => e.disambiguation === 'repress, Sonopress',
-      )
-      const colecionador = edicoes.find(
-        (e) => e.disambiguation === 'special collector’s edition',
-      )
-      expect(repress && marcaDeReedicao(repress, 1997)).toBe('Reedição')
-      expect(colecionador && marcaDeReedicao(colecionador, 1997)).toBe(
-        'Edição especial',
-      )
+      expect(marcaNo(edicoes, '1c16cd42', 1997)).toBeNull()
+      expect(marcaNo(edicoes, 'bdf93ecb', 1997)).toBe('Reedição')
+      // "special collector's edition" no texto.
+      expect(marcaNo(edicoes, 'd4635a34', 1997)).toBe('Edição especial')
+    })
+
+    it('The Dark Side of the Moon: a edição digital de 2016 é o mesmo disco', () => {
+      expect(marcaNo(darkSide, 'bdd366fd', 1973)).toBeNull()
+      // 50th anniversary, remastered.
+      expect(marcaNo(darkSide, '70fc98ac', 1973)).toBe('Remaster')
+    })
+
+    it('Abbey Road: a digital de 2015 é o mesmo disco; a de luxo, não', () => {
+      const edicoes = abbeyRoad.releases as EdicaoMB[]
+      expect(marcaNo(edicoes, '31765b9f', 1969)).toBeNull()
+      expect(marcaNo(edicoes, 'baf55e8b', 1969)).toBe('Edição especial')
+      // Três vinis, 40 faixas, sem nada no título.
+      expect(marcaNo(edicoes, 'd23f0ad2', 1969)).toBe('Reedição')
+      // Uma faixa a menos.
+      expect(marcaNo(edicoes, '53f352b2', 1969)).toBe('Reedição')
+    })
+
+    it('Abbey Road: nova mixagem posterior é Edição especial, com as mesmas faixas', () => {
+      const edicoes = abbeyRoad.releases as EdicaoMB[]
+      expect(marcaNo(edicoes, '54fe3b07', 1969)).toBe('Edição especial')
+      expect(marcaNo(edicoes, 'aa01f277', 1969)).toBe('Edição especial')
+    })
+
+    it('Abbey Road: "re‐mastered" com hífen é Remaster', () => {
+      const edicoes = abbeyRoad.releases as EdicaoMB[]
+      expect(marcaNo(edicoes, '630bce3e', 1969)).toBe('Remaster')
+    })
+
+    it('Surfer Rosa: as camadas do SACD híbrido contam uma vez', () => {
+      const edicoes = surferRosa.releases as EdicaoMB[]
+      expect(marcaNo(edicoes, '6624a8fa', 1988)).toBeNull()
     })
 
     it('Blonde (link na original): a edição com link não tem marca', () => {
@@ -136,8 +167,7 @@ describe('marcaDeReedicao (história 24)', () => {
         ),
       ).toBe('Remaster')
       expect(contarMarcas(edicoes, 1988)).toEqual({
-        'sem marca': 6,
-        Reedição: 7,
+        'sem marca': 13,
         Remaster: 1,
       })
     })
@@ -384,6 +414,37 @@ describe('edicoesDoAlbum: mais antiga com link', () => {
     expect(
       edicoesDoAlbum(koiNoYokan.releases as EdicaoMB[], 2012).maisAntigaComLink,
     ).toBeNull()
+  })
+
+  it('o mesmo disco vem antes de um remaster mais antigo', () => {
+    const { maisAntigaComLink } = edicoesDoAlbum(
+      [
+        mb('original', '1990', { media: [{ 'track-count': 10 }] }),
+        mb('remaster', '2005', {
+          title: 'Disco (Remaster)',
+          media: [{ 'track-count': 10 }],
+          link: LINK_A,
+        }),
+        mb('digital', '2012', { media: [{ 'track-count': 10 }], link: LINK_B }),
+      ],
+      1990,
+    )
+    expect(maisAntigaComLink?.edicao.id).toBe('digital')
+  })
+
+  it('Abbey Road e The Dark Side of the Moon: é a digital do mesmo disco, sem marca', () => {
+    const abbey = edicoesDoAlbum(abbeyRoad.releases as EdicaoMB[], 1969)
+    expect(abbey.original?.edicao.date).toBe('1969')
+    expect(abbey.maisAntigaComLink).toMatchObject({
+      marca: null,
+      edicao: { date: '2015-12-24' },
+    })
+    const dark = edicoesDoAlbum(darkSide, 1973)
+    expect(dark.original?.edicao.date).toBe('1973')
+    expect(dark.maisAntigaComLink).toMatchObject({
+      marca: null,
+      edicao: { date: '2016' },
+    })
   })
 
   it('OK Computer: é a edição digital de 2016', () => {

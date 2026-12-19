@@ -69,7 +69,7 @@ describe('MusicBrainz', () => {
     ])
     for (const u of pedidos) {
       expect(u.searchParams.get('release-group')).toBe(OK_COMPUTER)
-      expect(u.searchParams.get('inc')).toBe('url-rels release-groups')
+      expect(u.searchParams.get('inc')).toBe('url-rels release-groups media')
       expect(u.searchParams.get('limit')).toBe('100')
     }
   })
