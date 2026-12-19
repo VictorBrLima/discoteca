@@ -26,10 +26,15 @@ export function situacaoDoAlbum(
   return guardada ?? null
 }
 
+/** Como está cada disco da jornada; o atual é o próximo a ouvir. */
+export type EstadoNaJornada = 'ouvido' | 'atual' | 'abandonado' | 'falta'
+
 export interface ProgressoDaJornada<T> {
   /** Os discos que entram no total: do modo, já lançados, em ordem. A linha
    * do tempo, que mostra também os não lançados, usa `ordenarPorData`. */
   contados: T[]
+  /** O estado de cada um dos contados, na mesma ordem. */
+  estados: EstadoNaJornada[]
   ouvidos: number
   total: number
   proximo: T | null
@@ -63,12 +68,55 @@ export function jornada<T extends DiscoDaDiscografia>(entrada: {
   const semEscuta = contados.filter((d) => !comEscuta.has(d.id))
   const proximo = semEscuta.find((d) => !abandonados.has(d.id)) ?? null
 
+  const estadoDe = (d: T): EstadoNaJornada => {
+    if (comEscuta.has(d.id)) return 'ouvido'
+    if (d === proximo) return 'atual'
+    return abandonados.has(d.id) ? 'abandonado' : 'falta'
+  }
+
   return {
     contados,
+    estados: contados.map(estadoDe),
     ouvidos: contados.length - semEscuta.length,
     total: contados.length,
     proximo,
     posicao: proximo && contados.indexOf(proximo) + 1,
     abandonados: semEscuta.filter((d) => abandonados.has(d.id)).length,
   }
+}
+
+/** Quantos discos já lançados cada modo tem, para escolher (história 26). */
+export function totaisDosModos(
+  discos: readonly DiscoDaDiscografia[],
+  hoje: string,
+): Record<Modo, number> {
+  const lancados = discos.filter((d) => foiLancado(d.data, hoje))
+  const contar = (modo: Modo) =>
+    lancados.filter((d) => estaNoModo(d.tipo, modo)).length
+  return {
+    essencial: contar('essencial'),
+    completo: contar('completo'),
+    arqueologo: contar('arqueologo'),
+  }
+}
+
+/**
+ * Os anéis do desenho: um por disco ou, quando passam de `maximo`, um por
+ * grupo de discos vizinhos. O grupo do atual é atual, e um grupo é ouvido
+ * quando mais da metade dele foi ouvida.
+ */
+export function agruparSulcos(
+  estados: readonly EstadoNaJornada[],
+  maximo: number,
+): EstadoNaJornada[] {
+  if (estados.length <= maximo) return [...estados]
+  return Array.from({ length: maximo }, (_, k) => {
+    const grupo = estados.slice(
+      Math.floor((k * estados.length) / maximo),
+      Math.floor(((k + 1) * estados.length) / maximo),
+    )
+    if (grupo.includes('atual')) return 'atual'
+    const ouvidos = grupo.filter((e) => e === 'ouvido').length
+    return ouvidos * 2 > grupo.length ? 'ouvido' : 'falta'
+  })
 }

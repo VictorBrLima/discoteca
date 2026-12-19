@@ -44,6 +44,15 @@ export function IconeCoracao({
   )
 }
 
+/** O triângulo de tocar, cheio. */
+export function IconeTocar({ className }: { className?: string }) {
+  return (
+    <Icone className={className} preenchido>
+      <path d="M8 5.5v13l10.5-6.5z" />
+    </Icone>
+  )
+}
+
 export function IconeMais({ className }: { className?: string }) {
   return (
     <Icone className={className}>

@@ -5,6 +5,7 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { Capa } from '../../componentes/Capa'
 import { enderecoDaAba } from './abas'
 import { FichaDoArtista } from './FichaDoArtista'
+import { JornadaNaVisaoGeral } from './Jornada'
 import { useDiscografia } from './useDiscografia'
 
 interface Props {
@@ -13,13 +14,16 @@ interface Props {
 }
 
 /**
- * Visão geral (decisão 0017): à esquerda, os discos de estúdio originais em
- * grade de capas; à direita, a Ficha e os links. Até 1180px, a Ficha desce.
+ * Visão geral (decisão 0017): à esquerda, o disco da vez, ou o convite para
+ * começar a jornada, e os discos de estúdio originais em grade de capas; à direita, a Ficha e os links. Até 1180px, a Ficha desce.
  */
 export function VisaoGeral({ mbid, artista }: Props) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-12 max-[1180px]:grid-cols-1">
-      <DiscosDeEstudio mbid={mbid} nome={artista?.name} />
+      <div className="flex min-w-0 flex-col gap-12">
+        <JornadaNaVisaoGeral mbid={mbid} nome={artista?.name} />
+        <DiscosDeEstudio mbid={mbid} nome={artista?.name} />
+      </div>
       {artista && <FichaDoArtista artista={artista} />}
     </div>
   )

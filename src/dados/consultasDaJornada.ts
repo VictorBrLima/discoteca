@@ -6,6 +6,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   jornada,
+  totaisDosModos,
   type DiscoDaDiscografia,
   type ProgressoDaJornada,
 } from '../dominio/jornada'
@@ -17,6 +18,8 @@ export interface JornadaLida extends ProgressoDaJornada<DiscoDaDiscografia> {
   artistaId: string
   nome: string
   modo: ModoDaJornada
+  /** Quantos discos cada modo tem, pela lista guardada. */
+  totais: Record<ModoDaJornada, number>
   /** A última mexida: começo, troca de modo ou escuta registrada. */
   mexidaEm: string
 }
@@ -35,6 +38,7 @@ async function calcular(
     artistaId,
     nome,
     modo,
+    totais: totaisDosModos(discos, hoje),
     mexidaEm: escutas.reduce(
       (maior, e) => (e.criadoEm > maior ? e.criadoEm : maior),
       alteradoEm,

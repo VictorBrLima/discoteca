@@ -1,9 +1,12 @@
 import { Sulcos } from '../componentes/Sulcos'
 import { ID_DO_CAMPO_DA_BUSCA } from '../componentes/busca/Busca'
+import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
 
 // Início sem dados: a busca fica no topo (F1-5); "Continue sua jornada" e
 // "Quero ouvir" entram na F1-8 e na F1-10. Até lá, o Início explica o ritual.
+const SEM_JORNADA = Array<EstadoNaJornada>(12).fill('falta')
+
 const PASSOS = [
   {
     titulo: 'Escolha um artista',
@@ -28,17 +31,13 @@ export function Inicio() {
       <div className="grid items-center gap-x-12 md:grid-cols-[auto_minmax(0,40rem)] md:justify-start">
         {/* No computador, o disco fica à esquerda do texto, junto dele. */}
         <Sulcos
-          ouvidos={0}
-          atual={0}
-          total={12}
+          discos={SEM_JORNADA}
           tamanho={260}
           className="hidden md:block"
         />
         <div>
           <Sulcos
-            ouvidos={0}
-            atual={0}
-            total={12}
+            discos={SEM_JORNADA}
             tamanho={96}
             className="mb-6 md:hidden"
           />

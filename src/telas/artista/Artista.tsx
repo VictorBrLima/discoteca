@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { useId } from 'react'
-import { Navigate, useParams } from 'react-router'
+import { useEffect, useId } from 'react'
+import { useParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import { AvisoErro } from '../../componentes/AvisoErro'
@@ -12,22 +12,18 @@ import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { metaDoArtista } from '../../componentes/metaDoArtista'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Voltar } from '../../componentes/Voltar'
+import { useJornada } from '../../dados/consultasDaJornada'
 import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { NaoEncontrada } from '../NaoEncontrada'
-import {
-  ABAS,
-  abaDoEndereco,
-  enderecoDaAba,
-  idDaAba,
-  idDoPainel,
-  type Aba,
-} from './abas'
+import { ABAS, abaDoEndereco, idDaAba, idDoPainel, type Aba } from './abas'
 import { AbasDoArtista } from './AbasDoArtista'
 import { Biografia } from './Biografia'
 import { Discografia } from './Discografia'
+import { Jornada } from './Jornada'
 import { resumoDosDiscos } from './resumoDosDiscos'
+import { SuaJornada } from './SuaJornada'
 import { useDiscografia } from './useDiscografia'
 import { VisaoGeral } from './VisaoGeral'
 
@@ -46,8 +42,6 @@ export function Artista() {
         <NaoEncontrada />
       </div>
     )
-  if (aba === 'futura')
-    return <Navigate to={enderecoDaAba(mbid, 'visao-geral')} replace />
 
   // A key recomeça o estado local (foto que falhou, chips marcados) quando só
   // o artista muda, porque a rota reaproveita o componente.
@@ -106,6 +100,9 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
             {id === aba && id === 'discografia' && (
               <Discografia mbid={mbid} nome={artista?.name} />
             )}
+            {id === aba && id === 'jornada' && (
+              <Jornada mbid={mbid} nome={artista?.name} />
+            )}
             {id === aba && id === 'biografia' && (
               <Biografia mbid={mbid} artista={artista} />
             )}
@@ -134,9 +131,17 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
   const foto = fotos.data?.dado.get(mbid)
   const meta = artista ? metaDoArtista(artista.country, artista.type) : ''
   // A mesma consulta da Visão geral e da Discografia: nenhum pedido a mais.
-  const estudio = useDiscografia(mbid).data?.discos.filter(
-    (d) => d.tipo === 'estudio',
-  )
+  const discos = useDiscografia(mbid).data?.discos
+  const estudio = discos?.filter((d) => d.tipo === 'estudio')
+  const jornada = useJornada(mbid)
+  const registro = useRegistro()
+  const nome = artista?.name
+
+  // A jornada segue a discografia de agora, em qualquer aba (decisão 0021).
+  useEffect(() => {
+    if (!discos || nome === undefined) return
+    registro.atualizarDiscosDaJornada(mbid, nome, discos).catch(() => {})
+  }, [registro, mbid, nome, discos])
 
   return (
     <section
@@ -144,7 +149,9 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
       aria-busy={!artista}
       className="faixa"
     >
-      <div className="conteudo grid grid-cols-[200px_minmax(0,1fr)] items-center gap-x-12 gap-y-4 pt-4 max-[1180px]:grid-cols-[160px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:items-start max-[760px]:gap-4 max-[760px]:pt-4">
+      <div
+        className={`conteudo grid items-center gap-x-12 gap-y-4 pt-4 ${jornada ? 'grid-cols-[200px_minmax(0,1fr)_260px]' : 'grid-cols-[200px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[160px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:items-start max-[760px]:gap-4 max-[760px]:pt-4`}
+      >
         <div className="col-span-full">
           <Voltar />
         </div>
@@ -176,6 +183,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           )}
         </div>
         {artista && <SeuRegistro mbid={mbid} nome={artista.name} />}
+        {jornada && <SuaJornada mbid={mbid} jornada={jornada} />}
         <div className="col-span-full mt-1">
           <AbasDoArtista mbid={mbid} atual={aba} />
         </div>

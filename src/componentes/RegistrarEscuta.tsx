@@ -1,0 +1,84 @@
+// O diálogo de escuta ligado ao registro, com os avisos e o Desfazer
+// (decisão 0019). A tabela da Discografia e a aba Jornada o abrem.
+
+import { useState } from 'react'
+import type { Escuta, RetratoDeAlbum } from '../dados/banco'
+import { useRegistro } from '../dados/contextoBanco'
+import type { EscutaSalva } from '../dados/registro'
+import { hojeLocal, textoDaNota } from '../dominio/registro'
+import { useAvisar } from './avisos'
+import { DialogoDeEscuta, type ModoDoDialogo } from './DialogoDeEscuta'
+
+/** O diálogo aberto: o disco e, na edição, a escuta. */
+export interface EscutaAberta {
+  modo: ModoDoDialogo
+  retrato: RetratoDeAlbum
+  escuta?: Escuta
+}
+
+export function RegistrarEscuta({
+  aberto: { modo, retrato, escuta },
+  aoFechar,
+}: {
+  aberto: EscutaAberta
+  aoFechar: () => void
+}) {
+  const registro = useRegistro()
+  const avisar = useAvisar()
+  // O dia de hoje fica fixo enquanto o diálogo está aberto.
+  const [hoje] = useState(() => hojeLocal(new Date()))
+  const { titulo } = retrato
+  /** O aviso da escuta salva: diz também se Sua nota mudou junto. */
+  function avisarSalva(
+    id: string,
+    feito: string,
+    { desfazer, suaNota }: EscutaSalva,
+  ) {
+    const mudou = suaNota !== undefined
+    avisar({
+      texto: mudou
+        ? `${feito} Sua nota agora é ${textoDaNota(suaNota)}.`
+        : feito,
+      desfazer,
+      muda: [`escuta:${id}`, ...(mudou ? [`nota:${retrato.albumId}`] : [])],
+    })
+  }
+  return (
+    <DialogoDeEscuta
+      modo={modo}
+      retrato={retrato}
+      inicial={escuta}
+      hoje={hoje}
+      aoSalvar={async (dados) => {
+        if (escuta) {
+          avisarSalva(
+            escuta.id,
+            `Escuta de ${titulo} atualizada.`,
+            await registro.editarEscuta(escuta.id, dados),
+          )
+          return
+        }
+        const salva = await registro.registrarEscuta(retrato, dados)
+        avisarSalva(
+          salva.escuta.id,
+          modo === 'reescuta'
+            ? `Reescuta de ${titulo} registrada.`
+            : `Escuta de ${titulo} registrada.`,
+          salva,
+        )
+      }}
+      aoExcluir={
+        escuta &&
+        (async () => {
+          const desfazer = await registro.apagarEscuta(escuta.id)
+          avisar({
+            texto: `Escuta de ${titulo} apagada.`,
+            desfazer,
+            muda: [`escuta:${escuta.id}`],
+          })
+        })
+      }
+      aoFechar={aoFechar}
+    />
+  )
+}
