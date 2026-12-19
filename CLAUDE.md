@@ -17,6 +17,7 @@ Especificação da fase atual: [docs/fase-1.md](docs/fase-1.md). Leia antes de i
 
 - `npm run dev`: servidor de desenvolvimento
 - `npm run check`: oxlint, Prettier, tipos e testes de uma vez; é o mesmo comando do CI
+- `npm run e2e`: o fluxo completo no Chrome, com respostas gravadas (Playwright); rode antes de promover `qa → main`
 - `npm run formatar`: corrige a formatação que o `check` acusa
 - `npm run build`: build de produção (site estático, publicado no GitHub Pages)
 - `npm run build:qa`: build do ambiente de QA (publicado em `/discoteca/qa/`)

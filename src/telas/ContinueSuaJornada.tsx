@@ -81,7 +81,7 @@ function CardDaJornada({
       <Link
         ref={refDoArtista}
         to={`/artista/${artistaId}`}
-        className="inline-flex min-h-11 max-w-full items-center gap-1 self-start rounded-t-md bg-cobalto pr-2.5 pl-3.5 text-[15px] font-semibold text-papel no-underline transition-colors hover:bg-cobalto-fundo hover:underline"
+        className="inline-flex min-h-11 max-w-[calc(100%-1.5rem)] items-center gap-1 self-start rounded-t-md bg-cobalto pr-2.5 pl-3.5 text-[15px] font-semibold text-papel no-underline transition-colors hover:bg-cobalto-fundo hover:underline"
       >
         <span className="truncate">{nome}</span>
         <IconeSeta className="size-4 rotate-180" />
