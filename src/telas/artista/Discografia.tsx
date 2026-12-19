@@ -95,7 +95,7 @@ export function Discografia({ mbid, nome }: Props) {
   if (discos.length === 0)
     return (
       <p className="text-tinta-suave">
-        O MusicBrainz não lista discos{nome ? ` de ${nome}` : ''}.
+        O MusicBrainz não lista discos oficiais{nome ? ` de ${nome}` : ''}.
       </p>
     )
   const contagem = contarPorTipo(discos)
@@ -217,7 +217,7 @@ export function Discografia({ mbid, nome }: Props) {
 
       {discos.length < total && (
         <p className="mb-4 text-sm text-tinta-suave">
-          O MusicBrainz lista {total} lançamentos; a Discoteca lê só{' '}
+          O MusicBrainz lista {total} lançamentos oficiais; a Discoteca lê só{' '}
           {discos.length}, e algum disco pode ficar de fora.
         </p>
       )}

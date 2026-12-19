@@ -93,7 +93,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 27. Como ouvinte, quero trocar de modo a qualquer momento sem perder o que já ouvi, para aumentar ou reduzir a jornada no meio do caminho.
 28. Como ouvinte, quero ver o progresso como “ouvidos do modo ÷ total do modo”, para saber quanto falta.
 29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os que estão na situação Abandonado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
-30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) na aba Jornada, acima da linha do tempo ([0021](decisoes/0021-jornada-na-f1-8.md)), para provar o estilo antes de encarar a discografia. Por enquanto, só o álbum: as faixas passaram a exigir um token ([0022](decisoes/0022-faixas-populares-pedem-token.md)).
+30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) na aba Jornada, acima da linha do tempo ([0021](decisoes/0021-jornada-na-f1-8.md)), para provar o estilo antes de encarar a discografia. Quando o ListenBrainz pede um token para as faixas, aparece só o álbum ([0022](decisoes/0022-faixas-populares-pedem-token.md)).
 31. Como ouvinte, quero que as Primeiras impressões não apareçam quando não houver dados, sem mensagem de erro, para a tela não ficar poluída.
 32. Como ouvinte, quero que as Primeiras impressões funcionem sem eu criar conta nem colar chave em lugar nenhum.
 
@@ -196,7 +196,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 | Dados só no navegador até a Fase 8 | Servidor próprio desde a Fase 1 | O app continua estático e gratuito; o primeiro servidor só se justifica com conta e sincronização | Roteiro; [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md); [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md) |
 | Cada escuta é um registro próprio | Campos ouvido, nota e resenha por álbum, como no protótipo | Não sustenta diário por data, data retroativa nem re-escutas sem migração | [0003](decisoes/0003-escutas-e-ids-do-musicbrainz.md) |
 | Cache das APIs persistente no IndexedDB | Cache só em memória, como no protótipo | Com 1 req/s, cada recarga refaria todas as consultas | [0004](decisoes/0004-cache-persistente.md) |
-| ListenBrainz para Primeiras impressões e popularidade | Last.fm | O Last.fm exige chave de API; o ListenBrainz não exigia, e já usa IDs do MusicBrainz. Em 19 dez 2026, as faixas mais ouvidas passaram a pedir token ([0022](decisoes/0022-faixas-populares-pedem-token.md)) | [0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md) |
+| ListenBrainz para Primeiras impressões e popularidade | Last.fm | O Last.fm exige chave de API; o ListenBrainz não exige, e já usa IDs do MusicBrainz. As faixas mais ouvidas às vezes pedem um token ([0022](decisoes/0022-faixas-populares-pedem-token.md)) | [0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md) |
 | Busca em duas camadas (local e MusicBrainz) | Mínimo de 3 letras com espera; buscar os três tipos a cada pausa | Pouco fluido; cerca de 3 s de fila | [0007](decisoes/0007-busca-em-duas-camadas.md) |
 | Conta obrigatória a partir da Fase 8; comunidade opcional | Conta opcional, com o app funcionando também sem ela | Dois caminhos de dados em cada tela, e os recursos do site (contagens, Em alta, ranking) fora do alcance de quem não tem conta | [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md), que substitui a [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) neste ponto |
 | Spotify conectado só na Fase 10 | Playlists do Spotify como prioridade | Cota de 5 usuários em Modo de Desenvolvimento | [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) |
@@ -210,7 +210,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 | --- | --- | --- | --- |
 | MusicBrainz ocupado: em 6 dez 2026, metade das tentativas voltou 503, e o limite é 1 req/s ([0007](decisoes/0007-busca-em-duas-camadas.md)) | Telas lentas ou com erro | Camada local na busca; cache persistente; nova tentativa em 503 | F1-2, F1-5 |
 | Verificação antirrobô na frente da API do ListenBrainz: intermitente, devolve 200 com uma página HTML e não libera com identificação (conferido em 8 e 15 dez 2026; relatos e fontes na [#7](https://github.com/VictorBrLima/discoteca/issues/7)) | O script do índice pode ficar sem ranking; no navegador, o pedido prévio do CORS também falha | Script: resposta que não é JSON para a geração sem gravar nada, e o dono roda de novo mais tarde; com o ranking de artistas indisponível, os artistas saem dos álbuns. Para refazer o índice sem o ListenBrainz, `--a-partir-do-atual` parte do índice publicado ([0016](decisoes/0016-dados-do-artista-no-indice.md)). App: o índice é opcional, e as Primeiras impressões somem sem erro | F1-4, F1-8 |
-| O ListenBrainz passou a exigir token nas faixas mais ouvidas, contra robôs; o álbum mais ouvido continua aberto, mas pode seguir o mesmo caminho | Primeiras impressões só com o álbum, ou ausentes | O bloco mostra o que houver; as faixas voltam com o servidor da Fase 8 ([0022](decisoes/0022-faixas-populares-pedem-token.md)) | F1-8 |
+| O ListenBrainz às vezes exige token nas faixas mais ouvidas, contra robôs (401 e, horas depois, 200 em 19 dez 2026); o bloqueio pode virar permanente ou chegar ao álbum | Primeiras impressões só com o álbum, ou ausentes | O bloco mostra o que houver, e as faixas voltam sozinhas; se virar permanente, o token fica no servidor da Fase 8 ([0022](decisoes/0022-faixas-populares-pedem-token.md)) | F1-8 |
 | Cobertura fraca do ListenBrainz e do Wikidata para artistas brasileiros e menores ([0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md)) | Primeiras impressões e crítica ausentes | Cada bloco some sem erro (histórias 31 e 59) | F1-8, F1-11 |
 | Cobertura de notas da crítica no Wikidata nunca medida | “Sem notas da crítica” pode ser o caso comum | Levantamento sobre os 1000 álbuns mais ouvidos, como o de [0006](decisoes/0006-levantamento-links-do-spotify.md), antes da F1-11 | Antes da F1-11 |
 | Regra de reedição por data ([0006](decisoes/0006-levantamento-links-do-spotify.md)) | Aviso falso de “reedição” em 21,7% do top 1000 | Corrigida na [#2](https://github.com/VictorBrLima/discoteca/issues/2): o número de faixas decide, não a data ([0020](decisoes/0020-original-e-reedicao.md)) | Antes da F1-9 |
@@ -326,7 +326,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   | Cover Art Archive | Capas |
   | Wikidata | Notas da crítica, prêmios e foto do artista (propriedade P18, servida pelo Wikimedia Commons; sem foto, iniciais) |
   | Wikipedia | Bio, estudo e bloco “Na época” |
-  | ListenBrainz | Primeiras impressões; sem chave, só o álbum mais ouvido ([0022](decisoes/0022-faixas-populares-pedem-token.md)) |
+  | ListenBrainz | Primeiras impressões; as faixas às vezes pedem token ([0022](decisoes/0022-faixas-populares-pedem-token.md)) |
 
   O Last.fm não entra na Fase 1.
 - **Erros (história 89):**
@@ -415,7 +415,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
   - Empate de data: título em ordem alfabética.
   - Discos sem data ficam no fim e contam no total do modo.
   - Discos ainda não lançados não contam no total e não viram próximo disco.
-  - A discografia carrega até 600 álbuns por artista (6 páginas).
+  - A discografia carrega até 600 álbuns por artista (6 páginas), só os que têm edição oficial ou sem status ([0023](decisoes/0023-so-lancamentos-oficiais.md)).
 - **Modos da jornada:** Essencial = estúdio; Completo = estúdio + EP + ao vivo; Arqueólogo = todos os tipos.
 - **Progresso:** discos do modo com escuta ÷ total de discos do modo.
 - **Próximo disco:** o mais antigo do modo sem escuta e fora da situação Abandonado ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)). Os pulados continuam no total do modo.

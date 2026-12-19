@@ -563,7 +563,7 @@ describe('Discografia (histórias 21 a 25)', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('um chip por tipo, com a contagem; as contagens somam os 589 lançamentos', async () => {
+  it('um chip por tipo, com a contagem; as contagens somam os 108 lançamentos', async () => {
     abrirApp(`#/artista/${RADIOHEAD}/discografia`)
     await tabela()
 
@@ -574,14 +574,13 @@ describe('Discografia (histórias 21 a 25)', () => {
         .map((b) => b.getAttribute('aria-label')),
     ).toEqual([
       'Álbuns de estúdio, 9',
-      'EPs, 18',
-      'Singles, 63',
-      'Coletâneas, 63',
-      'Ao vivo, 395',
+      'EPs, 8',
+      'Singles, 39',
+      'Coletâneas, 9',
+      'Ao vivo, 22',
       'Trilhas sonoras, 2',
-      'Remixes, 26',
-      'Demos, 3',
-      'Outros, 10',
+      'Remixes, 15',
+      'Outros, 4',
     ])
   })
 
@@ -593,13 +592,13 @@ describe('Discografia (histórias 21 a 25)', () => {
 
     expect(chip(/^EPs/)).toHaveAttribute('aria-pressed', 'true')
     const titulos = linhas(t).map(([, disco]) => disco)
-    expect(titulos).toHaveLength(27)
+    expect(titulos).toHaveLength(17)
     const ep = titulos.indexOf('My Iron LungEP')
     expect(ep).toBeGreaterThan(titulos.indexOf('Pablo Honey'))
     expect(ep).toBeLessThan(titulos.indexOf('The Bends'))
     expect(linhas(t)[ep]).toEqual(['', 'My Iron LungEP', '1994'])
     expect(
-      screen.getByText('27 discos, em ordem de lançamento'),
+      screen.getByText('17 discos, em ordem de lançamento'),
     ).toBeInTheDocument()
   })
 
@@ -609,7 +608,7 @@ describe('Discografia (histórias 21 a 25)', () => {
     await usuario.click(chip(/^EPs/))
     await usuario.click(chip(/^Álbuns de estúdio/))
 
-    expect(linhas(t)).toHaveLength(18)
+    expect(linhas(t)).toHaveLength(8)
     await usuario.click(
       screen.getByRole('button', { name: 'Voltar ao padrão' }),
     )
@@ -637,7 +636,9 @@ describe('Discografia (histórias 21 a 25)', () => {
     abrirApp(`#/artista/${BEYONCE}/discografia`)
 
     expect(
-      await screen.findByText('O MusicBrainz não lista discos de Beyoncé.'),
+      await screen.findByText(
+        'O MusicBrainz não lista discos oficiais de Beyoncé.',
+      ),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('group', { name: 'Mostrar' }),
@@ -666,7 +667,7 @@ describe('Discografia (histórias 21 a 25)', () => {
 
     expect(
       await screen.findByText(
-        'O MusicBrainz lista 700 lançamentos; a Discoteca lê só 600, e algum disco pode ficar de fora.',
+        'O MusicBrainz lista 700 lançamentos oficiais; a Discoteca lê só 600, e algum disco pode ficar de fora.',
       ),
     ).toBeInTheDocument()
   })

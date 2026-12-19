@@ -191,7 +191,7 @@ function SemJornada({ mbid, nome, titulo }: Props & { titulo: RefDoTitulo }) {
   if (consulta.data.discos.length === 0)
     return (
       <p className="text-tinta-suave">
-        O MusicBrainz não lista discos de {nome}.
+        O MusicBrainz não lista discos oficiais de {nome}.
       </p>
     )
   return (

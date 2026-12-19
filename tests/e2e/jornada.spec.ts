@@ -8,7 +8,7 @@ const gravada = (arquivo: string): string =>
 
 /** As páginas da discografia gravada, pelo offset pedido. */
 const PAGINAS = new Map(
-  ['', '-2', '-3', '-4', '-5', '-6'].map((n, i) => [
+  ['', '-2'].map((n, i) => [
     String(i * 100),
     gravada(`musicbrainz/discografia-radiohead${n}.json`),
   ]),
