@@ -152,7 +152,8 @@ export function Jornada({ mbid, nome }: Props) {
         ) : (
           <JornadaCompleta jornada={jornada} titulo={titulo} />
         )}
-        <PrimeirasImpressoes mbid={mbid} />
+        {/* Servem para provar o estilo; no fim da jornada, já foi provado. */}
+        {jornada.proximo && <PrimeirasImpressoes mbid={mbid} />}
         <LinhaDoTempo
           jornada={jornada}
           aoPular={() => tituloDoModo.current?.focus()}
@@ -312,7 +313,7 @@ function DiscoDaVez({
         </p>
       </div>
       <div className="flex flex-wrap items-start gap-3 max-[760px]:col-span-full">
-        <OuvirNoSpotify disco={disco} />
+        <OuvirNoSpotify disco={disco} seguinte={jornada.seguinte} />
         <button
           type="button"
           onClick={() =>
@@ -345,12 +346,17 @@ function DiscoDaVez({
 function useTrocaDeModo(jornada: JornadaLida) {
   const registro = useRegistro()
   const avisar = useAvisar()
-  return (modo: Modo) => {
-    registro
-      .trocarModo(jornada.artistaId, modo)
-      .catch(() =>
-        avisar({ texto: 'Não deu para trocar o modo. Tente de novo.' }),
-      )
+  return async (modo: Modo) => {
+    try {
+      const desfazer = await registro.trocarModo(jornada.artistaId, modo)
+      avisar({
+        texto: `Modo ${nomeDoModo(modo)}: a jornada tem ${contarDiscos(jornada.totais[modo])}.`,
+        desfazer,
+        muda: [`modo:${jornada.artistaId}`],
+      })
+    } catch {
+      avisar({ texto: 'Não deu para trocar o modo. Tente de novo.' })
+    }
   }
 }
 
@@ -374,7 +380,7 @@ function JornadaCompleta({
       {maior && (
         <button
           type="button"
-          onClick={() => trocar(maior.modo)}
+          onClick={() => void trocar(maior.modo)}
           className={`mt-5 ${PRIMARIO}`}
         >
           Continuar no modo {nomeDoModo(maior.modo)}, com mais{' '}
@@ -403,7 +409,8 @@ function ModoDaJornada({
       avisar({
         texto: `Jornada de ${jornada.nome} parada. Suas escutas continuam guardadas.`,
         desfazer,
-        muda: [`jornada:${jornada.artistaId}`],
+        // O Desfazer da troca de modo já não valeria sem a jornada.
+        muda: [`jornada:${jornada.artistaId}`, `modo:${jornada.artistaId}`],
       })
     } catch {
       avisar({ texto: 'Não deu para parar a jornada. Tente de novo.' })
@@ -424,7 +431,7 @@ function ModoDaJornada({
         legenda="Trocar de modo não apaga o que você já ouviu"
         modo={jornada.modo}
         totais={jornada.totais}
-        aoEscolher={trocar}
+        aoEscolher={(modo) => void trocar(modo)}
       />
       <button
         type="button"

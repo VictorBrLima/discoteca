@@ -10,17 +10,20 @@ const LINK =
 
 /**
  * A coluna Sua jornada do cabeçalho (DESIGN.md, Cabeçalho em faixa; história
- * 28), em todas as abas: os sulcos, o disco da vez e o Spotify. Até 1180px,
- * desce para baixo do texto, em linha.
+ * 28), em todas as abas: os sulcos, o disco da vez e o Spotify, que na aba
+ * Jornada já está no card do disco. Até 1180px, desce para baixo do texto, em
+ * linha.
  */
 export function SuaJornada({
   mbid,
   jornada,
+  comSpotify,
 }: {
   mbid: string
   jornada: JornadaLida
+  comSpotify: boolean
 }) {
-  const { proximo, estados } = jornada
+  const { proximo, seguinte, estados } = jornada
   return (
     <aside
       aria-labelledby="sua-jornada-titulo"
@@ -49,9 +52,10 @@ export function SuaJornada({
           {textoDoProgresso(jornada)}
         </p>
       </div>
-      {proximo && (
+      {proximo && comSpotify && (
         <OuvirNoSpotify
           disco={proximo}
+          seguinte={seguinte}
           curtoNoCelular
           className="col-span-full max-[1180px]:col-span-1"
         />

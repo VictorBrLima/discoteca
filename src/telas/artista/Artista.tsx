@@ -183,7 +183,13 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           )}
         </div>
         {artista && <SeuRegistro mbid={mbid} nome={artista.name} />}
-        {jornada && <SuaJornada mbid={mbid} jornada={jornada} />}
+        {jornada && (
+          <SuaJornada
+            mbid={mbid}
+            jornada={jornada}
+            comSpotify={aba !== 'jornada'}
+          />
+        )}
         <div className="col-span-full mt-1">
           <AbasDoArtista mbid={mbid} atual={aba} />
         </div>

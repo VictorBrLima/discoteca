@@ -82,7 +82,7 @@ export interface Registro {
   comecarJornada(
     jornada: Pick<Jornada, 'artistaId' | 'nome' | 'modo' | 'discos'>,
   ): Promise<void>
-  trocarModo(artistaId: string, modo: ModoDaJornada): Promise<void>
+  trocarModo(artistaId: string, modo: ModoDaJornada): Promise<Desfazer>
   /** Apaga só a jornada; escutas, notas, situações e ♥ ficam. */
   pararJornada(artistaId: string): Promise<Desfazer>
   /**
@@ -401,11 +401,12 @@ export function criarRegistro(
     },
 
     async trocarModo(artistaId, modo) {
-      await gravar(
+      const { desfazer } = await gravar(
         (instante) =>
           jornadas.update(artistaId, { modo, alteradoEm: instante }),
         { jornadas: [artistaId] },
       )
+      return desfazer
     },
 
     async pararJornada(artistaId) {

@@ -25,6 +25,8 @@ function aviso({ edicao, marca }: EdicaoDoAlbum): string {
 
 interface Props {
   disco: Pick<DiscoDaDiscografia, 'id' | 'titulo' | 'data'>
+  /** O próximo depois deste: o link dele fica pronto antes de ser a vez. */
+  seguinte?: Pick<DiscoDaDiscografia, 'id'> | null
   /** No celular, o botão mostra só "Ouvir"; o nome acessível não muda. */
   curtoNoCelular?: boolean
   /** Lugar do botão na grade de quem o usa. */
@@ -36,6 +38,7 @@ const FRASE = 'col-span-full basis-full text-sm text-tinta-suave'
 
 export function OuvirNoSpotify({
   disco,
+  seguinte,
   curtoNoCelular = false,
   className = '',
 }: Props) {
@@ -46,6 +49,13 @@ export function OuvirNoSpotify({
     queryKey: ['edicoes', disco.id],
     queryFn: ({ signal }) => musicbrainz.edicoes(disco.id, { signal }),
   })
+  // Só depois do link deste: a fila do MusicBrainz atende um por segundo.
+  const idSeguinte = seguinte?.id ?? ''
+  useQuery({
+    queryKey: ['edicoes', idSeguinte],
+    queryFn: ({ signal }) => musicbrainz.edicoes(idSeguinte, { signal }),
+    enabled: idSeguinte !== '' && consulta.isSuccess,
+  })
 
   if (consulta.error)
     return (
@@ -55,7 +65,8 @@ export function OuvirNoSpotify({
           type="button"
           aria-label="Buscar de novo o link do Spotify"
           onClick={() => void consulta.refetch()}
-          className="min-h-6 font-semibold text-tinta underline decoration-destaque decoration-1"
+          // A área de toque passa do texto: 44px de altura, como nos botões.
+          className="relative min-h-6 font-semibold text-tinta underline decoration-destaque decoration-1 after:absolute after:-inset-x-2 after:-inset-y-2.5"
         >
           Buscar de novo
         </button>

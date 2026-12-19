@@ -39,15 +39,16 @@ export function LinhaDoTempo({
   function centralizar() {
     const el = fileira.current
     const item = daVez.current
-    if (el && item)
-      el.scrollTo({
-        left: item.offsetLeft - (el.clientWidth - item.offsetWidth) / 2,
-        behavior: 'instant',
-      })
+    el?.scrollTo({
+      left: item
+        ? item.offsetLeft - (el.clientWidth - item.offsetWidth) / 2
+        : el.scrollWidth,
+      behavior: 'instant',
+    })
     medir()
   }
 
-  // O disco da vez fica no centro ao abrir e sempre que ele, o modo ou a
+  // O disco da vez (ou o fim, na jornada completa) fica à vista ao abrir e sempre que ele, o modo ou a
   // largura muda. No celular, a barra do navegador muda só a altura: aí a
   // fileira fica onde o usuário a deixou.
   useEffect(() => {
@@ -69,6 +70,13 @@ export function LinhaDoTempo({
 
   return (
     <section aria-labelledby="linha-titulo" className="min-w-0">
+      <button
+        type="button"
+        onClick={aoPular}
+        className="sr-only rounded-md border border-contorno font-semibold focus:not-sr-only focus:mb-3 focus:px-4 focus:py-2"
+      >
+        Pular a linha do tempo
+      </button>
       <div className="mb-5 flex min-h-11 items-center justify-between gap-4">
         <h2 id="linha-titulo" className="tipo-headline">
           Linha do tempo
@@ -96,13 +104,6 @@ export function LinhaDoTempo({
           </div>
         )}
       </div>
-      <button
-        type="button"
-        onClick={aoPular}
-        className="sr-only rounded-md border border-contorno font-semibold focus:not-sr-only focus:mb-3 focus:px-4 focus:py-2"
-      >
-        Pular a linha do tempo
-      </button>
       <ol
         ref={fileira}
         onScroll={medir}

@@ -37,7 +37,9 @@ function comNovo(atuais: AvisoNaTela[], novo: AvisoNaTela): AvisoNaTela[] {
 function desfazerTemDono(alvo: EventTarget | null): boolean {
   return (
     (alvo instanceof Element &&
-      alvo.closest('input, textarea, select, [contenteditable]') !== null) ||
+      alvo.closest(
+        'input:not([type=radio], [type=checkbox]), textarea, select, [contenteditable]',
+      ) !== null) ||
     document.querySelector('dialog[open]') !== null
   )
 }

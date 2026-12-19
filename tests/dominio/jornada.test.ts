@@ -138,6 +138,26 @@ describe('jornada: próximo disco (história 29)', () => {
     expect(proximo?.id).toBe('c')
   })
 
+  it('o seguinte é o que vira o próximo quando este for ouvido', () => {
+    const entrada = {
+      ...base,
+      discos: [
+        disco('a', '1990'),
+        disco('b', '1991'),
+        disco('c', '1992'),
+        disco('d', '1993'),
+      ],
+      comEscuta: new Set(['b']),
+      abandonados: new Set(['c']),
+    }
+    const { proximo, seguinte } = jornada(entrada)
+    expect([proximo?.id, seguinte?.id]).toEqual(['a', 'd'])
+
+    const depois = jornada({ ...entrada, comEscuta: new Set(['a', 'b']) })
+    expect(depois.proximo?.id).toBe('d')
+    expect(depois.seguinte).toBeNull()
+  })
+
   it('nunca é um disco ainda não lançado', () => {
     const { proximo } = jornada({
       ...base,

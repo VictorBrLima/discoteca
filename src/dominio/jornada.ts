@@ -38,6 +38,8 @@ export interface ProgressoDaJornada<T> {
   ouvidos: number
   total: number
   proximo: T | null
+  /** O que vira o próximo quando este for ouvido ou abandonado. */
+  seguinte: T | null
   /** O lugar do próximo na ordem (1 = o primeiro); null sem próximo. */
   posicao: number | null
   /** Os pulados: Abandonados do modo, sem escuta. */
@@ -70,7 +72,9 @@ export function jornada<T extends DiscoDaDiscografia>(
   )
 
   const semEscuta = contados.filter((d) => !comEscuta.has(d.id))
-  const proximo = semEscuta.find((d) => !abandonados.has(d.id)) ?? null
+  const [proximo = null, seguinte = null] = semEscuta.filter(
+    (d) => !abandonados.has(d.id),
+  )
 
   const estadoDe = (d: T): EstadoNaJornada => {
     if (comEscuta.has(d.id)) return 'ouvido'
@@ -84,6 +88,7 @@ export function jornada<T extends DiscoDaDiscografia>(
     ouvidos: contados.length - semEscuta.length,
     total: contados.length,
     proximo,
+    seguinte,
     posicao: proximo && contados.indexOf(proximo) + 1,
     abandonados: semEscuta.filter((d) => abandonados.has(d.id)).length,
   }

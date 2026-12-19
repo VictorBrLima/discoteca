@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
 import { Cache } from '../../src/api/cache'
@@ -335,6 +335,31 @@ describe('trocar de modo e parar (história 27, decisão 0021)', () => {
     expect(await coluna()).toHaveTextContent('1 ouvido')
   })
 
+  it('o aviso da troca diz o novo total, e Desfazer volta ao modo de antes', async () => {
+    await comecar()
+    const usuario = abrir('/jornada')
+    await usuario.click(await screen.findByRole('radio', { name: /^Completo/ }))
+    expect(
+      await screen.findByText('Modo Completo: a jornada tem 39 discos.'),
+    ).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () =>
+      expect(await coluna()).toHaveTextContent('Disco 1 de 9'),
+    )
+    expect(screen.getByRole('radio', { name: /^Essencial/ })).toBeChecked()
+  })
+
+  it('parar tira o aviso da troca de modo, que já não valeria', async () => {
+    await comecar()
+    const usuario = abrir('/jornada')
+    await usuario.click(await screen.findByRole('radio', { name: /^Completo/ }))
+    await screen.findByText(/^Modo Completo/)
+    await usuario.click(screen.getByRole('button', { name: 'Parar jornada' }))
+    await screen.findByText(/^Jornada de Radiohead parada/)
+    expect(screen.queryByText(/^Modo Completo/)).not.toBeInTheDocument()
+  })
+
   it('Parar jornada tira o progresso; Desfazer devolve', async () => {
     await comecar()
     await ouvir(PABLO_HONEY)
@@ -382,6 +407,25 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     expect(
       await screen.findByRole('button', { name: 'Começar jornada' }),
     ).toBeInTheDocument()
+  })
+
+  it('com a jornada completa, somem: o estilo já foi provado', async () => {
+    responderPopulares(faixasPopulares, albunsPopulares)
+    await comecar()
+    await ouvir(...DE_ESTUDIO.slice(0, -1).map((d) => d.id))
+    const usuario = abrir('/jornada')
+    expect(await bloco()).toBeInTheDocument()
+
+    await usuario.click(
+      screen.getByRole('button', { name: 'Marcar como ouvido' }),
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await within(await painel('Jornada')).findByRole('heading', {
+      name: 'Jornada completa',
+    })
+    expect(
+      screen.queryByRole('region', { name: 'Primeiras impressões' }),
+    ).not.toBeInTheDocument()
   })
 
   it('só com faixas, mostra as faixas', async () => {
@@ -457,6 +501,43 @@ describe('linha do tempo na aba Jornada', () => {
     ).toHaveTextContent('The Bends')
   })
 
+  describe('quando a fileira não cabe na tela', () => {
+    // O jsdom não mede nada: 2000px de discos numa janela sem largura.
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(2000)
+    })
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('pular vem antes das setas na ordem do Tab', async () => {
+      await comecar()
+      abrir('/jornada')
+      const dentro = await linha()
+      await dentro.findByRole('button', { name: 'Próximos discos' })
+      expect(
+        dentro
+          .getAllByRole('button')
+          .map((b) => b.getAttribute('aria-label') ?? b.textContent),
+      ).toEqual([
+        'Pular a linha do tempo',
+        'Discos anteriores',
+        'Próximos discos',
+      ])
+    })
+
+    it('a da jornada completa abre no fim, no último disco ouvido', async () => {
+      const rolar = vi.spyOn(Element.prototype, 'scrollTo')
+      await comecar()
+      await ouvir(...DE_ESTUDIO.map((d) => d.id))
+      abrir('/jornada')
+      await linha()
+      await waitFor(() =>
+        expect(rolar).toHaveBeenCalledWith({ left: 2000, behavior: 'instant' }),
+      )
+    })
+  })
+
   it('pelo teclado, dá para pular a lista e ir ao modo da jornada', async () => {
     await comecar()
     const usuario = abrir('/jornada')
@@ -470,6 +551,49 @@ describe('linha do tempo na aba Jornada', () => {
 describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
   const linkNaColuna = async () =>
     within(await coluna()).findByRole('link', { name: /^Ouvir no Spotify/ })
+
+  it('na aba Jornada, o botão fica só no disco da vez, não no cabeçalho', async () => {
+    await comecar()
+    await ouvir(PABLO_HONEY, THE_BENDS)
+    const usuario = abrir('/jornada')
+    expect(
+      await within(await painel('Jornada')).findByRole('link', {
+        name: 'Ouvir no Spotify: OK Computer',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(await coluna()).queryByRole('link', { name: /Spotify/ }),
+    ).not.toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('tab', { name: 'Discografia' }))
+    expect(await linkNaColuna()).toBeInTheDocument()
+  })
+
+  it('o link do disco seguinte já vem pronto, pedido depois do atual', async () => {
+    const pedidos: string[] = []
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', ({ request }) => {
+        pedidos.push(
+          new URL(request.url).searchParams.get('release-group') ?? '',
+        )
+        return HttpResponse.json(edicoesOkComputer)
+      }),
+    )
+    await comecar()
+    const usuario = abrir('/jornada')
+    await titulo('Pablo Honey')
+    await waitFor(() => expect(pedidos).toEqual([PABLO_HONEY, THE_BENDS]))
+
+    await usuario.click(
+      screen.getByRole('button', { name: 'Marcar como ouvido' }),
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await titulo('The Bends')
+    // Sem passar por "Buscando o link".
+    expect(
+      screen.getByRole('link', { name: 'Ouvir no Spotify: The Bends' }),
+    ).toBeInTheDocument()
+  })
 
   it('abre o mesmo disco em digital, sem aviso', async () => {
     await comecar()
