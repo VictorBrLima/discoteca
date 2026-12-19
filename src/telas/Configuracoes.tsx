@@ -55,9 +55,9 @@ export function Configuracoes() {
       {estado?.recusada && (
         <section
           aria-labelledby="armazenamento-titulo"
-          className="mt-10 flex max-w-[60ch] items-start gap-3 rounded-md border border-contorno px-5 py-4"
+          className="mt-10 flex max-w-[60ch] items-start gap-3 rounded-md border border-sulco-atual px-5 py-4"
         >
-          <IconeAlerta className="mt-0.5 size-5 text-erro" />
+          <IconeAlerta className="mt-0.5 size-5 flex-none text-sulco-atual" />
           <div>
             <h2 id="armazenamento-titulo" className="tipo-titulo">
               O navegador pode apagar seus dados

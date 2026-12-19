@@ -107,8 +107,9 @@ export function Layout() {
             <NavLink
               to="/configuracoes"
               aria-label="Configurações"
+              title="Configurações"
               className={({ isActive }) =>
-                `inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:ml-auto ${isActive ? 'text-tinta' : 'text-tinta-suave'}`
+                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:ml-auto ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
               }
             >
               <IconeEngrenagem />

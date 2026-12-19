@@ -227,7 +227,7 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
         <span id={idDaMedia} className="text-[13px] text-tinta-suave">
           Sua média
         </span>
-        <span className="font-cartaz text-[40px] leading-none font-extrabold">
+        <span className="tipo-numeral max-[760px]:text-[36px]">
           {media === null ? (
             <span aria-hidden="true">–</span>
           ) : (
