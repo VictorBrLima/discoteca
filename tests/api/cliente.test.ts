@@ -63,6 +63,31 @@ describe('cliente das APIs', () => {
     expect((await cache.ler(URL_DISCOGRAFIA))?.dado).toEqual(discografia)
   })
 
+  it('200 que não é JSON vira ErroApi "fora" e não vai para o cache', async () => {
+    const chamadas = responder(MB, () =>
+      HttpResponse.html('<html>Em manutenção</html>'),
+    )
+    await expect(pedirDiscografia()).rejects.toMatchObject({
+      name: 'ErroApi',
+      tipo: 'fora',
+      fonte: 'MusicBrainz',
+    })
+    expect(chamadas).toHaveLength(1)
+    expect(await cache.ler(URL_DISCOGRAFIA)).toBeUndefined()
+  })
+
+  it('200 que não é JSON com dado vencido guardado: serve o vencido e avisa', async () => {
+    responder(
+      MB,
+      () => HttpResponse.json(discografia),
+      () => HttpResponse.html('<html>Em manutenção</html>'),
+    )
+    await pedirDiscografia()
+    vi.setSystemTime(Date.now() + 8 * DIA)
+    const r = await pedirDiscografia()
+    expect(r).toMatchObject({ dado: discografia, vencido: true })
+  })
+
   it('discografia no prazo abre sem ir à rede (história 88)', async () => {
     const chamadas = responder(MB, () => HttpResponse.json(discografia))
     await pedirDiscografia()

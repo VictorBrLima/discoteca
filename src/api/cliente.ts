@@ -2,7 +2,7 @@
 // Ordem: cache → fila da fonte (se tiver) → novas tentativas → cache.
 
 import type { Cache, TipoDeDado } from './cache'
-import { ErroApi, type Fonte } from './erros'
+import { erroDaFalha, ErroApi, type Fonte } from './erros'
 import type { Fila, Prioridade } from './fila'
 import { comTentativas } from './tentativas'
 
@@ -20,6 +20,25 @@ export interface Pedido {
   /** Pedidos do mesmo grupo se substituem na fila (ex.: `'busca'`). */
   grupo?: string
   signal?: AbortSignal
+  /**
+   * O que fica da resposta, no cache e para quem pediu. Para respostas muito
+   * maiores do que o que a tela mostra.
+   */
+  resumir?: (resposta: unknown) => unknown
+}
+
+/**
+ * O corpo da resposta. Um 200 que não é JSON (página de manutenção, proxy, a
+ * verificação antirrobô do ListenBrainz) é a fonte fora do ar.
+ */
+async function lerJson(fonte: Fonte, resposta: Response): Promise<unknown> {
+  try {
+    return await resposta.json()
+  } catch (causa) {
+    if (causa instanceof SyntaxError)
+      throw new ErroApi('fora', fonte, resposta.status)
+    throw erroDaFalha(fonte, causa)
+  }
 }
 
 export interface Resultado<T> {
@@ -67,7 +86,7 @@ export function criarCliente({
 }: Dependencias): Cliente {
   return {
     async obter<T>(pedido: Pedido): Promise<Resultado<T>> {
-      const { fonte, url, tipo, prioridade, grupo, signal } = pedido
+      const { fonte, url, tipo, prioridade, grupo, signal, resumir } = pedido
 
       const guardado = await cache.ler<T>(url)
       // Dado no prazo: abre sem ir à rede (história 88).
@@ -86,7 +105,8 @@ export function criarCliente({
           signal,
           esperaBaseMs,
         })
-        const dado = (await resposta.json()) as T
+        const corpo = await lerJson(fonte, resposta)
+        const dado = (resumir ? resumir(corpo) : corpo) as T
         await cache.guardar(url, tipo, dado)
         return { dado, vencido: false }
       } catch (erro) {
