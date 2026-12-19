@@ -34,10 +34,11 @@ describe('normalizar', () => {
     expect(normalizar(daFixture(busca, 'Radiohead & Thom Yorke'))).toBe(
       'radiohead thom yorke',
     )
-    // Hífen Unicode (U+2010), vírgula e ponto no mesmo título.
-    expect(normalizar(daFixture(discografia, 'B‐Sides, Vol. 1'))).toBe(
-      'b sides vol 1',
-    )
+    // Hífen Unicode (U+2010), dois-pontos e vírgula no mesmo título.
+    expect(
+      normalizar(daFixture(discografia, '2016‐05‐27: Roundhouse, London, UK')),
+    ).toBe('2016 05 27 roundhouse london uk')
+    expect(normalizar('Vol. 1')).toBe('vol 1')
   })
 
   it('espaços repetidos e nas pontas somem', () => {

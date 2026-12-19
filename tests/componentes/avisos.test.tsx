@@ -297,6 +297,17 @@ describe('dois avisos', () => {
     expect(desfazer).toHaveBeenCalledOnce()
   })
 
+  it('Ctrl+Z vale com o foco num botão de opção, que não tem texto a desfazer', async () => {
+    const desfazer = vi.fn(() => Promise.resolve())
+    montarVarios(
+      [{ texto: 'Um.', desfazer }],
+      <input type="radio" aria-label="Completo" />,
+    )
+    await clicar('Um.')
+    await ctrlZ(screen.getByRole('radio', { name: 'Completo' }))
+    expect(desfazer).toHaveBeenCalledOnce()
+  })
+
   it('só o mais recente com Desfazer mostra o atalho', async () => {
     montarVarios([
       { texto: 'Um.', desfazer: vi.fn() },

@@ -4,32 +4,27 @@ import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
-import {
-  DialogoDeEscuta,
-  type ModoDoDialogo,
-} from '../../componentes/DialogoDeEscuta'
 import { IconeCoracao } from '../../componentes/icones'
 import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
+import {
+  RegistrarEscuta,
+  type EscutaAberta,
+} from '../../componentes/RegistrarEscuta'
 import { SuaNota } from '../../componentes/SuaNota'
-import type {
-  Escuta,
-  Nota,
-  RetratoDeAlbum,
-  SituacaoGuardada,
-} from '../../dados/banco'
+import type { Escuta, Nota, SituacaoGuardada } from '../../dados/banco'
 import {
   useRegistroDosDiscos,
   type RegistroDoDisco,
 } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
-import type { Desfazer, EscutaSalva } from '../../dados/registro'
+import type { Desfazer } from '../../dados/registro'
 import {
   contarPorTipo,
   filtrarPorTipos,
   TIPOS_PADRAO,
   type DiscoDoArtista,
 } from '../../dominio/discografia'
-import { hojeLocal, textoDaNota } from '../../dominio/registro'
+import { retratoDoDisco } from '../../dominio/registro'
 import type { TipoDeLancamento } from '../../dominio/tipos'
 import { nomeDoTipo, TIPOS_NOS_CHIPS } from './nomesDosTipos'
 import { useDiscografia } from './useDiscografia'
@@ -54,13 +49,6 @@ function resumo(quantos: number, padrao: boolean): string {
     : `${quantos} discos, em ordem de lançamento`
 }
 
-/** O diálogo de escuta aberto: o disco e, na edição, a escuta. */
-interface DialogoAberto {
-  modo: ModoDoDialogo
-  retrato: RetratoDeAlbum
-  escuta?: Escuta
-}
-
 /**
  * Aba Discografia (histórias 21 a 25, decisão 0017): a tabela dos release
  * groups em ordem de lançamento original. Por padrão, só os álbuns de
@@ -75,7 +63,7 @@ export function Discografia({ mbid, nome }: Props) {
   const chipDoPadrao = useRef<HTMLButtonElement>(null)
   const registro = useRegistro()
   const avisar = useAvisar()
-  const [dialogo, setDialogo] = useState<DialogoAberto>()
+  const [dialogo, setDialogo] = useState<EscutaAberta>()
   const discosLidos = consulta.data?.discos
   const doUsuario = useRegistroDosDiscos(discosLidos?.map((d) => d.id) ?? [])
 
@@ -83,7 +71,7 @@ export function Discografia({ mbid, nome }: Props) {
   useEffect(() => {
     if (!discosLidos || nome === undefined) return
     registro
-      .atualizarRetratos(discosLidos.map((d) => retratoDe(d, nome, mbid)))
+      .atualizarRetratos(discosLidos.map((d) => retratoDoDisco(d, nome, mbid)))
       .catch(() => {})
   }, [registro, discosLidos, nome, mbid])
 
@@ -107,7 +95,7 @@ export function Discografia({ mbid, nome }: Props) {
   if (discos.length === 0)
     return (
       <p className="text-tinta-suave">
-        O MusicBrainz não lista discos{nome ? ` de ${nome}` : ''}.
+        O MusicBrainz não lista discos oficiais{nome ? ` de ${nome}` : ''}.
       </p>
     )
   const contagem = contarPorTipo(discos)
@@ -132,7 +120,7 @@ export function Discografia({ mbid, nome }: Props) {
   }
 
   function acoesDe(disco: DiscoDoArtista, nome: string): AcoesDaLinha {
-    const retrato = retratoDe(disco, nome, mbid)
+    const retrato = retratoDoDisco(disco, nome, mbid)
     const titulo = disco.titulo
     return {
       guardar: (situacao) =>
@@ -229,7 +217,7 @@ export function Discografia({ mbid, nome }: Props) {
 
       {discos.length < total && (
         <p className="mb-4 text-sm text-tinta-suave">
-          O MusicBrainz lista {total} lançamentos; a Discoteca lê só{' '}
+          O MusicBrainz lista {total} lançamentos oficiais; a Discoteca lê só{' '}
           {discos.length}, e algum disco pode ficar de fora.
         </p>
       )}
@@ -289,95 +277,12 @@ export function Discografia({ mbid, nome }: Props) {
         </div>
       )}
       {dialogo && (
-        <DialogoDaLinha
+        <RegistrarEscuta
           aberto={dialogo}
           aoFechar={() => setDialogo(undefined)}
         />
       )}
     </section>
-  )
-}
-
-/** O disco como o registro guarda, com o nome do artista da página. */
-function retratoDe(
-  disco: DiscoDoArtista,
-  artista: string,
-  artistaId: string,
-): RetratoDeAlbum {
-  return {
-    albumId: disco.id,
-    titulo: disco.titulo,
-    artista,
-    artistaId,
-    ano: disco.ano,
-  }
-}
-
-/** O diálogo de escuta aberto por uma linha, com os avisos e o Desfazer. */
-function DialogoDaLinha({
-  aberto: { modo, retrato, escuta },
-  aoFechar,
-}: {
-  aberto: DialogoAberto
-  aoFechar: () => void
-}) {
-  const registro = useRegistro()
-  const avisar = useAvisar()
-  // O dia de hoje fica fixo enquanto o diálogo está aberto.
-  const [hoje] = useState(() => hojeLocal(new Date()))
-  const { titulo } = retrato
-  /** O aviso da escuta salva: diz também se Sua nota mudou junto. */
-  function avisarSalva(
-    id: string,
-    feito: string,
-    { desfazer, suaNota }: EscutaSalva,
-  ) {
-    const mudou = suaNota !== undefined
-    avisar({
-      texto: mudou
-        ? `${feito} Sua nota agora é ${textoDaNota(suaNota)}.`
-        : feito,
-      desfazer,
-      muda: [`escuta:${id}`, ...(mudou ? [`nota:${retrato.albumId}`] : [])],
-    })
-  }
-  return (
-    <DialogoDeEscuta
-      modo={modo}
-      retrato={retrato}
-      inicial={escuta}
-      hoje={hoje}
-      aoSalvar={async (dados) => {
-        if (escuta) {
-          avisarSalva(
-            escuta.id,
-            `Escuta de ${titulo} atualizada.`,
-            await registro.editarEscuta(escuta.id, dados),
-          )
-          return
-        }
-        const salva = await registro.registrarEscuta(retrato, dados)
-        avisarSalva(
-          salva.escuta.id,
-          modo === 'reescuta'
-            ? `Reescuta de ${titulo} registrada.`
-            : `Escuta de ${titulo} registrada.`,
-          salva,
-        )
-      }}
-      aoExcluir={
-        escuta &&
-        (async () => {
-          const desfazer = await registro.apagarEscuta(escuta.id)
-          avisar({
-            texto: `Escuta de ${titulo} apagada.`,
-            desfazer,
-            muda: [`escuta:${escuta.id}`],
-          })
-        })
-      }
-      aoFechar={aoFechar}
-    />
   )
 }
 

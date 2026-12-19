@@ -17,6 +17,7 @@ import { criarCliente } from '../../src/api/cliente'
 import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
 import indiceAtual from '../../src/api/indice-atual.json'
+import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
@@ -121,6 +122,7 @@ function abrirApp({
     musicbrainz: criarMusicBrainz(cliente),
     wikidata: criarWikidata(cliente),
     wikipedia: criarWikipedia(cliente),
+    listenbrainz: criarListenBrainz(cliente),
     avisoDeDemoraMs,
   }
   render(

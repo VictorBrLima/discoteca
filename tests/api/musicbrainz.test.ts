@@ -319,25 +319,23 @@ function servirDiscografia(
 }
 
 describe('discografia no MusicBrainz (F1-6)', () => {
-  it('traz todos os álbuns do artista, de 100 em 100', async () => {
+  it('traz os álbuns oficiais do artista, de 100 em 100', async () => {
     const pedidos = servirDiscografia(paginasDaRadiohead)
 
     const r = await mb.discografia(RADIOHEAD)
 
-    expect(r.dado.total).toBe(589)
-    expect(r.dado.grupos).toHaveLength(589)
-    expect(new Set(r.dado.grupos.map((g) => g.id)).size).toBe(589)
+    expect(r.dado.total).toBe(108)
+    expect(r.dado.grupos).toHaveLength(108)
+    expect(new Set(r.dado.grupos.map((g) => g.id)).size).toBe(108)
     expect(pedidos.map((u) => u.searchParams.get('offset'))).toEqual([
       '0',
       '100',
-      '200',
-      '300',
-      '400',
-      '500',
     ])
     for (const u of pedidos) {
       expect(u.searchParams.get('artist')).toBe(RADIOHEAD)
       expect(u.searchParams.get('limit')).toBe('100')
+      // Sem os que só têm edição pirata ou promocional (decisão 0023).
+      expect(u.searchParams.get('release-group-status')).toBe('website-default')
     }
     expect(r.dado.grupos.find((g) => g.title === 'OK Computer')).toMatchObject({
       'primary-type': 'Album',
@@ -381,8 +379,8 @@ describe('discografia no MusicBrainz (F1-6)', () => {
     const pedidos = servirDiscografia(paginasDaRadiohead)
     await mb.discografia(RADIOHEAD)
     const r = await mb.discografia(RADIOHEAD)
-    expect(pedidos).toHaveLength(6)
-    expect(r.dado.grupos).toHaveLength(589)
+    expect(pedidos).toHaveLength(2)
+    expect(r.dado.grupos).toHaveLength(108)
   })
 })
 

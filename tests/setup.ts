@@ -28,6 +28,12 @@ if (typeof HTMLDialogElement !== 'undefined') {
   }
 }
 
+// O jsdom não rola elementos: a posição da linha do tempo fica para as capturas.
+if (typeof Element !== 'undefined') {
+  Element.prototype.scrollTo ??= () => {}
+  Element.prototype.scrollBy ??= () => {}
+}
+
 // Testes nunca vão à rede: um pedido sem resposta gravada faz o teste falhar.
 beforeAll(() => servidor.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {

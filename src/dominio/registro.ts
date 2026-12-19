@@ -2,7 +2,28 @@
 // e 0019): situação calculada, dia e nota válidos, a escuta mais recente,
 // Sua nota e a nota média do artista. Funções puras; quem grava é src/dados.
 
-import type { Escuta, Nota, SituacaoGuardada } from '../dados/banco'
+import type {
+  Escuta,
+  Nota,
+  RetratoDeAlbum,
+  SituacaoGuardada,
+} from '../dados/banco'
+import { anoDe } from './datas'
+
+/** O disco como o registro guarda, com o nome do artista da página. */
+export function retratoDoDisco(
+  disco: { id: string; titulo: string; data?: string | null },
+  artista: string,
+  artistaId: string,
+): RetratoDeAlbum {
+  return {
+    albumId: disco.id,
+    titulo: disco.titulo,
+    artista,
+    artistaId,
+    ano: anoDe(disco.data),
+  }
+}
 
 /** A situação mostrada: a guardada, ou Ouvido quando há escuta. */
 export type Situacao = SituacaoGuardada | 'ouvido'

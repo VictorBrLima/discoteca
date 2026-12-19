@@ -26,13 +26,9 @@ describe('tipoDeLancamento (história 22)', () => {
   it('o tipo secundário vence o primário', () => {
     expect(tipoDeLancamento(doRadiohead('Hail to the Thief'))).toBe('estudio')
     expect(
-      tipoDeLancamento(
-        doRadiohead('1995‐06‐10: Cabaret Metro, Chicago, IL, USA'),
-      ),
+      tipoDeLancamento(doRadiohead('27 5 94: The Astoria London Live')),
     ).toBe('ao-vivo')
-    expect(
-      tipoDeLancamento(doRadiohead('Fond, but Not in Love: The B Sides')),
-    ).toBe('coletanea')
+    expect(tipoDeLancamento(doRadiohead('The Best Of'))).toBe('coletanea')
     expect(tipoDeLancamento(grupo('Album', 'Soundtrack'))).toBe('trilha')
     expect(
       tipoDeLancamento(doRadiohead('Greenhouse Effect vs. Radiohead')),
@@ -42,9 +38,9 @@ describe('tipoDeLancamento (história 22)', () => {
   })
 
   it('entre secundários, vale a ordem Live, Compilation, Soundtrack, Remix/DJ-mix, Demo', () => {
-    expect(
-      tipoDeLancamento(doRadiohead('Take Me Back: Live Recordings 2000–2018')),
-    ).toBe('ao-vivo')
+    expect(tipoDeLancamento(grupo('Album', 'Compilation', 'Live'))).toBe(
+      'ao-vivo',
+    )
     expect(tipoDeLancamento(doRadiohead('TKOL RMX 1 2 3 4 5 6 7'))).toBe(
       'coletanea',
     )

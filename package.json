@@ -10,6 +10,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest",
+    "e2e": "playwright test",
     "check": "oxlint && prettier --check . && tsc -b && vitest run",
     "formatar": "prettier --write ."
   },

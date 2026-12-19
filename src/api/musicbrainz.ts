@@ -285,8 +285,10 @@ export function criarMusicBrainz(cliente: Cliente) {
     },
 
     /**
-     * Todos os álbuns (release groups) do artista, de 100 em 100, até
-     * LIMITE_DA_DISCOGRAFIA. A ordem de lançamento fica com o domínio.
+     * Os álbuns (release groups) do artista, de 100 em 100, até
+     * LIMITE_DA_DISCOGRAFIA. Como no site do MusicBrainz, ficam de fora os que
+     * só têm edição pirata, promocional ou pseudo (decisão 0023). A ordem de
+     * lançamento fica com o domínio.
      */
     async discografia(
       mbid: string,
@@ -304,6 +306,7 @@ export function criarMusicBrainz(cliente: Cliente) {
           tipo: 'discografia',
           url: endereco('release-group', {
             artist: mbid,
+            'release-group-status': 'website-default',
             limit: '100',
             offset: String(grupos.length),
           }),

@@ -29,6 +29,9 @@
   --primario-tinta: #16130f;
   --sulco-atual: #e3b23c;
   --sulco-apagado: #4f473b;
+  /* O selo do centro dos sulcos e o furo, na cor do que está atrás. */
+  --sulco-selo: #2f45b5;
+  --sulco-furo: var(--fundo);
   --erro: #d9694c;
   --faixa-qa: #1c2142;
   /* Coração marcado, estrelas e o Desfazer do aviso invertido (DESIGN.md). */
@@ -84,6 +87,8 @@
   --color-primario-tinta: var(--primario-tinta);
   --color-sulco-atual: var(--sulco-atual);
   --color-sulco-apagado: var(--sulco-apagado);
+  --color-sulco-selo: var(--sulco-selo);
+  --color-sulco-furo: var(--sulco-furo);
   --color-erro: var(--erro);
   --color-faixa-qa: var(--faixa-qa);
   --color-coracao: var(--coracao);
@@ -146,6 +151,13 @@
   --destaque: #e3b23c;
   --superficie: #24379a;
   --superficie-elevada: #24379a;
+  --primario: #e3b23c;
+  --primario-hover: #edc25a;
+  --primario-tinta: #16130f;
+  --sulco-atual: #e3b23c;
+  --sulco-apagado: #7f8fdb;
+  --sulco-selo: #e3b23c;
+  --sulco-furo: #2f45b5;
   background: #2f45b5;
   color: var(--tinta);
 }

@@ -44,6 +44,15 @@ export function IconeCoracao({
   )
 }
 
+/** O triângulo de tocar, cheio. */
+export function IconeTocar({ className }: { className?: string }) {
+  return (
+    <Icone className={className} preenchido>
+      <path d="M8 5.5v13l10.5-6.5z" />
+    </Icone>
+  )
+}
+
 export function IconeMais({ className }: { className?: string }) {
   return (
     <Icone className={className}>
@@ -80,6 +89,15 @@ export function IconeVisto({ className }: { className?: string }) {
   return (
     <Icone className={className}>
       <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Icone>
+  )
+}
+
+/** Seta para a esquerda; para a direita, gire 180°. */
+export function IconeSeta({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="m15 18-6-6 6-6" />
     </Icone>
   )
 }

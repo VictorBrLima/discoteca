@@ -7,6 +7,7 @@ import { criarCliente } from './cliente'
 import { Fila } from './fila'
 import { criarIndice } from './indice'
 import indiceAtual from './indice-atual.json'
+import { criarListenBrainz } from './listenbrainz'
 import { criarMusicBrainz } from './musicbrainz'
 import { criarWikidata } from './wikidata'
 import { criarWikipedia } from './wikipedia'
@@ -28,6 +29,7 @@ export const cliente = criarCliente({
 })
 
 export const musicbrainz = criarMusicBrainz(cliente)
+export const listenbrainz = criarListenBrainz(cliente)
 export const wikidata = criarWikidata(cliente)
 export const wikipedia = criarWikipedia(cliente)
 

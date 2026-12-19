@@ -120,7 +120,7 @@ describe('contarPorTipo', () => {
   it('na Radiohead gravada, as coletâneas com outro tipo secundário contam pelo tipo que vence', () => {
     const contagem = contarPorTipo(discosDaDiscografia(radiohead))
 
-    // Primeira página de 100 (de 589), gravada em 16 dez 2026.
+    // Primeira página de 100 (de 108), gravada em 19 dez 2026.
     expect(contagem.get('estudio')).toBe(9)
     expect(contagem.get('ep')).toBe(8)
     expect(contagem.get('single')).toBe(39)

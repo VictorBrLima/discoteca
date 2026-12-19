@@ -14,6 +14,7 @@ import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
+import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
@@ -99,6 +100,9 @@ beforeEach(() => {
         },
       }),
     ),
+    http.get('https://api.listenbrainz.org/1/popularity/*', () =>
+      HttpResponse.json([]),
+    ),
     // Só o Radiohead e a Beyoncé existem; outro MBID responde 404.
     http.get('https://musicbrainz.org/ws/2/artist/:mbid', ({ params }) =>
       params.mbid === RADIOHEAD
@@ -136,6 +140,7 @@ function abrirApp(hash: string) {
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
         wikipedia: criarWikipedia(cliente),
+        listenbrainz: criarListenBrainz(cliente),
       }}
     />,
   )
@@ -245,13 +250,14 @@ describe('cabeçalho do artista (F1-6)', () => {
 })
 
 describe('abas do artista (decisão 0017)', () => {
-  it('abre na Visão geral; a Jornada só aparece na F1-8', async () => {
+  it('abre na Visão geral, com as quatro abas', async () => {
     abrirApp(`#/artista/${RADIOHEAD}`)
     await titulo()
 
     expect(abas().map((a) => a.textContent)).toEqual([
       'Visão geral',
       'Discografia',
+      'Jornada',
       'Biografia',
     ])
     expect(aba('Visão geral')).toHaveAttribute('aria-selected', 'true')
@@ -271,14 +277,12 @@ describe('abas do artista (decisão 0017)', () => {
     ).toBeInTheDocument()
   })
 
-  it('#/artista/<mbid>/jornada abre na Visão geral até a F1-8', async () => {
+  it('#/artista/<mbid>/jornada abre a Jornada', async () => {
     abrirApp(`#/artista/${RADIOHEAD}/jornada`)
     await titulo()
 
-    expect(aba('Visão geral')).toHaveAttribute('aria-selected', 'true')
-    await waitFor(() =>
-      expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}`),
-    )
+    expect(aba('Jornada')).toHaveAttribute('aria-selected', 'true')
+    expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}/jornada`)
   })
 
   it('uma aba que não existe mostra a página não encontrada', async () => {
@@ -306,13 +310,13 @@ describe('abas do artista (decisão 0017)', () => {
   it('setas, Home e End andam entre as abas; só a selecionada entra no Tab', async () => {
     const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
     await titulo()
-    expect(abas().map((a) => a.tabIndex)).toEqual([0, -1, -1])
+    expect(abas().map((a) => a.tabIndex)).toEqual([0, -1, -1, -1])
 
     aba('Visão geral').focus()
     await usuario.keyboard('{ArrowRight}')
     expect(aba('Discografia')).toHaveFocus()
     expect(aba('Discografia')).toHaveAttribute('aria-selected', 'true')
-    expect(abas().map((a) => a.tabIndex)).toEqual([-1, 0, -1])
+    expect(abas().map((a) => a.tabIndex)).toEqual([-1, 0, -1, -1])
 
     await usuario.keyboard('{End}')
     expect(aba('Biografia')).toHaveFocus()
@@ -559,7 +563,7 @@ describe('Discografia (histórias 21 a 25)', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('um chip por tipo, com a contagem; as contagens somam os 589 lançamentos', async () => {
+  it('um chip por tipo, com a contagem; as contagens somam os 108 lançamentos', async () => {
     abrirApp(`#/artista/${RADIOHEAD}/discografia`)
     await tabela()
 
@@ -570,14 +574,13 @@ describe('Discografia (histórias 21 a 25)', () => {
         .map((b) => b.getAttribute('aria-label')),
     ).toEqual([
       'Álbuns de estúdio, 9',
-      'EPs, 18',
-      'Singles, 63',
-      'Coletâneas, 63',
-      'Ao vivo, 395',
+      'EPs, 8',
+      'Singles, 39',
+      'Coletâneas, 9',
+      'Ao vivo, 22',
       'Trilhas sonoras, 2',
-      'Remixes, 26',
-      'Demos, 3',
-      'Outros, 10',
+      'Remixes, 15',
+      'Outros, 4',
     ])
   })
 
@@ -589,13 +592,13 @@ describe('Discografia (histórias 21 a 25)', () => {
 
     expect(chip(/^EPs/)).toHaveAttribute('aria-pressed', 'true')
     const titulos = linhas(t).map(([, disco]) => disco)
-    expect(titulos).toHaveLength(27)
+    expect(titulos).toHaveLength(17)
     const ep = titulos.indexOf('My Iron LungEP')
     expect(ep).toBeGreaterThan(titulos.indexOf('Pablo Honey'))
     expect(ep).toBeLessThan(titulos.indexOf('The Bends'))
     expect(linhas(t)[ep]).toEqual(['', 'My Iron LungEP', '1994'])
     expect(
-      screen.getByText('27 discos, em ordem de lançamento'),
+      screen.getByText('17 discos, em ordem de lançamento'),
     ).toBeInTheDocument()
   })
 
@@ -605,7 +608,7 @@ describe('Discografia (histórias 21 a 25)', () => {
     await usuario.click(chip(/^EPs/))
     await usuario.click(chip(/^Álbuns de estúdio/))
 
-    expect(linhas(t)).toHaveLength(18)
+    expect(linhas(t)).toHaveLength(8)
     await usuario.click(
       screen.getByRole('button', { name: 'Voltar ao padrão' }),
     )
@@ -633,7 +636,9 @@ describe('Discografia (histórias 21 a 25)', () => {
     abrirApp(`#/artista/${BEYONCE}/discografia`)
 
     expect(
-      await screen.findByText('O MusicBrainz não lista discos de Beyoncé.'),
+      await screen.findByText(
+        'O MusicBrainz não lista discos oficiais de Beyoncé.',
+      ),
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('group', { name: 'Mostrar' }),
@@ -662,7 +667,7 @@ describe('Discografia (histórias 21 a 25)', () => {
 
     expect(
       await screen.findByText(
-        'O MusicBrainz lista 700 lançamentos; a Discoteca lê só 600, e algum disco pode ficar de fora.',
+        'O MusicBrainz lista 700 lançamentos oficiais; a Discoteca lê só 600, e algum disco pode ficar de fora.',
       ),
     ).toBeInTheDocument()
   })

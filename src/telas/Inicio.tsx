@@ -1,9 +1,20 @@
+import { useEffect, useRef } from 'react'
 import { Sulcos } from '../componentes/Sulcos'
-import { ID_DO_CAMPO_DA_BUSCA } from '../componentes/busca/Busca'
+import { useJornadas } from '../dados/consultasDaJornada'
+import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
+import { BuscarUmArtista } from './BuscarUmArtista'
+import {
+  ContinueSuaJornada,
+  type JornadaEmAndamento,
+} from './ContinueSuaJornada'
+import { JornadasCompletas } from './JornadasCompletas'
 
-// Início sem dados: a busca fica no topo (F1-5); "Continue sua jornada" e
-// "Quero ouvir" entram na F1-8 e na F1-10. Até lá, o Início explica o ritual.
+// Início: com jornada em andamento, "Continue sua jornada" (história 80); as
+// completas vêm depois. Sem jornada nenhuma, explica o ritual. A busca fica no topo, e "Quero ouvir" entra na
+// F1-10.
+const SEM_JORNADA = Array<EstadoNaJornada>(12).fill('falta')
+
 const PASSOS = [
   {
     titulo: 'Escolha um artista',
@@ -22,23 +33,65 @@ const PASSOS = [
 
 export function Inicio() {
   useTituloDaPagina()
+  const jornadas = useJornadas()
+  const focoNoProvisorio = useRef(false)
+  const lendo = jornadas === undefined
 
+  // O Layout leva o foco ao título quando a tela abre. Se o banco ainda estava
+  // lendo, o foco passa do título provisório para o definitivo.
+  useEffect(() => {
+    if (lendo || !focoNoProvisorio.current) return
+    focoNoProvisorio.current = false
+    document.getElementById('inicio-titulo')?.focus()
+  }, [lendo])
+
+  if (lendo)
+    return (
+      <h1
+        tabIndex={-1}
+        className="sr-only"
+        onFocus={() => {
+          focoNoProvisorio.current = true
+        }}
+        onBlur={() => {
+          focoNoProvisorio.current = false
+        }}
+      >
+        Início
+      </h1>
+    )
+  const emAndamento = jornadas.filter(
+    (j): j is JornadaEmAndamento => j.proximo !== null,
+  )
+  const completas = jornadas.filter((j) => j.proximo === null)
+  if (emAndamento.length > 0)
+    return (
+      <>
+        <ContinueSuaJornada jornadas={emAndamento} />
+        {completas.length > 0 && <JornadasCompletas jornadas={completas} />}
+      </>
+    )
+  return completas.length > 0 ? (
+    <JornadasCompletas jornadas={completas} telaToda />
+  ) : (
+    <DiscoPorDisco />
+  )
+}
+
+/** Sem jornada: o que é a Discoteca e por onde começar. */
+function DiscoPorDisco() {
   return (
     <section aria-labelledby="inicio-titulo">
       <div className="grid items-center gap-x-12 md:grid-cols-[auto_minmax(0,40rem)] md:justify-start">
         {/* No computador, o disco fica à esquerda do texto, junto dele. */}
         <Sulcos
-          ouvidos={0}
-          atual={0}
-          total={12}
+          discos={SEM_JORNADA}
           tamanho={260}
           className="hidden md:block"
         />
         <div>
           <Sulcos
-            ouvidos={0}
-            atual={0}
-            total={12}
+            discos={SEM_JORNADA}
             tamanho={96}
             className="mb-6 md:hidden"
           />
@@ -52,27 +105,7 @@ export function Inicio() {
           <p className="mt-5 tipo-rotulo">
             Percorra a obra de um artista na ordem em que os discos saíram.
           </p>
-          {/* A busca é uma só, no topo: o botão só leva o foco até ela. */}
-          <button
-            type="button"
-            onClick={() =>
-              document.getElementById(ID_DO_CAMPO_DA_BUSCA)?.focus()
-            }
-            className="mt-6 inline-flex min-h-11 items-center gap-2.5 rounded-md border border-contorno px-[18px] tipo-rotulo transition-colors hover:border-tinta hover:bg-superficie"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-              className="size-5 flex-none fill-none stroke-current"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            >
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4 4" />
-            </svg>
-            Buscar um artista
-          </button>
+          <BuscarUmArtista className="mt-6" />
           <p className="mt-6 flex items-start gap-3 text-tinta-suave">
             <svg
               viewBox="0 0 24 24"

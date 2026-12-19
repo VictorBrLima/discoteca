@@ -1,7 +1,6 @@
 // A parte do usuário na camada local da busca (fase-1.md, Busca, "Camada
-// local"): discos com escuta, situação, nota ou ♥; artistas com Quero ouvir;
-// e os resultados abertos antes. As jornadas (F1-8) e as faixas com ♥ (F1-9)
-// entram nas entregas delas.
+// local"): discos com escuta, situação, nota ou ♥; artistas com jornada ou
+// Quero ouvir; e os resultados abertos antes. As faixas com ♥ entram na F1-9.
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import type {
@@ -9,6 +8,7 @@ import type {
   BuscaAberta,
   Escuta,
   ItemDaBiblioteca,
+  Jornada,
 } from '../../dados/banco'
 import { useBanco } from '../../dados/contextoBanco'
 import { normalizar } from '../../dominio/texto'
@@ -18,6 +18,7 @@ export interface RegistrosParaABusca {
   biblioteca: readonly ItemDaBiblioteca[]
   escutas: readonly Escuta[]
   artistas: readonly ArtistaQueroOuvir[]
+  jornadas: ReadonlyArray<Pick<Jornada, 'artistaId' | 'nome'>>
   abertas: readonly BuscaAberta[]
 }
 
@@ -45,11 +46,14 @@ export function montarItensDoUsuario(
     if (tipo === 'artista') juntar(artistas, item)
     else if (tipo === 'album') juntar(albuns, item)
   }
-  for (const { artistaId, retrato } of registros.artistas)
+  for (const { artistaId, nome } of [
+    ...registros.artistas.map((a) => ({ ...a, nome: a.retrato })),
+    ...registros.jornadas,
+  ])
     juntar(artistas, {
       mbid: artistaId,
-      nome: retrato,
-      nomeSemAcentos: normalizar(retrato),
+      nome,
+      nomeSemAcentos: normalizar(nome),
     })
   for (const { retrato } of [...registros.biblioteca, ...registros.escutas])
     juntar(albuns, {
@@ -77,6 +81,7 @@ export function useItensDoUsuario(): ItensDoUsuario {
         biblioteca: await banco.biblioteca.toArray(),
         escutas: await banco.escutas.toArray(),
         artistas: await banco.artistasQueroOuvir.toArray(),
+        jornadas: await banco.jornadas.toArray(),
         // O mais recente primeiro.
         abertas: await banco.buscasAbertas
           .orderBy('criadoEm')
