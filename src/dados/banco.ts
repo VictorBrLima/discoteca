@@ -4,6 +4,8 @@
 // com teste.
 
 import Dexie, { type EntityTable } from 'dexie'
+import type { DiscoDaDiscografia } from '../dominio/jornada'
+import type { Modo } from '../dominio/tipos'
 
 /** Cópia do álbum para exibir sem rede; a fonte continua o MusicBrainz. */
 export interface RetratoDeAlbum {
@@ -38,13 +40,19 @@ export interface Escuta {
   alteradoEm: string
 }
 
-export type ModoDaJornada = 'essencial' | 'completo' | 'arqueologo'
+export type ModoDaJornada = Modo
 
 export interface Jornada {
   artistaId: string
+  /** O nome do artista. */
+  nome: string
   modo: ModoDaJornada
   inicio: string
-  proximo?: RetratoDeAlbum
+  /**
+   * Todos os discos do artista, de todos os tipos, para calcular o próximo e
+   * o progresso sem rede (decisão 0021).
+   */
+  discos: DiscoDaDiscografia[]
   criadoEm: string
   alteradoEm: string
 }

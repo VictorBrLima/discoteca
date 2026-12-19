@@ -26,6 +26,19 @@ export function situacaoDoAlbum(
   return guardada ?? null
 }
 
+export interface ProgressoDaJornada<T> {
+  /** Os discos que entram no total: do modo, já lançados, em ordem. A linha
+   * do tempo, que mostra também os não lançados, usa `ordenarPorData`. */
+  contados: T[]
+  ouvidos: number
+  total: number
+  proximo: T | null
+  /** O lugar do próximo na ordem (1 = o primeiro); null sem próximo. */
+  posicao: number | null
+  /** Os pulados: Abandonados do modo, sem escuta. */
+  abandonados: number
+}
+
 /**
  * Os discos do modo já lançados, em ordem de lançamento; o progresso
  * (com escuta ÷ total) e o próximo disco: o mais antigo sem escuta e fora
@@ -38,14 +51,7 @@ export function jornada<T extends DiscoDaDiscografia>(entrada: {
   hoje: string
   comEscuta: ReadonlySet<string>
   abandonados: ReadonlySet<string>
-}): {
-  /** Os discos que entram no total: do modo, já lançados, em ordem. A linha
-   * do tempo, que mostra também os não lançados, usa `ordenarPorData`. */
-  contados: T[]
-  ouvidos: number
-  total: number
-  proximo: T | null
-} {
+}): ProgressoDaJornada<T> {
   const { modo, hoje, comEscuta, abandonados } = entrada
 
   const contados = ordenarPorData(
@@ -54,12 +60,15 @@ export function jornada<T extends DiscoDaDiscografia>(entrada: {
     ),
   )
 
+  const semEscuta = contados.filter((d) => !comEscuta.has(d.id))
+  const proximo = semEscuta.find((d) => !abandonados.has(d.id)) ?? null
+
   return {
     contados,
-    ouvidos: contados.filter((d) => comEscuta.has(d.id)).length,
+    ouvidos: contados.length - semEscuta.length,
     total: contados.length,
-    proximo:
-      contados.find((d) => !comEscuta.has(d.id) && !abandonados.has(d.id)) ??
-      null,
+    proximo,
+    posicao: proximo && contados.indexOf(proximo) + 1,
+    abandonados: semEscuta.filter((d) => abandonados.has(d.id)).length,
   }
 }

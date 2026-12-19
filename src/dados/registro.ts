@@ -3,6 +3,7 @@
 // grava numa transação e devolve o seu desfazer, que o aviso com Desfazer
 // chama. Nada grava sem uma chamada explícita (história 51).
 
+import type { DiscoDaDiscografia } from '../dominio/jornada'
 import {
   diaValido,
   escutaAtualizaSuaNota,
@@ -15,6 +16,8 @@ import type {
   BuscaAberta,
   Escuta,
   ItemDaBiblioteca,
+  Jornada,
+  ModoDaJornada,
   Nota,
   RetratoDaBusca,
   RetratoDeAlbum,
@@ -75,6 +78,22 @@ export interface Registro {
     artistaId: string,
     nome: string,
   ): Promise<{ marcado: boolean; desfazer: Desfazer }>
+  /** Uma jornada que já existe fica como está. */
+  comecarJornada(
+    jornada: Pick<Jornada, 'artistaId' | 'nome' | 'modo' | 'discos'>,
+  ): Promise<void>
+  trocarModo(artistaId: string, modo: ModoDaJornada): Promise<void>
+  /** Apaga só a jornada; escutas, notas, situações e ♥ ficam. */
+  pararJornada(artistaId: string): Promise<Desfazer>
+  /**
+   * Troca a lista de discos da jornada, se houver uma, pela discografia de
+   * agora. Uma lista vazia não apaga a que está guardada.
+   */
+  atualizarDiscosDaJornada(
+    artistaId: string,
+    nome: string,
+    discos: readonly DiscoDaDiscografia[],
+  ): Promise<void>
   /** Troca o retrato dos registros que já existem; não cria nenhum. */
   atualizarRetratos(retratos: readonly RetratoDeAlbum[]): Promise<void>
   /**
@@ -99,7 +118,7 @@ export function criarRegistro(
     'persistir' in dependencias
       ? dependencias.persistir
       : persistirNoNavegador()
-  const { biblioteca, escutas } = banco
+  const { biblioteca, escutas, jornadas } = banco
   let pedidoDePersistencia: Promise<void> | undefined
 
   /**
@@ -124,14 +143,20 @@ export function criarRegistro(
   /** Grava numa transação e devolve o desfazer, que volta só o que ela mudou. */
   async function gravar<T>(
     mudar: (instante: string) => Promise<T>,
-    chaves: { escutas?: string[]; biblioteca?: string[]; artistas?: string[] },
+    chaves: {
+      escutas?: string[]
+      biblioteca?: string[]
+      artistas?: string[]
+      jornadas?: string[]
+    },
   ): Promise<{ resultado: T; desfazer: Desfazer }> {
     const { artistasQueroOuvir: artistas } = banco
-    const tabelas = [escutas, biblioteca, artistas]
+    const tabelas = [escutas, biblioteca, artistas, jornadas]
     const ler = async () => ({
       escutas: await escutas.bulkGet(chaves.escutas ?? []),
       biblioteca: await biblioteca.bulkGet(chaves.biblioteca ?? []),
       artistas: await artistas.bulkGet(chaves.artistas ?? []),
+      jornadas: await jornadas.bulkGet(chaves.jornadas ?? []),
     })
     const { resultado, antes, depois } = await banco.transaction(
       'rw',
@@ -160,6 +185,14 @@ export function criarRegistro(
           antes.artistas,
           (i) =>
             agoraNoBanco.artistas[i]?.criadoEm === depois.artistas[i]?.criadoEm,
+        )
+        await restaurar(
+          jornadas,
+          chaves.jornadas ?? [],
+          antes.jornadas,
+          (i) =>
+            agoraNoBanco.jornadas[i]?.alteradoEm ===
+            depois.jornadas[i]?.alteradoEm,
         )
         await restaurar(
           biblioteca,
@@ -349,6 +382,53 @@ export function criarRegistro(
       return { marcado: resultado, desfazer }
     },
 
+    async comecarJornada({ artistaId, nome, modo, discos }) {
+      await gravar(
+        async (instante) => {
+          if (await jornadas.get(artistaId)) return
+          await jornadas.add({
+            artistaId,
+            nome,
+            modo,
+            inicio: instante,
+            discos: discos.map(discoGuardado),
+            criadoEm: instante,
+            alteradoEm: instante,
+          })
+        },
+        { jornadas: [artistaId] },
+      )
+    },
+
+    async trocarModo(artistaId, modo) {
+      await gravar(
+        (instante) =>
+          jornadas.update(artistaId, { modo, alteradoEm: instante }),
+        { jornadas: [artistaId] },
+      )
+    },
+
+    async pararJornada(artistaId) {
+      const { desfazer } = await gravar(() => jornadas.delete(artistaId), {
+        jornadas: [artistaId],
+      })
+      return desfazer
+    },
+
+    async atualizarDiscosDaJornada(artistaId, nome, discos) {
+      if (discos.length === 0) return
+      const novos = discos.map(discoGuardado)
+      await banco.transaction('rw', jornadas, async () => {
+        const atual = await jornadas.get(artistaId)
+        if (!atual) return
+        // Igual, não grava: cada gravação faz as telas lerem de novo.
+        const mudou =
+          atual.nome !== nome ||
+          JSON.stringify(atual.discos) !== JSON.stringify(novos)
+        if (mudou) await jornadas.update(artistaId, { nome, discos: novos })
+      })
+    },
+
     async guardarBuscaAberta(tipo, alvoId, retrato) {
       const criadoEm = agora().toISOString()
       const { buscasAbertas } = banco
@@ -382,6 +462,14 @@ export function criarRegistro(
     },
   }
 }
+
+/** Só o que a jornada usa, sempre na mesma ordem de campos. */
+const discoGuardado = (d: DiscoDaDiscografia): DiscoDaDiscografia => ({
+  id: d.id,
+  titulo: d.titulo,
+  data: d.data ?? null,
+  tipo: d.tipo,
+})
 
 const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
 const NOTA_INVALIDA = 'A nota vai de 0 a 5, em meias estrelas.'
