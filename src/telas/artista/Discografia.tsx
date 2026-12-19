@@ -388,7 +388,7 @@ function DialogoDaLinha({
  * tem largura fixa, para as estrelas começarem no mesmo ponto em toda linha.
  */
 const LINHA =
-  'border-b border-linha/60 max-[760px]:grid max-[760px]:grid-cols-[1.75rem_3rem_9.25rem_minmax(0,1fr)] max-[760px]:items-center max-[760px]:gap-x-3.5 max-[760px]:gap-y-2 max-[760px]:py-3 max-[480px]:grid-cols-[3rem_9.25rem_minmax(0,1fr)] max-[480px]:gap-x-3'
+  'border-b border-linha/60 max-[760px]:grid max-[760px]:grid-cols-[1.75rem_3rem_9.25rem_minmax(0,1fr)] max-[760px]:items-center max-[760px]:gap-x-3.5 max-[760px]:gap-y-2 max-[760px]:py-3 max-[480px]:grid-cols-[3rem_9.25rem_minmax(0,1fr)] max-[480px]:gap-x-3 max-[380px]:grid-cols-[3rem_7.75rem_minmax(0,1fr)] max-[380px]:gap-x-2 max-[340px]:gap-x-1.5'
 
 /** O que cada linha faz no registro; sem o nome do artista, nada. */
 interface AcoesDaLinha {
@@ -449,7 +449,7 @@ function LinhaDoDisco({
               aria-pressed={doUsuario.favorito}
               aria-label={`Favoritar o álbum ${disco.titulo}`}
               onClick={acoes.favoritar}
-              className={`relative ml-auto inline-flex size-9 flex-none items-center justify-center rounded-md transition-colors after:absolute after:-inset-1 hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
+              className={`relative ml-auto inline-flex size-9 flex-none items-center justify-center rounded-md transition-colors after:absolute after:-inset-y-1 after:right-0 after:-left-2 hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
                 doUsuario.favorito
                   ? 'text-coracao'
                   : 'text-tinta-suave hover:text-tinta'

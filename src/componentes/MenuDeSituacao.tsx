@@ -196,7 +196,8 @@ export function MenuDeSituacao({
       >
         <MarcaDaSituacao situacao={situacao} />
         {nome}
-        <IconeAbrir className="size-4 text-tinta-suave" />
+        {/* Em telas muito estreitas, o lugar da seta é da nota. */}
+        <IconeAbrir className="size-4 text-tinta-suave max-[380px]:hidden" />
       </button>
       {aberto && (
         <div
