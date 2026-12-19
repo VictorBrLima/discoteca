@@ -93,9 +93,11 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 27. Como ouvinte, quero trocar de modo a qualquer momento sem perder o que já ouvi, para aumentar ou reduzir a jornada no meio do caminho.
 28. Como ouvinte, quero ver o progresso como “ouvidos do modo ÷ total do modo”, para saber quanto falta.
 29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os que estão na situação Abandonado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
-30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) acima da jornada, para provar o estilo antes de encarar a discografia.
+30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) na aba Jornada, acima da linha do tempo ([0021](decisoes/0021-jornada-na-f1-8.md)), para provar o estilo antes de encarar a discografia.
 31. Como ouvinte, quero que as Primeiras impressões não apareçam quando não houver dados, sem mensagem de erro, para a tela não ficar poluída.
 32. Como ouvinte, quero que as Primeiras impressões funcionem sem eu criar conta nem colar chave em lugar nenhum.
+
+Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-na-f1-8.md).
 
 ### Álbum
 
@@ -233,7 +235,7 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 | F1-5 Busca | [#8](https://github.com/VictorBrLima/discoteca/issues/8) | Início com a busca e as abas Artistas e Álbuns | 1–9, 14, 15 | F1-3, F1-4, `DESIGN.md` (#6) | A camada “itens do usuário” começa vazia; F1-7 (escutas e status), F1-8 (jornadas) e F1-9 (♥) acrescentam suas fontes |
 | F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Visão geral com a ficha, Discografia e Biografia ([0017](decisoes/0017-pagina-do-artista.md)) | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso, “Começar jornada” e a aba Jornada na F1-8 |
 | F1-7 Banco local | [#10](https://github.com/VictorBrLima/discoteca/issues/10) | Esquema, escutas e reescutas, situação, Sua nota e ♥ do álbum, registro pela tabela da Discografia, nota média do artista, desfazer, Configurações com exportação, armazenamento persistente ([0019](decisoes/0019-registro-na-f1-7.md)) | 43–51, 68–72, 84 | F1-6 | ♥ das faixas na F1-9; coluna Crítica na F1-11 |
-| F1-8 Jornada | [#11](https://github.com/VictorBrLima/discoteca/issues/11) | Modos, progresso, próximo disco, Primeiras impressões, “Começar jornada”, “Continuar de onde parei” no Início | 18, 19, 26–32, 80 | F1-7 | — |
+| F1-8 Jornada | [#11](https://github.com/VictorBrLima/discoteca/issues/11) | Modos, progresso, próximo disco, Primeiras impressões, “Começar jornada”, “Continue sua jornada” no Início e Ouvir no Spotify no disco da vez ([0021](decisoes/0021-jornada-na-f1-8.md)) | 18, 19, 26–32, 80 | F1-7, #2 | — |
 | F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Edições, Spotify, ♥, +, Minhas Músicas e Listas, situação e ♥ no álbum, histórico de escutas com o diálogo de escuta da F1-7 | 33–42, 76–78 | F1-8, #2 | — |
 | F1-10 Biblioteca | [#14](https://github.com/VictorBrLima/discoteca/issues/14) | Tela, filtros, ordenação, fileira Quero ouvir no Início | 73–75, 79 | F1-9 | — |
 | F1-11 Você × crítica | [#15](https://github.com/VictorBrLima/discoteca/issues/15) | Notas e prêmios do Wikidata, revelação por pop-up e pela configuração | 52–54, 57–60 | F1-9, levantamento do Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13)) | — |
@@ -444,7 +446,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 | Tabela | Chave | Campos |
 | --- | --- | --- |
 | `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
-| `jornadas` | `artistaId` | `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `proximo` (retrato do próximo disco), `criadoEm`, `alteradoEm` |
+| `jornadas` | `artistaId` | `nome` (do artista), `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `discos` (a lista do artista: id, título, data e tipo), `criadoEm`, `alteradoEm` |
 | `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |
 | `listas` | `id` (UUID) | `nome`, `criadoEm`, `alteradoEm` |
@@ -466,7 +468,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - **Retrato de álbum:** título, artista, `artistaId`, ano original e `albumId`. A capa vem do Cover Art Archive pelo release group.
 - **Retrato de faixa:** título, posição e o retrato do álbum.
 - São cópias para exibir sem rede, gravadas quando o registro é criado e atualizadas sempre que o app recarrega o álbum. A fonte continua sendo o MusicBrainz, e vale o dado mais novo.
-- O retrato do próximo disco da jornada é recalculado ao registrar uma escuta e ao recarregar a discografia. Assim o “Continuar de onde parei” do Início não depende da rede.
+- A jornada guarda a lista de discos do artista, atualizada ao recarregar a discografia. O próximo disco e o progresso são calculados na leitura, com as escutas e as situações do momento. Assim o “Continue sua jornada” do Início não depende da rede ([0021](decisoes/0021-jornada-na-f1-8.md)).
 
 **♥**
 - o ♥ fica na gravação clicada, com o álbum e a edição;
@@ -546,7 +548,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 
 - **Início:**
   - a busca, com o menu de resultados em abas;
-  - “Continuar de onde parei”: o retrato do próximo disco de cada jornada;
+  - “Continue sua jornada”: o próximo disco de cada jornada em andamento;
   - a fileira Quero ouvir: discos e artistas, com Prioridade primeiro;
   - o lembrete de backup, quando for o caso.
 - **Artista:**
