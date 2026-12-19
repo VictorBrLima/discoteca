@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
 // Testes ponta a ponta (fase-1.md, Decisões de teste): `npm run e2e`, rodados
-// localmente antes de promover qa → main. Usam o Chrome instalado e o servidor
+// localmente antes de abrir o PR e de promover qa → main. Usam o Chrome instalado e o servidor
 // do `npm run dev`, que sobe se não estiver no ar: o Vite aceita um por
 // projeto. O navegador do teste começa vazio, sem os dados do Dev.
 const PORTA = 5173
