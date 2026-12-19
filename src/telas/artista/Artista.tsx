@@ -237,7 +237,9 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
       <button
         type="button"
         aria-pressed={queroOuvir}
-        aria-label={`Quero ouvir ${nome}`}
+        // Diz "este artista" para não confundir com a situação dos discos; no
+        // celular, só o nome acessível diz.
+        aria-label="Quero ouvir este artista"
         onClick={alternar}
         className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors ${
           queroOuvir
@@ -250,7 +252,9 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
         ) : (
           <MarcaDaSituacao situacao="quero-ouvir" />
         )}
-        Quero ouvir
+        <span>
+          Quero ouvir<span className="max-[760px]:hidden"> este artista</span>
+        </span>
       </button>
     </div>
   )

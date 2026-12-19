@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
@@ -115,6 +115,42 @@ describe('Configurações (F1-7, história 84)', () => {
         name: 'O navegador pode apagar seus dados',
       }),
     ).toBeInTheDocument()
+  })
+
+  it('diz que a importação ainda não existe', async () => {
+    abrirApp()
+
+    expect(
+      await screen.findByText(
+        /A importação chega numa próxima versão; guarde o arquivo\./,
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('recusado no primeiro registro, avisa uma vez, com link para cá', async () => {
+    const usuario = abrirApp('#/')
+    expect(screen.queryByText(/pode apagar/)).not.toBeInTheDocument()
+
+    // O que a primeira gravação deixa quando o navegador recusa.
+    await banco.configuracoes.put({ chave: 'persistencia', valor: 'recusada' })
+
+    expect(
+      await screen.findByText(
+        'Este navegador pode apagar seus registros se faltar espaço.',
+      ),
+    ).toBeInTheDocument()
+    await usuario.click(screen.getByRole('link', { name: 'Fazer backup' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Configurações' }),
+    ).toBeInTheDocument()
+
+    cleanup()
+    abrirApp('#/')
+    await screen.findByRole('link', { name: 'Configurações' })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(
+      screen.queryByText(/pode apagar seus registros/),
+    ).not.toBeInTheDocument()
   })
 
   it('com o armazenamento garantido, não há aviso', async () => {

@@ -911,7 +911,9 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
       'Sua nota de OK Computer: 5 de 5 estrelas',
     )
     expect(await banco.escutas.count()).toBe(1)
-    expect(aviso()).toHaveTextContent('Escuta de OK Computer registrada.')
+    expect(aviso()).toHaveTextContent(
+      'Escuta de OK Computer registrada. Sua nota agora é 5.',
+    )
 
     await usuario.click(
       within(aviso()).getByRole('button', { name: 'Desfazer' }),
@@ -1041,7 +1043,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
 describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
   const media = () => screen.findByRole('group', { name: 'Sua média' })
   const queroOuvir = () =>
-    screen.findByRole('button', { name: 'Quero ouvir Radiohead' })
+    screen.findByRole('button', { name: 'Quero ouvir este artista' })
 
   it('sem nenhuma nota, a média diz isso', async () => {
     abrirApp(`#/artista/${RADIOHEAD}`)

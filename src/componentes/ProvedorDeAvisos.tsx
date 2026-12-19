@@ -19,12 +19,16 @@ interface AvisoNaTela extends Aviso {
 const substitui = (novo: Aviso, antigo: Aviso) =>
   !!antigo.muda?.length && antigo.muda.every((m) => novo.muda?.includes(m))
 
-/** Põe o aviso novo; sem lugar, sai um sem Desfazer ou, se não há, o mais antigo. */
+/**
+ * Põe o aviso novo. Sem lugar, sai um sem botão nenhum ou, se não há, o mais
+ * antigo com Desfazer; o que tem link só aparece uma vez, e fica.
+ */
 function comNovo(atuais: AvisoNaTela[], novo: AvisoNaTela): AvisoNaTela[] {
   const ficam = atuais.filter((a) => !substitui(novo, a))
   while (ficam.length >= LIMITE_DE_AVISOS) {
-    const semDesfazer = ficam.findIndex((a) => !a.desfazer)
-    ficam.splice(Math.max(0, semDesfazer), 1)
+    const simples = ficam.findIndex((a) => !a.desfazer && !a.link)
+    const semLink = ficam.findIndex((a) => !a.link)
+    ficam.splice(Math.max(0, simples >= 0 ? simples : semLink), 1)
   }
   return [...ficam, novo]
 }
@@ -115,9 +119,12 @@ export function ProvedorDeAvisos({ children }: { children: ReactNode }) {
   )
 }
 
+const ESTILO_DA_ACAO =
+  'rounded-sm px-2.5 py-2 font-bold whitespace-nowrap text-desfazer underline underline-offset-3 hover:bg-desfazer-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desfazer'
+
 /** Um aviso e o relógio dele: parar um não para o outro. */
 function AvisoComTempo({
-  aviso: { numero, texto, desfazer },
+  aviso: { numero, texto, desfazer, link, duracao },
   comAtalho,
   aoDesfazer,
   aoAcabar,
@@ -130,7 +137,7 @@ function AvisoComTempo({
   // O mouse e o foco param o tempo separados: só volta a contar sem os dois.
   const [mouse, setMouse] = useState(false)
   const [foco, setFoco] = useState(false)
-  const restante = useRef(DURACAO_DO_AVISO)
+  const restante = useRef(duracao ?? DURACAO_DO_AVISO)
   const parado = mouse || foco
 
   useEffect(() => {
@@ -154,6 +161,16 @@ function AvisoComTempo({
       className="flex max-w-[min(640px,calc(100vw-48px))] items-center gap-4 rounded-md bg-tinta py-2.5 pr-2.5 pl-4 font-medium text-fundo shadow-aviso motion-safe:animate-aviso max-[760px]:max-w-none"
     >
       <p className="min-w-0 py-2">{texto}</p>
+      {link && (
+        // Fora do roteador: o endereço com # basta para trocar de tela.
+        <a
+          href={link.href}
+          onClick={() => aoAcabar(numero)}
+          className={`ml-auto ${ESTILO_DA_ACAO}`}
+        >
+          {link.texto}
+        </a>
+      )}
       {desfazer && (
         <span className="ml-auto flex flex-none items-center gap-2">
           {comAtalho && (
@@ -167,7 +184,7 @@ function AvisoComTempo({
               comAtalho ? (NO_MAC ? 'Meta+Z' : 'Control+Z') : undefined
             }
             onClick={aoDesfazer}
-            className="rounded-sm px-2.5 py-2 font-bold whitespace-nowrap text-desfazer underline underline-offset-3 hover:bg-desfazer-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-desfazer"
+            className={ESTILO_DA_ACAO}
           >
             Desfazer
           </button>

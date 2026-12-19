@@ -27,6 +27,9 @@ interface Props {
   aoSalvar: (nota: Nota | undefined) => Promise<Desfazer>
 }
 
+const ESTILO_DO_BOTAO =
+  'inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold transition-colors hover:bg-superficie-elevada focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque max-[760px]:min-h-11'
+
 export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
   const avisar = useAvisar()
   const [aberto, setAberto] = useState(false)
@@ -95,7 +98,10 @@ export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
   }
 
   function teclar(evento: KeyboardEvent) {
-    if (evento.key === 'Escape' || evento.key === 'Enter') {
+    // Enter nas estrelas fecha; nos botões, aperta o botão.
+    const nasEstrelas =
+      (evento.target as Element).closest('[role="slider"]') !== null
+    if (evento.key === 'Escape' || (evento.key === 'Enter' && nasEstrelas)) {
       evento.preventDefault()
       fechar()
     }
@@ -104,6 +110,12 @@ export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
   // O toque numa estrela já salvou: o painel fecha.
   function clicar(evento: MouseEvent) {
     if ((evento.target as Element).closest('[data-valor]')) fechar()
+  }
+
+  /** Dar 0 e Tirar nota: salvam e fecham, como o toque numa estrela. */
+  function escolher(nova: Nota | undefined) {
+    void mudar(nova)
+    fechar()
   }
 
   // O Tab para fora do painel o fecha.
@@ -157,6 +169,27 @@ export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
             >
               {valor === undefined ? 'Sem nota' : textoDaNota(valor)}
             </output>
+          </div>
+          {/* Com o toque, o 0 e a nota vazia não têm estrela para tocar. */}
+          <div className="-mx-2 -mb-1 flex gap-1 border-t border-linha pt-2">
+            {valor !== 0 && (
+              <button
+                type="button"
+                onClick={() => escolher(0)}
+                className={ESTILO_DO_BOTAO}
+              >
+                Dar 0
+              </button>
+            )}
+            {valor !== undefined && (
+              <button
+                type="button"
+                onClick={() => escolher(undefined)}
+                className={ESTILO_DO_BOTAO}
+              >
+                Tirar nota
+              </button>
+            )}
           </div>
         </div>
       )}

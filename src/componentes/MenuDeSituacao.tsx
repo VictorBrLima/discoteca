@@ -84,6 +84,7 @@ export function MenuDeSituacao({
 }) {
   const [aberto, setAberto] = useState(false)
   const idDoMenu = useId()
+  const idDaNota = useId()
   const embrulho = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
   const itens = useRef<(HTMLButtonElement | null)[]>([])
@@ -199,35 +200,50 @@ export function MenuDeSituacao({
       </button>
       {aberto && (
         <div
-          id={idDoMenu}
-          role="menu"
-          aria-label={`Situação de ${titulo}`}
           ref={menu}
           style={posicao}
-          onKeyDown={teclarNoMenu}
           className="z-40 min-w-60 rounded-md border border-linha bg-superficie py-1 shadow-menu"
         >
-          {opcoes.map((opcao, i) => (
-            <button
-              key={opcao.nome}
-              ref={(el) => {
-                itens.current[i] = el
-              }}
-              type="button"
-              role={opcao.marcada === undefined ? 'menuitem' : 'menuitemradio'}
-              aria-checked={opcao.marcada}
-              tabIndex={-1}
-              onClick={() => {
-                opcao.escolher()
-                fechar()
-              }}
-              className={`flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm text-tinta hover:bg-superficie-elevada focus:bg-superficie-elevada focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-destaque ${opcao.nome === 'Sem situação' ? 'mt-1 border-t border-linha' : ''}`}
+          <div
+            id={idDoMenu}
+            role="menu"
+            aria-label={`Situação de ${titulo}`}
+            aria-describedby={situacao === 'ouvido' ? idDaNota : undefined}
+            onKeyDown={teclarNoMenu}
+          >
+            {opcoes.map((opcao, i) => (
+              <button
+                key={opcao.nome}
+                ref={(el) => {
+                  itens.current[i] = el
+                }}
+                type="button"
+                role={
+                  opcao.marcada === undefined ? 'menuitem' : 'menuitemradio'
+                }
+                aria-checked={opcao.marcada}
+                tabIndex={-1}
+                onClick={() => {
+                  opcao.escolher()
+                  fechar()
+                }}
+                className={`flex min-h-10 w-full items-center gap-2.5 px-3 text-left text-sm text-tinta hover:bg-superficie-elevada focus:bg-superficie-elevada focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-destaque ${opcao.nome === 'Sem situação' ? 'mt-1 border-t border-linha' : ''}`}
+              >
+                {opcao.marca}
+                <span className="flex-1">{opcao.nome}</span>
+                {opcao.marcada && <IconeVisto className="size-4" />}
+              </button>
+            ))}
+          </div>
+          {/* Fora do role="menu", que só aceita itens. */}
+          {situacao === 'ouvido' && (
+            <p
+              id={idDaNota}
+              className="mt-1 max-w-60 border-t border-linha px-3 pt-2.5 pb-2 text-[13px] leading-snug text-tinta-suave"
             >
-              {opcao.marca}
-              <span className="flex-1">{opcao.nome}</span>
-              {opcao.marcada && <IconeVisto className="size-4" />}
-            </button>
-          ))}
+              Ouvido vem das suas escutas. Para mudar, apague a escuta.
+            </p>
+          )}
         </div>
       )}
     </div>

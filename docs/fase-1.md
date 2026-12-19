@@ -452,7 +452,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 | `linksSpotify` | `edicaoId` | `albumId`, `url`, `criadoEm` |
 | `revelacoes` | `alvo` (`disco:<id>` ou `artista:<id>`) | `criadoEm` |
 | `buscasAbertas` | `id` (UUID) | `tipo` (`artista`, `album` ou `musica`), `alvoId`, `retrato`, `criadoEm` |
-| `configuracoes` | `chave` | `valor`: `sempreMostrarCritica`, `ultimaExportacao`, `lembreteAdiadoAte`, `persistencia` |
+| `configuracoes` | `chave` | `valor`: `sempreMostrarCritica`, `ultimaExportacao`, `lembreteAdiadoAte`, `persistencia`, `avisoDeArmazenamento` |
 
 **Identificadores e datas**
 - Registros que podem se repetir (escutas, favoritas, listas, itens de lista, buscas abertas) usam UUID (`crypto.randomUUID()`).

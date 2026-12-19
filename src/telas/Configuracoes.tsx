@@ -81,7 +81,8 @@ export function Configuracoes() {
         <p className="mt-4">
           Um arquivo JSON com tudo o que você registrou: escutas, notas,
           resenhas, situações, ♥ e os artistas que quer ouvir. O cache das
-          consultas não entra.
+          consultas não entra. A importação chega numa próxima versão; guarde o
+          arquivo.
         </p>
         {estado && (
           <p className="mt-2 text-tinta-suave">

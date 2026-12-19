@@ -201,6 +201,41 @@ describe('dois avisos', () => {
     expect(regiao()).toHaveTextContent('Quatro.')
   })
 
+  it('um aviso com link dura o que pede e não sai para dar lugar', async () => {
+    montarVarios([
+      {
+        texto: 'Seus dados correm risco.',
+        link: { texto: 'Ver', href: '#/configuracoes' },
+        duracao: 15000,
+      },
+      { texto: 'Um.', desfazer: vi.fn() },
+      { texto: 'Dois.', desfazer: vi.fn() },
+    ])
+    await clicar('Seus dados correm risco.')
+    await clicar('Um.')
+    await clicar('Dois.')
+
+    expect(screen.getByRole('link', { name: 'Ver' })).toHaveAttribute(
+      'href',
+      '#/configuracoes',
+    )
+    expect(regiao()).not.toHaveTextContent('Um.')
+    expect(regiao()).toHaveTextContent('Dois.')
+    passar(14000)
+    expect(regiao()).toHaveTextContent('Seus dados correm risco.')
+    passar(1100)
+    expect(regiao()).toHaveTextContent('')
+  })
+
+  it('o link tira o aviso da tela', async () => {
+    montarVarios([
+      { texto: 'Risco.', link: { texto: 'Ver', href: '#/configuracoes' } },
+    ])
+    await clicar('Risco.')
+    await act(async () => fireEvent.click(screen.getByRole('link')))
+    expect(regiao()).toHaveTextContent('')
+  })
+
   it('o que muda as mesmas coisas substitui o anterior', async () => {
     montarVarios([
       { texto: 'Nota 3.', desfazer: vi.fn(), muda: ['nota:a'] },

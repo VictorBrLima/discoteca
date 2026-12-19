@@ -81,6 +81,17 @@ describe('registrarEscuta', () => {
     expect(await banco.escutas.count()).toBe(0)
   })
 
+  it('diz a nova Sua nota só quando a escuta a mudou', async () => {
+    const registrar = async (data: string, nota?: 0 | 3 | 4) =>
+      (await registro.registrarEscuta(OK_COMPUTER, { data, nota })).suaNota
+
+    expect(await registrar('2026-12-10', 3)).toBe(3)
+    expect(await registrar('2026-12-11', 3)).toBeUndefined()
+    expect(await registrar('2026-12-12')).toBeUndefined()
+    expect(await registrar('2026-12-01', 4)).toBeUndefined()
+    expect(await registrar('2026-12-13', 0)).toBe(0)
+  })
+
   it('uma escuta antiga registrada agora não muda Sua nota', async () => {
     await registro.registrarEscuta(OK_COMPUTER, {
       data: '2026-12-16',
@@ -120,10 +131,11 @@ describe('editarEscuta e apagarEscuta', () => {
       resenha: 'Frio.',
     })
 
-    const desfazer = await registro.editarEscuta(escuta.id, {
+    const { desfazer, suaNota: nova } = await registro.editarEscuta(escuta.id, {
       data: '2026-12-14',
       nota: 4,
     })
+    expect(nova).toBe(4)
 
     const editada = await banco.escutas.get(escuta.id)
     expect(editada).toMatchObject({ data: '2026-12-14', nota: 4 })

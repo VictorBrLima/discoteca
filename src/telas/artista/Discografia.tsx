@@ -22,14 +22,14 @@ import {
   type RegistroDoDisco,
 } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
-import type { Desfazer } from '../../dados/registro'
+import type { Desfazer, EscutaSalva } from '../../dados/registro'
 import {
   contarPorTipo,
   filtrarPorTipos,
   TIPOS_PADRAO,
   type DiscoDoArtista,
 } from '../../dominio/discografia'
-import { hojeLocal } from '../../dominio/registro'
+import { hojeLocal, textoDaNota } from '../../dominio/registro'
 import type { TipoDeLancamento } from '../../dominio/tipos'
 import { nomeDoTipo, TIPOS_NOS_CHIPS } from './nomesDosTipos'
 import { useDiscografia } from './useDiscografia'
@@ -324,11 +324,21 @@ function DialogoDaLinha({
   // O dia de hoje fica fixo enquanto o diálogo está aberto.
   const [hoje] = useState(() => hojeLocal(new Date()))
   const { titulo } = retrato
-  /** O que salvar ou apagar a escuta muda: ela e, com nota, Sua nota. */
-  const muda = (id: string, nota?: Nota) =>
-    nota === undefined
-      ? [`escuta:${id}`]
-      : [`escuta:${id}`, `nota:${retrato.albumId}`]
+  /** O aviso da escuta salva: diz também se Sua nota mudou junto. */
+  function avisarSalva(
+    id: string,
+    feito: string,
+    { desfazer, suaNota }: EscutaSalva,
+  ) {
+    const mudou = suaNota !== undefined
+    avisar({
+      texto: mudou
+        ? `${feito} Sua nota agora é ${textoDaNota(suaNota)}.`
+        : feito,
+      desfazer,
+      muda: [`escuta:${id}`, ...(mudou ? [`nota:${retrato.albumId}`] : [])],
+    })
+  }
   return (
     <DialogoDeEscuta
       modo={modo}
@@ -337,26 +347,21 @@ function DialogoDaLinha({
       hoje={hoje}
       aoSalvar={async (dados) => {
         if (escuta) {
-          const desfazer = await registro.editarEscuta(escuta.id, dados)
-          avisar({
-            texto: `Escuta de ${titulo} atualizada.`,
-            desfazer,
-            muda: muda(escuta.id, dados.nota),
-          })
+          avisarSalva(
+            escuta.id,
+            `Escuta de ${titulo} atualizada.`,
+            await registro.editarEscuta(escuta.id, dados),
+          )
           return
         }
-        const { escuta: nova, desfazer } = await registro.registrarEscuta(
-          retrato,
-          dados,
+        const salva = await registro.registrarEscuta(retrato, dados)
+        avisarSalva(
+          salva.escuta.id,
+          modo === 'reescuta'
+            ? `Reescuta de ${titulo} registrada.`
+            : `Escuta de ${titulo} registrada.`,
+          salva,
         )
-        avisar({
-          texto:
-            modo === 'reescuta'
-              ? `Reescuta de ${titulo} registrada.`
-              : `Escuta de ${titulo} registrada.`,
-          desfazer,
-          muda: muda(nova.id, dados.nota),
-        })
       }}
       aoExcluir={
         escuta &&
@@ -365,7 +370,7 @@ function DialogoDaLinha({
           avisar({
             texto: `Escuta de ${titulo} apagada.`,
             desfazer,
-            muda: muda(escuta.id, escuta.nota),
+            muda: [`escuta:${escuta.id}`],
           })
         })
       }

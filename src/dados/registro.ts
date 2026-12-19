@@ -38,6 +38,12 @@ export interface DadosDaEscuta {
   resenha?: string
 }
 
+export interface EscutaSalva {
+  desfazer: Desfazer
+  /** A nova Sua nota, só quando salvar a escuta a mudou (decisão 0019). */
+  suaNota?: Nota
+}
+
 /** Como ficou o pedido de armazenamento persistente (configuração `persistencia`). */
 export type Persistencia = 'concedida' | 'recusada' | 'indisponivel'
 
@@ -52,8 +58,8 @@ export interface Registro {
   registrarEscuta(
     retrato: RetratoDeAlbum,
     dados: DadosDaEscuta,
-  ): Promise<{ escuta: Escuta; desfazer: Desfazer }>
-  editarEscuta(id: string, dados: DadosDaEscuta): Promise<Desfazer>
+  ): Promise<{ escuta: Escuta } & EscutaSalva>
+  editarEscuta(id: string, dados: DadosDaEscuta): Promise<EscutaSalva>
   apagarEscuta(id: string): Promise<Desfazer>
   /** undefined tira a situação. */
   definirSituacao(
@@ -183,17 +189,26 @@ export function criarRegistro(
     return novo
   }
 
-  /** Depois de salvar uma escuta: Sua nota segue a mais recente (0019). */
-  async function seguirSuaNota(escuta: Escuta, instante: string) {
+  /**
+   * Depois de salvar uma escuta: Sua nota segue a mais recente (0019).
+   * Devolve a nova nota, ou undefined se ela já era essa ou não muda.
+   */
+  async function seguirSuaNota(
+    escuta: Escuta,
+    instante: string,
+  ): Promise<Nota | undefined> {
     const doDisco = await escutas
       .where('albumId')
       .equals(escuta.albumId)
       .toArray()
-    if (escutaAtualizaSuaNota(doDisco, escuta))
-      await mudarItem(escuta.retrato, instante, (item) => ({
-        ...item,
-        nota: escuta.nota,
-      }))
+    if (!escutaAtualizaSuaNota(doDisco, escuta)) return undefined
+    const anterior = (await biblioteca.get(escuta.albumId))?.nota
+    if (anterior === escuta.nota) return undefined
+    await mudarItem(escuta.retrato, instante, (item) => ({
+      ...item,
+      nota: escuta.nota,
+    }))
+    return escuta.nota
   }
 
   function validar(dados: DadosDaEscuta) {
@@ -232,19 +247,18 @@ export function criarRegistro(
             alteradoEm: instante,
           }
           await escutas.add(escuta)
-          await seguirSuaNota(escuta, instante)
-          return escuta
+          return { escuta, suaNota: await seguirSuaNota(escuta, instante) }
         },
         { escutas: [id], biblioteca: [retrato.albumId] },
       )
-      return { escuta: resultado, desfazer }
+      return { ...resultado, desfazer }
     },
 
     async editarEscuta(id, dados) {
       validar(dados)
       const atual = await escutas.get(id)
       if (!atual) throw new Error('Esta escuta não existe mais.')
-      const { desfazer } = await gravar(
+      const { resultado, desfazer } = await gravar(
         async (instante) => {
           const { nota: _nota, resenha: _resenha, ...resto } = atual
           const editada: Escuta = {
@@ -253,11 +267,11 @@ export function criarRegistro(
             alteradoEm: instante,
           }
           await escutas.put(editada)
-          await seguirSuaNota(editada, instante)
+          return seguirSuaNota(editada, instante)
         },
         { escutas: [id], biblioteca: [atual.albumId] },
       )
-      return desfazer
+      return { desfazer, suaNota: resultado }
     },
 
     async apagarEscuta(id) {

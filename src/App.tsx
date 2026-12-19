@@ -7,6 +7,7 @@ import {
   useFontesDaBusca,
   type FontesDaBusca,
 } from './componentes/busca/fontes'
+import { AvisoDeArmazenamento } from './componentes/AvisoDeArmazenamento'
 import { ProvedorDeAvisos } from './componentes/ProvedorDeAvisos'
 import { criarClienteDeConsultas } from './consultas'
 import { BancoDoUsuario } from './dados/banco'
@@ -42,6 +43,7 @@ export function App({ ambiente, roteador, busca, banco }: Props) {
             <QueryClientProvider client={consultas}>
               <ProvedorDeAvisos>
                 <RouterProvider router={roteador} />
+                <AvisoDeArmazenamento />
               </ProvedorDeAvisos>
             </QueryClientProvider>
           </ContextoBusca>

@@ -80,6 +80,16 @@ describe('MenuDeSituacao num disco ainda não ouvido', () => {
 })
 
 describe('MenuDeSituacao num disco Ouvido', () => {
+  it('explica de onde vem o Ouvido e como mudar', async () => {
+    const { usuario } = montar('ouvido')
+
+    await usuario.click(gatilho())
+
+    expect(menu()).toHaveAccessibleDescription(
+      'Ouvido vem das suas escutas. Para mudar, apague a escuta.',
+    )
+  })
+
   it('oferece só a reescuta e a edição da última escuta', async () => {
     const { usuario, aoRegistrar, aoEditarUltima } = montar('ouvido')
 

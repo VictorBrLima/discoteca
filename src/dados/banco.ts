@@ -133,6 +133,7 @@ export interface Configuracao {
     | 'ultimaExportacao'
     | 'lembreteAdiadoAte'
     | 'persistencia'
+    | 'avisoDeArmazenamento'
   valor: unknown
 }
 

@@ -16,6 +16,10 @@ export interface Aviso {
    * já não valeria.
    */
   muda?: readonly string[]
+  /** Para onde ir a partir do aviso; o aviso com link não sai para dar lugar. */
+  link?: { texto: string; href: string }
+  /** Milissegundos na tela; sem ela, DURACAO_DO_AVISO. */
+  duracao?: number
 }
 
 export const ContextoAvisos = createContext<((aviso: Aviso) => void) | null>(
