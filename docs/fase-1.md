@@ -619,7 +619,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - títulos de seção em português e em inglês caem na parte certa, e o resto vai para “Mais”;
   - um ♥ dado numa edição aparece em outra que tenha a mesma gravação;
   - o “Na época” com dados parciais mostra só o que tem.
-- **Playwright:** um fluxo completo (buscar artista → começar jornada → marcar como ouvido → ver o próximo disco), rodado localmente antes de promover `qa → main`.
+- **Playwright:** um fluxo completo (buscar artista → começar jornada → marcar como ouvido → ver o próximo disco), rodado localmente antes de abrir o PR de cada entrega e de promover `qa → main`.
 - **Integração contínua:** os testes rodam em cada pull request pelo GitHub Actions.
 
 ## Notas
