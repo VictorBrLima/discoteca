@@ -102,8 +102,12 @@ export function criarRegistro(
   const { biblioteca, escutas } = banco
   let pedidoDePersistencia: Promise<void> | undefined
 
-  /** Pede uma vez, na primeira gravação; o resultado fica nas configurações. */
-  function garantirPersistencia(): Promise<void> {
+  /**
+   * Pede uma vez, na primeira gravação; o resultado fica nas configurações.
+   * Ninguém espera por ele: o Firefox pergunta à pessoa, e o registro já está
+   * gravado. Se guardar a resposta falha, a próxima gravação pede de novo.
+   */
+  function garantirPersistencia() {
     pedidoDePersistencia ??= (async () => {
       if (await banco.configuracoes.get('persistencia')) return
       const valor: Persistencia = !persistir
@@ -112,8 +116,9 @@ export function criarRegistro(
           ? 'concedida'
           : 'recusada'
       await banco.configuracoes.put({ chave: 'persistencia', valor })
-    })()
-    return pedidoDePersistencia
+    })().catch(() => {
+      pedidoDePersistencia = undefined
+    })
   }
 
   /** Grava numa transação e devolve o desfazer, que volta só o que ela mudou. */
@@ -137,7 +142,7 @@ export function criarRegistro(
         return { resultado, antes, depois: await ler() }
       },
     )
-    await garantirPersistencia()
+    garantirPersistencia()
     const desfazer = () =>
       banco.transaction('rw', tabelas, async () => {
         const agoraNoBanco = await ler()
@@ -256,10 +261,14 @@ export function criarRegistro(
 
     async editarEscuta(id, dados) {
       validar(dados)
-      const atual = await escutas.get(id)
-      if (!atual) throw new Error('Esta escuta não existe mais.')
+      // Aqui, só para saber o disco, que nunca muda; o resto é lido na
+      // transação, porque outra aba pode ter mexido na escuta.
+      const albumId = (await escutas.get(id))?.albumId
+      if (!albumId) throw new Error(ESCUTA_SUMIU)
       const { resultado, desfazer } = await gravar(
         async (instante) => {
+          const atual = await escutas.get(id)
+          if (!atual) throw new Error(ESCUTA_SUMIU)
           const { nota: _nota, resenha: _resenha, ...resto } = atual
           const editada: Escuta = {
             ...resto,
@@ -269,7 +278,7 @@ export function criarRegistro(
           await escutas.put(editada)
           return seguirSuaNota(editada, instante)
         },
-        { escutas: [id], biblioteca: [atual.albumId] },
+        { escutas: [id], biblioteca: [albumId] },
       )
       return { desfazer, suaNota: resultado }
     },
@@ -374,6 +383,7 @@ export function criarRegistro(
   }
 }
 
+const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
 const NOTA_INVALIDA = 'A nota vai de 0 a 5, em meias estrelas.'
 
 /** Sem situação, ♥, nota ou edição preferida, o álbum não está na biblioteca. */

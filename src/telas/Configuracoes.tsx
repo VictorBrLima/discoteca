@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { baixarArquivo } from '../componentes/baixarArquivo'
 import { IconeAlerta } from '../componentes/icones'
-import { exportarBackup } from '../dados/backup'
+import { exportarBackup, guardarUltimaExportacao } from '../dados/backup'
 import { useBanco } from '../dados/contextoBanco'
 import { formatarData } from '../dominio/datas'
 import { hojeLocal } from '../dominio/registro'
@@ -32,9 +32,14 @@ export function Configuracoes() {
   async function exportar() {
     setExportando(true)
     try {
-      const { nome, conteudo } = await exportarBackup(banco)
+      const { nome, conteudo, exportadoEm } = await exportarBackup(banco)
       baixarArquivo(nome, conteudo)
-      setMensagem(`Backup baixado: ${nome}.`)
+      // O navegador não diz se o arquivo foi salvo: a pessoa confere.
+      setMensagem(
+        `Backup gerado: ${nome}. Confira se ele está nos seus downloads.`,
+      )
+      // O arquivo já saiu: falhar em guardar a data não é falhar em exportar.
+      await guardarUltimaExportacao(banco, exportadoEm).catch(() => {})
     } catch {
       setMensagem('Não deu para exportar o backup. Tente de novo.')
     } finally {

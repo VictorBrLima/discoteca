@@ -118,14 +118,16 @@ export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
     fechar()
   }
 
-  // O Tab para fora do painel o fecha.
+  // O Tab para fora do painel e do botão o fecha. Sem destino (o clique num
+  // botão no Safari, a troca de janela), fica como está: o clique fora e o
+  // próprio botão já fecham, e fechar aqui faria o botão reabrir.
   function sairDoFoco(evento: FocusEvent) {
-    if (!painel.current?.contains(evento.relatedTarget as Node | null))
-      setAberto(false)
+    const destino = evento.relatedTarget as Node | null
+    if (destino && !embrulho.current?.contains(destino)) setAberto(false)
   }
 
   return (
-    <div ref={embrulho} className="inline-block">
+    <div ref={embrulho} onBlur={sairDoFoco} className="inline-block">
       <button
         ref={botao}
         type="button"
@@ -150,7 +152,6 @@ export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
           style={posicao}
           onKeyDown={teclar}
           onClick={clicar}
-          onBlur={sairDoFoco}
           className="z-40 flex flex-col gap-3 rounded-md border border-linha bg-superficie p-4 shadow-menu"
         >
           <p id={idDoRotulo} className="max-w-72 text-sm font-semibold">

@@ -97,12 +97,27 @@ describe('Configurações (F1-7, história 84)', () => {
     expect(baixados[0].conteudo.type).toBe('application/json')
     expect(
       await screen.findByText(
-        'Backup baixado: discoteca-backup-2026-12-17.json.',
+        'Backup gerado: discoteca-backup-2026-12-17.json. Confira se ele está nos seus downloads.',
       ),
     ).toBeInTheDocument()
     expect(
       await screen.findByText('Último backup: 17 dez 2026.'),
     ).toBeInTheDocument()
+  })
+
+  it('se o arquivo não sai, diz isso e não conta como backup feito', async () => {
+    vi.mocked(URL.createObjectURL).mockImplementation(() => {
+      throw new Error('sem memória')
+    })
+    const usuario = abrirApp()
+    await screen.findByText('Você ainda não exportou um backup.')
+
+    await usuario.click(exportar())
+
+    expect(
+      await screen.findByText('Não deu para exportar o backup. Tente de novo.'),
+    ).toBeInTheDocument()
+    expect(await banco.configuracoes.get('ultimaExportacao')).toBeUndefined()
   })
 
   it('com o armazenamento recusado, avisa que o navegador pode apagar os dados', async () => {

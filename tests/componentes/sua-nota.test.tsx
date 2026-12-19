@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ProvedorDeAvisos } from '../../src/componentes/ProvedorDeAvisos'
@@ -21,6 +21,7 @@ function montar(nota: Nota | undefined) {
         aoSalvar={aoSalvar}
       />
       <p>Fora do painel</p>
+      <a href="#depois">Depois</a>
     </ProvedorDeAvisos>,
   )
   return { usuario: userEvent.setup(), aoSalvar, desfazeres }
@@ -161,6 +162,27 @@ describe('SuaNota', () => {
 
     await usuario.click(gatilho())
     await usuario.click(screen.getByText('Fora do painel'))
+    expect(painel()).not.toBeInTheDocument()
+  })
+
+  it('clicar de novo no botão fecha o painel, em vez de reabrir', async () => {
+    const { usuario } = montar(3)
+    await usuario.click(gatilho())
+    expect(painel()).toBeInTheDocument()
+
+    await usuario.click(gatilho())
+
+    expect(painel()).not.toBeInTheDocument()
+  })
+
+  it('o Tab para fora do painel o fecha', async () => {
+    const { usuario } = montar(undefined)
+    await usuario.click(gatilho())
+
+    await usuario.tab({ shift: true })
+    expect(gatilho()).toHaveFocus()
+    act(() => screen.getByRole('link', { name: 'Depois' }).focus())
+
     expect(painel()).not.toBeInTheDocument()
   })
 

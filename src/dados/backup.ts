@@ -19,12 +19,11 @@ export interface ArquivoDeBackup {
   /** discoteca-backup-AAAA-MM-DD.json, com o dia local. */
   nome: string
   conteudo: string
+  /** ISO 8601; vai para `ultimaExportacao` depois que o arquivo sai. */
+  exportadoEm: string
 }
 
-/**
- * Lê todas as tabelas numa transação só, para o arquivo sair coerente, e
- * guarda a hora em `ultimaExportacao`.
- */
+/** Lê todas as tabelas numa transação só, para o arquivo sair coerente. */
 export async function exportarBackup(
   banco: BancoDoUsuario,
   agora: Date = new Date(),
@@ -41,12 +40,20 @@ export async function exportarBackup(
       TABELAS.map((nome, i) => [nome, tabelas[i]]),
     ) as Backup['dados'],
   }
+  return {
+    nome: `discoteca-backup-${hojeLocal(agora)}.json`,
+    conteudo: JSON.stringify(backup, null, 2),
+    exportadoEm,
+  }
+}
+
+/** Chamada só depois de mandar baixar: um arquivo que não saiu não conta. */
+export async function guardarUltimaExportacao(
+  banco: BancoDoUsuario,
+  exportadoEm: string,
+): Promise<void> {
   await banco.configuracoes.put({
     chave: 'ultimaExportacao',
     valor: exportadoEm,
   })
-  return {
-    nome: `discoteca-backup-${hojeLocal(agora)}.json`,
-    conteudo: JSON.stringify(backup, null, 2),
-  }
 }

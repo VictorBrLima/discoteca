@@ -148,6 +148,21 @@ describe('editarEscuta e apagarEscuta', () => {
     expect(await suaNota()).toBe(3)
   })
 
+  it('editar uma escuta apagada no meio do caminho não a traz de volta', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-17',
+    })
+    await registro.apagarEscuta(escuta.id)
+    // Outra aba apagou a escuta logo depois da primeira leitura.
+    vi.spyOn(banco.escutas, 'get').mockImplementationOnce((() =>
+      Promise.resolve(escuta)) as never)
+
+    await expect(
+      registro.editarEscuta(escuta.id, { data: '2026-12-16' }),
+    ).rejects.toThrow('Esta escuta não existe mais.')
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
   it('apagar a escuta não mexe em Sua nota; desfazer devolve a escuta', async () => {
     const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
       data: '2026-12-17',
@@ -311,11 +326,46 @@ describe('armazenamento persistente', () => {
     await registro.darNota(OK_COMPUTER, 4)
     await registro.alternarFavorito(OK_COMPUTER)
 
+    await vi.waitFor(async () =>
+      expect(await banco.configuracoes.get('persistencia')).toEqual({
+        chave: 'persistencia',
+        valor: 'concedida',
+      }),
+    )
     expect(persistir).toHaveBeenCalledTimes(1)
-    expect(await banco.configuracoes.get('persistencia')).toEqual({
-      chave: 'persistencia',
-      valor: 'concedida',
+  })
+
+  it('a gravação não espera a resposta do navegador', async () => {
+    // O Firefox pergunta à pessoa: a promessa fica pendente até ela responder.
+    persistir.mockReturnValue(new Promise(() => {}))
+
+    const resposta = await Promise.race([
+      registro.darNota(OK_COMPUTER, 4).then(() => 'gravou'),
+      new Promise((r) => setTimeout(r, 500, 'parada')),
+    ])
+
+    expect(resposta).toBe('gravou')
+  })
+
+  it('se guardar a resposta falha, a gravação vale e a próxima tenta de novo', async () => {
+    vi.spyOn(banco.configuracoes, 'put').mockImplementationOnce((() =>
+      Promise.reject(new Error('sem espaço'))) as never)
+
+    await registro.darNota(OK_COMPUTER, 4)
+    await vi.waitFor(() =>
+      expect(banco.configuracoes.put).toHaveBeenCalledOnce(),
+    )
+    await registro.alternarFavorito(OK_COMPUTER)
+
+    expect(await banco.biblioteca.get(OK_COMPUTER.albumId)).toMatchObject({
+      nota: 4,
+      favorito: true,
     })
+    await vi.waitFor(async () =>
+      expect((await banco.configuracoes.get('persistencia'))?.valor).toBe(
+        'concedida',
+      ),
+    )
   })
 
   it('recusado, fica guardado como recusado', async () => {
@@ -323,8 +373,10 @@ describe('armazenamento persistente', () => {
 
     await registro.darNota(OK_COMPUTER, 4)
 
-    expect((await banco.configuracoes.get('persistencia'))?.valor).toBe(
-      'recusada',
+    await vi.waitFor(async () =>
+      expect((await banco.configuracoes.get('persistencia'))?.valor).toBe(
+        'recusada',
+      ),
     )
   })
 
@@ -333,8 +385,10 @@ describe('armazenamento persistente', () => {
 
     await semApi.darNota(OK_COMPUTER, 4)
 
-    expect((await banco.configuracoes.get('persistencia'))?.valor).toBe(
-      'indisponivel',
+    await vi.waitFor(async () =>
+      expect((await banco.configuracoes.get('persistencia'))?.valor).toBe(
+        'indisponivel',
+      ),
     )
   })
 })

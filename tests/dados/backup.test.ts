@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { exportarBackup } from '../../src/dados/backup'
+import { exportarBackup, guardarUltimaExportacao } from '../../src/dados/backup'
 import { BancoDoUsuario, TABELAS } from '../../src/dados/banco'
 
 const RETRATO = {
@@ -72,8 +72,11 @@ describe('exportarBackup', () => {
     ])
   })
 
-  it('guarda a hora da exportação em ultimaExportacao', async () => {
-    await exportarBackup(banco, AGORA)
+  it('a hora só vai para ultimaExportacao quando a tela confirma', async () => {
+    const { exportadoEm } = await exportarBackup(banco, AGORA)
+    expect(await banco.configuracoes.get('ultimaExportacao')).toBeUndefined()
+
+    await guardarUltimaExportacao(banco, exportadoEm)
 
     expect(await banco.configuracoes.get('ultimaExportacao')).toEqual({
       chave: 'ultimaExportacao',
