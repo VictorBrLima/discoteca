@@ -14,6 +14,7 @@ import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
+import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
@@ -99,6 +100,9 @@ beforeEach(() => {
         },
       }),
     ),
+    http.get('https://api.listenbrainz.org/1/popularity/*', () =>
+      HttpResponse.json([]),
+    ),
     // Só o Radiohead e a Beyoncé existem; outro MBID responde 404.
     http.get('https://musicbrainz.org/ws/2/artist/:mbid', ({ params }) =>
       params.mbid === RADIOHEAD
@@ -136,6 +140,7 @@ function abrirApp(hash: string) {
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
         wikipedia: criarWikipedia(cliente),
+        listenbrainz: criarListenBrainz(cliente),
       }}
     />,
   )

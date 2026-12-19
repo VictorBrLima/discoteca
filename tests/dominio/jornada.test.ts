@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import discografia from '../fixtures/musicbrainz/discografia-radiohead.json'
 import {
   jornada,
+  linhaDoTempo,
   situacaoDoAlbum,
   type DiscoDaDiscografia,
 } from '../../src/dominio/jornada'
@@ -184,5 +185,72 @@ describe('jornada: Radiohead no modo Essencial', () => {
     })
     expect(resultado.proximo?.titulo).toBe('Kid A')
     expect(resultado).toMatchObject({ ouvidos: 2, total: 9 })
+  })
+})
+
+describe('linhaDoTempo', () => {
+  const linha = (
+    discos: DiscoDaDiscografia[],
+    comEscuta = nada,
+    abandonados = nada,
+  ) =>
+    linhaDoTempo({
+      discos,
+      modo: 'essencial',
+      hoje: HOJE,
+      comEscuta,
+      abandonados,
+    })
+
+  it('dá o estado de cada disco, e o não lançado aparece sem ser a vez', () => {
+    const itens = linha(
+      [
+        disco('futuro', '2027-03'),
+        disco('ouvido', '1990'),
+        disco('abandonado', '1991'),
+        disco('da-vez', '1992'),
+        disco('depois', '1993'),
+        disco('ep', '1994', 'ep'),
+      ],
+      new Set(['ouvido']),
+      new Set(['abandonado']),
+    )
+    expect(itens.map((i) => [i.disco.id, i.estado])).toEqual([
+      ['ouvido', 'ouvido'],
+      ['abandonado', 'abandonado'],
+      ['da-vez', 'atual'],
+      ['depois', 'falta'],
+      ['futuro', 'nao-lancado'],
+    ])
+  })
+
+  it('conta os anos até o próximo só quando pulam um ano ou mais', () => {
+    const itens = linha([
+      disco('a', '1997-06-16'),
+      disco('b', '2000'),
+      disco('c', '2001'),
+      disco('d', '2001-12'),
+      disco('sem-data', undefined),
+    ])
+    expect(itens.map((i) => [i.ano, i.anosAteOProximo])).toEqual([
+      [1997, 3],
+      [2000, null],
+      [2001, null],
+      [2001, null],
+      [null, null],
+    ])
+  })
+
+  it('nos discos de estúdio da Radiohead gravados, cinco anos até o último', () => {
+    const itens = linha(
+      discografia['release-groups'].map((g) => ({
+        id: g.id,
+        titulo: g.title,
+        data: g['first-release-date'],
+        tipo: tipoDeLancamento(g),
+      })),
+    )
+    expect(itens.at(-1)?.disco.titulo).toBe('A Moon Shaped Pool')
+    expect(itens.at(-2)?.anosAteOProximo).toBe(5)
   })
 })

@@ -93,6 +93,15 @@ export function IconeVisto({ className }: { className?: string }) {
   )
 }
 
+/** Seta para a esquerda; para a direita, gire 180°. */
+export function IconeSeta({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="m15 18-6-6 6-6" />
+    </Icone>
+  )
+}
+
 /** Engrenagem das Configurações (desenho do Lucide, licença ISC). */
 export function IconeEngrenagem({ className }: { className?: string }) {
   return (

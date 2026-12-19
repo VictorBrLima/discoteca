@@ -8,6 +8,7 @@ import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { Fila } from '../../src/api/fila'
 import { criarIndice } from '../../src/api/indice'
+import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
@@ -20,6 +21,8 @@ import {
   gruposDaRadiohead,
   paginasDaRadiohead,
 } from '../fixtures/musicbrainz/discografia-radiohead-completa'
+import albunsPopulares from '../fixtures/listenbrainz/albuns-populares-radiohead-30-primeiros.json'
+import faixasPopulares from '../fixtures/listenbrainz/faixas-populares-radiohead-30-primeiras.json'
 import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import edicoesSurferRosa from '../fixtures/musicbrainz/edicoes-surfer-rosa.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
@@ -35,6 +38,19 @@ const DE_ESTUDIO = DISCOS.filter((d) => d.tipo === 'estudio')
 let cache: Cache
 let banco: BancoDoUsuario
 let registro: Registro
+
+/** O que o ListenBrainz responde; sem nada, o artista não tem dados. */
+function responderPopulares(faixas: object[] = [], albuns: object[] = []) {
+  const base = 'https://api.listenbrainz.org/1/popularity'
+  servidor.use(
+    http.get(`${base}/top-recordings-for-artist/:mbid`, () =>
+      HttpResponse.json(faixas),
+    ),
+    http.get(`${base}/top-release-groups-for-artist/:mbid`, () =>
+      HttpResponse.json(albuns),
+    ),
+  )
+}
 
 /** As edições de cada disco; sem entrada, o MusicBrainz não tem nenhuma. */
 function responderEdicoes(porDisco: Record<string, object>) {
@@ -53,6 +69,7 @@ beforeEach(() => {
   banco = new BancoDoUsuario('teste-jornada-tela-usuario')
   registro = criarRegistro(banco, { persistir: undefined })
   responderEdicoes({ [OK_COMPUTER]: edicoesOkComputer })
+  responderPopulares()
   servidor.use(
     http.get(new URL('/indice-de-teste.json', location.href).href, () =>
       HttpResponse.json(indiceDeTeste),
@@ -98,6 +115,7 @@ function abrir(aba = '') {
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
         wikipedia: criarWikipedia(cliente),
+        listenbrainz: criarListenBrainz(cliente),
       }}
     />,
   )
@@ -335,6 +353,117 @@ describe('trocar de modo e parar (história 27, decisão 0021)', () => {
 
     await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
     expect(await coluna()).toHaveTextContent('Disco 2 de 9 · 1 ouvido')
+  })
+})
+
+describe('Primeiras impressões (histórias 30 a 32)', () => {
+  const bloco = () =>
+    screen.findByRole('region', { name: 'Primeiras impressões' })
+
+  it('mostra as cinco faixas mais ouvidas e o álbum, com link para ele', async () => {
+    responderPopulares(faixasPopulares, albunsPopulares)
+    await comecar()
+    abrir('/jornada')
+    const dentro = within(await bloco())
+    const faixas = dentro.getAllByRole('listitem')
+    expect(faixas).toHaveLength(5)
+    expect(faixas[0]).toHaveTextContent('Karma Police')
+    expect(faixas[0]).toHaveTextContent('OK Computer')
+    expect(dentro.getByRole('link', { name: /In Rainbows/ })).toHaveAttribute(
+      'href',
+      '#/album/6e335887-60ba-38f0-95af-fae7774336bf',
+    )
+  })
+
+  it('aparecem também antes de começar a jornada', async () => {
+    responderPopulares(faixasPopulares, albunsPopulares)
+    abrir('/jornada')
+    expect(await bloco()).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Começar jornada' }),
+    ).toBeInTheDocument()
+  })
+
+  it('só com faixas, mostra as faixas', async () => {
+    responderPopulares(faixasPopulares)
+    await comecar()
+    abrir('/jornada')
+    const dentro = within(await bloco())
+    expect(dentro.getAllByRole('listitem')).toHaveLength(5)
+    expect(dentro.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['sem dados', () => HttpResponse.json([])],
+    ['com o ListenBrainz fora', () => HttpResponse.html('<html>Robô?</html>')],
+  ])('%s, o bloco não aparece nem mostra erro', async (_, resposta) => {
+    let respostas = 0
+    servidor.use(
+      http.get('https://api.listenbrainz.org/1/popularity/*', () => {
+        respostas++
+        return resposta()
+      }),
+    )
+    await comecar()
+    abrir('/jornada')
+    await titulo('Pablo Honey')
+    await waitFor(() => expect(respostas).toBeGreaterThanOrEqual(2))
+    expect(
+      screen.queryByRole('region', { name: 'Primeiras impressões' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByText(/ListenBrainz/)).not.toBeInTheDocument()
+  })
+})
+
+describe('linha do tempo na aba Jornada', () => {
+  const linha = async () =>
+    within(await screen.findByRole('region', { name: 'Linha do tempo' }))
+
+  it('mostra os discos do modo em ordem, com o ano e o disco da vez marcado', async () => {
+    await comecar()
+    await ouvir(PABLO_HONEY)
+    abrir('/jornada')
+    const dentro = await linha()
+    const itens = dentro.getAllByRole('listitem')
+    expect(itens).toHaveLength(9)
+    expect(itens[0]).toHaveTextContent(/Pablo Honey.*Ouvido.*1993/)
+    expect(itens[8]).toHaveTextContent(/A Moon Shaped Pool.*2016/)
+    const daVez = dentro.getByRole('link', { current: 'step' })
+    expect(daVez).toHaveTextContent('The Bends')
+    expect(daVez).toHaveAttribute('href', `#/album/${THE_BENDS}`)
+  })
+
+  it('diz quantos anos há até o próximo disco', async () => {
+    await comecar()
+    abrir('/jornada')
+    const itens = (await linha()).getAllByRole('listitem')
+    // 2000 → 2001: anos seguidos, sem aviso; 2011 → 2016: cinco anos.
+    expect(itens[3]).not.toHaveTextContent('anos')
+    expect(itens[7]).toHaveTextContent('+5 anos')
+  })
+
+  it('marcar como ouvido passa a vez ao disco seguinte', async () => {
+    await comecar()
+    const usuario = abrir('/jornada')
+    await titulo('Pablo Honey')
+    await usuario.click(
+      screen.getByRole('button', { name: 'Marcar como ouvido' }),
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await titulo('The Bends')
+    expect(
+      (await linha()).getByRole('link', { current: 'step' }),
+    ).toHaveTextContent('The Bends')
+  })
+
+  it('pelo teclado, dá para pular a lista e ir ao modo da jornada', async () => {
+    await comecar()
+    const usuario = abrir('/jornada')
+    await usuario.click(
+      (await linha()).getByRole('button', { name: 'Pular a linha do tempo' }),
+    )
+    expect(await titulo('Modo da jornada')).toHaveFocus()
   })
 })
 

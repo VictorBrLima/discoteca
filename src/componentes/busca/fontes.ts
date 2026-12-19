@@ -3,8 +3,15 @@
 // passam as suas pelo <App busca={…}>.
 
 import { createContext, useContext } from 'react'
-import { indice, musicbrainz, wikidata, wikipedia } from '../../api'
+import {
+  indice,
+  listenbrainz,
+  musicbrainz,
+  wikidata,
+  wikipedia,
+} from '../../api'
 import type { AlbumDoIndice, ArtistaDoIndice, Indice } from '../../api/indice'
+import type { ListenBrainz } from '../../api/listenbrainz'
 import type { MusicBrainz } from '../../api/musicbrainz'
 import type { Wikidata } from '../../api/wikidata'
 import type { Wikipedia } from '../../api/wikipedia'
@@ -46,6 +53,8 @@ export interface FontesDaBusca {
   wikidata: Wikidata
   /** A biografia do artista (aba Biografia). */
   wikipedia: Wikipedia
+  /** As Primeiras impressões (aba Jornada). */
+  listenbrainz: ListenBrainz
   /**
    * Depois de quanto tempo sem resposta do MusicBrainz o aviso passa a dizer
    * que está demorando; padrão de 6 s. Os testes usam um tempo curto.
@@ -58,6 +67,7 @@ const PADRAO: FontesDaBusca = {
   musicbrainz,
   wikidata,
   wikipedia,
+  listenbrainz,
 }
 
 export const ContextoBusca = createContext<FontesDaBusca>(PADRAO)

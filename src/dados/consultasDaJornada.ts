@@ -6,8 +6,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   jornada,
+  linhaDoTempo,
   totaisDosModos,
   type DiscoDaDiscografia,
+  type ItemDaLinha,
   type ProgressoDaJornada,
 } from '../dominio/jornada'
 import { hojeLocal } from '../dominio/registro'
@@ -18,6 +20,8 @@ export interface JornadaLida extends ProgressoDaJornada<DiscoDaDiscografia> {
   artistaId: string
   nome: string
   modo: ModoDaJornada
+  /** Os discos do modo na linha do tempo, com os ainda não lançados. */
+  linha: ItemDaLinha<DiscoDaDiscografia>[]
   /** Quantos discos cada modo tem, pela lista guardada. */
   totais: Record<ModoDaJornada, number>
   /** A última mexida: começo, troca de modo ou escuta registrada. */
@@ -34,6 +38,17 @@ async function calcular(
     banco.escutas.where('albumId').anyOf(ids).toArray(),
     banco.biblioteca.bulkGet(ids),
   ])
+  const entrada = {
+    discos,
+    modo,
+    hoje,
+    comEscuta: new Set(escutas.map((e) => e.albumId)),
+    abandonados: new Set(
+      itens.flatMap((item) =>
+        item?.situacao === 'abandonado' ? [item.albumId] : [],
+      ),
+    ),
+  }
   return {
     artistaId,
     nome,
@@ -43,17 +58,8 @@ async function calcular(
       (maior, e) => (e.criadoEm > maior ? e.criadoEm : maior),
       alteradoEm,
     ),
-    ...jornada({
-      discos,
-      modo,
-      hoje,
-      comEscuta: new Set(escutas.map((e) => e.albumId)),
-      abandonados: new Set(
-        itens.flatMap((item) =>
-          item?.situacao === 'abandonado' ? [item.albumId] : [],
-        ),
-      ),
-    }),
+    linha: linhaDoTempo(entrada),
+    ...jornada(entrada),
   }
 }
 

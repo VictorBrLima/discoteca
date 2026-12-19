@@ -3,7 +3,7 @@
 // e as situações chegam como conjuntos de IDs de álbum; quem as lê do banco
 // é a tela.
 
-import { foiLancado, ordenarPorData } from './datas'
+import { anoDe, foiLancado, ordenarPorData } from './datas'
 import { estaNoModo, type Modo, type TipoDeLancamento } from './tipos'
 
 /** O que fica guardado na Biblioteca; Ouvido nunca é guardado. */
@@ -31,7 +31,7 @@ export type EstadoNaJornada = 'ouvido' | 'atual' | 'abandonado' | 'falta'
 
 export interface ProgressoDaJornada<T> {
   /** Os discos que entram no total: do modo, já lançados, em ordem. A linha
-   * do tempo, que mostra também os não lançados, usa `ordenarPorData`. */
+   * do tempo, que mostra também os não lançados, é `linhaDoTempo`. */
   contados: T[]
   /** O estado de cada um dos contados, na mesma ordem. */
   estados: EstadoNaJornada[]
@@ -44,19 +44,23 @@ export interface ProgressoDaJornada<T> {
   abandonados: number
 }
 
-/**
- * Os discos do modo já lançados, em ordem de lançamento; o progresso
- * (com escuta ÷ total) e o próximo disco: o mais antigo sem escuta e fora
- * da situação Abandonado. Os abandonados continuam no total.
- */
-export function jornada<T extends DiscoDaDiscografia>(entrada: {
+interface EntradaDaJornada<T> {
   discos: readonly T[]
   modo: Modo
   /** AAAA-MM-DD. */
   hoje: string
   comEscuta: ReadonlySet<string>
   abandonados: ReadonlySet<string>
-}): ProgressoDaJornada<T> {
+}
+
+/**
+ * Os discos do modo já lançados, em ordem de lançamento; o progresso
+ * (com escuta ÷ total) e o próximo disco: o mais antigo sem escuta e fora
+ * da situação Abandonado. Os abandonados continuam no total.
+ */
+export function jornada<T extends DiscoDaDiscografia>(
+  entrada: EntradaDaJornada<T>,
+): ProgressoDaJornada<T> {
   const { modo, hoje, comEscuta, abandonados } = entrada
 
   const contados = ordenarPorData(
@@ -83,6 +87,40 @@ export function jornada<T extends DiscoDaDiscografia>(entrada: {
     posicao: proximo && contados.indexOf(proximo) + 1,
     abandonados: semEscuta.filter((d) => abandonados.has(d.id)).length,
   }
+}
+
+export interface ItemDaLinha<T> {
+  disco: T
+  /** null sem data. */
+  ano: number | null
+  estado: EstadoNaJornada | 'nao-lancado'
+  /** Só quando há pelo menos um ano sem disco no meio: 1997 → 2000 dá 3. */
+  anosAteOProximo: number | null
+}
+
+/**
+ * A linha do tempo: todos os discos do modo em ordem de lançamento, também os
+ * que ainda não saíram, que não contam no progresso nem viram o próximo.
+ */
+export function linhaDoTempo<T extends DiscoDaDiscografia>(
+  entrada: EntradaDaJornada<T>,
+): ItemDaLinha<T>[] {
+  const { contados, estados } = jornada(entrada)
+  const estadoPorId = new Map(contados.map((d, i) => [d.id, estados[i]]))
+  const discos = ordenarPorData(
+    entrada.discos.filter((d) => estaNoModo(d.tipo, entrada.modo)),
+  )
+  return discos.map((disco, i) => {
+    const ano = anoDe(disco.data)
+    const seguinte = anoDe(discos[i + 1]?.data)
+    const anos = ano === null || seguinte === null ? 0 : seguinte - ano
+    return {
+      disco,
+      ano,
+      estado: estadoPorId.get(disco.id) ?? 'nao-lancado',
+      anosAteOProximo: anos > 1 ? anos : null,
+    }
+  })
 }
 
 /** Quantos discos já lançados cada modo tem, para escolher (história 26). */

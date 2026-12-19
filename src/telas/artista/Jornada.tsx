@@ -21,6 +21,8 @@ import { hojeLocal, retratoDoDisco } from '../../dominio/registro'
 import type { Modo } from '../../dominio/tipos'
 import { enderecoDaAba } from './abas'
 import { EscolhaDoModo } from './EscolhaDoModo'
+import { LinhaDoTempo } from './LinhaDoTempo'
+import { PrimeirasImpressoes } from './PrimeirasImpressoes'
 import {
   contarDiscos,
   MODOS,
@@ -135,7 +137,7 @@ export function JornadaNaVisaoGeral({ mbid, nome }: Props) {
 export function Jornada({ mbid, nome }: Props) {
   const jornada = useJornada(mbid)
   const titulo = useFocoNaTroca(jornada)
-  const consulta = useDiscografia(mbid)
+  const tituloDoModo = useRef<HTMLHeadingElement>(null)
 
   if (jornada === undefined) return null
   if (jornada !== null)
@@ -150,10 +152,25 @@ export function Jornada({ mbid, nome }: Props) {
         ) : (
           <JornadaCompleta jornada={jornada} titulo={titulo} />
         )}
-        <ModoDaJornada jornada={jornada} />
+        <PrimeirasImpressoes mbid={mbid} />
+        <LinhaDoTempo
+          jornada={jornada}
+          aoPular={() => tituloDoModo.current?.focus()}
+        />
+        <ModoDaJornada jornada={jornada} titulo={tituloDoModo} />
       </div>
     )
+  return (
+    <div className="flex max-w-[64rem] flex-col gap-12">
+      <SemJornada mbid={mbid} nome={nome} titulo={titulo} />
+      <PrimeirasImpressoes mbid={mbid} />
+    </div>
+  )
+}
 
+/** O convite para começar, ou o estado da discografia de que ele depende. */
+function SemJornada({ mbid, nome, titulo }: Props & { titulo: RefDoTitulo }) {
+  const consulta = useDiscografia(mbid)
   if (consulta.error instanceof ErroApi)
     return (
       <AvisoErro
@@ -369,7 +386,13 @@ function JornadaCompleta({
 }
 
 /** Trocar de modo (história 27) e parar, com Desfazer (decisão 0021). */
-function ModoDaJornada({ jornada }: { jornada: JornadaLida }) {
+function ModoDaJornada({
+  jornada,
+  titulo,
+}: {
+  jornada: JornadaLida
+  titulo: RefDoTitulo
+}) {
   const registro = useRegistro()
   const avisar = useAvisar()
   const trocar = useTrocaDeModo(jornada)
@@ -389,7 +412,12 @@ function ModoDaJornada({ jornada }: { jornada: JornadaLida }) {
 
   return (
     <section aria-labelledby="modo-titulo" className="max-w-[40rem]">
-      <h2 id="modo-titulo" className="mb-4 tipo-headline">
+      <h2
+        ref={titulo}
+        id="modo-titulo"
+        tabIndex={-1}
+        className="mb-4 tipo-headline outline-none"
+      >
         Modo da jornada
       </h2>
       <EscolhaDoModo
