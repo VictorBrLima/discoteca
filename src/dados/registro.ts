@@ -401,12 +401,26 @@ export function criarRegistro(
     },
 
     async trocarModo(artistaId, modo) {
-      const { desfazer } = await gravar(
-        (instante) =>
-          jornadas.update(artistaId, { modo, alteradoEm: instante }),
+      const { resultado } = await gravar(
+        async (instante) => {
+          const antes = await jornadas.get(artistaId)
+          await jornadas.update(artistaId, { modo, alteradoEm: instante })
+          return { antes, instante }
+        },
         { jornadas: [artistaId] },
       )
-      return desfazer
+      // Volta só o modo: a lista de discos pode ter sido relida no meio, e
+      // atualizarDiscosDaJornada não muda o alteradoEm.
+      return () =>
+        banco.transaction('rw', jornadas, async () => {
+          const { antes, instante } = resultado
+          const atual = await jornadas.get(artistaId)
+          if (!antes || atual?.alteradoEm !== instante) return
+          await jornadas.update(artistaId, {
+            modo: antes.modo,
+            alteradoEm: antes.alteradoEm,
+          })
+        })
     },
 
     async pararJornada(artistaId) {

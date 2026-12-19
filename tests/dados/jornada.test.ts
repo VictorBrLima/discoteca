@@ -140,6 +140,27 @@ describe('trocar de modo (história 27)', () => {
     expect(jornada?.ouvidos).toBe(1)
     expect(await banco.escutas.count()).toBe(1)
   })
+
+  it('desfazer volta só o modo: a discografia relida no meio fica', async () => {
+    await comecar()
+    const antes = await banco.jornadas.get(RADIOHEAD)
+    const desfazer = await registro.trocarModo(RADIOHEAD, 'completo')
+    const relida = DISCOS.slice(0, 50)
+    await registro.atualizarDiscosDaJornada(RADIOHEAD, 'Radiohead', relida)
+    await desfazer()
+    const depois = await banco.jornadas.get(RADIOHEAD)
+    expect(depois?.modo).toBe('essencial')
+    expect(depois?.alteradoEm).toBe(antes?.alteradoEm)
+    expect(depois?.discos).toHaveLength(50)
+  })
+
+  it('desfazer não mexe numa jornada parada depois da troca', async () => {
+    await comecar()
+    const desfazer = await registro.trocarModo(RADIOHEAD, 'completo')
+    await registro.pararJornada(RADIOHEAD)
+    await desfazer()
+    expect(await banco.jornadas.get(RADIOHEAD)).toBeUndefined()
+  })
 })
 
 describe('parar a jornada (decisão 0021)', () => {
