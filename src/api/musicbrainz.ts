@@ -10,6 +10,12 @@ export interface RelacaoMB {
   url?: { resource: string }
 }
 
+/** Um disco, fita ou arquivo de uma edição (`inc=media`). */
+export interface MidiaMB {
+  format?: string | null
+  'track-count': number
+}
+
 export interface EdicaoMB {
   id: string
   title: string
@@ -24,6 +30,7 @@ export interface EdicaoMB {
     'first-release-date'?: string
   }
   relations?: RelacaoMB[]
+  media?: MidiaMB[]
 }
 
 interface PaginaDeEdicoes {
@@ -200,7 +207,7 @@ export function criarMusicBrainz(cliente: Cliente) {
           tipo: 'edicoes',
           url: endereco('release', {
             'release-group': releaseGroup,
-            inc: 'url-rels release-groups',
+            inc: 'url-rels release-groups media',
             limit: '100',
             offset: String(offset),
           }),

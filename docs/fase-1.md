@@ -102,7 +102,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 33. Como ouvinte, quero abrir o álbum e ver capa, data original, tipo e lista de faixas da edição original, para ouvir o disco como foi lançado.
 34. Como ouvinte, quero um botão que abra no Spotify a edição escolhida no seletor (por padrão, a original), nunca uma busca, para começar a ouvir com um toque.
 35. Como ouvinte, quero ver as edições do disco (Original, Remaster, Edição especial) num seletor que troca o link do Spotify e as faixas, e que lembre a edição escolhida da próxima vez, para escolher a versão que vou ouvir.
-36. Como ouvinte, quero saber quando o link do Spotify vem de uma edição diferente da original, sem aviso quando for o mesmo disco relançado em digital (pendência [#2](https://github.com/VictorBrLima/discoteca/issues/2)), e poder colar o link manualmente quando o MusicBrainz não tiver nenhum, para não ficar sem ouvir.
+36. Como ouvinte, quero saber quando o link do Spotify vem de uma edição diferente da original, sem aviso quando for o mesmo disco relançado em digital ([0020](decisoes/0020-original-e-reedicao.md)), e poder colar o link manualmente quando o MusicBrainz não tiver nenhum, para não ficar sem ouvir.
 37. Como ouvinte, quero que o link colado tenha prioridade sobre o do MusicBrainz, para corrigir links errados.
 38. Como ouvinte, quero marcar com ♥ as faixas que mais gostei, para guardá-las.
 39. Como ouvinte, quero que o ♥ dado numa faixa continue valendo quando troco de edição, para não perder favoritas por causa de um remaster.
@@ -210,7 +210,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 | Verificação antirrobô na frente da API do ListenBrainz: intermitente, devolve 200 com uma página HTML e não libera com identificação (conferido em 8 e 15 dez 2026; relatos e fontes na [#7](https://github.com/VictorBrLima/discoteca/issues/7)) | O script do índice pode ficar sem ranking; no navegador, o pedido prévio do CORS também falha | Script: resposta que não é JSON para a geração sem gravar nada, e o dono roda de novo mais tarde; com o ranking de artistas indisponível, os artistas saem dos álbuns. Para refazer o índice sem o ListenBrainz, `--a-partir-do-atual` parte do índice publicado ([0016](decisoes/0016-dados-do-artista-no-indice.md)). App: o índice é opcional. O efeito nas primeiras impressões fica para decidir na F1-8 | F1-4, F1-8 |
 | Cobertura fraca do ListenBrainz e do Wikidata para artistas brasileiros e menores ([0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md)) | Primeiras impressões e crítica ausentes | Cada bloco some sem erro (histórias 31 e 59) | F1-8, F1-11 |
 | Cobertura de notas da crítica no Wikidata nunca medida | “Sem notas da crítica” pode ser o caso comum | Levantamento sobre os 1000 álbuns mais ouvidos, como o de [0006](decisoes/0006-levantamento-links-do-spotify.md), antes da F1-11 | Antes da F1-11 |
-| Regra de reedição por data ([0006](decisoes/0006-levantamento-links-do-spotify.md)) | Aviso falso de “reedição” em 21,7% do top 1000 | Pendência [#2](https://github.com/VictorBrLima/discoteca/issues/2); a F1-3 migra a regra atual com testes, e a correção entra antes da F1-9, a primeira entrega que mostra o aviso | Antes da F1-9 |
+| Regra de reedição por data ([0006](decisoes/0006-levantamento-links-do-spotify.md)) | Aviso falso de “reedição” em 21,7% do top 1000 | Corrigida na [#2](https://github.com/VictorBrLima/discoteca/issues/2): o número de faixas decide, não a data ([0020](decisoes/0020-original-e-reedicao.md)) | Antes da F1-9 |
 | O navegador apaga o IndexedDB por falta de espaço, ou o Safari após 7 dias sem visita | Perda de todos os dados | Exportação JSON desde a F1-7; pedido de armazenamento persistente; lembrete de backup (história 84) | F1-7, F1-14 |
 | Textos da Wikipedia trazem opinião e prêmios (bio do artista, artigo do disco) | Influência antes da escuta | A bio do artista fica numa aba própria, que só abre quando o usuário escolhe (história 20, [0017](decisoes/0017-pagina-do-artista.md)); o artigo do disco segue a regra da crítica | F1-6, F1-12 |
 | Texto da Wikipedia inserido como HTML | Execução de código na página (XSS) | Texto puro da API de extratos; nenhum HTML do artigo é inserido | F1-6, F1-12 |
@@ -228,7 +228,7 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 | --- | --- | --- | --- | --- | --- |
 | F1-1 Base do app | [#3](https://github.com/VictorBrLima/discoteca/issues/3) | Rotas com `#`, layout inicial, Tailwind, Vitest com Testing Library, MSW, `fake-indexeddb` e `@testing-library/user-event`, `strict` explícito no `tsconfig`, regra contra `any` no oxlint, workflow de publicação de QA e PRD, faixa QA | 87, 91–93 | — | O layout passou a seguir o `DESIGN.md` na [#6](https://github.com/VictorBrLima/discoteca/issues/6) |
 | F1-2 Cliente das APIs | [#4](https://github.com/VictorBrLima/discoteca/issues/4) | Fila do MusicBrainz, novas tentativas, cache, erros e mensagens | 88, 89 | F1-1 | — |
-| F1-3 Regras de domínio | [#5](https://github.com/VictorBrLima/discoteca/issues/5) | Tipo de lançamento, original × reedição (comportamento atual), edição original, datas, progresso, próximo disco, link do Spotify, nota da crítica | — | F1-1 | Correção da #2 antes da F1-9 |
+| F1-3 Regras de domínio | [#5](https://github.com/VictorBrLima/discoteca/issues/5) | Tipo de lançamento, original × reedição, edição original, datas, progresso, próximo disco, link do Spotify, nota da crítica | — | F1-1 | Reedição corrigida na #2 ([0020](decisoes/0020-original-e-reedicao.md)) |
 | F1-4 Índice de busca | [#7](https://github.com/VictorBrLima/discoteca/issues/7) | Script e arquivo do índice local (artistas e álbuns) | — | F1-2 | Músicas entram no índice na F1-15 |
 | F1-5 Busca | [#8](https://github.com/VictorBrLima/discoteca/issues/8) | Início com a busca e as abas Artistas e Álbuns | 1–9, 14, 15 | F1-3, F1-4, `DESIGN.md` (#6) | A camada “itens do usuário” começa vazia; F1-7 (escutas e status), F1-8 (jornadas) e F1-9 (♥) acrescentam suas fontes |
 | F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Visão geral com a ficha, Discografia e Biografia ([0017](decisoes/0017-pagina-do-artista.md)) | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso, “Começar jornada” e a aba Jornada na F1-8 |
@@ -311,7 +311,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     - a validade diz quando atualizar, não quando apagar: se a rede falha, o app serve o dado vencido e avisa.
     - na F1-2, o dado vencido é atualizado na hora, com a prioridade de quem pediu. Mostrar o vencido primeiro e revalidar em segundo plano (prioridade baixa) entra na primeira entrega com hooks do TanStack Query (F1-5 ou F1-6).
   - **Edições de um álbum:**
-    - uma consulta paginada (`release?release-group=<id>&inc=url-rels+release-groups&limit=100`), como no levantamento [0006](decisoes/0006-levantamento-links-do-spotify.md), em vez de uma consulta por edição;
+    - uma consulta paginada (`release?release-group=<id>&inc=url-rels+release-groups+media&limit=100`), como no levantamento [0006](decisoes/0006-levantamento-links-do-spotify.md), em vez de uma consulta por edição;
     - as faixas (`inc=recordings`) só da edição exibida.
 - **Fontes:**
 
@@ -397,9 +397,10 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
   - Os tipos secundários do MusicBrainz têm precedência sobre o primário, nesta ordem: Live, Compilation, Soundtrack, Remix/DJ-mix, Demo.
   - Outros tipos secundários (Mixtape/Street, Interview, Spokenword) viram “outros”.
 - **Original × reedição:**
-  - A F1-3 migra o `reissueTag` sem mudança, com testes que travam o comportamento atual. Ele já serve para agrupar as reedições dentro do disco original na linha do tempo.
-  - A correção da pendência #2, que trata do aviso de link de reedição, entra como mudança própria antes da F1-9, a primeira entrega que mostra esse aviso. Foi o decidido em [0006](decisoes/0006-levantamento-links-do-spotify.md): corrigir “antes de ir para a interface”.
-  - Cada correção ganha um fixture real. A saída do levantamento 0006 (`scripts/saida/`) já tem os casos.
+  - Uma edição com “remaster” no texto é Remaster; com “deluxe”, “anniversary”, “edition” e afins, Edição especial. O texto é o título mais a desambiguação.
+  - Sem marca no texto, uma edição lançada mais de um ano depois do álbum é o **mesmo disco** se tiver o número de faixas de uma edição do lançamento, e Reedição se tiver faixas a mais ou a menos ([0020](decisoes/0020-original-e-reedicao.md)).
+  - Uma nova mixagem posterior (“2019 mix”, “Dolby Atmos mix”) é Edição especial.
+  - No seletor, a mais antiga é “Original”; o mesmo disco relançado leva o formato e o ano: “Original (digital, 2016)”.
 - **Edição original de um álbum:** entre as edições com status Official (se não houver nenhuma, entre todas), a mais antiga sem marca de reedição; se nenhuma estiver sem marca, a mais antiga.
   - Empate de data: vence a que tem link do Spotify, depois a ordem do MusicBrainz.
   - Edições repetidas (mesmo título, desambiguação, ano e link) contam uma vez.
@@ -418,7 +419,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
   - **Escolha do botão, nesta ordem:**
     1. o link colado para a edição exibida;
     2. o link do MusicBrainz da edição exibida;
-    3. se a edição exibida for a original e não tiver link, o da edição mais antiga que tiver, com aviso de qual edição é.
+    3. se a edição exibida for a original e não tiver link, o da edição mais antiga com link que seja o mesmo disco, sem aviso; sem nenhuma, o da edição mais antiga que tiver, com aviso de qual edição é ([0020](decisoes/0020-original-e-reedicao.md)).
   - O link colado fica guardado por edição.
   - O botão nunca gera link de busca do Spotify.
 - **Nota da crítica:**
@@ -618,7 +619,6 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 
 ## Notas
 
-- **Pendência: regra original × reedição.** Muitos discos anteriores ao streaming só têm link do Spotify numa edição digital lançada anos depois. No MusicBrainz, o *OK Computer* tem link só nas edições de 2016 e 2017. A regra atual marca essas edições como “Reedição” por data, e o app avisaria que o link aponta para uma reedição quando provavelmente é o mesmo disco. O levantamento dos 1000 álbuns mais ouvidos do ListenBrainz ([0006](decisoes/0006-levantamento-links-do-spotify.md)) mostrou que isso afeta 21,7% deles (37% do top 100); só 3,1% não têm link nenhum. A correção é a issue [#2](https://github.com/VictorBrLima/discoteca/issues/2) (`pendência`), a resolver antes da F1-9.
 - **Pendências da crítica da busca (F1-5, 16 dez 2026).** O `/impeccable critique` da busca e do Início deu 26/40. A F1-5 corrigiu os quatro achados P1 (menu fora da tela, disco longe do título, Início sem ação, carregamento sem aviso) e o filtro dos artistas de propósito especial. Ficam para as próximas entregas: dica útil no menu sem texto; abas ligadas à lista para o leitor de tela (`tabpanel`); “Tentar de novo” na faixa de erro; botão de limpar o campo; no celular, o topo que some ao rolar, campo de 44px e menu acima do teclado; aviso de lançamento futuro e homônimos na aba Álbuns; atalho `/` para a busca; iniciais em tons da paleta; frase do Início que diga “diário”; título da página do artista sem “Carregando…”; caminho no “Nada encontrado”; texto de 13px no topo fora da escala. O relatório completo fica em `.impeccable/critique/`.
 - **Pendências da crítica da página do artista (F1-6, 16 dez 2026).** O `/impeccable critique` deu 28/40, sem achados P0 ou P1. A F1-6 corrigiu os oito P2: índice “Nesta página” e “Voltar ao topo” na Biografia, com o texto em 60ch; tabela da Discografia mais estreita até as colunas da F1-7; número da carreira na grade da Visão geral; grade de colunas automáticas entre 761 e 1180px; links da Ficha em Ouvir e Redes; resumo dos discos de estúdio na faixa, com menos espaço vertical; alvos de 24px nos links de lista. Ficam para as próximas entregas: capa gerada enquanto a capa real carrega (hoje, um quadrado vazio); gêneros do MusicBrainz em inglês e minúsculas, até 4 e com inicial maiúscula; dica nos chips menos óbvios (Outros, Demos); `text-wrap: balance` nos subtítulos da Biografia; `tabIndex` dos painéis das abas, que soma uma parada de Tab. O relatório completo fica em `.impeccable/critique/`.
 - **Pendências da revisão de código da F1-6 (17 dez 2026).** Uma resposta que não é JSON (página de manutenção, proxy) faz `cliente.obter` lançar um `SyntaxError` em vez de um `ErroApi`; as telas só tratam `ErroApi` e ficam em “Carregando…” sem botão de tentar de novo, o que já acontece na página do álbum. O conserto é no cliente, que todas as telas usam. E a discografia acima de 600 lançamentos: o MusicBrainz não os entrega em ordem de data, então um álbum de estúdio pode ficar de fora e mudar a numeração; o aviso já diz isso, e a solução é pedir primeiro os álbuns (`type=album`) e depois o resto.

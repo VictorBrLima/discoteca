@@ -2,7 +2,7 @@
 //
 // Uso:   node scripts/gravar-fixture.mjs <url> <arquivo> [<url> <arquivo> ...]
 // Ex.:   node scripts/gravar-fixture.mjs \
-//          "https://musicbrainz.org/ws/2/release?release-group=<id>&inc=url-rels+release-groups&limit=100&fmt=json" \
+//          "https://musicbrainz.org/ws/2/release?release-group=<id>&inc=url-rels+release-groups+media&limit=100&fmt=json" \
 //          tests/fixtures/musicbrainz/edicoes-<album>.json
 //
 // Use a mesma URL que o módulo de src/api monta, para a fixture ter o formato

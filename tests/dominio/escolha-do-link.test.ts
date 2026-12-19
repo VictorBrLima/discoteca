@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import okComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import blonde from '../fixtures/musicbrainz/edicoes-blonde.json'
+import surferRosa from '../fixtures/musicbrainz/edicoes-surfer-rosa.json'
 import koiNoYokan from '../fixtures/musicbrainz/edicoes-koi-no-yokan.json'
 import { edicoesDoAlbum } from '../../src/dominio/edicoes'
 import { escolherLinkDoBotao } from '../../src/dominio/spotify'
@@ -62,16 +63,23 @@ describe('escolherLinkDoBotao (história 34)', () => {
     })
   })
 
-  it('3º: original sem link usa a mais antiga com link e diz qual é', () => {
+  it('3º: original sem link usa a do mesmo disco, sem pedir aviso (história 36)', () => {
     const escolha = botao(okComputer.releases, 1997, 'original')
     expect(escolha).toMatchObject({
       url: 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
-      origem: 'outra-edicao',
+      origem: 'mesmo-disco',
     })
     expect(escolha?.edicao.edicao.id).toBe(
       '30702389-5c67-4438-9ea0-2351c8de0f1d',
     )
     expect(escolha?.edicao.edicao.date).toBe('2016-04-01')
+  })
+
+  it('3º: só com link de remaster, diz que é outra edição e qual é (história 36)', () => {
+    const escolha = botao(surferRosa.releases, 1988, 'original')
+    expect(escolha?.origem).toBe('outra-edicao')
+    expect(escolha?.edicao.marca).toBe('Remaster')
+    expect(escolha?.edicao.edicao.date).toBe('2007-05-29')
   })
 
   it('edição exibida que não é a original e não tem link: nenhum link', () => {
