@@ -2,6 +2,7 @@ import { createHashRouter } from 'react-router'
 import { Layout, type ManejoDaRota } from './componentes/Layout'
 import { Album } from './telas/Album'
 import { Artista } from './telas/artista/Artista'
+import { Configuracoes } from './telas/Configuracoes'
 import { Inicio } from './telas/Inicio'
 import { NaoEncontrada } from './telas/NaoEncontrada'
 
@@ -26,6 +27,7 @@ export function criarRoteador() {
           } satisfies ManejoDaRota,
         },
         { path: 'album/:id', Component: Album },
+        { path: 'configuracoes', Component: Configuracoes },
         { path: '*', Component: NaoEncontrada },
       ],
     },

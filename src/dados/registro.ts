@@ -1,0 +1,456 @@
+// As operações que gravam o registro do usuário (fase-1.md, Dados do
+// usuário; decisão 0019). Cada uma valida pelas regras de src/dominio,
+// grava numa transação e devolve o seu desfazer, que o aviso com Desfazer
+// chama. Nada grava sem uma chamada explícita (história 51).
+
+import {
+  diaValido,
+  escutaAtualizaSuaNota,
+  hojeLocal,
+  notaValida,
+  resenhaValida,
+} from '../dominio/registro'
+import type {
+  BancoDoUsuario,
+  BuscaAberta,
+  Escuta,
+  ItemDaBiblioteca,
+  Nota,
+  RetratoDaBusca,
+  RetratoDeAlbum,
+  SituacaoGuardada,
+} from './banco'
+
+/** Quantos resultados abertos a busca lembra; os mais antigos saem. */
+export const LIMITE_DE_BUSCAS_ABERTAS = 100
+
+/**
+ * Volta o que a operação mudou. O que outra operação mudou depois dela fica
+ * como está: dois Desfazer do mesmo disco podem estar na tela.
+ */
+export type Desfazer = () => Promise<void>
+
+/** O que o diálogo de escuta envia. */
+export interface DadosDaEscuta {
+  /** AAAA-MM-DD, até hoje. */
+  data: string
+  nota?: Nota
+  resenha?: string
+}
+
+export interface EscutaSalva {
+  desfazer: Desfazer
+  /** A nova Sua nota, só quando salvar a escuta a mudou (decisão 0019). */
+  suaNota?: Nota
+}
+
+/** Como ficou o pedido de armazenamento persistente (configuração `persistencia`). */
+export type Persistencia = 'concedida' | 'recusada' | 'indisponivel'
+
+export interface DependenciasDoRegistro {
+  agora?: () => Date
+  novoId?: () => string
+  /** `navigator.storage.persist`; undefined quando o navegador não tem a API. */
+  persistir?: (() => Promise<boolean>) | undefined
+}
+
+export interface Registro {
+  registrarEscuta(
+    retrato: RetratoDeAlbum,
+    dados: DadosDaEscuta,
+  ): Promise<{ escuta: Escuta } & EscutaSalva>
+  editarEscuta(id: string, dados: DadosDaEscuta): Promise<EscutaSalva>
+  apagarEscuta(id: string): Promise<Desfazer>
+  /** undefined tira a situação. */
+  definirSituacao(
+    retrato: RetratoDeAlbum,
+    situacao: SituacaoGuardada | undefined,
+  ): Promise<Desfazer>
+  alternarFavorito(
+    retrato: RetratoDeAlbum,
+  ): Promise<{ favorito: boolean; desfazer: Desfazer }>
+  /** Sua nota; undefined tira a nota. */
+  darNota(retrato: RetratoDeAlbum, nota: Nota | undefined): Promise<Desfazer>
+  alternarArtistaQueroOuvir(
+    artistaId: string,
+    nome: string,
+  ): Promise<{ marcado: boolean; desfazer: Desfazer }>
+  /** Troca o retrato dos registros que já existem; não cria nenhum. */
+  atualizarRetratos(retratos: readonly RetratoDeAlbum[]): Promise<void>
+  /**
+   * Lembra um resultado aberto pela busca (fase-1.md, Busca, "Camada
+   * local"): um registro por alvo, o mais recente; sem Desfazer.
+   */
+  guardarBuscaAberta(
+    tipo: BuscaAberta['tipo'],
+    alvoId: string,
+    retrato: RetratoDaBusca,
+  ): Promise<void>
+}
+
+export function criarRegistro(
+  banco: BancoDoUsuario,
+  dependencias: DependenciasDoRegistro = {},
+): Registro {
+  const agora = dependencias.agora ?? (() => new Date())
+  const novoId = dependencias.novoId ?? (() => crypto.randomUUID())
+  // `persistir: undefined` explícito quer dizer "navegador sem a API".
+  const persistir =
+    'persistir' in dependencias
+      ? dependencias.persistir
+      : persistirNoNavegador()
+  const { biblioteca, escutas } = banco
+  let pedidoDePersistencia: Promise<void> | undefined
+
+  /**
+   * Pede uma vez, na primeira gravação; o resultado fica nas configurações.
+   * Ninguém espera por ele: o Firefox pergunta à pessoa, e o registro já está
+   * gravado. Se guardar a resposta falha, a próxima gravação pede de novo.
+   */
+  function garantirPersistencia() {
+    pedidoDePersistencia ??= (async () => {
+      if (await banco.configuracoes.get('persistencia')) return
+      const valor: Persistencia = !persistir
+        ? 'indisponivel'
+        : (await persistir().catch(() => false))
+          ? 'concedida'
+          : 'recusada'
+      await banco.configuracoes.put({ chave: 'persistencia', valor })
+    })().catch(() => {
+      pedidoDePersistencia = undefined
+    })
+  }
+
+  /** Grava numa transação e devolve o desfazer, que volta só o que ela mudou. */
+  async function gravar<T>(
+    mudar: (instante: string) => Promise<T>,
+    chaves: { escutas?: string[]; biblioteca?: string[]; artistas?: string[] },
+  ): Promise<{ resultado: T; desfazer: Desfazer }> {
+    const { artistasQueroOuvir: artistas } = banco
+    const tabelas = [escutas, biblioteca, artistas]
+    const ler = async () => ({
+      escutas: await escutas.bulkGet(chaves.escutas ?? []),
+      biblioteca: await biblioteca.bulkGet(chaves.biblioteca ?? []),
+      artistas: await artistas.bulkGet(chaves.artistas ?? []),
+    })
+    const { resultado, antes, depois } = await banco.transaction(
+      'rw',
+      tabelas,
+      async () => {
+        const antes = await ler()
+        const resultado = await mudar(agora().toISOString())
+        return { resultado, antes, depois: await ler() }
+      },
+    )
+    garantirPersistencia()
+    const desfazer = () =>
+      banco.transaction('rw', tabelas, async () => {
+        const agoraNoBanco = await ler()
+        await restaurar(
+          escutas,
+          chaves.escutas ?? [],
+          antes.escutas,
+          (i) =>
+            agoraNoBanco.escutas[i]?.alteradoEm ===
+            depois.escutas[i]?.alteradoEm,
+        )
+        await restaurar(
+          artistas,
+          chaves.artistas ?? [],
+          antes.artistas,
+          (i) =>
+            agoraNoBanco.artistas[i]?.criadoEm === depois.artistas[i]?.criadoEm,
+        )
+        await restaurar(
+          biblioteca,
+          chaves.biblioteca ?? [],
+          antes.biblioteca.map((item, i) =>
+            itemDesfeito(
+              item,
+              depois.biblioteca[i],
+              agoraNoBanco.biblioteca[i],
+            ),
+          ),
+        )
+      })
+    return { resultado, desfazer }
+  }
+
+  /** Muda o item do álbum na biblioteca; sem marca nenhuma, ele sai dela. */
+  async function mudarItem(
+    retrato: RetratoDeAlbum,
+    instante: string,
+    mudanca: (item: ItemDaBiblioteca) => ItemDaBiblioteca,
+  ): Promise<ItemDaBiblioteca> {
+    const atual = (await biblioteca.get(retrato.albumId)) ?? {
+      albumId: retrato.albumId,
+      retrato,
+      criadoEm: instante,
+      alteradoEm: instante,
+    }
+    const novo = { ...mudanca(atual), retrato, alteradoEm: instante }
+    if (itemVazio(novo)) await biblioteca.delete(retrato.albumId)
+    else await biblioteca.put(novo)
+    return novo
+  }
+
+  /**
+   * Depois de salvar uma escuta: Sua nota segue a mais recente (0019).
+   * Devolve a nova nota, ou undefined se ela já era essa ou não muda.
+   */
+  async function seguirSuaNota(
+    escuta: Escuta,
+    instante: string,
+  ): Promise<Nota | undefined> {
+    const doDisco = await escutas
+      .where('albumId')
+      .equals(escuta.albumId)
+      .toArray()
+    if (!escutaAtualizaSuaNota(doDisco, escuta)) return undefined
+    const anterior = (await biblioteca.get(escuta.albumId))?.nota
+    if (anterior === escuta.nota) return undefined
+    await mudarItem(escuta.retrato, instante, (item) => ({
+      ...item,
+      nota: escuta.nota,
+    }))
+    return escuta.nota
+  }
+
+  function validar(dados: DadosDaEscuta) {
+    if (!diaValido(dados.data, '9999-12-31'))
+      throw new Error('A data da escuta precisa ser um dia válido.')
+    if (!diaValido(dados.data, hojeLocal(agora())))
+      throw new Error('A data da escuta não pode ser no futuro.')
+    if (dados.nota !== undefined && !notaValida(dados.nota))
+      throw new Error(NOTA_INVALIDA)
+    if (dados.resenha !== undefined && !resenhaValida(dados.resenha))
+      throw new Error('A resenha tem no máximo 280 caracteres.')
+  }
+
+  /** Só os campos preenchidos: sem nota e sem resenha, o campo não existe. */
+  function camposDaEscuta(dados: DadosDaEscuta) {
+    const resenha = dados.resenha?.trim()
+    return {
+      data: dados.data,
+      ...(dados.nota === undefined ? {} : { nota: dados.nota }),
+      ...(resenha ? { resenha } : {}),
+    }
+  }
+
+  return {
+    async registrarEscuta(retrato, dados) {
+      validar(dados)
+      const id = novoId()
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          const escuta: Escuta = {
+            id,
+            albumId: retrato.albumId,
+            ...camposDaEscuta(dados),
+            retrato,
+            criadoEm: instante,
+            alteradoEm: instante,
+          }
+          await escutas.add(escuta)
+          return { escuta, suaNota: await seguirSuaNota(escuta, instante) }
+        },
+        { escutas: [id], biblioteca: [retrato.albumId] },
+      )
+      return { ...resultado, desfazer }
+    },
+
+    async editarEscuta(id, dados) {
+      validar(dados)
+      // Aqui, só para saber o disco, que nunca muda; o resto é lido na
+      // transação, porque outra aba pode ter mexido na escuta.
+      const albumId = (await escutas.get(id))?.albumId
+      if (!albumId) throw new Error(ESCUTA_SUMIU)
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          const atual = await escutas.get(id)
+          if (!atual) throw new Error(ESCUTA_SUMIU)
+          const { nota: _nota, resenha: _resenha, ...resto } = atual
+          const editada: Escuta = {
+            ...resto,
+            ...camposDaEscuta(dados),
+            alteradoEm: instante,
+          }
+          await escutas.put(editada)
+          return seguirSuaNota(editada, instante)
+        },
+        { escutas: [id], biblioteca: [albumId] },
+      )
+      return { desfazer, suaNota: resultado }
+    },
+
+    async apagarEscuta(id) {
+      const { desfazer } = await gravar(() => escutas.delete(id), {
+        escutas: [id],
+      })
+      return desfazer
+    },
+
+    async definirSituacao(retrato, situacao) {
+      const { desfazer } = await gravar(
+        (instante) =>
+          mudarItem(retrato, instante, ({ situacao: _antiga, ...item }) =>
+            situacao ? { ...item, situacao } : item,
+          ),
+        { biblioteca: [retrato.albumId] },
+      )
+      return desfazer
+    },
+
+    async alternarFavorito(retrato) {
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          const item = await mudarItem(
+            retrato,
+            instante,
+            ({ favorito, ...resto }) =>
+              favorito ? resto : { ...resto, favorito: true },
+          )
+          return item.favorito === true
+        },
+        { biblioteca: [retrato.albumId] },
+      )
+      return { favorito: resultado, desfazer }
+    },
+
+    async darNota(retrato, nota) {
+      if (nota !== undefined && !notaValida(nota))
+        throw new Error(NOTA_INVALIDA)
+      const { desfazer } = await gravar(
+        (instante) =>
+          mudarItem(retrato, instante, ({ nota: _antiga, ...item }) =>
+            nota === undefined ? item : { ...item, nota },
+          ),
+        { biblioteca: [retrato.albumId] },
+      )
+      return desfazer
+    },
+
+    async alternarArtistaQueroOuvir(artistaId, nome) {
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          if (await banco.artistasQueroOuvir.get(artistaId)) {
+            await banco.artistasQueroOuvir.delete(artistaId)
+            return false
+          }
+          await banco.artistasQueroOuvir.add({
+            artistaId,
+            retrato: nome,
+            criadoEm: instante,
+          })
+          return true
+        },
+        { artistas: [artistaId] },
+      )
+      return { marcado: resultado, desfazer }
+    },
+
+    async guardarBuscaAberta(tipo, alvoId, retrato) {
+      const criadoEm = agora().toISOString()
+      const { buscasAbertas } = banco
+      await banco.transaction('rw', buscasAbertas, async () => {
+        await buscasAbertas.where('alvoId').equals(alvoId).delete()
+        await buscasAbertas.add({
+          id: novoId(),
+          tipo,
+          alvoId,
+          retrato,
+          criadoEm,
+        })
+        const sobra = (await buscasAbertas.count()) - LIMITE_DE_BUSCAS_ABERTAS
+        if (sobra > 0)
+          await buscasAbertas.bulkDelete(
+            await buscasAbertas.orderBy('criadoEm').limit(sobra).primaryKeys(),
+          )
+      })
+    },
+
+    async atualizarRetratos(retratos) {
+      await banco.transaction('rw', [escutas, biblioteca], async () => {
+        for (const retrato of retratos) {
+          await escutas
+            .where('albumId')
+            .equals(retrato.albumId)
+            .modify({ retrato })
+          await biblioteca.update(retrato.albumId, { retrato })
+        }
+      })
+    },
+  }
+}
+
+const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
+const NOTA_INVALIDA = 'A nota vai de 0 a 5, em meias estrelas.'
+
+/** Sem situação, ♥, nota ou edição preferida, o álbum não está na biblioteca. */
+function itemVazio(item: ItemDaBiblioteca): boolean {
+  return (
+    item.situacao === undefined &&
+    item.favorito === undefined &&
+    item.nota === undefined &&
+    item.edicaoPreferida === undefined
+  )
+}
+
+const MARCAS = ['situacao', 'favorito', 'nota', 'edicaoPreferida'] as const
+
+/**
+ * O item do álbum sem o que a operação mudou: cada marca volta ao que era,
+ * menos a que outra operação já trocou. undefined tira o item da biblioteca.
+ */
+function itemDesfeito(
+  antes: ItemDaBiblioteca | undefined,
+  depois: ItemDaBiblioteca | undefined,
+  atual: ItemDaBiblioteca | undefined,
+): ItemDaBiblioteca | undefined {
+  if (MARCAS.every((m) => atual?.[m] === depois?.[m])) return antes
+  const base = atual ?? antes ?? depois
+  if (!base) return undefined
+  const marcas = MARCAS.map((m) => [
+    m,
+    atual?.[m] === depois?.[m] ? antes?.[m] : atual?.[m],
+  ])
+  const {
+    situacao: _s,
+    favorito: _f,
+    nota: _n,
+    edicaoPreferida: _e,
+    ...resto
+  } = base
+  const item: ItemDaBiblioteca = {
+    ...resto,
+    ...Object.fromEntries(marcas.filter(([, valor]) => valor !== undefined)),
+  }
+  return itemVazio(item) ? undefined : item
+}
+
+/**
+ * Devolve cada registro ao que era; o que não existia é apagado. O que
+ * `intocado` recusa mudou depois da operação e fica como está.
+ */
+async function restaurar<T>(
+  tabela: {
+    put(item: T): Promise<unknown>
+    delete(chave: string): Promise<void>
+  },
+  chaves: readonly string[],
+  antes: readonly (T | undefined)[],
+  intocado: (i: number) => boolean = () => true,
+) {
+  for (const [i, chave] of chaves.entries()) {
+    if (!intocado(i)) continue
+    const item = antes[i]
+    if (item) await tabela.put(item)
+    else await tabela.delete(chave)
+  }
+}
+
+function persistirNoNavegador(): (() => Promise<boolean>) | undefined {
+  const storage =
+    typeof navigator === 'undefined' ? undefined : navigator.storage
+  return storage?.persist ? () => storage.persist() : undefined
+}

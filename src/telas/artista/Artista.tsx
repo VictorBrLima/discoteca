@@ -1,13 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
+import { useId } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import { AvisoErro } from '../../componentes/AvisoErro'
+import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { FotoComoLP } from '../../componentes/FotoComoLP'
+import { IconeVisto } from '../../componentes/icones'
+import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { metaDoArtista } from '../../componentes/metaDoArtista'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Voltar } from '../../componentes/Voltar'
+import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
+import { useRegistro } from '../../dados/contextoBanco'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { NaoEncontrada } from '../NaoEncontrada'
 import {
@@ -142,12 +148,16 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
         <div className="col-span-full">
           <Voltar />
         </div>
-        <FotoComoLP
-          nome={artista?.name ?? ''}
-          foto={foto}
-          largura={LARGURA_DO_LP}
-        />
-        <div className="min-w-0">
+        {/* No computador, o LP acompanha o texto e o registro; no celular, o
+            registro desce para uma linha de largura total. */}
+        <div className="row-span-2 max-[760px]:row-span-1">
+          <FotoComoLP
+            nome={artista?.name ?? ''}
+            foto={foto}
+            largura={LARGURA_DO_LP}
+          />
+        </div>
+        <div className="min-w-0 self-end max-[760px]:self-start">
           <h1
             id="artista-titulo"
             tabIndex={-1}
@@ -165,10 +175,91 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
             <p className="mt-1 text-tinta-suave">{resumoDosDiscos(estudio)}</p>
           )}
         </div>
+        {artista && <SeuRegistro mbid={mbid} nome={artista.name} />}
         <div className="col-span-full mt-1">
           <AbasDoArtista mbid={mbid} atual={aba} />
         </div>
       </div>
     </section>
+  )
+}
+
+/** A média é sempre com uma casa, como no mockup: "4,0". */
+const textoDaMedia = (media: number) =>
+  media.toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+
+function discosComNota(n: number): string {
+  if (n === 0) return 'Nenhum disco com nota'
+  return n === 1 ? '1 disco com nota' : `${n} discos com nota`
+}
+
+/**
+ * Sua média (história 16) e o Quero ouvir do artista (história 72), no
+ * cabeçalho: a média de Sua nota nos discos dele, sem crítica nem público
+ * até as fases que os trazem.
+ */
+function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
+  const doUsuario = useRegistroDoArtista(mbid)
+  const registro = useRegistro()
+  const avisar = useAvisar()
+  const idDaMedia = useId()
+  if (!doUsuario) return null
+  const { media, queroOuvir } = doUsuario
+
+  function alternar() {
+    registro
+      .alternarArtistaQueroOuvir(mbid, nome)
+      .catch(() =>
+        avisar({ texto: 'Não deu para guardar o Quero ouvir. Tente de novo.' }),
+      )
+  }
+
+  return (
+    <div className="col-start-2 mt-1 flex flex-wrap items-center gap-x-5 gap-y-3 self-start max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0 max-[760px]:gap-x-3">
+      <div
+        role="group"
+        aria-labelledby={idDaMedia}
+        className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5 max-[760px]:px-4 max-[760px]:py-2"
+      >
+        <span id={idDaMedia} className="text-[13px] text-tinta-suave">
+          Sua média
+        </span>
+        <span className="tipo-numeral max-[760px]:text-[36px]">
+          {media === null ? (
+            <span aria-hidden="true">–</span>
+          ) : (
+            textoDaMedia(media)
+          )}
+        </span>
+        <span className="text-xs text-tinta-suave">
+          {discosComNota(doUsuario.discosComNota)}
+        </span>
+      </div>
+      <button
+        type="button"
+        aria-pressed={queroOuvir}
+        // Diz "este artista" para não confundir com a situação dos discos; no
+        // celular, só o nome acessível diz.
+        aria-label="Quero ouvir este artista"
+        onClick={alternar}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors ${
+          queroOuvir
+            ? 'border-tinta bg-tinta text-cobalto'
+            : 'border-contorno text-tinta hover:bg-superficie'
+        }`}
+      >
+        {queroOuvir ? (
+          <IconeVisto className="size-[18px]" />
+        ) : (
+          <MarcaDaSituacao situacao="quero-ouvir" />
+        )}
+        <span>
+          Quero ouvir<span className="max-[760px]:hidden"> este artista</span>
+        </span>
+      </button>
+    </div>
   )
 }

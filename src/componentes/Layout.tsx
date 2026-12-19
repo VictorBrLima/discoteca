@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import {
   Link,
+  NavLink,
   Outlet,
   useLocation,
   useMatches,
@@ -9,10 +10,12 @@ import {
 import { useAmbiente } from '../contextoAmbiente'
 import { Busca } from './busca/Busca'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
+import { IconeEngrenagem } from './icones'
 import { Logotipo } from './Logotipo'
 
-// Topo fixo do DESIGN.md, com a busca (F1-5). A navegação (Biblioteca,
-// Diário, Minhas Músicas) e a troca de tema entram com as telas delas.
+// Topo fixo do DESIGN.md, com a busca (F1-5) e as Configurações (F1-7). A
+// navegação (Biblioteca, Diário, Minhas Músicas) e a troca de tema entram
+// com as telas delas.
 /** O que cada rota diz ao Layout pelo `handle`. */
 export interface ManejoDaRota {
   /** A tela desenha a faixa de largura total; o contêiner fica com ela. */
@@ -100,6 +103,17 @@ export function Layout() {
             <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
               <Busca />
             </div>
+            {/* No celular, fica na primeira linha, à direita do logotipo. */}
+            <NavLink
+              to="/configuracoes"
+              aria-label="Configurações"
+              title="Configurações"
+              className={({ isActive }) =>
+                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:ml-auto ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
+              }
+            >
+              <IconeEngrenagem />
+            </NavLink>
           </div>
         </header>
         <main

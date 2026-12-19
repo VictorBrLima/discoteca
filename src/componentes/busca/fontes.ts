@@ -9,24 +9,30 @@ import type { MusicBrainz } from '../../api/musicbrainz'
 import type { Wikidata } from '../../api/wikidata'
 import type { Wikipedia } from '../../api/wikipedia'
 
-/** Um artista da história do usuário, no formato do índice; posição opcional. */
+/**
+ * Um artista da história do usuário, no formato do índice; posição opcional.
+ * `meta`, de um resultado aberto antes, vale no lugar de país e tipo.
+ */
 export type ArtistaDoUsuario = Pick<
   ArtistaDoIndice,
   'mbid' | 'nome' | 'nomeSemAcentos'
 > &
-  Partial<ArtistaDoIndice>
+  Partial<ArtistaDoIndice> & { meta?: string }
 
-/** Um álbum da história do usuário, no formato do índice; o resto opcional. */
+/**
+ * Um álbum da história do usuário, no formato do índice; o resto opcional.
+ * `meta`, de um resultado aberto antes, vale no lugar de ano e artista.
+ */
 export type AlbumDoUsuario = Pick<
   AlbumDoIndice,
   'mbid' | 'nome' | 'nomeSemAcentos'
 > &
-  Partial<AlbumDoIndice>
+  Partial<AlbumDoIndice> & { meta?: string }
 
 /**
  * Artistas com jornada ou Quero ouvir, discos com escuta ou situação, faixas
- * com ♥ e resultados abertos antes (fase-1.md, Busca, "Camada local"). Começa
- * vazio: a F1-7, a F1-8 e a F1-9 acrescentam as suas fontes.
+ * com ♥ e resultados abertos antes (fase-1.md, Busca, "Camada local"). Vêm
+ * do banco do usuário: ver itensDoUsuario.ts.
  */
 export interface ItensDoUsuario {
   artistas: readonly ArtistaDoUsuario[]
@@ -40,7 +46,6 @@ export interface FontesDaBusca {
   wikidata: Wikidata
   /** A biografia do artista (aba Biografia). */
   wikipedia: Wikipedia
-  itensDoUsuario: ItensDoUsuario
   /**
    * Depois de quanto tempo sem resposta do MusicBrainz o aviso passa a dizer
    * que está demorando; padrão de 6 s. Os testes usam um tempo curto.
@@ -53,7 +58,6 @@ const PADRAO: FontesDaBusca = {
   musicbrainz,
   wikidata,
   wikipedia,
-  itensDoUsuario: { artistas: [], albuns: [] },
 }
 
 export const ContextoBusca = createContext<FontesDaBusca>(PADRAO)

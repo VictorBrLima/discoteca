@@ -20,10 +20,8 @@ import indiceAtual from '../../src/api/indice-atual.json'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
-import type {
-  FontesDaBusca,
-  ItensDoUsuario,
-} from '../../src/componentes/busca/fontes'
+import type { FontesDaBusca } from '../../src/componentes/busca/fontes'
+import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
@@ -48,12 +46,15 @@ const publicados = import.meta.glob<JsonBodyType>(
 const endereco = (caminho: string) => new URL(caminho, location.href).href
 
 let cache: Cache
+/** Um banco do usuário por teste: os itens do usuário vêm dele. */
+let banco: BancoDoUsuario
 /** As consultas que chegaram ao MusicBrainz: o caminho e o texto. */
 let consultasAoMB: Array<{ caminho: string; query: string | null }>
 let pedidosDoIndice: number
 
 beforeEach(() => {
   cache = new Cache('teste-busca')
+  banco = new BancoDoUsuario('teste-busca-usuario')
   consultasAoMB = []
   pedidosDoIndice = 0
   servirIndice(indiceDeTeste)
@@ -63,6 +64,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   await cache.apagarTudo()
+  await banco.delete()
 })
 
 function servirIndice(corpo: JsonBodyType, arquivo = ARQUIVO) {
@@ -100,15 +102,11 @@ function servirFotos(resposta: () => Response) {
   )
 }
 
-const semItensDoUsuario: ItensDoUsuario = { artistas: [], albuns: [] }
-
 /** O app no Início, com as fontes da busca de teste (fila sem espera). */
 function abrirApp({
-  itensDoUsuario = semItensDoUsuario,
   arquivo = ARQUIVO,
   avisoDeDemoraMs,
 }: {
-  itensDoUsuario?: ItensDoUsuario
   arquivo?: string
   avisoDeDemoraMs?: number
 } = {}) {
@@ -123,7 +121,6 @@ function abrirApp({
     musicbrainz: criarMusicBrainz(cliente),
     wikidata: criarWikidata(cliente),
     wikipedia: criarWikipedia(cliente),
-    itensDoUsuario,
     avisoDeDemoraMs,
   }
   render(
@@ -131,6 +128,7 @@ function abrirApp({
       ambiente={ambienteDoModo('production')}
       roteador={criarRoteador()}
       busca={busca}
+      banco={banco}
     />,
   )
   return {
@@ -217,19 +215,13 @@ describe('busca (F1-5)', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('itens da história do usuário vêm primeiro (5), com uma fonte de teste', async () => {
-    const { usuario, campo } = abrirApp({
-      itensDoUsuario: {
-        artistas: [
-          {
-            mbid: 'rammstein-do-usuario',
-            nome: 'Rammstein Tribute Band',
-            nomeSemAcentos: 'rammstein tribute band',
-          },
-        ],
-        albuns: [],
-      },
+  it('itens da história do usuário vêm primeiro (5): um artista Quero ouvir', async () => {
+    await banco.artistasQueroOuvir.put({
+      artistaId: 'rammstein-do-usuario',
+      retrato: 'Rammstein Tribute Band',
+      criadoEm: '2026-12-17T15:00:00.000Z',
     })
+    const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'r')
 
     await screen.findByRole('option', { name: /Radiohead/ })
@@ -546,5 +538,93 @@ describe('busca (F1-5)', () => {
       within(friday).getByRole('img', { name: 'On a Friday' }),
     ).toHaveTextContent('OA')
     expect(screen.queryByText(/não respondeu/)).not.toBeInTheDocument()
+  })
+})
+
+describe('itens do usuário na busca (F1-7)', () => {
+  const QUANDO = '2026-12-17T15:00:00.000Z'
+
+  it('um disco com situação entra na aba Álbuns, com o ano e o artista do registro', async () => {
+    const retrato = {
+      albumId: 'disco-inventado',
+      titulo: 'Disco Inventado',
+      artista: 'Artista Inventada',
+      artistaId: 'artista-inventada',
+      ano: 1999,
+    }
+    await banco.biblioteca.put({
+      albumId: retrato.albumId,
+      situacao: 'quero-ouvir',
+      retrato,
+      criadoEm: QUANDO,
+      alteradoEm: QUANDO,
+    })
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'disco inv')
+    await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))
+
+    expect(
+      await screen.findByRole('option', {
+        name: 'Disco Inventado, 1999 • Artista Inventada',
+      }),
+    ).toBeInTheDocument()
+    expect(nomesNaLista()[0]).toBe('Disco Inventado')
+  })
+
+  it('um resultado aberto antes volta com o que a linha mostrava', async () => {
+    await banco.buscasAbertas.put({
+      id: 'a1',
+      tipo: 'artista',
+      alvoId: 'banda-inventada',
+      retrato: { nome: 'Banda Inventada', meta: 'Brasil • Banda' },
+      criadoEm: QUANDO,
+    })
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'banda inv')
+
+    expect(
+      await screen.findByRole('option', {
+        name: 'Banda Inventada, Brasil • Banda',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('um artista do usuário que está no índice ganha o país e o tipo de lá', async () => {
+    await banco.artistasQueroOuvir.put({
+      artistaId: RADIOHEAD,
+      retrato: 'Radiohead',
+      criadoEm: QUANDO,
+    })
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radioh')
+
+    expect(
+      await screen.findByRole('option', {
+        name: 'Radiohead, Reino Unido • Banda',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('abrir um resultado o guarda no banco, com a linha que ele mostrava', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+    await usuario.click(
+      await screen.findByRole('option', {
+        name: 'Radiohead, Reino Unido • Banda',
+      }),
+    )
+
+    await waitFor(async () =>
+      expect(await banco.buscasAbertas.toArray()).toEqual([
+        expect.objectContaining({
+          tipo: 'artista',
+          alvoId: RADIOHEAD,
+          retrato: expect.objectContaining({
+            nome: 'Radiohead',
+            meta: 'Reino Unido • Banda',
+          }),
+        }),
+      ]),
+    )
   })
 })

@@ -9,6 +9,25 @@ import { servidor } from './msw/servidor'
 // esperas acabam assim que a tela responde: o limite maior não atrasa nada.
 configure({ asyncUtilTimeout: 3000 })
 
+// O jsdom não implementa o <dialog> modal: aqui showModal e close só mudam o
+// atributo open e avisam o fechamento. Foco preso, Esc e fundo escurecido são
+// do navegador e ficam para as capturas e o Playwright. Os testes que rodam no
+// Node, sem DOM, não têm o elemento.
+if (typeof HTMLDialogElement !== 'undefined') {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close ??= function (
+    this: HTMLDialogElement,
+    valor?: string,
+  ) {
+    if (!this.open) return
+    this.open = false
+    if (valor !== undefined) this.returnValue = valor
+    this.dispatchEvent(new Event('close'))
+  }
+}
+
 // Testes nunca vão à rede: um pedido sem resposta gravada faz o teste falhar.
 beforeAll(() => servidor.listen({ onUnhandledFrame: 'error' }))
 afterEach(() => {

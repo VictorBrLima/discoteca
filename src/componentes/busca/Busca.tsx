@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { useNavigate } from 'react-router'
+import { useRegistro } from '../../dados/contextoBanco'
 import { LinhaDeResultado } from './LinhaDeResultado'
 import type { Aba, ResultadoDaBusca } from './resultados'
 import { useBusca } from './useBusca'
@@ -29,6 +30,7 @@ const ABAS: Array<{ aba: Aba; rotulo: string; vazio: string }> = [
  */
 export function Busca() {
   const navegar = useNavigate()
+  const registro = useRegistro()
   const id = useId()
   const idDaLista = `${id}-lista`
   const caixa = useRef<HTMLDivElement>(null)
@@ -56,6 +58,24 @@ export function Busca() {
     if (!resultado) return
     setAberto(false)
     setTexto('')
+    // A busca lembra o resultado aberto; uma falha aqui não impede a ida.
+    const { nome, meta } = resultado
+    registro
+      .guardarBuscaAberta(
+        resultado.aba === 'artistas' ? 'artista' : 'album',
+        resultado.mbid,
+        resultado.aba === 'artistas'
+          ? {
+              nome,
+              meta,
+              ...(resultado.desambiguacao && {
+                desambiguacao: resultado.desambiguacao,
+              }),
+              ...(resultado.foto && { foto: resultado.foto }),
+            }
+          : { nome, meta },
+      )
+      .catch(() => {})
     navegar(
       resultado.aba === 'artistas'
         ? `/artista/${resultado.mbid}`
