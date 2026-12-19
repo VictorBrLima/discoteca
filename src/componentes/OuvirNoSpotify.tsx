@@ -25,11 +25,22 @@ function aviso({ edicao, marca }: EdicaoDoAlbum): string {
 
 interface Props {
   disco: Pick<DiscoDaDiscografia, 'id' | 'titulo' | 'data'>
-  /** Largura do botão. */
+  /** No celular, o botão mostra só "Ouvir"; o nome acessível não muda. */
+  curtoNoCelular?: boolean
+  /** Lugar do botão na grade de quem o usa. */
   className?: string
 }
 
-export function OuvirNoSpotify({ disco, className = '' }: Props) {
+/** As frases ocupam a linha toda, na grade do cabeçalho e na fila da aba. */
+const FRASE = 'col-span-full basis-full text-sm text-tinta-suave'
+
+export function OuvirNoSpotify({
+  disco,
+  curtoNoCelular = false,
+  className = '',
+}: Props) {
+  const resto = curtoNoCelular ? 'max-[760px]:hidden' : ''
+  const folga = curtoNoCelular ? 'px-4 max-[760px]:px-3' : 'px-4'
   const { musicbrainz } = useFontesDaBusca()
   const consulta = useQuery({
     queryKey: ['edicoes', disco.id],
@@ -38,7 +49,7 @@ export function OuvirNoSpotify({ disco, className = '' }: Props) {
 
   if (consulta.error)
     return (
-      <p className="text-sm text-tinta-suave">
+      <p className={FRASE}>
         Não deu para buscar o link do Spotify.{' '}
         <button
           type="button"
@@ -55,9 +66,9 @@ export function OuvirNoSpotify({ disco, className = '' }: Props) {
     return (
       <p
         role="status"
-        className={`inline-flex min-h-11 items-center justify-center rounded-md border border-dashed border-contorno px-4 text-sm text-tinta-suave ${className}`}
+        className={`inline-flex min-h-11 items-center justify-center rounded-md border border-dashed border-contorno ${folga} text-sm text-tinta-suave ${className}`}
       >
-        Buscando o link do Spotify…
+        Buscando<span className={resto}>&nbsp;o link do Spotify</span>…
       </p>
     )
 
@@ -70,7 +81,7 @@ export function OuvirNoSpotify({ disco, className = '' }: Props) {
     escolherLinkDoBotao({ exibida: original, original, maisAntigaComLink })
   if (!escolha)
     return (
-      <p className="text-sm text-tinta-suave">
+      <p className={FRASE}>
         O MusicBrainz não tem o link deste disco no Spotify.
       </p>
     )
@@ -81,17 +92,19 @@ export function OuvirNoSpotify({ disco, className = '' }: Props) {
       target="_blank"
       rel="noreferrer"
       aria-label={`Ouvir no Spotify: ${disco.titulo}`}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primario ${folga} font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover ${className}`}
     >
       <IconeTocar className="size-[18px]" />
-      Ouvir no Spotify
+      <span>
+        Ouvir<span className={resto}> no Spotify</span>
+      </span>
     </a>
   )
   if (escolha.origem !== 'outra-edicao') return botao
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <>
       {botao}
-      <p className="text-sm text-tinta-suave">{aviso(escolha.edicao)}</p>
-    </div>
+      <p className={FRASE}>{aviso(escolha.edicao)}</p>
+    </>
   )
 }

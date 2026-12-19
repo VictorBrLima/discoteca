@@ -41,7 +41,7 @@ export function AbasDoArtista({ mbid, atual }: Props) {
       aria-label="Seções do artista"
       onKeyDown={aoTeclar}
       // Quebra a linha em vez de rolar: a rolagem cortaria o anel de foco.
-      className="flex flex-wrap gap-x-8 max-[760px]:gap-x-6"
+      className="flex flex-wrap gap-x-8 max-[760px]:gap-x-6 max-[480px]:gap-x-3 max-[340px]:gap-x-1.5"
     >
       {ABAS.map(({ id, nome }) => {
         const selecionada = id === atual
@@ -59,7 +59,7 @@ export function AbasDoArtista({ mbid, atual }: Props) {
             aria-selected={selecionada}
             tabIndex={selecionada ? 0 : -1}
             onClick={() => abrir(id, false)}
-            className={`border-b-2 py-3.5 text-base font-semibold whitespace-nowrap transition-colors ${
+            className={`border-b-2 py-3.5 text-base font-semibold whitespace-nowrap transition-colors max-[480px]:text-[15px] max-[340px]:text-sm ${
               selecionada
                 ? 'border-destaque text-tinta'
                 : 'border-transparent text-tinta-suave hover:text-tinta'

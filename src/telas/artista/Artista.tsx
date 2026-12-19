@@ -150,7 +150,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
       className="faixa"
     >
       <div
-        className={`conteudo grid items-center gap-x-12 gap-y-4 pt-4 ${jornada ? 'grid-cols-[200px_minmax(0,1fr)_260px]' : 'grid-cols-[200px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[160px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:items-start max-[760px]:gap-4 max-[760px]:pt-4`}
+        className={`conteudo grid items-center gap-x-12 gap-y-4 pt-4 ${jornada ? 'grid-cols-[200px_minmax(0,1fr)_260px]' : 'grid-cols-[200px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[160px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:items-start max-[760px]:gap-4 max-[760px]:pt-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
       >
         <div className="col-span-full">
           <Voltar />
@@ -230,7 +230,7 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
       <div
         role="group"
         aria-labelledby={idDaMedia}
-        className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5 max-[760px]:px-4 max-[760px]:py-2"
+        className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5 max-[760px]:px-3 max-[760px]:py-2"
       >
         <span id={idDaMedia} className="text-[13px] text-tinta-suave">
           Sua média
@@ -253,7 +253,7 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
         // celular, só o nome acessível diz.
         aria-label="Quero ouvir este artista"
         onClick={alternar}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors ${
+        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
           queroOuvir
             ? 'border-tinta bg-tinta text-cobalto'
             : 'border-contorno text-tinta hover:bg-superficie'
