@@ -1,10 +1,17 @@
+import { useEffect, useRef } from 'react'
 import { Sulcos } from '../componentes/Sulcos'
 import { ID_DO_CAMPO_DA_BUSCA } from '../componentes/busca/Busca'
+import { useJornadas } from '../dados/consultasDaJornada'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
+import {
+  ContinueSuaJornada,
+  type JornadaEmAndamento,
+} from './ContinueSuaJornada'
 
-// Início sem dados: a busca fica no topo (F1-5); "Continue sua jornada" e
-// "Quero ouvir" entram na F1-8 e na F1-10. Até lá, o Início explica o ritual.
+// Início: com jornada em andamento, "Continue sua jornada" (história 80); sem
+// nenhuma, explica o ritual. A busca fica no topo, e "Quero ouvir" entra na
+// F1-10.
 const SEM_JORNADA = Array<EstadoNaJornada>(12).fill('falta')
 
 const PASSOS = [
@@ -25,7 +32,45 @@ const PASSOS = [
 
 export function Inicio() {
   useTituloDaPagina()
+  const jornadas = useJornadas()
+  const focoNoProvisorio = useRef(false)
+  const lendo = jornadas === undefined
 
+  // O Layout leva o foco ao título quando a tela abre. Se o banco ainda estava
+  // lendo, o foco passa do título provisório para o definitivo.
+  useEffect(() => {
+    if (lendo || !focoNoProvisorio.current) return
+    focoNoProvisorio.current = false
+    document.getElementById('inicio-titulo')?.focus()
+  }, [lendo])
+
+  if (lendo)
+    return (
+      <h1
+        tabIndex={-1}
+        className="sr-only"
+        onFocus={() => {
+          focoNoProvisorio.current = true
+        }}
+        onBlur={() => {
+          focoNoProvisorio.current = false
+        }}
+      >
+        Início
+      </h1>
+    )
+  const emAndamento = jornadas.filter(
+    (j): j is JornadaEmAndamento => j.proximo !== null,
+  )
+  return emAndamento.length > 0 ? (
+    <ContinueSuaJornada jornadas={emAndamento} />
+  ) : (
+    <DiscoPorDisco />
+  )
+}
+
+/** Sem jornada em andamento: o que é a Discoteca e por onde começar. */
+function DiscoPorDisco() {
   return (
     <section aria-labelledby="inicio-titulo">
       <div className="grid items-center gap-x-12 md:grid-cols-[auto_minmax(0,40rem)] md:justify-start">

@@ -8,6 +8,7 @@ import { IconeSeta } from '../../componentes/icones'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
 import type { DiscoDaDiscografia, ItemDaLinha } from '../../dominio/jornada'
 import { nomeDoTipo } from './nomesDosTipos'
+import { textoDaPosicao } from './textosDaJornada'
 
 const BOTAO =
   'inline-flex size-11 items-center justify-center rounded-md border border-contorno transition-colors hover:border-tinta hover:bg-superficie aria-disabled:cursor-default aria-disabled:border-linha aria-disabled:text-tinta-suave aria-disabled:opacity-50 aria-disabled:hover:bg-transparent'
@@ -23,7 +24,7 @@ export function LinhaDoTempo({
   const fileira = useRef<HTMLOListElement>(null)
   const daVez = useRef<HTMLLIElement>(null)
   const [pontas, setPontas] = useState({ inicio: true, fim: true })
-  const { linha, modo, proximo, posicao, total } = jornada
+  const { linha, modo, proximo } = jornada
 
   function medir() {
     const el = fileira.current
@@ -114,7 +115,7 @@ export function LinhaDoTempo({
             item={item}
             primeira={i === 0}
             seguinte={linha[i + 1]}
-            lugar={`Disco ${posicao} de ${total}`}
+            lugar={textoDaPosicao(jornada)}
           />
         ))}
       </ol>

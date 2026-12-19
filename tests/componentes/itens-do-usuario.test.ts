@@ -23,7 +23,13 @@ const aberta = (
   retrato: { nome, meta },
   criadoEm: QUANDO,
 })
-const vazio = { biblioteca: [], escutas: [], artistas: [], abertas: [] }
+const vazio = {
+  biblioteca: [],
+  escutas: [],
+  artistas: [],
+  jornadas: [],
+  abertas: [],
+}
 
 describe('montarItensDoUsuario', () => {
   it('sem registros, nada', () => {
@@ -123,6 +129,23 @@ describe('montarItensDoUsuario', () => {
         nomeSemAcentos: 'kid a',
         meta: '2000 • Radiohead',
       },
+    ])
+  })
+
+  it('artista com jornada entra uma vez, mesmo com Quero ouvir', () => {
+    const itens = montarItensDoUsuario({
+      ...vazio,
+      artistas: [
+        { artistaId: RADIOHEAD, retrato: 'Radiohead', criadoEm: QUANDO },
+      ],
+      jornadas: [
+        { artistaId: RADIOHEAD, nome: 'Radiohead' },
+        { artistaId: 'bjork', nome: 'Björk' },
+      ],
+    })
+    expect(itens.artistas).toEqual([
+      { mbid: RADIOHEAD, nome: 'Radiohead', nomeSemAcentos: 'radiohead' },
+      { mbid: 'bjork', nome: 'Björk', nomeSemAcentos: 'bjork' },
     ])
   })
 

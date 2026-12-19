@@ -29,6 +29,10 @@ export const nomeDoModo = (modo: Modo) =>
 export const contarDiscos = (n: number) => (n === 1 ? '1 disco' : `${n} discos`)
 const contarOuvidos = (n: number) => (n === 1 ? '1 ouvido' : `${n} ouvidos`)
 
+/** "Disco 3 de 9", o lugar do disco da vez. */
+export const textoDaPosicao = (j: JornadaLida) =>
+  `Disco ${j.posicao} de ${j.total}`
+
 /**
  * "Disco 3 de 9 · 2 ouvidos"; sem próximo, "7 de 9 ouvidos". Na coluna
  * estreita, a linha quebra no ponto, nunca entre o número e "ouvidos".
@@ -36,7 +40,7 @@ const contarOuvidos = (n: number) => (n === 1 ? '1 ouvido' : `${n} ouvidos`)
 export function textoDoProgresso(j: JornadaLida): string {
   return j.posicao === null
     ? `${j.ouvidos} de ${j.total} ouvidos`
-    : `Disco ${j.posicao} de ${j.total} · ${contarOuvidos(j.ouvidos).replace(' ', '\u00a0')}`
+    : `${textoDaPosicao(j)} · ${contarOuvidos(j.ouvidos).replace(' ', '\u00a0')}`
 }
 
 /** O nome dos sulcos para leitores de tela (DESIGN.md, Sulcos da jornada). */
