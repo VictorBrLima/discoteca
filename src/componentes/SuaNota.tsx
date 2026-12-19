@@ -20,13 +20,14 @@ import { EstrelasDeLeitura, EstrelasInterativas } from './Estrelas'
 import { usePosicaoFlutuante } from './posicaoFlutuante'
 
 interface Props {
+  albumId: string
   titulo: string
   nota: Nota | undefined
   /** Grava Sua nota; undefined tira a nota. */
   aoSalvar: (nota: Nota | undefined) => Promise<Desfazer>
 }
 
-export function SuaNota({ titulo, nota, aoSalvar }: Props) {
+export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
   const avisar = useAvisar()
   const [aberto, setAberto] = useState(false)
   // O valor do painel muda no toque, antes de o banco responder.
@@ -35,8 +36,9 @@ export function SuaNota({ titulo, nota, aoSalvar }: Props) {
   const botao = useRef<HTMLButtonElement>(null)
   const painel = useRef<HTMLDivElement>(null)
   const posicao = usePosicaoFlutuante(botao, painel, aberto)
-  // O desfazer da primeira gravação desde que o painel abriu.
-  const desfazerDaVez = useRef<Desfazer | undefined>(undefined)
+  // Os desfazeres das gravações desde que o painel abriu, na ordem.
+  const desfazeres = useRef<Desfazer[]>([])
+  const original = useRef(nota)
   const idDoRotulo = useId()
 
   useEffect(() => {
@@ -56,7 +58,8 @@ export function SuaNota({ titulo, nota, aoSalvar }: Props) {
 
   function abrir() {
     setValor(nota)
-    desfazerDaVez.current = undefined
+    desfazeres.current = []
+    original.current = nota
     setAberto(true)
   }
 
@@ -65,17 +68,26 @@ export function SuaNota({ titulo, nota, aoSalvar }: Props) {
     botao.current?.focus()
   }
 
+  /** Desfaz do último passo ao primeiro: cada um volta só o que mudou. */
+  async function desfazerTudo(daVez: Desfazer[], original: Nota | undefined) {
+    for (const desfazer of daVez.toReversed()) await desfazer()
+    daVez.length = 0
+    setValor(original)
+  }
+
   async function mudar(nova: Nota | undefined) {
+    const daVez = desfazeres.current
+    const antes = original.current
     setValor(nova)
     try {
-      const desfazer = await aoSalvar(nova)
-      desfazerDaVez.current ??= desfazer
+      daVez.push(await aoSalvar(nova))
       avisar({
         texto:
           nova === undefined
             ? `Nota tirada de ${titulo}.`
             : `Sua nota de ${titulo}: ${textoDaNota(nova)}.`,
-        desfazer: desfazerDaVez.current,
+        desfazer: () => desfazerTudo(daVez, antes),
+        muda: [`nota:${albumId}`],
       })
     } catch {
       avisar({ texto: 'Não deu para salvar a nota. Tente de novo.' })

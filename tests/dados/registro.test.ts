@@ -223,6 +223,61 @@ describe('darNota', () => {
   })
 })
 
+describe('dois Desfazer abertos no mesmo disco', () => {
+  it('desfazer o mais antigo não leva a ação mais nova', async () => {
+    const desfazerNota = await registro.darNota(OK_COMPUTER, 4)
+    const { desfazer: desfazerCoracao } =
+      await registro.alternarFavorito(OK_COMPUTER)
+
+    await desfazerNota()
+    const item = await banco.biblioteca.get(OK_COMPUTER.albumId)
+    expect(item).toMatchObject({ favorito: true })
+    expect(item).not.toHaveProperty('nota')
+
+    await desfazerCoracao()
+    expect(await banco.biblioteca.count()).toBe(0)
+  })
+
+  it('desfazer o mais novo e depois o mais antigo volta ao começo', async () => {
+    await registro.definirSituacao(OK_COMPUTER, 'ouvindo')
+    const antes = await banco.biblioteca.get(OK_COMPUTER.albumId)
+    const desfazerNota = await registro.darNota(OK_COMPUTER, 4)
+    const { desfazer: desfazerCoracao } =
+      await registro.alternarFavorito(OK_COMPUTER)
+
+    await desfazerCoracao()
+    await desfazerNota()
+
+    expect(await banco.biblioteca.get(OK_COMPUTER.albumId)).toEqual(antes)
+  })
+
+  it('desfazer uma escuta mantém a nota dada depois dela', async () => {
+    const { desfazer } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-17',
+      nota: 3,
+    })
+    await registro.darNota(OK_COMPUTER, 5)
+
+    await desfazer()
+
+    expect(await banco.escutas.count()).toBe(0)
+    expect(await suaNota()).toBe(5)
+  })
+
+  it('desfazer o registro não apaga a escuta editada depois', async () => {
+    const { escuta, desfazer } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-17',
+    })
+    await registro.editarEscuta(escuta.id, { data: '2026-12-16' })
+
+    await desfazer()
+
+    expect(await banco.escutas.get(escuta.id)).toMatchObject({
+      data: '2026-12-16',
+    })
+  })
+})
+
 describe('alternarArtistaQueroOuvir', () => {
   it('marca e desmarca o artista; desfazer volta', async () => {
     const marcado = await registro.alternarArtistaQueroOuvir(

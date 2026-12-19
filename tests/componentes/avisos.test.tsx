@@ -5,6 +5,7 @@ import {
   renderHook,
   screen,
 } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ProvedorDeAvisos } from '../../src/componentes/ProvedorDeAvisos'
 import { useAvisar, type Aviso } from '../../src/componentes/avisos'
@@ -31,6 +32,9 @@ function Disparo({
 const regiao = () => screen.getByRole('status')
 const botao = (nome: string) => screen.getByRole('button', { name: nome })
 const passar = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+/** Ctrl+Z no elemento com o foco, ou no corpo da página. */
+const ctrlZ = (alvo: Element = document.body, mais = {}) =>
+  act(async () => fireEvent.keyDown(alvo, { key: 'z', ctrlKey: true, ...mais }))
 /** Clica e deixa terminar o que o clique esperava (o desfazer é assíncrono). */
 const clicar = (nome: string) => act(async () => fireEvent.click(botao(nome)))
 
@@ -125,22 +129,150 @@ describe('aviso com Desfazer', () => {
 
     expect(regiao()).toHaveTextContent('Sua nota: 4.')
   })
+})
 
-  it('um aviso novo substitui o anterior e recomeça o tempo', async () => {
+describe('dois avisos', () => {
+  /** Um botão por aviso, com o texto dele como rótulo. */
+  function montarVarios(avisos: Aviso[], extra?: ReactNode) {
     render(
       <ProvedorDeAvisos>
-        <Disparo aviso={{ texto: 'Primeiro.' }} rotulo="Um" />
-        <Disparo aviso={{ texto: 'Segundo.' }} rotulo="Dois" />
+        {avisos.map((aviso) => (
+          <Disparo key={aviso.texto} aviso={aviso} rotulo={aviso.texto} />
+        ))}
+        {extra}
       </ProvedorDeAvisos>,
     )
+  }
+  const desfazeres = () => screen.getAllByRole('button', { name: 'Desfazer' })
 
-    await clicar('Um')
-    passar(5000)
-    await clicar('Dois')
-    passar(5000)
+  it('ficam empilhados, cada um com o seu Desfazer', async () => {
+    const nota = vi.fn(() => Promise.resolve())
+    const coracao = vi.fn(() => Promise.resolve())
+    montarVarios([
+      { texto: 'Nota.', desfazer: nota },
+      { texto: 'Coração.', desfazer: coracao },
+    ])
 
-    expect(regiao()).toHaveTextContent('Segundo.')
-    expect(regiao()).not.toHaveTextContent('Primeiro.')
+    await clicar('Nota.')
+    await clicar('Coração.')
+    expect(desfazeres()).toHaveLength(2)
+    await act(async () => fireEvent.click(desfazeres()[0]))
+
+    expect(nota).toHaveBeenCalledOnce()
+    expect(coracao).not.toHaveBeenCalled()
+    // "Desfeito." fica no lugar do desfeito; o outro continua.
+    expect(regiao()).toHaveTextContent('Desfeito.')
+    expect(regiao()).toHaveTextContent('Coração.')
+    expect(desfazeres()).toHaveLength(1)
+  })
+
+  it('cada um tem o seu tempo, e parar um não para o outro', async () => {
+    montarVarios([
+      { texto: 'Um.', desfazer: vi.fn() },
+      { texto: 'Dois.', desfazer: vi.fn() },
+    ])
+
+    await clicar('Um.')
+    passar(3000)
+    await clicar('Dois.')
+    act(() => fireEvent.mouseEnter(desfazeres()[1]))
+    passar(3100)
+    expect(regiao()).not.toHaveTextContent('Um.')
+    passar(20000)
+    expect(regiao()).toHaveTextContent('Dois.')
+  })
+
+  it('o terceiro tira primeiro o que não tem Desfazer, depois o mais antigo', async () => {
+    montarVarios([
+      { texto: 'Um.', desfazer: vi.fn() },
+      { texto: 'Dois.' },
+      { texto: 'Três.', desfazer: vi.fn() },
+      { texto: 'Quatro.', desfazer: vi.fn() },
+    ])
+
+    await clicar('Um.')
+    await clicar('Dois.')
+    await clicar('Três.')
+    expect(regiao()).toHaveTextContent('Um.')
+    expect(regiao()).not.toHaveTextContent('Dois.')
+    await clicar('Quatro.')
+    expect(regiao()).not.toHaveTextContent('Um.')
+    expect(regiao()).toHaveTextContent('Três.')
+    expect(regiao()).toHaveTextContent('Quatro.')
+  })
+
+  it('o que muda as mesmas coisas substitui o anterior', async () => {
+    montarVarios([
+      { texto: 'Nota 3.', desfazer: vi.fn(), muda: ['nota:a'] },
+      { texto: 'Nota 4.', desfazer: vi.fn(), muda: ['nota:a'] },
+      { texto: 'Escuta.', desfazer: vi.fn(), muda: ['escuta:1', 'nota:a'] },
+      { texto: 'Nota 5.', desfazer: vi.fn(), muda: ['nota:a'] },
+    ])
+
+    await clicar('Nota 3.')
+    await clicar('Nota 4.')
+    expect(regiao()).not.toHaveTextContent('Nota 3.')
+    await clicar('Escuta.')
+    expect(regiao()).not.toHaveTextContent('Nota 4.')
+    // A escuta muda mais do que a nota: o Desfazer dela continua valendo.
+    await clicar('Nota 5.')
+    expect(regiao()).toHaveTextContent('Escuta.')
+    expect(regiao()).toHaveTextContent('Nota 5.')
+  })
+
+  it('Ctrl+Z e Cmd+Z desfazem o mais recente que tem Desfazer', async () => {
+    const um = vi.fn(() => Promise.resolve())
+    const dois = vi.fn(() => Promise.resolve())
+    montarVarios([
+      { texto: 'Um.', desfazer: um },
+      { texto: 'Dois.', desfazer: dois },
+    ])
+    await clicar('Um.')
+    await clicar('Dois.')
+
+    await ctrlZ()
+    expect(dois).toHaveBeenCalledOnce()
+    expect(um).not.toHaveBeenCalled()
+    await ctrlZ(document.body, { ctrlKey: false, metaKey: true })
+    expect(um).toHaveBeenCalledOnce()
+  })
+
+  it('Ctrl+Z fica com o navegador num campo de texto, num diálogo e no refazer', async () => {
+    const desfazer = vi.fn(() => Promise.resolve())
+    montarVarios(
+      [{ texto: 'Um.', desfazer }],
+      <>
+        <input aria-label="Busca" />
+        <dialog aria-label="Escuta">
+          <button type="button">Salvar</button>
+        </dialog>
+      </>,
+    )
+    await clicar('Um.')
+
+    await ctrlZ(screen.getByRole('textbox', { name: 'Busca' }))
+    await ctrlZ(document.body, { shiftKey: true })
+    const dialogo = document.querySelector('dialog')!
+    dialogo.setAttribute('open', '')
+    await ctrlZ()
+    expect(desfazer).not.toHaveBeenCalled()
+
+    dialogo.removeAttribute('open')
+    await ctrlZ()
+    expect(desfazer).toHaveBeenCalledOnce()
+  })
+
+  it('só o mais recente com Desfazer mostra o atalho', async () => {
+    montarVarios([
+      { texto: 'Um.', desfazer: vi.fn() },
+      { texto: 'Dois.', desfazer: vi.fn() },
+    ])
+    await clicar('Um.')
+    await clicar('Dois.')
+
+    expect(screen.getAllByText('Ctrl+Z')).toHaveLength(1)
+    expect(desfazeres()[0]).not.toHaveAttribute('aria-keyshortcuts')
+    expect(desfazeres()[1]).toHaveAttribute('aria-keyshortcuts', 'Control+Z')
   })
 })
 

@@ -10,6 +10,12 @@ export interface Aviso {
   texto: string
   /** Sem ele, o aviso não tem o botão Desfazer. */
   desfazer?: () => Promise<void>
+  /**
+   * O que a ação mudou ("nota:<álbum>", "escuta:<id>"). Um aviso novo que
+   * muda tudo o que um anterior mudou o substitui: o Desfazer do anterior
+   * já não valeria.
+   */
+  muda?: readonly string[]
 }
 
 export const ContextoAvisos = createContext<((aviso: Aviso) => void) | null>(

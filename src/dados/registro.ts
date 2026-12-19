@@ -24,7 +24,10 @@ import type {
 /** Quantos resultados abertos a busca lembra; os mais antigos saem. */
 export const LIMITE_DE_BUSCAS_ABERTAS = 100
 
-/** Volta o banco ao estado de antes da operação. */
+/**
+ * Volta o que a operação mudou. O que outra operação mudou depois dela fica
+ * como está: dois Desfazer do mesmo disco podem estar na tela.
+ */
 export type Desfazer = () => Promise<void>
 
 /** O que o diálogo de escuta envia. */
@@ -107,32 +110,57 @@ export function criarRegistro(
     return pedidoDePersistencia
   }
 
-  /** Grava numa transação e devolve o desfazer, que restaura o de antes. */
+  /** Grava numa transação e devolve o desfazer, que volta só o que ela mudou. */
   async function gravar<T>(
     mudar: (instante: string) => Promise<T>,
     chaves: { escutas?: string[]; biblioteca?: string[]; artistas?: string[] },
   ): Promise<{ resultado: T; desfazer: Desfazer }> {
     const { artistasQueroOuvir: artistas } = banco
     const tabelas = [escutas, biblioteca, artistas]
-    const { resultado, antes } = await banco.transaction(
+    const ler = async () => ({
+      escutas: await escutas.bulkGet(chaves.escutas ?? []),
+      biblioteca: await biblioteca.bulkGet(chaves.biblioteca ?? []),
+      artistas: await artistas.bulkGet(chaves.artistas ?? []),
+    })
+    const { resultado, antes, depois } = await banco.transaction(
       'rw',
       tabelas,
       async () => {
-        const antes = {
-          escutas: await escutas.bulkGet(chaves.escutas ?? []),
-          biblioteca: await biblioteca.bulkGet(chaves.biblioteca ?? []),
-          artistas: await artistas.bulkGet(chaves.artistas ?? []),
-        }
+        const antes = await ler()
         const resultado = await mudar(agora().toISOString())
-        return { resultado, antes }
+        return { resultado, antes, depois: await ler() }
       },
     )
     await garantirPersistencia()
     const desfazer = () =>
       banco.transaction('rw', tabelas, async () => {
-        await restaurar(escutas, chaves.escutas ?? [], antes.escutas)
-        await restaurar(biblioteca, chaves.biblioteca ?? [], antes.biblioteca)
-        await restaurar(artistas, chaves.artistas ?? [], antes.artistas)
+        const agoraNoBanco = await ler()
+        await restaurar(
+          escutas,
+          chaves.escutas ?? [],
+          antes.escutas,
+          (i) =>
+            agoraNoBanco.escutas[i]?.alteradoEm ===
+            depois.escutas[i]?.alteradoEm,
+        )
+        await restaurar(
+          artistas,
+          chaves.artistas ?? [],
+          antes.artistas,
+          (i) =>
+            agoraNoBanco.artistas[i]?.criadoEm === depois.artistas[i]?.criadoEm,
+        )
+        await restaurar(
+          biblioteca,
+          chaves.biblioteca ?? [],
+          antes.biblioteca.map((item, i) =>
+            itemDesfeito(
+              item,
+              depois.biblioteca[i],
+              agoraNoBanco.biblioteca[i],
+            ),
+          ),
+        )
       })
     return { resultado, desfazer }
   }
@@ -344,7 +372,42 @@ function itemVazio(item: ItemDaBiblioteca): boolean {
   )
 }
 
-/** Devolve cada registro ao que era; o que não existia é apagado. */
+const MARCAS = ['situacao', 'favorito', 'nota', 'edicaoPreferida'] as const
+
+/**
+ * O item do álbum sem o que a operação mudou: cada marca volta ao que era,
+ * menos a que outra operação já trocou. undefined tira o item da biblioteca.
+ */
+function itemDesfeito(
+  antes: ItemDaBiblioteca | undefined,
+  depois: ItemDaBiblioteca | undefined,
+  atual: ItemDaBiblioteca | undefined,
+): ItemDaBiblioteca | undefined {
+  if (MARCAS.every((m) => atual?.[m] === depois?.[m])) return antes
+  const base = atual ?? antes ?? depois
+  if (!base) return undefined
+  const marcas = MARCAS.map((m) => [
+    m,
+    atual?.[m] === depois?.[m] ? antes?.[m] : atual?.[m],
+  ])
+  const {
+    situacao: _s,
+    favorito: _f,
+    nota: _n,
+    edicaoPreferida: _e,
+    ...resto
+  } = base
+  const item: ItemDaBiblioteca = {
+    ...resto,
+    ...Object.fromEntries(marcas.filter(([, valor]) => valor !== undefined)),
+  }
+  return itemVazio(item) ? undefined : item
+}
+
+/**
+ * Devolve cada registro ao que era; o que não existia é apagado. O que
+ * `intocado` recusa mudou depois da operação e fica como está.
+ */
 async function restaurar<T>(
   tabela: {
     put(item: T): Promise<unknown>
@@ -352,8 +415,10 @@ async function restaurar<T>(
   },
   chaves: readonly string[],
   antes: readonly (T | undefined)[],
+  intocado: (i: number) => boolean = () => true,
 ) {
   for (const [i, chave] of chaves.entries()) {
+    if (!intocado(i)) continue
     const item = antes[i]
     if (item) await tabela.put(item)
     else await tabela.delete(chave)

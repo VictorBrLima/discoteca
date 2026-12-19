@@ -11,7 +11,7 @@ A [0013](0013-regras-que-mudaram-no-mockup.md) mudou as regras do registro no mo
 - **♥ do álbum na F1-7.** Substitui o marcador Favorito e fica na linha da tabela, com Desfazer. O ♥ das faixas continua na F1-9.
 - **Sua nota guardada no álbum.** É a opinião de agora: muda no toque das estrelas, com Desfazer. Cada escuta tem a nota daquele dia. Salvar a escuta mais recente com nota também põe essa nota em Sua nota, e o Desfazer volta as duas. Dar nota não marca o disco como ouvido. A nota média do artista é a média de Sua nota nos discos dele.
 - **A escuta guarda só o dia**: hoje por padrão, ou um dia passado, nunca futuro. A resenha tem até 280 caracteres. Registrar de novo um disco Ouvido cria uma reescuta, em vez de reabrir a escuta existente.
-- **Aviso com Desfazer por 6 segundos**, com o tempo parado enquanto o mouse ou o foco estão nele, como no [DESIGN.md](../../DESIGN.md). Vale para salvar e apagar escuta, dar nota e dar ♥.
+- **Aviso com Desfazer por 6 segundos**, com o tempo parado enquanto o mouse ou o foco estão nele, como no [DESIGN.md](../../DESIGN.md). Vale para salvar e apagar escuta, dar nota e dar ♥. Cabem dois avisos, e Ctrl+Z desfaz o mais recente. Cada Desfazer volta só o que a sua ação mudou: desfazer a nota não tira um ♥ dado depois.
 - **Sai da F1-7:** a bio liberada depois da primeira escuta, porque a 0013 tirou a trava da Biografia.
 
 **Descartado:**

@@ -14,7 +14,12 @@ function montar(nota: Nota | undefined) {
   })
   render(
     <ProvedorDeAvisos>
-      <SuaNota titulo="OK Computer" nota={nota} aoSalvar={aoSalvar} />
+      <SuaNota
+        albumId="ok-computer"
+        titulo="OK Computer"
+        nota={nota}
+        aoSalvar={aoSalvar}
+      />
       <p>Fora do painel</p>
     </ProvedorDeAvisos>,
   )
@@ -82,8 +87,23 @@ describe('SuaNota', () => {
       await screen.findByText('Sua nota de OK Computer: 4.'),
     ).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
-    expect(desfazeres[0]).toHaveBeenCalledOnce()
-    expect(desfazeres[1]).not.toHaveBeenCalled()
+    // Do último passo ao primeiro: cada um só volta o que ele mudou.
+    await waitFor(() => expect(desfazeres[0]).toHaveBeenCalledOnce())
+    expect(desfazeres[1]).toHaveBeenCalledOnce()
+    expect(desfazeres[1].mock.invocationCallOrder[0]).toBeLessThan(
+      desfazeres[0].mock.invocationCallOrder[0],
+    )
+  })
+
+  it('Ctrl+Z com o painel aberto volta as estrelas à nota de antes', async () => {
+    const { usuario } = montar(3)
+    await usuario.click(gatilho())
+    await usuario.keyboard('{ArrowRight}')
+    await screen.findByText('Sua nota de OK Computer: 3,5.')
+
+    await usuario.keyboard('{Control>}z{/Control}')
+
+    await waitFor(() => expect(slider()).toHaveAttribute('aria-valuenow', '3'))
   })
 
   it('tirar a nota avisa que ela saiu', async () => {

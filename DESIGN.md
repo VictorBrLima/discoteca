@@ -342,7 +342,7 @@ Capa ou foto de 44px, nome em peso 600, metadado em tinta suave e, à direita, a
 Largura total, borda inteira de 1px, ícone e texto, ações à direita. Variantes: QA (borda cobalto, "ambiente de testes"), aviso de backup (borda ocre) e erro (borda de erro).
 
 ### Aviso com Desfazer
-No canto inferior esquerdo, invertido (fundo em tinta, texto no fundo), por 6 segundos; o tempo pausa com o mouse ou o foco. Desfazer sublinhado em cobalto (escuro) ou mostarda (claro). No celular, ocupa a largura toda.
+No canto inferior esquerdo, invertido (fundo em tinta, texto no fundo), por 6 segundos; o tempo pausa com o mouse ou o foco. Cabem dois avisos, o mais novo embaixo, cada um com o seu tempo; um terceiro tira o mais antigo, e um aviso sobre a mesma coisa (outra nota do mesmo disco) substitui o anterior. Ctrl+Z (⌘Z no Mac) desfaz o mais recente, menos num campo de texto ou com um diálogo aberto; o atalho aparece ao lado do botão, e no celular não. Desfazer sublinhado em cobalto (escuro) ou mostarda (claro). No celular, ocupa a largura toda.
 
 ## Do's and Don'ts
 

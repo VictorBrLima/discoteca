@@ -153,6 +153,7 @@ export function Discografia({ mbid, nome }: Props) {
               ? `${titulo} está nos seus favoritos.`
               : `${titulo} saiu dos seus favoritos.`,
             desfazer,
+            muda: [`favorito:${disco.id}`],
           })
         }, 'Não deu para guardar o ♥. Tente de novo.'),
     }
@@ -323,6 +324,11 @@ function DialogoDaLinha({
   // O dia de hoje fica fixo enquanto o diálogo está aberto.
   const [hoje] = useState(() => hojeLocal(new Date()))
   const { titulo } = retrato
+  /** O que salvar ou apagar a escuta muda: ela e, com nota, Sua nota. */
+  const muda = (id: string, nota?: Nota) =>
+    nota === undefined
+      ? [`escuta:${id}`]
+      : [`escuta:${id}`, `nota:${retrato.albumId}`]
   return (
     <DialogoDeEscuta
       modo={modo}
@@ -332,23 +338,35 @@ function DialogoDaLinha({
       aoSalvar={async (dados) => {
         if (escuta) {
           const desfazer = await registro.editarEscuta(escuta.id, dados)
-          avisar({ texto: `Escuta de ${titulo} atualizada.`, desfazer })
+          avisar({
+            texto: `Escuta de ${titulo} atualizada.`,
+            desfazer,
+            muda: muda(escuta.id, dados.nota),
+          })
           return
         }
-        const { desfazer } = await registro.registrarEscuta(retrato, dados)
+        const { escuta: nova, desfazer } = await registro.registrarEscuta(
+          retrato,
+          dados,
+        )
         avisar({
           texto:
             modo === 'reescuta'
               ? `Reescuta de ${titulo} registrada.`
               : `Escuta de ${titulo} registrada.`,
           desfazer,
+          muda: muda(nova.id, dados.nota),
         })
       }}
       aoExcluir={
         escuta &&
         (async () => {
           const desfazer = await registro.apagarEscuta(escuta.id)
-          avisar({ texto: `Escuta de ${titulo} apagada.`, desfazer })
+          avisar({
+            texto: `Escuta de ${titulo} apagada.`,
+            desfazer,
+            muda: muda(escuta.id, escuta.nota),
+          })
         })
       }
       aoFechar={aoFechar}
@@ -460,6 +478,7 @@ function LinhaDoDisco({
       >
         {acoes && doUsuario && (
           <SuaNota
+            albumId={disco.id}
             titulo={disco.titulo}
             nota={doUsuario.nota}
             aoSalvar={acoes.darNota}
