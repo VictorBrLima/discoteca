@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react'
 import { Sulcos } from '../componentes/Sulcos'
-import { ID_DO_CAMPO_DA_BUSCA } from '../componentes/busca/Busca'
 import { useJornadas } from '../dados/consultasDaJornada'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
+import { BuscarUmArtista } from './BuscarUmArtista'
 import {
   ContinueSuaJornada,
   type JornadaEmAndamento,
 } from './ContinueSuaJornada'
+import { JornadasCompletas } from './JornadasCompletas'
 
-// Início: com jornada em andamento, "Continue sua jornada" (história 80); sem
-// nenhuma, explica o ritual. A busca fica no topo, e "Quero ouvir" entra na
+// Início: com jornada em andamento, "Continue sua jornada" (história 80); as
+// completas vêm depois. Sem jornada nenhuma, explica o ritual. A busca fica no topo, e "Quero ouvir" entra na
 // F1-10.
 const SEM_JORNADA = Array<EstadoNaJornada>(12).fill('falta')
 
@@ -62,14 +63,22 @@ export function Inicio() {
   const emAndamento = jornadas.filter(
     (j): j is JornadaEmAndamento => j.proximo !== null,
   )
-  return emAndamento.length > 0 ? (
-    <ContinueSuaJornada jornadas={emAndamento} />
+  const completas = jornadas.filter((j) => j.proximo === null)
+  if (emAndamento.length > 0)
+    return (
+      <>
+        <ContinueSuaJornada jornadas={emAndamento} />
+        {completas.length > 0 && <JornadasCompletas jornadas={completas} />}
+      </>
+    )
+  return completas.length > 0 ? (
+    <JornadasCompletas jornadas={completas} telaToda />
   ) : (
     <DiscoPorDisco />
   )
 }
 
-/** Sem jornada em andamento: o que é a Discoteca e por onde começar. */
+/** Sem jornada: o que é a Discoteca e por onde começar. */
 function DiscoPorDisco() {
   return (
     <section aria-labelledby="inicio-titulo">
@@ -96,27 +105,7 @@ function DiscoPorDisco() {
           <p className="mt-5 tipo-rotulo">
             Percorra a obra de um artista na ordem em que os discos saíram.
           </p>
-          {/* A busca é uma só, no topo: o botão só leva o foco até ela. */}
-          <button
-            type="button"
-            onClick={() =>
-              document.getElementById(ID_DO_CAMPO_DA_BUSCA)?.focus()
-            }
-            className="mt-6 inline-flex min-h-11 items-center gap-2.5 rounded-md border border-contorno px-[18px] tipo-rotulo transition-colors hover:border-tinta hover:bg-superficie"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-              className="size-5 flex-none fill-none stroke-current"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            >
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="m16 16 4 4" />
-            </svg>
-            Buscar um artista
-          </button>
+          <BuscarUmArtista className="mt-6" />
           <p className="mt-6 flex items-start gap-3 text-tinta-suave">
             <svg
               viewBox="0 0 24 24"

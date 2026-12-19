@@ -172,6 +172,47 @@ describe('Continue sua jornada (história 80)', () => {
     expect(await artistas()).toEqual(['Pixies'])
   })
 
+  it('a completa fica numa lista abaixo, com link para a aba Jornada', async () => {
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.map((d) => d.id))
+    await comecarOutra('Pixies')
+    abrir()
+    const completas = within(
+      await screen.findByRole('region', { name: 'Jornada completa' }),
+    )
+    expect(completas.getAllByRole('listitem')).toHaveLength(1)
+    expect(completas.getByRole('heading', { level: 2 })).toBeInTheDocument()
+    expect(completas.getByRole('link', { name: 'Radiohead' })).toHaveAttribute(
+      'href',
+      `#/artista/${RADIOHEAD}/jornada`,
+    )
+    expect(
+      completas.getByText('Essencial · 9 de 9 ouvidos'),
+    ).toBeInTheDocument()
+  })
+
+  it('só com completas, elas são o título, com o convite para outro artista', async () => {
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.map((d) => d.id))
+    await comecarOutra('Pixies')
+    await ouvir(['disco-Pixies'])
+    const usuario = abrir()
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Jornadas completas',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Disco por disco')).not.toBeInTheDocument()
+
+    await usuario.click(
+      screen.getByRole('button', { name: 'Buscar um artista' }),
+    )
+    expect(
+      screen.getByRole('combobox', { name: 'Buscar artistas e álbuns' }),
+    ).toHaveFocus()
+  })
+
   it('a mexida por último vem primeiro; passando de três, mostra o resto num toque', async () => {
     for (const nome of ['A', 'B', 'C', 'D']) {
       await comecarOutra(nome)
