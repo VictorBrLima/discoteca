@@ -15,6 +15,11 @@ export interface RetratoDeAlbum {
   artistaId: string
   /** Ano do primeiro lançamento; null quando o MusicBrainz não tem data. */
   ano: number | null
+  /**
+   * A data do primeiro lançamento, parcial ou completa (decisão 0025).
+   * Ausente nos registros de antes da F1-9b: vale o ano.
+   */
+  data?: string | null
 }
 
 /** Cópia da faixa para exibir sem rede. */
