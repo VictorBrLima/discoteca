@@ -1,0 +1,70 @@
+// A rede dos testes ponta a ponta: as respostas gravadas no lugar das fontes.
+// Um endereço sem resposta volta na lista, que cada teste confere vazia.
+import { readFileSync } from 'node:fs'
+import type { Page } from '@playwright/test'
+
+const gravada = (arquivo: string): string =>
+  readFileSync(new URL(`../fixtures/${arquivo}`, import.meta.url), 'utf8')
+
+/** As páginas da discografia gravada, pelo offset pedido. */
+const PAGINAS = new Map(
+  ['', '-2'].map((n, i) => [
+    String(i * 100),
+    gravada(`musicbrainz/discografia-radiohead${n}.json`),
+  ]),
+)
+
+/** O corpo gravado para o endereço; undefined quando não há. */
+function resposta({ hostname, pathname, searchParams }: URL) {
+  if (hostname === 'query.wikidata.org') return '{"results":{"bindings":[]}}'
+  if (hostname === 'api.listenbrainz.org')
+    return pathname.includes('top-release-groups')
+      ? gravada('listenbrainz/albuns-populares-radiohead-30-primeiros.json')
+      : '[]'
+  if (hostname !== 'musicbrainz.org') return undefined
+  switch (pathname.replace('/ws/2/', '')) {
+    case 'artist':
+      return gravada('musicbrainz/busca-artista-radiohead.json')
+    case 'release-group':
+      return searchParams.has('query')
+        ? '{"count":0,"release-groups":[]}'
+        : PAGINAS.get(searchParams.get('offset') ?? '0')
+    case 'release':
+      return gravada('musicbrainz/edicoes-ok-computer.json')
+    case 'artist/a74b1b7f-71a5-4011-9441-d0b5e4122711':
+      return gravada('musicbrainz/artista-radiohead.json')
+    case 'release-group/b1392450-e666-3926-a536-22c65f834433':
+      return gravada('musicbrainz/album-ok-computer.json')
+    // As faixas da original e da edição especial digital de 2017.
+    case 'release/1834eae1-741b-3c03-9ca5-0df3decb43ea':
+      return gravada('musicbrainz/faixas-ok-computer.json')
+    case 'release/d7881c68-914a-4da3-8a7d-be89f0201307':
+      return gravada('musicbrainz/faixas-ok-computer-oknotok.json')
+    default:
+      return undefined
+  }
+}
+
+/** Troca a rede externa; devolve os endereços que ficaram sem resposta. */
+export async function trocarRede(page: Page): Promise<string[]> {
+  const semResposta: string[] = []
+  await page.route(
+    (url) => url.hostname !== 'localhost',
+    async (rota) => {
+      const url = new URL(rota.request().url())
+      // Sem as imagens, as capas mostram as iniciais.
+      if (rota.request().resourceType() === 'image') return rota.abort()
+      const body = resposta(url)
+      if (body === undefined) {
+        semResposta.push(url.href)
+        return rota.abort()
+      }
+      return rota.fulfill({
+        body,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+      })
+    },
+  )
+  return semResposta
+}
