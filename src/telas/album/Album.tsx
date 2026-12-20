@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Fragment } from 'react'
+import { Fragment, useEffect } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
@@ -7,24 +7,31 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
+import { IconeCoracao } from '../../componentes/icones'
+import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import { Voltar } from '../../componentes/Voltar'
+import type { RetratoDeAlbum } from '../../dados/banco'
 import { useJornada } from '../../dados/consultasDaJornada'
+import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
 import { contarFaixas, type OpcaoDeEdicao } from '../../dominio/edicoes'
-import { retratoDoDisco } from '../../dominio/registro'
+import { NOMES_DAS_SITUACOES, retratoDoDisco } from '../../dominio/registro'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
 import { EdicaoExibida } from './EdicaoExibida'
 import { JornadaDoAlbum } from './JornadaDoAlbum'
 import { LinkDoSpotify } from './LinkDoSpotify'
+import { RegistroDoAlbum } from './RegistroDoAlbum'
 
 // Página do álbum (F1-9, decisão 0024): cabeçalho na faixa cobalto, com a
-// capa, a edição exibida e Ouvir no Spotify.
+// capa, a edição exibida e Ouvir no Spotify; abaixo, a jornada lateral e o
+// registro do usuário.
 export function Album() {
   const { id = '' } = useParams()
   // A key recomeça o estado local (capa que falhou, campo aberto) quando só o
@@ -42,6 +49,15 @@ function PaginaDoAlbum({ id }: { id: string }) {
   const naoExiste =
     consulta.error instanceof ErroApi && consulta.error.status === 404
   useTituloDaPagina(naoExiste ? 'Álbum não encontrado' : album?.title)
+  const registro = useRegistro()
+
+  // O retrato guardado com cada registro segue o MusicBrainz de agora. Num
+  // disco de vários artistas, ele pode ter vindo da página de outro deles, e
+  // só abrir o disco não pode mudar em qual média a nota entra.
+  useEffect(() => {
+    if (album?.['artist-credit']?.length !== 1) return
+    registro.atualizarRetratos([retratoDoAlbum(id, album)]).catch(() => {})
+  }, [registro, id, album])
 
   if (naoExiste)
     return (
@@ -64,7 +80,22 @@ function PaginaDoAlbum({ id }: { id: string }) {
       </div>
     )
 
-  return <CabecalhoDoAlbum id={id} album={album} />
+  return (
+    <>
+      <CabecalhoDoAlbum id={id} album={album} />
+      {album && <RegistroDoAlbum retrato={retratoDoAlbum(id, album)} />}
+    </>
+  )
+}
+
+/** O álbum como o registro o guarda, com o crédito inteiro. */
+function retratoDoAlbum(id: string, album: AlbumMB): RetratoDeAlbum {
+  const creditos = album['artist-credit'] ?? []
+  return retratoDoDisco(
+    { id, titulo: album.title, data: album['first-release-date'] },
+    creditos.map((c) => c.name + (c.joinphrase ?? '')).join(''),
+    creditos[0]?.artist.id ?? '',
+  )
 }
 
 /** "Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas". */
@@ -127,6 +158,7 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
           )}
         </div>
         <div className="min-w-0">
+          {album && <MarcasDoAlbum retrato={retratoDoAlbum(id, album)} />}
           <h1
             id="album-titulo"
             tabIndex={-1}
@@ -161,14 +193,8 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
             </p>
           )}
         </div>
-        {disco && (
-          <EdicaoEOuvir
-            disco={disco}
-            artista={creditos
-              .map((c) => c.name + (c.joinphrase ?? ''))
-              .join('')}
-            artistaId={artista?.id ?? ''}
-          />
+        {album && disco && (
+          <EdicaoEOuvir disco={disco} retrato={retratoDoAlbum(id, album)} />
         )}
         {jornada && <JornadaDoAlbum jornada={jornada} albumId={id} />}
       </div>
@@ -176,15 +202,45 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
   )
 }
 
+/** O ♥ e a etiqueta da situação, no alto do texto, na linha da capa. */
+function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
+  const { albumId, titulo } = retrato
+  const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
+  const { favoritar } = useAcoesDoDisco()
+  const situacao = doUsuario?.situacao
+  const favorito = doUsuario?.favorito === true
+  return (
+    <div className="mb-4 flex h-10 items-center gap-2 max-[760px]:mb-3">
+      {doUsuario && (
+        <>
+          <button
+            type="button"
+            aria-pressed={favorito}
+            aria-label={`Favoritar o álbum ${titulo}`}
+            onClick={() => void favoritar(retrato)}
+            className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-0.5 hover:border-tinta hover:bg-superficie ${favorito ? 'text-coracao' : ''}`}
+          >
+            <IconeCoracao marcado={favorito} />
+          </button>
+          <p
+            className={`inline-flex h-10 items-center gap-2 rounded-sm border border-contorno/60 px-3 text-[15px] font-semibold whitespace-nowrap ${situacao ? '' : 'border-dashed text-tinta-suave'}`}
+          >
+            <MarcaDaSituacao situacao={situacao} />
+            {situacao ? NOMES_DAS_SITUACOES[situacao] : 'Sem situação'}
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
 /** O seletor, Ouvir no Spotify ao lado e o link colado (decisão 0024). */
 function EdicaoEOuvir({
   disco,
-  artista,
-  artistaId,
+  retrato,
 }: {
   disco: { id: string; titulo: string; data?: string | null }
-  artista: string
-  artistaId: string
+  retrato: RetratoDeAlbum
 }) {
   const [parametros, mudarParametros] = useSearchParams()
   const pedida = parametros.get('edicao')
@@ -196,7 +252,7 @@ function EdicaoEOuvir({
   async function escolher(opcao: OpcaoDeEdicao) {
     try {
       await registro.preferirEdicao(
-        retratoDoDisco(disco, artista, artistaId),
+        retrato,
         opcao === lido?.original ? undefined : opcao.edicao.id,
       )
     } catch {

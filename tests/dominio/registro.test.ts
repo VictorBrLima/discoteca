@@ -4,6 +4,7 @@ import {
   diaValido,
   escutaAtualizaSuaNota,
   escutaMaisRecente,
+  escutasEmOrdem,
   hojeLocal,
   notaMedia,
   notaValida,
@@ -137,6 +138,18 @@ describe('escutaMaisRecente', () => {
 
   it('sem escutas, não há', () => {
     expect(escutaMaisRecente([])).toBeUndefined()
+  })
+})
+
+describe('escutasEmOrdem', () => {
+  it('a mais recente primeiro, sem mudar a lista recebida', () => {
+    const lista = [
+      escuta('e1', '2026-12-01', '2026-12-17T10:00:00.000Z'),
+      escuta('e2', '2026-12-17', '2026-12-17T09:00:00.000Z'),
+      escuta('e3', '2026-12-17', '2026-12-17T21:00:00.000Z'),
+    ]
+    expect(escutasEmOrdem(lista).map((e) => e.id)).toEqual(['e3', 'e2', 'e1'])
+    expect(lista[0].id).toBe('e1')
   })
 })
 

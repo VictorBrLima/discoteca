@@ -3,7 +3,7 @@
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
-  escutaMaisRecente,
+  escutasEmOrdem,
   notaMedia,
   situacaoDoAlbum,
   type Situacao,
@@ -11,13 +11,13 @@ import {
 import type { Escuta, Nota } from './banco'
 import { useBanco } from './contextoBanco'
 
-/** O que a linha de um disco mostra. */
+/** O que o usuário guardou de um disco. */
 export interface RegistroDoDisco {
   situacao: Situacao | undefined
   favorito: boolean
   nota: Nota | undefined
-  /** A escuta mais recente, que "Editar a última escuta" abre. */
-  ultima: Escuta | undefined
+  /** A mais recente primeiro. */
+  escutas: Escuta[]
 }
 
 /** O registro de cada disco da lista; undefined enquanto o banco lê. */
@@ -49,7 +49,7 @@ export function useRegistroDosDiscos(
             situacao: situacaoDoAlbum(item?.situacao, doDisco.length),
             favorito: item?.favorito === true,
             nota: item?.nota,
-            ultima: escutaMaisRecente(doDisco),
+            escutas: escutasEmOrdem(doDisco),
           },
         ]
       }),

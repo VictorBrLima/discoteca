@@ -186,6 +186,8 @@ const botao = () =>
   screen.findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
 const esperarLink = (url: string) =>
   waitFor(async () => expect(await botao()).toHaveAttribute('href', url))
+// O botão lê o banco à parte e pode chegar depois do Ouvir no Spotify.
+const corrigir = () => screen.findByRole('button', { name: 'Corrigir o link' })
 const preferida = async () =>
   (await banco.biblioteca.get(OK_COMPUTER))?.edicaoPreferida
 
@@ -300,7 +302,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
   it('o link colado vence o do MusicBrainz; Desfazer volta', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await esperarLink(LINK_2016)
-    await usuario.click(screen.getByRole('button', { name: 'Corrigir o link' }))
+    await usuario.click(await corrigir())
     expect(await campo()).toHaveFocus()
     await usuario.type(await campo(), `${COLADO}?si=abc{Enter}`)
 
@@ -314,7 +316,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
   it('um link que não é de álbum é recusado com a mensagem, sem fechar o campo', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await esperarLink(LINK_2016)
-    await usuario.click(screen.getByRole('button', { name: 'Corrigir o link' }))
+    await usuario.click(await corrigir())
     await usuario.type(await campo(), 'ok computer{Enter}')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -333,7 +335,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await esperarLink(COLADO)
     await usuario.click(
-      screen.getByRole('button', { name: 'Tirar o link colado' }),
+      await screen.findByRole('button', { name: 'Tirar o link colado' }),
     )
     await esperarLink(LINK_2016)
   })
@@ -344,7 +346,9 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
     expect(
       await screen.findByText('Esta edição não tem link no Spotify.'),
     ).toBeInTheDocument()
-    await usuario.click(screen.getByRole('button', { name: 'Colar o link' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Colar o link' }),
+    )
     await usuario.type(await campo(), `${COLADO}{Enter}`)
     await esperarLink(COLADO)
 
@@ -355,12 +359,11 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
   it('Esc fecha o campo e devolve o foco ao botão', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await esperarLink(LINK_2016)
-    const abrir = () => screen.getByRole('button', { name: 'Corrigir o link' })
-    await usuario.click(abrir())
+    await usuario.click(await corrigir())
     await usuario.type(await campo(), 'x{Escape}')
 
     expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
-    expect(abrir()).toHaveFocus()
+    expect(await corrigir()).toHaveFocus()
   })
 })
 
@@ -413,7 +416,7 @@ describe('Sua jornada no álbum', () => {
 it('de um álbum para outro, o campo de colar não fica aberto', async () => {
   const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
   await esperarLink(LINK_2016)
-  await usuario.click(screen.getByRole('button', { name: 'Corrigir o link' }))
+  await usuario.click(await corrigir())
   await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' })
   servidor.use(
     http.get('https://musicbrainz.org/ws/2/release-group/outro', () =>
@@ -425,4 +428,295 @@ it('de um álbum para outro, o campo de colar não fica aberto', async () => {
   expect(
     screen.queryByRole('textbox', { name: 'Link do álbum no Spotify' }),
   ).toBeNull()
+})
+
+const RETRATO = {
+  albumId: OK_COMPUTER,
+  titulo: 'OK Computer',
+  artista: 'Radiohead',
+  artistaId: RADIOHEAD,
+  ano: 1997,
+}
+const regiao = (name: string) => screen.findByRole('region', { name })
+const guardado = () => banco.biblioteca.get(OK_COMPUTER)
+
+describe('situação e ♥ do álbum (história 42)', () => {
+  const situacao = async (name: string) =>
+    within(await screen.findByRole('group', { name: 'Situação' })).getByRole(
+      'button',
+      { name },
+    )
+
+  it('um toque guarda a situação; tocar na marcada a tira', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await situacao('Ouvindo'))
+    await waitFor(async () =>
+      expect(await situacao('Ouvindo')).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect((await guardado())?.situacao).toBe('ouvindo')
+
+    await usuario.click(await situacao('Ouvindo'))
+    await waitFor(async () => expect(await guardado()).toBeUndefined())
+  })
+
+  it('Ouvido pela primeira vez abre o registro, e nada muda se a pessoa cancela', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await situacao('Ouvido'))
+    const dialogo = await screen.findByRole('dialog', {
+      name: 'Registrar escuta',
+    })
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Cancelar' }),
+    )
+    expect(await situacao('Ouvido')).toHaveAttribute('aria-pressed', 'false')
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('num disco Ouvido, os botões não mudam nada e a tela diz por quê', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect(await situacao('Ouvido')).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(await situacao('Abandonado')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    await usuario.click(await situacao('Abandonado'))
+    await usuario.click(await situacao('Ouvido'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(await guardado()).toBeUndefined()
+    expect(screen.getByText(/Ouvido vem das suas escutas/)).toBeInTheDocument()
+  })
+
+  it('o ♥ do cabeçalho guarda o álbum, com Desfazer', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const coracao = await screen.findByRole('button', {
+      name: 'Favoritar o álbum OK Computer',
+    })
+    await usuario.click(coracao)
+    await waitFor(() => expect(coracao).toHaveAttribute('aria-pressed', 'true'))
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(() =>
+      expect(coracao).toHaveAttribute('aria-pressed', 'false'),
+    )
+  })
+})
+
+describe('Sua escuta no álbum (histórias 42 a 50)', () => {
+  const estrelas = () => screen.findByRole('slider', { name: 'Sua nota' })
+  const tocar = async (usuario: ReturnType<typeof abrirApp>, nota: number) =>
+    usuario.click(
+      (await estrelas()).querySelector<HTMLElement>(`[data-valor="${nota}"]`)!,
+    )
+
+  it('Sua nota salva no toque, sem marcar o disco como ouvido', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await tocar(usuario, 4.5)
+    expect(
+      await screen.findByText('Sua nota de OK Computer: 4,5.'),
+    ).toBeInTheDocument()
+    expect((await guardado())?.nota).toBe(4.5)
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('no teclado, o Desfazer volta todos os passos seguidos', async () => {
+    await registro.darNota(RETRATO, 3)
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect(await estrelas()).toHaveAttribute('aria-valuenow', '3'),
+    )
+    ;(await estrelas()).focus()
+    await usuario.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+    await waitFor(async () => expect((await guardado())?.nota).toBe(4.5))
+    await screen.findByText('Sua nota de OK Computer: 4,5.')
+    await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () => expect((await guardado())?.nota).toBe(3))
+    await waitFor(async () =>
+      expect(await estrelas()).toHaveAttribute('aria-valuenow', '3'),
+    )
+  })
+
+  it('Dar 0 e Tirar nota salvam e deixam o foco nas estrelas', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await screen.findByRole('button', { name: 'Dar 0' }))
+    await waitFor(async () => expect((await guardado())?.nota).toBe(0))
+    expect(await estrelas()).toHaveFocus()
+    await usuario.click(screen.getByRole('button', { name: 'Tirar nota' }))
+    await waitFor(async () => expect(await guardado()).toBeUndefined())
+  })
+
+  it('registrar uma escuta aqui conta na jornada do artista', async () => {
+    await registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos: discosDaDiscografia(gruposDaRadiohead),
+    })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    expect(await screen.findByText(/^Nenhuma escuta ainda/)).toBeInTheDocument()
+    await usuario.click(
+      screen.getByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole('complementary', { name: 'Sua jornada' }),
+      ).toHaveTextContent('Disco 3 de 9 · 1 ouvido'),
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Registrar reescuta' }),
+    ).toBeInTheDocument()
+  })
+
+  it('o histórico mostra a mais recente primeiro, com a nota e a resenha de cada dia', async () => {
+    await registro.registrarEscuta(RETRATO, {
+      data: '2026-03-02',
+      nota: 4.5,
+      resenha: 'Cresceu muito.',
+    })
+    await registro.registrarEscuta(RETRATO, { data: '2025-11-20' })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const historico = await regiao('Suas escutas')
+    await waitFor(() =>
+      expect(within(historico).getAllByRole('listitem')).toHaveLength(2),
+    )
+    const [nova, primeira] = within(historico).getAllByRole('listitem')
+    expect(nova).toHaveTextContent('2 mar 2026')
+    expect(nova).toHaveTextContent('Reescuta')
+    expect(nova).toHaveTextContent('4,5')
+    expect(nova).toHaveTextContent('Cresceu muito.')
+    expect(primeira).toHaveTextContent('20 nov 2025')
+    expect(primeira).toHaveTextContent('Primeira escuta')
+    expect(primeira).toHaveTextContent('Sem nota')
+  })
+
+  it('Editar abre a escuta da linha; excluir leva o foco ao título do histórico', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-03-02' })
+    await registro.registrarEscuta(RETRATO, {
+      data: '2025-11-20',
+      resenha: 'A primeira.',
+    })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', {
+        name: 'Editar a escuta de 20 nov 2025',
+      }),
+    )
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar escuta' })
+    expect(within(dialogo).getByRole('textbox')).toHaveValue('A primeira.')
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Excluir escuta' }),
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: 'Suas escutas' }),
+      ).toHaveFocus(),
+    )
+    expect(
+      (await banco.escutas.toArray()).map((escuta) => escuta.data),
+    ).toEqual(['2026-03-02'])
+  })
+})
+
+describe('jornada lateral', () => {
+  const comecar = (discos = discosDaDiscografia(gruposDaRadiohead)) =>
+    registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos,
+    })
+  const lateral = () =>
+    screen.findByRole('navigation', { name: 'Jornada de Radiohead' })
+  const atuais = (nav: HTMLElement) =>
+    nav.querySelectorAll('[aria-current="page"]')
+
+  it('lista os discos do modo em ordem, com este destacado e o estado de cada um', async () => {
+    await comecar()
+    const [pabloHoney, theBends] = discosDaDiscografia(gruposDaRadiohead)
+      .filter((d) => d.tipo === 'estudio')
+      .map((d) => ({ ...RETRATO, albumId: d.id, titulo: d.titulo }))
+    await registro.registrarEscuta(pabloHoney, { data: '2026-01-10', nota: 3 })
+    await registro.definirSituacao(theBends, 'abandonado')
+    abrirApp(`#/album/${OK_COMPUTER}`)
+
+    const nav = await lateral()
+    const links = within(nav).getAllByRole('link')
+    expect(links).toHaveLength(9)
+    expect(links[0]).toHaveTextContent(/1993\s*Pablo Honey/)
+    await waitFor(() => expect(links[0]).toHaveTextContent('Ouvido, nota 3'))
+    expect(links[1]).toHaveTextContent('Abandonado')
+    expect(links[1]).toHaveAttribute('href', `#/album/${theBends.albumId}`)
+    expect(atuais(nav)).toHaveLength(1)
+    expect(links[2]).toHaveAttribute('aria-current', 'page')
+    expect(links[2]).toHaveTextContent('Você está aqui')
+  })
+
+  it('num disco fora do modo, a lista não tem destaque', async () => {
+    await comecar(
+      discosDaDiscografia(gruposDaRadiohead).filter(
+        (d) => d.id !== OK_COMPUTER,
+      ),
+    )
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const nav = await lateral()
+    expect(within(nav).getAllByRole('link')).toHaveLength(8)
+    expect(atuais(nav)).toHaveLength(0)
+  })
+
+  it('Pular a jornada leva o foco ao conteúdo do disco', async () => {
+    await comecar()
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      within(await lateral()).getByRole('button', { name: 'Pular a jornada' }),
+    )
+    expect(screen.getByRole('heading', { name: 'Situação' })).toHaveFocus()
+  })
+
+  it('sem jornada, não há a lista', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await screen.findByRole('group', { name: 'Situação' })
+    expect(screen.queryByRole('navigation')).toBeNull()
+  })
+})
+
+describe('retrato do álbum', () => {
+  const comTitulo = (mudanca: object) =>
+    servidor.use(
+      http.get(
+        `https://musicbrainz.org/ws/2/release-group/${OK_COMPUTER}`,
+        () => HttpResponse.json({ ...albumOkComputer, ...mudanca }),
+      ),
+    )
+
+  it('abrir a página atualiza o título guardado', async () => {
+    await registro.darNota({ ...RETRATO, titulo: 'OK Computr' }, 4)
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect((await guardado())?.retrato.titulo).toBe('OK Computer'),
+    )
+  })
+
+  it('num disco de dois artistas, o retrato fica com o artista de onde veio', async () => {
+    const outro = { ...RETRATO, artista: 'Outro', artistaId: 'outro' }
+    await registro.darNota(outro, 4)
+    const credito = albumOkComputer['artist-credit'][0]
+    comTitulo({
+      'artist-credit': [
+        { ...credito, joinphrase: ' & ' },
+        {
+          ...credito,
+          name: 'Outro',
+          artist: { ...credito.artist, id: 'outro', name: 'Outro' },
+        },
+      ],
+    })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await screen.findByRole('link', { name: 'Outro' })
+    await seletor()
+    expect((await guardado())?.retrato.artistaId).toBe('outro')
+  })
 })

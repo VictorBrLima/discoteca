@@ -328,7 +328,7 @@ Os três modos da jornada em lista de opções, com linhas finas: o nome em peso
 Cinco estrelas de 0 a 5 em meias. Somente leitura em listas (18px). Interativas (36px) em Sua nota e no diálogo de escuta: a metade esquerda dá meia estrela, e no teclado as setas sobem e descem de meia em meia. No Álbum e no Artista, a nota salva no toque, com aviso e Desfazer.
 
 ### Situação
-Quatro opções, nenhuma obrigatória: Quero ouvir (círculo vazado), Ouvindo (meio cheio), Ouvido (cheio), Abandonado (cortado); sem situação, círculo tracejado. A marca vem sempre com o texto. No Álbum, botões em linha; tocar na marcada tira a situação, e Ouvido pela primeira vez abre o registro da escuta.
+Quatro opções, nenhuma obrigatória: Quero ouvir (círculo vazado), Ouvindo (meio cheio), Ouvido (cheio), Abandonado (cortado); sem situação, círculo tracejado. A marca vem sempre com o texto. No Álbum, botões em linha; tocar na marcada tira a situação, e Ouvido pela primeira vez abre o registro da escuta. Num disco Ouvido, os botões ficam inativos e a frase embaixo explica que Ouvido vem das escutas.
 
 No cabeçalho do Álbum, a etiqueta de situação fica ao lado do coração com a mesma altura dele (40px, texto de 15px), e os dois alinham pelo topo com a capa. Em listas e tabelas, a etiqueta é a pequena (texto de 13px).
 
@@ -339,7 +339,7 @@ No cabeçalho do Álbum, a etiqueta de situação fica ao lado do coração com 
 Contorno tracejado, cadeado na cor de destaque, título dizendo quando abre e uma frase de motivo; a Crítica tem "Revelar agora", com confirmação. O conteúdo trancado não fica no DOM.
 
 ### Linha do tempo
-Capas em ordem de lançamento, ponto e ano embaixo, o disco atual centralizado e destacado em mostarda; completa, a fileira abre no fim. Anos sem disco aparecem como "+N anos", e os discos ainda não ouvidos têm a capa apagada. Embaixo do título, o tipo (fora os de estúdio) e o estado: Ouvido, "Disco 3 de 9", Abandonado ou Ainda não lançado. Quando a fileira não cabe, duas setas de 44px andam por ela; pelo teclado, "Pular a linha do tempo" vem antes das setas e aparece ao receber o foco. Na jornada lateral um pontilhado vertical liga os anos.
+Capas em ordem de lançamento, ponto e ano embaixo, o disco atual centralizado e destacado em mostarda; completa, a fileira abre no fim. Anos sem disco aparecem como "+N anos", e os discos ainda não ouvidos têm a capa apagada. Embaixo do título, o tipo (fora os de estúdio) e o estado: Ouvido, "Disco 3 de 9", Abandonado ou Ainda não lançado. Quando a fileira não cabe, duas setas de 44px andam por ela; pelo teclado, "Pular a linha do tempo" vem antes das setas e aparece ao receber o foco. Na jornada lateral, cada linha tem o ano, a capa de 40px, o título e o estado: "Você está aqui" no disco da página (contorno na cor do sulco atual), "Próximo da jornada", a situação ou, nos ouvidos, Sua nota. Um pontilhado vertical liga os anos sem disco, e ela abre com o disco da página à vista.
 
 ### Linha de resultado de busca
 Capa ou foto de 44px, nome em peso 600, metadado em tinta suave e, à direita, a situação ou o progresso. A linha ativa tem fundo elevado e contorno na cor de destaque. O menu tem abas Artistas e Álbuns; setas navegam, Enter abre e Esc fecha. Enquanto o MusicBrainz responde, uma linha em texto pequeno e tinta suave ("Buscando no MusicBrainz…", depois de 6 s "Está demorando…") fica acima das linhas de esqueleto.

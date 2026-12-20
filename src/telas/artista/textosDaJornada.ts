@@ -27,7 +27,8 @@ export const nomeDoModo = (modo: Modo) =>
   MODOS.find((m) => m.modo === modo)?.nome ?? modo
 
 export const contarDiscos = (n: number) => (n === 1 ? '1 disco' : `${n} discos`)
-const contarOuvidos = (n: number) => (n === 1 ? '1 ouvido' : `${n} ouvidos`)
+export const contarOuvidos = (n: number) =>
+  n === 1 ? '1 ouvido' : `${n} ouvidos`
 
 /** "Disco 3 de 9", o lugar do disco da vez. */
 export const textoDaPosicao = (j: JornadaLida) =>
