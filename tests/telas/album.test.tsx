@@ -749,7 +749,7 @@ describe('faixas (histórias 33, 38 e 39)', () => {
     const lista = await linhas()
     expect(lista).toHaveLength(12)
     expect(lista[0]).toHaveTextContent(/^1\s*Airbag\s*4:44/)
-    expect(await faixas()).toHaveTextContent('53 min')
+    expect(await faixas()).toHaveTextContent('12 faixas · 53 min')
     expect(within(await faixas()).queryByText(/^Disco 1/)).toBeNull()
   })
 

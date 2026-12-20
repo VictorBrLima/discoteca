@@ -240,7 +240,7 @@ As fontes entram no app como pacotes locais, não por CDN: o site é estático e
 
 **The Mono Is Data Rule.** A fonte mono só aparece em dados de catálogo e atalhos de teclado. Não serve de enfeite nem de rótulo de seção.
 
-**The Comma Rule.** Notas usam vírgula decimal (4,5). Números com vírgula não usam algarismos tabulares, que separam a vírgula do número, nem frases em que um número vem seguido de vírgula ("9 discos de estúdio, de 1993 a 2016"): na fonte, o tabular alarga também a vírgula. Algarismos tabulares ficam para colunas de durações, anos e contagens.
+**The Comma Rule.** Notas usam vírgula decimal (4,5). Números com vírgula não usam algarismos tabulares, que separam a vírgula do número, nem frases em que um número vem seguido de vírgula ("9 discos de estúdio, de 1993 a 2016"): na fonte, o tabular alarga também a vírgula. Algarismos tabulares ficam para colunas de durações, anos e contagens; nas durações, os dois-pontos ficam fora deles, pelo mesmo motivo.
 
 ## Layout
 

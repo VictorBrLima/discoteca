@@ -228,7 +228,7 @@ function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
             <IconeCoracao marcado={favorito} />
           </button>
           <p
-            className={`inline-flex h-10 items-center gap-2 rounded-sm border border-contorno/60 px-3 text-[15px] font-semibold whitespace-nowrap ${situacao ? '' : 'border-dashed text-tinta-suave'}`}
+            className={`inline-flex h-10 items-center gap-2 rounded-sm border border-contorno/60 px-3 text-[15px] font-semibold whitespace-nowrap max-[340px]:gap-1.5 max-[340px]:px-2 ${situacao ? '' : 'border-dashed text-tinta-suave'}`}
           >
             <MarcaDaSituacao situacao={situacao} />
             {situacao ? NOMES_DAS_SITUACOES[situacao] : 'Sem situação'}

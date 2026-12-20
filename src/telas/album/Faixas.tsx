@@ -2,7 +2,7 @@
 // gravação, então o dado numa edição aparece nas outras que a têm.
 
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useId, useRef, type Ref } from 'react'
+import { Fragment, useEffect, useId, useRef, type Ref } from 'react'
 import { useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
@@ -66,6 +66,7 @@ export function Faixas({
         {todas.length > 0 && (
           <p className="text-sm text-tinta-suave">
             {[
+              todas.length === 1 ? '1 faixa' : `${todas.length} faixas`,
               total && formatarDuracaoTotal(total),
               favoritas.size > 0 &&
                 (favoritas.size === 1
@@ -200,6 +201,18 @@ function ListaDeFaixas({
   )
 }
 
+/** O algarismo tabular alarga também os dois-pontos: eles ficam de fora. */
+function Duracao({ ms }: { ms: number }) {
+  return formatarDuracao(ms)
+    .split(':')
+    .map((parte, i) => (
+      <Fragment key={i}>
+        {i > 0 && <span className="normal-nums">:</span>}
+        {parte}
+      </Fragment>
+    ))
+}
+
 function LinhaDaFaixa({
   ref,
   faixa,
@@ -224,7 +237,7 @@ function LinhaDaFaixa({
       </span>{' '}
       <span className="py-2 leading-snug break-words">{faixa.titulo}</span>{' '}
       <span className="text-sm text-tinta-suave tabular-nums">
-        {faixa.duracao !== null && formatarDuracao(faixa.duracao)}
+        {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
       </span>
       <button
         type="button"
