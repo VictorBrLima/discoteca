@@ -1,18 +1,33 @@
-// As faixas da edição exibida, com o ♥ (histórias 33, 38 e 39): o ♥ é da
-// gravação, então o dado numa edição aparece nas outras que a têm.
+// As faixas da edição exibida, com o ♥ e o + das listas (histórias 33 e 38 a
+// 41): os dois são da gravação, então o dado numa edição aparece nas outras.
 
 import { useQuery } from '@tanstack/react-query'
-import { Fragment, useEffect, useId, useRef, type Ref } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { IconeCoracao } from '../../componentes/icones'
+import { MenuDeListas } from '../../componentes/MenuDeListas'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
-import type { Favorita, RetratoDeAlbum } from '../../dados/banco'
+import type {
+  Favorita,
+  ItemDeLista,
+  Lista,
+  RetratoDeAlbum,
+} from '../../dados/banco'
+import { useListasDoUsuario } from '../../dados/consultasDasListas'
 import { useFavoritasDasFaixas } from '../../dados/consultasDoAlbum'
 import { useRegistro } from '../../dados/contextoBanco'
+import type { FaixaParaGuardar } from '../../dados/registro'
 import {
   duracaoDaEdicao,
   faixasDaEdicao,
@@ -49,6 +64,13 @@ export function Faixas({
     todas.map((f) => f.gravacaoId),
   )
   const favoritas = favoritasNaEdicao(retrato.albumId, todas, guardadas ?? [])
+  const colecoes = useListasDoUsuario()
+  // A regra do ♥ vale para as listas (decisão 0025).
+  const nasListas = favoritasNaEdicao(
+    retrato.albumId,
+    todas,
+    colecoes?.itens ?? [],
+  )
   const total = discos && duracaoDaEdicao(discos)
 
   // Sem as edições não se sabe qual mostrar: o erro de uma ou de outra.
@@ -88,10 +110,12 @@ export function Faixas({
         <p className="text-tinta-suave">
           O MusicBrainz não tem as faixas desta edição.
         </p>
-      ) : discos && guardadas ? (
+      ) : discos && guardadas && colecoes ? (
         <ListaDeFaixas
           discos={discos}
           favoritas={favoritas}
+          listas={colecoes.listas}
+          nasListas={nasListas}
           pedida={parametros.get('faixa')}
           retrato={retrato}
           edicaoId={edicaoId}
@@ -109,6 +133,8 @@ export function Faixas({
 function ListaDeFaixas({
   discos,
   favoritas,
+  listas,
+  nasListas,
   pedida,
   retrato,
   edicaoId,
@@ -116,6 +142,9 @@ function ListaDeFaixas({
 }: {
   discos: readonly DiscoDaEdicao[]
   favoritas: ReadonlyMap<string, readonly Favorita[]>
+  listas: readonly Lista[]
+  /** Os itens de lista de cada faixa, pelo id da faixa. */
+  nasListas: ReadonlyMap<string, readonly ItemDeLista[]>
   /** A gravação do endereço (`?faixa=`). */
   pedida: string | null
   retrato: RetratoDeAlbum
@@ -137,21 +166,23 @@ function ListaDeFaixas({
     destacada.current.scrollIntoView({ block: 'center', behavior: 'instant' })
   }, [pedida, idDaDestacada])
 
+  const paraGuardar = (disco: number, faixa: Faixa): FaixaParaGuardar => ({
+    gravacaoId: faixa.gravacaoId,
+    albumId: retrato.albumId,
+    edicaoId,
+    retrato: {
+      titulo: faixa.titulo,
+      posicao: `${disco}.${faixa.posicao}`,
+      album: retrato,
+    },
+  })
+
   async function alternar(disco: number, faixa: Faixa) {
     const dadas = favoritas.get(faixa.faixaId)
     try {
       const desfazer = dadas
         ? await registro.desfavoritarFaixa(dadas.map((f) => f.id))
-        : await registro.favoritarFaixa({
-            gravacaoId: faixa.gravacaoId,
-            albumId: retrato.albumId,
-            edicaoId,
-            retrato: {
-              titulo: faixa.titulo,
-              posicao: `${disco}.${faixa.posicao}`,
-              album: retrato,
-            },
-          })
+        : await registro.favoritarFaixa(paraGuardar(disco, faixa))
       avisar({
         texto: dadas
           ? `${faixa.titulo} saiu das suas favoritas.`
@@ -192,7 +223,13 @@ function ListaDeFaixas({
                     destacada={aqui}
                     favorita={favoritas.has(faixa.faixaId)}
                     aoAlternar={() => void alternar(disco.disco, faixa)}
-                  />
+                  >
+                    <MenuDeListas
+                      faixa={paraGuardar(disco.disco, faixa)}
+                      listas={listas}
+                      itens={nasListas.get(faixa.faixaId) ?? []}
+                    />
+                  </LinhaDaFaixa>
                 )
               })}
             </ol>
@@ -221,18 +258,21 @@ function LinhaDaFaixa({
   destacada,
   favorita,
   aoAlternar,
+  children,
 }: {
   ref?: Ref<HTMLLIElement>
   faixa: Faixa
   destacada: boolean
   favorita: boolean
   aoAlternar: () => void
+  /** O + das listas. */
+  children: ReactNode
 }) {
   return (
     <li
       ref={ref}
       aria-current={destacada || undefined}
-      className={`grid min-h-12 grid-cols-[2rem_minmax(0,1fr)_auto_2.75rem] items-center gap-x-2 border-linha/60 pl-2 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
+      className={`grid min-h-12 grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
     >
       <span className="text-sm text-tinta-suave tabular-nums">
         {faixa.numero}
@@ -241,15 +281,18 @@ function LinhaDaFaixa({
       <span className="text-sm text-tinta-suave tabular-nums">
         {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
       </span>
-      <button
-        type="button"
-        aria-pressed={favorita}
-        aria-label={`Favoritar ${faixa.titulo}`}
-        onClick={aoAlternar}
-        className={`inline-flex size-11 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${favorita ? 'text-coracao' : 'text-tinta-suave hover:text-tinta'}`}
-      >
-        <IconeCoracao marcado={favorita} />
-      </button>
+      <div className="flex">
+        <button
+          type="button"
+          aria-pressed={favorita}
+          aria-label={`Favoritar ${faixa.titulo}`}
+          onClick={aoAlternar}
+          className={`inline-flex size-11 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${favorita ? 'text-coracao' : 'text-tinta-suave hover:text-tinta'}`}
+        >
+          <IconeCoracao marcado={favorita} />
+        </button>
+        {children}
+      </div>
     </li>
   )
 }

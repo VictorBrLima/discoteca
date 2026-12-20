@@ -2,7 +2,7 @@
 // 0025): os grupos por artista, o texto copiado e o nome da lista. Funções
 // puras; quem grava é src/dados.
 
-import type { RetratoDeAlbum, RetratoDeFaixa } from '../dados/banco'
+import type { Lista, RetratoDeAlbum, RetratoDeFaixa } from '../dados/banco'
 import { compararDatas } from './datas'
 
 /** O que as regras leem; a `Favorita` e o `ItemDeLista` do banco servem. */
@@ -62,6 +62,14 @@ export function textoParaCopiar(faixas: readonly FaixaDeColecao[]): string {
   return faixas
     .map(({ retrato }) => `${retrato.album.artista} — ${retrato.titulo}`)
     .join('\n')
+}
+
+/** Em ordem alfabética; as de nome igual, da mais antiga à mais nova. */
+export function listasEmOrdem(listas: readonly Lista[]): Lista[] {
+  return [...listas].sort(
+    (a, b) =>
+      nomes.compare(a.nome, b.nome) || (a.criadoEm < b.criadoEm ? -1 : 1),
+  )
 }
 
 /** Limite do nome da lista, em caracteres. */

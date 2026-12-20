@@ -3,6 +3,7 @@ import type { RetratoDeFaixa } from '../../src/dados/banco'
 import {
   conferirNomeDaLista,
   faixasPorArtista,
+  listasEmOrdem,
   textoParaCopiar,
 } from '../../src/dominio/colecoes'
 
@@ -149,6 +150,25 @@ describe('textoParaCopiar (história 77)', () => {
 
   it('sem faixas, o texto é vazio', () => {
     expect(textoParaCopiar([])).toBe('')
+  })
+})
+
+describe('listasEmOrdem', () => {
+  it('em ordem alfabética sem contar acentos; nome igual, a mais antiga antes', () => {
+    const lista = (id: string, nome: string, criadoEm: string) => ({
+      id,
+      nome,
+      criadoEm,
+      alteradoEm: criadoEm,
+    })
+    expect(
+      listasEmOrdem([
+        lista('1', 'viagem', '2026-12-01'),
+        lista('2', 'Água', '2026-12-03'),
+        lista('3', 'Agua', '2026-12-02'),
+        lista('4', 'Calmas', '2026-12-04'),
+      ]).map((l) => l.id),
+    ).toEqual(['3', '2', '4', '1'])
   })
 })
 

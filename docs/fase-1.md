@@ -577,7 +577,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - tocar numa faixa abre o álbum na edição em que ela foi guardada, com a faixa destacada;
   - o + ao lado de cada faixa, como no Álbum;
   - botão para copiar a lista como “Artista — Faixa”.
-- **Listas:** a segunda aba de Minhas Músicas; cada lista tem a sua tela. Só listas de faixas, na ordem de inclusão. Dá para criar, renomear, apagar, remover itens e copiar como “Artista — Faixa”. O nome tem de 1 a 60 caracteres e pode se repetir.
+- **Listas:** a segunda aba de Minhas Músicas; cada lista tem a sua tela. As listas aparecem em ordem alfabética, aqui e no menu do +. Só listas de faixas, na ordem de inclusão. Dá para criar, renomear, apagar, remover itens e copiar como “Artista — Faixa”. O nome tem de 1 a 60 caracteres e pode se repetir.
 - **Diário:** escutas por data, filtro por ano e distribuição das 11 notas no ano. Cada escuta pode ser editada ou apagada.
 - **Configurações:**
   - exportar e importar o backup;
