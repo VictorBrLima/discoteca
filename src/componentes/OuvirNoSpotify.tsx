@@ -3,17 +3,12 @@
 // disco relançado (decisão 0024). Nunca uma busca: sem link, a tela diz isso.
 
 import { useQuery } from '@tanstack/react-query'
-import { useEscolhasDoAlbum } from '../dados/consultasDoAlbum'
 import { anoDe } from '../dominio/datas'
-import {
-  edicaoExibida,
-  edicoesDoAlbum,
-  type EdicaoDoAlbum,
-} from '../dominio/edicoes'
+import type { EdicaoDoAlbum } from '../dominio/edicoes'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
-import { escolherLinkDoBotao, linkColadoDa } from '../dominio/spotify'
 import { useFontesDaBusca } from './busca/fontes'
 import { IconeTocar } from './icones'
+import { useEdicaoDoAlbum } from './useEdicaoDoAlbum'
 
 const ARTIGOS = {
   Remaster: 'o remaster',
@@ -34,6 +29,8 @@ interface Props {
   seguinte?: Pick<DiscoDaDiscografia, 'id'> | null
   /** No celular, o botão mostra só "Ouvir"; o nome acessível não muda. */
   curtoNoCelular?: boolean
+  /** Na página do álbum: a edição do endereço (`?edicao=`), se houver. */
+  noAlbum?: { pedida: string | null }
   /** Lugar do botão na grade de quem o usa. */
   className?: string
 }
@@ -45,16 +42,13 @@ export function OuvirNoSpotify({
   disco,
   seguinte,
   curtoNoCelular = false,
+  noAlbum,
   className = '',
 }: Props) {
   const resto = curtoNoCelular ? 'max-[760px]:hidden' : ''
   const folga = curtoNoCelular ? 'px-4 max-[760px]:px-3' : 'px-4'
   const { musicbrainz } = useFontesDaBusca()
-  const consulta = useQuery({
-    queryKey: ['edicoes', disco.id],
-    queryFn: ({ signal }) => musicbrainz.edicoes(disco.id, { signal }),
-  })
-  const escolhas = useEscolhasDoAlbum(disco.id)
+  const { consulta, lido } = useEdicaoDoAlbum(disco, noAlbum?.pedida)
   // Só depois do link deste: a fila do MusicBrainz atende um por segundo.
   const idSeguinte = seguinte?.id ?? ''
   useQuery({
@@ -79,7 +73,7 @@ export function OuvirNoSpotify({
       </p>
     )
 
-  if (!consulta.data || !escolhas)
+  if (!lido)
     return (
       <p
         role="status"
@@ -89,25 +83,15 @@ export function OuvirNoSpotify({
       </p>
     )
 
-  const album = edicoesDoAlbum(
-    consulta.data.dado,
-    disco.data,
-    escolhas.edicaoPreferida,
-  )
-  const exibida = edicaoExibida(album, escolhas.edicaoPreferida)
-  const escolha =
-    exibida &&
-    escolherLinkDoBotao({
-      ...album,
-      exibida,
-      colado: linkColadoDa(exibida, escolhas.linksColados),
-    })
+  const { escolha, exibida, original } = lido
   if (!escolha)
     return (
       <p className={FRASE}>
-        {exibida === album.original
+        {exibida === original
           ? 'O MusicBrainz não tem o link deste disco no Spotify.'
-          : 'A edição que você escolheu não tem link no Spotify.'}
+          : noAlbum
+            ? 'Esta edição não tem link no Spotify.'
+            : 'A edição que você escolheu não tem link no Spotify.'}
       </p>
     )
 

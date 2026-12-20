@@ -43,6 +43,15 @@ export function textoDoProgresso(j: JornadaLida): string {
     : `${textoDaPosicao(j)} · ${contarOuvidos(j.ouvidos).replace(' ', '\u00a0')}`
 }
 
+/**
+ * O lugar de um disco na jornada, para a página dele: "Disco 3 de 9 · 2
+ * ouvidos"; fora do modo, "2 de 9 ouvidos".
+ */
+export function textoDoLugar(j: JornadaLida, albumId: string): string {
+  const lugar = j.contados.findIndex((d) => d.id === albumId)
+  return textoDoProgresso({ ...j, posicao: lugar < 0 ? null : lugar + 1 })
+}
+
 /** O nome dos sulcos para leitores de tela (DESIGN.md, Sulcos da jornada). */
 export function rotuloDosSulcos(j: JornadaLida): string {
   return j.posicao === null

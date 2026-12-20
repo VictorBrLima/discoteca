@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -12,11 +12,16 @@ import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import { BancoDoUsuario } from '../../src/dados/banco'
+import { criarRegistro, type Registro } from '../../src/dados/registro'
+import { discosDaDiscografia } from '../../src/dominio/discografia'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
+import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
+import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 
@@ -25,9 +30,13 @@ const OK_COMPUTER = 'b1392450-e666-3926-a536-22c65f834433'
 const endereco = (caminho: string) => new URL(caminho, location.href).href
 
 let cache: Cache
+let banco: BancoDoUsuario
+let registro: Registro
 
 beforeEach(() => {
   cache = new Cache('teste-artista-e-album')
+  banco = new BancoDoUsuario('teste-album-usuario')
+  registro = criarRegistro(banco, { persistir: undefined })
   servidor.use(
     http.get(endereco('/indice-de-teste.json'), () =>
       HttpResponse.json(indiceDeTeste),
@@ -43,6 +52,9 @@ beforeEach(() => {
         ? HttpResponse.json(albumOkComputer)
         : HttpResponse.json({ error: 'Not Found' }, { status: 404 }),
     ),
+    http.get('https://musicbrainz.org/ws/2/release', () =>
+      HttpResponse.json(edicoesOkComputer),
+    ),
     http.get('https://query.wikidata.org/sparql', () =>
       HttpResponse.json({ results: { bindings: [] } }),
     ),
@@ -56,6 +68,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   await cache.apagarTudo()
+  await banco.delete()
 })
 
 function abrirApp(hash: string) {
@@ -69,6 +82,7 @@ function abrirApp(hash: string) {
     <App
       ambiente={ambienteDoModo('production')}
       roteador={criarRoteador()}
+      banco={banco}
       busca={{
         indice: criarIndice({
           cliente,
@@ -86,7 +100,7 @@ function abrirApp(hash: string) {
   return userEvent.setup()
 }
 
-describe('página mínima do álbum (até a F1-9)', () => {
+describe('página do álbum', () => {
   it('#/album/<release group> mostra o nome, o ano e o atalho para o artista (14)', async () => {
     abrirApp(`#/album/${OK_COMPUTER}`)
 
@@ -151,4 +165,264 @@ describe('página mínima do álbum (até a F1-9)', () => {
       'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
     )
   })
+})
+
+const ORIGINAL = '1834eae1-741b-3c03-9ca5-0df3decb43ea'
+const OKNOTOK = 'd7881c68-914a-4da3-8a7d-be89f0201307'
+const LINK_2016 = 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE'
+const LINK_OKNOTOK = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
+const COLADO = 'https://open.spotify.com/album/CCCCCCCCCCCCCCCCCCCCCC'
+
+/** O seletor, depois que as edições chegam: antes, ele só guarda o lugar. */
+const seletor = async () => {
+  const campo = await screen.findByRole<HTMLSelectElement>('combobox', {
+    name: 'Edição exibida',
+  })
+  await waitFor(() => expect(campo).toBeEnabled())
+  return campo
+}
+const escolhida = async () => (await seletor()).selectedOptions[0].textContent
+const botao = () =>
+  screen.findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
+const esperarLink = (url: string) =>
+  waitFor(async () => expect(await botao()).toHaveAttribute('href', url))
+const preferida = async () =>
+  (await banco.biblioteca.get(OK_COMPUTER))?.edicaoPreferida
+
+describe('cabeçalho do álbum (história 33)', () => {
+  it('mostra a capa, a data original, o tipo e as faixas da edição original', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await seletor()
+
+    expect(
+      screen.getByRole('img', { name: 'Capa de OK Computer' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas'),
+    ).toBeInTheDocument()
+  })
+
+  it('quem entra direto volta ao artista, a tela de cima', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('link', { name: 'Voltar para Radiohead' }),
+    )
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Radiohead' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
+  it('abre na original, com o link do mesmo disco em digital e sem aviso', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+
+    expect(await escolhida()).toBe('Original')
+    expect((await seletor()).options).toHaveLength(13)
+    await esperarLink(LINK_2016)
+    expect(screen.queryByText(/^O link abre/)).toBeNull()
+  })
+
+  it('trocar a edição troca as faixas e o link, e a escolha vale na próxima visita', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.selectOptions(
+      await seletor(),
+      'Edição especial (digital, 2017), 23 faixas',
+    )
+
+    await esperarLink(LINK_OKNOTOK)
+    expect(screen.getByText(/· 23 faixas$/)).toBeInTheDocument()
+    expect(await preferida()).toBe(OKNOTOK)
+    // A data continua a do disco original.
+    expect(screen.getByText(/lançado em 21 mai 1997/)).toBeInTheDocument()
+  })
+
+  it('com uma edição preferida, abre nela; escolher a original tira a escolha', async () => {
+    await registro.preferirEdicao(
+      {
+        albumId: OK_COMPUTER,
+        titulo: 'OK Computer',
+        artista: 'Radiohead',
+        artistaId: RADIOHEAD,
+        ano: 1997,
+      },
+      OKNOTOK,
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect(await escolhida()).toBe(
+        'Edição especial (digital, 2017), 23 faixas',
+      ),
+    )
+    await usuario.selectOptions(await seletor(), 'Original')
+
+    await esperarLink(LINK_2016)
+    expect(await preferida()).toBeUndefined()
+  })
+
+  it('?edicao= abre a edição do endereço sem guardar a escolha', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}?edicao=${OKNOTOK}`)
+    await esperarLink(LINK_OKNOTOK)
+    expect(await preferida()).toBeUndefined()
+
+    // Trocar no seletor vence o endereço.
+    await usuario.selectOptions(await seletor(), 'Original')
+    await esperarLink(LINK_2016)
+    expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}`)
+  })
+
+  it('com o MusicBrainz sem as edições, o cabeçalho continua e dá para buscar de novo', async () => {
+    let fora = true
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        fora
+          ? new HttpResponse(null, { status: 503 })
+          : HttpResponse.json(edicoesOkComputer),
+      ),
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const deNovo = await screen.findByRole('button', {
+      name: 'Buscar de novo o link do Spotify',
+    })
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'OK Computer' }),
+    ).toBeInTheDocument()
+    fora = false
+    await usuario.click(deNovo)
+    await esperarLink(LINK_2016)
+  })
+})
+
+describe('colar o link do Spotify (histórias 36 e 37)', () => {
+  const campo = () =>
+    screen.findByRole('textbox', { name: 'Link do álbum no Spotify' })
+
+  it('o link colado vence o do MusicBrainz; Desfazer volta', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(LINK_2016)
+    await usuario.click(screen.getByRole('button', { name: 'Corrigir o link' }))
+    expect(await campo()).toHaveFocus()
+    await usuario.type(await campo(), `${COLADO}?si=abc{Enter}`)
+
+    await esperarLink(COLADO)
+    expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
+    expect(screen.getByText(/Link colado por você/)).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: /^Desfazer/ }))
+    await esperarLink(LINK_2016)
+  })
+
+  it('um link que não é de álbum é recusado com a mensagem, sem fechar o campo', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(LINK_2016)
+    await usuario.click(screen.getByRole('button', { name: 'Corrigir o link' }))
+    await usuario.type(await campo(), 'ok computer{Enter}')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Cole o link de um álbum do Spotify',
+    )
+    expect(await campo()).toHaveAttribute('aria-invalid', 'true')
+    expect(await campo()).toHaveValue('ok computer')
+    expect(await banco.linksSpotify.count()).toBe(0)
+  })
+
+  it('tirar o link colado volta ao do MusicBrainz', async () => {
+    await registro.colarLink(
+      { albumId: OK_COMPUTER, edicaoId: ORIGINAL, equivalentes: [ORIGINAL] },
+      COLADO,
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(COLADO)
+    await usuario.click(
+      screen.getByRole('button', { name: 'Tirar o link colado' }),
+    )
+    await esperarLink(LINK_2016)
+  })
+
+  it('uma edição sem link diz isso e oferece colar um, só para ela', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.selectOptions(await seletor(), 'Original (MiniDisc, 1997)')
+    expect(
+      await screen.findByText('Esta edição não tem link no Spotify.'),
+    ).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Colar o link' }))
+    await usuario.type(await campo(), `${COLADO}{Enter}`)
+    await esperarLink(COLADO)
+
+    await usuario.selectOptions(await seletor(), 'Original')
+    await esperarLink(LINK_2016)
+  })
+
+  it('Esc fecha o campo e devolve o foco ao botão', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(LINK_2016)
+    const abrir = () => screen.getByRole('button', { name: 'Corrigir o link' })
+    await usuario.click(abrir())
+    await usuario.type(await campo(), 'x{Escape}')
+
+    expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
+    expect(abrir()).toHaveFocus()
+  })
+})
+
+describe('Sua jornada no álbum', () => {
+  const comecar = () =>
+    registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos: discosDaDiscografia(gruposDaRadiohead),
+    })
+
+  it('com jornada, mostra o lugar deste disco e leva à aba Jornada', async () => {
+    await comecar()
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const coluna = await screen.findByRole('complementary', {
+      name: 'Sua jornada',
+    })
+    expect(coluna).toHaveTextContent('Disco 3 de 9 · 0 ouvidos')
+    expect(
+      within(coluna).getByRole('link', { name: 'Ir para a jornada' }),
+    ).toHaveAttribute('href', `#/artista/${RADIOHEAD}/jornada`)
+    // O Spotify fica ao lado da edição (decisão 0024).
+    expect(within(coluna).queryByRole('link', { name: /Spotify/ })).toBeNull()
+  })
+
+  it('um disco fora do modo mostra só o progresso', async () => {
+    const discos = discosDaDiscografia(gruposDaRadiohead)
+    await registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos: discos.filter((d) => d.id !== OK_COMPUTER),
+    })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    expect(
+      await screen.findByRole('complementary', { name: 'Sua jornada' }),
+    ).toHaveTextContent('0 de 8 ouvidos')
+  })
+
+  it('sem jornada, não há a coluna', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await botao()
+    expect(
+      screen.queryByRole('complementary', { name: 'Sua jornada' }),
+    ).toBeNull()
+  })
+})
+
+it('de um álbum para outro, o campo de colar não fica aberto', async () => {
+  const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+  await esperarLink(LINK_2016)
+  await usuario.click(screen.getByRole('button', { name: 'Corrigir o link' }))
+  await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' })
+  servidor.use(
+    http.get('https://musicbrainz.org/ws/2/release-group/outro', () =>
+      HttpResponse.json({ ...albumOkComputer, id: 'outro', title: 'Outro' }),
+    ),
+  )
+  window.location.hash = '#/album/outro'
+  await screen.findByRole('heading', { level: 1, name: 'Outro' })
+  expect(
+    screen.queryByRole('textbox', { name: 'Link do álbum no Spotify' }),
+  ).toBeNull()
 })

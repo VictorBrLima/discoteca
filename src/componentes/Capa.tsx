@@ -11,6 +11,8 @@ interface Props {
    * disco já está escrito ao lado, dentro do mesmo link.
    */
   rotulo?: string
+  /** A imagem de 500px, para a capa que passa de 125px na tela. */
+  grande?: boolean
   /** Tamanho; a capa é sempre quadrada. */
   className?: string
 }
@@ -19,7 +21,13 @@ interface Props {
  * Capa do disco (DESIGN.md, Capa): a do Cover Art Archive ou, se não houver,
  * a capa gerada com as iniciais (história 25).
  */
-export function Capa({ titulo, releaseGroup, rotulo, className = '' }: Props) {
+export function Capa({
+  titulo,
+  releaseGroup,
+  rotulo,
+  grande = false,
+  className = '',
+}: Props) {
   const [falhou, setFalhou] = useState(false)
   if (falhou)
     return (
@@ -32,7 +40,7 @@ export function Capa({ titulo, releaseGroup, rotulo, className = '' }: Props) {
     )
   return (
     <img
-      src={enderecoDaCapa(releaseGroup)}
+      src={enderecoDaCapa(releaseGroup, grande ? 500 : 250)}
       alt={rotulo ?? ''}
       loading="lazy"
       decoding="async"

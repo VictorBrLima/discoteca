@@ -23,17 +23,25 @@ function Seta() {
 /**
  * Voltar do alto de Artista e Álbum (DESIGN.md, Navigation), com o nome da
  * tela de destino. Volta pelo caminho percorrido; quem entrou direto volta
- * ao Início, a tela de cima do Artista.
+ * à tela de cima: do Álbum, o Artista; do Artista, o Início.
  */
-export function Voltar() {
+export function Voltar({
+  acima = { para: '/', nome: 'Início' },
+}: {
+  acima?: { para: string; nome: string }
+}) {
   const { anterior } = useCaminho()
   const navegar = useNavigate()
 
   if (!anterior)
     return (
-      <Link to="/" aria-label="Voltar para Início" className={CLASSES}>
+      <Link
+        to={acima.para}
+        aria-label={`Voltar para ${acima.nome}`}
+        className={CLASSES}
+      >
         <Seta />
-        Início
+        <span className="truncate">{acima.nome}</span>
       </Link>
     )
 

@@ -27,7 +27,7 @@ const EDICAO_ESPECIAL =
  * Quantas faixas a edição tem, em todos os discos. As camadas SACD de um SACD
  * híbrido repetem a camada CD e não contam. Sem a informação, null.
  */
-function contarFaixas(edicao: EdicaoComTitulo): number | null {
+export function contarFaixas(edicao: EdicaoComTitulo): number | null {
   const total = (edicao.media ?? [])
     .filter((m) => !m.format?.startsWith('Hybrid SACD (SACD layer'))
     .reduce((soma, m) => soma + m['track-count'], 0)

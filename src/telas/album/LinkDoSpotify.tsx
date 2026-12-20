@@ -1,0 +1,155 @@
+// Colar o link do Spotify de uma edição (histórias 36 e 37): um botão de
+// texto que abre o campo na própria página. O link colado vence o do
+// MusicBrainz e fica guardado por edição.
+
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useAvisar } from '../../componentes/avisos'
+import { useRegistro } from '../../dados/contextoBanco'
+import type { EdicaoDoLink } from '../../dados/registro'
+
+const TEXTO =
+  'relative min-h-6 font-semibold text-tinta underline decoration-contorno/60 decoration-1 hover:decoration-destaque after:absolute after:-inset-x-1 after:-inset-y-2.5'
+const BOTAO =
+  'inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold transition-colors'
+
+export function LinkDoSpotify({
+  titulo,
+  edicao,
+  temLink,
+  colado,
+}: {
+  titulo: string
+  edicao: EdicaoDoLink
+  /** O botão Ouvir no Spotify está na tela. */
+  temLink: boolean
+  /** O link em uso foi colado pelo usuário. */
+  colado: boolean
+}) {
+  const registro = useRegistro()
+  const avisar = useAvisar()
+  const id = useId()
+  const [aberto, setAberto] = useState(false)
+  const [texto, setTexto] = useState('')
+  const [erro, setErro] = useState<string>()
+  const campo = useRef<HTMLInputElement>(null)
+  const botao = useRef<HTMLButtonElement>(null)
+  const jaAbriu = useRef(false)
+
+  // Ao abrir, o foco vai ao campo; ao fechar, volta ao botão que o abriu.
+  useEffect(() => {
+    if (aberto) {
+      jaAbriu.current = true
+      campo.current?.focus()
+    } else if (jaAbriu.current) botao.current?.focus()
+  }, [aberto])
+
+  const muda = [`link:${edicao.albumId}`]
+
+  function fechar() {
+    setAberto(false)
+    setTexto('')
+    setErro(undefined)
+  }
+
+  async function salvar(evento: FormEvent) {
+    evento.preventDefault()
+    try {
+      const desfazer = await registro.colarLink(edicao, texto)
+      fechar()
+      avisar({ texto: `Link de ${titulo} guardado.`, desfazer, muda })
+    } catch (falha) {
+      setErro(
+        falha instanceof Error
+          ? falha.message
+          : 'Não deu para guardar o link. Tente de novo.',
+      )
+      campo.current?.focus()
+    }
+  }
+
+  async function tirar() {
+    try {
+      const desfazer = await registro.tirarLink(edicao)
+      botao.current?.focus()
+      avisar({ texto: `Link de ${titulo} tirado.`, desfazer, muda })
+    } catch {
+      avisar({ texto: 'Não deu para tirar o link. Tente de novo.' })
+    }
+  }
+
+  if (!aberto)
+    return (
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-tinta-suave">
+        {colado && <span>Link colado por você.</span>}
+        <button
+          ref={botao}
+          type="button"
+          aria-label={colado ? 'Trocar o link colado' : undefined}
+          onClick={() => setAberto(true)}
+          className={TEXTO}
+        >
+          {colado ? 'Trocar' : temLink ? 'Corrigir o link' : 'Colar o link'}
+        </button>
+        {colado && (
+          <button
+            type="button"
+            aria-label="Tirar o link colado"
+            onClick={() => void tirar()}
+            className={TEXTO}
+          >
+            Tirar
+          </button>
+        )}
+      </p>
+    )
+
+  return (
+    <form
+      noValidate
+      onSubmit={(evento) => void salvar(evento)}
+      onKeyDown={(evento) => {
+        if (evento.key === 'Escape') fechar()
+      }}
+      className="grid max-w-[560px] gap-2"
+    >
+      <label htmlFor={id} className="text-sm font-semibold">
+        Link do álbum no Spotify
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <input
+          ref={campo}
+          id={id}
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          value={texto}
+          onChange={(evento) => setTexto(evento.target.value)}
+          aria-invalid={erro !== undefined}
+          aria-describedby={`${id}-ajuda`}
+          className="h-11 min-w-0 flex-[1_1_240px] rounded-md border border-contorno bg-superficie px-3 text-tinta focus:border-destaque"
+        />
+        <button
+          type="submit"
+          className={`${BOTAO} border border-tinta bg-tinta text-cobalto hover:bg-cobalto-claro`}
+        >
+          Guardar
+        </button>
+        <button
+          type="button"
+          onClick={fechar}
+          className={`${BOTAO} text-tinta hover:bg-superficie`}
+        >
+          Cancelar
+        </button>
+      </div>
+      <p
+        id={`${id}-ajuda`}
+        role={erro ? 'alert' : undefined}
+        className={`text-sm break-words ${erro ? 'font-semibold text-tinta' : 'text-tinta-suave'}`}
+      >
+        {erro ??
+          'No Spotify, abra o álbum, toque em Compartilhar e copie o link. Vale só para esta edição.'}
+      </p>
+    </form>
+  )
+}

@@ -131,6 +131,9 @@ export function enderecoDaFoto(arquivo: string, largura = 88): string {
 }
 
 /** A capa do disco original no Cover Art Archive, em 250px. */
-export function enderecoDaCapa(releaseGroup: string): string {
-  return `https://coverartarchive.org/release-group/${releaseGroup}/front-250`
+export function enderecoDaCapa(
+  releaseGroup: string,
+  lado: 250 | 500 = 250,
+): string {
+  return `https://coverartarchive.org/release-group/${releaseGroup}/front-${lado}`
 }
