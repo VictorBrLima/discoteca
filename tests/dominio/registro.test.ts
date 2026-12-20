@@ -11,6 +11,7 @@ import {
   resenhaValida,
   situacaoDoAlbum,
   textoDaNota,
+  retratoDoDisco,
 } from '../../src/dominio/registro'
 import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 
@@ -40,6 +41,23 @@ function escuta(
     alteradoEm: criadoEm,
   }
 }
+
+describe('retratoDoDisco', () => {
+  it('guarda a data como veio, além do ano (decisão 0025)', () => {
+    const retrato = (data?: string | null) =>
+      retratoDoDisco({ id: 'kid-a', titulo: 'Kid A', data }, 'Radiohead', 'r')
+    expect(retrato('2000-10-02')).toEqual({
+      albumId: 'kid-a',
+      titulo: 'Kid A',
+      artista: 'Radiohead',
+      artistaId: 'r',
+      ano: 2000,
+      data: '2000-10-02',
+    })
+    expect(retrato('2000')).toMatchObject({ ano: 2000, data: '2000' })
+    expect(retrato()).toMatchObject({ ano: null, data: null })
+  })
+})
 
 describe('situacaoDoAlbum', () => {
   it('com escuta, é Ouvido, vencendo Quero ouvir, Ouvindo e Abandonado', () => {

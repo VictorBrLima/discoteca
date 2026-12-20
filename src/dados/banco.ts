@@ -99,6 +99,7 @@ export interface ItemDeLista {
   listaId: string
   gravacaoId: string
   albumId: string
+  edicaoId: string
   retrato: RetratoDeFaixa
   criadoEm: string
 }

@@ -3,6 +3,10 @@
 // grava numa transação e devolve o seu desfazer, que o aviso com Desfazer
 // chama. Nada grava sem uma chamada explícita (história 51).
 
+import {
+  conferirNomeDaLista,
+  LIMITE_DO_NOME_DA_LISTA,
+} from '../dominio/colecoes'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
 import {
   diaValido,
@@ -18,7 +22,9 @@ import type {
   Escuta,
   Favorita,
   ItemDaBiblioteca,
+  ItemDeLista,
   Jornada,
+  Lista,
   ModoDaJornada,
   Nota,
   RetratoDaBusca,
@@ -131,6 +137,18 @@ export interface Registro {
     nome: string,
     discos: readonly DiscoDaDiscografia[],
   ): Promise<void>
+  /** Cria a lista, já com a faixa se vier uma; recusa nome vazio ou longo. */
+  criarLista(
+    nome: string,
+    faixa?: FaixaParaGuardar,
+  ): Promise<{ lista: Lista; desfazer: Desfazer }>
+  renomearLista(id: string, nome: string): Promise<Desfazer>
+  /** Apaga a lista e os itens dela. */
+  apagarLista(id: string): Promise<Desfazer>
+  /** Põe a faixa no fim; uma gravação que já está na lista fica como está. */
+  porNaLista(listaId: string, faixa: FaixaParaGuardar): Promise<Desfazer>
+  /** Tira pelos ids dos itens: dois podem cair na mesma faixa. */
+  tirarDaLista(ids: readonly string[]): Promise<Desfazer>
   /** Troca o retrato dos registros que já existem; não cria nenhum. */
   atualizarRetratos(retratos: readonly RetratoDeAlbum[]): Promise<void>
   /**
@@ -156,6 +174,7 @@ export function criarRegistro(
       ? dependencias.persistir
       : persistirNoNavegador()
   const { biblioteca, escutas, jornadas, linksSpotify } = banco
+  const { listas, itensLista } = banco
   let pedidoDePersistencia: Promise<void> | undefined
 
   /**
@@ -301,6 +320,23 @@ export function criarRegistro(
   const temCoracao = async (gravacaoId: string) =>
     (await banco.favoritas.where('gravacaoId').equals(gravacaoId).count()) > 0
 
+  const itensDaLista = (listaId: string) =>
+    itensLista.where('listaId').equals(listaId).toArray()
+
+  const estaNaLista = async (listaId: string, gravacaoId: string) =>
+    (await itensDaLista(listaId)).some((i) => i.gravacaoId === gravacaoId)
+
+  const novoItem = (
+    listaId: string,
+    faixa: FaixaParaGuardar,
+    criadoEm: string,
+  ): ItemDeLista => ({
+    id: novoId(),
+    listaId,
+    ...camposDaFaixa(faixa),
+    criadoEm,
+  })
+
   function validar(dados: DadosDaEscuta) {
     if (!diaValido(dados.data, '9999-12-31'))
       throw new RecusaDoRegistro('A data da escuta precisa ser um dia válido.')
@@ -420,7 +456,11 @@ export function criarRegistro(
       const { favoritas } = banco
       await banco.transaction('rw', favoritas, async () => {
         if (await temCoracao(faixa.gravacaoId)) return
-        await favoritas.add({ id, ...faixa, criadoEm: agora().toISOString() })
+        await favoritas.add({
+          id,
+          ...camposDaFaixa(faixa),
+          criadoEm: agora().toISOString(),
+        })
       })
       garantirPersistencia()
       // Sem registro novo, não há o que apagar.
@@ -579,9 +619,108 @@ export function criarRegistro(
       })
     },
 
+    async criarLista(texto, faixa) {
+      const instante = agora().toISOString()
+      const lista: Lista = {
+        id: novoId(),
+        nome: nomeParaGuardar(texto),
+        criadoEm: instante,
+        alteradoEm: instante,
+      }
+      const item = faixa && novoItem(lista.id, faixa, instante)
+      await banco.transaction('rw', listas, itensLista, async () => {
+        await listas.add(lista)
+        if (item) await itensLista.add(item)
+      })
+      garantirPersistencia()
+      const desfazer = () =>
+        banco.transaction('rw', listas, itensLista, async () => {
+          // Com outro nome ou outra faixa, a lista já é de uma ação mais nova.
+          const atual = await listas.get(lista.id)
+          const itens = await itensDaLista(lista.id)
+          if (atual?.alteradoEm !== instante) return
+          if (itens.some((i) => i.id !== item?.id)) return
+          await listas.delete(lista.id)
+          if (item) await itensLista.delete(item.id)
+        })
+      return { lista, desfazer }
+    },
+
+    async renomearLista(id, texto) {
+      const nome = nomeParaGuardar(texto)
+      const alteradoEm = agora().toISOString()
+      const antes = await banco.transaction('rw', listas, async () => {
+        const atual = await listas.get(id)
+        if (!atual) throw new RecusaDoRegistro(LISTA_SUMIU)
+        await listas.put({ ...atual, nome, alteradoEm })
+        return atual
+      })
+      return () =>
+        banco.transaction('rw', listas, async () => {
+          if ((await listas.get(id))?.alteradoEm === alteradoEm)
+            await listas.put(antes)
+        })
+    },
+
+    async apagarLista(id) {
+      const tabelas = [listas, itensLista]
+      const { lista, itens } = await banco.transaction(
+        'rw',
+        tabelas,
+        async () => {
+          const apagada = {
+            lista: await listas.get(id),
+            itens: await itensDaLista(id),
+          }
+          await listas.delete(id)
+          await itensLista.bulkDelete(apagada.itens.map((i) => i.id))
+          return apagada
+        },
+      )
+      return () =>
+        banco.transaction('rw', tabelas, async () => {
+          if (!lista) return
+          await listas.put(lista)
+          await itensLista.bulkPut(itens)
+        })
+    },
+
+    async porNaLista(listaId, faixa) {
+      const item = novoItem(listaId, faixa, agora().toISOString())
+      await banco.transaction('rw', listas, itensLista, async () => {
+        // Outra aba pode ter apagado a lista com o menu aberto.
+        if (!(await listas.get(listaId)))
+          throw new RecusaDoRegistro(LISTA_SUMIU)
+        if (await estaNaLista(listaId, faixa.gravacaoId)) return
+        await itensLista.add(item)
+      })
+      garantirPersistencia()
+      // Sem item novo, não há o que apagar.
+      return () => itensLista.delete(item.id)
+    },
+
+    async tirarDaLista(ids) {
+      const tirados = await banco.transaction('rw', itensLista, async () => {
+        const achados = await itensLista.bulkGet([...ids])
+        await itensLista.bulkDelete([...ids])
+        return achados.filter((i) => i !== undefined)
+      })
+      return () =>
+        banco.transaction('rw', listas, itensLista, async () => {
+          // A lista pode ter sumido, ou a faixa ter voltado a ela, no meio.
+          for (const item of tirados)
+            if (
+              (await listas.get(item.listaId)) &&
+              !(await estaNaLista(item.listaId, item.gravacaoId))
+            )
+              await itensLista.put(item)
+        })
+    },
+
     async atualizarRetratos(retratos) {
       const { favoritas } = banco
-      const tabelas = [escutas, biblioteca, favoritas]
+      const tabelas = [escutas, biblioteca, favoritas, itensLista]
+      const porAlbum = new Map(retratos.map((r) => [r.albumId, r]))
       await banco.transaction('rw', tabelas, async () => {
         for (const retrato of retratos) {
           await escutas
@@ -594,10 +733,27 @@ export function criarRegistro(
             .equals(retrato.albumId)
             .modify({ 'retrato.album': retrato })
         }
+        // Os itens não têm índice por álbum: uma passada só pelas listas.
+        await itensLista
+          .filter((item) => porAlbum.has(item.albumId))
+          .modify((item) => {
+            item.retrato.album = porAlbum.get(item.albumId)!
+          })
       })
     },
   }
 }
+
+/**
+ * Só o que identifica a faixa: ela pode vir de um ♥ ou de um item de lista,
+ * com o id e a data deles.
+ */
+const camposDaFaixa = (f: FaixaParaGuardar): FaixaParaGuardar => ({
+  gravacaoId: f.gravacaoId,
+  albumId: f.albumId,
+  edicaoId: f.edicaoId,
+  retrato: f.retrato,
+})
 
 /** Só o que a jornada usa, sempre na mesma ordem de campos. */
 const discoGuardado = (d: DiscoDaDiscografia): DiscoDaDiscografia => ({
@@ -608,9 +764,21 @@ const discoGuardado = (d: DiscoDaDiscografia): DiscoDaDiscografia => ({
 })
 
 const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
+const LISTA_SUMIU = 'Esta lista não existe mais.'
 const LINK_INVALIDO =
   'Cole o link de um álbum do Spotify, como https://open.spotify.com/album/…'
 const NOTA_INVALIDA = 'A nota vai de 0 a 5, em meias estrelas.'
+
+/** O nome conferido pela regra; a recusa vira a mensagem da tela. */
+function nomeParaGuardar(texto: string): string {
+  const conferido = conferirNomeDaLista(texto)
+  if ('nome' in conferido) return conferido.nome
+  throw new RecusaDoRegistro(
+    conferido.recusa === 'vazio'
+      ? 'Dê um nome à lista.'
+      : `O nome da lista tem no máximo ${LIMITE_DO_NOME_DA_LISTA} caracteres.`,
+  )
+}
 
 /** Sem situação, ♥, nota ou edição preferida, o álbum não está na biblioteca. */
 function itemVazio(item: ItemDaBiblioteca): boolean {

@@ -22,6 +22,7 @@ export function retratoDoDisco(
     artista,
     artistaId,
     ano: anoDe(disco.data),
+    data: disco.data ?? null,
   }
 }
 

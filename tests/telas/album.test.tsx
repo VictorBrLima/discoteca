@@ -827,7 +827,11 @@ describe('faixas (histórias 33, 38 e 39)', () => {
         gravacaoId: LET_DOWN.recording.id,
         albumId: OK_COMPUTER,
         edicaoId: ORIGINAL,
-        retrato: { titulo: 'Let Down', posicao: '1.5', album: RETRATO },
+        retrato: {
+          titulo: 'Let Down',
+          posicao: '1.5',
+          album: { ...RETRATO, data: '1997-05-21' },
+        },
       }),
     ])
     expect(await faixas()).toHaveTextContent('1 favorita')
