@@ -1115,8 +1115,14 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
     )
     expect(await marca('Pra correr')).toBeChecked()
     expect(await marca('Calmas')).not.toBeChecked()
+    await screen.findByText('Lista Pra correr criada com Let Down.')
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Nova lista' })).toHaveFocus(),
     )
+
+    // No celular, dois avisos cobririam o painel: o novo toma o lugar.
+    await usuario.click(await marca('Calmas'))
+    await screen.findByText('Let Down está na lista Calmas.')
+    expect(screen.queryByText(/criada com Let Down/)).toBeNull()
   })
 })

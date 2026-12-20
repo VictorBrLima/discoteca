@@ -272,7 +272,7 @@ function LinhaDaFaixa({
     <li
       ref={ref}
       aria-current={destacada || undefined}
-      className={`grid min-h-12 grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
+      className={`grid min-h-12 grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
     >
       <span className="text-sm text-tinta-suave tabular-nums">
         {faixa.numero}

@@ -56,7 +56,8 @@ export function MenuDeListas(props: Props) {
             evento.preventDefault()
             painel.fechar()
           }}
-          className="z-40 w-72 rounded-md border border-linha bg-superficie py-1 shadow-menu"
+          // Acima do topo fixo (50), que cortaria o painel que abre para cima.
+          className="z-55 w-72 rounded-md border border-linha bg-superficie py-1 shadow-menu"
         >
           <Listas {...props} />
         </div>
@@ -121,7 +122,7 @@ function Listas({ faixa, listas, itens }: Props) {
       avisar({
         texto: `Lista ${lista.nome} criada com ${titulo}.`,
         desfazer,
-        muda: [`lista:${lista.id}`],
+        muda: MUDA,
       })
     } catch (falha) {
       return textoDaFalha(falha, 'Não deu para criar a lista. Tente de novo.')
@@ -135,8 +136,9 @@ function Listas({ faixa, listas, itens }: Props) {
           ref={grupo}
           role="group"
           aria-label="Suas listas"
-          // Cinco listas e meia à vista: a cortada mostra que há mais.
-          className="max-h-[242px] overflow-y-auto overscroll-contain"
+          // Cinco listas e meia à vista: a cortada mostra que há mais. Com o
+          // campo, três e meia, para o painel caber na tela do celular.
+          className={`overflow-y-auto overscroll-contain ${comCampo ? 'max-h-[154px]' : 'max-h-[242px]'}`}
         >
           {listas.map((lista) => (
             <label
@@ -201,7 +203,7 @@ function NovaLista({
     <form
       noValidate
       onSubmit={(evento) => void enviar(evento)}
-      className="grid gap-2 px-3 py-2"
+      className="grid grid-cols-[minmax(0,1fr)] gap-2 px-3 py-2"
     >
       <label htmlFor={id} className="text-sm font-semibold">
         Nome da lista
@@ -216,7 +218,7 @@ function NovaLista({
           onChange={(evento) => setNome(evento.target.value)}
           aria-invalid={erro !== undefined}
           aria-describedby={erro ? `${id}-erro` : undefined}
-          className={`h-11 min-w-0 flex-1 rounded-md bg-fundo px-3 ${erro ? 'border-2 border-erro' : 'border border-contorno focus:border-destaque'}`}
+          className={`h-11 w-full min-w-0 flex-1 rounded-md bg-fundo px-3 ${erro ? 'border-2 border-erro' : 'border border-contorno focus:border-destaque'}`}
         />
         <button
           type="submit"
