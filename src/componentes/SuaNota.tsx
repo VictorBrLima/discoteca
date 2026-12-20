@@ -3,19 +3,11 @@
 // porque as de 18px dariam alvos de 9px. A nota salva no toque, com aviso e
 // Desfazer; o Desfazer volta a nota de quando o painel abriu.
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FocusEvent,
-  type KeyboardEvent,
-  type MouseEvent,
-} from 'react'
+import { useEffect, useId, type KeyboardEvent, type MouseEvent } from 'react'
 import type { Nota } from '../dados/banco'
 import { textoDaNota, textoDasEstrelas } from '../dominio/registro'
 import { EstrelasDeLeitura, EstrelasInterativas } from './Estrelas'
-import { usePosicaoFlutuante } from './posicaoFlutuante'
+import { usePainelFlutuante } from './posicaoFlutuante'
 import { useNotaNoToque, type EntradaDaNota } from './useNotaNoToque'
 
 const ESTILO_DO_BOTAO =
@@ -23,38 +15,16 @@ const ESTILO_DO_BOTAO =
 
 export function SuaNota(entrada: EntradaDaNota) {
   const { titulo, nota } = entrada
-  const [aberto, setAberto] = useState(false)
+  const { aberto, embrulho, botao, painel, posicao, ...controle } =
+    usePainelFlutuante()
+  const { alternar, fechar, sairDoFoco } = controle
   const { valor, mudar, recomecar } = useNotaNoToque(entrada)
-  const embrulho = useRef<HTMLDivElement>(null)
-  const botao = useRef<HTMLButtonElement>(null)
-  const painel = useRef<HTMLDivElement>(null)
-  const posicao = usePosicaoFlutuante(botao, painel, aberto)
   const idDoRotulo = useId()
 
   useEffect(() => {
     if (aberto)
       painel.current?.querySelector<HTMLElement>('[role="slider"]')?.focus()
-  }, [aberto])
-
-  // Clicar fora fecha, sem mexer no foco.
-  useEffect(() => {
-    if (!aberto) return
-    const fora = (evento: PointerEvent) => {
-      if (!embrulho.current?.contains(evento.target as Node)) setAberto(false)
-    }
-    document.addEventListener('pointerdown', fora)
-    return () => document.removeEventListener('pointerdown', fora)
-  }, [aberto])
-
-  function abrir() {
-    recomecar()
-    setAberto(true)
-  }
-
-  function fechar() {
-    setAberto(false)
-    botao.current?.focus()
-  }
+  }, [aberto, painel])
 
   function teclar(evento: KeyboardEvent) {
     // Enter nas estrelas fecha; nos botões, aperta o botão.
@@ -77,14 +47,6 @@ export function SuaNota(entrada: EntradaDaNota) {
     fechar()
   }
 
-  // O Tab para fora do painel e do botão o fecha. Sem destino (o clique num
-  // botão no Safari, a troca de janela), fica como está: o clique fora e o
-  // próprio botão já fecham, e fechar aqui faria o botão reabrir.
-  function sairDoFoco(evento: FocusEvent) {
-    const destino = evento.relatedTarget as Node | null
-    if (destino && !embrulho.current?.contains(destino)) setAberto(false)
-  }
-
   return (
     <div ref={embrulho} onBlur={sairDoFoco} className="inline-block">
       <button
@@ -93,7 +55,10 @@ export function SuaNota(entrada: EntradaDaNota) {
         aria-haspopup="dialog"
         aria-expanded={aberto}
         aria-label={`Sua nota de ${titulo}: ${textoDasEstrelas(nota)}`}
-        onClick={() => (aberto ? setAberto(false) : abrir())}
+        onClick={() => {
+          if (!aberto) recomecar()
+          alternar()
+        }}
         className="relative inline-flex min-h-8 items-center gap-2 max-[480px]:gap-1 max-[480px]:px-0.5 after:absolute after:inset-x-0 after:-inset-y-1.5 rounded-sm px-1.5 whitespace-nowrap transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
       >
         <EstrelasDeLeitura nota={nota} />
