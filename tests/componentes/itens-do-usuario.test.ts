@@ -36,6 +36,21 @@ describe('montarItensDoUsuario', () => {
     expect(montarItensDoUsuario(vazio)).toEqual({ artistas: [], albuns: [] })
   })
 
+  it('um disco só com a edição preferida não entra', () => {
+    const item = {
+      albumId: 'ok',
+      edicaoPreferida: 'oknotok',
+      retrato: retrato('ok', 'OK Computer'),
+      criadoEm: QUANDO,
+      alteradoEm: QUANDO,
+    }
+    const albuns = (extra: object) =>
+      montarItensDoUsuario({ ...vazio, biblioteca: [{ ...item, ...extra }] })
+        .albuns.length
+    expect(albuns({ nota: 0 })).toBe(1)
+    expect(albuns({})).toBe(0)
+  })
+
   it('discos da biblioteca e das escutas, um por MBID, com o nome sem acentos', () => {
     const okComputer = retrato('ok', 'OK Computer')
     const itens = montarItensDoUsuario({

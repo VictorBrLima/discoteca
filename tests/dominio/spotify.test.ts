@@ -76,3 +76,29 @@ describe('linkDaEdicao', () => {
     expect(linkDaEdicao({})).toBeNull()
   })
 })
+
+describe('linkDaEdicao: links encerrados', () => {
+  it('OK Computer (2016): vale o link ativo, em qualquer ordem da resposta', () => {
+    const edicao = okComputer.releases.find((e) => e.id.startsWith('30702389'))
+    const relations = edicao?.relations ?? []
+    const ativo = 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE'
+    expect(linkDaEdicao({ relations })).toBe(ativo)
+    expect(linkDaEdicao({ relations: [...relations].reverse() })).toBe(ativo)
+  })
+
+  it('só com link encerrado, a edição não tem link', () => {
+    expect(
+      linkDaEdicao({
+        relations: [
+          {
+            type: 'free streaming',
+            ended: true,
+            url: {
+              resource: 'https://open.spotify.com/album/7dxKtc08dYeRVHt3p9CZJn',
+            },
+          },
+        ],
+      }),
+    ).toBeNull()
+  })
+})

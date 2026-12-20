@@ -66,9 +66,12 @@ export function EstrelasDeLeitura({
   )
 }
 
-/** Um passo de meia estrela; abaixo de 0 fica sem nota, acima de 5 fica 5. */
+/**
+ * Um passo de meia estrela; abaixo de 0 fica sem nota, acima de 5 fica 5. De
+ * sem nota, vai a 0,5: passar pelo 0 o salvaria sem a pessoa querer.
+ */
 function passo(valor: Nota | undefined, direcao: 1 | -1): Nota | undefined {
-  if (valor === undefined) return direcao > 0 ? 0 : undefined
+  if (valor === undefined) return direcao > 0 ? 0.5 : undefined
   const novo = valor + direcao * 0.5
   return novo < 0 ? undefined : Math.min(5, novo)
 }
@@ -76,8 +79,8 @@ function passo(valor: Nota | undefined, direcao: 1 | -1): Nota | undefined {
 /**
  * Toque: a metade esquerda dá meia estrela; tocar de novo na nota marcada a
  * tira, e a primeira meia estrela passa por ½, 0 e sem nota. Teclado: setas
- * de meia em meia (abaixo de 0 fica sem nota), Home dá 0, End dá 5, Delete
- * tira a nota.
+ * de meia em meia (de sem nota, a primeira vai a 0,5; abaixo de 0 fica sem
+ * nota), Home dá 0, End dá 5, Delete tira a nota.
  */
 export function EstrelasInterativas({
   valor,

@@ -27,7 +27,7 @@ const EDICAO_ESPECIAL =
  * Quantas faixas a edição tem, em todos os discos. As camadas SACD de um SACD
  * híbrido repetem a camada CD e não contam. Sem a informação, null.
  */
-function contarFaixas(edicao: EdicaoComTitulo): number | null {
+export function contarFaixas(edicao: EdicaoComTitulo): number | null {
   const total = (edicao.media ?? [])
     .filter((m) => !m.format?.startsWith('Hybrid SACD (SACD layer'))
     .reduce((soma, m) => soma + m['track-count'], 0)
@@ -91,29 +91,92 @@ export interface EdicaoDoAlbum {
   link: string | null
 }
 
+/** Uma opção do seletor: uma edição e as equivalentes que ela representa. */
+export interface OpcaoDeEdicao extends EdicaoDoAlbum {
+  /** O da edição ou, sem ele, o de uma equivalente. */
+  link: string | null
+  /** Os ids de todas as edições da opção, inclusive a dela. */
+  equivalentes: string[]
+}
+
+/** O formato do primeiro disco, sem as variações ("12\" Vinyl", "SHM-CD"). */
+function formatoDa(edicao: EdicaoComTitulo): string | null {
+  const formato = edicao.media?.[0]?.format
+  if (!formato) return null
+  if (/vinyl/i.test(formato)) return 'vinil'
+  if (/cassette/i.test(formato)) return 'cassete'
+  if (/digital media/i.test(formato)) return 'digital'
+  if (/sacd/i.test(formato)) return 'SACD'
+  // "VCD" e "SVCD" são vídeo.
+  if (/(?<!V)CD/.test(formato)) return 'CD'
+  return formato
+}
+
 const MAXIMO_NO_SELETOR = 30
 
 /**
- * A edição original e as edições do seletor, a partir de todas as edições
- * do álbum. Entram as Official (ou todas, se não houver nenhuma), em ordem
- * de data; no empate, a que tem link do Spotify e depois a ordem do
- * MusicBrainz. A original é a primeira sem marca de reedição, ou a primeira.
+ * Junta as edições que seriam a mesma escolha (decisão 0024): o mesmo disco,
+ * por formato e número de faixas; as com marca, também por ano. Cada link do
+ * Spotify tem a sua opção, e as edições sem link ficam com a do primeiro.
+ */
+function juntarEquivalentes(
+  emOrdem: readonly EdicaoDoAlbum[],
+  representante: (grupo: readonly EdicaoDoAlbum[]) => EdicaoDoAlbum,
+): OpcaoDeEdicao[] {
+  const grupos = new Map<string, EdicaoDoAlbum[]>()
+  for (const item of emOrdem) {
+    const chave = [
+      item.marca ?? '',
+      item.marca ? (anoDe(item.edicao.date) ?? '') : '',
+      formatoDa(item.edicao) ?? '',
+      contarFaixas(item.edicao) ?? '',
+    ].join('|')
+    const grupo = grupos.get(chave)
+    if (grupo) grupo.push(item)
+    else grupos.set(chave, [item])
+  }
+
+  return [...grupos.values()].flatMap((grupo) => {
+    const links = new Set(grupo.flatMap((e) => e.link ?? []))
+    const [primeiro = null, ...outros] = links
+    return [primeiro, ...outros].map((link) => {
+      const daOpcao = grupo.filter((e) => (e.link ?? primeiro) === link)
+      return {
+        ...representante(daOpcao),
+        link,
+        equivalentes: daOpcao.map((e) => e.edicao.id),
+      }
+    })
+  })
+}
+
+/**
+ * A edição original e as opções do seletor, a partir de todas as edições do
+ * álbum. Entram as Official (ou todas, se não houver nenhuma), em ordem de
+ * data; no empate, a que tem link do Spotify e depois a ordem do MusicBrainz.
+ * A original é a sem marca de reedição que tem a data do álbum; sem ela, a
+ * primeira sem marca, ou a primeira de todas.
  */
 export function edicoesDoAlbum(
   edicoes: readonly EdicaoMB[],
-  anoDoAlbum: number | null,
+  /** A data do primeiro lançamento do álbum, parcial ou completa. */
+  dataDoAlbum: string | null | undefined,
+  /** O id da edição que o usuário escolheu: fica sempre no seletor. */
+  preferida?: string | null,
 ): {
-  original: EdicaoDoAlbum | null
-  seletor: EdicaoDoAlbum[]
+  original: OpcaoDeEdicao | null
+  /** A original primeiro; depois, em ordem de data. */
+  seletor: OpcaoDeEdicao[]
   /**
    * Para o passo 3 do link do botão: a mais antiga com link que seja o mesmo
-   * disco; sem nenhuma, a mais antiga com link. Pode estar fora do seletor.
+   * disco; sem nenhuma, a mais antiga com link.
    */
   maisAntigaComLink: EdicaoDoAlbum | null
 } {
   const oficiais = edicoes.filter((e) => e.status === 'Official')
   const consideradas = oficiais.length > 0 ? oficiais : edicoes
 
+  const anoDoAlbum = anoDe(dataDoAlbum)
   const faixas = faixasDoLancamento(consideradas, anoDoAlbum)
 
   // O sort do JavaScript é estável: no empate total, fica a ordem do MusicBrainz.
@@ -129,27 +192,107 @@ export function edicoesDoAlbum(
         Number(b.link !== null) - Number(a.link !== null),
     )
 
-  const original = emOrdem.find((e) => e.marca === null) ?? emOrdem[0] ?? null
+  // Uma data incompleta ("1969") conta como 1º de janeiro e passaria na
+  // frente do lançamento de verdade: a data do álbum vem antes da ordem.
+  const semMarca = emOrdem.filter((e) => e.marca === null)
+  const escolhida =
+    semMarca.find((e) => dataDoAlbum && e.edicao.date === dataDoAlbum) ??
+    semMarca[0] ??
+    emOrdem[0]
+
+  const opcoes = juntarEquivalentes(
+    emOrdem,
+    (grupo) =>
+      grupo.find((e) => e === escolhida) ??
+      grupo.find((e) => e.edicao.id === preferida) ??
+      grupo.find((e) => e.link !== null) ??
+      grupo[0],
+  )
+  const temEdicao = (opcao: OpcaoDeEdicao, id: string | null | undefined) =>
+    id != null && opcao.equivalentes.includes(id)
+  const original =
+    opcoes.find((o) => temEdicao(o, escolhida?.edicao.id)) ?? null
+
+  // Quem fica quando não cabem todas; dentro de cada peso, a mais antiga.
+  const peso = (opcao: OpcaoDeEdicao) => {
+    if (opcao === original) return 0
+    if (temEdicao(opcao, preferida)) return 1
+    if (opcao.link) return 2
+    return opcao.marca === null ? 3 : 4
+  }
+  const porData = (a: OpcaoDeEdicao, b: OpcaoDeEdicao) =>
+    compararDatas(a.edicao.date, b.edicao.date)
+  const seletor = opcoes
+    .sort((a, b) => peso(a) - peso(b) || porData(a, b))
+    .filter((o, posicao) => posicao < MAXIMO_NO_SELETOR || peso(o) <= 2)
+    .sort(
+      (a, b) =>
+        Number(b === original) - Number(a === original) || porData(a, b),
+    )
 
   const comLink = emOrdem.filter((e) => e.link !== null)
-
-  const vistas = new Set<string>()
-  const seletor = emOrdem.filter(({ edicao, link }) => {
-    const chave = [
-      edicao.title,
-      edicao.disambiguation ?? '',
-      edicao.date?.slice(0, 4) ?? '',
-      link ?? '',
-    ].join('|')
-    if (vistas.has(chave)) return false
-    vistas.add(chave)
-    return true
-  })
-
   return {
     original,
-    seletor: seletor.slice(0, MAXIMO_NO_SELETOR),
+    seletor,
     maisAntigaComLink:
       comLink.find((e) => e.marca === null) ?? comLink[0] ?? null,
   }
+}
+
+/**
+ * O nome da opção no seletor: "Original", "Original (digital, 2016)",
+ * "Edição especial (CD, 2017), 23 faixas". O número de faixas aparece quando
+ * não é o da original.
+ */
+export function nomeDaEdicao(
+  opcao: OpcaoDeEdicao,
+  original: OpcaoDeEdicao | null,
+): string {
+  if (opcao.edicao.id === original?.edicao.id) return opcao.marca ?? 'Original'
+  const detalhes = [formatoDa(opcao.edicao), anoDe(opcao.edicao.date)]
+    .filter((detalhe) => detalhe !== null)
+    .join(', ')
+  const faixas = contarFaixas(opcao.edicao)
+  return [
+    opcao.marca ?? 'Original',
+    detalhes && ` (${detalhes})`,
+    faixas !== null &&
+      original !== null &&
+      faixas !== contarFaixas(original.edicao) &&
+      `, ${faixas} ${faixas === 1 ? 'faixa' : 'faixas'}`,
+  ]
+    .filter(Boolean)
+    .join('')
+}
+
+const NOMES_DOS_GRUPOS: Record<MarcaDeReedicao | 'sem-marca', string> = {
+  'sem-marca': 'Originais',
+  Remaster: 'Remasters',
+  Reedição: 'Reedições',
+  'Edição especial': 'Edições especiais',
+}
+
+/** As opções por tipo de edição; o grupo da original vem primeiro. */
+export function gruposDoSeletor(
+  seletor: readonly OpcaoDeEdicao[],
+): { nome: string; opcoes: OpcaoDeEdicao[] }[] {
+  const grupos = new Map<string, OpcaoDeEdicao[]>()
+  for (const opcao of seletor) {
+    const nome = NOMES_DOS_GRUPOS[opcao.marca ?? 'sem-marca']
+    const grupo = grupos.get(nome)
+    if (grupo) grupo.push(opcao)
+    else grupos.set(nome, [opcao])
+  }
+  return [...grupos].map(([nome, opcoes]) => ({ nome, opcoes }))
+}
+
+/** A opção que a edição `id` ocupa no seletor; sem ela, a original. */
+export function edicaoExibida(
+  album: Pick<ReturnType<typeof edicoesDoAlbum>, 'original' | 'seletor'>,
+  id: string | null | undefined,
+): OpcaoDeEdicao | null {
+  return (
+    album.seletor.find((o) => id != null && o.equivalentes.includes(id)) ??
+    album.original
+  )
 }

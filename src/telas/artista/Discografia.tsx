@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
-import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
 import { IconeCoracao } from '../../componentes/icones'
 import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
@@ -11,6 +10,7 @@ import {
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
 import { SuaNota } from '../../componentes/SuaNota'
+import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
 import type { Escuta, Nota, SituacaoGuardada } from '../../dados/banco'
 import {
   useRegistroDosDiscos,
@@ -62,7 +62,7 @@ export function Discografia({ mbid, nome }: Props) {
     useState<ReadonlySet<TipoDeLancamento>>(TIPOS_PADRAO)
   const chipDoPadrao = useRef<HTMLButtonElement>(null)
   const registro = useRegistro()
-  const avisar = useAvisar()
+  const { guardarSituacao, favoritar } = useAcoesDoDisco()
   const [dialogo, setDialogo] = useState<EscutaAberta>()
   const discosLidos = consulta.data?.discos
   const doUsuario = useRegistroDosDiscos(discosLidos?.map((d) => d.id) ?? [])
@@ -114,36 +114,15 @@ export function Discografia({ mbid, nome }: Props) {
     })
   }
 
-  /** Roda uma gravação da linha; a falha vira aviso, sem Desfazer. */
-  function gravar(acao: () => Promise<void>, falha: string) {
-    acao().catch(() => avisar({ texto: falha }))
-  }
-
   function acoesDe(disco: DiscoDoArtista, nome: string): AcoesDaLinha {
     const retrato = retratoDoDisco(disco, nome, mbid)
-    const titulo = disco.titulo
     return {
-      guardar: (situacao) =>
-        gravar(
-          () => registro.definirSituacao(retrato, situacao).then(() => {}),
-          'Não deu para guardar a situação. Tente de novo.',
-        ),
+      guardar: (situacao) => void guardarSituacao(retrato, situacao),
       registrar: (ouvido) =>
         setDialogo({ modo: ouvido ? 'reescuta' : 'registrar', retrato }),
       editar: (escuta) => setDialogo({ modo: 'editar', retrato, escuta }),
       darNota: (nota) => registro.darNota(retrato, nota),
-      favoritar: () =>
-        gravar(async () => {
-          const { favorito, desfazer } =
-            await registro.alternarFavorito(retrato)
-          avisar({
-            texto: favorito
-              ? `${titulo} está nos seus favoritos.`
-              : `${titulo} saiu dos seus favoritos.`,
-            desfazer,
-            muda: [`favorito:${disco.id}`],
-          })
-        }, 'Não deu para guardar o ♥. Tente de novo.'),
+      favoritar: () => void favoritar(retrato),
     }
   }
 
@@ -316,7 +295,7 @@ function LinhaDoDisco({
   doUsuario?: RegistroDoDisco
   acoes?: AcoesDaLinha
 }) {
-  const ultima = doUsuario?.ultima
+  const ultima = doUsuario?.escutas[0]
   return (
     <tr role="row" className={LINHA}>
       <td

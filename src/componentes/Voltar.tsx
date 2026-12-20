@@ -2,7 +2,8 @@ import { Link, useNavigate } from 'react-router'
 import { useCaminho } from './caminho'
 
 const CLASSES =
-  'inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-md border border-contorno/60 py-0 pr-3.5 pl-2 text-sm font-semibold text-tinta no-underline transition-colors hover:bg-superficie'
+  // Com a área extra, o alvo de toque tem 44px de altura.
+  'relative inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-md border border-contorno/60 py-0 pr-3.5 pl-2 text-sm font-semibold text-tinta no-underline transition-colors after:absolute after:inset-x-0 after:-inset-y-[3px] hover:bg-superficie'
 
 function Seta() {
   return (
@@ -23,19 +24,30 @@ function Seta() {
 /**
  * Voltar do alto de Artista e Álbum (DESIGN.md, Navigation), com o nome da
  * tela de destino. Volta pelo caminho percorrido; quem entrou direto volta
- * ao Início, a tela de cima do Artista.
+ * à tela de cima: do Álbum, o Artista; do Artista, o Início.
  */
-export function Voltar() {
+export function Voltar({
+  acima = { para: '/', nome: 'Início' },
+}: {
+  /** null enquanto a tela de cima não se sabe: o botão só guarda o lugar. */
+  acima?: { para: string; nome: string } | null
+}) {
   const { anterior } = useCaminho()
   const navegar = useNavigate()
 
-  if (!anterior)
+  if (!anterior) {
+    if (!acima) return <div className="h-10" />
     return (
-      <Link to="/" aria-label="Voltar para Início" className={CLASSES}>
+      <Link
+        to={acima.para}
+        aria-label={`Voltar para ${acima.nome}`}
+        className={CLASSES}
+      >
         <Seta />
-        Início
+        <span className="truncate">{acima.nome}</span>
       </Link>
     )
+  }
 
   return (
     <button

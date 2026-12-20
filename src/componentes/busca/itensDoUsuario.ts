@@ -55,7 +55,14 @@ export function montarItensDoUsuario(
       nome,
       nomeSemAcentos: normalizar(nome),
     })
-  for (const { retrato } of [...registros.biblioteca, ...registros.escutas])
+  // Escolher a edição de um disco não é registrá-lo.
+  const comRegistro = registros.biblioteca.filter(
+    (item) =>
+      item.situacao !== undefined ||
+      item.favorito !== undefined ||
+      item.nota !== undefined,
+  )
+  for (const { retrato } of [...comRegistro, ...registros.escutas])
     juntar(albuns, {
       mbid: retrato.albumId,
       nome: retrato.titulo,

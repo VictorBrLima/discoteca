@@ -13,35 +13,22 @@ import {
   type MouseEvent,
 } from 'react'
 import type { Nota } from '../dados/banco'
-import type { Desfazer } from '../dados/registro'
 import { textoDaNota, textoDasEstrelas } from '../dominio/registro'
-import { useAvisar } from './avisos'
 import { EstrelasDeLeitura, EstrelasInterativas } from './Estrelas'
 import { usePosicaoFlutuante } from './posicaoFlutuante'
-
-interface Props {
-  albumId: string
-  titulo: string
-  nota: Nota | undefined
-  /** Grava Sua nota; undefined tira a nota. */
-  aoSalvar: (nota: Nota | undefined) => Promise<Desfazer>
-}
+import { useNotaNoToque, type EntradaDaNota } from './useNotaNoToque'
 
 const ESTILO_DO_BOTAO =
   'inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold transition-colors hover:bg-superficie-elevada focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque max-[760px]:min-h-11'
 
-export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
-  const avisar = useAvisar()
+export function SuaNota(entrada: EntradaDaNota) {
+  const { titulo, nota } = entrada
   const [aberto, setAberto] = useState(false)
-  // O valor do painel muda no toque, antes de o banco responder.
-  const [valor, setValor] = useState(nota)
+  const { valor, mudar, recomecar } = useNotaNoToque(entrada)
   const embrulho = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
   const painel = useRef<HTMLDivElement>(null)
   const posicao = usePosicaoFlutuante(botao, painel, aberto)
-  // Os desfazeres das gravações desde que o painel abriu, na ordem.
-  const desfazeres = useRef<Desfazer[]>([])
-  const original = useRef(nota)
   const idDoRotulo = useId()
 
   useEffect(() => {
@@ -60,41 +47,13 @@ export function SuaNota({ albumId, titulo, nota, aoSalvar }: Props) {
   }, [aberto])
 
   function abrir() {
-    setValor(nota)
-    desfazeres.current = []
-    original.current = nota
+    recomecar()
     setAberto(true)
   }
 
   function fechar() {
     setAberto(false)
     botao.current?.focus()
-  }
-
-  /** Desfaz do último passo ao primeiro: cada um volta só o que mudou. */
-  async function desfazerTudo(daVez: Desfazer[], original: Nota | undefined) {
-    for (const desfazer of daVez.toReversed()) await desfazer()
-    daVez.length = 0
-    setValor(original)
-  }
-
-  async function mudar(nova: Nota | undefined) {
-    const daVez = desfazeres.current
-    const antes = original.current
-    setValor(nova)
-    try {
-      daVez.push(await aoSalvar(nova))
-      avisar({
-        texto:
-          nova === undefined
-            ? `Nota tirada de ${titulo}.`
-            : `Sua nota de ${titulo}: ${textoDaNota(nova)}.`,
-        desfazer: () => desfazerTudo(daVez, antes),
-        muda: [`nota:${albumId}`],
-      })
-    } catch {
-      avisar({ texto: 'Não deu para salvar a nota. Tente de novo.' })
-    }
   }
 
   function teclar(evento: KeyboardEvent) {

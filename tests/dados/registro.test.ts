@@ -459,3 +459,173 @@ describe('guardarBuscaAberta', () => {
     ).toBe(0)
   })
 })
+
+const faixaDe = (gravacaoId: string, titulo: string) => ({
+  gravacaoId,
+  albumId: OK_COMPUTER.albumId,
+  edicaoId: 'edicao-1997',
+  retrato: { titulo, posicao: '5', album: OK_COMPUTER },
+})
+const comCoracao = async () =>
+  (await banco.favoritas.toArray()).map((f) => f.gravacaoId).sort()
+
+describe('♥ da faixa (história 38)', () => {
+  it('guarda a gravação com o álbum, a edição e o retrato; desfazer tira', async () => {
+    const letDown = faixaDe('let-down', 'Let Down')
+    const desfazer = await registro.favoritarFaixa(letDown)
+
+    expect(await banco.favoritas.toArray()).toEqual([
+      expect.objectContaining(letDown),
+    ])
+    // Dar ♥ a uma faixa não registra nada no disco (história 51).
+    expect(await banco.escutas.count()).toBe(0)
+    expect(await banco.biblioteca.count()).toBe(0)
+    await desfazer()
+    expect(await banco.favoritas.count()).toBe(0)
+  })
+
+  it('dar ♥ duas vezes à mesma gravação guarda um só', async () => {
+    await registro.favoritarFaixa(faixaDe('let-down', 'Let Down'))
+    const desfazer = await registro.favoritarFaixa({
+      ...faixaDe('let-down', 'Let Down'),
+      edicaoId: 'edicao-2017',
+    })
+
+    expect(await comCoracao()).toEqual(['let-down'])
+    // O segundo toque não mudou nada, então o desfazer dele também não.
+    await desfazer()
+    expect(await comCoracao()).toEqual(['let-down'])
+  })
+
+  it('tirar leva todos os ♥ da faixa; desfazer devolve como eram', async () => {
+    await registro.favoritarFaixa(faixaDe('antiga', 'Airbag'))
+    await registro.favoritarFaixa(faixaDe('nova', 'Airbag'))
+    await registro.favoritarFaixa(faixaDe('lucky', 'Lucky'))
+    const antes = await banco.favoritas.orderBy('id').toArray()
+
+    const desfazer = await registro.desfavoritarFaixa([
+      antes[0].id,
+      antes[1].id,
+    ])
+    expect(await comCoracao()).toEqual(['lucky'])
+    await desfazer()
+    expect(await banco.favoritas.orderBy('id').toArray()).toEqual(antes)
+  })
+
+  it('desfazer depois de dar o ♥ de novo não repete a faixa', async () => {
+    const letDown = faixaDe('let-down', 'Let Down')
+    await registro.favoritarFaixa(letDown)
+    const [{ id }] = await banco.favoritas.toArray()
+    const desfazer = await registro.desfavoritarFaixa([id])
+    await registro.favoritarFaixa(letDown)
+
+    await desfazer()
+    expect(await comCoracao()).toEqual(['let-down'])
+  })
+})
+
+describe('preferirEdicao (história 35)', () => {
+  it('guarda a edição sem mexer nas outras marcas; a original tira a escolha', async () => {
+    await registro.darNota(OK_COMPUTER, 4)
+    await registro.preferirEdicao(OK_COMPUTER, 'oknotok')
+    expect(await banco.biblioteca.get(OK_COMPUTER.albumId)).toMatchObject({
+      nota: 4,
+      edicaoPreferida: 'oknotok',
+    })
+
+    await registro.preferirEdicao(OK_COMPUTER, undefined)
+    const item = await banco.biblioteca.get(OK_COMPUTER.albumId)
+    expect(item).not.toHaveProperty('edicaoPreferida')
+    expect(item?.nota).toBe(4)
+  })
+
+  it('desfazer uma nota mantém a edição escolhida depois dela', async () => {
+    const desfazer = await registro.darNota(OK_COMPUTER, 4)
+    await registro.preferirEdicao(OK_COMPUTER, 'oknotok')
+    await desfazer()
+    const item = await banco.biblioteca.get(OK_COMPUTER.albumId)
+    expect(item?.edicaoPreferida).toBe('oknotok')
+    expect(item).not.toHaveProperty('nota')
+  })
+})
+
+describe('link colado (histórias 36 e 37)', () => {
+  const ID = '6dVIqQ8qmQ5GBnJ9shOYGE'
+  const LINK = `https://open.spotify.com/album/${ID}`
+  const OUTRO = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
+  const EDICAO = {
+    albumId: OK_COMPUTER.albumId,
+    edicaoId: 'cd-1997',
+    equivalentes: ['cd-1997', 'cd-us'],
+  }
+  const links = async () =>
+    (await banco.linksSpotify.toArray()).map((l) => [l.edicaoId, l.url])
+
+  it('guarda o link limpo, por edição; desfazer apaga', async () => {
+    const desfazer = await registro.colarLink(
+      EDICAO,
+      ` https://open.spotify.com/intl-pt/album/${ID}?si=abc `,
+    )
+    expect(await links()).toEqual([['cd-1997', LINK]])
+    await desfazer()
+    expect(await links()).toEqual([])
+  })
+
+  it('recusa o que não é link de álbum, sem gravar', async () => {
+    for (const texto of [
+      '',
+      'ok computer',
+      `https://open.spotify.com/track/${ID}`,
+      'https://open.spotify.com/search/ok%20computer',
+    ])
+      await expect(registro.colarLink(EDICAO, texto)).rejects.toThrow(
+        'Cole o link de um álbum do Spotify, como https://open.spotify.com/album/…',
+      )
+    expect(await links()).toEqual([])
+  })
+
+  it('colar outro troca o da edição e o das equivalentes; desfazer devolve', async () => {
+    await registro.colarLink({ ...EDICAO, edicaoId: 'cd-us' }, LINK)
+    const desfazer = await registro.colarLink(EDICAO, OUTRO)
+    expect(await links()).toEqual([['cd-1997', OUTRO]])
+    await desfazer()
+    expect(await links()).toEqual([['cd-us', LINK]])
+  })
+
+  it('tirar apaga só o da edição; desfazer devolve', async () => {
+    const vinil = {
+      ...EDICAO,
+      edicaoId: 'vinil',
+      equivalentes: ['vinil'],
+    }
+    await registro.colarLink(EDICAO, LINK)
+    await registro.colarLink(vinil, OUTRO)
+    const desfazer = await registro.tirarLink(EDICAO)
+    expect(await links()).toEqual([['vinil', OUTRO]])
+    await desfazer()
+    expect(await links()).toEqual([
+      ['cd-1997', LINK],
+      ['vinil', OUTRO],
+    ])
+  })
+
+  it('desfazer o mais antigo não apaga o link colado depois', async () => {
+    const desfazer = await registro.colarLink(EDICAO, LINK)
+    await registro.colarLink(EDICAO, OUTRO)
+    await desfazer()
+    expect(await links()).toEqual([['cd-1997', OUTRO]])
+  })
+})
+
+describe('atualizarRetratos nas faixas com ♥', () => {
+  it('troca o retrato do álbum e mantém o da faixa', async () => {
+    await registro.favoritarFaixa(faixaDe('let-down', 'Let Down'))
+    const novo = { ...OK_COMPUTER, titulo: 'OK Computer!' }
+    await registro.atualizarRetratos([novo])
+    expect((await banco.favoritas.toArray())[0].retrato).toEqual({
+      titulo: 'Let Down',
+      posicao: '5',
+      album: novo,
+    })
+  })
+})

@@ -44,7 +44,7 @@ Uma área do produto por fase, para publicar, usar e ajustar antes de seguir. Ca
 
 A Fase 1 entrega a base do hub em 15 entregas, de F1-1 a F1-15 (lista em [Decisões de implementação](#decisões-de-implementação)).
 
-- **Marco usável ao fim da F1-9 (página do álbum):** publicado em PRD e usado de verdade antes das entregas F1-10 a F1-15. A aba Músicas da busca é a F1-15. Está pronto quando, no PRD, dá para buscar um artista, começar a jornada, abrir o próximo disco no Spotify, marcar como ouvido com nota, ver o próximo disco, exportar um backup e reabrir o app no dia seguinte com tudo lá.
+- **Marco usável ao fim da F1-9a (página do álbum ([0024](decisoes/0024-pagina-do-album.md))):** publicado em PRD e usado de verdade antes das entregas F1-10 a F1-15; a F1-9b (Listas e Minhas Músicas) não faz parte do marco. A aba Músicas da busca é a F1-15. Está pronto quando, no PRD, dá para buscar um artista, começar a jornada, abrir o próximo disco no Spotify, marcar como ouvido com nota, ver o próximo disco, exportar um backup e reabrir o app no dia seguinte com tudo lá.
 - **Fim da Fase 1:** as histórias abaixo atendidas, testes passando no GitHub Actions e uma semana de uso real em PRD.
 - **Não objetivos:** tudo o que está em [Fora do escopo](#fora-do-escopo).
 
@@ -237,7 +237,7 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 | F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Visão geral com a ficha, Discografia e Biografia ([0017](decisoes/0017-pagina-do-artista.md)) | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso, “Começar jornada” e a aba Jornada na F1-8 |
 | F1-7 Banco local | [#10](https://github.com/VictorBrLima/discoteca/issues/10) | Esquema, escutas e reescutas, situação, Sua nota e ♥ do álbum, registro pela tabela da Discografia, nota média do artista, desfazer, Configurações com exportação, armazenamento persistente ([0019](decisoes/0019-registro-na-f1-7.md)) | 43–51, 68–72, 84 | F1-6 | ♥ das faixas na F1-9; coluna Crítica na F1-11 |
 | F1-8 Jornada | [#11](https://github.com/VictorBrLima/discoteca/issues/11) | Modos, progresso, próximo disco, Primeiras impressões, “Começar jornada”, “Continue sua jornada” no Início e Ouvir no Spotify no disco da vez ([0021](decisoes/0021-jornada-na-f1-8.md)) | 18, 19, 26–32, 80 | F1-7, #2 | — |
-| F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Edições, Spotify, ♥, +, Minhas Músicas e Listas, situação e ♥ no álbum, histórico de escutas com o diálogo de escuta da F1-7 | 33–42, 76–78 | F1-8, #2 | — |
+| F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Em duas partes ([0024](decisoes/0024-pagina-do-album.md)). F1-9a: edições, Spotify, link colado, ♥ das faixas, situação e ♥ no álbum, histórico de escutas com o diálogo de escuta da F1-7. F1-9b: +, Listas e Minhas Músicas | 33–42, 76–78 | F1-8, #2 | — |
 | F1-10 Biblioteca | [#14](https://github.com/VictorBrLima/discoteca/issues/14) | Tela, filtros, ordenação, fileira Quero ouvir no Início | 73–75, 79 | F1-9 | — |
 | F1-11 Você × crítica | [#15](https://github.com/VictorBrLima/discoteca/issues/15) | Notas e prêmios do Wikidata, revelação por pop-up e pela configuração | 52–54, 57–60 | F1-9, levantamento do Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13)) | — |
 | F1-12 Estudo e “Na época” | [#16](https://github.com/VictorBrLima/discoteca/issues/16) | Estudo pela Wikipedia, bloco “Na época” | 55, 56, 61–63 | F1-11 | — |
@@ -405,11 +405,12 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
   - Uma edição com “remaster” no texto é Remaster; com “deluxe”, “anniversary”, “edition” e afins, Edição especial. O texto é o título mais a desambiguação.
   - Sem marca no texto, uma edição lançada mais de um ano depois do álbum é o **mesmo disco** se tiver o número de faixas de uma edição do lançamento, e Reedição se tiver faixas a mais ou a menos ([0020](decisoes/0020-original-e-reedicao.md)).
   - Uma nova mixagem posterior (“2019 mix”, “Dolby Atmos mix”) é Edição especial.
-  - No seletor, a mais antiga é “Original”; o mesmo disco relançado leva o formato e o ano: “Original (digital, 2016)”.
-- **Edição original de um álbum:** entre as edições com status Official (se não houver nenhuma, entre todas), a mais antiga sem marca de reedição; se nenhuma estiver sem marca, a mais antiga.
+  - No seletor, a edição original é “Original”; o mesmo disco relançado leva o formato e o ano: “Original (digital, 2016)”.
+- **Edição original de um álbum:** entre as edições com status Official (se não houver nenhuma, entre todas) e sem marca de reedição, a que tem a data do primeiro lançamento do álbum; sem ela, a mais antiga. Se nenhuma estiver sem marca, a mais antiga de todas ([0024](decisoes/0024-pagina-do-album.md)).
   - Empate de data: vence a que tem link do Spotify, depois a ordem do MusicBrainz.
-  - Edições repetidas (mesmo título, desambiguação, ano e link) contam uma vez.
-  - O seletor mostra até 30 edições.
+  - O seletor junta edições equivalentes: o mesmo disco, por formato e número de faixas; as outras, também por ano. Links diferentes do Spotify nunca se juntam.
+  - O seletor agrupa as opções (Originais, Remasters, Reedições, Edições especiais) e marca com “sem link” as que o botão não teria como abrir, pela mesma regra dele.
+  - O seletor mostra até 30 opções. A original, a preferida e as que têm link ficam sempre.
 - **Datas:**
   - Datas parciais completam para o primeiro dia: “1997” vale 1997-01-01.
   - Empate de data: título em ordem alfabética.
@@ -420,12 +421,13 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - **Progresso:** discos do modo com escuta ÷ total de discos do modo.
 - **Próximo disco:** o mais antigo do modo sem escuta e fora da situação Abandonado ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)). Os pulados continuam no total do modo.
 - **Link do Spotify:**
-  - **Normalização:** pela regra do protótipo (`cleanSpotify`). Ela aceita `open.spotify.com/album/…`, com ou sem `intl-xx`, e `spotify:album:…`, ignora parâmetros como `?si=` e devolve sempre `https://open.spotify.com/album/<id>`. Um link inválido não é aceito.
+  - **Normalização:** pela regra do protótipo (`cleanSpotify`). Ela aceita `open.spotify.com/album/…`, com ou sem `intl-xx`, e `spotify:album:…`, ignora parâmetros como `?si=` e devolve sempre `https://open.spotify.com/album/<id>`. Um link inválido não é aceito, e um que o MusicBrainz marca como encerrado não conta.
   - **Escolha do botão, nesta ordem:**
     1. o link colado para a edição exibida;
     2. o link do MusicBrainz da edição exibida;
     3. se a edição exibida for a original e não tiver link, o da edição mais antiga com link que seja o mesmo disco, sem aviso; sem nenhuma, o da edição mais antiga que tiver, com aviso de qual edição é ([0020](decisoes/0020-original-e-reedicao.md)).
   - O link colado fica guardado por edição.
+  - A edição preferida e o link colado valem em todo botão Ouvir no Spotify: no álbum, no Início e na jornada.
   - O botão nunca gera link de busca do Spotify.
 - **Nota da crítica:**
   - Cada nota vira um valor de 0 a 100 pela regra do protótipo (`normScore`). O sinal de menos Unicode (“−”) vira “-” antes da conversão, e resultados inválidos são descartados.
@@ -469,7 +471,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 **Retratos**
 - **Retrato de álbum:** título, artista, `artistaId`, ano original e `albumId`. A capa vem do Cover Art Archive pelo release group.
-- **Retrato de faixa:** título, posição e o retrato do álbum.
+- **Retrato de faixa:** título, posição (disco e faixa, como “2.5”) e o retrato do álbum.
 - São cópias para exibir sem rede, gravadas quando o registro é criado e atualizadas sempre que o app recarrega o álbum. A fonte continua sendo o MusicBrainz, e vale o dado mais novo.
 - A jornada guarda a lista de discos do artista, atualizada ao recarregar a discografia. O próximo disco e o progresso são calculados na leitura, com as escutas e as situações do momento. Assim o “Continue sua jornada” do Início não depende da rede ([0021](decisoes/0021-jornada-na-f1-8.md)).
 
@@ -558,14 +560,14 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas;
   - quatro abas, nesta ordem: Visão geral, Discografia, Jornada (a partir da F1-8) e Biografia;
   - abre sempre na Visão geral ([0017](decisoes/0017-pagina-do-artista.md)).
-- **Álbum:** capa, data original, tipo, seletor de edição, botão do Spotify, botão “Ouvindo agora”, ouvido com data, nota, resenha, status e marcadores, e faixas com ♥ e +. Depois de ouvido, ou revelado: você × crítica, prêmios, “Na época” e estudo.
+- **Álbum** ([0024](decisoes/0024-pagina-do-album.md)): capa, data original, tipo, seletor de edição com Ouvir no Spotify ao lado, situação, ♥, Sua nota, histórico de escutas, jornada lateral, e faixas com ♥ e + (F1-9b). A partir da F1-11 e da F1-12, depois de ouvido ou revelado: você × crítica, prêmios, “Na época” e estudo.
 - **Biblioteca:**
   - álbuns em grade de capas ou lista;
   - filtros por status (Quero ouvir, Ouvindo, Ouvido) e por marcador, com contagem e combinados com “e”;
   - ordenação por última escuta, nota, artista ou ano, com os itens sem nota ou sem escuta no fim;
   - os arquivados só aparecem no filtro próprio.
 - **Ouvindo agora:**
-  - aberta pelo botão na página do álbum, mostra aquele disco e não muda nenhum status;
+  - a entrada é decidida na F1-13, porque o botão saiu do Álbum ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)); mostra aquele disco e não muda nenhum status;
   - capa, faixas grandes com ♥, link do Spotify e “Terminei”, que abre nota e resenha;
   - a tela fica acesa via Wake Lock, quando o navegador suporta;
   - não tem tocador nem controle do Spotify.
@@ -629,10 +631,12 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 - **Pendências da revisão de código da F1-6 (17 dez 2026).** A discografia acima de 600 lançamentos: o MusicBrainz não os entrega em ordem de data, então um álbum de estúdio pode ficar de fora e mudar a numeração; o aviso já diz isso, e a solução é pedir primeiro os álbuns (`type=album`) e depois o resto.
 - **Pendências da crítica da Jornada (F1-8, 19 dez 2026).** O `/impeccable critique` deu 29/40, com 24 achados. A F1-8 corrigiu os quatro P1 e mais sete: só lançamentos oficiais ([0023](decisoes/0023-so-lancamentos-oficiais.md)), link do disco seguinte já pronto, jornadas completas no Início, um botão do Spotify só na aba Jornada, Desfazer na troca de modo, “Pular a linha do tempo” antes das setas, linha do tempo da jornada completa aberta no fim, Primeiras impressões escondidas no fim e área de toque de “Buscar de novo”. Ficam para as próximas entregas:
   - **P2:** marcar como ouvido no card do Início (hoje são quatro passos; o DESIGN.md pede um botão só, a decidir); explicar o modo Arqueólogo com um exemplo; legenda dos sulcos para quem enxerga; avisos fixos (Desfazer e armazenamento) que cobrem botões; “Disco N de M”, que muda de sentido com o modo.
-  - **P3:** “Mostrar as 4 jornadas” que esconde um card só; Parar, que volta o modo para Essencial; paradas do Tab antes do card na aba Jornada; “·” que sobra no fim da linha; Início com uma jornada só, que melhora com Quero ouvir (F1-10); alturas diferentes dos cards a 1100px. O texto de disco sem link ganha o “colar link” na F1-9.
+  - **P3:** “Mostrar as 4 jornadas” que esconde um card só; Parar, que volta o modo para Essencial; paradas do Tab antes do card na aba Jornada; Início com uma jornada só, que melhora com Quero ouvir (F1-10); alturas diferentes dos cards a 1100px. O texto de disco sem link ganha o “colar link” na F1-9.
   - Não testado: leitor de tela e celular de verdade. O relatório completo fica em `.impeccable/critique/`.
+- **Pendências da crítica da página do álbum (F1-9a, 20 dez 2026).** O `/impeccable critique` deu 29/40, com 22 achados, sem P0 nem P1. A F1-9a corrigiu os oito P2 e seis P3: faixas antes do histórico no celular; um aviso de ♥ de faixa por vez; a primeira seta do teclado, que salvava nota 0; seletor agrupado, com rótulo e com as edições sem link marcadas; erro do link com ícone e borda; situação do cabeçalho sem cara de botão; números da jornada uma vez só; alvos de 44px. Ficam para as próximas entregas oito P3: botão “Ver suas escutas” num disco Ouvido; “Pular a jornada” mais cedo no Tab; `max-[760px]` e `max-[1000px]`, que não incluem 760 e 1000 como o DESIGN.md diz; cor própria do botão Guardar do link; ano repetido no resumo; espaço vazio da faixa sem jornada; mais presença para Sua nota; título longo, que ocupa oito linhas a 320px. O relatório completo fica em `.impeccable/critique/`.
+- **Pendência da revisão de código da F1-9a (20 dez 2026).** No seletor, duas edições com a mesma marca, formato, ano e número de faixas, mas com links diferentes do Spotify, ficariam com o mesmo nome. Nenhum dos discos gravados tem o caso; se aparecer, o nome ganha um desempate, como o país ou o mês.
 - **Pendências da revisão de código da F1-8 (19 dez 2026).** A revisão corrigiu o Desfazer da troca de modo, que devolvia uma lista de discos antiga. Ficam:
-  - **F1-9:** o link colado precisa valer também no botão do Início, do cabeçalho do artista e da aba Jornada (`OuvirNoSpotify`), que hoje só olha a edição original.
+  - **F1-9 (feito):** o link colado e a edição preferida valem também no botão do Início, do cabeçalho do artista e da aba Jornada (`OuvirNoSpotify`).
   - **F1-14:** a importação do backup precisa conferir o formato de cada jornada (a lista `discos`): uma jornada sem ela derruba o Início.
   - **Sem entrega definida:** com o app aberto na virada do dia, “Ainda não lançado”, o total e o próximo disco só se atualizam no próximo registro ou ao reabrir a tela.
 - **Pendências da crítica do registro na Discografia (F1-7, 18 dez 2026).** O `/impeccable critique` deu 25/40, com 22 achados. A F1-7 corrigiu o P1, os dez P2 e quatro P3. Ficam para as próximas entregas sete P3: estrelas vazias mais discretas na tabela; anel de foco em volta do painel inteiro das abas (junto com o `tabIndex` da lista da F1-6); rótulo “Ouvido: registrar a escuta”, que mistura estado e ação; registrar vários discos de uma vez; título grande demais em Configurações; situação e nota sem rótulo visível na linha do celular; contador da resenha anunciado ao leitor de tela ao passar de 280 caracteres. Falta também testar o registro no Safari e no Firefox; até aqui, só no Chrome. O relatório completo fica em `.impeccable/critique/`.

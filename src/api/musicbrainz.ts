@@ -8,6 +8,8 @@ const BASE = 'https://musicbrainz.org/ws/2'
 export interface RelacaoMB {
   type: string
   url?: { resource: string }
+  /** O MusicBrainz marca assim um link que deixou de valer. */
+  ended?: boolean
 }
 
 /** Um disco, fita ou arquivo de uma edição (`inc=media`). */
@@ -52,7 +54,12 @@ export interface EdicaoComFaixasMB {
   id: string
   title: string
   date?: string
-  media: Array<{ position: number; format?: string | null; tracks: FaixaMB[] }>
+  media: Array<{
+    position: number
+    format?: string | null
+    /** Ausente quando o MusicBrainz não lista as faixas (um DVD, por exemplo). */
+    tracks?: FaixaMB[]
+  }>
 }
 
 /** Um artista da busca (`artist?query=`), com os campos da linha de resultado. */
@@ -77,7 +84,6 @@ export interface RelacaoDoArtistaMB extends RelacaoMB {
   artist?: { id: string; name: string }
   begin?: string | null
   end?: string | null
-  ended?: boolean
 }
 
 /** Gênero ou tag com o número de votos. */

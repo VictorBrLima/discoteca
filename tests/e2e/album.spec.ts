@@ -1,0 +1,73 @@
+// A página do álbum: a edição, a nota, a escuta e o ♥ das faixas, que ficam
+// guardados, e a faixa do endereço, que só um navegador de verdade rola.
+import { expect, test } from '@playwright/test'
+import { trocarRede } from './rede.ts'
+
+const ALBUM = '/#/album/b1392450-e666-3926-a536-22c65f834433'
+const LINK_2016 = 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE'
+const LINK_OKNOTOK = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
+const LIFT = 'd48778df-68a1-43ed-a4e0-b82f09bccf86'
+
+test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
+  page,
+}) => {
+  const semResposta = await trocarRede(page)
+  await page.goto(ALBUM)
+  const ouvir = page.getByRole('link', {
+    name: 'Ouvir no Spotify: OK Computer',
+  })
+  const edicao = page.getByRole('combobox', { name: 'Edição exibida' })
+  const faixas = page.getByRole('region', { name: 'Faixas' })
+  const situacao = page.getByRole('group', { name: 'Situação' })
+  const nota = page.getByRole('slider', { name: 'Sua nota' })
+  await expect(ouvir).toHaveAttribute('href', LINK_2016)
+  await expect(faixas.getByRole('listitem')).toHaveCount(12)
+
+  // Um ♥ na original, e o mesmo na edição especial, que tem a gravação.
+  const letDown = faixas.getByRole('button', { name: 'Favoritar Let Down' })
+  await letDown.click()
+  await expect(letDown).toHaveAttribute('aria-pressed', 'true')
+  await edicao.selectOption({
+    label: 'Edição especial (digital, 2017), 23 faixas',
+  })
+  await expect(ouvir).toHaveAttribute('href', LINK_OKNOTOK)
+  await expect(faixas.getByRole('listitem')).toHaveCount(23)
+
+  await nota.focus()
+  await page.keyboard.press('End')
+  await expect(nota).toHaveAttribute('aria-valuetext', '5 de 5 estrelas')
+
+  await situacao.getByRole('button', { name: 'Ouvido' }).click()
+  await page
+    .getByRole('dialog', { name: 'Registrar escuta' })
+    .getByRole('button', { name: 'Salvar escuta' })
+    .click()
+  await expect(
+    situacao.getByRole('button', { name: 'Ouvido' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+
+  await page.reload()
+  await expect(ouvir).toHaveAttribute('href', LINK_OKNOTOK)
+  await expect(letDown).toHaveAttribute('aria-pressed', 'true')
+  await expect(nota).toHaveAttribute('aria-valuetext', '5 de 5 estrelas')
+  await expect(
+    page.getByRole('region', { name: 'Suas escutas' }).getByRole('listitem'),
+  ).toHaveCount(1)
+  expect(semResposta).toEqual([])
+})
+
+for (const [tela, viewport] of [
+  ['computador', { width: 1440, height: 900 }],
+  ['celular', { width: 390, height: 844 }],
+] as const)
+  test(`?faixa= abre com a faixa à vista, no ${tela}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    const semResposta = await trocarRede(page)
+    await page.goto(
+      `${ALBUM}?edicao=d7881c68-914a-4da3-8a7d-be89f0201307&faixa=${LIFT}`,
+    )
+    const faixa = page.locator('li[aria-current="true"]')
+    await expect(faixa).toContainText('Lift')
+    await expect(faixa).toBeInViewport({ ratio: 1 })
+    expect(semResposta).toEqual([])
+  })

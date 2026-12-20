@@ -10,6 +10,7 @@ import {
   edicoesDoAlbum,
   faixasDoLancamento,
   marcaDeReedicao,
+  nomeDaEdicao,
 } from '../../src/dominio/edicoes'
 import type { EdicaoMB } from '../../src/api/musicbrainz'
 
@@ -213,7 +214,7 @@ describe('edicoesDoAlbum: edição original', () => {
         mb('reedicao', '2005'),
         mb('primeira', '1990-03-01'),
       ],
-      1990,
+      '1990',
     )
     expect(original?.edicao.id).toBe('primeira')
   })
@@ -224,7 +225,7 @@ describe('edicoesDoAlbum: edição original', () => {
         mb('remaster', '2011', { title: 'Disco (Remaster)' }),
         mb('deluxe', '1995', { title: 'Disco (Deluxe)' }),
       ],
-      1990,
+      '1990',
     )
     expect(original?.edicao.id).toBe('deluxe')
     expect(original?.marca).toBe('Edição especial')
@@ -233,7 +234,7 @@ describe('edicoesDoAlbum: edição original', () => {
   it('considera só as edições Official, se houver alguma', () => {
     const { original, seletor } = edicoesDoAlbum(
       [mb('promo', '1989', { status: 'Promotion' }), mb('oficial', '1990')],
-      1990,
+      '1990',
     )
     expect(original?.edicao.id).toBe('oficial')
     expect(ids(seletor)).toEqual(['oficial'])
@@ -245,7 +246,7 @@ describe('edicoesDoAlbum: edição original', () => {
         mb('bootleg', '1991', { status: 'Bootleg' }),
         mb('promo', '1990', { status: 'Promotion' }),
       ],
-      1990,
+      '1990',
     )
     expect(original?.edicao.id).toBe('promo')
   })
@@ -256,7 +257,7 @@ describe('edicoesDoAlbum: edição original', () => {
         mb('sem-link', '1990-05-01', { country: 'GB' }),
         mb('com-link', '1990-05-01', { country: 'XW', link: LINK_A }),
       ],
-      1990,
+      '1990',
     )
     expect(comLink.original?.edicao.id).toBe('com-link')
     expect(comLink.original?.link).toBe(LINK_A)
@@ -266,7 +267,7 @@ describe('edicoesDoAlbum: edição original', () => {
         mb('primeira-no-mb', '1990-05-01', { country: 'GB' }),
         mb('segunda-no-mb', '1990-05-01', { country: 'US' }),
       ],
-      1990,
+      '1990',
     )
     expect(semLink.original?.edicao.id).toBe('primeira-no-mb')
   })
@@ -274,13 +275,32 @@ describe('edicoesDoAlbum: edição original', () => {
   it('data parcial vale o primeiro dia do período', () => {
     const { original } = edicoesDoAlbum(
       [mb('completa', '1990-03-01'), mb('so-o-ano', '1990')],
-      1990,
+      '1990',
     )
     expect(original?.edicao.id).toBe('so-o-ano')
   })
 
+  it('é a que tem a data do lançamento do álbum, mesmo com uma data incompleta antes', () => {
+    const { original } = edicoesDoAlbum(
+      [mb('so-o-ano', '1990'), mb('lancamento', '1990-09-26')],
+      '1990-09-26',
+    )
+    expect(original?.edicao.id).toBe('lancamento')
+  })
+
+  it('uma edição com marca não vira a original por ter a data do álbum', () => {
+    const { original } = edicoesDoAlbum(
+      [
+        mb('deluxe', '1990-09-26', { title: 'Disco (Deluxe)' }),
+        mb('comum', '1990-10-01'),
+      ],
+      '1990-09-26',
+    )
+    expect(original?.edicao.id).toBe('comum')
+  })
+
   it('sem edições, não há original', () => {
-    expect(edicoesDoAlbum([], 1990)).toEqual({
+    expect(edicoesDoAlbum([], '1990')).toEqual({
       original: null,
       seletor: [],
       maisAntigaComLink: null,
@@ -288,47 +308,99 @@ describe('edicoesDoAlbum: edição original', () => {
   })
 })
 
-describe('edicoesDoAlbum: seletor', () => {
-  it('em ordem de data, com as sem data no fim', () => {
+/** Uma mídia com o formato e o número de faixas. */
+const midia = (format: string, faixas = 10) => ({
+  media: [{ format, 'track-count': faixas }],
+})
+
+describe('edicoesDoAlbum: seletor (decisão 0024)', () => {
+  it('a original vem primeiro; depois, em ordem de data, com as sem data no fim', () => {
     const { seletor } = edicoesDoAlbum(
       [
-        mb('sem-data', undefined, { title: 'Outra' }),
-        mb('nova', '2001', { title: 'Nova' }),
-        mb('velha', '1990'),
+        mb('sem-data', undefined, { title: 'Disco (Remaster)' }),
+        mb('nova', '2001', { title: 'Disco (Deluxe)' }),
+        mb('fita', '1990', midia('Cassette')),
+        mb('vinil', '1990-09-26', midia('12" Vinyl')),
       ],
-      1990,
+      '1990-09-26',
     )
-    expect(ids(seletor)).toEqual(['velha', 'nova', 'sem-data'])
+    expect(ids(seletor)).toEqual(['vinil', 'fita', 'nova', 'sem-data'])
   })
 
-  it('edições com mesmo título, desambiguação, ano e link contam uma vez', () => {
+  it('o mesmo disco relançado é uma opção por formato e número de faixas', () => {
     const { seletor } = edicoesDoAlbum(
       [
-        mb('cd-uk', '1990-03-01'),
-        mb('cd-us', '1990-06-01'),
-        mb('vinil', '1990-03-01', { disambiguation: 'vinil' }),
-        mb('digital', '1990-09-01', { link: LINK_A }),
-        mb('outro-link', '1990-09-01', { link: LINK_B }),
-        mb('outro-ano', '1991-01-01'),
+        mb('vinil', '1990-03-01', midia('12" Vinyl')),
+        mb('vinil-us', '1990-06-01', midia('Vinyl')),
+        mb('cd', '1990-07-01', midia('CD')),
+        mb('cd-com-bonus', '1990-08-01', midia('CD', 11)),
+        mb('vinil-2005', '2005', midia('12" Vinyl')),
+        mb('shm-cd', '2008', midia('SHM-CD')),
       ],
-      1990,
+      '1990-03-01',
     )
-    expect(ids(seletor)).toEqual([
-      'cd-uk',
-      'vinil',
-      'digital',
-      'outro-link',
-      'outro-ano',
-    ])
+    expect(ids(seletor)).toEqual(['vinil', 'cd', 'cd-com-bonus'])
+    expect(seletor[0].equivalentes).toEqual(['vinil', 'vinil-us', 'vinil-2005'])
   })
 
-  it('mostra no máximo 30 edições', () => {
-    const muitas = Array.from({ length: 35 }, (_, i) =>
-      mb(`e${i}`, String(1990 + i), { title: `Disco ${i}` }),
+  it('remasters de anos diferentes continuam separados', () => {
+    const remaster = { title: 'Disco (Remaster)', ...midia('CD') }
+    const { seletor } = edicoesDoAlbum(
+      [
+        mb('original', '1990', midia('CD')),
+        mb('de-1999', '1999', remaster),
+        mb('de-2011', '2011-02', remaster),
+        mb('de-2011-us', '2011-05', remaster),
+      ],
+      '1990',
     )
-    const { seletor } = edicoesDoAlbum(muitas, 1990)
+    expect(ids(seletor)).toEqual(['original', 'de-1999', 'de-2011'])
+  })
+
+  it('links diferentes do Spotify nunca se juntam', () => {
+    const { seletor } = edicoesDoAlbum(
+      [
+        mb('original', '1990', midia('CD')),
+        mb('digital-a', '2012', { ...midia('Digital Media'), link: LINK_A }),
+        mb('digital-b', '2014', { ...midia('Digital Media'), link: LINK_B }),
+        mb('digital-sem', '2010', midia('Digital Media')),
+      ],
+      '1990',
+    )
+    expect(ids(seletor)).toEqual(['original', 'digital-a', 'digital-b'])
+  })
+
+  it('a opção é da preferida e abre o link de uma edição equivalente', () => {
+    const { seletor } = edicoesDoAlbum(
+      [
+        mb('original', '1990', midia('CD')),
+        mb('digital-sem', '2010', midia('Digital Media')),
+        mb('digital-com', '2012', { ...midia('Digital Media'), link: LINK_A }),
+      ],
+      '1990',
+      'digital-sem',
+    )
+    expect(ids(seletor)).toEqual(['original', 'digital-sem'])
+    expect(seletor[1].link).toBe(LINK_A)
+  })
+
+  it('com mais de 30, ficam a original, a preferida, as com link e o mesmo disco', () => {
+    const muitas = [
+      ...Array.from({ length: 40 }, (_, i) =>
+        mb(`r${i}`, String(1960 + i), { title: 'Disco (Remaster)' }),
+      ),
+      mb('original', '1990-05-05', midia('CD')),
+      mb('fita', '1991', midia('Cassette')),
+      mb('com-link', '2020', { title: 'Disco (Deluxe)', link: LINK_A }),
+    ]
+    const { seletor } = edicoesDoAlbum(muitas, '1990-05-05', 'r39')
     expect(seletor).toHaveLength(30)
-    expect(seletor[29].edicao.id).toBe('e29')
+    expect(ids(seletor)).toEqual(
+      expect.arrayContaining(['original', 'fita', 'com-link', 'r39', 'r0']),
+    )
+    // As 26 vagas que sobram são dos remasters mais antigos.
+    expect(ids(seletor)).toContain('r25')
+    expect(ids(seletor)).not.toContain('r26')
   })
 
   it('remaster com link aparece no seletor com a marca Remaster e o link', () => {
@@ -337,7 +409,7 @@ describe('edicoesDoAlbum: seletor', () => {
         mb('original', '1990'),
         mb('remaster', '2011', { title: 'Disco (Remaster)', link: LINK_A }),
       ],
-      1990,
+      '1990',
     )
     expect(seletor.map(({ marca, link }) => ({ marca, link }))).toEqual([
       { marca: null, link: null },
@@ -347,72 +419,156 @@ describe('edicoesDoAlbum: seletor', () => {
 })
 
 describe('edicoesDoAlbum: fixtures reais', () => {
-  it('OK Computer: a original é a primeira de 1997 e o seletor junta as repetidas', () => {
-    const { original, seletor } = edicoesDoAlbum(
-      okComputer.releases as EdicaoMB[],
-      1997,
-    )
-    expect(original?.edicao.id).toBe('16f227a1-fa4a-4d7e-bba2-6a8ca18c33a8')
-    expect(original?.link).toBeNull()
-    expect(seletor).toHaveLength(17)
-    expect(ids(seletor)).toContain('30702389-5c67-4438-9ea0-2351c8de0f1d')
-    expect(ids(seletor)).toContain('d7881c68-914a-4da3-8a7d-be89f0201307')
+  /** Os links do Spotify de todas as edições oficiais do fixture. */
+  const linksDe = (edicoes: EdicaoMB[]) => [
+    ...new Set(
+      edicoes
+        .filter((e) => e.status === 'Official')
+        .flatMap((e) => e.relations ?? [])
+        .filter((r) => !r.ended)
+        .flatMap((r) => r.url?.resource ?? [])
+        .filter((link) => link.includes('open.spotify.com/album/')),
+    ),
+  ]
+  const linksDoSeletor = (seletor: Array<{ link: string | null }>) =>
+    seletor.flatMap((e) => e.link ?? [])
+
+  it('OK Computer: a original é a de 21/05/1997, e as 39 edições viram 13 opções', () => {
+    const edicoes = okComputer.releases as EdicaoMB[]
+    const { original, seletor } = edicoesDoAlbum(edicoes, '1997-05-21')
+    expect(original?.edicao.id).toBe('1834eae1-741b-3c03-9ca5-0df3decb43ea')
+    expect(seletor[0]).toBe(original)
+    expect(seletor).toHaveLength(13)
+    expect(linksDoSeletor(seletor).sort()).toEqual(linksDe(edicoes).sort())
+  })
+
+  it('Abbey Road: a original é a britânica, e os dois links do Spotify estão no seletor', () => {
+    const edicoes = abbeyRoad.releases as EdicaoMB[]
+    const { original, seletor } = edicoesDoAlbum(edicoes, '1969-09-26')
+    expect(original?.edicao).toMatchObject({
+      date: '1969-09-26',
+      country: 'GB',
+    })
+    expect(seletor).toHaveLength(21)
+    expect(linksDe(edicoes)).toHaveLength(2)
+    expect(linksDoSeletor(seletor).sort()).toEqual(linksDe(edicoes).sort())
+  })
+
+  it('The Dark Side of the Moon: 30 opções, com os dois links do Spotify', () => {
+    const { original, seletor } = edicoesDoAlbum(darkSide, '1973-03-24')
+    expect(original?.edicao).toMatchObject({
+      date: '1973-03-24',
+      country: 'GB',
+    })
+    expect(seletor).toHaveLength(30)
+    expect(linksDe(darkSide)).toHaveLength(2)
+    expect(linksDoSeletor(seletor).sort()).toEqual(linksDe(darkSide).sort())
   })
 
   it('Blonde: no empate de 2016-08-20, vence a edição com link', () => {
-    const { original, seletor } = edicoesDoAlbum(
+    const { original } = edicoesDoAlbum(
       blonde.releases as EdicaoMB[],
-      2016,
+      '2016-08-20',
     )
     expect(original?.edicao.id).toBe('8294645a-f996-44b6-9060-7f189b9f59f3')
     expect(original?.link).toBe(
       'https://open.spotify.com/album/3mH6qwIy9crq0I9YQbOuDf',
     )
-    expect(ids(seletor)).toEqual([
-      '8294645a-f996-44b6-9060-7f189b9f59f3',
-      'cd99ad0a-aea4-4714-971e-70c255b8d363',
-      '08f54f68-7c89-4e22-8a0f-ac2b06e48568',
-      '32b1c746-8306-49a9-b34c-965cd20fc904',
-    ])
   })
 
-  it('Surfer Rosa: a original é a primeira de 1988 e a edição sem data fica no fim', () => {
+  it('Surfer Rosa: a original é o vinil de 21/03/1988, e o CD de 14 faixas é outra opção', () => {
     const { original, seletor } = edicoesDoAlbum(
       surferRosa.releases as EdicaoMB[],
-      1988,
+      '1988-03-21',
     )
-    expect(original?.edicao.id).toBe('379a7960-22cf-480b-b036-6722a1b6f616')
-    expect(seletor).toHaveLength(9)
-    expect(seletor.at(-1)?.edicao.id).toBe(
-      '6db3263e-baa2-4e5f-80dc-c8bad0677777',
+    expect(original?.edicao.date).toBe('1988-03-21')
+    expect(seletor).toHaveLength(6)
+    expect(seletor.map((e) => nomeDaEdicao(e, original))).toContain(
+      'Original (CD, 1988), 14 faixas',
     )
   })
 
   it('Koi no Yokan: as seis edições iguais viram uma', () => {
-    const { original, seletor } = edicoesDoAlbum(
+    const { seletor } = edicoesDoAlbum(
       koiNoYokan.releases as EdicaoMB[],
-      2012,
+      '2012-11-12',
     )
-    expect(original?.edicao.id).toBe('ed2c719c-1c8e-488e-8ed3-f4cc68e32a49')
-    expect(ids(seletor)).toEqual(['ed2c719c-1c8e-488e-8ed3-f4cc68e32a49'])
+    expect(seletor).toHaveLength(1)
+    expect(seletor[0].equivalentes).toHaveLength(6)
+  })
+
+  it('nenhum dos discos tem duas opções com o mesmo nome', () => {
+    for (const [edicoes, data] of [
+      [okComputer.releases, '1997-05-21'],
+      [abbeyRoad.releases, '1969-09-26'],
+      [darkSide, '1973-03-24'],
+      [surferRosa.releases, '1988-03-21'],
+    ] as Array<[EdicaoMB[], string]>) {
+      const { original, seletor } = edicoesDoAlbum(edicoes, data)
+      const nomes = seletor.map((e) => nomeDaEdicao(e, original))
+      expect(new Set(nomes).size).toBe(nomes.length)
+    }
+  })
+})
+
+describe('nomeDaEdicao', () => {
+  const nomes = (edicoes: EdicaoMB[]) => {
+    const { original, seletor } = edicoesDoAlbum(edicoes, '1990')
+    return seletor.map((e) => nomeDaEdicao(e, original))
+  }
+
+  it('a original é "Original"; as outras levam o formato e o ano', () => {
+    expect(
+      nomes([
+        mb('a', '1990', midia('12" Vinyl')),
+        mb('b', '1991', midia('Cassette')),
+        mb('c', '2011', { title: 'Disco (Remaster)', ...midia('CD') }),
+        mb('d', '2016', midia('Digital Media')),
+      ]),
+    ).toEqual([
+      'Original',
+      'Original (cassete, 1991)',
+      'Remaster (CD, 2011)',
+      'Original (digital, 2016)',
+    ])
+  })
+
+  it('diz o número de faixas quando é diferente do da original', () => {
+    expect(
+      nomes([
+        mb('a', '1990', midia('CD')),
+        mb('b', '2011', { title: 'Disco (Deluxe)', ...midia('CD', 23) }),
+      ]),
+    ).toEqual(['Original', 'Edição especial (CD, 2011), 23 faixas'])
+  })
+
+  it('sem formato ou sem ano, diz só o que há', () => {
+    expect(
+      nomes([
+        mb('a', '1990'),
+        mb('b', '2011', { title: 'Disco (Deluxe)' }),
+        mb('c', undefined, { title: 'Disco (Remaster)' }),
+      ]),
+    ).toEqual(['Original', 'Edição especial (2011)', 'Remaster'])
   })
 })
 
 describe('edicoesDoAlbum: mais antiga com link', () => {
-  it('é a primeira com link na ordem, mesmo fora das 30 do seletor', () => {
+  it('é a primeira com link na ordem', () => {
     const muitas = Array.from({ length: 35 }, (_, i) =>
       mb(`e${i}`, String(1990 + i), {
         title: `Disco ${i}`,
         link: i === 32 ? LINK_A : undefined,
       }),
     )
-    const { maisAntigaComLink } = edicoesDoAlbum(muitas, 1990)
+    const { maisAntigaComLink } = edicoesDoAlbum(muitas, '1990')
     expect(maisAntigaComLink?.edicao.id).toBe('e32')
   })
 
   it('sem nenhum link, é null', () => {
     expect(
-      edicoesDoAlbum(koiNoYokan.releases as EdicaoMB[], 2012).maisAntigaComLink,
+      edicoesDoAlbum(koiNoYokan.releases as EdicaoMB[], '2012-11-12')
+        .maisAntigaComLink,
     ).toBeNull()
   })
 
@@ -427,20 +583,18 @@ describe('edicoesDoAlbum: mais antiga com link', () => {
         }),
         mb('digital', '2012', { media: [{ 'track-count': 10 }], link: LINK_B }),
       ],
-      1990,
+      '1990',
     )
     expect(maisAntigaComLink?.edicao.id).toBe('digital')
   })
 
   it('Abbey Road e The Dark Side of the Moon: é a digital do mesmo disco, sem marca', () => {
-    const abbey = edicoesDoAlbum(abbeyRoad.releases as EdicaoMB[], 1969)
-    expect(abbey.original?.edicao.date).toBe('1969')
+    const abbey = edicoesDoAlbum(abbeyRoad.releases as EdicaoMB[], '1969-09-26')
     expect(abbey.maisAntigaComLink).toMatchObject({
       marca: null,
       edicao: { date: '2015-12-24' },
     })
-    const dark = edicoesDoAlbum(darkSide, 1973)
-    expect(dark.original?.edicao.date).toBe('1973')
+    const dark = edicoesDoAlbum(darkSide, '1973-03-24')
     expect(dark.maisAntigaComLink).toMatchObject({
       marca: null,
       edicao: { date: '2016' },
@@ -449,8 +603,8 @@ describe('edicoesDoAlbum: mais antiga com link', () => {
 
   it('OK Computer: é a edição digital de 2016', () => {
     expect(
-      edicoesDoAlbum(okComputer.releases as EdicaoMB[], 1997).maisAntigaComLink
-        ?.edicao.id,
+      edicoesDoAlbum(okComputer.releases as EdicaoMB[], '1997-05-21')
+        .maisAntigaComLink?.edicao.id,
     ).toBe('30702389-5c67-4438-9ea0-2351c8de0f1d')
   })
 })

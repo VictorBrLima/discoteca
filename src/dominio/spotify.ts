@@ -3,7 +3,7 @@
 // começar no endereço do Spotify e o ID precisa ter exatamente 22 caracteres.
 
 import type { RelacaoMB } from '../api/musicbrainz'
-import type { EdicaoDoAlbum } from './edicoes'
+import type { EdicaoDoAlbum, OpcaoDeEdicao } from './edicoes'
 
 const LINK =
   /^(?:https?:\/\/)?open\.spotify\.com\/(?:intl-[a-z]{2}\/)?album\/([A-Za-z0-9]{22})(?:[/?#].*)?$/
@@ -18,15 +18,26 @@ export function normalizarLinkSpotify(
   return id ? `https://open.spotify.com/album/${id}` : null
 }
 
-/** O primeiro link de álbum do Spotify entre as relações da edição. */
+/** O primeiro link de álbum do Spotify da edição, sem os encerrados. */
 export function linkDaEdicao(edicao: {
   relations?: RelacaoMB[]
 }): string | null {
   for (const relacao of edicao.relations ?? []) {
+    if (relacao.ended) continue
     const link = normalizarLinkSpotify(relacao.url?.resource)
     if (link) return link
   }
   return null
+}
+
+/** O link colado para a edição ou para uma que o seletor junta com ela. */
+export function linkColadoDa(
+  opcao: OpcaoDeEdicao,
+  colados: ReadonlyArray<{ edicaoId: string; url: string }>,
+): string | null {
+  return (
+    colados.find((l) => opcao.equivalentes.includes(l.edicaoId))?.url ?? null
+  )
 }
 
 export interface EscolhaDoLink {

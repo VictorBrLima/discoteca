@@ -32,6 +32,7 @@ if (typeof HTMLDialogElement !== 'undefined') {
 if (typeof Element !== 'undefined') {
   Element.prototype.scrollTo ??= () => {}
   Element.prototype.scrollBy ??= () => {}
+  Element.prototype.scrollIntoView ??= () => {}
 }
 
 // Testes nunca vão à rede: um pedido sem resposta gravada faz o teste falhar.

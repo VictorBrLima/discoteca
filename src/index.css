@@ -158,6 +158,7 @@
   --sulco-apagado: #7f8fdb;
   --sulco-selo: #e3b23c;
   --sulco-furo: #2f45b5;
+  --coracao: #e3b23c;
   background: #2f45b5;
   color: var(--tinta);
 }

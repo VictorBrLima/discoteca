@@ -154,6 +154,70 @@ describe('Continue sua jornada (história 80)', () => {
     )
   })
 
+  describe('a edição e o link escolhidos no álbum (decisão 0024)', () => {
+    const retrato = {
+      albumId: OK_COMPUTER,
+      titulo: 'OK Computer',
+      artista: 'Radiohead',
+      artistaId: RADIOHEAD,
+      ano: 1997,
+    }
+    const ORIGINAL = '1834eae1-741b-3c03-9ca5-0df3decb43ea'
+    const OKNOTOK = 'd7881c68-914a-4da3-8a7d-be89f0201307'
+    const colar = (edicaoId: string) =>
+      registro.colarLink(
+        { albumId: OK_COMPUTER, edicaoId, equivalentes: [edicaoId] },
+        'https://open.spotify.com/album/CCCCCCCCCCCCCCCCCCCCCC',
+      )
+    async function linkDoCard() {
+      await comecarRadiohead()
+      await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+      abrir()
+      const link = await (
+        await lista()
+      ).findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
+      return link.getAttribute('href')
+    }
+
+    it('o botão abre a edição preferida', async () => {
+      await registro.preferirEdicao(retrato, OKNOTOK)
+      expect(await linkDoCard()).toBe(
+        'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ',
+      )
+    })
+
+    it('o link colado vence o do MusicBrainz', async () => {
+      await colar(ORIGINAL)
+      expect(await linkDoCard()).toBe(
+        'https://open.spotify.com/album/CCCCCCCCCCCCCCCCCCCCCC',
+      )
+    })
+
+    it('o link colado em outra edição não muda o botão', async () => {
+      await colar(OKNOTOK)
+      expect(await linkDoCard()).toBe(
+        'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
+      )
+    })
+
+    it('a edição preferida sem link diz isso, sem abrir outra', async () => {
+      const miniDisc = edicoesOkComputer.releases.find(
+        (e) => e.media[0].format === 'MiniDisc',
+      )!
+      await registro.preferirEdicao(retrato, miniDisc.id)
+      await comecarRadiohead()
+      await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+      abrir()
+      const card = await lista()
+      expect(
+        await card.findByText(
+          'A edição que você escolheu não tem link no Spotify.',
+        ),
+      ).toBeInTheDocument()
+      expect(card.queryByRole('link', { name: /Spotify/ })).toBeNull()
+    })
+  })
+
   it('sem jornada, explica o ritual', async () => {
     abrir()
     expect(

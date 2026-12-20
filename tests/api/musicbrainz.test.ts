@@ -89,7 +89,7 @@ describe('MusicBrainz', () => {
     const r = await mb.faixas(EDICAO_1997)
 
     expect(r.dado.media[0].tracks).toHaveLength(12)
-    expect(r.dado.media[0].tracks[0].title).toBe('Airbag')
+    expect(r.dado.media[0].tracks?.[0].title).toBe('Airbag')
     expect(pedidos).toHaveLength(1)
     expect(pedidos[0].searchParams.get('inc')).toBe('recordings')
   })

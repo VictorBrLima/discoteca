@@ -78,20 +78,20 @@ export function resenhaValida(resenha: string): boolean {
   return [...resenha].length <= LIMITE_DA_RESENHA
 }
 
-/** A mais recente pela data da escuta; no empate, pela criação. */
+/** Da mais recente à primeira: pela data; no mesmo dia, pela criação. */
+export function escutasEmOrdem(escutas: readonly Escuta[]): Escuta[] {
+  // Os dois campos comparam como texto na mesma ordem do tempo.
+  const quando = (e: Escuta) => `${e.data} ${e.criadoEm}`
+  return [...escutas].sort((a, b) => {
+    const [qa, qb] = [quando(a), quando(b)]
+    return qa === qb ? 0 : qa < qb ? 1 : -1
+  })
+}
+
 export function escutaMaisRecente(
   escutas: readonly Escuta[],
 ): Escuta | undefined {
-  let maisRecente: Escuta | undefined
-  for (const escuta of escutas)
-    if (
-      !maisRecente ||
-      escuta.data > maisRecente.data ||
-      (escuta.data === maisRecente.data &&
-        escuta.criadoEm > maisRecente.criadoEm)
-    )
-      maisRecente = escuta
-  return maisRecente
+  return escutasEmOrdem(escutas)[0]
 }
 
 /**

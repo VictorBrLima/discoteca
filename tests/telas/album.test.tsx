@@ -1,7 +1,7 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
 import { Cache } from '../../src/api/cache'
@@ -12,11 +12,19 @@ import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import { BancoDoUsuario } from '../../src/dados/banco'
+import { criarRegistro, type Registro } from '../../src/dados/registro'
+import { discosDaDiscografia } from '../../src/dominio/discografia'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
+import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
+import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
+import faixasDe1997 from '../fixtures/musicbrainz/faixas-ok-computer.json'
+import faixasDe2016 from '../fixtures/musicbrainz/faixas-ok-computer-digital-2016.json'
+import faixasOknotok from '../fixtures/musicbrainz/faixas-ok-computer-oknotok.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 
@@ -25,9 +33,13 @@ const OK_COMPUTER = 'b1392450-e666-3926-a536-22c65f834433'
 const endereco = (caminho: string) => new URL(caminho, location.href).href
 
 let cache: Cache
+let banco: BancoDoUsuario
+let registro: Registro
 
 beforeEach(() => {
   cache = new Cache('teste-artista-e-album')
+  banco = new BancoDoUsuario('teste-album-usuario')
+  registro = criarRegistro(banco, { persistir: undefined })
   servidor.use(
     http.get(endereco('/indice-de-teste.json'), () =>
       HttpResponse.json(indiceDeTeste),
@@ -43,6 +55,17 @@ beforeEach(() => {
         ? HttpResponse.json(albumOkComputer)
         : HttpResponse.json({ error: 'Not Found' }, { status: 404 }),
     ),
+    http.get('https://musicbrainz.org/ws/2/release', () =>
+      HttpResponse.json(edicoesOkComputer),
+    ),
+    // As gravadas; a edição sem resposta gravada não tem faixas.
+    http.get('https://musicbrainz.org/ws/2/release/:id', ({ params }) =>
+      HttpResponse.json(
+        [faixasDe1997, faixasDe2016, faixasOknotok].find(
+          (edicao) => edicao.id === params.id,
+        ) ?? { id: params.id, title: 'OK Computer', media: [] },
+      ),
+    ),
     http.get('https://query.wikidata.org/sparql', () =>
       HttpResponse.json({ results: { bindings: [] } }),
     ),
@@ -56,6 +79,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   await cache.apagarTudo()
+  await banco.delete()
 })
 
 function abrirApp(hash: string) {
@@ -69,6 +93,7 @@ function abrirApp(hash: string) {
     <App
       ambiente={ambienteDoModo('production')}
       roteador={criarRoteador()}
+      banco={banco}
       busca={{
         indice: criarIndice({
           cliente,
@@ -86,7 +111,7 @@ function abrirApp(hash: string) {
   return userEvent.setup()
 }
 
-describe('página mínima do álbum (até a F1-9)', () => {
+describe('página do álbum', () => {
   it('#/album/<release group> mostra o nome, o ano e o atalho para o artista (14)', async () => {
     abrirApp(`#/album/${OK_COMPUTER}`)
 
@@ -150,5 +175,783 @@ describe('página mínima do álbum (até a F1-9)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
     )
+  })
+})
+
+const ORIGINAL = '1834eae1-741b-3c03-9ca5-0df3decb43ea'
+const OKNOTOK = 'd7881c68-914a-4da3-8a7d-be89f0201307'
+const LINK_2016 = 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE'
+const LINK_OKNOTOK = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
+const COLADO = 'https://open.spotify.com/album/CCCCCCCCCCCCCCCCCCCCCC'
+
+/** O seletor, depois que as edições chegam: antes, ele só guarda o lugar. */
+const seletor = async () => {
+  const campo = await screen.findByRole<HTMLSelectElement>('combobox', {
+    name: 'Edição exibida',
+  })
+  await waitFor(() => expect(campo).toBeEnabled())
+  return campo
+}
+const escolhida = async () => (await seletor()).selectedOptions[0].textContent
+const botao = () =>
+  screen.findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
+const esperarLink = (url: string) =>
+  waitFor(async () => expect(await botao()).toHaveAttribute('href', url))
+// O botão lê o banco à parte e pode chegar depois do Ouvir no Spotify.
+const corrigir = () => screen.findByRole('button', { name: 'Corrigir o link' })
+const preferida = async () =>
+  (await banco.biblioteca.get(OK_COMPUTER))?.edicaoPreferida
+
+describe('cabeçalho do álbum (história 33)', () => {
+  it('mostra a capa, a data original, o tipo e as faixas da edição original', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await seletor()
+
+    expect(
+      screen.getByRole('img', { name: 'Capa de OK Computer' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'OK Computer' }),
+    ).toHaveTextContent('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas')
+  })
+
+  it('quem entra direto não vê outro destino no Voltar enquanto carrega', async () => {
+    let liberar = () => {}
+    const liberado = new Promise<void>((resolver) => {
+      liberar = resolver
+    })
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', async () => {
+        await liberado
+        return HttpResponse.json(albumOkComputer)
+      }),
+    )
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await screen.findByRole('heading', { name: 'Carregando…' })
+    expect(screen.queryByRole('link', { name: /^Voltar/ })).toBeNull()
+    liberar()
+    expect(
+      await screen.findByRole('link', { name: 'Voltar para Radiohead' }),
+    ).toBeInTheDocument()
+  })
+
+  it('quem entra direto volta ao artista, a tela de cima', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('link', { name: 'Voltar para Radiohead' }),
+    )
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Radiohead' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
+  it('abre na original, com o link do mesmo disco em digital e sem aviso', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+
+    expect(await escolhida()).toBe('Original')
+    expect((await seletor()).options).toHaveLength(13)
+    await esperarLink(LINK_2016)
+    expect(screen.queryByText(/^O link abre/)).toBeNull()
+  })
+
+  it('o seletor agrupa as edições e diz quais não têm link, pela regra do botão', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const campo = await seletor()
+    expect(
+      within(campo)
+        .getAllByRole('group')
+        .map((g) => g.getAttribute('label')),
+    ).toEqual(['Originais', 'Reedições', 'Edições especiais'])
+    expect(
+      within(campo).getByRole('group', { name: 'Originais' }),
+    ).toContainElement(within(campo).getByRole('option', { name: 'Original' }))
+
+    // Sem link no MusicBrainz; a original abre a do mesmo disco em digital.
+    const miniDisc = 'Original (MiniDisc, 1997)'
+    const semLink = `${miniDisc} · sem link`
+    await usuario.selectOptions(campo, semLink)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Colar o link' }),
+    )
+    await usuario.type(
+      await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' }),
+      `${COLADO}{Enter}`,
+    )
+    await waitFor(async () => expect(await escolhida()).toBe(miniDisc))
+  })
+
+  it('trocar a edição troca as faixas e o link, e a escolha vale na próxima visita', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.selectOptions(
+      await seletor(),
+      'Edição especial (digital, 2017), 23 faixas',
+    )
+
+    await esperarLink(LINK_OKNOTOK)
+    expect(screen.getByText('23 faixas')).toBeInTheDocument()
+    expect(await preferida()).toBe(OKNOTOK)
+    // A data continua a do disco original.
+    expect(screen.getByText(/lançado em 21 mai 1997/)).toBeInTheDocument()
+  })
+
+  it('com uma edição preferida, abre nela; escolher a original tira a escolha', async () => {
+    await registro.preferirEdicao(
+      {
+        albumId: OK_COMPUTER,
+        titulo: 'OK Computer',
+        artista: 'Radiohead',
+        artistaId: RADIOHEAD,
+        ano: 1997,
+      },
+      OKNOTOK,
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect(await escolhida()).toBe(
+        'Edição especial (digital, 2017), 23 faixas',
+      ),
+    )
+    await usuario.selectOptions(await seletor(), 'Original')
+
+    await esperarLink(LINK_2016)
+    expect(await preferida()).toBeUndefined()
+  })
+
+  it('?edicao= abre a edição do endereço sem guardar a escolha', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}?edicao=${OKNOTOK}`)
+    await esperarLink(LINK_OKNOTOK)
+    expect(await preferida()).toBeUndefined()
+
+    // Trocar no seletor vence o endereço.
+    await usuario.selectOptions(await seletor(), 'Original')
+    await esperarLink(LINK_2016)
+    expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}`)
+  })
+
+  it('com o MusicBrainz sem as edições, o cabeçalho continua e dá para buscar de novo', async () => {
+    let fora = true
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        fora
+          ? new HttpResponse(null, { status: 503 })
+          : HttpResponse.json(edicoesOkComputer),
+      ),
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const deNovo = await screen.findByRole('button', {
+      name: 'Buscar de novo o link do Spotify',
+    })
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'OK Computer' }),
+    ).toBeInTheDocument()
+    fora = false
+    await usuario.click(deNovo)
+    await esperarLink(LINK_2016)
+  })
+})
+
+describe('colar o link do Spotify (histórias 36 e 37)', () => {
+  const campo = () =>
+    screen.findByRole('textbox', { name: 'Link do álbum no Spotify' })
+
+  it('o link colado vence o do MusicBrainz; Desfazer volta', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(LINK_2016)
+    await usuario.click(await corrigir())
+    expect(await campo()).toHaveFocus()
+    await usuario.type(await campo(), `${COLADO}?si=abc{Enter}`)
+
+    await esperarLink(COLADO)
+    expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
+    expect(screen.getByText(/Link colado por você/)).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: /^Desfazer/ }))
+    await esperarLink(LINK_2016)
+  })
+
+  it('se o navegador recusa guardar o link, o erro é em português', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await corrigir())
+    vi.spyOn(banco.linksSpotify, 'add').mockRejectedValue(
+      new Error('QuotaExceededError: storage is full'),
+    )
+    await usuario.type(await campo(), `${COLADO}{Enter}`)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não deu para guardar o link. Tente de novo.',
+    )
+  })
+
+  it('um link que não é de álbum é recusado com a mensagem, sem fechar o campo', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(LINK_2016)
+    await usuario.click(await corrigir())
+    await usuario.type(await campo(), 'ok computer{Enter}')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Cole o link de um álbum do Spotify',
+    )
+    expect(await campo()).toHaveAttribute('aria-invalid', 'true')
+    expect(await campo()).toHaveValue('ok computer')
+    expect(await banco.linksSpotify.count()).toBe(0)
+  })
+
+  it('tirar o link colado volta ao do MusicBrainz', async () => {
+    await registro.colarLink(
+      { albumId: OK_COMPUTER, edicaoId: ORIGINAL, equivalentes: [ORIGINAL] },
+      COLADO,
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(COLADO)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Tirar o link colado' }),
+    )
+    await esperarLink(LINK_2016)
+  })
+
+  it('uma edição sem link diz isso e oferece colar um, só para ela', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.selectOptions(
+      await seletor(),
+      'Original (MiniDisc, 1997) · sem link',
+    )
+    expect(
+      await screen.findByText('Esta edição não tem link no Spotify.'),
+    ).toBeInTheDocument()
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Colar o link' }),
+    )
+    await usuario.type(await campo(), `${COLADO}{Enter}`)
+    await esperarLink(COLADO)
+
+    await usuario.selectOptions(await seletor(), 'Original')
+    await esperarLink(LINK_2016)
+  })
+
+  it('Esc fecha o campo e devolve o foco ao botão', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(LINK_2016)
+    await usuario.click(await corrigir())
+    await usuario.type(await campo(), 'x{Escape}')
+
+    expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
+    expect(await corrigir()).toHaveFocus()
+  })
+})
+
+describe('Sua jornada no álbum', () => {
+  const comecar = () =>
+    registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos: discosDaDiscografia(gruposDaRadiohead),
+    })
+
+  it('com jornada, mostra o lugar deste disco e leva à aba Jornada', async () => {
+    await comecar()
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const coluna = await screen.findByRole('complementary', {
+      name: 'Sua jornada',
+    })
+    expect(coluna).toHaveTextContent('Disco 3 de 9 · 0 ouvidos')
+    expect(
+      within(coluna).getByRole('link', { name: 'Ir para a jornada' }),
+    ).toHaveAttribute('href', `#/artista/${RADIOHEAD}/jornada`)
+    // O Spotify fica ao lado da edição (decisão 0024).
+    expect(within(coluna).queryByRole('link', { name: /Spotify/ })).toBeNull()
+  })
+
+  it('um disco fora do modo mostra só o progresso', async () => {
+    const discos = discosDaDiscografia(gruposDaRadiohead)
+    await registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos: discos.filter((d) => d.id !== OK_COMPUTER),
+    })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    expect(
+      await screen.findByRole('complementary', { name: 'Sua jornada' }),
+    ).toHaveTextContent('0 de 8 ouvidos')
+  })
+
+  it('sem jornada, não há a coluna', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await botao()
+    expect(
+      screen.queryByRole('complementary', { name: 'Sua jornada' }),
+    ).toBeNull()
+  })
+})
+
+it('de um álbum para outro, o campo de colar não fica aberto', async () => {
+  const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+  await esperarLink(LINK_2016)
+  await usuario.click(await corrigir())
+  await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' })
+  servidor.use(
+    http.get('https://musicbrainz.org/ws/2/release-group/outro', () =>
+      HttpResponse.json({ ...albumOkComputer, id: 'outro', title: 'Outro' }),
+    ),
+  )
+  window.location.hash = '#/album/outro'
+  await screen.findByRole('heading', { level: 1, name: 'Outro' })
+  expect(
+    screen.queryByRole('textbox', { name: 'Link do álbum no Spotify' }),
+  ).toBeNull()
+})
+
+const RETRATO = {
+  albumId: OK_COMPUTER,
+  titulo: 'OK Computer',
+  artista: 'Radiohead',
+  artistaId: RADIOHEAD,
+  ano: 1997,
+}
+const regiao = (name: string) => screen.findByRole('region', { name })
+const guardado = () => banco.biblioteca.get(OK_COMPUTER)
+
+describe('situação e ♥ do álbum (história 42)', () => {
+  const situacao = async (name: string) =>
+    within(await screen.findByRole('group', { name: 'Situação' })).getByRole(
+      'button',
+      { name },
+    )
+
+  it('um toque guarda a situação; tocar na marcada a tira', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await situacao('Ouvindo'))
+    await waitFor(async () =>
+      expect(await situacao('Ouvindo')).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect((await guardado())?.situacao).toBe('ouvindo')
+
+    await usuario.click(await situacao('Ouvindo'))
+    await waitFor(async () => expect(await guardado()).toBeUndefined())
+  })
+
+  it('Ouvido pela primeira vez abre o registro, e nada muda se a pessoa cancela', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await situacao('Ouvido'))
+    const dialogo = await screen.findByRole('dialog', {
+      name: 'Registrar escuta',
+    })
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Cancelar' }),
+    )
+    expect(await situacao('Ouvido')).toHaveAttribute('aria-pressed', 'false')
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('num disco Ouvido, os botões não mudam nada e a tela diz por quê', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect(await situacao('Ouvido')).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(await situacao('Abandonado')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+    await usuario.click(await situacao('Abandonado'))
+    await usuario.click(await situacao('Ouvido'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(await guardado()).toBeUndefined()
+    expect(screen.getByText(/Ouvido vem das suas escutas/)).toBeInTheDocument()
+  })
+
+  it('o ♥ do cabeçalho guarda o álbum, com Desfazer', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const coracao = await screen.findByRole('button', {
+      name: 'Favoritar o álbum OK Computer',
+    })
+    await usuario.click(coracao)
+    await waitFor(() => expect(coracao).toHaveAttribute('aria-pressed', 'true'))
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(() =>
+      expect(coracao).toHaveAttribute('aria-pressed', 'false'),
+    )
+  })
+})
+
+describe('Sua escuta no álbum (histórias 42 a 50)', () => {
+  const estrelas = () => screen.findByRole('slider', { name: 'Sua nota' })
+  const tocar = async (usuario: ReturnType<typeof abrirApp>, nota: number) =>
+    usuario.click(
+      (await estrelas()).querySelector<HTMLElement>(`[data-valor="${nota}"]`)!,
+    )
+
+  it('Sua nota salva no toque, sem marcar o disco como ouvido', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await tocar(usuario, 4.5)
+    expect(
+      await screen.findByText('Sua nota de OK Computer: 4,5.'),
+    ).toBeInTheDocument()
+    expect((await guardado())?.nota).toBe(4.5)
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('no teclado, o Desfazer volta todos os passos seguidos', async () => {
+    await registro.darNota(RETRATO, 3)
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect(await estrelas()).toHaveAttribute('aria-valuenow', '3'),
+    )
+    ;(await estrelas()).focus()
+    await usuario.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}')
+    await waitFor(async () => expect((await guardado())?.nota).toBe(4.5))
+    await screen.findByText('Sua nota de OK Computer: 4,5.')
+    await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () => expect((await guardado())?.nota).toBe(3))
+    await waitFor(async () =>
+      expect(await estrelas()).toHaveAttribute('aria-valuenow', '3'),
+    )
+  })
+
+  it('Dar 0 e Tirar nota salvam e deixam o foco nas estrelas', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await screen.findByRole('button', { name: 'Dar 0' }))
+    await waitFor(async () => expect((await guardado())?.nota).toBe(0))
+    expect(await estrelas()).toHaveFocus()
+    await usuario.click(screen.getByRole('button', { name: 'Tirar nota' }))
+    await waitFor(async () => expect(await guardado()).toBeUndefined())
+  })
+
+  it('registrar uma escuta aqui conta na jornada do artista', async () => {
+    await registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos: discosDaDiscografia(gruposDaRadiohead),
+    })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    expect(await screen.findByText(/^Nenhuma escuta ainda/)).toBeInTheDocument()
+    await usuario.click(
+      screen.getByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole('complementary', { name: 'Sua jornada' }),
+      ).toHaveTextContent('Disco 3 de 9 · 1 ouvido'),
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Registrar reescuta' }),
+    ).toBeInTheDocument()
+  })
+
+  it('o histórico mostra a mais recente primeiro, com a nota e a resenha de cada dia', async () => {
+    await registro.registrarEscuta(RETRATO, {
+      data: '2026-03-02',
+      nota: 4.5,
+      resenha: 'Cresceu muito.',
+    })
+    await registro.registrarEscuta(RETRATO, { data: '2025-11-20' })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const historico = await regiao('Suas escutas')
+    await waitFor(() =>
+      expect(within(historico).getAllByRole('listitem')).toHaveLength(2),
+    )
+    expect(historico).toHaveTextContent('2 no total')
+    const [nova, primeira] = within(historico).getAllByRole('listitem')
+    expect(nova).toHaveTextContent('2 mar 2026')
+    expect(nova).toHaveTextContent('Reescuta')
+    expect(nova).toHaveTextContent('4,5')
+    expect(nova).toHaveTextContent('Cresceu muito.')
+    expect(primeira).toHaveTextContent('20 nov 2025')
+    expect(primeira).toHaveTextContent('Primeira escuta')
+    expect(primeira).toHaveTextContent('Sem nota')
+  })
+
+  it('Editar abre a escuta da linha; excluir leva o foco ao título do histórico', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-03-02' })
+    await registro.registrarEscuta(RETRATO, {
+      data: '2025-11-20',
+      resenha: 'A primeira.',
+    })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', {
+        name: 'Editar a escuta de 20 nov 2025',
+      }),
+    )
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar escuta' })
+    expect(within(dialogo).getByRole('textbox')).toHaveValue('A primeira.')
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Excluir escuta' }),
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: 'Suas escutas' }),
+      ).toHaveFocus(),
+    )
+    expect(
+      (await banco.escutas.toArray()).map((escuta) => escuta.data),
+    ).toEqual(['2026-03-02'])
+  })
+})
+
+describe('jornada lateral', () => {
+  const comecar = (discos = discosDaDiscografia(gruposDaRadiohead)) =>
+    registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos,
+    })
+  const lateral = () =>
+    screen.findByRole('navigation', { name: 'Jornada de Radiohead' })
+  const atuais = (nav: HTMLElement) =>
+    nav.querySelectorAll('[aria-current="page"]')
+
+  it('lista os discos do modo em ordem, com este destacado e o estado de cada um', async () => {
+    await comecar()
+    const [pabloHoney, theBends] = discosDaDiscografia(gruposDaRadiohead)
+      .filter((d) => d.tipo === 'estudio')
+      .map((d) => ({ ...RETRATO, albumId: d.id, titulo: d.titulo }))
+    await registro.registrarEscuta(pabloHoney, { data: '2026-01-10', nota: 3 })
+    await registro.definirSituacao(theBends, 'abandonado')
+    abrirApp(`#/album/${OK_COMPUTER}`)
+
+    const nav = await lateral()
+    const links = within(nav).getAllByRole('link')
+    expect(links).toHaveLength(9)
+    expect(links[0]).toHaveTextContent(/1993\s*Pablo Honey/)
+    await waitFor(() => expect(links[0]).toHaveTextContent('Ouvido, nota 3'))
+    expect(links[1]).toHaveTextContent('Abandonado')
+    expect(links[1]).toHaveAttribute('href', `#/album/${theBends.albumId}`)
+    expect(atuais(nav)).toHaveLength(1)
+    expect(links[2]).toHaveAttribute('aria-current', 'page')
+    expect(links[2]).toHaveTextContent('Você está aqui')
+    // Os números da jornada já estão na faixa, em Sua jornada.
+    expect(nav).not.toHaveTextContent('9 discos')
+  })
+
+  it('num disco fora do modo, a lista não tem destaque', async () => {
+    await comecar(
+      discosDaDiscografia(gruposDaRadiohead).filter(
+        (d) => d.id !== OK_COMPUTER,
+      ),
+    )
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const nav = await lateral()
+    expect(within(nav).getAllByRole('link')).toHaveLength(8)
+    expect(atuais(nav)).toHaveLength(0)
+  })
+
+  it('Pular a jornada leva o foco ao conteúdo do disco', async () => {
+    await comecar()
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      within(await lateral()).getByRole('button', { name: 'Pular a jornada' }),
+    )
+    expect(screen.getByRole('heading', { name: 'Situação' })).toHaveFocus()
+  })
+
+  it('sem jornada, não há a lista', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await screen.findByRole('group', { name: 'Situação' })
+    expect(screen.queryByRole('navigation')).toBeNull()
+  })
+})
+
+describe('retrato do álbum', () => {
+  const comTitulo = (mudanca: object) =>
+    servidor.use(
+      http.get(
+        `https://musicbrainz.org/ws/2/release-group/${OK_COMPUTER}`,
+        () => HttpResponse.json({ ...albumOkComputer, ...mudanca }),
+      ),
+    )
+
+  it('abrir a página atualiza o título guardado', async () => {
+    await registro.darNota({ ...RETRATO, titulo: 'OK Computr' }, 4)
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect((await guardado())?.retrato.titulo).toBe('OK Computer'),
+    )
+  })
+
+  it('num disco de dois artistas, o retrato fica com o artista de onde veio', async () => {
+    const outro = { ...RETRATO, artista: 'Outro', artistaId: 'outro' }
+    await registro.darNota(outro, 4)
+    const credito = albumOkComputer['artist-credit'][0]
+    comTitulo({
+      'artist-credit': [
+        { ...credito, joinphrase: ' & ' },
+        {
+          ...credito,
+          name: 'Outro',
+          artist: { ...credito.artist, id: 'outro', name: 'Outro' },
+        },
+      ],
+    })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await screen.findByRole('link', { name: 'Outro' })
+    await seletor()
+    expect((await guardado())?.retrato.artistaId).toBe('outro')
+  })
+})
+
+describe('faixas (histórias 33, 38 e 39)', () => {
+  const faixas = () => regiao('Faixas')
+  const linhas = async () => {
+    const secao = await faixas()
+    return waitFor(() => within(secao).getAllByRole('listitem'))
+  }
+  const coracao = (titulo: string) =>
+    screen.findByRole('button', { name: `Favoritar ${titulo}` })
+  const LET_DOWN = faixasDe1997.media[0].tracks[4]
+  const LIFT = faixasOknotok.media[1].tracks.find((t) => t.title === 'Lift')!
+
+  it('mostra as faixas da original, com número, título, duração e o total', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const lista = await linhas()
+    expect(lista).toHaveLength(12)
+    expect(lista[0]).toHaveTextContent(/^1\s*Airbag\s*4:44/)
+    expect(await faixas()).toHaveTextContent('12 faixas · 53 min')
+    expect(within(await faixas()).queryByText(/^Disco 1/)).toBeNull()
+  })
+
+  it('o ♥ guarda a gravação, com o álbum e a edição, e tem Desfazer', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await coracao('Let Down'))
+    await waitFor(async () =>
+      expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(await banco.favoritas.toArray()).toEqual([
+      expect.objectContaining({
+        gravacaoId: LET_DOWN.recording.id,
+        albumId: OK_COMPUTER,
+        edicaoId: ORIGINAL,
+        retrato: { titulo: 'Let Down', posicao: '1.5', album: RETRATO },
+      }),
+    ])
+    expect(await faixas()).toHaveTextContent('1 favorita')
+
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () => expect(await banco.favoritas.count()).toBe(0))
+    expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('vários ♥ seguidos deixam um aviso só, o do último', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await coracao('Airbag'))
+    await screen.findByText('Airbag está nas suas favoritas.')
+    await usuario.click(await coracao('Let Down'))
+    await screen.findByText('Let Down está nas suas favoritas.')
+    expect(screen.getAllByRole('button', { name: 'Desfazer' })).toHaveLength(1)
+    expect(await banco.favoritas.count()).toBe(2)
+  })
+
+  it('as faixas vêm antes do histórico, que no celular fica embaixo delas', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const historico = await regiao('Suas escutas')
+    expect(
+      (await faixas()).compareDocumentPosition(historico) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('o ♥ dado numa edição aparece em outra com a mesma gravação, e sai das duas', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await coracao('Let Down'))
+    await waitFor(async () => expect(await banco.favoritas.count()).toBe(1))
+    await usuario.selectOptions(
+      await seletor(),
+      'Edição especial (digital, 2017), 23 faixas',
+    )
+    await waitFor(async () => expect(await linhas()).toHaveLength(23))
+    expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'true')
+    expect(await coracao('Lift')).toHaveAttribute('aria-pressed', 'false')
+
+    await usuario.click(await coracao('Let Down'))
+    await waitFor(async () => expect(await banco.favoritas.count()).toBe(0))
+  })
+
+  it('um ♥ dado à mesma gravação em outro disco também aparece', async () => {
+    await registro.favoritarFaixa({
+      gravacaoId: LET_DOWN.recording.id,
+      albumId: 'coletanea',
+      edicaoId: 'edicao-da-coletanea',
+      retrato: {
+        titulo: 'Let Down',
+        posicao: '1.1',
+        album: { ...RETRATO, albumId: 'coletanea' },
+      },
+    })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'true'),
+    )
+  })
+
+  it('numa edição de dois discos, cada um tem o seu título', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}?edicao=${OKNOTOK}`)
+    const secao = await faixas()
+    expect(
+      await within(secao).findByRole('heading', { name: 'Disco 2' }),
+    ).toBeInTheDocument()
+    expect(
+      within(within(secao).getByRole('list', { name: 'Disco 2' })).getAllByRole(
+        'listitem',
+      ),
+    ).toHaveLength(11)
+  })
+
+  it('?faixa= destaca a faixa e a traz à vista uma vez só', async () => {
+    const rolar = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const usuario = abrirApp(
+      `#/album/${OK_COMPUTER}?edicao=${OKNOTOK}&faixa=${LIFT.recording.id}`,
+    )
+    const destacada = () =>
+      waitFor(async () => {
+        const atual = (await linhas()).filter((li) =>
+          li.hasAttribute('aria-current'),
+        )
+        expect(atual).toHaveLength(1)
+        return atual[0]
+      })
+    expect(await destacada()).toHaveTextContent('Lift')
+    expect(rolar.mock.contexts).toEqual([await destacada()])
+    await usuario.click(await coracao('Lift'))
+    await waitFor(async () =>
+      expect(await coracao('Lift')).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(rolar).toHaveBeenCalledOnce()
+    rolar.mockRestore()
+  })
+
+  it('com as faixas fora do ar, o resto da página fica e dá para tentar de novo', async () => {
+    let fora = true
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release/:id', () =>
+        fora
+          ? new HttpResponse(null, { status: 503 })
+          : HttpResponse.json(faixasDe1997),
+      ),
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const deNovo = await within(await faixas()).findByRole('button', {
+      name: 'Tentar de novo',
+    })
+    expect(await regiao('Sua escuta')).toBeInTheDocument()
+    fora = false
+    await usuario.click(deNovo)
+    expect(await linhas()).toHaveLength(12)
+  })
+
+  it('uma edição sem faixas no MusicBrainz diz isso', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.selectOptions(
+      await seletor(),
+      'Original (MiniDisc, 1997) · sem link',
+    )
+    expect(
+      await screen.findByText('O MusicBrainz não tem as faixas desta edição.'),
+    ).toBeInTheDocument()
   })
 })

@@ -27,7 +27,8 @@ export const nomeDoModo = (modo: Modo) =>
   MODOS.find((m) => m.modo === modo)?.nome ?? modo
 
 export const contarDiscos = (n: number) => (n === 1 ? '1 disco' : `${n} discos`)
-const contarOuvidos = (n: number) => (n === 1 ? '1 ouvido' : `${n} ouvidos`)
+export const contarOuvidos = (n: number) =>
+  n === 1 ? '1 ouvido' : `${n} ouvidos`
 
 /** "Disco 3 de 9", o lugar do disco da vez. */
 export const textoDaPosicao = (j: JornadaLida) =>
@@ -41,6 +42,15 @@ export function textoDoProgresso(j: JornadaLida): string {
   return j.posicao === null
     ? `${j.ouvidos} de ${j.total} ouvidos`
     : `${textoDaPosicao(j)} · ${contarOuvidos(j.ouvidos).replace(' ', '\u00a0')}`
+}
+
+/**
+ * O lugar de um disco na jornada, para a página dele: "Disco 3 de 9 · 2
+ * ouvidos"; fora do modo, "2 de 9 ouvidos".
+ */
+export function textoDoLugar(j: JornadaLida, albumId: string): string {
+  const lugar = j.contados.findIndex((d) => d.id === albumId)
+  return textoDoProgresso({ ...j, posicao: lugar < 0 ? null : lugar + 1 })
 }
 
 /** O nome dos sulcos para leitores de tela (DESIGN.md, Sulcos da jornada). */

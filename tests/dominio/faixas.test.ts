@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import okComputer from '../fixtures/musicbrainz/faixas-ok-computer.json'
-import { faixasDaEdicao } from '../../src/dominio/faixas'
+import {
+  duracaoDaEdicao,
+  faixasDaEdicao,
+  formatarDuracao,
+  formatarDuracaoTotal,
+} from '../../src/dominio/faixas'
 import type { EdicaoComFaixasMB, FaixaMB } from '../../src/api/musicbrainz'
 
 const faixa = (n: number, gravacao: string): FaixaMB => ({
@@ -48,7 +53,41 @@ describe('faixasDaEdicao', () => {
     expect(discos[1].formato).toBeNull()
   })
 
+  it('um disco sem lista de faixas, como um DVD, fica de fora', () => {
+    const edicao = {
+      id: 'com-dvd',
+      title: 'Com DVD',
+      media: [
+        { position: 1, format: 'CD', tracks: [faixa(1, 'a')] },
+        { position: 2, format: 'DVD' },
+      ],
+    }
+    expect(faixasDaEdicao(edicao).map((d) => d.disco)).toEqual([1])
+  })
+
   it('sem mídias, não há faixas', () => {
     expect(faixasDaEdicao({ id: 'x', title: 'X', media: [] })).toEqual([])
+  })
+})
+
+describe('durações', () => {
+  it('a da faixa é em minutos e segundos, arredondada', () => {
+    expect(formatarDuracao(284400)).toBe('4:44')
+    expect(formatarDuracao(59600)).toBe('1:00')
+    expect(formatarDuracao(5000)).toBe('0:05')
+    expect(formatarDuracao(3723000)).toBe('1:02:03')
+  })
+
+  it('a da edição é em horas e minutos', () => {
+    expect(formatarDuracaoTotal(53 * 60000)).toBe('53 min')
+    expect(formatarDuracaoTotal(60 * 60000)).toBe('1h')
+    expect(formatarDuracaoTotal(73 * 60000)).toBe('1h13min')
+  })
+
+  it('OK Computer tem 53 minutos; com uma faixa sem duração, não há total', () => {
+    const discos = faixasDaEdicao(okComputer as EdicaoComFaixasMB)
+    expect(formatarDuracaoTotal(duracaoDaEdicao(discos)!)).toBe('53 min')
+    discos[0].faixas[3].duracao = null
+    expect(duracaoDaEdicao(discos)).toBeNull()
   })
 })

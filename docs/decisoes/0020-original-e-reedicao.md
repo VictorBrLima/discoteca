@@ -11,7 +11,7 @@ A regra migrada do protótipo marcava como Reedição qualquer edição lançada
 - **Nova mixagem posterior é Edição especial.** “Abbey Road (2019 mix)” tem as mesmas 17 faixas, mas não é o disco de 1969.
 - **SACD híbrido conta uma vez.** O MusicBrainz lista as camadas CD e SACD como discos separados, com as mesmas faixas.
 - **O link do botão prefere o mesmo disco.** Quando a original não tem link, vale o do mesmo disco relançado, sem aviso, mesmo que exista um remaster mais antigo com link. Só sem ele o botão usa outra edição, com o aviso de qual é.
-- **No seletor (F1-9),** a edição mais antiga é “Original”, e o mesmo disco relançado leva o formato e o ano: “Original (digital, 2016)”.
+- **No seletor (F1-9),** a edição original (pela regra da [0024](0024-pagina-do-album.md)) é “Original”, e o mesmo disco relançado leva o formato e o ano: “Original (digital, 2016)”.
 
 **Limites conhecidos:**
 

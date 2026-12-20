@@ -5,7 +5,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Nota, RetratoDeAlbum } from '../dados/banco'
-import type { DadosDaEscuta } from '../dados/registro'
+import { textoDaFalha, type DadosDaEscuta } from '../dados/registro'
 import { LIMITE_DA_RESENHA, diaValido, textoDaNota } from '../dominio/registro'
 import { EstrelasInterativas } from './Estrelas'
 
@@ -68,9 +68,7 @@ export function DialogoDeEscuta({
       dialogo.current?.close()
     } catch (falha) {
       setErro(
-        falha instanceof Error
-          ? falha.message
-          : 'Não deu para salvar a escuta.',
+        textoDaFalha(falha, 'Não deu para guardar a mudança. Tente de novo.'),
       )
     } finally {
       setOcupado(false)

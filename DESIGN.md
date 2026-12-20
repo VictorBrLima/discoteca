@@ -138,7 +138,7 @@ components:
   tag-header:
     textColor: "{colors.papel}"
     rounded: "{rounded.sm}"
-    padding: "0 14px"
+    padding: "0 8px"
     height: "40px"
   band:
     backgroundColor: "{colors.cobalto}"
@@ -229,7 +229,7 @@ As fontes entram no app como pacotes locais, não por CDN: o site é estático e
 - **Display** (800, clamp(3rem, 2rem + 5vw, 6rem), 0,88, caixa alta): título do disco e do artista na faixa cobalto; "Continue sua jornada". Um por tela.
 - **Headline** (700, clamp(1.75rem, 1.4rem + 1vw, 2.25rem), 1, caixa alta): títulos de seção (Discografia, Quero ouvir, Sobre o disco, Músicas mais populares).
 - **Numeral** (700, 48px, 1): o ano do disco e as notas do cabeçalho do Artista. No celular, 36px.
-- **Title** (600, 18px, 1,3): títulos de bloco dentro de colunas e diálogos (Ficha, Faixas, Lançamentos).
+- **Title** (600, 18px, 1,3): títulos de bloco dentro de colunas e diálogos (Ficha, Lançamentos).
 - **Body** (400, 16px, 1,5): texto corrido; até 62 a 72 caracteres por linha. A biografia usa 17px e 1,6.
 - **Label** (600, 15px, 1,3): rótulos de campo, nomes em listas, abas (16px).
 - **Small** (400, 14px): metadados, contagens, notas de rodapé, em tinta suave.
@@ -240,14 +240,14 @@ As fontes entram no app como pacotes locais, não por CDN: o site é estático e
 
 **The Mono Is Data Rule.** A fonte mono só aparece em dados de catálogo e atalhos de teclado. Não serve de enfeite nem de rótulo de seção.
 
-**The Comma Rule.** Notas usam vírgula decimal (4,5). Números com vírgula não usam algarismos tabulares, que separam a vírgula do número, nem frases em que um número vem seguido de vírgula ("9 discos de estúdio, de 1993 a 2016"): na fonte, o tabular alarga também a vírgula. Algarismos tabulares ficam para colunas de durações, anos e contagens.
+**The Comma Rule.** Notas usam vírgula decimal (4,5). Números com vírgula não usam algarismos tabulares, que separam a vírgula do número, nem frases em que um número vem seguido de vírgula ("9 discos de estúdio, de 1993 a 2016"): na fonte, o tabular alarga também a vírgula. Algarismos tabulares ficam para colunas de durações, anos e contagens; nas durações, os dois-pontos ficam fora deles, pelo mesmo motivo.
 
 ## Layout
 
 - **Contêiner:** largura máxima de 1440px, com margem lateral de clamp(16px, 3,4vw, 48px).
 - **Topo:** fixo no alto. No computador fica sempre visível; no celular (até 760px), em que ocupa duas linhas, some ao rolar para baixo e volta ao rolar para cima (ainda não implementado: até lá, o topo fica fixo também no celular). A busca vive só no topo: no computador, um campo de até 460px encostado à direita; no celular, uma linha própria abaixo do logotipo. O menu de resultados abre embaixo do campo, alinhado pela direita dele, com até 520px (no celular, a largura do campo).
-- **Cabeçalho em faixa** (Artista e Álbum): Voltar no alto; depois três colunas: capa (240px) ou LP do artista (200px), o texto, e a coluna "Sua jornada" (260px) separada por um fio vertical. Até 1180px, a coluna da jornada desce para baixo do texto, em linha; no celular, a capa tem 96px (80px até 340px). Sem jornada, a coluna não existe.
-- **Álbum:** abaixo da faixa, a jornada lateral (280px, fixa abaixo do topo e com rolagem própria) e o conteúdo: situação em linha, depois Sua escuta/Crítica e Faixas lado a lado (Faixas com 400px), depois Sobre o disco. Até 1000px, a jornada vira uma fileira horizontal acima do conteúdo.
+- **Cabeçalho em faixa** (Artista e Álbum): Voltar no alto; depois três colunas: capa (240px) ou LP do artista (200px), o texto, e a coluna "Sua jornada" (260px) separada por um fio vertical. Até 1180px, a coluna da jornada desce para baixo do texto, em linha; no celular, a capa tem 96px (80px até 340px). Sem jornada, a coluna não existe. No Álbum, a coluna não tem botão: Ouvir no Spotify fica ao lado do seletor de edição. Uma linha de texto com " · " quebra entre as partes, e o ponto nunca sobra no fim dela.
+- **Álbum:** abaixo da faixa, a jornada lateral (280px, fixa abaixo do topo e com rolagem própria) e o conteúdo: situação em linha, depois Sua escuta e Faixas lado a lado (Faixas com 400px), com Suas escutas embaixo de Sua escuta. Até 1180px, uma coluna só: Sua escuta, Faixas e Suas escutas, porque o ♥ é de todo dia e o histórico, de consulta. Cada faixa tem o número, o título, a duração e o ♥ (44px); a do endereço (`?faixa=`) fica com fundo de superfície e contorno na cor do sulco atual, e abre à vista. Com mais de um disco, "Disco 1" e "Disco 2" ficam presos no alto da lista enquanto ela rola. Crítica, numa aba ao lado de Sua escuta, e Sobre o disco só aparecem quando existirem (F1-11 e F1-12). A jornada lateral só existe com jornada; num disco fora do modo, fica sem destaque. Os números da jornada ficam só na faixa, em Sua jornada. Até 1000px, a jornada vira uma fileira horizontal acima do conteúdo.
 - **Artista:** abre sempre na Visão geral. Na faixa, embaixo do país e do tipo, o resumo dos discos de estúdio ("9 discos de estúdio, de 1993 a 2016"); abaixo dele, o bloco "Sua média" (a média de Sua nota nos discos do artista, sempre com uma casa: "4,0") e o botão "Quero ouvir este artista" (no celular, só "Quero ouvir" à vista), que fica cheio quando marcado.
   - **Visão geral:** o conteúdo à esquerda e a ficha à direita (300px). Os discos de estúdio em grade, com o número na carreira e o ano embaixo do título ("4 · 2000"). Na ficha, os links em dois grupos: Ouvir (Spotify, Bandcamp, SoundCloud) e Redes (site oficial e redes sociais).
   - **Discografia:** tabela com Nº, disco (capa, tipo e o ♥ do álbum encostado à direita), ano, Situação e Sua nota, com largura máxima de 64rem até a coluna Crítica chegar. O título do disco tem sublinhado em tinta suave, que só passa à cor de destaque com o mouse em cima: a mostarda fica para o ♥ e as notas. A Situação é o menu da situação; Sua nota mostra as estrelas de leitura num botão que abre um painel com as estrelas de 36px, que salva no toque, e os botões "Dar 0" e "Tirar nota". Num disco Ouvido, o menu explica que Ouvido vem das escutas. Menu e painel abrem em posição fixa, para não serem cortados pela tabela. Até 760px, cada linha vira duas: o disco (capa, título e ♥) em cima; o ano embaixo da capa, a situação e Sua nota ao lado, sem rolagem horizontal. Até 480px, sai a coluna Nº. A situação, Sua nota e o ♥ têm 44px de área de toque, maior que o desenho. No celular, os filtros de tipo ficam numa linha só, que rola para o lado; na faixa, "Sua média" e Quero ouvir ficam lado a lado, abaixo do LP e do nome.
@@ -303,7 +303,8 @@ Cantos levemente arredondados e consistentes: 6px em botões, campos, cards, men
 ### Inputs / Fields
 - **Style:** fundo de superfície, contorno de controle, 6px, 40px de altura (seletores, 44px, com seta de 20px à direita).
 - **Focus:** a borda passa à cor de destaque, além do contorno de foco.
-- **Seletor de edição:** no cabeçalho do Álbum, um seletor padrão que mostra a edição inteira; dentro da faixa, com fundo cobalto fundo e borda cobalto claro.
+- **Seletor de edição:** no cabeçalho do Álbum, um seletor padrão que mostra a edição inteira, com Ouvir no Spotify ao lado (embaixo, no celular); dentro da faixa, com fundo cobalto fundo e borda cobalto claro. Tem o rótulo "Edição" à esquerda, agrupa as opções (Originais, Remasters, Reedições, Edições especiais) e marca com "sem link" as que o botão não teria como abrir.
+- **Erro num campo da faixa:** borda de 2px em tinta e, embaixo, o ícone de alerta com a mensagem em peso 600. A cor de erro não tem contraste sobre o cobalto.
 
 ### Navigation
 - **Topo:** logotipo, busca, Início, Biblioteca, Diário, Minhas Músicas, troca de tema e Configurações (a engrenagem, à direita da busca; no celular, na linha do logotipo). Link ativo em tinta com sublinhado de 2px na cor de destaque. Cada parte entra com a sua tela: a busca entrou na F1-5; os links entram com as suas telas. No QA, uma etiqueta "QA" fica ao lado do logotipo, porque a faixa de aviso some ao rolar, e o título da aba começa com "QA ·".
@@ -325,12 +326,12 @@ Um anel por disco do artista, de fora para dentro: ouvidos em tinta, o atual em 
 Os três modos da jornada em lista de opções, com linhas finas: o nome em peso 600, o que entra em tinta suave e o total de discos à direita. A escolhida tem fundo de superfície. Um modo sem discos fica desativado.
 
 ### Estrelas em meias
-Cinco estrelas de 0 a 5 em meias. Somente leitura em listas (18px). Interativas (36px) em Sua nota e no diálogo de escuta: a metade esquerda dá meia estrela, e no teclado as setas sobem e descem de meia em meia. No Álbum e no Artista, a nota salva no toque, com aviso e Desfazer.
+Cinco estrelas de 0 a 5 em meias. Somente leitura em listas (18px). Interativas (36px) em Sua nota e no diálogo de escuta: a metade esquerda dá meia estrela, e no teclado as setas sobem e descem de meia em meia; de sem nota, a primeira vai a 0,5, e o 0 fica com Home e "Dar 0". No Álbum e no Artista, a nota salva no toque, com aviso e Desfazer.
 
 ### Situação
-Quatro opções, nenhuma obrigatória: Quero ouvir (círculo vazado), Ouvindo (meio cheio), Ouvido (cheio), Abandonado (cortado); sem situação, círculo tracejado. A marca vem sempre com o texto. No Álbum, botões em linha; tocar na marcada tira a situação, e Ouvido pela primeira vez abre o registro da escuta.
+Quatro opções, nenhuma obrigatória: Quero ouvir (círculo vazado), Ouvindo (meio cheio), Ouvido (cheio), Abandonado (cortado); sem situação, círculo tracejado. A marca vem sempre com o texto. No Álbum, botões em linha; tocar na marcada tira a situação, e Ouvido pela primeira vez abre o registro da escuta, o que as reticências do botão avisam ("Ouvido…"). Num disco Ouvido, os botões ficam inativos e a frase embaixo explica que Ouvido vem das escutas.
 
-No cabeçalho do Álbum, a etiqueta de situação fica ao lado do coração com a mesma altura dele (40px, texto de 15px), e os dois alinham pelo topo com a capa. Em listas e tabelas, a etiqueta é a pequena (texto de 13px).
+No cabeçalho do Álbum, a situação fica ao lado do coração, só a marca e o texto (15px), sem contorno: ali ela informa, e quem a muda são os botões abaixo da faixa. Os dois alinham pelo topo com a capa. Em listas e tabelas, a etiqueta é a pequena (texto de 13px).
 
 ### Escutas
 "Sua nota" é a opinião de agora, salva no toque. Cada escuta (o dia, nunca futuro; a nota daquele dia; resenha de até 280 caracteres) passa por um diálogo e só grava em Salvar escuta; Editar reabre o mesmo diálogo, que também exclui. O histórico mostra a mais recente primeiro, com Primeira escuta e Reescuta.
@@ -339,7 +340,7 @@ No cabeçalho do Álbum, a etiqueta de situação fica ao lado do coração com 
 Contorno tracejado, cadeado na cor de destaque, título dizendo quando abre e uma frase de motivo; a Crítica tem "Revelar agora", com confirmação. O conteúdo trancado não fica no DOM.
 
 ### Linha do tempo
-Capas em ordem de lançamento, ponto e ano embaixo, o disco atual centralizado e destacado em mostarda; completa, a fileira abre no fim. Anos sem disco aparecem como "+N anos", e os discos ainda não ouvidos têm a capa apagada. Embaixo do título, o tipo (fora os de estúdio) e o estado: Ouvido, "Disco 3 de 9", Abandonado ou Ainda não lançado. Quando a fileira não cabe, duas setas de 44px andam por ela; pelo teclado, "Pular a linha do tempo" vem antes das setas e aparece ao receber o foco. Na jornada lateral um pontilhado vertical liga os anos.
+Capas em ordem de lançamento, ponto e ano embaixo, o disco atual centralizado e destacado em mostarda; completa, a fileira abre no fim. Anos sem disco aparecem como "+N anos", e os discos ainda não ouvidos têm a capa apagada. Embaixo do título, o tipo (fora os de estúdio) e o estado: Ouvido, "Disco 3 de 9", Abandonado ou Ainda não lançado. Quando a fileira não cabe, duas setas de 44px andam por ela; pelo teclado, "Pular a linha do tempo" vem antes das setas e aparece ao receber o foco. Na jornada lateral, cada linha tem o ano, a capa de 40px, o título e o estado: "Você está aqui" no disco da página (contorno na cor do sulco atual), "Próximo da jornada", a situação ou, nos ouvidos, Sua nota. Um pontilhado vertical liga os anos sem disco, e ela abre com o disco da página à vista.
 
 ### Linha de resultado de busca
 Capa ou foto de 44px, nome em peso 600, metadado em tinta suave e, à direita, a situação ou o progresso. A linha ativa tem fundo elevado e contorno na cor de destaque. O menu tem abas Artistas e Álbuns; setas navegam, Enter abre e Esc fecha. Enquanto o MusicBrainz responde, uma linha em texto pequeno e tinta suave ("Buscando no MusicBrainz…", depois de 6 s "Está demorando…") fica acima das linhas de esqueleto.
@@ -348,7 +349,7 @@ Capa ou foto de 44px, nome em peso 600, metadado em tinta suave e, à direita, a
 Largura total, borda inteira de 1px, ícone e texto, ações à direita. Variantes: QA (borda cobalto, "ambiente de testes"), aviso de backup e alerta de armazenamento em Configurações (borda e ícone na cor do sulco atual: ocre no claro, mostarda no escuro) e erro (borda de erro).
 
 ### Aviso com Desfazer
-No canto inferior esquerdo, invertido (fundo em tinta, texto no fundo), por 6 segundos; o tempo pausa com o mouse ou o foco. Cabem dois avisos, o mais novo embaixo, cada um com o seu tempo; um terceiro tira o mais antigo, e um aviso sobre a mesma coisa (outra nota do mesmo disco) substitui o anterior. Se o navegador recusar guardar os dados, o primeiro registro mostra uma única vez um aviso de 15 segundos com o link "Fazer backup". Ctrl+Z (⌘Z no Mac) desfaz o mais recente, menos num campo de texto ou com um diálogo aberto (num botão de opção, vale); o atalho aparece ao lado do botão, e no celular não. Desfazer sublinhado em cobalto (escuro) ou mostarda (claro). No celular, ocupa a largura toda.
+No canto inferior esquerdo, invertido (fundo em tinta, texto no fundo), por 6 segundos; o tempo pausa com o mouse ou o foco. Cabem dois avisos, o mais novo embaixo, cada um com o seu tempo; um terceiro tira o mais antigo, e um aviso sobre a mesma coisa (outra nota do mesmo disco) substitui o anterior. O ♥ de faixa também tem um aviso por vez: marcar várias em seguida não pode cobrir a lista, e tocar de novo no ♥ já desfaz. Se o navegador recusar guardar os dados, o primeiro registro mostra uma única vez um aviso de 15 segundos com o link "Fazer backup". Ctrl+Z (⌘Z no Mac) desfaz o mais recente, menos num campo de texto ou com um diálogo aberto (num botão de opção, vale); o atalho aparece ao lado do botão, e no celular não. Desfazer sublinhado em cobalto (escuro) ou mostarda (claro). No celular, ocupa a largura toda.
 
 ## Do's and Don'ts
 

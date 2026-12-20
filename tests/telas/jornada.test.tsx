@@ -171,9 +171,12 @@ describe('começar a jornada (histórias 18 e 26)', () => {
 
     expect(await coluna()).toHaveTextContent('Disco 1 de 9 · 0 ouvidos')
     const visaoGeral = within(await painel('Visão geral'))
-    expect(
-      visaoGeral.getByText('Pablo Honey', { selector: 'h2' }),
-    ).toHaveFocus()
+    // O foco chega no efeito, logo depois de o título aparecer.
+    await waitFor(() =>
+      expect(
+        visaoGeral.getByText('Pablo Honey', { selector: 'h2' }),
+      ).toHaveFocus(),
+    )
     expect(
       visaoGeral.queryByRole('button', { name: 'Começar jornada' }),
     ).not.toBeInTheDocument()
@@ -189,14 +192,15 @@ describe('começar a jornada (histórias 18 e 26)', () => {
 
   it('a aba Jornada, sem jornada, também oferece começar', async () => {
     abrir('/jornada')
+    // O botão primeiro: o título de enquanto os discos carregam é outro elemento.
     expect(
-      await within(await painel('Jornada')).findByRole('heading', {
+      await screen.findByRole('button', { name: 'Começar jornada' }),
+    ).toBeInTheDocument()
+    expect(
+      within(await painel('Jornada')).getByRole('heading', {
         level: 2,
         name: 'Comece a jornada',
       }),
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByRole('button', { name: 'Começar jornada' }),
     ).toBeInTheDocument()
   })
 })
@@ -223,7 +227,7 @@ describe('com jornada (histórias 19 e 28)', () => {
     await ouvir(PABLO_HONEY)
     abrir('/discografia')
     const dentro = within(await coluna())
-    expect(dentro.getByText('Disco 2 de 9 · 1 ouvido')).toBeInTheDocument()
+    expect(await coluna()).toHaveTextContent('Disco 2 de 9 · 1 ouvido')
     expect(
       dentro.getByRole('img', { name: 'Jornada: disco 2 de 9, 1 ouvido' }),
     ).toBeInTheDocument()
@@ -273,9 +277,11 @@ describe('marcar como ouvido (história 29)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
 
     const completa = within(await painel('Jornada'))
-    expect(
-      await completa.findByRole('heading', { name: 'Jornada completa' }),
-    ).toHaveFocus()
+    await waitFor(() =>
+      expect(
+        completa.getByRole('heading', { name: 'Jornada completa' }),
+      ).toHaveFocus(),
+    )
     expect(
       completa.getByText('Você ouviu os 9 discos do modo Essencial.'),
     ).toBeInTheDocument()
