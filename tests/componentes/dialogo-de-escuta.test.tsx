@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { DialogoDeEscuta } from '../../src/componentes/DialogoDeEscuta'
 import type { RetratoDeAlbum } from '../../src/dados/banco'
+import { RecusaDoRegistro } from '../../src/dados/registro'
 
 const OK_COMPUTER: RetratoDeAlbum = {
   albumId: 'b1392450-e666-3926-a536-22c65f834433',
@@ -133,7 +134,8 @@ describe('DialogoDeEscuta, registrar', () => {
 
   it('se salvar falhar, mostra a mensagem e não fecha', async () => {
     const { usuario, aoFechar } = abrir({
-      aoSalvar: () => Promise.reject(new Error('Esta escuta não existe mais.')),
+      aoSalvar: () =>
+        Promise.reject(new RecusaDoRegistro('Esta escuta não existe mais.')),
     })
 
     await usuario.click(botao('Salvar escuta'))
@@ -142,6 +144,16 @@ describe('DialogoDeEscuta, registrar', () => {
       'Esta escuta não existe mais.',
     )
     expect(aoFechar).not.toHaveBeenCalled()
+  })
+
+  it('se o navegador recusa a gravação, a mensagem é em português', async () => {
+    const { usuario } = abrir({
+      aoSalvar: () => Promise.reject(new Error('QuotaExceededError')),
+    })
+    await usuario.click(botao('Salvar escuta'))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Não deu para guardar a mudança. Tente de novo.',
+    )
   })
 
   it('Cancelar fecha sem salvar', async () => {

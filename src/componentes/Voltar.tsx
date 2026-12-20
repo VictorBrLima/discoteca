@@ -29,12 +29,14 @@ function Seta() {
 export function Voltar({
   acima = { para: '/', nome: 'Início' },
 }: {
-  acima?: { para: string; nome: string }
+  /** null enquanto a tela de cima não se sabe: o botão só guarda o lugar. */
+  acima?: { para: string; nome: string } | null
 }) {
   const { anterior } = useCaminho()
   const navegar = useNavigate()
 
-  if (!anterior)
+  if (!anterior) {
+    if (!acima) return <div className="h-10" />
     return (
       <Link
         to={acima.para}
@@ -45,6 +47,7 @@ export function Voltar({
         <span className="truncate">{acima.nome}</span>
       </Link>
     )
+  }
 
   return (
     <button

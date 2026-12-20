@@ -1,8 +1,9 @@
 // Sua nota que salva no toque, com aviso e Desfazer (decisão 0019). O painel
 // da Discografia e a página do Álbum usam a mesma regra: os toques seguidos
-// formam uma série, e o Desfazer volta a nota de antes dela.
+// formam uma série, e o Desfazer desfaz todos. Quando algo falha ou é
+// desfeito, a tela volta ao que o banco tem, e não a um valor lembrado.
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Nota } from '../dados/banco'
 import type { Desfazer } from '../dados/registro'
 import { textoDaNota } from '../dominio/registro'
@@ -29,7 +30,11 @@ export function useNotaNoToque({
   const [lida, setLida] = useState(nota)
   // Os desfazeres das gravações da série, na ordem.
   const desfazeres = useRef<Desfazer[]>([])
-  const original = useRef(nota)
+  // A nota do banco agora: as funções de um toque guardam a de quando começou.
+  const doBanco = useRef(nota)
+  useEffect(() => {
+    doBanco.current = nota
+  }, [nota])
 
   // A nota mudou por fora (uma escuta salva, outra aba): segue o banco, menos
   // no meio de uma gravação, em que o banco ainda conta o passo anterior.
@@ -42,19 +47,17 @@ export function useNotaNoToque({
   function recomecar() {
     setValor(nota)
     desfazeres.current = []
-    original.current = nota
   }
 
   /** Desfaz do último passo ao primeiro: cada um volta só o que mudou. */
-  async function desfazerTudo(daVez: Desfazer[], antes: Nota | undefined) {
+  async function desfazerTudo(daVez: Desfazer[]) {
     for (const desfazer of daVez.toReversed()) await desfazer()
     daVez.length = 0
-    setValor(antes)
+    setValor(doBanco.current)
   }
 
   async function mudar(nova: Nota | undefined) {
     const daVez = desfazeres.current
-    const antes = original.current
     setValor(nova)
     setGravando((n) => n + 1)
     try {
@@ -64,11 +67,11 @@ export function useNotaNoToque({
           nova === undefined
             ? `Nota tirada de ${titulo}.`
             : `Sua nota de ${titulo}: ${textoDaNota(nova)}.`,
-        desfazer: () => desfazerTudo(daVez, antes),
+        desfazer: () => desfazerTudo(daVez),
         muda: [`nota:${albumId}`],
       })
     } catch {
-      setValor(nota)
+      setValor(doBanco.current)
       avisar({ texto: 'Não deu para salvar a nota. Tente de novo.' })
     } finally {
       setGravando((n) => n - 1)

@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useAvisar } from '../../componentes/avisos'
 import { IconeAlerta } from '../../componentes/icones'
 import { useRegistro } from '../../dados/contextoBanco'
-import type { EdicaoDoLink } from '../../dados/registro'
+import { textoDaFalha, type EdicaoDoLink } from '../../dados/registro'
 
 const TEXTO =
   'relative min-h-6 font-semibold text-tinta underline decoration-contorno/60 decoration-1 hover:decoration-destaque after:absolute after:-inset-x-1 after:-inset-y-2.5'
@@ -60,9 +60,7 @@ export function LinkDoSpotify({
       avisar({ texto: `Link de ${titulo} guardado.`, desfazer, muda })
     } catch (falha) {
       setErro(
-        falha instanceof Error
-          ? falha.message
-          : 'Não deu para guardar o link. Tente de novo.',
+        textoDaFalha(falha, 'Não deu para guardar o link. Tente de novo.'),
       )
       campo.current?.focus()
     }

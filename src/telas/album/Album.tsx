@@ -145,7 +145,12 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
         <div className="col-span-full">
           <Voltar
             acima={
-              artista && { para: `/artista/${artista.id}`, nome: artista.name }
+              album
+                ? artista && {
+                    para: `/artista/${artista.id}`,
+                    nome: artista.name,
+                  }
+                : null
             }
           />
         </div>

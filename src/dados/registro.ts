@@ -35,6 +35,16 @@ export const LIMITE_DE_BUSCAS_ABERTAS = 100
  */
 export type Desfazer = () => Promise<void>
 
+/**
+ * O registro recusou o que o usuário mandou; a mensagem, em português, é para
+ * a tela. Os erros do navegador e do Dexie vêm em inglês e não são dela.
+ */
+export class RecusaDoRegistro extends Error {}
+
+/** O texto da tela para uma gravação que falhou. */
+export const textoDaFalha = (falha: unknown, padrao: string): string =>
+  falha instanceof RecusaDoRegistro ? falha.message : padrao
+
 /** O que o diálogo de escuta envia. */
 export interface DadosDaEscuta {
   /** AAAA-MM-DD, até hoje. */
@@ -293,13 +303,13 @@ export function criarRegistro(
 
   function validar(dados: DadosDaEscuta) {
     if (!diaValido(dados.data, '9999-12-31'))
-      throw new Error('A data da escuta precisa ser um dia válido.')
+      throw new RecusaDoRegistro('A data da escuta precisa ser um dia válido.')
     if (!diaValido(dados.data, hojeLocal(agora())))
-      throw new Error('A data da escuta não pode ser no futuro.')
+      throw new RecusaDoRegistro('A data da escuta não pode ser no futuro.')
     if (dados.nota !== undefined && !notaValida(dados.nota))
-      throw new Error(NOTA_INVALIDA)
+      throw new RecusaDoRegistro(NOTA_INVALIDA)
     if (dados.resenha !== undefined && !resenhaValida(dados.resenha))
-      throw new Error('A resenha tem no máximo 280 caracteres.')
+      throw new RecusaDoRegistro('A resenha tem no máximo 280 caracteres.')
   }
 
   /** Só os campos preenchidos: sem nota e sem resenha, o campo não existe. */
@@ -339,11 +349,11 @@ export function criarRegistro(
       // Aqui, só para saber o disco, que nunca muda; o resto é lido na
       // transação, porque outra aba pode ter mexido na escuta.
       const albumId = (await escutas.get(id))?.albumId
-      if (!albumId) throw new Error(ESCUTA_SUMIU)
+      if (!albumId) throw new RecusaDoRegistro(ESCUTA_SUMIU)
       const { resultado, desfazer } = await gravar(
         async (instante) => {
           const atual = await escutas.get(id)
-          if (!atual) throw new Error(ESCUTA_SUMIU)
+          if (!atual) throw new RecusaDoRegistro(ESCUTA_SUMIU)
           const { nota: _nota, resenha: _resenha, ...resto } = atual
           const editada: Escuta = {
             ...resto,
@@ -394,7 +404,7 @@ export function criarRegistro(
 
     async darNota(retrato, nota) {
       if (nota !== undefined && !notaValida(nota))
-        throw new Error(NOTA_INVALIDA)
+        throw new RecusaDoRegistro(NOTA_INVALIDA)
       const { desfazer } = await gravar(
         (instante) =>
           mudarItem(retrato, instante, ({ nota: _antiga, ...item }) =>
@@ -448,7 +458,7 @@ export function criarRegistro(
 
     async colarLink({ albumId, edicaoId, equivalentes }, texto) {
       const url = normalizarLinkSpotify(texto)
-      if (!url) throw new Error(LINK_INVALIDO)
+      if (!url) throw new RecusaDoRegistro(LINK_INVALIDO)
       const links = [...new Set([edicaoId, ...equivalentes])]
       const { desfazer } = await gravar(
         async (instante) => {

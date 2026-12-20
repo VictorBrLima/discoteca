@@ -42,7 +42,9 @@ export function Capa({
     <img
       src={enderecoDaCapa(releaseGroup, grande ? 500 : 250)}
       alt={rotulo ?? ''}
-      loading="lazy"
+      // A grande é a imagem principal da página, logo no alto.
+      loading={grande ? 'eager' : 'lazy'}
+      fetchPriority={grande ? 'high' : undefined}
       decoding="async"
       onError={() => setFalhou(true)}
       className={`aspect-square flex-none rounded-[2px] bg-superficie-elevada object-cover ${className}`}

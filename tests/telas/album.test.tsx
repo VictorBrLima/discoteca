@@ -215,6 +215,26 @@ describe('cabeçalho do álbum (história 33)', () => {
     ).toHaveTextContent('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas')
   })
 
+  it('quem entra direto não vê outro destino no Voltar enquanto carrega', async () => {
+    let liberar = () => {}
+    const liberado = new Promise<void>((resolver) => {
+      liberar = resolver
+    })
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', async () => {
+        await liberado
+        return HttpResponse.json(albumOkComputer)
+      }),
+    )
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await screen.findByRole('heading', { name: 'Carregando…' })
+    expect(screen.queryByRole('link', { name: /^Voltar/ })).toBeNull()
+    liberar()
+    expect(
+      await screen.findByRole('link', { name: 'Voltar para Radiohead' }),
+    ).toBeInTheDocument()
+  })
+
   it('quem entra direto volta ao artista, a tela de cima', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await usuario.click(
@@ -348,6 +368,18 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
     expect(screen.getByText(/Link colado por você/)).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: /^Desfazer/ }))
     await esperarLink(LINK_2016)
+  })
+
+  it('se o navegador recusa guardar o link, o erro é em português', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await corrigir())
+    vi.spyOn(banco.linksSpotify, 'add').mockRejectedValue(
+      new Error('QuotaExceededError: storage is full'),
+    )
+    await usuario.type(await campo(), `${COLADO}{Enter}`)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não deu para guardar o link. Tente de novo.',
+    )
   })
 
   it('um link que não é de álbum é recusado com a mensagem, sem fechar o campo', async () => {
