@@ -420,7 +420,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - **Progresso:** discos do modo com escuta ÷ total de discos do modo.
 - **Próximo disco:** o mais antigo do modo sem escuta e fora da situação Abandonado ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)). Os pulados continuam no total do modo.
 - **Link do Spotify:**
-  - **Normalização:** pela regra do protótipo (`cleanSpotify`). Ela aceita `open.spotify.com/album/…`, com ou sem `intl-xx`, e `spotify:album:…`, ignora parâmetros como `?si=` e devolve sempre `https://open.spotify.com/album/<id>`. Um link inválido não é aceito.
+  - **Normalização:** pela regra do protótipo (`cleanSpotify`). Ela aceita `open.spotify.com/album/…`, com ou sem `intl-xx`, e `spotify:album:…`, ignora parâmetros como `?si=` e devolve sempre `https://open.spotify.com/album/<id>`. Um link inválido não é aceito, e um que o MusicBrainz marca como encerrado não conta.
   - **Escolha do botão, nesta ordem:**
     1. o link colado para a edição exibida;
     2. o link do MusicBrainz da edição exibida;

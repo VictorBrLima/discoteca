@@ -18,11 +18,12 @@ export function normalizarLinkSpotify(
   return id ? `https://open.spotify.com/album/${id}` : null
 }
 
-/** O primeiro link de álbum do Spotify entre as relações da edição. */
+/** O primeiro link de álbum do Spotify da edição, sem os encerrados. */
 export function linkDaEdicao(edicao: {
   relations?: RelacaoMB[]
 }): string | null {
   for (const relacao of edicao.relations ?? []) {
+    if (relacao.ended) continue
     const link = normalizarLinkSpotify(relacao.url?.resource)
     if (link) return link
   }

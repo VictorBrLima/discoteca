@@ -12,10 +12,11 @@ A issue #12 (F1-9) ainda descrevia o álbum de antes do mockup, com marcadores e
   - O mesmo disco relançado é uma opção por formato e número de faixas, sem separar por ano.
   - Remaster, Edição especial e Reedição são uma opção por ano, formato e número de faixas.
   - Edições com links diferentes do Spotify nunca se juntam.
-  - Cada opção representa, nesta ordem: a edição original, a preferida, a que tem link, a mais antiga.
+  - Cada opção representa, nesta ordem: a edição original, a preferida, a que tem link, a mais antiga. Se ela não tem link e uma equivalente tem, abre o da equivalente.
   - *OK Computer* passa a 13 opções, *Abbey Road* a 21 e *The Dark Side of the Moon* a 45.
 - **O limite de 30 continua, mas não corta o que importa.** A original, a preferida e as que têm link ficam sempre. O resto das vagas vai para o mesmo disco em outros formatos e depois para as outras edições, da mais antiga para a mais nova.
 - **Ouvir no Spotify fica ao lado do seletor de edição,** dentro da faixa, com jornada ou sem. A coluna Sua jornada do Álbum não tem botão.
+- **Link encerrado não conta.** O MusicBrainz marca com `ended` um link que deixou de valer; a edição de 2016 de *OK Computer* tem um ativo e um encerrado.
 - **Edição preferida e link colado valem em todo o app.** O botão do Início, do cabeçalho do artista e da aba Jornada abre a mesma edição que a página do álbum.
 - **Crítica e Sobre o disco só aparecem quando existirem** (F1-11 e F1-12). Até lá, não há abas nem áreas trancadas.
 - **A jornada lateral aparece quando há jornada com o artista.** Um disco fora do modo mostra a lista sem destaque.

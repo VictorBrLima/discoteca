@@ -85,7 +85,7 @@ export function OuvirNoSpotify({
 
   const { original, maisAntigaComLink } = edicoesDoAlbum(
     consulta.data.dado,
-    anoDe(disco.data),
+    disco.data,
   )
   const escolha =
     original &&
