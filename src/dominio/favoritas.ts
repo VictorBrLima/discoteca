@@ -1,0 +1,54 @@
+// O ♥ das faixas entre edições (fase-1.md, ♥; história 39): vale pela
+// gravação e, quando a edição não a tem, pelo título dentro do álbum.
+
+import type { Faixa } from './faixas'
+import { normalizar } from './texto'
+
+/** O que a regra lê de um ♥ guardado; a `Favorita` do banco serve. */
+export interface FaixaGuardada {
+  gravacaoId: string
+  retrato: { titulo: string }
+}
+
+/** "2011 Digital Remaster", "Remastered Version", "remasterizado em 2011". */
+const REMASTER = String.raw`(?:\d{4}\s+)?(?:digital(?:ly)?\s+)?remaster(?:ed|izad[oa])?(?:\s+version)?(?:\s+(?:em\s+|in\s+)?\d{4})?`
+const SUFIXO_DE_REMASTER = new RegExp(
+  String.raw`\s+(?:[-–—]\s*${REMASTER}|[([]${REMASTER}[)\]])\s*$`,
+  'i',
+)
+
+/** "Airbag - Remastered 2011" e "Airbag (Remaster)" viram "Airbag". */
+export function tituloSemRemaster(titulo: string): string {
+  return titulo.replace(SUFIXO_DE_REMASTER, '')
+}
+
+/** Para comparar; um título só de símbolos fica como está. */
+function chaveDoTitulo(titulo: string): string {
+  const semSufixo = tituloSemRemaster(titulo)
+  return normalizar(semSufixo) || semSufixo.trim()
+}
+
+/**
+ * Os ♥ de cada faixa da edição, pelo id da faixa; uma faixa sem ♥ não entra.
+ * `favoritas` são as do álbum. Cada ♥ cai numa faixa de mesma gravação ou,
+ * se a edição não a tem, na primeira com o mesmo título. Dois ♥ podem cair na
+ * mesma faixa: tirar o ♥ dela tira os dois.
+ */
+export function favoritasNaEdicao<T extends FaixaGuardada>(
+  faixas: readonly Faixa[],
+  favoritas: readonly T[],
+): ReadonlyMap<string, T[]> {
+  const achadas = new Map<string, T[]>()
+  for (const favorita of favoritas) {
+    const titulo = chaveDoTitulo(favorita.retrato.titulo)
+    const faixa =
+      faixas.find((f) => f.gravacaoId === favorita.gravacaoId) ??
+      faixas.find((f) => chaveDoTitulo(f.titulo) === titulo)
+    if (!faixa) continue
+    achadas.set(faixa.faixaId, [
+      ...(achadas.get(faixa.faixaId) ?? []),
+      favorita,
+    ])
+  }
+  return achadas
+}

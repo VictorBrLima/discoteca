@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest'
+import original from '../fixtures/musicbrainz/faixas-ok-computer.json'
+import digital from '../fixtures/musicbrainz/faixas-ok-computer-digital-2016.json'
+import oknotok from '../fixtures/musicbrainz/faixas-ok-computer-oknotok.json'
+import type { EdicaoComFaixasMB } from '../../src/api/musicbrainz'
+import { faixasDaEdicao, type Faixa } from '../../src/dominio/faixas'
+import {
+  favoritasNaEdicao,
+  tituloSemRemaster,
+} from '../../src/dominio/favoritas'
+
+const faixasDe = (edicao: unknown) =>
+  faixasDaEdicao(edicao as EdicaoComFaixasMB).flatMap((d) => d.faixas)
+
+const faixa = (gravacaoId: string, titulo: string): Faixa => ({
+  faixaId: `faixa-${gravacaoId}`,
+  gravacaoId,
+  numero: '1',
+  posicao: 1,
+  titulo,
+  duracao: null,
+})
+
+const guardada = (gravacaoId: string, titulo: string) => ({
+  gravacaoId,
+  retrato: { titulo },
+})
+
+/** As faixas da edição que aparecem com ♥, pelo título. */
+const comCoracao = (
+  faixas: Faixa[],
+  favoritas: ReturnType<typeof guardada>[],
+) => {
+  const achadas = favoritasNaEdicao(faixas, favoritas)
+  return faixas.filter((f) => achadas.has(f.faixaId)).map((f) => f.titulo)
+}
+
+describe('favoritasNaEdicao (história 39)', () => {
+  it('OK Computer: o ♥ dado na edição de 1997 aparece na digital e na OKNOTOK', () => {
+    // Let Down, na edição de 1997; o título guardado não ajuda de propósito.
+    const letDown = faixasDe(original)[4]
+    expect(letDown.titulo).toBe('Let Down')
+    const favoritas = [guardada(letDown.gravacaoId, 'outro título')]
+    for (const edicao of [original, digital, oknotok])
+      expect(comCoracao(faixasDe(edicao), favoritas)).toEqual(['Let Down'])
+  })
+
+  it('OK Computer: o ♥ numa faixa bônus da OKNOTOK não aparece na edição de 1997', () => {
+    const favoritas = [guardada('d48778df-68a1-43ed-a4e0-b82f09bccf86', 'Lift')]
+    expect(comCoracao(faixasDe(oknotok), favoritas)).toEqual(['Lift'])
+    expect(comCoracao(faixasDe(original), favoritas)).toEqual([])
+  })
+
+  it('sem a gravação na edição, casa pelo título, sem o sufixo de remaster', () => {
+    expect(
+      comCoracao(
+        [
+          faixa('nova', 'Águas de Março (2011 Remaster)'),
+          faixa('b', 'Corcovado'),
+        ],
+        [guardada('antiga', 'Aguas de março')],
+      ),
+    ).toEqual(['Águas de Março (2011 Remaster)'])
+  })
+
+  it('com a gravação na edição, o título igual de outra faixa não ganha ♥', () => {
+    const achadas = favoritasNaEdicao(
+      [faixa('a', 'Introdução'), faixa('b', 'Introdução')],
+      [guardada('b', 'Introdução')],
+    )
+    expect([...achadas.keys()]).toEqual(['faixa-b'])
+  })
+
+  it('pelo título, só a primeira faixa com aquele nome ganha ♥', () => {
+    const achadas = favoritasNaEdicao(
+      [faixa('a', 'Come Together'), faixa('b', 'Come Together')],
+      [guardada('antiga', 'Come Together')],
+    )
+    expect([...achadas.keys()]).toEqual(['faixa-a'])
+  })
+
+  it('uma versão ao vivo ou demo não é a mesma faixa', () => {
+    expect(
+      comCoracao(
+        [faixa('a', 'Airbag (live)'), faixa('b', 'Airbag (demo)')],
+        [guardada('antiga', 'Airbag')],
+      ),
+    ).toEqual([])
+  })
+
+  it('dois ♥ que caem na mesma faixa vêm juntos, para tirar os dois de uma vez', () => {
+    const favoritas = [
+      guardada('antiga', 'Airbag'),
+      guardada('nova', 'Airbag - Remastered'),
+    ]
+    const achadas = favoritasNaEdicao([faixa('nova', 'Airbag')], favoritas)
+    expect(achadas.get('faixa-nova')).toEqual(favoritas)
+  })
+
+  it('um título só de símbolos não casa com outro', () => {
+    expect(
+      comCoracao([faixa('a', '!!!')], [guardada('antiga', '???')]),
+    ).toEqual([])
+    expect(
+      comCoracao([faixa('a', '???')], [guardada('antiga', '???')]),
+    ).toEqual(['???'])
+  })
+})
+
+describe('tituloSemRemaster', () => {
+  it('tira o sufixo de remaster, com ou sem ano', () => {
+    for (const titulo of [
+      'Airbag - Remastered 2011',
+      'Airbag - 2011 Remaster',
+      'Airbag – Remastered',
+      'Airbag (Remaster)',
+      'Airbag (2011 Remastered Version)',
+      'Airbag (Remastered 2011)',
+      'Airbag [2011 Digital Remaster]',
+      'Airbag (remasterizado em 2011)',
+    ])
+      expect(tituloSemRemaster(titulo)).toBe('Airbag')
+  })
+
+  it('deixa o resto do título como está', () => {
+    for (const titulo of [
+      'Exit Music (for a Film)',
+      'Polyethylene (Parts 1 & 2)',
+      'Airbag (live)',
+      'Remaster',
+      'Master of Puppets',
+    ])
+      expect(tituloSemRemaster(titulo)).toBe(titulo)
+  })
+})
