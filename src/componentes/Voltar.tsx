@@ -2,7 +2,8 @@ import { Link, useNavigate } from 'react-router'
 import { useCaminho } from './caminho'
 
 const CLASSES =
-  'inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-md border border-contorno/60 py-0 pr-3.5 pl-2 text-sm font-semibold text-tinta no-underline transition-colors hover:bg-superficie'
+  // Com a área extra, o alvo de toque tem 44px de altura.
+  'relative inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-md border border-contorno/60 py-0 pr-3.5 pl-2 text-sm font-semibold text-tinta no-underline transition-colors after:absolute after:inset-x-0 after:-inset-y-[3px] hover:bg-superficie'
 
 function Seta() {
   return (

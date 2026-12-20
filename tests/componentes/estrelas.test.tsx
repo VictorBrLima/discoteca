@@ -45,15 +45,15 @@ const metade = (valor: number) =>
   document.querySelector<HTMLElement>(`[data-valor="${valor}"]`)!
 
 describe('EstrelasInterativas pelo teclado', () => {
-  it('as setas sobem e descem de meia em meia; abaixo de 0 fica sem nota', async () => {
+  it('as setas sobem e descem de meia em meia; a primeira vai a 0,5, e abaixo de 0 fica sem nota', async () => {
     const usuario = userEvent.setup()
     render(<Nota />)
     expect(slider()).toHaveAttribute('aria-valuetext', 'Sem nota')
 
     slider().focus()
     await usuario.keyboard('{ArrowRight}')
-    expect(slider()).toHaveAttribute('aria-valuetext', '0 de 5 estrelas')
-    await usuario.keyboard('{ArrowUp}{ArrowRight}')
+    expect(slider()).toHaveAttribute('aria-valuetext', '0,5 de 5 estrelas')
+    await usuario.keyboard('{ArrowUp}')
     expect(slider()).toHaveAttribute('aria-valuetext', '1 de 5 estrelas')
     expect(slider()).toHaveAttribute('aria-valuenow', '1')
 

@@ -7,6 +7,7 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
+import { ComPontos } from '../../componentes/ComPontos'
 import { IconeCoracao } from '../../componentes/icones'
 import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
@@ -178,7 +179,8 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
                 <Fragment key={credito.artist.id}>
                   <Link
                     to={`/artista/${credito.artist.id}`}
-                    className="underline decoration-contorno/60 decoration-1 hover:decoration-destaque"
+                    // A área de toque passa do texto: 44px de altura.
+                    className="relative underline decoration-contorno/60 decoration-1 after:absolute after:inset-x-0 after:-inset-y-[11px] hover:decoration-destaque"
                   >
                     {credito.name}
                   </Link>
@@ -194,7 +196,7 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
                   {ano}
                 </span>
               )}
-              <span>{resumoDoAlbum(album, lido?.exibida)}</span>
+              <ComPontos texto={resumoDoAlbum(album, lido?.exibida)} />
             </p>
           )}
         </div>
@@ -207,7 +209,7 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
   )
 }
 
-/** O ♥ e a etiqueta da situação, no alto do texto, na linha da capa. */
+/** O ♥ e a marca da situação, no alto do texto, na linha da capa. */
 function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
   const { albumId, titulo } = retrato
   const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
@@ -223,12 +225,13 @@ function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
             aria-pressed={favorito}
             aria-label={`Favoritar o álbum ${titulo}`}
             onClick={() => void favoritar(retrato)}
-            className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-0.5 hover:border-tinta hover:bg-superficie ${favorito ? 'text-coracao' : ''}`}
+            className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:border-tinta hover:bg-superficie ${favorito ? 'text-coracao' : ''}`}
           >
             <IconeCoracao marcado={favorito} />
           </button>
+          {/* Sem contorno: quem muda a situação são os botões abaixo da faixa. */}
           <p
-            className={`inline-flex h-10 items-center gap-2 rounded-sm border border-contorno/60 px-3 text-[15px] font-semibold whitespace-nowrap max-[340px]:gap-1.5 max-[340px]:px-2 ${situacao ? '' : 'border-dashed text-tinta-suave'}`}
+            className={`inline-flex h-10 items-center gap-2 px-2 text-[15px] font-semibold whitespace-nowrap ${situacao ? '' : 'text-tinta-suave'}`}
           >
             <MarcaDaSituacao situacao={situacao} />
             {situacao ? NOMES_DAS_SITUACOES[situacao] : 'Sem situação'}
@@ -283,6 +286,7 @@ function EdicaoEOuvir({
             seletor={lido?.seletor}
             original={lido?.original}
             exibida={exibida}
+            semLink={lido?.semLink}
             aoEscolher={(opcao) => void escolher(opcao)}
           />
         )}

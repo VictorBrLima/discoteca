@@ -57,7 +57,7 @@ export function Faixas({
   return (
     <section
       aria-labelledby={`${id}-titulo`}
-      className="max-w-[40rem] min-w-0 scroll-mt-28"
+      className="row-span-2 max-w-[40rem] min-w-0 scroll-mt-28 max-[1180px]:row-span-1"
     >
       <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id={`${id}-titulo`} className="tipo-headline">
@@ -157,7 +157,9 @@ function ListaDeFaixas({
           ? `${faixa.titulo} saiu das suas favoritas.`
           : `${faixa.titulo} está nas suas favoritas.`,
         desfazer,
-        muda: [`faixa:${faixa.gravacaoId}`],
+        // Um aviso de ♥ de faixa por vez: em série, eles cobririam a lista.
+        // Para desfazer um mais antigo, basta tocar nele de novo.
+        muda: ['coracao-de-faixa'],
       })
     } catch {
       avisar({ texto: 'Não deu para guardar o ♥. Tente de novo.' })

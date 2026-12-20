@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { ComPontos } from '../../componentes/ComPontos'
 import { ColunaDaJornada } from '../../componentes/ColunaDaJornada'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
 import { estadosComDisco } from '../../dominio/jornada'
@@ -22,10 +23,12 @@ export function JornadaDoAlbum({
       estados={estadosComDisco(jornada, albumId)}
       rotulo={`Jornada: ${lugar}`}
     >
-      <p className="tipo-titulo tabular-nums">{lugar}</p>
+      <p className="tipo-titulo tabular-nums">
+        <ComPontos texto={lugar} />
+      </p>
       <Link
         to={enderecoDaAba(jornada.artistaId, 'jornada')}
-        className="mt-1 inline-flex min-h-6 items-center text-sm font-semibold underline decoration-contorno/60 decoration-1 hover:decoration-destaque"
+        className="relative mt-1 inline-flex min-h-6 items-center after:absolute after:-inset-x-2 after:-inset-y-2.5 text-sm font-semibold underline decoration-contorno/60 decoration-1 hover:decoration-destaque"
       >
         Ir para a jornada
       </Link>

@@ -11,7 +11,7 @@ import { useRegistro } from '../../dados/contextoBanco'
 import { Faixas } from './Faixas'
 import { JornadaLateral } from './JornadaLateral'
 import { SituacaoDoAlbum } from './SituacaoDoAlbum'
-import { SuaEscuta } from './SuaEscuta'
+import { Historico, SuaEscuta } from './SuaEscuta'
 
 /**
  * Abaixo da faixa: a jornada lateral, o que o usuário guarda do disco e as
@@ -59,7 +59,9 @@ export function RegistroDoAlbum({
           aoRegistrar={registrar}
           titulo={tituloDaSituacao}
         />
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(320px,400px)] items-start gap-x-10 gap-y-12 pt-8 max-[1180px]:grid-cols-[minmax(0,1fr)]">
+        {/* As faixas ocupam as duas linhas da direita; a segunda linha estica,
+            para o histórico ficar logo abaixo de Sua escuta. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(320px,400px)] grid-rows-[auto_1fr] items-start gap-x-10 gap-y-8 pt-8 max-[1180px]:grid-cols-[minmax(0,1fr)] max-[1180px]:grid-rows-none max-[1180px]:gap-y-12">
           <SuaEscuta
             nota={{
               albumId,
@@ -67,14 +69,17 @@ export function RegistroDoAlbum({
               nota: doUsuario.nota,
               aoSalvar: (nota) => registro.darNota(retrato, nota),
             }}
+            jaOuviu={doUsuario.escutas.length > 0}
+            aoRegistrar={registrar}
+          />
+          <Faixas disco={{ id: albumId, data }} retrato={retrato} />
+          <Historico
             escutas={doUsuario.escutas}
             dialogoAberto={aberta !== undefined}
-            aoRegistrar={registrar}
             aoEditar={(escuta) =>
               setAberta({ modo: 'editar', retrato, escuta })
             }
           />
-          <Faixas disco={{ id: albumId, data }} retrato={retrato} />
         </div>
       </div>
       {aberta && (

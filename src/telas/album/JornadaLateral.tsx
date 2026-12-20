@@ -1,5 +1,6 @@
 // A jornada lateral (DESIGN.md, Álbum; decisão 0024): os discos do modo em
-// ordem, com o desta página destacado. Até 1000px, uma fileira horizontal.
+// ordem, com o desta página destacado. Os números ficam na faixa, em Sua
+// jornada. Até 1000px, uma fileira horizontal.
 
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -14,7 +15,6 @@ import {
 import type { DiscoDaDiscografia, ItemDaLinha } from '../../dominio/jornada'
 import { NOMES_DAS_SITUACOES, textoDaNota } from '../../dominio/registro'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
-import { contarDiscos, contarOuvidos } from '../artista/textosDaJornada'
 
 export function JornadaLateral({
   jornada,
@@ -88,9 +88,6 @@ export function JornadaLateral({
         <h2 id="jornada-lateral-titulo" className="tipo-titulo break-words">
           Jornada de {jornada.nome}
         </h2>
-        <p className="text-sm text-tinta-suave tabular-nums">
-          {contarDiscos(jornada.total)} · {contarOuvidos(jornada.ouvidos)}
-        </p>
       </div>
       <ol
         ref={lista}
@@ -148,7 +145,7 @@ function Disco({
       className={`group grid grid-cols-[40px_40px_minmax(0,1fr)] items-center gap-3 rounded-md border-2 p-2 no-underline transition-colors hover:bg-superficie max-[1000px]:h-full ${destacado ? 'border-sulco-atual bg-superficie' : 'border-transparent'}`}
     >
       <span
-        className={`font-cartaz text-[19px] leading-none font-bold tabular-nums ${aceso ? 'text-tinta' : 'text-tinta-suave'}`}
+        className={`font-cartaz text-lg leading-none font-bold tabular-nums ${aceso ? 'text-tinta' : 'text-tinta-suave'}`}
       >
         {ano ?? (
           <>
@@ -166,7 +163,7 @@ function Disco({
         <span className="line-clamp-2 text-sm leading-tight font-semibold break-words">
           {disco.titulo}
         </span>{' '}
-        <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] text-tinta-suave">
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-sm leading-snug text-tinta-suave">
           {disco.tipo !== 'estudio' && (
             <span className="w-full">{nomeDoTipo(disco.tipo)}</span>
           )}

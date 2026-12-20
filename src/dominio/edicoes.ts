@@ -265,6 +265,27 @@ export function nomeDaEdicao(
     .join('')
 }
 
+const NOMES_DOS_GRUPOS: Record<MarcaDeReedicao | 'sem-marca', string> = {
+  'sem-marca': 'Originais',
+  Remaster: 'Remasters',
+  Reedição: 'Reedições',
+  'Edição especial': 'Edições especiais',
+}
+
+/** As opções por tipo de edição; o grupo da original vem primeiro. */
+export function gruposDoSeletor(
+  seletor: readonly OpcaoDeEdicao[],
+): { nome: string; opcoes: OpcaoDeEdicao[] }[] {
+  const grupos = new Map<string, OpcaoDeEdicao[]>()
+  for (const opcao of seletor) {
+    const nome = NOMES_DOS_GRUPOS[opcao.marca ?? 'sem-marca']
+    const grupo = grupos.get(nome)
+    if (grupo) grupo.push(opcao)
+    else grupos.set(nome, [opcao])
+  }
+  return [...grupos].map(([nome, opcoes]) => ({ nome, opcoes }))
+}
+
 /** A opção que a edição `id` ocupa no seletor; sem ela, a original. */
 export function edicaoExibida(
   album: Pick<ReturnType<typeof edicoesDoAlbum>, 'original' | 'seletor'>,

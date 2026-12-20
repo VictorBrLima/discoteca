@@ -211,8 +211,8 @@ describe('cabeçalho do álbum (história 33)', () => {
       screen.getByRole('img', { name: 'Capa de OK Computer' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas'),
-    ).toBeInTheDocument()
+      screen.getByRole('region', { name: 'OK Computer' }),
+    ).toHaveTextContent('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas')
   })
 
   it('quem entra direto volta ao artista, a tela de cima', async () => {
@@ -236,6 +236,32 @@ describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
     expect(screen.queryByText(/^O link abre/)).toBeNull()
   })
 
+  it('o seletor agrupa as edições e diz quais não têm link, pela regra do botão', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const campo = await seletor()
+    expect(
+      within(campo)
+        .getAllByRole('group')
+        .map((g) => g.getAttribute('label')),
+    ).toEqual(['Originais', 'Reedições', 'Edições especiais'])
+    expect(
+      within(campo).getByRole('group', { name: 'Originais' }),
+    ).toContainElement(within(campo).getByRole('option', { name: 'Original' }))
+
+    // Sem link no MusicBrainz; a original abre a do mesmo disco em digital.
+    const miniDisc = 'Original (MiniDisc, 1997)'
+    const semLink = `${miniDisc} · sem link no Spotify`
+    await usuario.selectOptions(campo, semLink)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Colar o link' }),
+    )
+    await usuario.type(
+      await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' }),
+      `${COLADO}{Enter}`,
+    )
+    await waitFor(async () => expect(await escolhida()).toBe(miniDisc))
+  })
+
   it('trocar a edição troca as faixas e o link, e a escolha vale na próxima visita', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await usuario.selectOptions(
@@ -244,7 +270,7 @@ describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
     )
 
     await esperarLink(LINK_OKNOTOK)
-    expect(screen.getByText(/· 23 faixas$/)).toBeInTheDocument()
+    expect(screen.getByText('23 faixas')).toBeInTheDocument()
     expect(await preferida()).toBe(OKNOTOK)
     // A data continua a do disco original.
     expect(screen.getByText(/lançado em 21 mai 1997/)).toBeInTheDocument()
@@ -353,7 +379,10 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
 
   it('uma edição sem link diz isso e oferece colar um, só para ela', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    await usuario.selectOptions(await seletor(), 'Original (MiniDisc, 1997)')
+    await usuario.selectOptions(
+      await seletor(),
+      'Original (MiniDisc, 1997) · sem link no Spotify',
+    )
     expect(
       await screen.findByText('Esta edição não tem link no Spotify.'),
     ).toBeInTheDocument()
@@ -665,6 +694,8 @@ describe('jornada lateral', () => {
     expect(atuais(nav)).toHaveLength(1)
     expect(links[2]).toHaveAttribute('aria-current', 'page')
     expect(links[2]).toHaveTextContent('Você está aqui')
+    // Os números da jornada já estão na faixa, em Sua jornada.
+    expect(nav).not.toHaveTextContent('9 discos')
   })
 
   it('num disco fora do modo, a lista não tem destaque', async () => {
@@ -774,6 +805,25 @@ describe('faixas (histórias 33, 38 e 39)', () => {
     expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('vários ♥ seguidos deixam um aviso só, o do último', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await coracao('Airbag'))
+    await screen.findByText('Airbag está nas suas favoritas.')
+    await usuario.click(await coracao('Let Down'))
+    await screen.findByText('Let Down está nas suas favoritas.')
+    expect(screen.getAllByRole('button', { name: 'Desfazer' })).toHaveLength(1)
+    expect(await banco.favoritas.count()).toBe(2)
+  })
+
+  it('as faixas vêm antes do histórico, que no celular fica embaixo delas', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const historico = await regiao('Suas escutas')
+    expect(
+      (await faixas()).compareDocumentPosition(historico) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('o ♥ dado numa edição aparece em outra com a mesma gravação, e sai das duas', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await usuario.click(await coracao('Let Down'))
@@ -864,7 +914,10 @@ describe('faixas (histórias 33, 38 e 39)', () => {
 
   it('uma edição sem faixas no MusicBrainz diz isso', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    await usuario.selectOptions(await seletor(), 'Original (MiniDisc, 1997)')
+    await usuario.selectOptions(
+      await seletor(),
+      'Original (MiniDisc, 1997) · sem link no Spotify',
+    )
     expect(
       await screen.findByText('O MusicBrainz não tem as faixas desta edição.'),
     ).toBeInTheDocument()

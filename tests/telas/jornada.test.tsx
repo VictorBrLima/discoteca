@@ -227,7 +227,7 @@ describe('com jornada (histórias 19 e 28)', () => {
     await ouvir(PABLO_HONEY)
     abrir('/discografia')
     const dentro = within(await coluna())
-    expect(dentro.getByText('Disco 2 de 9 · 1 ouvido')).toBeInTheDocument()
+    expect(await coluna()).toHaveTextContent('Disco 2 de 9 · 1 ouvido')
     expect(
       dentro.getByRole('img', { name: 'Jornada: disco 2 de 9, 1 ouvido' }),
     ).toBeInTheDocument()

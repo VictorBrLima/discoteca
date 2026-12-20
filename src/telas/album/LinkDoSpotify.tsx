@@ -4,6 +4,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useAvisar } from '../../componentes/avisos'
+import { IconeAlerta } from '../../componentes/icones'
 import { useRegistro } from '../../dados/contextoBanco'
 import type { EdicaoDoLink } from '../../dados/registro'
 
@@ -126,7 +127,7 @@ export function LinkDoSpotify({
           onChange={(evento) => setTexto(evento.target.value)}
           aria-invalid={erro !== undefined}
           aria-describedby={`${id}-ajuda`}
-          className="h-11 min-w-0 flex-[1_1_240px] rounded-md border border-contorno bg-superficie px-3 text-tinta focus:border-destaque"
+          className={`h-11 min-w-0 flex-[1_1_240px] rounded-md bg-superficie px-3 text-tinta focus:border-destaque ${erro ? 'border-2 border-tinta' : 'border border-contorno'}`}
         />
         <button
           type="submit"
@@ -145,10 +146,14 @@ export function LinkDoSpotify({
       <p
         id={`${id}-ajuda`}
         role={erro ? 'alert' : undefined}
-        className={`text-sm break-words ${erro ? 'font-semibold text-tinta' : 'text-tinta-suave'}`}
+        className={`text-sm ${erro ? 'flex items-start gap-2 font-semibold text-tinta' : 'text-tinta-suave'}`}
       >
-        {erro ??
-          'No Spotify, abra o álbum, toque em Compartilhar e copie o link. Vale só para esta edição.'}
+        {/* Na faixa, a cor de erro não tem contraste: quem diz é o ícone. */}
+        {erro && <IconeAlerta className="size-5 flex-none" />}
+        <span className="min-w-0 break-words">
+          {erro ??
+            'No Spotify, abra o álbum, toque em Compartilhar e copie o link. Vale só para esta edição.'}
+        </span>
       </p>
     </form>
   )

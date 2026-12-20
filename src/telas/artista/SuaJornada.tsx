@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { ComPontos } from '../../componentes/ComPontos'
 import { ColunaDaJornada } from '../../componentes/ColunaDaJornada'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
@@ -49,7 +50,7 @@ export function SuaJornada({
         </Link>
       )}
       <p className="text-sm text-tinta-suave tabular-nums">
-        {textoDoProgresso(jornada)}
+        <ComPontos texto={textoDoProgresso(jornada)} />
       </p>
     </ColunaDaJornada>
   )

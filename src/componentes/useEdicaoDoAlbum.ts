@@ -1,6 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEscolhasDoAlbum } from '../dados/consultasDoAlbum'
-import { edicaoExibida, edicoesDoAlbum } from '../dominio/edicoes'
+import {
+  edicaoExibida,
+  edicoesDoAlbum,
+  type OpcaoDeEdicao,
+} from '../dominio/edicoes'
 import { escolherLinkDoBotao, linkColadoDa } from '../dominio/spotify'
 import { useFontesDaBusca } from './busca/fontes'
 
@@ -24,8 +28,15 @@ export function useEdicaoDoAlbum(
   const id = pedida ?? escolhas.edicaoPreferida
   const album = edicoesDoAlbum(consulta.data.dado, disco.data, id)
   const exibida = edicaoExibida(album, id)
+  const escolherPara = (opcao: OpcaoDeEdicao) =>
+    escolherLinkDoBotao({
+      ...album,
+      exibida: opcao,
+      colado: linkColadoDa(opcao, escolhas.linksColados),
+    })
   const colado = exibida && linkColadoDa(exibida, escolhas.linksColados)
-  const escolha = exibida && escolherLinkDoBotao({ ...album, exibida, colado })
+  const escolha = exibida && escolherPara(exibida)
+  const semLink = album.seletor.filter((opcao) => !escolherPara(opcao))
   return {
     consulta,
     lido: {
@@ -34,6 +45,11 @@ export function useEdicaoDoAlbum(
       exibida,
       colado,
       escolha,
+      /**
+       * As opções em que o botão não teria o que abrir. Se são todas, a lista
+       * fica vazia: a marca não ajudaria a escolher.
+       */
+      semLink: semLink.length < album.seletor.length ? semLink : [],
     },
   }
 }

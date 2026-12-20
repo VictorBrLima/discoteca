@@ -17,24 +17,18 @@ import { formatarData } from '../../dominio/datas'
 import { textoDaNota } from '../../dominio/registro'
 
 const TEXTO =
-  'inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold transition-colors hover:bg-superficie max-[760px]:min-h-11'
+  'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors hover:bg-superficie'
 
 export function SuaEscuta({
   nota,
-  escutas,
-  dialogoAberto,
+  jaOuviu,
   aoRegistrar,
-  aoEditar,
 }: {
   nota: EntradaDaNota
-  /** A mais recente primeiro. */
-  escutas: readonly Escuta[]
-  dialogoAberto: boolean
+  jaOuviu: boolean
   aoRegistrar: () => void
-  aoEditar: (escuta: Escuta) => void
 }) {
   const id = useId()
-  const jaOuviu = escutas.length > 0
   return (
     <section aria-labelledby={`${id}-titulo`} className="max-w-[40rem]">
       <h2 id={`${id}-titulo`} className="tipo-headline">
@@ -49,11 +43,6 @@ export function SuaEscuta({
         {jaOuviu ? <IconeNovamente /> : <IconeMais />}
         {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
       </button>
-      <Historico
-        escutas={escutas}
-        dialogoAberto={dialogoAberto}
-        aoEditar={aoEditar}
-      />
     </section>
   )
 }
@@ -119,18 +108,23 @@ function NotaDeAgora(entrada: EntradaDaNota) {
         </span>
       </div>
       <p className="mt-2 text-sm text-tinta-suave">
-        Sua opinião de agora sobre o disco; salva no toque. Cada escuta guarda a
-        nota daquele dia.
+        Sua opinião de agora, salva no toque. A nota de cada escuta fica no
+        histórico.
       </p>
     </div>
   )
 }
 
-function Historico({
+/**
+ * Suas escutas: à parte de Sua escuta porque, numa coluna só, as faixas
+ * ficam entre as duas. O ♥ é de todo dia; o histórico, de consulta.
+ */
+export function Historico({
   escutas,
   dialogoAberto,
   aoEditar,
 }: {
+  /** A mais recente primeiro. */
   escutas: readonly Escuta[]
   dialogoAberto: boolean
   aoEditar: (escuta: Escuta) => void
@@ -154,17 +148,17 @@ function Historico({
   return (
     <section
       aria-labelledby={`${id}-titulo`}
-      className="mt-8 border-t border-linha pt-6"
+      className="max-w-[40rem] border-t border-linha pt-6 max-[1180px]:border-t-0 max-[1180px]:pt-0"
     >
       <div className="flex items-baseline gap-3">
-        <h3
+        <h2
           ref={titulo}
           id={`${id}-titulo`}
           tabIndex={-1}
           className="tipo-titulo outline-none"
         >
           Suas escutas
-        </h3>
+        </h2>
         {/* A lista rola por dentro: o total diz que há mais do que aparece. */}
         {escutas.length > 1 && (
           <p className="text-sm text-tinta-suave">{escutas.length} no total</p>

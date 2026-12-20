@@ -73,7 +73,13 @@ export function SituacaoDoAlbum({
               <span className={marcada ? 'text-destaque' : ''}>
                 <MarcaDaSituacao situacao={opcao} />
               </span>
-              {NOMES_DAS_SITUACOES[opcao]}
+              <span>
+                {NOMES_DAS_SITUACOES[opcao]}
+                {/* As reticências avisam que o botão abre um diálogo. */}
+                {opcao === 'ouvido' && !ouvido && (
+                  <span aria-hidden="true">…</span>
+                )}
+              </span>
             </button>
           )
         })}
