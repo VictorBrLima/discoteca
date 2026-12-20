@@ -6,6 +6,7 @@ import { normalizar } from './texto'
 
 /** O que a regra lê de um ♥ guardado; a `Favorita` do banco serve. */
 export interface FaixaGuardada {
+  albumId: string
   gravacaoId: string
   retrato: { titulo: string }
 }
@@ -30,11 +31,12 @@ function chaveDoTitulo(titulo: string): string {
 
 /**
  * Os ♥ de cada faixa da edição, pelo id da faixa; uma faixa sem ♥ não entra.
- * `favoritas` são as do álbum. Cada ♥ cai numa faixa de mesma gravação ou,
- * se a edição não a tem, na primeira com o mesmo título. Dois ♥ podem cair na
+ * Cada ♥ cai na faixa de mesma gravação, mesmo dado em outro disco; se a
+ * edição não a tem e o ♥ é deste álbum, na primeira com o mesmo título. Dois ♥ podem cair na
  * mesma faixa: tirar o ♥ dela tira os dois.
  */
 export function favoritasNaEdicao<T extends FaixaGuardada>(
+  albumId: string,
   faixas: readonly Faixa[],
   favoritas: readonly T[],
 ): ReadonlyMap<string, T[]> {
@@ -43,7 +45,9 @@ export function favoritasNaEdicao<T extends FaixaGuardada>(
     const titulo = chaveDoTitulo(favorita.retrato.titulo)
     const faixa =
       faixas.find((f) => f.gravacaoId === favorita.gravacaoId) ??
-      faixas.find((f) => chaveDoTitulo(f.titulo) === titulo)
+      (favorita.albumId === albumId
+        ? faixas.find((f) => chaveDoTitulo(f.titulo) === titulo)
+        : undefined)
     if (!faixa) continue
     achadas.set(faixa.faixaId, [
       ...(achadas.get(faixa.faixaId) ?? []),

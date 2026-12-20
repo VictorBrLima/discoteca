@@ -21,7 +21,9 @@ const faixa = (gravacaoId: string, titulo: string): Faixa => ({
   duracao: null,
 })
 
-const guardada = (gravacaoId: string, titulo: string) => ({
+const ALBUM = 'ok-computer'
+const guardada = (gravacaoId: string, titulo: string, albumId = ALBUM) => ({
+  albumId,
   gravacaoId,
   retrato: { titulo },
 })
@@ -31,7 +33,7 @@ const comCoracao = (
   faixas: Faixa[],
   favoritas: ReturnType<typeof guardada>[],
 ) => {
-  const achadas = favoritasNaEdicao(faixas, favoritas)
+  const achadas = favoritasNaEdicao(ALBUM, faixas, favoritas)
   return faixas.filter((f) => achadas.has(f.faixaId)).map((f) => f.titulo)
 }
 
@@ -65,6 +67,7 @@ describe('favoritasNaEdicao (história 39)', () => {
 
   it('com a gravação na edição, o título igual de outra faixa não ganha ♥', () => {
     const achadas = favoritasNaEdicao(
+      ALBUM,
       [faixa('a', 'Introdução'), faixa('b', 'Introdução')],
       [guardada('b', 'Introdução')],
     )
@@ -73,10 +76,17 @@ describe('favoritasNaEdicao (história 39)', () => {
 
   it('pelo título, só a primeira faixa com aquele nome ganha ♥', () => {
     const achadas = favoritasNaEdicao(
+      ALBUM,
       [faixa('a', 'Come Together'), faixa('b', 'Come Together')],
       [guardada('antiga', 'Come Together')],
     )
     expect([...achadas.keys()]).toEqual(['faixa-a'])
+  })
+
+  it('o ♥ de outro disco vale pela gravação, e nunca só pelo título', () => {
+    const deOutro = [guardada('mesma', 'Creep', 'coletanea')]
+    expect(comCoracao([faixa('mesma', 'Creep')], deOutro)).toEqual(['Creep'])
+    expect(comCoracao([faixa('regravada', 'Creep')], deOutro)).toEqual([])
   })
 
   it('uma versão ao vivo ou demo não é a mesma faixa', () => {
@@ -93,7 +103,11 @@ describe('favoritasNaEdicao (história 39)', () => {
       guardada('antiga', 'Airbag'),
       guardada('nova', 'Airbag - Remastered'),
     ]
-    const achadas = favoritasNaEdicao([faixa('nova', 'Airbag')], favoritas)
+    const achadas = favoritasNaEdicao(
+      ALBUM,
+      [faixa('nova', 'Airbag')],
+      favoritas,
+    )
     expect(achadas.get('faixa-nova')).toEqual(favoritas)
   })
 

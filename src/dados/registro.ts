@@ -11,10 +11,12 @@ import {
   notaValida,
   resenhaValida,
 } from '../dominio/registro'
+import { normalizarLinkSpotify } from '../dominio/spotify'
 import type {
   BancoDoUsuario,
   BuscaAberta,
   Escuta,
+  Favorita,
   ItemDaBiblioteca,
   Jornada,
   ModoDaJornada,
@@ -57,6 +59,19 @@ export interface DependenciasDoRegistro {
   persistir?: (() => Promise<boolean>) | undefined
 }
 
+/** A faixa que recebe o ♥: a gravação, com o álbum e a edição de onde veio. */
+export type FaixaParaGuardar = Pick<
+  Favorita,
+  'gravacaoId' | 'albumId' | 'edicaoId' | 'retrato'
+>
+
+/** A edição do link colado e as que o seletor junta com ela. */
+export interface EdicaoDoLink {
+  albumId: string
+  edicaoId: string
+  equivalentes: readonly string[]
+}
+
 export interface Registro {
   registrarEscuta(
     retrato: RetratoDeAlbum,
@@ -74,6 +89,18 @@ export interface Registro {
   ): Promise<{ favorito: boolean; desfazer: Desfazer }>
   /** Sua nota; undefined tira a nota. */
   darNota(retrato: RetratoDeAlbum, nota: Nota | undefined): Promise<Desfazer>
+  /** Dá ♥ à faixa; uma gravação que já tem ♥ fica como está. */
+  favoritarFaixa(faixa: FaixaParaGuardar): Promise<Desfazer>
+  /** Tira os ♥ pelos ids: dois podem cair na mesma faixa. */
+  desfavoritarFaixa(ids: readonly string[]): Promise<Desfazer>
+  /** A edição que o álbum passa a abrir; undefined volta à original. */
+  preferirEdicao(
+    retrato: RetratoDeAlbum,
+    edicaoId: string | undefined,
+  ): Promise<void>
+  /** Guarda o link do Spotify da edição; recusa o que não é de álbum. */
+  colarLink(edicao: EdicaoDoLink, texto: string): Promise<Desfazer>
+  tirarLink(edicao: EdicaoDoLink): Promise<Desfazer>
   alternarArtistaQueroOuvir(
     artistaId: string,
     nome: string,
@@ -118,7 +145,7 @@ export function criarRegistro(
     'persistir' in dependencias
       ? dependencias.persistir
       : persistirNoNavegador()
-  const { biblioteca, escutas, jornadas } = banco
+  const { biblioteca, escutas, jornadas, linksSpotify } = banco
   let pedidoDePersistencia: Promise<void> | undefined
 
   /**
@@ -148,15 +175,18 @@ export function criarRegistro(
       biblioteca?: string[]
       artistas?: string[]
       jornadas?: string[]
+      /** Os da mesma edição: ou voltam todos, ou nenhum. */
+      links?: string[]
     },
   ): Promise<{ resultado: T; desfazer: Desfazer }> {
     const { artistasQueroOuvir: artistas } = banco
-    const tabelas = [escutas, biblioteca, artistas, jornadas]
+    const tabelas = [escutas, biblioteca, artistas, jornadas, linksSpotify]
     const ler = async () => ({
       escutas: await escutas.bulkGet(chaves.escutas ?? []),
       biblioteca: await biblioteca.bulkGet(chaves.biblioteca ?? []),
       artistas: await artistas.bulkGet(chaves.artistas ?? []),
       jornadas: await jornadas.bulkGet(chaves.jornadas ?? []),
+      links: await linksSpotify.bulkGet(chaves.links ?? []),
     })
     const { resultado, antes, depois } = await banco.transaction(
       'rw',
@@ -193,6 +223,15 @@ export function criarRegistro(
           (i) =>
             agoraNoBanco.jornadas[i]?.alteradoEm ===
             depois.jornadas[i]?.alteradoEm,
+        )
+        const linksIntocados = agoraNoBanco.links.every(
+          (link, i) => link?.criadoEm === depois.links[i]?.criadoEm,
+        )
+        await restaurar(
+          linksSpotify,
+          chaves.links ?? [],
+          antes.links,
+          () => linksIntocados,
         )
         await restaurar(
           biblioteca,
@@ -248,6 +287,9 @@ export function criarRegistro(
     }))
     return escuta.nota
   }
+
+  const temCoracao = async (gravacaoId: string) =>
+    (await banco.favoritas.where('gravacaoId').equals(gravacaoId).count()) > 0
 
   function validar(dados: DadosDaEscuta) {
     if (!diaValido(dados.data, '9999-12-31'))
@@ -363,6 +405,69 @@ export function criarRegistro(
       return desfazer
     },
 
+    async favoritarFaixa(faixa) {
+      const id = novoId()
+      const { favoritas } = banco
+      await banco.transaction('rw', favoritas, async () => {
+        if (await temCoracao(faixa.gravacaoId)) return
+        await favoritas.add({ id, ...faixa, criadoEm: agora().toISOString() })
+      })
+      garantirPersistencia()
+      // Sem registro novo, não há o que apagar.
+      return () => favoritas.delete(id)
+    },
+
+    async desfavoritarFaixa(ids) {
+      const { favoritas } = banco
+      const tiradas = await banco.transaction('rw', favoritas, async () => {
+        const achadas = await favoritas.bulkGet([...ids])
+        await favoritas.bulkDelete([...ids])
+        return achadas.filter((f) => f !== undefined)
+      })
+      return () =>
+        banco.transaction('rw', favoritas, async () => {
+          // A faixa pode ter ganhado ♥ de novo no meio.
+          for (const favorita of tiradas)
+            if (!(await temCoracao(favorita.gravacaoId)))
+              await favoritas.put(favorita)
+        })
+    },
+
+    async preferirEdicao(retrato, edicaoId) {
+      await gravar(
+        (instante) =>
+          mudarItem(
+            retrato,
+            instante,
+            ({ edicaoPreferida: _antiga, ...item }) =>
+              edicaoId ? { ...item, edicaoPreferida: edicaoId } : item,
+          ),
+        { biblioteca: [retrato.albumId] },
+      )
+    },
+
+    async colarLink({ albumId, edicaoId, equivalentes }, texto) {
+      const url = normalizarLinkSpotify(texto)
+      if (!url) throw new Error(LINK_INVALIDO)
+      const links = [...new Set([edicaoId, ...equivalentes])]
+      const { desfazer } = await gravar(
+        async (instante) => {
+          await linksSpotify.bulkDelete(links)
+          await linksSpotify.add({ edicaoId, albumId, url, criadoEm: instante })
+        },
+        { links },
+      )
+      return desfazer
+    },
+
+    async tirarLink({ edicaoId, equivalentes }) {
+      const links = [...new Set([edicaoId, ...equivalentes])]
+      const { desfazer } = await gravar(() => linksSpotify.bulkDelete(links), {
+        links,
+      })
+      return desfazer
+    },
+
     async alternarArtistaQueroOuvir(artistaId, nome) {
       const { resultado, desfazer } = await gravar(
         async (instante) => {
@@ -465,13 +570,19 @@ export function criarRegistro(
     },
 
     async atualizarRetratos(retratos) {
-      await banco.transaction('rw', [escutas, biblioteca], async () => {
+      const { favoritas } = banco
+      const tabelas = [escutas, biblioteca, favoritas]
+      await banco.transaction('rw', tabelas, async () => {
         for (const retrato of retratos) {
           await escutas
             .where('albumId')
             .equals(retrato.albumId)
             .modify({ retrato })
           await biblioteca.update(retrato.albumId, { retrato })
+          await favoritas
+            .where('albumId')
+            .equals(retrato.albumId)
+            .modify({ 'retrato.album': retrato })
         }
       })
     },
@@ -487,6 +598,8 @@ const discoGuardado = (d: DiscoDaDiscografia): DiscoDaDiscografia => ({
 })
 
 const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
+const LINK_INVALIDO =
+  'Cole o link de um álbum do Spotify, como https://open.spotify.com/album/…'
 const NOTA_INVALIDA = 'A nota vai de 0 a 5, em meias estrelas.'
 
 /** Sem situação, ♥, nota ou edição preferida, o álbum não está na biblioteca. */

@@ -1,12 +1,17 @@
 // Ouvir no Spotify (histórias 34 e 36; decisões 0020 e 0021): o link direto
-// da edição original ou do mesmo disco relançado. Nunca uma busca: sem link,
-// a tela diz isso.
+// da edição que o usuário escolheu ou, sem escolha, da original ou do mesmo
+// disco relançado (decisão 0024). Nunca uma busca: sem link, a tela diz isso.
 
 import { useQuery } from '@tanstack/react-query'
+import { useEscolhasDoAlbum } from '../dados/consultasDoAlbum'
 import { anoDe } from '../dominio/datas'
-import { edicoesDoAlbum, type EdicaoDoAlbum } from '../dominio/edicoes'
+import {
+  edicaoExibida,
+  edicoesDoAlbum,
+  type EdicaoDoAlbum,
+} from '../dominio/edicoes'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
-import { escolherLinkDoBotao } from '../dominio/spotify'
+import { escolherLinkDoBotao, linkColadoDa } from '../dominio/spotify'
 import { useFontesDaBusca } from './busca/fontes'
 import { IconeTocar } from './icones'
 
@@ -49,6 +54,7 @@ export function OuvirNoSpotify({
     queryKey: ['edicoes', disco.id],
     queryFn: ({ signal }) => musicbrainz.edicoes(disco.id, { signal }),
   })
+  const escolhas = useEscolhasDoAlbum(disco.id)
   // Só depois do link deste: a fila do MusicBrainz atende um por segundo.
   const idSeguinte = seguinte?.id ?? ''
   useQuery({
@@ -73,7 +79,7 @@ export function OuvirNoSpotify({
       </p>
     )
 
-  if (!consulta.data)
+  if (!consulta.data || !escolhas)
     return (
       <p
         role="status"
@@ -83,17 +89,25 @@ export function OuvirNoSpotify({
       </p>
     )
 
-  const { original, maisAntigaComLink } = edicoesDoAlbum(
+  const album = edicoesDoAlbum(
     consulta.data.dado,
     disco.data,
+    escolhas.edicaoPreferida,
   )
+  const exibida = edicaoExibida(album, escolhas.edicaoPreferida)
   const escolha =
-    original &&
-    escolherLinkDoBotao({ exibida: original, original, maisAntigaComLink })
+    exibida &&
+    escolherLinkDoBotao({
+      ...album,
+      exibida,
+      colado: linkColadoDa(exibida, escolhas.linksColados),
+    })
   if (!escolha)
     return (
       <p className={FRASE}>
-        O MusicBrainz não tem o link deste disco no Spotify.
+        {exibida === album.original
+          ? 'O MusicBrainz não tem o link deste disco no Spotify.'
+          : 'A edição que você escolheu não tem link no Spotify.'}
       </p>
     )
 

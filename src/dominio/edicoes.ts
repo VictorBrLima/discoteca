@@ -264,3 +264,14 @@ export function nomeDaEdicao(
     .filter(Boolean)
     .join('')
 }
+
+/** A opção que a edição `id` ocupa no seletor; sem ela, a original. */
+export function edicaoExibida(
+  album: Pick<ReturnType<typeof edicoesDoAlbum>, 'original' | 'seletor'>,
+  id: string | null | undefined,
+): OpcaoDeEdicao | null {
+  return (
+    album.seletor.find((o) => id != null && o.equivalentes.includes(id)) ??
+    album.original
+  )
+}
