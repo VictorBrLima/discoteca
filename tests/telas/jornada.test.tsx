@@ -621,6 +621,40 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     expect(await coluna()).toHaveTextContent('O link abre o remaster de 2007.')
   })
 
+  it('a edição preferida e o link colado valem no cabeçalho e na aba (decisão 0024)', async () => {
+    // A edição especial de 2017 (OKNOTOK) e o link dela no MusicBrainz.
+    const OKNOTOK = 'd7881c68-914a-4da3-8a7d-be89f0201307'
+    const retrato = {
+      albumId: OK_COMPUTER,
+      titulo: 'OK Computer',
+      artista: 'Radiohead',
+      artistaId: RADIOHEAD,
+      ano: 1997,
+    }
+    await comecar()
+    await ouvir(PABLO_HONEY, THE_BENDS)
+    await registro.preferirEdicao(retrato, OKNOTOK)
+    const usuario = abrir()
+    const link = { name: 'Ouvir no Spotify: OK Computer' }
+    const noCabecalho = async () =>
+      within(await coluna()).findByRole('link', link)
+    const daEspecial = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
+    expect(await noCabecalho()).toHaveAttribute('href', daEspecial)
+
+    const colado = 'https://open.spotify.com/album/CCCCCCCCCCCCCCCCCCCCCC'
+    await registro.colarLink(
+      { albumId: OK_COMPUTER, edicaoId: OKNOTOK, equivalentes: [] },
+      colado,
+    )
+    await waitFor(async () =>
+      expect(await noCabecalho()).toHaveAttribute('href', colado),
+    )
+    await usuario.click(screen.getByRole('tab', { name: 'Jornada' }))
+    expect(
+      await within(await painel('Jornada')).findByRole('link', link),
+    ).toHaveAttribute('href', colado)
+  })
+
   it('sem link no MusicBrainz, diz isso e não mostra botão nem busca', async () => {
     await comecar()
     abrir()
