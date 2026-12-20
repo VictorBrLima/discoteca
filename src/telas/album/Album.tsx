@@ -215,7 +215,7 @@ function EdicaoEOuvir({
   }
 
   return (
-    <div className="col-start-2 grid min-w-0 gap-3 max-[760px]:col-span-full max-[760px]:col-start-1">
+    <div className="col-start-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 max-[760px]:col-span-full max-[760px]:col-start-1">
       <div className="flex flex-wrap items-center gap-3">
         {!consulta.error && (
           <EdicaoExibida
