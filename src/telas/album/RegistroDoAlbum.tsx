@@ -8,12 +8,23 @@ import type { RetratoDeAlbum } from '../../dados/banco'
 import { useJornada } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
+import { Faixas } from './Faixas'
 import { JornadaLateral } from './JornadaLateral'
 import { SituacaoDoAlbum } from './SituacaoDoAlbum'
 import { SuaEscuta } from './SuaEscuta'
 
-/** Abaixo da faixa: a jornada lateral e o que o usuário guarda do disco. */
-export function RegistroDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
+/**
+ * Abaixo da faixa: a jornada lateral, o que o usuário guarda do disco e as
+ * faixas.
+ */
+export function RegistroDoAlbum({
+  retrato,
+  data,
+}: {
+  retrato: RetratoDeAlbum
+  /** O primeiro lançamento do álbum, que escolhe a edição original. */
+  data?: string | null
+}) {
   const { albumId, titulo, artistaId } = retrato
   const jornada = useJornada(artistaId)
   const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
@@ -48,7 +59,7 @@ export function RegistroDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
           aoRegistrar={registrar}
           titulo={tituloDaSituacao}
         />
-        <div className="pt-8">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(320px,400px)] items-start gap-x-10 gap-y-12 pt-8 max-[1180px]:grid-cols-[minmax(0,1fr)]">
           <SuaEscuta
             nota={{
               albumId,
@@ -63,6 +74,7 @@ export function RegistroDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
               setAberta({ modo: 'editar', retrato, escuta })
             }
           />
+          <Faixas disco={{ id: albumId, data }} retrato={retrato} />
         </div>
       </div>
       {aberta && (

@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
 import { Cache } from '../../src/api/cache'
@@ -22,6 +22,9 @@ import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
+import faixasDe1997 from '../fixtures/musicbrainz/faixas-ok-computer.json'
+import faixasDe2016 from '../fixtures/musicbrainz/faixas-ok-computer-digital-2016.json'
+import faixasOknotok from '../fixtures/musicbrainz/faixas-ok-computer-oknotok.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 
@@ -54,6 +57,14 @@ beforeEach(() => {
     ),
     http.get('https://musicbrainz.org/ws/2/release', () =>
       HttpResponse.json(edicoesOkComputer),
+    ),
+    // As gravadas; a edição sem resposta gravada não tem faixas.
+    http.get('https://musicbrainz.org/ws/2/release/:id', ({ params }) =>
+      HttpResponse.json(
+        [faixasDe1997, faixasDe2016, faixasOknotok].find(
+          (edicao) => edicao.id === params.id,
+        ) ?? { id: params.id, title: 'OK Computer', media: [] },
+      ),
     ),
     http.get('https://query.wikidata.org/sparql', () =>
       HttpResponse.json({ results: { bindings: [] } }),
@@ -719,5 +730,143 @@ describe('retrato do álbum', () => {
     await screen.findByRole('link', { name: 'Outro' })
     await seletor()
     expect((await guardado())?.retrato.artistaId).toBe('outro')
+  })
+})
+
+describe('faixas (histórias 33, 38 e 39)', () => {
+  const faixas = () => regiao('Faixas')
+  const linhas = async () => {
+    const secao = await faixas()
+    return waitFor(() => within(secao).getAllByRole('listitem'))
+  }
+  const coracao = (titulo: string) =>
+    screen.findByRole('button', { name: `Favoritar ${titulo}` })
+  const LET_DOWN = faixasDe1997.media[0].tracks[4]
+  const LIFT = faixasOknotok.media[1].tracks.find((t) => t.title === 'Lift')!
+
+  it('mostra as faixas da original, com número, título, duração e o total', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    const lista = await linhas()
+    expect(lista).toHaveLength(12)
+    expect(lista[0]).toHaveTextContent(/^1\s*Airbag\s*4:44/)
+    expect(await faixas()).toHaveTextContent('53 min')
+    expect(within(await faixas()).queryByText(/^Disco 1/)).toBeNull()
+  })
+
+  it('o ♥ guarda a gravação, com o álbum e a edição, e tem Desfazer', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await coracao('Let Down'))
+    await waitFor(async () =>
+      expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(await banco.favoritas.toArray()).toEqual([
+      expect.objectContaining({
+        gravacaoId: LET_DOWN.recording.id,
+        albumId: OK_COMPUTER,
+        edicaoId: ORIGINAL,
+        retrato: { titulo: 'Let Down', posicao: '1.5', album: RETRATO },
+      }),
+    ])
+    expect(await faixas()).toHaveTextContent('1 favorita')
+
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () => expect(await banco.favoritas.count()).toBe(0))
+    expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('o ♥ dado numa edição aparece em outra com a mesma gravação, e sai das duas', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await coracao('Let Down'))
+    await waitFor(async () => expect(await banco.favoritas.count()).toBe(1))
+    await usuario.selectOptions(
+      await seletor(),
+      'Edição especial (digital, 2017), 23 faixas',
+    )
+    await waitFor(async () => expect(await linhas()).toHaveLength(23))
+    expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'true')
+    expect(await coracao('Lift')).toHaveAttribute('aria-pressed', 'false')
+
+    await usuario.click(await coracao('Let Down'))
+    await waitFor(async () => expect(await banco.favoritas.count()).toBe(0))
+  })
+
+  it('um ♥ dado à mesma gravação em outro disco também aparece', async () => {
+    await registro.favoritarFaixa({
+      gravacaoId: LET_DOWN.recording.id,
+      albumId: 'coletanea',
+      edicaoId: 'edicao-da-coletanea',
+      retrato: {
+        titulo: 'Let Down',
+        posicao: '1.1',
+        album: { ...RETRATO, albumId: 'coletanea' },
+      },
+    })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await waitFor(async () =>
+      expect(await coracao('Let Down')).toHaveAttribute('aria-pressed', 'true'),
+    )
+  })
+
+  it('numa edição de dois discos, cada um tem o seu título', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}?edicao=${OKNOTOK}`)
+    const secao = await faixas()
+    expect(
+      await within(secao).findByRole('heading', { name: 'Disco 2' }),
+    ).toBeInTheDocument()
+    expect(
+      within(within(secao).getByRole('list', { name: 'Disco 2' })).getAllByRole(
+        'listitem',
+      ),
+    ).toHaveLength(11)
+  })
+
+  it('?faixa= destaca a faixa e a traz à vista uma vez só', async () => {
+    const rolar = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const usuario = abrirApp(
+      `#/album/${OK_COMPUTER}?edicao=${OKNOTOK}&faixa=${LIFT.recording.id}`,
+    )
+    const destacada = () =>
+      waitFor(async () => {
+        const atual = (await linhas()).filter((li) =>
+          li.hasAttribute('aria-current'),
+        )
+        expect(atual).toHaveLength(1)
+        return atual[0]
+      })
+    expect(await destacada()).toHaveTextContent('Lift')
+    expect(rolar.mock.contexts).toEqual([await destacada()])
+    await usuario.click(await coracao('Lift'))
+    await waitFor(async () =>
+      expect(await coracao('Lift')).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(rolar).toHaveBeenCalledOnce()
+    rolar.mockRestore()
+  })
+
+  it('com as faixas fora do ar, o resto da página fica e dá para tentar de novo', async () => {
+    let fora = true
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release/:id', () =>
+        fora
+          ? new HttpResponse(null, { status: 503 })
+          : HttpResponse.json(faixasDe1997),
+      ),
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const deNovo = await within(await faixas()).findByRole('button', {
+      name: 'Tentar de novo',
+    })
+    expect(await regiao('Sua escuta')).toBeInTheDocument()
+    fora = false
+    await usuario.click(deNovo)
+    expect(await linhas()).toHaveLength(12)
+  })
+
+  it('uma edição sem faixas no MusicBrainz diz isso', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.selectOptions(await seletor(), 'Original (MiniDisc, 1997)')
+    expect(
+      await screen.findByText('O MusicBrainz não tem as faixas desta edição.'),
+    ).toBeInTheDocument()
   })
 })

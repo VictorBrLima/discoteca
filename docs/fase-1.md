@@ -470,7 +470,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 **Retratos**
 - **Retrato de álbum:** título, artista, `artistaId`, ano original e `albumId`. A capa vem do Cover Art Archive pelo release group.
-- **Retrato de faixa:** título, posição e o retrato do álbum.
+- **Retrato de faixa:** título, posição (disco e faixa, como “2.5”) e o retrato do álbum.
 - São cópias para exibir sem rede, gravadas quando o registro é criado e atualizadas sempre que o app recarrega o álbum. A fonte continua sendo o MusicBrainz, e vale o dado mais novo.
 - A jornada guarda a lista de discos do artista, atualizada ao recarregar a discografia. O próximo disco e o progresso são calculados na leitura, com as escutas e as situações do momento. Assim o “Continue sua jornada” do Início não depende da rede ([0021](decisoes/0021-jornada-na-f1-8.md)).
 

@@ -20,6 +20,7 @@ export interface RetratoDeAlbum {
 /** Cópia da faixa para exibir sem rede. */
 export interface RetratoDeFaixa {
   titulo: string
+  /** O disco e a faixa nele: "2.5" é a quinta do disco 2. */
   posicao: string
   album: RetratoDeAlbum
 }

@@ -31,9 +31,9 @@ function chaveDoTitulo(titulo: string): string {
 
 /**
  * Os ♥ de cada faixa da edição, pelo id da faixa; uma faixa sem ♥ não entra.
- * Cada ♥ cai na faixa de mesma gravação, mesmo dado em outro disco; se a
- * edição não a tem e o ♥ é deste álbum, na primeira com o mesmo título. Dois ♥ podem cair na
- * mesma faixa: tirar o ♥ dela tira os dois.
+ * Cada ♥ cai nas faixas de mesma gravação, mesmo dado em outro disco; se a
+ * edição não a tem e o ♥ é deste álbum, na primeira com o mesmo título. Dois ♥
+ * podem cair na mesma faixa: tirar o ♥ dela tira os dois.
  */
 export function favoritasNaEdicao<T extends FaixaGuardada>(
   albumId: string,
@@ -43,16 +43,15 @@ export function favoritasNaEdicao<T extends FaixaGuardada>(
   const achadas = new Map<string, T[]>()
   for (const favorita of favoritas) {
     const titulo = chaveDoTitulo(favorita.retrato.titulo)
-    const faixa =
-      faixas.find((f) => f.gravacaoId === favorita.gravacaoId) ??
-      (favorita.albumId === albumId
+    const daGravacao = faixas.filter(
+      (f) => f.gravacaoId === favorita.gravacaoId,
+    )
+    const peloTitulo =
+      daGravacao.length === 0 && favorita.albumId === albumId
         ? faixas.find((f) => chaveDoTitulo(f.titulo) === titulo)
-        : undefined)
-    if (!faixa) continue
-    achadas.set(faixa.faixaId, [
-      ...(achadas.get(faixa.faixaId) ?? []),
-      favorita,
-    ])
+        : undefined
+    for (const { faixaId } of peloTitulo ? [peloTitulo] : daGravacao)
+      achadas.set(faixaId, [...(achadas.get(faixaId) ?? []), favorita])
   }
   return achadas
 }

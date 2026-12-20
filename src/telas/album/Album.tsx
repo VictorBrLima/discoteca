@@ -83,7 +83,12 @@ function PaginaDoAlbum({ id }: { id: string }) {
   return (
     <>
       <CabecalhoDoAlbum id={id} album={album} />
-      {album && <RegistroDoAlbum retrato={retratoDoAlbum(id, album)} />}
+      {album && (
+        <RegistroDoAlbum
+          retrato={retratoDoAlbum(id, album)}
+          data={album['first-release-date']}
+        />
+      )}
     </>
   )
 }

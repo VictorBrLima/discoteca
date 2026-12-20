@@ -54,7 +54,12 @@ export interface EdicaoComFaixasMB {
   id: string
   title: string
   date?: string
-  media: Array<{ position: number; format?: string | null; tracks: FaixaMB[] }>
+  media: Array<{
+    position: number
+    format?: string | null
+    /** Ausente quando o MusicBrainz não lista as faixas (um DVD, por exemplo). */
+    tracks?: FaixaMB[]
+  }>
 }
 
 /** Um artista da busca (`artist?query=`), com os campos da linha de resultado. */

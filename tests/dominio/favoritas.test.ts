@@ -74,6 +74,13 @@ describe('favoritasNaEdicao (história 39)', () => {
     expect([...achadas.keys()]).toEqual(['faixa-b'])
   })
 
+  it('a mesma gravação duas vezes na edição ganha o ♥ nas duas', () => {
+    const [a, b] = [faixa('a', 'Airbag'), faixa('a', 'Airbag')]
+    b.faixaId = 'faixa-repetida'
+    const achadas = favoritasNaEdicao(ALBUM, [a, b], [guardada('a', 'Airbag')])
+    expect([...achadas.keys()]).toEqual(['faixa-a', 'faixa-repetida'])
+  })
+
   it('pelo título, só a primeira faixa com aquele nome ganha ♥', () => {
     const achadas = favoritasNaEdicao(
       ALBUM,
