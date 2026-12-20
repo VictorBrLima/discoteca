@@ -14,6 +14,7 @@ Regras de julgamento para a revisão. As regras mecânicas ficam no `npm run che
 - **Entrada montada no próprio teste isola um caso;** a regra também tem pelo menos um caso sobre fixture gravada. Objetos criados dentro do `it` ou por um auxiliar do arquivo de teste não são fixtures.
 - **O valor esperado vem da especificação ou de um exemplo real**, nunca recalculado do jeito que o código calcula. Numa regra migrada sem mudança do protótipo, o esperado pode vir da função do protótipo rodada sobre a fixture, e um comentário no teste diz isso.
 - **Um teste de "não aparece" parte da tela com o item visível** e confere que ele some depois da ação. Se o item nunca chega a aparecer no caso, o teste espera antes a resposta que o traria. Sem isso, ele passa só porque conferiu cedo demais (aconteceu com as Primeiras impressões, na F1-8).
+- **O que chega depois é conferido dentro de `waitFor`, buscando o elemento de novo.** O foco muda num efeito, logo depois de o título aparecer; e o `findBy` devolve o elemento daquele momento, que a tela pode trocar por outro igual quando o carregamento termina. Dois testes da jornada falhavam de vez em quando por isso (F1-9a). Um teste que falha às vezes é repetido e explicado, não só rodado de novo.
 
 ## Domínio
 
@@ -29,6 +30,7 @@ Regras de julgamento para a revisão. As regras mecânicas ficam no `npm run che
 
 - **O Desfazer volta só o que a própria ação mudou**, nunca o registro inteiro. Com mais de um aviso na tela, um teste desfaz primeiro a ação mais antiga e confere que a mais nova continua (na F1-7, desfazer a nota levaria junto o ♥ dado depois). Se outra ação, mesmo automática, grava no mesmo registro, um teste a executa entre a ação e o Desfazer (na F1-8, desfazer a troca de modo devolvia a lista de discos antiga).
 - **Uma gravação não espera um pedido ao navegador nem à pessoa**, como a permissão de armazenamento persistente. O pedido corre à parte, e a falha dele não impede o registro.
+- **A tela que muda antes de o banco responder volta ao que o banco tem,** nunca a um valor lembrado, quando a gravação falha ou é desfeita. Um teste dá dois toques em que o segundo falha, e outro muda o dado por fora antes do Desfazer (na F1-9a, as estrelas mostravam "Sem nota" com a nota guardada).
 - **Uma promessa guardada para reuso é descartada quando falha.** Senão, a falha vale até a página ser recarregada.
 
 ## Rede
@@ -38,6 +40,7 @@ Regras de julgamento para a revisão. As regras mecânicas ficam no `npm run che
 ## Textos
 
 - Todo texto visível fica em português do Brasil, inclusive `aria-label`, `alt`, `title` e mensagens de erro mostradas ao usuário.
+- **Numa gravação que falha, só a mensagem de `RecusaDoRegistro` vai direto para a tela.** As do navegador e do Dexie vêm em inglês: nesses casos, a tela usa uma frase própria (`textoDaFalha`, em `src/dados/registro.ts`).
 
 ## Decisões
 
