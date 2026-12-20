@@ -101,7 +101,7 @@ function NotaDeAgora(entrada: EntradaDaNota) {
           {valor === undefined ? 'Sem nota' : textoDaNota(valor)}
         </output>
         {/* Com o toque, o 0 e a nota vazia não têm estrela para tocar. */}
-        <span className="flex">
+        <span className="-ml-3 flex">
           {valor !== 0 && (
             <button type="button" onClick={() => escolher(0)} className={TEXTO}>
               Dar 0
@@ -156,14 +156,20 @@ function Historico({
       aria-labelledby={`${id}-titulo`}
       className="mt-8 border-t border-linha pt-6"
     >
-      <h3
-        ref={titulo}
-        id={`${id}-titulo`}
-        tabIndex={-1}
-        className="tipo-titulo outline-none"
-      >
-        Suas escutas
-      </h3>
+      <div className="flex items-baseline gap-3">
+        <h3
+          ref={titulo}
+          id={`${id}-titulo`}
+          tabIndex={-1}
+          className="tipo-titulo outline-none"
+        >
+          Suas escutas
+        </h3>
+        {/* A lista rola por dentro: o total diz que há mais do que aparece. */}
+        {escutas.length > 1 && (
+          <p className="text-sm text-tinta-suave">{escutas.length} no total</p>
+        )}
+      </div>
       {escutas.length === 0 ? (
         <p className="mt-2 text-tinta-suave">
           Nenhuma escuta ainda. Registre a primeira quando terminar de ouvir.

@@ -44,10 +44,18 @@ export function JornadaLateral({
         left: item.offsetLeft - (fileira.clientWidth - item.offsetWidth) / 2,
         behavior: 'instant',
       })
-      const altura = coluna.current?.clientHeight ?? 0
-      coluna.current?.scrollTo({
+      const { current: lateral } = coluna
+      if (!lateral) return
+      // Ao abrir, a faixa empurra a coluna para baixo: só parte dela aparece.
+      const daJanela = window.innerHeight - lateral.getBoundingClientRect().top
+      const visivel = Math.min(lateral.clientHeight, daJanela)
+      const topo = fileira.offsetTop + item.offsetTop
+      lateral.scrollTo({
+        // Já à vista no começo da lista, a lista fica no começo.
         top:
-          fileira.offsetTop + item.offsetTop - (altura - item.offsetHeight) / 2,
+          topo + item.offsetHeight <= visivel
+            ? 0
+            : topo - (visivel - item.offsetHeight) / 2,
         behavior: 'instant',
       })
     }
@@ -159,7 +167,9 @@ function Disco({
           {disco.titulo}
         </span>{' '}
         <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[13px] text-tinta-suave">
-          {disco.tipo !== 'estudio' && <span>{nomeDoTipo(disco.tipo)} ·</span>}
+          {disco.tipo !== 'estudio' && (
+            <span className="w-full">{nomeDoTipo(disco.tipo)}</span>
+          )}
           {embaixo}
         </span>
       </span>

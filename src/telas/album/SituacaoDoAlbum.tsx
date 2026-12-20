@@ -62,7 +62,7 @@ export function SituacaoDoAlbum({
               aria-disabled={ouvido || undefined}
               aria-describedby={ouvido ? `${id}-nota` : undefined}
               onClick={() => tocar(opcao)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-medium transition-colors max-[760px]:px-3 ${
+              className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-medium whitespace-nowrap transition-colors max-[760px]:px-3 max-[340px]:gap-1.5 max-[340px]:px-2 max-[340px]:text-[15px] ${
                 marcada
                   ? 'border-destaque bg-superficie-elevada text-tinta'
                   : ouvido

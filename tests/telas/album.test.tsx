@@ -583,6 +583,7 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     await waitFor(() =>
       expect(within(historico).getAllByRole('listitem')).toHaveLength(2),
     )
+    expect(historico).toHaveTextContent('2 no total')
     const [nova, primeira] = within(historico).getAllByRole('listitem')
     expect(nova).toHaveTextContent('2 mar 2026')
     expect(nova).toHaveTextContent('Reescuta')
