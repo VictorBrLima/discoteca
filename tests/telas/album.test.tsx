@@ -250,7 +250,7 @@ describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
 
     // Sem link no MusicBrainz; a original abre a do mesmo disco em digital.
     const miniDisc = 'Original (MiniDisc, 1997)'
-    const semLink = `${miniDisc} · sem link no Spotify`
+    const semLink = `${miniDisc} · sem link`
     await usuario.selectOptions(campo, semLink)
     await usuario.click(
       await screen.findByRole('button', { name: 'Colar o link' }),
@@ -381,7 +381,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await usuario.selectOptions(
       await seletor(),
-      'Original (MiniDisc, 1997) · sem link no Spotify',
+      'Original (MiniDisc, 1997) · sem link',
     )
     expect(
       await screen.findByText('Esta edição não tem link no Spotify.'),
@@ -916,7 +916,7 @@ describe('faixas (histórias 33, 38 e 39)', () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await usuario.selectOptions(
       await seletor(),
-      'Original (MiniDisc, 1997) · sem link no Spotify',
+      'Original (MiniDisc, 1997) · sem link',
     )
     expect(
       await screen.findByText('O MusicBrainz não tem as faixas desta edição.'),

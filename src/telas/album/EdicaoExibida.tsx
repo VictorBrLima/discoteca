@@ -30,7 +30,7 @@ export function EdicaoExibida({
     lista.map((opcao) => (
       <option key={opcao.edicao.id} value={opcao.edicao.id}>
         {nomeDaEdicao(opcao, original ?? null)}
-        {semLink.includes(opcao) && ' · sem link no Spotify'}
+        {semLink.includes(opcao) && ' · sem link'}
       </option>
     ))
   return (

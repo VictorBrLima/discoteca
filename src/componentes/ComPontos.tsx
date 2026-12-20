@@ -6,10 +6,10 @@
 export function ComPontos({ texto }: { texto: string }) {
   return (
     <span className="block overflow-x-clip">
-      <span className="-ml-[1em] flex flex-wrap">
+      <span className="-ml-[0.8em] flex flex-wrap">
         {texto.split(' · ').map((parte, i) => (
           <span key={parte}>
-            <span className="inline-block w-[1em] text-center">
+            <span className="inline-block w-[0.8em] text-center">
               {i > 0 && ' · '}
             </span>
             {parte}

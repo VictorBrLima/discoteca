@@ -409,7 +409,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - **Edição original de um álbum:** entre as edições com status Official (se não houver nenhuma, entre todas) e sem marca de reedição, a que tem a data do primeiro lançamento do álbum; sem ela, a mais antiga. Se nenhuma estiver sem marca, a mais antiga de todas ([0024](decisoes/0024-pagina-do-album.md)).
   - Empate de data: vence a que tem link do Spotify, depois a ordem do MusicBrainz.
   - O seletor junta edições equivalentes: o mesmo disco, por formato e número de faixas; as outras, também por ano. Links diferentes do Spotify nunca se juntam.
-  - O seletor agrupa as opções (Originais, Remasters, Reedições, Edições especiais) e marca com “sem link no Spotify” as que o botão não teria como abrir, pela mesma regra dele.
+  - O seletor agrupa as opções (Originais, Remasters, Reedições, Edições especiais) e marca com “sem link” as que o botão não teria como abrir, pela mesma regra dele.
   - O seletor mostra até 30 opções. A original, a preferida e as que têm link ficam sempre.
 - **Datas:**
   - Datas parciais completam para o primeiro dia: “1997” vale 1997-01-01.

@@ -303,7 +303,7 @@ Cantos levemente arredondados e consistentes: 6px em botões, campos, cards, men
 ### Inputs / Fields
 - **Style:** fundo de superfície, contorno de controle, 6px, 40px de altura (seletores, 44px, com seta de 20px à direita).
 - **Focus:** a borda passa à cor de destaque, além do contorno de foco.
-- **Seletor de edição:** no cabeçalho do Álbum, um seletor padrão que mostra a edição inteira, com Ouvir no Spotify ao lado (embaixo, no celular); dentro da faixa, com fundo cobalto fundo e borda cobalto claro. Tem o rótulo "Edição" à esquerda, agrupa as opções (Originais, Remasters, Reedições, Edições especiais) e marca com "sem link no Spotify" as que o botão não teria como abrir.
+- **Seletor de edição:** no cabeçalho do Álbum, um seletor padrão que mostra a edição inteira, com Ouvir no Spotify ao lado (embaixo, no celular); dentro da faixa, com fundo cobalto fundo e borda cobalto claro. Tem o rótulo "Edição" à esquerda, agrupa as opções (Originais, Remasters, Reedições, Edições especiais) e marca com "sem link" as que o botão não teria como abrir.
 - **Erro num campo da faixa:** borda de 2px em tinta e, embaixo, o ícone de alerta com a mensagem em peso 600. A cor de erro não tem contraste sobre o cobalto.
 
 ### Navigation

@@ -127,7 +127,7 @@ export function LinkDoSpotify({
           onChange={(evento) => setTexto(evento.target.value)}
           aria-invalid={erro !== undefined}
           aria-describedby={`${id}-ajuda`}
-          className={`h-11 min-w-0 flex-[1_1_240px] rounded-md bg-superficie px-3 text-tinta focus:border-destaque ${erro ? 'border-2 border-tinta' : 'border border-contorno'}`}
+          className={`h-11 min-w-0 flex-[1_1_240px] rounded-md bg-superficie px-3 text-tinta ${erro ? 'border-2 border-tinta' : 'border border-contorno focus:border-destaque'}`}
         />
         <button
           type="submit"
