@@ -308,6 +308,119 @@ describe('Continue sua jornada (história 80)', () => {
   })
 })
 
+describe('Quero ouvir (história 79, decisão 0026)', () => {
+  const disco = (titulo: string, artista = 'Pixies') => ({
+    albumId: `disco-${titulo}`,
+    titulo,
+    artista,
+    artistaId: `id-${artista}`,
+    ano: 1989,
+  })
+  // A ordem sai da hora da gravação, em milissegundos.
+  const umInstante = () => new Promise((r) => setTimeout(r, 3))
+  const queroDiscos = async (...titulos: string[]) => {
+    for (const titulo of titulos) {
+      await registro.definirSituacao(disco(titulo), 'quero-ouvir')
+      await umInstante()
+    }
+  }
+  const fileira = async () =>
+    within(await screen.findByRole('region', { name: 'Quero ouvir' }))
+  const nomes = async () =>
+    (await fileira()).getAllByRole('link').map((link) => link.textContent)
+
+  it('discos e artistas juntos, o mexido por último primeiro, cada um com o seu link', async () => {
+    await queroDiscos('Doolittle')
+    await registro.alternarArtistaQueroOuvir('id-Björk', 'Björk')
+    await umInstante()
+    await queroDiscos('Bossanova')
+    abrir()
+    const links = (await fileira()).getAllByRole('link')
+    expect(links).toHaveLength(3)
+    // O nome acessível: as iniciais no círculo do artista são decorativas.
+    expect(links[0]).toHaveAccessibleName('Bossanova Pixies · 1989')
+    expect(links[1]).toHaveAccessibleName('Björk Artista')
+    expect(links[2]).toHaveAccessibleName('Doolittle Pixies · 1989')
+    expect(links[0]).toHaveAttribute('href', '#/album/disco-Bossanova')
+    expect(links[1]).toHaveAttribute('href', '#/artista/id-Björk')
+  })
+
+  it('passando de seis, mostra o resto num toque, e o foco segue', async () => {
+    await queroDiscos('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H')
+    const usuario = abrir()
+    expect(await nomes()).toHaveLength(6)
+    await usuario.click(
+      (await fileira()).getByRole('button', { name: 'Mostrar todos os 8' }),
+    )
+    expect(await nomes()).toHaveLength(8)
+    await waitFor(async () =>
+      expect(
+        (await fileira()).getByRole('link', { name: /^B / }),
+      ).toHaveFocus(),
+    )
+    expect((await fileira()).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('com seis, não há botão', async () => {
+    await queroDiscos('A', 'B', 'C', 'D', 'E', 'F')
+    abrir()
+    expect(await nomes()).toHaveLength(6)
+    expect((await fileira()).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('o disco sai da fileira quando é ouvido, e ela some quando fica vazia', async () => {
+    await queroDiscos('Doolittle')
+    abrir()
+    expect(await nomes()).toHaveLength(1)
+    await registro.registrarEscuta(disco('Doolittle'), { data: '2026-12-01' })
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('region', { name: 'Quero ouvir' }),
+      ).not.toBeInTheDocument(),
+    )
+  })
+
+  it('com jornadas, fica entre as em andamento e as completas', async () => {
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.map((d) => d.id))
+    await comecarOutra('Air')
+    await queroDiscos('Doolittle')
+    abrir()
+    await fileira()
+    expect(
+      screen
+        .getAllByRole('region')
+        .map((r) => within(r).getAllByRole('heading')[0].textContent),
+    ).toEqual(['Continue sua jornada', 'Quero ouvir', 'Jornada completa'])
+  })
+
+  it('sem jornada, vem antes dos passos do ritual', async () => {
+    await queroDiscos('Doolittle')
+    abrir()
+    const titulo = (await fileira()).getByRole('heading', { level: 2 })
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Disco por disco' }),
+    ).toBeInTheDocument()
+    expect(
+      titulo.compareDocumentPosition(
+        screen.getByRole('heading', { name: 'Escolha um artista' }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('só com jornadas completas, vem depois delas', async () => {
+    await comecarOutra('Air')
+    await ouvir(['disco-Air'])
+    await queroDiscos('Doolittle')
+    abrir()
+    await fileira()
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual([
+      'Jornada completa',
+      'Quero ouvir',
+    ])
+  })
+})
+
 describe('busca com jornada', () => {
   it('acha o artista da jornada que não está no índice', async () => {
     await comecarOutra('Banda do Bairro')
