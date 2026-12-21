@@ -53,6 +53,21 @@ test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
   await expect(voceECritica).toBeVisible()
   await expect(ouvir).toHaveAttribute('href', LINK_OKNOTOK)
   await expect(letDown).toHaveAttribute('aria-pressed', 'true')
+
+  // Dali ao estudo completo, e de volta ao álbum.
+  await page
+    .getByRole('region', { name: 'Na época' })
+    .getByRole('link', { name: 'Ler o estudo completo' })
+    .click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sobre OK Computer' }),
+  ).toBeFocused()
+  await page.getByRole('link', { name: /Wikipedia/ }).waitFor()
+  await page
+    .getByRole('button', { name: /Voltar/ })
+    .first()
+    .click()
+
   await page.getByRole('tab', { name: 'Sua escuta' }).click()
   await expect(nota).toHaveAttribute('aria-valuetext', '5 de 5 estrelas')
   await expect(

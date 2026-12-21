@@ -3,6 +3,7 @@
 // cliente acrescenta o Api-User-Agent e o origin=* (decisão 0014).
 
 import type { Cliente, Pedido, Resultado } from './cliente'
+import type { ArtigosDaWikipedia } from './wikidata'
 
 export type Idioma = 'pt' | 'en'
 
@@ -59,3 +60,21 @@ export function criarWikipedia(cliente: Cliente) {
 }
 
 export type Wikipedia = ReturnType<typeof criarWikipedia>
+
+/**
+ * O artigo em português ou, sem ele, em inglês (história 62); null sem
+ * nenhum. Um artigo em português que volta sem texto cede a vez ao inglês.
+ */
+export async function extratoPreferido(
+  wikipedia: Wikipedia,
+  artigos: ArtigosDaWikipedia,
+  opcoes: Opcoes = {},
+): Promise<(ExtratoDaWikipedia & { idioma: Idioma }) | null> {
+  for (const idioma of ['pt', 'en'] as const) {
+    const titulo = artigos[idioma]
+    if (!titulo) continue
+    const { dado } = await wikipedia.extrato(idioma, titulo, opcoes)
+    if (dado) return { ...dado, idioma }
+  }
+  return null
+}

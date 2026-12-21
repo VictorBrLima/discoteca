@@ -169,20 +169,25 @@ export function CriticaTrancada({
   albumId,
   titulo,
   aoRevelar,
+  nivel: Titulo = 'h3',
 }: {
   albumId: string
   titulo: string
   aoRevelar: () => void
+  /** O título do bloco, pelo lugar dele na página. */
+  nivel?: 'h2' | 'h3'
 }) {
   const [confirmando, setConfirmando] = useState(false)
   return (
     <div className="flex items-start gap-3.5 rounded-md border border-dashed border-contorno px-5 py-5">
       <IconeCadeado className="mt-0.5 size-5 flex-none text-destaque" />
       <div className="min-w-0">
-        <h3 className="tipo-titulo">A crítica abre depois da sua escuta</h3>
+        <Titulo className="tipo-titulo">
+          A crítica abre depois da sua escuta
+        </Titulo>
         <p className="mt-1.5 text-tinta-suave">
           Sua opinião vem primeiro. Registre uma escuta para ver as notas da
-          crítica, a do público e os prêmios.
+          crítica, a do público, os prêmios e o estudo do disco.
         </p>
         <button
           type="button"
@@ -248,8 +253,8 @@ function ConfirmarRevelacao({
         Revelar a crítica de {titulo}?
       </h2>
       <p id={`${id}-texto`} className="mt-2 text-tinta-suave">
-        As notas e os prêmios vão aparecer antes da sua opinião. Vale só para
-        este disco, e não dá para esconder de novo.
+        As notas, os prêmios e o estudo vão aparecer antes da sua opinião. Vale
+        só para este disco, e não dá para esconder de novo.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <button

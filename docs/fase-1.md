@@ -265,6 +265,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   | `#/artista/<mbid>` | Artista, na aba escolhida pelas histórias 18 e 19 |
   | `#/artista/<mbid>/<aba>` | Artista na aba `jornada`, `discografia` ou `visao-geral` |
   | `#/album/<release-group>` | Álbum, na edição preferida ou na original |
+  | `#/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
   | `#/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
   | `#/ouvindo/<release-group>` | Ouvindo agora |
   | `#/biblioteca` | Biblioteca |
@@ -526,18 +527,18 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 - **Bloco “Na época”, em partes. Cada parte some sem erro se faltar o dado:**
   - **Contexto:** o primeiro parágrafo da parte “Contexto” do estudo; sem essa parte, o primeiro parágrafo do artigo.
   - **Ano de lançamento.**
-  - **Formação na data do disco:** pelas relações de integrante do MusicBrainz, com datas. Integrantes sem datas ficam fora da formação e da comparação.
+  - **Formação na data do disco:** pelas relações de integrante do MusicBrainz, com datas. Integrantes sem datas ficam fora da formação e da comparação, salvo os marcados como originais, que contam desde o começo ([0028](decisoes/0028-estudo-e-na-epoca.md)).
   - **O que mudou desde o disco anterior:** anos de intervalo, quem entrou e quem saiu. O disco anterior é o anterior no modo da jornada; sem jornada, o álbum de estúdio anterior.
 
 ### Estudo do disco (F1-12)
 
-- **Artigo:** achado pelo Wikidata do release group, pelo link do MusicBrainz para o Wikidata ou pela propriedade P436. Usa o artigo em português; se não houver, o em inglês, com o aviso “em inglês”.
+- **Artigo:** achado pelo Wikidata do release group, pela propriedade P436 ([0028](decisoes/0028-estudo-e-na-epoca.md)). Usa o artigo em português; se não houver, o em inglês, com o aviso “em inglês”.
 - **Texto:** vem da API de extratos da Wikipedia, em texto puro com os títulos de seção. Nenhum HTML do artigo é inserido na página, o que resolve o risco de XSS.
 - **Seções:** os títulos são comparados sem acentos e sem maiúsculas, pelo início.
 
   | Parte | Títulos em português | Títulos em inglês |
   | --- | --- | --- |
-  | Contexto | Antecedentes, Contexto, Histórico, Concepção | Background, History, Conception |
+  | Contexto | Antecedentes, Contexto, Histórico, História, Concepção | Background, History, Conception |
   | Gravação | Gravação, Produção, Composição | Recording, Production, Composition, Writing |
   | Recepção | Recepção, Recepção crítica, Lançamento | Reception, Critical reception, Release |
   | Legado | Legado, Impacto, Influência | Legacy, Impact, Influence |

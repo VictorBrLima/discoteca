@@ -9,10 +9,12 @@ import type { RetratoDeAlbum } from '../../dados/banco'
 import { useJornada } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
+import { useCriticaRevelada } from '../../dados/opiniao'
 import { EscutaECritica, ID_DA_ABA_CRITICA } from './EscutaECritica'
 import { Faixas } from './Faixas'
 import { JornadaLateral } from './JornadaLateral'
 import { SituacaoDoAlbum } from './SituacaoDoAlbum'
+import { SobreODisco } from './SobreODisco'
 import { Historico } from './SuaEscuta'
 
 /**
@@ -31,6 +33,8 @@ export function RegistroDoAlbum({
   const jornada = useJornada(artistaId)
   const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
   const jaOuviu = (doUsuario?.escutas.length ?? 0) > 0
+  const revelada = useCriticaRevelada(albumId)
+  const liberada = jaOuviu || revelada
   const registro = useRegistro()
   const { guardarSituacao } = useAcoesDoDisco()
   const [aberta, setAberta] = useState<EscutaAberta>()
@@ -63,6 +67,8 @@ export function RegistroDoAlbum({
       retrato,
     })
 
+  const disco = { id: albumId, titulo, data, artistaId }
+
   return (
     <div
       className={`conteudo ${jornada ? 'grid grid-cols-[280px_minmax(0,1fr)] items-start gap-x-12 max-[1000px]:grid-cols-[minmax(0,1fr)]' : ''}`}
@@ -92,6 +98,8 @@ export function RegistroDoAlbum({
               aoSalvar: (nota) => registro.darNota(retrato, nota),
             }}
             jaOuviu={jaOuviu}
+            liberada={liberada}
+            disco={disco}
             aoRegistrar={registrar}
           />
           <Faixas disco={{ id: albumId, data }} retrato={retrato} />
@@ -103,6 +111,7 @@ export function RegistroDoAlbum({
             }
           />
         </div>
+        {liberada && <SobreODisco disco={disco} />}
       </div>
       {aberta && (
         <RegistrarEscuta

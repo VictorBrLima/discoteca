@@ -26,7 +26,9 @@ import faixasDe1997 from '../fixtures/musicbrainz/faixas-ok-computer.json'
 import faixasDe2016 from '../fixtures/musicbrainz/faixas-ok-computer-digital-2016.json'
 import faixasOknotok from '../fixtures/musicbrainz/faixas-ok-computer-oknotok.json'
 import notaDoPublico from '../fixtures/musicbrainz/nota-do-publico-ok-computer.json'
+import artigosOkComputer from '../fixtures/wikidata/artigos-ok-computer.json'
 import avaliacoesOkComputer from '../fixtures/wikidata/avaliacoes-ok-computer.json'
+import estudoOkComputer from '../fixtures/wikipedia/estudo-ok-computer.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 
@@ -1153,8 +1155,15 @@ describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
     consultas = []
     servidor.use(
       http.get('https://query.wikidata.org/sparql', ({ request }) => {
-        consultas.push(new URL(request.url).searchParams.get('query')!)
-        return HttpResponse.json(avaliacoesOkComputer)
+        const consulta = new URL(request.url).searchParams.get('query')!
+        consultas.push(consulta)
+        return HttpResponse.json(
+          consulta.includes('P444') ? avaliacoesOkComputer : artigosOkComputer,
+        )
+      }),
+      http.get('https://pt.wikipedia.org/w/api.php', () => {
+        consultas.push('artigo')
+        return HttpResponse.json(estudoOkComputer)
       }),
       http.get(
         'https://musicbrainz.org/ws/2/release-group/:id',
@@ -1293,5 +1302,157 @@ describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
     await waitFor(() =>
       expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}?edicao=xyz`),
     )
+  })
+})
+
+describe('Na época e o estudo (histórias 55, 56 e 61 a 63, decisão 0028)', () => {
+  /** O que a Wikipedia responde; undefined, sem artigo no Wikidata. */
+  let extrato: string | undefined
+  const TITULO_EM_INGLES = {
+    results: {
+      bindings: [
+        {
+          album: { value: 'http://www.wikidata.org/entity/Q1' },
+          lingua: { value: 'en' },
+          titulo: { value: 'OK Computer' },
+        },
+      ],
+    },
+  }
+  beforeEach(() => {
+    extrato = estudoOkComputer.query.pages[0].extract
+    const responder = () =>
+      HttpResponse.json({
+        query: { pages: [{ title: 'OK Computer', extract: extrato }] },
+      })
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', ({ request }) => {
+        const consulta = new URL(request.url).searchParams.get('query')!
+        if (consulta.includes('P444'))
+          return HttpResponse.json({ results: { bindings: [] } })
+        return HttpResponse.json(
+          extrato === undefined
+            ? { results: { bindings: [] } }
+            : artigosOkComputer,
+        )
+      }),
+      http.get('https://pt.wikipedia.org/w/api.php', responder),
+      http.get('https://en.wikipedia.org/w/api.php', responder),
+      http.get('https://musicbrainz.org/ws/2/release-group', () =>
+        HttpResponse.json({
+          'release-group-count': gruposDaRadiohead.length,
+          'release-groups': gruposDaRadiohead,
+        }),
+      ),
+    )
+  })
+  const ouvir = () => registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+  const naEpoca = () => screen.findByRole('region', { name: 'Na época' })
+
+  it('contexto, data, formação e o que mudou desde o anterior', async () => {
+    await ouvir()
+    abrirApp(`#/album/${OK_COMPUTER}?aba=critica`)
+    const bloco = await naEpoca()
+    expect(bloco).toHaveTextContent('Lançamento21 mai 1997')
+    expect(bloco).toHaveTextContent(
+      'FormaçãoColin Greenwood, Ed O’Brien, Jonny Greenwood, Philip Selway e Thom Yorke',
+    )
+    expect(bloco).toHaveTextContent('Desde The Bends3 anos')
+    expect(bloco.querySelector('p')!.textContent.length).toBeGreaterThan(80)
+    expect(
+      within(bloco).getByRole('link', { name: 'Ler o estudo completo' }),
+    ).toHaveAttribute('href', `#/album/${OK_COMPUTER}/estudo`)
+  })
+
+  it('com dados parciais, só o que tem: sem artigo e sem artista', async () => {
+    extrato = undefined
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/artist/:mbid', () =>
+        HttpResponse.json({ error: 'Not Found' }, { status: 404 }),
+      ),
+    )
+    await ouvir()
+    abrirApp(`#/album/${OK_COMPUTER}?aba=critica`)
+    const bloco = await naEpoca()
+    expect(bloco).toHaveTextContent('Lançamento21 mai 1997')
+    expect(bloco).not.toHaveTextContent('Formação')
+    expect(within(bloco).queryByRole('link')).not.toBeInTheDocument()
+    expect(
+      screen.getByText('A Wikipedia ainda não tem um artigo sobre este disco.'),
+    ).toBeInTheDocument()
+  })
+
+  it('Sobre o disco só aparece com a crítica liberada', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await screen.findByText('Airbag')
+    expect(
+      screen.queryByRole('region', { name: 'Sobre o disco' }),
+    ).not.toBeInTheDocument()
+    await ouvir()
+    const sobre = await screen.findByRole('region', { name: 'Sobre o disco' })
+    expect(
+      await within(sobre).findByRole('heading', { name: 'Gravação' }),
+    ).toBeInTheDocument()
+    expect(
+      within(sobre).getByRole('heading', { name: 'Legado' }),
+    ).toBeInTheDocument()
+  })
+
+  it('o estudo completo, por partes, com o resto em Mais e o crédito', async () => {
+    await ouvir()
+    abrirApp(`#/album/${OK_COMPUTER}/estudo`)
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Sobre OK Computer',
+      }),
+    ).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 2, name: 'Contexto' })
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
+    ).toEqual(['Contexto', 'Gravação', 'Recepção', 'Legado', 'Mais'])
+    expect(
+      screen.getByRole('link', {
+        name: 'OK Computer, na Wikipedia (abre em outra aba)',
+      }),
+    ).toHaveAttribute('href', 'https://pt.wikipedia.org/wiki/OK_Computer')
+    expect(document.title).toContain('Estudo de OK Computer')
+  })
+
+  it('o estudo segue a trava: sem escuta, pede a revelação', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}/estudo`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Revelar agora' }),
+    )
+    expect(
+      screen.queryByRole('heading', { name: 'Contexto' }),
+    ).not.toBeInTheDocument()
+    await usuario.click(await screen.findByRole('button', { name: 'Revelar' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Contexto' }),
+    ).toBeInTheDocument()
+  })
+
+  it('marcação no texto da Wikipedia aparece como texto', async () => {
+    extrato = '<img src=x onerror=alert(1)> Olá\n== Contexto ==\n<b>Oi</b>'
+    await ouvir()
+    abrirApp(`#/album/${OK_COMPUTER}/estudo`)
+    expect(await screen.findByText('<b>Oi</b>')).toBeInTheDocument()
+    expect(document.querySelector('article img, article b')).toBeNull()
+  })
+
+  it('só em inglês, avisa', async () => {
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json(TITULO_EM_INGLES),
+      ),
+    )
+    await ouvir()
+    abrirApp(`#/album/${OK_COMPUTER}/estudo`)
+    expect(
+      await screen.findByText(
+        'Em inglês: a Wikipedia em português ainda não tem este artigo.',
+      ),
+    ).toBeInTheDocument()
   })
 })
