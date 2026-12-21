@@ -14,11 +14,9 @@ import { useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
-import {
-  CoracaoDaFaixa,
-  useAlternarFavorita,
-} from '../../componentes/CoracaoDaFaixa'
+import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
+import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import type {
   Favorita,

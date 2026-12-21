@@ -2,11 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import {
-  CoracaoDaFaixa,
-  useAlternarFavorita,
-} from '../../componentes/CoracaoDaFaixa'
+import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
+import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
 import type { Favorita } from '../../dados/banco'
 import {
   useFavoritas,
