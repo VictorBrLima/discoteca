@@ -1,7 +1,7 @@
 // Biblioteca (histórias 73 a 75, decisão 0026): todo disco que o usuário
 // registrou, com filtros, contagens e ordem. Mostra e abre; não edita.
 
-import { useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
@@ -66,6 +66,7 @@ export function Biblioteca() {
 function Colecao({ discos, visao }: BibliotecaDoUsuario) {
   const [parametros, mudarParametros] = useSearchParams()
   const chipTodos = useRef<HTMLButtonElement>(null)
+  const filtros = useRef<HTMLDivElement>(null)
   const escolhas = lerEscolhas(parametros)
   const { situacao, soFavoritos, ordem } = escolhas
   const contagens = contarBiblioteca(discos, escolhas)
@@ -77,6 +78,17 @@ function Colecao({ discos, visao }: BibliotecaDoUsuario) {
       replace: true,
     })
 
+  // No celular, a fila rola para o lado: ao abrir já filtrada, o último filtro
+  // ligado fica à vista.
+  useEffect(() => {
+    const marcados = filtros.current?.querySelectorAll('[aria-pressed="true"]')
+    const fila = filtros.current
+    const ultimo = [...(marcados ?? [])].at(-1) as HTMLElement | undefined
+    if (fila && ultimo)
+      fila.scrollLeft =
+        ultimo.offsetLeft - (fila.clientWidth - ultimo.offsetWidth) / 2
+  }, [])
+
   function verTodos() {
     mudar({ situacao: undefined, soFavoritos: false })
     // O botão some com a mensagem: o foco vai para o chip marcado.
@@ -86,6 +98,7 @@ function Colecao({ discos, visao }: BibliotecaDoUsuario) {
   return (
     <>
       <div
+        ref={filtros}
         role="group"
         aria-label="Filtros"
         className={`${LINHA_DE_CHIPS} items-center border-t border-linha pt-3.5 max-[760px]:pt-3.5`}

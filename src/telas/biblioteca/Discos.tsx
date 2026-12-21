@@ -69,11 +69,11 @@ function NaLista({ disco }: { disco: DiscoDaBiblioteca }) {
       />
       {/* No celular, a situação e a nota descem para baixo do nome. */}
       <div className="flex min-w-0 flex-1 items-center gap-x-6 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-y-1.5">
-        <LinkDoDisco retrato={retrato} className="flex-1" />
+        <LinkDoDisco retrato={retrato} className="flex-1 max-[760px]:w-full" />
         {(situacao || nota !== undefined) && (
           <div className="flex flex-none items-center gap-x-4">
             {/* Larguras fixas: as estrelas começam no mesmo ponto em toda linha. */}
-            <span className="min-[760px]:w-28 max-[760px]:empty:hidden">
+            <span className="flex min-[760px]:w-28 max-[760px]:empty:hidden">
               {situacao && <Etiqueta situacao={situacao} />}
             </span>
             <span className="flex min-[760px]:w-[98px]">
