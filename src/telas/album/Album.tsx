@@ -21,7 +21,7 @@ import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
 import { contarFaixas, type OpcaoDeEdicao } from '../../dominio/edicoes'
-import { NOMES_DAS_SITUACOES, retratoDoDisco } from '../../dominio/registro'
+import { NOMES_DAS_SITUACOES } from '../../dominio/registro'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
@@ -29,6 +29,7 @@ import { EdicaoExibida } from './EdicaoExibida'
 import { JornadaDoAlbum } from './JornadaDoAlbum'
 import { LinkDoSpotify } from './LinkDoSpotify'
 import { RegistroDoAlbum } from './RegistroDoAlbum'
+import { retratoDoAlbum } from './retratoDoAlbum'
 
 // Página do álbum (F1-9, decisão 0024): cabeçalho na faixa cobalto, com a
 // capa, a edição exibida e Ouvir no Spotify; abaixo, a jornada lateral e o
@@ -91,16 +92,6 @@ function PaginaDoAlbum({ id }: { id: string }) {
         />
       )}
     </>
-  )
-}
-
-/** O álbum como o registro o guarda, com o crédito inteiro. */
-function retratoDoAlbum(id: string, album: AlbumMB): RetratoDeAlbum {
-  const creditos = album['artist-credit'] ?? []
-  return retratoDoDisco(
-    { id, titulo: album.title, data: album['first-release-date'] },
-    creditos.map((c) => c.name + (c.joinphrase ?? '')).join(''),
-    creditos[0]?.artist.id ?? '',
   )
 }
 

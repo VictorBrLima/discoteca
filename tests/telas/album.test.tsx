@@ -1456,3 +1456,95 @@ describe('Na época e o estudo (histórias 55, 56 e 61 a 63, decisão 0028)', ()
     ).toBeInTheDocument()
   })
 })
+
+describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
+  const OUVINDO = `#/ouvindo/${OK_COMPUTER}`
+  /** O jsdom não tem Wake Lock; aqui, uma trava de mentira. */
+  function comTrava() {
+    const soltar = vi.fn(async () => {})
+    const pedir = vi.fn(async () => ({
+      released: false,
+      release: soltar,
+      addEventListener: () => {},
+    }))
+    Object.defineProperty(navigator, 'wakeLock', {
+      configurable: true,
+      value: { request: pedir },
+    })
+    return { pedir, soltar }
+  }
+  afterEach(() => void Reflect.deleteProperty(navigator, 'wakeLock'))
+
+  it('do Álbum, na edição do endereço, com as faixas, o ♥ e o Spotify', async () => {
+    const usuario = abrirApp(
+      `#/album/${OK_COMPUTER}?edicao=${faixasOknotok.id}`,
+    )
+    await usuario.click(
+      await screen.findByRole('link', { name: 'Ouvindo agora' }),
+    )
+    expect(window.location.hash).toBe(`${OUVINDO}?edicao=${faixasOknotok.id}`)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
+    ).toBeInTheDocument()
+    const faixas = await regiao('Faixas')
+    await waitFor(() =>
+      expect(within(faixas).getAllByRole('listitem')).toHaveLength(23),
+    )
+    expect(
+      screen.getByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+    ).toBeInTheDocument()
+    await usuario.click(
+      within(faixas).getByRole('button', { name: 'Favoritar Lucky' }),
+    )
+    await waitFor(async () => expect(await banco.favoritas.count()).toBe(1))
+  })
+
+  it('abrir a tela não registra nem muda a situação; sem Wake Lock, sem erro', async () => {
+    abrirApp(OUVINDO)
+    await screen.findByText('Airbag')
+    expect(await banco.escutas.count()).toBe(0)
+    expect(await guardado()).toBeUndefined()
+    expect(screen.queryByText(/A tela fica acesa/)).not.toBeInTheDocument()
+  })
+
+  it('Terminei pede a confirmação; salva, a primeira escuta abre a crítica', async () => {
+    const usuario = abrirApp(OUVINDO)
+    const terminei = await screen.findByRole('button', { name: 'Terminei' })
+    await usuario.click(terminei)
+    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    expect(window.location.hash).toBe(OUVINDO)
+    expect(await banco.escutas.count()).toBe(0)
+
+    await usuario.click(terminei)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(() =>
+      expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}?aba=critica`),
+    )
+    expect(await banco.escutas.count()).toBe(1)
+  })
+
+  it('a reescuta volta ao Álbum, em Sua escuta', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(await screen.findByRole('button', { name: 'Terminei' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(() =>
+      expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}`),
+    )
+  })
+
+  it('mantém a tela acesa enquanto estiver aberta', async () => {
+    const { pedir, soltar } = comTrava()
+    const usuario = abrirApp(OUVINDO)
+    expect(await screen.findByText(/A tela fica acesa/)).toBeInTheDocument()
+    expect(pedir).toHaveBeenCalledWith('screen')
+    await usuario.click(
+      screen.getByRole('link', { name: 'Voltar para OK Computer' }),
+    )
+    await waitFor(() => expect(soltar).toHaveBeenCalled())
+  })
+})

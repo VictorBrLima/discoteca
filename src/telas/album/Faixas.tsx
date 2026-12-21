@@ -10,11 +10,12 @@ import {
   type ReactNode,
   type Ref,
 } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
+import { LINK } from '../../componentes/estilos'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
 import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
@@ -40,14 +41,18 @@ import { favoritasNaEdicao } from '../../dominio/favoritas'
 export function Faixas({
   disco,
   retrato,
+  grande = false,
 }: {
   disco: { id: string; data?: string | null }
   retrato: RetratoDeAlbum
+  /** Em Ouvindo agora: linhas grandes, só com o ♥, sem rolagem própria. */
+  grande?: boolean
 }) {
   const id = useId()
   const { musicbrainz } = useFontesDaBusca()
   const [parametros] = useSearchParams()
-  const edicoes = useEdicaoDoAlbum(disco, parametros.get('edicao'))
+  const pedida = parametros.get('edicao')
+  const edicoes = useEdicaoDoAlbum(disco, pedida)
   const exibida = edicoes.lido?.exibida
   const edicaoId = exibida?.edicao.id ?? ''
   const consulta = useQuery({
@@ -78,7 +83,7 @@ export function Faixas({
   return (
     <section
       aria-labelledby={`${id}-titulo`}
-      className="row-span-2 max-w-[40rem] min-w-0 scroll-mt-28 max-[1180px]:row-span-1"
+      className={`max-w-[40rem] min-w-0 ${grande ? '' : 'row-span-2 scroll-mt-28 max-[1180px]:row-span-1'}`}
     >
       <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id={`${id}-titulo`} className="tipo-headline">
@@ -97,6 +102,14 @@ export function Faixas({
               .filter(Boolean)
               .join(' · ')}
           </p>
+        )}
+        {!grande && (
+          <Link
+            to={`/ouvindo/${disco.id}${pedida ? `?edicao=${pedida}` : ''}`}
+            className={`${LINK} relative ml-auto text-sm font-semibold after:absolute after:-inset-x-2 after:-inset-y-3`}
+          >
+            Ouvindo agora
+          </Link>
         )}
       </div>
       {falha.error instanceof ErroApi ? (
@@ -119,6 +132,7 @@ export function Faixas({
           retrato={retrato}
           edicaoId={edicaoId}
           rotuladaPor={`${id}-titulo`}
+          grande={grande}
         />
       ) : (
         <p role="status" className="text-tinta-suave">
@@ -138,6 +152,7 @@ function ListaDeFaixas({
   retrato,
   edicaoId,
   rotuladaPor,
+  grande,
 }: {
   discos: readonly DiscoDaEdicao[]
   favoritas: ReadonlyMap<string, readonly Favorita[]>
@@ -149,6 +164,7 @@ function ListaDeFaixas({
   retrato: RetratoDeAlbum
   edicaoId: string
   rotuladaPor: string
+  grande: boolean
 }) {
   const alternar = useAlternarFavorita()
   const destacada = useRef<HTMLLIElement>(null)
@@ -177,7 +193,9 @@ function ListaDeFaixas({
 
   return (
     // Dez linhas e meia à vista: a cortada mostra que há mais.
-    <div className="relative max-h-[510px] overflow-y-auto border-y border-linha">
+    <div
+      className={`relative border-y border-linha ${grande ? '' : 'max-h-[510px] overflow-y-auto'}`}
+    >
       {discos.map((disco) => {
         const id = `${rotuladaPor}-${disco.disco}`
         return (
@@ -185,7 +203,7 @@ function ListaDeFaixas({
             {discos.length > 1 && (
               <h3
                 id={id}
-                className="sticky top-0 z-10 border-b border-linha bg-fundo py-2 text-sm font-semibold text-tinta-suave"
+                className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? '' : 'sticky top-0 z-10 bg-fundo'}`}
               >
                 Disco {disco.disco}
               </h3>
@@ -199,6 +217,7 @@ function ListaDeFaixas({
                     ref={aqui ? destacada : undefined}
                     faixa={faixa}
                     destacada={aqui}
+                    grande={grande}
                     favorita={favoritas.has(faixa.faixaId)}
                     aoAlternar={() =>
                       void alternar(
@@ -207,11 +226,13 @@ function ListaDeFaixas({
                       )
                     }
                   >
-                    <MenuDeListas
-                      faixa={paraGuardar(disco.disco, faixa)}
-                      listas={listas}
-                      itens={nasListas.get(faixa.faixaId) ?? []}
-                    />
+                    {!grande && (
+                      <MenuDeListas
+                        faixa={paraGuardar(disco.disco, faixa)}
+                        listas={listas}
+                        itens={nasListas.get(faixa.faixaId) ?? []}
+                      />
+                    )}
                   </LinhaDaFaixa>
                 )
               })}
@@ -239,6 +260,7 @@ function LinhaDaFaixa({
   ref,
   faixa,
   destacada,
+  grande,
   favorita,
   aoAlternar,
   children,
@@ -246,6 +268,7 @@ function LinhaDaFaixa({
   ref?: Ref<HTMLLIElement>
   faixa: Faixa
   destacada: boolean
+  grande: boolean
   favorita: boolean
   aoAlternar: () => void
   /** O + das listas. */
@@ -255,12 +278,16 @@ function LinhaDaFaixa({
     <li
       ref={ref}
       aria-current={destacada || undefined}
-      className={`grid min-h-12 grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
+      className={`grid ${grande ? 'min-h-16' : 'min-h-12'} grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
     >
       <span className="text-sm text-tinta-suave tabular-nums">
         {faixa.numero}
       </span>{' '}
-      <span className="py-2 leading-snug break-words">{faixa.titulo}</span>{' '}
+      <span
+        className={`py-2 leading-snug break-words ${grande ? 'text-xl' : ''}`}
+      >
+        {faixa.titulo}
+      </span>{' '}
       <span className="text-sm text-tinta-suave tabular-nums">
         {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
       </span>
