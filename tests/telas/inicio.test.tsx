@@ -273,7 +273,9 @@ describe('Continue sua jornada (história 80)', () => {
       screen.getByRole('button', { name: 'Buscar um artista' }),
     )
     expect(
-      screen.getByRole('combobox', { name: 'Buscar artistas e álbuns' }),
+      screen.getByRole('combobox', {
+        name: 'Buscar artistas, álbuns e músicas',
+      }),
     ).toHaveFocus()
   })
 
@@ -426,7 +428,9 @@ describe('busca com jornada', () => {
     await comecarOutra('Banda do Bairro')
     const usuario = abrir()
     await usuario.type(
-      screen.getByRole('combobox', { name: 'Buscar artistas e álbuns' }),
+      screen.getByRole('combobox', {
+        name: 'Buscar artistas, álbuns e músicas',
+      }),
       'bairro',
     )
     expect(

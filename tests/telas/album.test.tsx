@@ -142,7 +142,7 @@ describe('página do álbum', () => {
   it('chega pela busca, na aba Álbuns', async () => {
     const usuario = abrirApp('#/')
     const campo = screen.getByRole('combobox', {
-      name: 'Buscar artistas e álbuns',
+      name: 'Buscar artistas, álbuns e músicas',
     })
     await usuario.click(campo)
     await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))

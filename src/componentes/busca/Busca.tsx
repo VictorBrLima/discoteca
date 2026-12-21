@@ -7,8 +7,13 @@ import {
 } from 'react'
 import { useNavigate } from 'react-router'
 import { useRegistro } from '../../dados/contextoBanco'
+import type { BuscaAberta, RetratoDaBusca } from '../../dados/banco'
 import { LinhaDeResultado } from './LinhaDeResultado'
-import type { Aba, ResultadoDaBusca } from './resultados'
+import {
+  enderecoDoResultado,
+  type Aba,
+  type ResultadoDaBusca,
+} from './resultados'
 import { useBusca } from './useBusca'
 
 /** O id do campo, para o Início levar o foco até ele (botão Buscar um artista). */
@@ -21,7 +26,44 @@ const ABAS: Array<{ aba: Aba; rotulo: string; vazio: string }> = [
     vazio: 'Digite o nome de um artista.',
   },
   { aba: 'albuns', rotulo: 'Álbuns', vazio: 'Digite o nome de um disco.' },
+  {
+    aba: 'musicas',
+    rotulo: 'Músicas',
+    vazio: 'Digite o nome de uma música. O artista junto ajuda a achar.',
+  },
 ]
+
+const TIPO_ABERTO: Record<Aba, BuscaAberta['tipo']> = {
+  artistas: 'artista',
+  albuns: 'album',
+  musicas: 'musica',
+}
+
+/** O que a linha mostrava, para listá-la de novo sem rede. */
+function retratoDe(resultado: ResultadoDaBusca): RetratoDaBusca {
+  const { nome, meta } = resultado
+  switch (resultado.aba) {
+    case 'artistas': {
+      const { desambiguacao, foto } = resultado
+      return {
+        nome,
+        meta,
+        ...(desambiguacao && { desambiguacao }),
+        ...(foto && { foto }),
+      }
+    }
+    case 'albuns':
+      return { nome, meta }
+    case 'musicas':
+      return {
+        nome,
+        meta,
+        artistaId: resultado.artistaMbid,
+        albumId: resultado.albumMbid,
+        edicaoId: resultado.edicaoMbid,
+      }
+  }
+}
 
 /**
  * A busca do topo (DESIGN.md, Navigation e "Linha de resultado de busca"):
@@ -59,28 +101,14 @@ export function Busca() {
     setAberto(false)
     setTexto('')
     // A busca lembra o resultado aberto; uma falha aqui não impede a ida.
-    const { nome, meta } = resultado
     registro
       .guardarBuscaAberta(
-        resultado.aba === 'artistas' ? 'artista' : 'album',
+        TIPO_ABERTO[resultado.aba],
         resultado.mbid,
-        resultado.aba === 'artistas'
-          ? {
-              nome,
-              meta,
-              ...(resultado.desambiguacao && {
-                desambiguacao: resultado.desambiguacao,
-              }),
-              ...(resultado.foto && { foto: resultado.foto }),
-            }
-          : { nome, meta },
+        retratoDe(resultado),
       )
       .catch(() => {})
-    navegar(
-      resultado.aba === 'artistas'
-        ? `/artista/${resultado.mbid}`
-        : `/album/${resultado.mbid}`,
-    )
+    navegar(enderecoDoResultado(resultado))
   }
 
   function trocarDeAba(nova: Aba) {
@@ -171,14 +199,14 @@ export function Busca() {
         id={ID_DO_CAMPO_DA_BUSCA}
         type="search"
         role="combobox"
-        aria-label="Buscar artistas e álbuns"
+        aria-label="Buscar artistas, álbuns e músicas"
         aria-expanded={mostrarLista}
         aria-controls={idDaLista}
         aria-autocomplete="list"
         aria-activedescendant={
           mostrarLista && ativa >= 0 ? idDaLinha(ativa) : undefined
         }
-        placeholder="Buscar artistas e álbuns"
+        placeholder="Buscar artistas, álbuns e músicas"
         autoComplete="off"
         spellCheck={false}
         value={texto}
@@ -197,7 +225,7 @@ export function Busca() {
       />
 
       {aberto && (
-        <div className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[760px]:left-0 max-[760px]:w-auto">
+        <div className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[1100px]:left-0 max-[1100px]:right-auto max-[760px]:right-0 max-[760px]:w-auto">
           <div
             role="tablist"
             aria-label="Tipo de resultado"

@@ -32,6 +32,8 @@ function resposta({ hostname, pathname, searchParams }: URL) {
   switch (pathname.replace('/ws/2/', '')) {
     case 'artist':
       return gravada('musicbrainz/busca-artista-radiohead.json')
+    case 'recording':
+      return gravada('musicbrainz/busca-musica-karma-police-recorte.json')
     case 'release-group':
       return searchParams.has('query')
         ? '{"count":0,"release-groups":[]}'

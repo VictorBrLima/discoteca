@@ -1,6 +1,7 @@
 // Consultas ao MusicBrainz. Os tipos trazem só os campos que o app usa;
 // as regras sobre eles (edição original, reedição) ficam em src/dominio.
 
+import { agruparMusicas, type MusicaDaBusca } from '../dominio/musicas'
 import type { Cliente, Pedido, Resultado } from './cliente'
 
 const BASE = 'https://musicbrainz.org/ws/2'
@@ -155,6 +156,32 @@ export type AlbumMB = Omit<AlbumDaBuscaMB, 'score'> & {
   disambiguation?: string
 }
 
+/** Uma gravação da busca (`recording?query=`), com as edições em que saiu. */
+export interface GravacaoDaBuscaMB {
+  id: string
+  title: string
+  disambiguation?: string
+  video?: boolean | null
+  'artist-credit'?: Array<{
+    name: string
+    joinphrase?: string
+    artist: { id: string; name: string }
+  }>
+  releases?: Array<{
+    id: string
+    title: string
+    date?: string
+    status?: string | null
+    'artist-credit'?: Array<{ name: string; artist?: { id: string } }>
+    'release-group'?: {
+      id: string
+      title?: string
+      'primary-type'?: string | null
+      'secondary-types'?: string[]
+    }
+  }>
+}
+
 interface PaginaDeAlbuns {
   'release-groups'?: AlbumDaBuscaMB[]
 }
@@ -163,6 +190,45 @@ export type Opcoes = Pick<Pedido, 'prioridade' | 'signal'>
 
 /** Resultados por busca (fase-1.md, Busca, "Camada MusicBrainz"). */
 const LIMITE_DA_BUSCA = 25
+
+/**
+ * Gravações por busca: o máximo da API. A original de uma música famosa vem
+ * no meio de dezenas de covers com o mesmo título e a mesma nota.
+ */
+const LIMITE_DE_GRAVACOES = 100
+/** Sem isto, as gravações piratas ao vivo tomam todas as vagas. */
+const SO_OFICIAIS = '+status:official -comment:live'
+/**
+ * Só somam na nota: o que saiu em single e em vários países é, quase sempre,
+ * a gravação original e não um cover (medido na decisão 0031).
+ */
+const SINAIS_DE_FAMA = [
+  'primarytype:single',
+  ...['US', 'GB', 'DE', 'JP', 'FR', 'AU', 'BR'].map((p) => `country:${p}`),
+].join(' ')
+/** Além disto, o texto não é "música e artista". */
+const TERMOS_COM_ARTISTA = 8
+
+/**
+ * A busca de músicas: o texto no título, ou uma parte no título e o resto no
+ * artista ("creep tlc", "hurt johnny cash").
+ */
+export function consultaDeMusicas(texto: string): string {
+  const termos = termoDaBusca(texto).split(/\s+/)
+  // Todas as palavras; a última pode estar pela metade.
+  const ultima = termos.at(-1)!
+  const titulo = [
+    ...termos.slice(0, -1).map((termo) => `+${termo}`),
+    `+(${ultima} OR ${ultima}*)`,
+  ]
+  const partes = [`recording:(${titulo.join(' ')})`]
+  if (termos.length <= TERMOS_COM_ARTISTA)
+    for (let i = 1; i < termos.length; i++)
+      partes.push(
+        `(recording:"${termos.slice(0, i).join(' ')}" AND artist:"${termos.slice(i).join(' ')}")`,
+      )
+  return `+(${partes.join(' OR ')}) ${SO_OFICIAIS} ${SINAIS_DE_FAMA}`
+}
 
 /**
  * Até quantos álbuns a discografia lê: 6 páginas de 100, 6 segundos na fila
@@ -285,6 +351,30 @@ export function criarMusicBrainz(cliente: Cliente) {
         }),
       })
       return { ...r, dado: r.dado['release-groups'] ?? [] }
+    },
+
+    /**
+     * Músicas pelo texto digitado, já reunidas (decisão 0031): a resposta tem
+     * uns 400 KB, e só as músicas vão para o cache.
+     */
+    buscarMusicas(
+      texto: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<MusicaDaBusca[]>> {
+      return cliente.obter({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        tipo: 'busca',
+        grupo: 'busca',
+        url: endereco('recording', {
+          query: consultaDeMusicas(texto),
+          limit: String(LIMITE_DE_GRAVACOES),
+        }),
+        resumir: (resposta) =>
+          agruparMusicas(
+            (resposta as { recordings?: GravacaoDaBuscaMB[] }).recordings ?? [],
+          ),
+      })
     },
 
     /**

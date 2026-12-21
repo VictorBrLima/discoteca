@@ -132,6 +132,10 @@ export interface RetratoDaBusca {
   desambiguacao?: string
   /** Nome do arquivo da foto no Commons. */
   foto?: string
+  /** De uma música: o que o endereço dela pede. */
+  artistaId?: string
+  albumId?: string
+  edicaoId?: string
 }
 
 export interface BuscaAberta {

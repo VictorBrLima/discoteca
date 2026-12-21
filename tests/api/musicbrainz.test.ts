@@ -248,6 +248,22 @@ describe('busca no MusicBrainz (F1-5)', () => {
     })
   })
 
+  it('busca músicas por todas as palavras, a última pelo começo, ou com o artista no fim (F1-15)', async () => {
+    const pedidos = servirBusca('recording', { recordings: [] })
+
+    expect((await mb.buscarMusicas('Hurt Johnny  Cash')).dado).toEqual([])
+    await mb.buscarMusicas('AC/DC')
+
+    const [query, comBarra] = pedidos.map((p) => p.searchParams.get('query')!)
+    expect(query).toContain(
+      '+(recording:(+hurt +johnny +(cash OR cash*))' +
+        ' OR (recording:"hurt" AND artist:"johnny cash")' +
+        ' OR (recording:"hurt johnny" AND artist:"cash")) +status:official -comment:live',
+    )
+    expect(comBarra).toContain('+(ac\\/dc OR ac\\/dc*)')
+    expect(pedidos[0].searchParams.get('limit')).toBe('100')
+  })
+
   it('a busca de álbuns também escapa a sintaxe', async () => {
     const pedidos = servirBusca('release-group', { 'release-groups': [] })
 

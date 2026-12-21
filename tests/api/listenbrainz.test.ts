@@ -78,6 +78,26 @@ describe('ListenBrainz: Primeiras impressões', () => {
     })
   })
 
+  it('as escutas de várias gravações vêm num pedido só, por POST, e ficam no cache', async () => {
+    const corpos: unknown[] = []
+    servidor.use(
+      http.post(`${BASE}/recording`, async ({ request }) => {
+        corpos.push(await request.json())
+        return HttpResponse.json([
+          { recording_mbid: 'a', total_listen_count: 7, total_user_count: 2 },
+          { recording_mbid: 'b', total_listen_count: null },
+        ])
+      }),
+    )
+    const { dado } = await lb.escutasDasGravacoes(['a', 'b'])
+    expect(dado).toEqual(new Map([['a', 7]]))
+    await lb.escutasDasGravacoes(['a', 'b'])
+    expect(corpos).toEqual([{ recording_mbids: ['a', 'b'] }])
+    // Outra lista é outro pedido, mesmo com o endereço igual.
+    await lb.escutasDasGravacoes(['a'])
+    expect(corpos).toHaveLength(2)
+  })
+
   it('artista sem dados: nenhuma faixa e nenhum álbum, sem erro', async () => {
     servidor.use(
       http.get(URL_FAIXAS, () => HttpResponse.json([])),

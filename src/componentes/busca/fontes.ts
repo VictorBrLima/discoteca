@@ -10,7 +10,12 @@ import {
   wikidata,
   wikipedia,
 } from '../../api'
-import type { AlbumDoIndice, ArtistaDoIndice, Indice } from '../../api/indice'
+import type {
+  AlbumDoIndice,
+  ArtistaDoIndice,
+  Indice,
+  MusicaDoIndice,
+} from '../../api/indice'
 import type { ListenBrainz } from '../../api/listenbrainz'
 import type { MusicBrainz } from '../../api/musicbrainz'
 import type { Wikidata } from '../../api/wikidata'
@@ -37,6 +42,15 @@ export type AlbumDoUsuario = Pick<
   Partial<AlbumDoIndice> & { meta?: string }
 
 /**
+ * Uma faixa com ♥ ou uma música aberta antes, no formato do índice. `meta`,
+ * de um resultado aberto antes, vale no lugar de álbum e artista.
+ */
+export type MusicaDoUsuario = Omit<MusicaDoIndice, 'posicao'> & {
+  posicao?: number
+  meta?: string
+}
+
+/**
  * Artistas com jornada ou Quero ouvir, discos com escuta ou situação, faixas
  * com ♥ e resultados abertos antes (fase-1.md, Busca, "Camada local"). Vêm
  * do banco do usuário: ver itensDoUsuario.ts.
@@ -44,6 +58,7 @@ export type AlbumDoUsuario = Pick<
 export interface ItensDoUsuario {
   artistas: readonly ArtistaDoUsuario[]
   albuns: readonly AlbumDoUsuario[]
+  musicas: readonly MusicaDoUsuario[]
 }
 
 export interface FontesDaBusca {
