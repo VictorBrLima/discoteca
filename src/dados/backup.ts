@@ -59,7 +59,11 @@ export async function guardarUltimaExportacao(
 }
 
 /** O que é deste navegador, e não do usuário: a importação não toca. */
-const DO_NAVEGADOR = ['persistencia', 'avisoDeArmazenamento']
+const DO_NAVEGADOR = [
+  'persistencia',
+  'avisoDeArmazenamento',
+  'lembreteAdiadoAte',
+]
 
 /**
  * Troca tudo pelo backup, já conferido, numa transação só: se algo falhar,
@@ -148,8 +152,14 @@ export async function adiarLembrete(
 
 /** Há algo que uma importação apagaria? */
 export async function temRegistros(banco: BancoDoUsuario): Promise<boolean> {
-  const totais = await Promise.all(
-    REGISTROS.map((nome) => banco.table(nome).count()),
-  )
-  return totais.some((total) => total > 0)
+  const [configuracoes, ...totais] = await Promise.all([
+    banco.configuracoes
+      .where('chave')
+      .noneOf([...DO_NAVEGADOR, 'ultimaExportacao'])
+      .count(),
+    ...TABELAS.filter((nome) => nome !== 'configuracoes').map((nome) =>
+      banco.table(nome).count(),
+    ),
+  ])
+  return configuracoes + totais.reduce((soma, n) => soma + n, 0) > 0
 }

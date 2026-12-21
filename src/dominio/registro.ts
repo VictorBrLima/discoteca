@@ -22,7 +22,8 @@ export function retratoDoDisco(
     artista,
     artistaId,
     ano: anoDe(disco.data),
-    data: disco.data ?? null,
+    // O MusicBrainz manda '' quando não sabe a data.
+    data: disco.data || null,
   }
 }
 

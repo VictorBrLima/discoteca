@@ -33,8 +33,9 @@ const ouNull =
   (regra: Regra): Regra =>
   (v) =>
     v === null || regra(v)
+/** Como o MusicBrainz escreve: parcial, com "??" no que falta, ou vazia. */
 const dataParcial: Regra = (v) =>
-  typeof v === 'string' && /^\d{4}(-\d{2}(-\d{2})?)?$/.test(v)
+  typeof v === 'string' && /^([\d?]{4}(-[\d?]{2}){0,2})?$/.test(v)
 const lista =
   (regra: Regra): Regra =>
   (v) =>

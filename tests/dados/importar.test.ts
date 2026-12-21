@@ -4,6 +4,7 @@ import {
   exportarBackup,
   importarBackup,
   lembrarDoBackup,
+  temRegistros,
 } from '../../src/dados/backup'
 import { BancoDoUsuario, TABELAS } from '../../src/dados/banco'
 import { criarRegistro } from '../../src/dados/registro'
@@ -83,6 +84,44 @@ const tudo = async () =>
   )
 
 describe('importarBackup (histórias 85 e 86)', () => {
+  it.each(['', '1997', '1997-??-21'])(
+    'aceita a data como o MusicBrainz a escreve: "%s"',
+    async (data) => {
+      await encher()
+      await banco.favoritas.update('f1', {
+        'retrato.album.data': data,
+      } as never)
+      const { conteudo } = await exportarBackup(banco)
+      expect(() => lerBackup(conteudo)).not.toThrow()
+    },
+  )
+
+  it('uma revelação ou preferência já é algo que a importação apagaria', async () => {
+    await banco.configuracoes.put({ chave: 'persistencia', valor: 'recusada' })
+    await adiarLembrete(banco)
+    expect(await temRegistros(banco)).toBe(false)
+    await banco.configuracoes.put({
+      chave: 'sempreMostrarCritica',
+      valor: true,
+    })
+    expect(await temRegistros(banco)).toBe(true)
+    await banco.configuracoes.delete('sempreMostrarCritica')
+    await banco.revelacoes.add({
+      alvo: 'disco:d1',
+      criadoEm: '2026-12-01T12:00:00.000Z',
+    })
+    expect(await temRegistros(banco)).toBe(true)
+  })
+
+  it('o "Depois" do arquivo não cala o lembrete daqui', async () => {
+    await encher()
+    await adiarLembrete(banco)
+    const { conteudo } = await exportarBackup(banco)
+    await banco.configuracoes.delete('lembreteAdiadoAte')
+    await importarBackup(banco, lerBackup(conteudo))
+    expect(await banco.configuracoes.get('lembreteAdiadoAte')).toBeUndefined()
+  })
+
   it('exportar e importar, ida e volta: tudo igual', async () => {
     await encher()
     const antes = await tudo()
