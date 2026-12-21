@@ -26,6 +26,11 @@ export function retratoDoDisco(
   }
 }
 
+/** A data de lançamento do retrato; um registro antigo só tem o ano. */
+export function lancamentoDe({ data, ano }: RetratoDeAlbum): string | null {
+  return data ?? (ano === null ? null : String(ano))
+}
+
 /** A situação mostrada: a guardada, ou Ouvido quando há escuta. */
 export type Situacao = SituacaoGuardada | 'ouvido'
 
@@ -79,12 +84,13 @@ export function resenhaValida(resenha: string): boolean {
   return [...resenha].length <= LIMITE_DA_RESENHA
 }
 
+/** O dia e a criação: comparam como texto na mesma ordem do tempo. */
+export const momentoDaEscuta = (e: Escuta): string => `${e.data} ${e.criadoEm}`
+
 /** Da mais recente à primeira: pela data; no mesmo dia, pela criação. */
 export function escutasEmOrdem(escutas: readonly Escuta[]): Escuta[] {
-  // Os dois campos comparam como texto na mesma ordem do tempo.
-  const quando = (e: Escuta) => `${e.data} ${e.criadoEm}`
   return [...escutas].sort((a, b) => {
-    const [qa, qb] = [quando(a), quando(b)]
+    const [qa, qb] = [momentoDaEscuta(a), momentoDaEscuta(b)]
     return qa === qb ? 0 : qa < qb ? 1 : -1
   })
 }

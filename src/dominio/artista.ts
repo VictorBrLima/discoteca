@@ -7,6 +7,7 @@ import type {
   ContagemMB,
   RelacaoDoArtistaMB,
 } from '../api/musicbrainz'
+import { compararNomes } from './texto'
 
 export type { ContagemMB, RelacaoDoArtistaMB }
 
@@ -46,14 +47,12 @@ export interface LinkDoArtista {
   url: string
 }
 
-const nomes = new Intl.Collator('pt-BR', { sensitivity: 'base' })
-
 const ano = (data?: string | null) => (data ? Number(data.slice(0, 4)) : null)
 
 /** Os mais votados primeiro; empate pelo nome. */
 function maisVotados(lista: readonly ContagemMB[] = [], limite: number) {
   return [...lista]
-    .sort((a, b) => b.count - a.count || nomes.compare(a.name, b.name))
+    .sort((a, b) => b.count - a.count || compararNomes(a.name, b.name))
     .slice(0, limite)
     .map((item) => item.name)
 }
@@ -95,7 +94,7 @@ function integrantes(relacoes: readonly RelacaoDoArtistaMB[]) {
       if (b.desde === null) return 1
       return a.desde - b.desde
     }
-    return nomes.compare(a.nome, b.nome)
+    return compararNomes(a.nome, b.nome)
   })
   const sem = ({ atual: _atual, ...resto }: Integrante & { atual: boolean }) =>
     resto

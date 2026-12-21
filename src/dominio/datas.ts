@@ -3,6 +3,9 @@
 // do protótipo. "Hoje" chega como parâmetro, no formato AAAA-MM-DD, para as
 // regras continuarem puras.
 
+// Com a extensão: o script do índice carrega este arquivo direto no Node.
+import { compararNomes } from './texto.ts'
+
 type Data = string | null | undefined
 
 const MESES = [
@@ -19,8 +22,6 @@ const MESES = [
   'nov',
   'dez',
 ]
-
-const titulos = new Intl.Collator('pt-BR', { sensitivity: 'base' })
 
 /** Completa a data parcial para o primeiro dia: "1997" vale 1997-01-01. */
 export function dataCompleta(data: Data): string | null {
@@ -53,7 +54,7 @@ export function ordenarPorData<T extends { titulo: string; data?: Data }>(
 ): T[] {
   return [...itens].sort(
     (a, b) =>
-      compararDatas(a.data, b.data) || titulos.compare(a.titulo, b.titulo),
+      compararDatas(a.data, b.data) || compararNomes(a.titulo, b.titulo),
   )
 }
 

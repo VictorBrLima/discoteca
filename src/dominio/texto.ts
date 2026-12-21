@@ -29,6 +29,12 @@ const QUE_SOMEM = /['’ʼ.]/g
 /** Qualquer outra coisa que não seja letra, número ou sinal de outro alfabeto. */
 const SEPARADORES = /[^\p{L}\p{N}\p{M}]+/gu
 
+const nomes = new Intl.Collator('pt-BR', { sensitivity: 'base' })
+
+/** Ordem alfabética, sem contar acentos nem maiúsculas. */
+export const compararNomes = (a: string, b: string): number =>
+  nomes.compare(a, b)
+
 /**
  * Minúsculas, sem acentos e sem pontuação. Apóstrofo e ponto somem
  * ("R.E.M." vira "rem"); a outra pontuação separa palavras ("AC/DC" vira
