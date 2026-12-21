@@ -45,7 +45,9 @@ let banco: BancoDoUsuario
 let registro: Registro
 
 beforeEach(async () => {
-  banco = new BancoDoUsuario('teste-minhas-musicas')
+  // Um nome por teste: o Dexie guarda as consultas em memória por 3 s, pelo
+  // nome do banco, mesmo depois de ele ser apagado.
+  banco = new BancoDoUsuario(`teste-musicas-${crypto.randomUUID()}`)
   registro = criarRegistro(banco, { persistir: undefined })
 })
 afterEach(async () => {
