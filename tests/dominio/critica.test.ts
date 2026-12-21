@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import { avaliacoesDaResposta } from '../../src/api/wikidata'
 import {
+  criticaDoDisco,
   criticaEmEstrelas,
   estrelas,
   notaDe0a100,
+  type AvaliacaoDoDisco,
 } from '../../src/dominio/critica'
+import okComputer from '../fixtures/wikidata/avaliacoes-ok-computer.json'
+import wastingLight from '../fixtures/wikidata/avaliacoes-wasting-light.json'
 
 describe('notaDe0a100', () => {
   it('converte frações, com ponto ou vírgula', () => {
@@ -93,5 +98,92 @@ describe('estrelas', () => {
     expect(estrelas(0.5)).toEqual(['meia', 'vazia', 'vazia', 'vazia', 'vazia'])
     expect(estrelas(0)).toEqual(['vazia', 'vazia', 'vazia', 'vazia', 'vazia'])
     expect(estrelas(5)).toEqual(['cheia', 'cheia', 'cheia', 'cheia', 'cheia'])
+  })
+})
+
+describe('criticaDoDisco (histórias 57 a 60, decisão 0027)', () => {
+  const nota = (
+    nome: string | null,
+    valor: string,
+    id: string | null = nome,
+  ): AvaliacaoDoDisco => ({ tipo: 'nota', id, nome, nota: valor, ano: null })
+  const premio = (
+    tipo: 'premio' | 'indicacao',
+    nome: string,
+    ano: number | null = null,
+  ): AvaliacaoDoDisco => ({ tipo, id: `id-${nome}`, nome, ano })
+
+  it('OK Computer: 5 do AllMusic e 94 do Album of the Year ganham a escala', () => {
+    // 100 e 94 dão 97, que arredonda para 100: 5 estrelas.
+    expect(criticaDoDisco(avaliacoesDaResposta(okComputer))).toEqual({
+      media: 5,
+      quantasNaMedia: 2,
+      fontes: [
+        { fonte: 'AllMusic', nota: '5/5' },
+        { fonte: 'Album of the Year', nota: '94/100' },
+      ],
+      premios: [],
+    })
+  })
+
+  it('Wasting Light: quatro escalas na média, e o prêmio antes da indicação', () => {
+    const critica = criticaDoDisco(avaliacoesDaResposta(wastingLight))
+    // 90, 73, 69 e 78 dão 77,5, que arredonda para 80: 4 estrelas.
+    expect(critica.media).toBe(4)
+    expect(critica.fontes.map((f) => f.nota)).toEqual([
+      '4,5/5',
+      '73/100',
+      '6,9/10',
+      '78/100',
+    ])
+    expect(critica.premios).toEqual([
+      {
+        nome: 'Grammy Award para melhor álbum de rock',
+        ano: 2012,
+        ganhou: true,
+      },
+      { nome: 'Grammy Award para álbum do ano', ano: 2012, ganhou: false },
+    ])
+  })
+
+  it('sem escala conhecida, a nota aparece mas fica fora da média', () => {
+    expect(criticaDoDisco([nota('Revista X', '4')])).toMatchObject({
+      media: null,
+      quantasNaMedia: 0,
+      fontes: [{ fonte: 'Revista X', nota: '4' }],
+    })
+  })
+
+  it('a fonte repetida conta uma vez, pela nota que converte', () => {
+    const critica = criticaDoDisco([
+      nota('Revista X', 'ótimo'),
+      nota('Revista X', '4/5'),
+      nota('Revista X', '1/5'),
+    ])
+    expect(critica.fontes).toEqual([{ fonte: 'Revista X', nota: '4/5' }])
+    expect(critica.media).toBe(4)
+  })
+
+  it('a indicação some quando o mesmo prêmio foi ganho', () => {
+    const { premios } = criticaDoDisco([
+      premio('indicacao', 'Grammy', 2012),
+      premio('premio', 'Grammy', 2012),
+      premio('indicacao', 'Brit', 2011),
+    ])
+    expect(premios).toEqual([
+      { nome: 'Grammy', ano: 2012, ganhou: true },
+      { nome: 'Brit', ano: 2011, ganhou: false },
+    ])
+  })
+
+  it('nota sem fonte aparece como não informada; prêmio sem nome, não', () => {
+    const critica = criticaDoDisco([
+      nota(null, '53/100'),
+      { tipo: 'premio', id: 'Q1', nome: null, ano: null },
+    ])
+    expect(critica.fontes).toEqual([
+      { fonte: 'Fonte não informada', nota: '53/100' },
+    ])
+    expect(critica.premios).toEqual([])
   })
 })

@@ -2,6 +2,7 @@
 // consulta SPARQL por lote: a mesma no script do índice e na busca (decisão
 // 0016). O cliente acrescenta o Api-User-Agent (decisão 0014).
 
+import type { AvaliacaoDoDisco } from '../dominio/critica'
 import type { Cliente, Pedido, Resultado } from './cliente'
 
 /** A resposta do SPARQL: MBID (P434) e imagem (P18). */
@@ -39,6 +40,63 @@ export function fotosDaResposta(
   return fotos
 }
 
+type Campo = { value: string }
+
+/** Uma linha do SPARQL das avaliações. */
+interface LinhaDasAvaliacoes {
+  tipo: Campo
+  item?: Campo
+  itemLabel?: Campo
+  nota?: Campo
+  quando?: Campo
+}
+
+export interface RespostaDasAvaliacoes {
+  results?: { bindings: LinhaDasAvaliacoes[] }
+}
+
+/**
+ * Notas da crítica (P444), prêmios (P166) e indicações (P1411) do álbum, pelo
+ * release group (P436), com os rótulos em português ou, sem ele, em inglês.
+ */
+export function urlDasAvaliacoes(releaseGroup: string): string {
+  const consulta =
+    `SELECT ?tipo ?item ?itemLabel ?nota ?quando WHERE { ` +
+    `?album wdt:P436 ${JSON.stringify(releaseGroup)} . ` +
+    `{ ?album p:P166 ?d . ?d ps:P166 ?item . BIND("premio" AS ?tipo) } ` +
+    `UNION { ?album p:P1411 ?d . ?d ps:P1411 ?item . BIND("indicacao" AS ?tipo) } ` +
+    `UNION { ?album p:P444 ?d . ?d ps:P444 ?nota . OPTIONAL { ?d pq:P447 ?item } BIND("nota" AS ?tipo) } ` +
+    `OPTIONAL { ?d pq:P585 ?quando } ` +
+    `SERVICE wikibase:label { bd:serviceParam wikibase:language "pt-br,pt,en" . } }`
+  const url = new URL('https://query.wikidata.org/sparql')
+  url.searchParams.set('format', 'json')
+  url.searchParams.set('query', consulta)
+  return url.toString()
+}
+
+const TIPOS = ['nota', 'premio', 'indicacao'] as const
+
+export function avaliacoesDaResposta(
+  resposta: RespostaDasAvaliacoes,
+): AvaliacaoDoDisco[] {
+  return (resposta.results?.bindings ?? []).flatMap((linha) => {
+    const tipo = TIPOS.find((t) => t === linha.tipo.value)
+    if (!tipo) return []
+    const id = linha.item?.value.split('/').at(-1) ?? null
+    const rotulo = linha.itemLabel?.value
+    return [
+      {
+        tipo,
+        id,
+        // Sem rótulo nas três línguas, o serviço devolve o próprio QID.
+        nome: rotulo && rotulo !== id ? rotulo : null,
+        ano: linha.quando ? Number(linha.quando.value.slice(0, 4)) : null,
+        ...(linha.nota ? { nota: linha.nota.value } : {}),
+      },
+    ]
+  })
+}
+
 export type Opcoes = Pick<Pedido, 'signal'>
 
 /** A resposta do wbgetentities com props=sitelinks. */
@@ -73,6 +131,20 @@ export function criarWikidata(cliente: Cliente) {
         url: urlDasFotos(mbids),
       })
       return { ...r, dado: fotosDaResposta(r.dado) }
+    },
+
+    /** Notas, prêmios e indicações de um álbum; vazia quando não há. */
+    async avaliacoes(
+      releaseGroup: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<AvaliacaoDoDisco[]>> {
+      const r = await cliente.obter<RespostaDasAvaliacoes>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: urlDasAvaliacoes(releaseGroup),
+      })
+      return { ...r, dado: avaliacoesDaResposta(r.dado) }
     },
 
     /**

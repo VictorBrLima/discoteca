@@ -1,13 +1,15 @@
 // Configurações (fase-1.md, Telas; história 84). Na F1-7: a exportação do
-// backup e o aviso quando o navegador recusa guardar os dados. "Sempre
-// mostrar a crítica" chega na F1-11, e a importação, na F1-14.
+// backup e o aviso quando o navegador recusa guardar os dados. Na F1-11,
+// "Sempre mostrar a crítica". A importação chega na F1-14.
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { useAvisar } from '../componentes/avisos'
 import { baixarArquivo } from '../componentes/baixarArquivo'
 import { IconeAlerta } from '../componentes/icones'
 import { exportarBackup, guardarUltimaExportacao } from '../dados/backup'
 import { useBanco } from '../dados/contextoBanco'
+import { guardarSempreMostrar } from '../dados/opiniao'
 import { formatarData } from '../dominio/datas'
 import { hojeLocal } from '../dominio/registro'
 import { useTituloDaPagina } from '../tituloDaPagina'
@@ -16,18 +18,29 @@ export function Configuracoes() {
   useTituloDaPagina('Configurações')
   const banco = useBanco()
   const estado = useLiveQuery(async () => {
-    const [persistencia, ultima] = await Promise.all([
+    const [persistencia, ultima, sempre] = await Promise.all([
       banco.configuracoes.get('persistencia'),
       banco.configuracoes.get('ultimaExportacao'),
+      banco.configuracoes.get('sempreMostrarCritica'),
     ])
     return {
+      sempreMostrar: sempre?.valor === true,
       recusada: persistencia?.valor === 'recusada',
       ultimaExportacao:
         typeof ultima?.valor === 'string' ? ultima.valor : undefined,
     }
   }, [banco])
   const [mensagem, setMensagem] = useState('')
+  const avisar = useAvisar()
   const [exportando, setExportando] = useState(false)
+
+  async function mudarSempreMostrar(valor: boolean) {
+    try {
+      await guardarSempreMostrar(banco, valor)
+    } catch {
+      avisar({ texto: 'Não deu para guardar a escolha. Tente de novo.' })
+    }
+  }
 
   async function exportar() {
     setExportando(true)
@@ -75,6 +88,30 @@ export function Configuracoes() {
           </div>
         </section>
       )}
+
+      <section
+        aria-labelledby="opiniao-titulo"
+        className="mt-12 max-w-[60ch] max-[760px]:mt-10"
+      >
+        <h2 id="opiniao-titulo" className="tipo-headline">
+          Opinião primeiro
+        </h2>
+        <label className="mt-4 flex min-h-11 cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={estado?.sempreMostrar ?? false}
+            disabled={!estado}
+            aria-describedby="opiniao-texto"
+            onChange={(e) => void mudarSempreMostrar(e.target.checked)}
+            className="mt-0.5 size-5 flex-none accent-destaque"
+          />
+          <span className="font-semibold">Sempre mostrar a crítica</span>
+        </label>
+        <p id="opiniao-texto" className="text-tinta-suave">
+          Desligada, a crítica de cada disco só abre depois da sua escuta.
+          Ligada, as notas e os prêmios de todos os discos já aparecem abertos.
+        </p>
+      </section>
 
       <section
         aria-labelledby="backup-titulo"

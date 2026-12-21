@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { criarWikidata, type Wikidata } from '../../src/api/wikidata'
+import avaliacoesWastingLight from '../fixtures/wikidata/avaliacoes-wasting-light.json'
 import fotos from '../fixtures/wikidata/fotos-dos-artistas.json'
 import linksRadiohead from '../fixtures/wikidata/links-radiohead.json'
 import { servidor } from '../msw/servidor'
@@ -99,5 +100,63 @@ describe('artigos da Wikipedia pelo Wikidata (Biografia, F1-6)', () => {
     expect((await wikidata.artigosDaWikipedia('Q1')).dado).toEqual({
       en: 'Algo',
     })
+  })
+})
+
+describe('notas e prêmios de um álbum (F1-11, decisão 0027)', () => {
+  const WASTING_LIGHT = '91825bcf-e51d-4357-986c-ac2a49b4d205'
+
+  it('uma consulta pelo release group (P436) traz notas, prêmios e indicações', async () => {
+    const pedidos: Request[] = []
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', ({ request }) => {
+        pedidos.push(request)
+        return HttpResponse.json(avaliacoesWastingLight)
+      }),
+    )
+    const { dado } = await wikidata.avaliacoes(WASTING_LIGHT)
+    await wikidata.avaliacoes(WASTING_LIGHT)
+
+    // A segunda vem do cache.
+    expect(pedidos).toHaveLength(1)
+    const consulta = new URL(pedidos[0].url).searchParams.get('query')!
+    expect(consulta).toContain(`wdt:P436 "${WASTING_LIGHT}"`)
+    expect(consulta).toContain('wikibase:language "pt-br,pt,en"')
+    expect(dado).toHaveLength(6)
+    expect(dado).toContainEqual({
+      tipo: 'nota',
+      id: 'Q31181',
+      nome: 'AllMusic',
+      nota: '4.5',
+      ano: null,
+    })
+    expect(dado).toContainEqual(
+      expect.objectContaining({
+        tipo: 'premio',
+        nome: 'Grammy Award para melhor álbum de rock',
+        ano: 2012,
+      }),
+    )
+  })
+
+  it('sem rótulo em nenhuma língua, o nome fica vazio em vez do código', async () => {
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json({
+          results: {
+            bindings: [
+              {
+                tipo: { value: 'premio' },
+                item: { value: 'http://www.wikidata.org/entity/Q1' },
+                itemLabel: { value: 'Q1' },
+              },
+            ],
+          },
+        }),
+      ),
+    )
+    expect((await wikidata.avaliacoes(WASTING_LIGHT)).dado).toEqual([
+      { tipo: 'premio', id: 'Q1', nome: null, ano: null },
+    ])
   })
 })

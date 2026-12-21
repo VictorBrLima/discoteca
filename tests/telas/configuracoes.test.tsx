@@ -182,3 +182,21 @@ describe('Configurações (F1-7, história 84)', () => {
     ).not.toBeInTheDocument()
   })
 })
+
+describe('Sempre mostrar a crítica (história 54)', () => {
+  it('começa desligada; ligar e desligar fica guardado', async () => {
+    const usuario = abrirApp()
+    const caixa = () =>
+      screen.findByRole('checkbox', { name: 'Sempre mostrar a crítica' })
+    const guardado = async () =>
+      (await banco.configuracoes.get('sempreMostrarCritica'))?.valor
+    await waitFor(async () => expect(await caixa()).toBeEnabled())
+    expect(await caixa()).not.toBeChecked()
+    await usuario.click(await caixa())
+    await waitFor(async () => expect(await caixa()).toBeChecked())
+    expect(await guardado()).toBe(true)
+    await usuario.click(await caixa())
+    await waitFor(async () => expect(await caixa()).not.toBeChecked())
+    expect(await guardado()).toBe(false)
+  })
+})

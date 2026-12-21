@@ -1,0 +1,44 @@
+{
+  "head" : {
+    "vars" : [ "tipo", "item", "itemLabel", "nota", "quando" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "nota" : {
+        "type" : "literal",
+        "value" : "5"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "nota"
+      },
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q31181"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "AllMusic"
+      }
+    }, {
+      "nota" : {
+        "type" : "literal",
+        "value" : "94"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "nota"
+      },
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q48989591"
+      },
+      "itemLabel" : {
+        "xml:lang" : "pt-br",
+        "type" : "literal",
+        "value" : "Album of the Year"
+      }
+    } ]
+  }
+}

@@ -45,10 +45,15 @@ test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
   await expect(
     situacao.getByRole('button', { name: 'Ouvido' }),
   ).toHaveAttribute('aria-pressed', 'true')
+  // A primeira escuta abre a crítica, que continua aberta ao recarregar.
+  const voceECritica = page.getByRole('heading', { name: 'Você × crítica' })
+  await expect(voceECritica).toBeVisible()
 
   await page.reload()
+  await expect(voceECritica).toBeVisible()
   await expect(ouvir).toHaveAttribute('href', LINK_OKNOTOK)
   await expect(letDown).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('tab', { name: 'Sua escuta' }).click()
   await expect(nota).toHaveAttribute('aria-valuetext', '5 de 5 estrelas')
   await expect(
     page.getByRole('region', { name: 'Suas escutas' }).getByRole('listitem'),

@@ -3,6 +3,8 @@
 // sem deixar passar resultado inválido (fora de 0 a 100 ou NaN). `estrelas`
 // substitui o `starsHTML`: devolve dados, e a tela desenha.
 
+import { compararNomes } from './texto.ts'
+
 export type Estrela = 'cheia' | 'meia' | 'vazia'
 
 export interface NotaDaCritica {
@@ -66,6 +68,90 @@ export function criticaEmEstrelas(notas: readonly NotaDaCritica[]): {
   if (valores.length === 0) return { estrelas: null, notas: comValor }
   const media = valores.reduce((soma, v) => soma + v, 0) / valores.length
   return { estrelas: (Math.round(media / 10) * 10) / 20, notas: comValor }
+}
+
+/** Uma linha do Wikidata sobre o disco: uma nota, um prêmio ou uma indicação. */
+export interface AvaliacaoDoDisco {
+  tipo: 'nota' | 'premio' | 'indicacao'
+  /** O item da fonte ou do prêmio (QID); null na nota sem fonte. */
+  id: string | null
+  nome: string | null
+  /** Só nas notas, como veio. */
+  nota?: string
+  ano: number | null
+}
+
+export interface CriticaDoDisco {
+  /** 0 a 5 em meias estrelas; null sem nenhuma nota que converta. */
+  media: number | null
+  quantasNaMedia: number
+  /** Cada fonte com a nota na escala dela: "4,5/5", "94/100". */
+  fontes: NotaDaCritica[]
+  premios: Array<{ nome: string; ano: number | null; ganhou: boolean }>
+}
+
+/**
+ * A escala de cada fonte que o Wikidata costuma trazer sem ela (decisão
+ * 0027): "5" do AllMusic é 5/5, "94" do Album of the Year é 94/100. A nota
+ * sem escala de outra fonte aparece, mas não entra na média.
+ */
+const ESCALAS: Readonly<Record<string, number>> = {
+  Q31181: 5, // AllMusic
+  Q48989591: 100, // Album of the Year
+  Q150248: 100, // Metacritic
+  Q4778122: 10, // AnyDecentMusic?
+  Q721140: 10, // Pitchfork
+  Q33511: 5, // Rolling Stone
+  Q1388362: 5, // Sputnikmusic
+}
+
+function comEscala(nota: string, fonte: string | null): string {
+  const escala = fonte && Object.hasOwn(ESCALAS, fonte) && ESCALAS[fonte]
+  return escala && /^\d+([.,]\d+)?$/.test(nota.trim())
+    ? `${nota.trim()}/${escala}`
+    : nota
+}
+
+/** O que a aba Crítica mostra, a partir das linhas do Wikidata. */
+export function criticaDoDisco(
+  linhas: readonly AvaliacaoDoDisco[],
+): CriticaDoDisco {
+  const porFonte = new Map<string, NotaDaCritica>()
+  for (const { tipo, id, nome, nota } of linhas) {
+    if (tipo !== 'nota' || nota === undefined) continue
+    const fonte = nome ?? 'Fonte não informada'
+    const atual = porFonte.get(fonte)
+    const nova = { fonte, nota: comEscala(nota, id) }
+    // Repetida, a fonte conta uma vez: fica a primeira que converte.
+    if (!atual || (notaDe0a100(atual.nota) === null && notaDe0a100(nova.nota)))
+      porFonte.set(fonte, nova)
+  }
+  const { estrelas: media, notas } = criticaEmEstrelas([...porFonte.values()])
+
+  const ganhos = new Set(
+    linhas.filter((l) => l.tipo === 'premio').map((l) => l.id),
+  )
+  const premios = new Map<string, CriticaDoDisco['premios'][number]>()
+  for (const { tipo, id, nome, ano } of linhas) {
+    if (tipo === 'nota' || !id || !nome) continue
+    const ganhou = tipo === 'premio'
+    if (!ganhou && ganhos.has(id)) continue
+    if (!premios.has(id)) premios.set(id, { nome, ano, ganhou })
+  }
+  return {
+    media,
+    quantasNaMedia: notas.filter((n) => n.valor !== null).length,
+    fontes: notas.map(({ fonte, nota }) => ({
+      fonte,
+      nota: nota.replaceAll('.', ','),
+    })),
+    premios: [...premios.values()].sort(
+      (a, b) =>
+        Number(b.ganhou) - Number(a.ganhou) ||
+        (a.ano ?? Infinity) - (b.ano ?? Infinity) ||
+        compararNomes(a.nome, b.nome),
+    ),
+  }
 }
 
 /** Cinco estrelas para um valor de 0 a 5 em meias estrelas. */
