@@ -87,12 +87,15 @@ export function resenhaValida(resenha: string): boolean {
 /** O dia e a criação: comparam como texto na mesma ordem do tempo. */
 export const momentoDaEscuta = (e: Escuta): string => `${e.data} ${e.criadoEm}`
 
+/** Do mais novo ao mais antigo, para datas e instantes em texto. */
+export const maisNovoPrimeiro = (a: string, b: string): number =>
+  a === b ? 0 : a < b ? 1 : -1
+
 /** Da mais recente à primeira: pela data; no mesmo dia, pela criação. */
 export function escutasEmOrdem(escutas: readonly Escuta[]): Escuta[] {
-  return [...escutas].sort((a, b) => {
-    const [qa, qb] = [momentoDaEscuta(a), momentoDaEscuta(b)]
-    return qa === qb ? 0 : qa < qb ? 1 : -1
-  })
+  return [...escutas].sort((a, b) =>
+    maisNovoPrimeiro(momentoDaEscuta(a), momentoDaEscuta(b)),
+  )
 }
 
 export function escutaMaisRecente(

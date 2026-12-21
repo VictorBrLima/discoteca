@@ -13,6 +13,7 @@ import { compararDatas } from './datas'
 import {
   escutaMaisRecente,
   lancamentoDe,
+  maisNovoPrimeiro,
   momentoDaEscuta,
   situacaoDoAlbum,
   type Situacao,
@@ -134,8 +135,7 @@ const quando = ({ ultimaEscuta }: DiscoDaBiblioteca): string =>
   ultimaEscuta ? momentoDaEscuta(ultimaEscuta) : ''
 
 const ORDENS: Record<OrdemDaBiblioteca, Comparador> = {
-  escuta: (a, b) =>
-    quando(a) === quando(b) ? 0 : quando(a) < quando(b) ? 1 : -1,
+  escuta: (a, b) => maisNovoPrimeiro(quando(a), quando(b)),
   // Sem nota fica abaixo do zero, que é nota.
   nota: (a, b) => (b.nota ?? -1) - (a.nota ?? -1),
   artista: (a, b) =>
@@ -173,6 +173,6 @@ export function queroOuvir(
     })),
   ]
   return marcados
-    .sort((a, b) => (a.em === b.em ? 0 : a.em < b.em ? 1 : -1))
+    .sort((a, b) => maisNovoPrimeiro(a.em, b.em))
     .map(({ item }) => item)
 }
