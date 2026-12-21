@@ -130,6 +130,16 @@ export function IconeCadeado({ className }: { className?: string }) {
   )
 }
 
+/** Um calendário com um dia marcado: o Diário. */
+export function IconeDiario({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="4" y="5.5" width="16" height="15" rx="1.5" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8.5 14.5h3" />
+    </Icone>
+  )
+}
+
 /** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
 export function IconeBiblioteca({ className }: { className?: string }) {
   return (

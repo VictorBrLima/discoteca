@@ -72,3 +72,11 @@ export function formatarData(data: Data): string {
   if (!dia) return `${nomeDoMes} ${ano}`
   return `${Number(dia)} ${nomeDoMes} ${ano}`
 }
+
+/** "dezembro" para "2026-12". */
+export function nomeDoMes(mes: string): string {
+  return new Date(`${mes}-01T00:00:00Z`).toLocaleDateString('pt-BR', {
+    month: 'long',
+    timeZone: 'UTC',
+  })
+}

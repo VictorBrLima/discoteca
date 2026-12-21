@@ -1,8 +1,15 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
+import { exportarBackup } from '../../src/dados/backup'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
 
@@ -132,16 +139,6 @@ describe('Configurações (F1-7, história 84)', () => {
     ).toBeInTheDocument()
   })
 
-  it('diz que a importação ainda não existe', async () => {
-    abrirApp()
-
-    expect(
-      await screen.findByText(
-        /A importação chega numa próxima versão; guarde o arquivo\./,
-      ),
-    ).toBeInTheDocument()
-  })
-
   it('recusado no primeiro registro, avisa uma vez, com link para cá', async () => {
     const usuario = abrirApp('#/')
     expect(screen.queryByText(/pode apagar/)).not.toBeInTheDocument()
@@ -198,5 +195,85 @@ describe('Sempre mostrar a crítica (história 54)', () => {
     await usuario.click(await caixa())
     await waitFor(async () => expect(await caixa()).not.toBeChecked())
     expect(await guardado()).toBe(false)
+  })
+})
+
+describe('Importar backup (histórias 85 e 86)', () => {
+  const RETRATO = {
+    albumId: 'ok',
+    titulo: 'OK Computer',
+    artista: 'Radiohead',
+    artistaId: 'rh',
+    ano: 1997,
+  }
+  const QUANDO = '2026-12-10T12:00:00.000Z'
+  const escuta = (id: string) => ({
+    id,
+    albumId: 'ok',
+    data: '2026-12-10',
+    retrato: RETRATO,
+    criadoEm: QUANDO,
+    alteradoEm: QUANDO,
+  })
+  /** Um backup com uma escuta, "do-backup". */
+  async function arquivo(mudar?: (dados: Record<string, unknown>) => void) {
+    const { conteudo } = await exportarBackup(banco)
+    const backup = JSON.parse(conteudo)
+    backup.dados.escutas = [escuta('do-backup')]
+    mudar?.(backup.dados)
+    return new File([JSON.stringify(backup)], 'backup.json', {
+      type: 'application/json',
+    })
+  }
+  const campo = () => screen.findByLabelText('Arquivo de backup')
+  const ids = async () => (await banco.escutas.toArray()).map((e) => e.id)
+
+  it('confirma, baixa uma cópia do estado atual e troca tudo', async () => {
+    const novo = await arquivo()
+    await banco.escutas.add(escuta('de-agora'))
+    const usuario = abrirApp()
+    await usuario.upload(await campo(), novo)
+
+    const dialogo = await screen.findByRole('dialog', {
+      name: 'Substituir tudo por este backup?',
+    })
+    expect(dialogo).toHaveTextContent('1 escuta, 0 jornadas')
+    expect(await ids()).toEqual(['de-agora'])
+
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Substituir tudo' }),
+    )
+    expect(
+      await screen.findByText(/^Backup importado: 1 escuta/),
+    ).toBeInTheDocument()
+    expect(await ids()).toEqual(['do-backup'])
+    expect(baixados.map((b) => b.nome)).toEqual([
+      'discoteca-backup-2026-12-17-antes-de-importar.json',
+    ])
+    const copia = JSON.parse(await baixados[0].conteudo.text())
+    expect(copia.dados.escutas[0].id).toBe('de-agora')
+  })
+
+  it('Cancelar não muda nada', async () => {
+    const novo = await arquivo()
+    const usuario = abrirApp()
+    await usuario.upload(await campo(), novo)
+    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    expect(await ids()).toEqual([])
+    expect(baixados).toEqual([])
+  })
+
+  it('arquivo danificado: diz onde, sem perguntar nem mudar nada', async () => {
+    const ruim = await arquivo((dados) => {
+      dados.escutas = [{ ...escuta('x'), nota: 9 }]
+    })
+    await banco.escutas.add(escuta('de-agora'))
+    const usuario = abrirApp()
+    await usuario.upload(await campo(), ruim)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'O backup está danificado (tabela escutas, registro 1, campo nota). Seus dados não mudaram.',
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await ids()).toEqual(['de-agora'])
   })
 })

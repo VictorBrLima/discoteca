@@ -1,0 +1,260 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  adiarLembrete,
+  exportarBackup,
+  importarBackup,
+  lembrarDoBackup,
+} from '../../src/dados/backup'
+import { BancoDoUsuario, TABELAS } from '../../src/dados/banco'
+import { criarRegistro } from '../../src/dados/registro'
+import { BackupInvalido, lerBackup } from '../../src/dados/validarBackup'
+
+const RETRATO = {
+  albumId: 'b1392450-e666-3926-a536-22c65f834433',
+  titulo: 'OK Computer',
+  artista: 'Radiohead',
+  artistaId: 'a74b1b7f-71a5-4011-9441-d0b5e4122711',
+  ano: 1997,
+  data: '1997-05-21',
+}
+const FAIXA = {
+  gravacaoId: 'g1',
+  albumId: RETRATO.albumId,
+  edicaoId: 'ed1',
+  retrato: { titulo: 'Airbag', posicao: '1.1', album: RETRATO },
+}
+
+let banco: BancoDoUsuario
+beforeEach(() => {
+  banco = new BancoDoUsuario(`teste-importar-${crypto.randomUUID()}`)
+})
+afterEach(async () => {
+  await banco.delete()
+})
+
+/** Um registro de cada tabela, pelos caminhos do app. */
+async function encher() {
+  const r = criarRegistro(banco, { persistir: async () => true })
+  await r.registrarEscuta(RETRATO, {
+    data: '2026-12-01',
+    nota: 4.5,
+    resenha: 'Ainda me pega.',
+  })
+  await r.definirSituacao(RETRATO, 'ouvindo')
+  await r.alternarFavorito(RETRATO)
+  await r.comecarJornada({
+    artistaId: RETRATO.artistaId,
+    nome: 'Radiohead',
+    modo: 'essencial',
+    discos: [
+      {
+        id: RETRATO.albumId,
+        titulo: 'OK Computer',
+        data: null,
+        tipo: 'estudio',
+      },
+    ],
+  })
+  await r.alternarArtistaQueroOuvir('bj', 'Björk')
+  await r.guardarBuscaAberta('artista', 'bj', { nome: 'Björk', meta: '' })
+  const quando = { criadoEm: '2026-12-01T12:00:00.000Z' }
+  await banco.favoritas.add({ id: 'f1', ...FAIXA, ...quando })
+  await banco.listas.add({
+    id: 'l1',
+    nome: 'L',
+    ...quando,
+    alteradoEm: quando.criadoEm,
+  })
+  await banco.itensLista.add({ id: 'i1', listaId: 'l1', ...FAIXA, ...quando })
+  await banco.linksSpotify.add({
+    edicaoId: 'ed1',
+    albumId: RETRATO.albumId,
+    url: 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
+    ...quando,
+  })
+  await banco.revelacoes.add({ alvo: `disco:${RETRATO.albumId}`, ...quando })
+  await banco.configuracoes.put({ chave: 'visaoDaBiblioteca', valor: 'lista' })
+}
+const tudo = async () =>
+  Object.fromEntries(
+    await Promise.all(
+      TABELAS.map(async (t) => [t, await banco.table(t).toArray()] as const),
+    ),
+  )
+
+describe('importarBackup (histórias 85 e 86)', () => {
+  it('exportar e importar, ida e volta: tudo igual', async () => {
+    await encher()
+    const antes = await tudo()
+    for (const tabela of TABELAS) expect(antes[tabela]).not.toEqual([])
+    const { conteudo, exportadoEm } = await exportarBackup(banco)
+    for (const t of TABELAS) await banco.table(t).clear()
+
+    await importarBackup(banco, lerBackup(conteudo))
+
+    const depois = await tudo()
+    expect({ ...depois, configuracoes: [] }).toEqual({
+      ...antes,
+      configuracoes: [],
+    })
+    expect((await banco.configuracoes.get('ultimaExportacao'))?.valor).toBe(
+      exportadoEm,
+    )
+    expect((await banco.configuracoes.get('visaoDaBiblioteca'))?.valor).toBe(
+      'lista',
+    )
+  })
+
+  it('substitui: o que não está no backup sai; a resposta do navegador fica', async () => {
+    const vazio = await exportarBackup(banco)
+    await encher()
+    await banco.configuracoes.put({ chave: 'persistencia', valor: 'recusada' })
+    await importarBackup(banco, lerBackup(vazio.conteudo))
+
+    expect(await banco.escutas.count()).toBe(0)
+    expect((await banco.configuracoes.get('persistencia'))?.valor).toBe(
+      'recusada',
+    )
+    expect(await banco.configuracoes.get('visaoDaBiblioteca')).toBeUndefined()
+  })
+
+  it('uma falha no meio desfaz tudo', async () => {
+    await encher()
+    const antes = await tudo()
+    const backup = lerBackup((await exportarBackup(banco)).conteudo)
+    // Passaria só por um erro nosso: a última tabela não aceita o registro.
+    backup.dados.configuracoes = [{ semChave: true }]
+    await expect(importarBackup(banco, backup)).rejects.toThrow()
+    expect(await tudo()).toEqual(antes)
+  })
+})
+
+describe('lerBackup (história 85)', () => {
+  /** O backup cheio, mudado antes de virar texto. */
+  // O arquivo é estragado de propósito: aqui qualquer forma serve.
+  // oxlint-disable-next-line typescript/no-explicit-any
+  async function com(mudar: (backup: any) => void) {
+    await encher()
+    const backup = JSON.parse((await exportarBackup(banco)).conteudo)
+    mudar(backup)
+    return () => lerBackup(JSON.stringify(backup))
+  }
+
+  it.each([
+    ['texto qualquer', 'olá'],
+    ['outro JSON', '{"a":1}'],
+    ['lista', '[]'],
+    ['null', 'null'],
+  ])('%s não é um backup', (_, conteudo) => {
+    expect(() => lerBackup(conteudo)).toThrow(BackupInvalido)
+    expect(() => lerBackup(conteudo)).toThrow(/não é um backup da Discoteca/)
+  })
+
+  it('versão desconhecida', async () => {
+    expect(await com((b) => (b.versao = 2))).toThrow(/não conhece/)
+  })
+
+  it('tabela que falta, tabela desconhecida e registro repetido', async () => {
+    expect(await com((b) => delete b.dados.listas)).toThrow(/tabela listas/)
+    await banco.delete()
+    await banco.open()
+    expect(await com((b) => (b.dados.perfil = []))).toThrow(/não conhece/)
+    await banco.delete()
+    await banco.open()
+    expect(await com((b) => b.dados.escutas.push(b.dados.escutas[0]))).toThrow(
+      /escutas, registro 2, repetido/,
+    )
+  })
+
+  // oxlint-disable-next-line typescript/no-explicit-any
+  it.each<[string, (dados: any) => void, RegExp]>([
+    ['nota fora da escala', (d) => (d.escutas[0].nota = 7), /campo nota/],
+    [
+      'dia que não existe',
+      (d) => (d.escutas[0].data = '2026-02-30'),
+      /campo data/,
+    ],
+    [
+      'resenha longa',
+      (d) => (d.escutas[0].resenha = 'a'.repeat(281)),
+      /campo resenha/,
+    ],
+    [
+      'retrato sem título',
+      (d) => delete d.escutas[0].retrato.titulo,
+      /campo retrato/,
+    ],
+    [
+      'situação inventada',
+      (d) => (d.biblioteca[0].situacao = 'ouvido'),
+      /campo situacao/,
+    ],
+    [
+      'tipo de disco inventado',
+      (d) => (d.jornadas[0].discos[0].tipo = 'x'),
+      /campo discos/,
+    ],
+    [
+      'link que não é do Spotify',
+      (d) => (d.linksSpotify[0].url = 'javascript:alert(1)'),
+      /campo url/,
+    ],
+    [
+      'id que sai do endereço',
+      (d) => (d.favoritas[0].albumId = '../x'),
+      /campo albumId/,
+    ],
+    [
+      'configuração desconhecida',
+      (d) => d.configuracoes.push({ chave: 'constructor', valor: 1 }),
+      /campo valor/,
+    ],
+  ])('%s', async (_, mudar, mensagem) => {
+    expect(await com((b) => mudar(b.dados))).toThrow(mensagem)
+  })
+})
+
+describe('lembrarDoBackup (história 84)', () => {
+  const HOJE = new Date('2026-12-21T12:00:00.000Z')
+  const haDias = (dias: number) => new Date(+HOJE - dias * 24 * 60 * 60 * 1000)
+  const escutar = (quando: Date) =>
+    criarRegistro(banco, {
+      persistir: undefined,
+      agora: () => quando,
+    }).registrarEscuta(RETRATO, { data: '2026-01-01' })
+  const exportado = (quando: Date) =>
+    banco.configuracoes.put({
+      chave: 'ultimaExportacao',
+      valor: quando.toISOString(),
+    })
+  const lembrar = () => lembrarDoBackup(banco, HOJE)
+
+  it('sem registro, nunca', async () => {
+    expect(await lembrar()).toBe(false)
+  })
+
+  it('mais de 30 dias da exportação, com registro novo desde então', async () => {
+    await exportado(haDias(31))
+    await escutar(haDias(40))
+    expect(await lembrar()).toBe(false)
+    await escutar(haDias(2))
+    expect(await lembrar()).toBe(true)
+    await exportado(haDias(29))
+    expect(await lembrar()).toBe(false)
+  })
+
+  it('quem nunca exportou conta do primeiro registro', async () => {
+    await escutar(haDias(10))
+    expect(await lembrar()).toBe(false)
+    await escutar(haDias(31))
+    expect(await lembrar()).toBe(true)
+  })
+
+  it('Depois adia por 7 dias', async () => {
+    await escutar(haDias(31))
+    await adiarLembrete(banco, haDias(6))
+    expect(await lembrar()).toBe(false)
+    await adiarLembrete(banco, haDias(8))
+    expect(await lembrar()).toBe(true)
+  })
+})

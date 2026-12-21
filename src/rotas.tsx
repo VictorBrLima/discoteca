@@ -3,6 +3,7 @@ import { Layout, type ManejoDaRota } from './componentes/Layout'
 import { Album } from './telas/album/Album'
 import { Estudo } from './telas/album/Estudo'
 import { Artista } from './telas/artista/Artista'
+import { Diario } from './telas/diario/Diario'
 import { Biblioteca } from './telas/biblioteca/Biblioteca'
 import { Configuracoes } from './telas/Configuracoes'
 import { Inicio } from './telas/Inicio'
@@ -38,6 +39,7 @@ export function criarRoteador() {
         },
         { path: 'album/:id/estudo', Component: Estudo },
         { path: 'ouvindo/:id', Component: Ouvindo },
+        { path: 'diario', Component: Diario },
         { path: 'biblioteca', Component: Biblioteca },
         {
           // Uma tela com duas abas: trocar de aba não a monta de novo.

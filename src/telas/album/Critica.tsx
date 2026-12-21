@@ -1,10 +1,11 @@
 // A aba Crítica do álbum (histórias 52, 53 e 57 a 60; decisão 0027). Trancada,
 // ela não consulta nada: o conteúdo só monta quando está liberado.
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { ErroApi } from '../../api'
 import { useAvisar } from '../../componentes/avisos'
 import { AvisoErro } from '../../componentes/AvisoErro'
+import { Confirmar } from '../../componentes/Confirmar'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { IconeCadeado } from '../../componentes/icones'
 import type { Nota } from '../../dados/banco'
@@ -220,58 +221,29 @@ function ConfirmarRevelacao({
   aoRevelar: () => void
   aoFechar: () => void
 }) {
-  const id = useId()
   const banco = useBanco()
   const avisar = useAvisar()
-  const dialogo = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const elemento = dialogo.current
-    if (elemento && !elemento.open) elemento.showModal()
-  }, [])
-
-  async function revelar() {
-    try {
-      await revelarCritica(banco, albumId)
-      dialogo.current?.close()
-      aoRevelar()
-    } catch {
-      dialogo.current?.close()
-      avisar({ texto: 'Não deu para guardar a revelação. Tente de novo.' })
-    }
-  }
-
+  const revelou = useRef(false)
   return (
-    <dialog
-      ref={dialogo}
-      aria-labelledby={`${id}-titulo`}
-      aria-describedby={`${id}-texto`}
-      onClose={aoFechar}
-      className="m-auto w-[min(460px,calc(100vw-32px))] rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]"
+    <Confirmar
+      titulo={`Revelar a crítica de ${titulo}?`}
+      confirmar="Revelar"
+      cancelar="Ouvir antes"
+      aoConfirmar={async () => {
+        try {
+          await revelarCritica(banco, albumId)
+          revelou.current = true
+        } catch {
+          avisar({ texto: 'Não deu para guardar a revelação. Tente de novo.' })
+        }
+      }}
+      aoFechar={() => {
+        aoFechar()
+        if (revelou.current) aoRevelar()
+      }}
     >
-      <h2 id={`${id}-titulo`} className="tipo-titulo break-words">
-        Revelar a crítica de {titulo}?
-      </h2>
-      <p id={`${id}-texto`} className="mt-2 text-tinta-suave">
-        As notas, os prêmios e o estudo vão aparecer antes da sua opinião. Vale
-        só para este disco, e não dá para esconder de novo.
-      </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => void revelar()}
-          className="inline-flex min-h-11 items-center rounded-md bg-primario px-[18px] tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover"
-        >
-          Revelar
-        </button>
-        <button
-          type="button"
-          onClick={() => dialogo.current?.close()}
-          className={BOTAO_SECUNDARIO}
-        >
-          Ouvir antes
-        </button>
-      </div>
-    </dialog>
+      As notas, os prêmios e o estudo vão aparecer antes da sua opinião. Vale só
+      para este disco, e não dá para esconder de novo.
+    </Confirmar>
   )
 }

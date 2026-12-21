@@ -500,7 +500,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 **Armazenamento persistente:** o app pede ao navegador na primeira gravação. Se o navegador recusar, as Configurações mostram um aviso.
 
-**Lembrete de backup (F1-14):** quando a última exportação tiver mais de 30 dias e houver registros novos desde então, aparece no Início uma faixa discreta com “Exportar agora” e “Depois”. “Depois” adia o lembrete por 7 dias.
+**Lembrete de backup (F1-14):** quando a última exportação tiver mais de 30 dias e houver registros novos desde então (sem nenhuma exportação, 30 dias depois do primeiro registro, [0030](decisoes/0030-diario-e-importacao.md)), aparece no Início uma faixa discreta com “Exportar agora” e “Depois”. “Depois” adia o lembrete por 7 dias.
 
 **Backup**
 - **Formato:** `{ "formato": "discoteca-backup", "versao": 1, "exportadoEm": "<ISO 8601>", "dados": { "<tabela>": [ … ] } }`. Inclui todas as tabelas acima e nunca o cache.
@@ -510,7 +510,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
   1. escolher o arquivo;
   2. validar o arquivo inteiro (formato, versão conhecida, campos e tipos de cada tabela). Se algo falhar, o app para com uma mensagem, sem tocar nos dados;
   3. confirmar;
-  4. baixar automaticamente o backup do estado atual;
+  4. baixar automaticamente o backup do estado atual, se houver registros ([0030](decisoes/0030-diario-e-importacao.md));
   5. substituir tudo numa única transação.
 
 **Migrações:** cada mudança de esquema é uma nova versão do Dexie, com teste, a partir da F1-7. O banco começa vazio: não há importação dos dados do protótipo.
@@ -580,7 +580,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - o + ao lado de cada faixa, como no Álbum;
   - botão para copiar a lista como “Artista — Faixa”.
 - **Listas:** a segunda aba de Minhas Músicas; cada lista tem a sua tela. As listas aparecem em ordem alfabética, aqui e no menu do +. Só listas de faixas, na ordem de inclusão. Dá para criar, renomear, apagar, remover itens e copiar como “Artista — Faixa”. O nome tem de 1 a 60 caracteres e pode se repetir.
-- **Diário:** escutas por data, filtro por ano e distribuição das 11 notas no ano. Cada escuta pode ser editada ou apagada.
+- **Diário** ([0030](decisoes/0030-diario-e-importacao.md)): escutas por data, agrupadas por mês, filtro por ano e distribuição das 11 notas no ano. Cada escuta pode ser editada ou apagada.
 - **Configurações:**
   - exportar e importar o backup;
   - “Sempre mostrar a crítica”, que vale para todos os discos;
