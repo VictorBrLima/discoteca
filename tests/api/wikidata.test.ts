@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { criarWikidata, type Wikidata } from '../../src/api/wikidata'
+import artigosOkComputer from '../fixtures/wikidata/artigos-ok-computer.json'
 import avaliacoesWastingLight from '../fixtures/wikidata/avaliacoes-wasting-light.json'
 import fotos from '../fixtures/wikidata/fotos-dos-artistas.json'
 import linksRadiohead from '../fixtures/wikidata/links-radiohead.json'
@@ -158,5 +159,29 @@ describe('notas e prêmios de um álbum (F1-11, decisão 0027)', () => {
     expect((await wikidata.avaliacoes(WASTING_LIGHT)).dado).toEqual([
       { tipo: 'premio', id: 'Q1', nome: null, ano: null },
     ])
+  })
+})
+
+describe('artigosDoDisco (história 62)', () => {
+  const OK_COMPUTER = 'b1392450-e666-3926-a536-22c65f834433'
+
+  it('com dois itens no mesmo álbum, fica o que tem o título do disco', async () => {
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json(artigosOkComputer),
+      ),
+    )
+    const { dado } = await wikidata.artigosDoDisco(OK_COMPUTER, 'OK Computer')
+    expect(dado).toEqual({ pt: 'OK Computer', en: 'OK Computer' })
+  })
+
+  it('sem artigo, vazio', async () => {
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json({ results: { bindings: [] } }),
+      ),
+    )
+    const { dado } = await wikidata.artigosDoDisco(OK_COMPUTER, 'OK Computer')
+    expect(dado).toEqual({})
   })
 })

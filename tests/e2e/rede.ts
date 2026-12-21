@@ -19,7 +19,11 @@ function resposta({ hostname, pathname, searchParams }: URL) {
   if (hostname === 'query.wikidata.org')
     return searchParams.get('query')?.includes('P444')
       ? gravada('wikidata/avaliacoes-ok-computer.json')
-      : '{"results":{"bindings":[]}}'
+      : searchParams.get('query')?.includes('schema:about')
+        ? gravada('wikidata/artigos-ok-computer.json')
+        : '{"results":{"bindings":[]}}'
+  if (hostname === 'pt.wikipedia.org')
+    return gravada('wikipedia/estudo-ok-computer.json')
   if (hostname === 'api.listenbrainz.org')
     return pathname.includes('top-release-groups')
       ? gravada('listenbrainz/albuns-populares-radiohead-30-primeiros.json')

@@ -84,6 +84,8 @@ export interface RelacaoDoArtistaMB extends RelacaoMB {
   artist?: { id: string; name: string }
   begin?: string | null
   end?: string | null
+  /** Instrumentos e marcas como "original" (integrante desde o começo). */
+  attributes?: string[]
 }
 
 /** Gênero ou tag com o número de votos. */

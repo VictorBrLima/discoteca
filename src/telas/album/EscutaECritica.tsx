@@ -4,25 +4,29 @@
 import { useSearchParams } from 'react-router'
 import { Abas } from '../../componentes/Abas'
 import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
-import { useCriticaRevelada } from '../../dados/opiniao'
 import { Critica, CriticaTrancada } from './Critica'
+import { NaEpoca } from './NaEpoca'
 import { SuaEscuta } from './SuaEscuta'
+import type { DiscoDoEstudo } from './useEstudo'
 
 export const ID_DA_ABA_CRITICA = 'album-aba-critica'
 
 export function EscutaECritica({
   nota,
   jaOuviu,
+  liberada,
+  disco,
   aoRegistrar,
 }: {
   nota: EntradaDaNota
   jaOuviu: boolean
+  /** A crítica pode aparecer; undefined enquanto o banco lê. */
+  liberada: boolean | undefined
+  disco: DiscoDoEstudo
   aoRegistrar: () => void
 }) {
   const { albumId, titulo } = nota
   const [parametros] = useSearchParams()
-  const revelada = useCriticaRevelada(albumId)
-  const liberada = jaOuviu || revelada
   const naCritica = parametros.get('aba') === 'critica'
 
   const endereco = (critica: boolean) => {
@@ -74,7 +78,10 @@ export function EscutaECritica({
         {naCritica &&
           liberada !== undefined &&
           (liberada ? (
-            <Critica albumId={albumId} nota={nota.nota} />
+            <>
+              <Critica albumId={albumId} nota={nota.nota} />
+              <NaEpoca disco={disco} />
+            </>
           ) : (
             <CriticaTrancada
               albumId={albumId}

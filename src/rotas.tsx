@@ -1,6 +1,7 @@
 import { createHashRouter } from 'react-router'
 import { Layout, type ManejoDaRota } from './componentes/Layout'
 import { Album } from './telas/album/Album'
+import { Estudo } from './telas/album/Estudo'
 import { Artista } from './telas/artista/Artista'
 import { Biblioteca } from './telas/biblioteca/Biblioteca'
 import { Configuracoes } from './telas/Configuracoes'
@@ -34,6 +35,7 @@ export function criarRoteador() {
           Component: Album,
           handle: { larguraTotal: true } satisfies ManejoDaRota,
         },
+        { path: 'album/:id/estudo', Component: Estudo },
         { path: 'biblioteca', Component: Biblioteca },
         {
           // Uma tela com duas abas: trocar de aba não a monta de novo.

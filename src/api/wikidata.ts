@@ -3,6 +3,7 @@
 // 0016). O cliente acrescenta o Api-User-Agent (decisão 0014).
 
 import type { AvaliacaoDoDisco } from '../dominio/critica'
+import { normalizar } from '../dominio/texto.ts'
 import type { Cliente, Pedido, Resultado } from './cliente'
 
 /** A resposta do SPARQL: MBID (P434) e imagem (P18). */
@@ -97,6 +98,51 @@ export function avaliacoesDaResposta(
   })
 }
 
+/** Uma linha do SPARQL dos artigos: o item, a língua e o título. */
+interface RespostaDosArtigosDoDisco {
+  results?: {
+    bindings: Array<{ album: Campo; lingua: Campo; titulo: Campo }>
+  }
+}
+
+/** Os artigos em português e em inglês do álbum, pelo release group (P436). */
+function urlDosArtigosDoDisco(releaseGroup: string): string {
+  const consulta =
+    `SELECT ?album ?lingua ?titulo WHERE { ` +
+    `?album wdt:P436 ${JSON.stringify(releaseGroup)} . ` +
+    `VALUES (?site ?lingua) { (<https://pt.wikipedia.org/> "pt") (<https://en.wikipedia.org/> "en") } ` +
+    `?artigo schema:about ?album ; schema:isPartOf ?site ; schema:name ?titulo . }`
+  const url = new URL('https://query.wikidata.org/sparql')
+  url.searchParams.set('format', 'json')
+  url.searchParams.set('query', consulta)
+  return url.toString()
+}
+
+/**
+ * Os títulos do artigo do disco. Uma reedição com artigo próprio pode apontar
+ * para o mesmo release group ("OK Computer OKNOTOK 1997 2017"): fica o item
+ * com o título do disco, sem contar "(álbum)".
+ */
+function artigosDoItemCerto(
+  resposta: RespostaDosArtigosDoDisco,
+  tituloDoDisco: string,
+): ArtigosDaWikipedia {
+  const porItem = new Map<string, ArtigosDaWikipedia>()
+  for (const { album, lingua, titulo } of resposta.results?.bindings ?? []) {
+    const artigos = porItem.get(album.value) ?? {}
+    if (lingua.value === 'pt' || lingua.value === 'en')
+      artigos[lingua.value] = titulo.value
+    porItem.set(album.value, artigos)
+  }
+  const itens = [...porItem.values()]
+  const procurado = normalizar(tituloDoDisco)
+  const temOTitulo = (artigos: ArtigosDaWikipedia) =>
+    [artigos.pt, artigos.en].some(
+      (t) => t && normalizar(t.replace(/\s*\([^)]*\)$/, '')) === procurado,
+    )
+  return itens.find(temOTitulo) ?? itens[0] ?? {}
+}
+
 export type Opcoes = Pick<Pedido, 'signal'>
 
 /** A resposta do wbgetentities com props=sitelinks. */
@@ -107,7 +153,7 @@ interface RespostaDosArtigos {
   >
 }
 
-/** O título do artigo do artista em cada Wikipedia que o app lê. */
+/** O título do artigo em cada Wikipedia que o app lê. */
 export interface ArtigosDaWikipedia {
   pt?: string
   en?: string
@@ -145,6 +191,21 @@ export function criarWikidata(cliente: Cliente) {
         url: urlDasAvaliacoes(releaseGroup),
       })
       return { ...r, dado: avaliacoesDaResposta(r.dado) }
+    },
+
+    /** Os títulos do artigo do disco, em português e em inglês. */
+    async artigosDoDisco(
+      releaseGroup: string,
+      titulo: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<ArtigosDaWikipedia>> {
+      const r = await cliente.obter<RespostaDosArtigosDoDisco>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: urlDosArtigosDoDisco(releaseGroup),
+      })
+      return { ...r, dado: artigosDoItemCerto(r.dado, titulo) }
     },
 
     /**
