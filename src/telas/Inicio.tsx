@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Sulcos } from '../componentes/Sulcos'
+import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
 import { useJornadas } from '../dados/consultasDaJornada'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
@@ -9,10 +10,11 @@ import {
   type JornadaEmAndamento,
 } from './ContinueSuaJornada'
 import { JornadasCompletas } from './JornadasCompletas'
+import { QueroOuvir } from './QueroOuvir'
 
-// Início: com jornada em andamento, "Continue sua jornada" (história 80); as
-// completas vêm depois. Sem jornada nenhuma, explica o ritual. A busca fica no topo, e "Quero ouvir" entra na
-// F1-10.
+// Início: com jornada em andamento, "Continue sua jornada" (história 80), a
+// fileira Quero ouvir (história 79) e as completas. Sem jornada nenhuma,
+// explica o ritual. A busca fica no topo.
 const SEM_JORNADA = Array<EstadoNaJornada>(12).fill('falta')
 
 const PASSOS = [
@@ -34,8 +36,10 @@ const PASSOS = [
 export function Inicio() {
   useTituloDaPagina()
   const jornadas = useJornadas()
+  const queroOuvir = useQueroOuvir()
   const focoNoProvisorio = useRef(false)
-  const lendo = jornadas === undefined
+  // Os dois juntos: a fileira não pode entrar depois e empurrar a tela.
+  const lendo = jornadas === undefined || queroOuvir === undefined
 
   // O Layout leva o foco ao título quando a tela abre. Se o banco ainda estava
   // lendo, o foco passa do título provisório para o definitivo.
@@ -64,22 +68,33 @@ export function Inicio() {
     (j): j is JornadaEmAndamento => j.proximo !== null,
   )
   const completas = jornadas.filter((j) => j.proximo === null)
+  const fileira = (className: string) =>
+    queroOuvir.length > 0 && (
+      <QueroOuvir itens={queroOuvir} className={className} />
+    )
   if (emAndamento.length > 0)
     return (
       <>
         <ContinueSuaJornada jornadas={emAndamento} />
+        {fileira('mt-14')}
         {completas.length > 0 && <JornadasCompletas jornadas={completas} />}
       </>
     )
   return completas.length > 0 ? (
-    <JornadasCompletas jornadas={completas} telaToda />
+    <>
+      <JornadasCompletas jornadas={completas} telaToda />
+      {fileira('mt-14')}
+    </>
   ) : (
-    <DiscoPorDisco />
+    <DiscoPorDisco>{fileira('mt-12')}</DiscoPorDisco>
   )
 }
 
-/** Sem jornada: o que é a Discoteca e por onde começar. */
-function DiscoPorDisco() {
+/**
+ * Sem jornada: o que é a Discoteca e por onde começar. O que a pessoa já
+ * guardou (children) vem antes dos passos.
+ */
+function DiscoPorDisco({ children }: { children: ReactNode }) {
   return (
     <section aria-labelledby="inicio-titulo">
       <div className="grid items-center gap-x-12 md:grid-cols-[auto_minmax(0,40rem)] md:justify-start">
@@ -124,6 +139,7 @@ function DiscoPorDisco() {
           </p>
         </div>
       </div>
+      {children}
       <ol className="mt-12 grid gap-x-10 gap-y-8 border-t border-linha pt-8 md:grid-cols-3">
         {PASSOS.map((passo, i) => (
           <li key={passo.titulo} className="flex gap-4">

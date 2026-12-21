@@ -121,6 +121,34 @@ export function IconeCopiar({ className }: { className?: string }) {
   )
 }
 
+/** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
+export function IconeBiblioteca({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4.5 4.5v15M8.5 4.5v15M12.5 4.5v15M16 5.5l4 14" />
+    </Icone>
+  )
+}
+
+export function IconeGrade({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="4.5" y="4.5" width="6" height="6" rx="1" />
+      <rect x="13.5" y="4.5" width="6" height="6" rx="1" />
+      <rect x="4.5" y="13.5" width="6" height="6" rx="1" />
+      <rect x="13.5" y="13.5" width="6" height="6" rx="1" />
+    </Icone>
+  )
+}
+
+export function IconeLista({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M9 6.5h10.5M9 12h10.5M9 17.5h10.5M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />
+    </Icone>
+  )
+}
+
 /** Duas colcheias ligadas: Minhas Músicas, no topo do celular. */
 export function IconeMusica({ className }: { className?: string }) {
   return (

@@ -153,8 +153,8 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 70. Como ouvinte, quero marcar um álbum com ♥, para guardar os favoritos, separado do ♥ das faixas ([0019](decisoes/0019-registro-na-f1-7.md)).
 71. Como ouvinte, quero que a situação Abandonado e o ♥ convivam com as escutas, sem apagar nada do que registrei ([0019](decisoes/0019-registro-na-f1-7.md)).
 72. Como ouvinte, quero marcar um artista como Quero ouvir.
-73. Como ouvinte, quero uma tela Biblioteca com todos os álbuns que têm status, marcador ou escuta, exceto os arquivados, em grade de capas ou em lista.
-74. Como ouvinte, quero filtrar a Biblioteca por status e por marcador, vendo quantos álbuns há em cada filtro.
+73. Como ouvinte, quero uma tela Biblioteca com todos os álbuns que têm situação, ♥, Sua nota ou escuta, em grade de capas ou em lista ([0026](decisoes/0026-biblioteca.md)).
+74. Como ouvinte, quero filtrar a Biblioteca por situação e por ♥, vendo quantos álbuns há em cada filtro.
 75. Como ouvinte, quero ordenar a Biblioteca por última escuta, nota, artista ou ano de lançamento.
 
 ### Coleção
@@ -165,7 +165,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 
 ### Início
 
-79. Como ouvinte, quero ver no Início os álbuns Quero ouvir (os com Prioridade primeiro) e os artistas Quero ouvir, numa fileira de capas.
+79. Como ouvinte, quero ver no Início os álbuns e os artistas Quero ouvir, os mexidos por último primeiro, numa fileira de capas ([0026](decisoes/0026-biblioteca.md)).
 80. Como ouvinte, quero ver no Início o próximo disco de cada jornada em andamento, para continuar de onde parei.
 
 ### Diário e backup
@@ -460,7 +460,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 | `linksSpotify` | `edicaoId` | `albumId`, `url`, `criadoEm` |
 | `revelacoes` | `alvo` (`disco:<id>` ou `artista:<id>`) | `criadoEm` |
 | `buscasAbertas` | `id` (UUID) | `tipo` (`artista`, `album` ou `musica`), `alvoId`, `retrato`, `criadoEm` |
-| `configuracoes` | `chave` | `valor`: `sempreMostrarCritica`, `ultimaExportacao`, `lembreteAdiadoAte`, `persistencia`, `avisoDeArmazenamento` |
+| `configuracoes` | `chave` | `valor`: `sempreMostrarCritica`, `ultimaExportacao`, `lembreteAdiadoAte`, `persistencia`, `avisoDeArmazenamento`, `visaoDaBiblioteca` (`grade` ou `lista`, a partir da F1-10) |
 
 **Identificadores e datas**
 - Registros que podem se repetir (escutas, favoritas, listas, itens de lista, buscas abertas) usam UUID (`crypto.randomUUID()`).
@@ -554,18 +554,18 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 - **Início:**
   - a busca, com o menu de resultados em abas;
   - “Continue sua jornada”: o próximo disco de cada jornada em andamento; as completas ficam numa lista abaixo ([0021](decisoes/0021-jornada-na-f1-8.md));
-  - a fileira Quero ouvir: discos e artistas, com Prioridade primeiro;
+  - a fileira Quero ouvir: discos e artistas juntos, os mexidos por último primeiro, seis à vista e um botão que mostra o resto;
   - o lembrete de backup, quando for o caso.
 - **Artista:**
   - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas;
   - quatro abas, nesta ordem: Visão geral, Discografia, Jornada (a partir da F1-8) e Biografia;
   - abre sempre na Visão geral ([0017](decisoes/0017-pagina-do-artista.md)).
 - **Álbum** ([0024](decisoes/0024-pagina-do-album.md)): capa, data original, tipo, seletor de edição com Ouvir no Spotify ao lado, situação, ♥, Sua nota, histórico de escutas, jornada lateral, e faixas com ♥ e + (F1-9b). A partir da F1-11 e da F1-12, depois de ouvido ou revelado: você × crítica, prêmios, “Na época” e estudo.
-- **Biblioteca:**
-  - álbuns em grade de capas ou lista;
-  - filtros por status (Quero ouvir, Ouvindo, Ouvido) e por marcador, com contagem e combinados com “e”;
-  - ordenação por última escuta, nota, artista ou ano, com os itens sem nota ou sem escuta no fim;
-  - os arquivados só aparecem no filtro próprio.
+- **Biblioteca** ([0026](decisoes/0026-biblioteca.md)): mostra e abre; quem registra é o Álbum.
+  - álbuns em grade de capas ou lista, com a situação, Sua nota e o ♥; a escolha entre as duas fica guardada;
+  - filtros com contagem: uma situação de cada vez (Quero ouvir, Ouvindo, Ouvido ou Abandonado), combinada com o ♥;
+  - ordenação por última escuta (a inicial), nota, artista ou ano, com os itens sem nota ou sem escuta no fim;
+  - filtros e ordem ficam no endereço.
 - **Ouvindo agora:**
   - a entrada é decidida na F1-13, porque o botão saiu do Álbum ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)); mostra aquele disco e não muda nenhum status;
   - capa, faixas grandes com ♥, link do Spotify e “Terminei”, que abre nota e resenha;

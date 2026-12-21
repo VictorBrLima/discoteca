@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import {
   Link,
   NavLink,
@@ -10,12 +10,12 @@ import {
 import { useAmbiente } from '../contextoAmbiente'
 import { Busca } from './busca/Busca'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
-import { IconeEngrenagem, IconeMusica } from './icones'
+import { IconeBiblioteca, IconeEngrenagem, IconeMusica } from './icones'
 import { Logotipo } from './Logotipo'
 
-// Topo fixo do DESIGN.md, com a busca (F1-5), Minhas Músicas (F1-9b) e as
-// Configurações (F1-7). O resto da navegação (Biblioteca, Diário) e a troca
-// de tema entram com as telas delas.
+// Topo fixo do DESIGN.md, com a busca (F1-5), a Biblioteca (F1-10), Minhas
+// Músicas (F1-9b) e as Configurações (F1-7). O Diário e a troca de tema
+// entram com as entregas deles.
 /** O que cada rota diz ao Layout pelo `handle`. */
 export interface ManejoDaRota {
   /** A tela desenha a faixa de largura total; o contêiner fica com ela. */
@@ -103,14 +103,31 @@ export function Layout() {
             <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
               <Busca />
             </div>
-            {/* No celular, os dois ficam na primeira linha, à direita. */}
-            <LinkMinhasMusicas />
+            {/* No celular, os três ficam na primeira linha, à direita. */}
+            <LinkDoTopo
+              para="/biblioteca"
+              nome="Biblioteca"
+              ativo={pathname === '/biblioteca'}
+              icone={<IconeBiblioteca />}
+              className="max-[760px]:ml-auto"
+            />
+            {/* Um link só para as Favoritas e as Listas (decisão 0025). */}
+            <LinkDoTopo
+              para="/minhas-musicas"
+              nome="Minhas Músicas"
+              ativo={
+                pathname === '/minhas-musicas' ||
+                /^\/listas(\/|$)/.test(pathname)
+              }
+              icone={<IconeMusica />}
+              className="-ml-3 max-[340px]:-ml-4"
+            />
             <NavLink
               to="/configuracoes"
               aria-label="Configurações"
               title="Configurações"
               className={({ isActive }) =>
-                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:-ml-3 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
+                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:-ml-3 max-[340px]:-ml-4 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
               }
             >
               <IconeEngrenagem />
@@ -136,20 +153,32 @@ export function Layout() {
   )
 }
 
-/** Um link só para as Favoritas e as Listas, ativo nas duas (decisão 0025). */
-function LinkMinhasMusicas() {
-  const { pathname } = useLocation()
-  const ativo =
-    pathname === '/minhas-musicas' || /^\/listas(\/|$)/.test(pathname)
+/**
+ * Um link do topo. No celular vira um ícone de 44px; até 340px os ícones se
+ * encostam, para caberem na linha do logotipo com a etiqueta do QA.
+ */
+function LinkDoTopo({
+  para,
+  nome,
+  ativo,
+  icone,
+  className = '',
+}: {
+  para: string
+  nome: string
+  ativo: boolean
+  icone: ReactNode
+  className?: string
+}) {
   return (
     <Link
-      to="/minhas-musicas"
-      aria-label="Minhas Músicas"
+      to={para}
+      aria-label={nome}
       aria-current={ativo ? 'page' : undefined}
-      className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md px-3 tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:ml-auto max-[760px]:w-11 max-[760px]:px-0 ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`}
+      className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md px-3 tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:w-11 max-[760px]:px-0 ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'} ${className}`}
     >
-      <span className="max-[760px]:hidden">Minhas Músicas</span>
-      <IconeMusica className="size-5 min-[760px]:hidden" />
+      <span className="max-[760px]:hidden">{nome}</span>
+      <span className="min-[760px]:hidden">{icone}</span>
     </Link>
   )
 }

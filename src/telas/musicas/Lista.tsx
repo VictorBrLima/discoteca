@@ -16,10 +16,10 @@ import { textoDaFalha } from '../../dados/registro'
 import { contarAsFaixas, itensEmOrdem } from '../../dominio/colecoes'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BotaoCopiar } from './BotaoCopiar'
-import { BOTAO_SECUNDARIO } from './estilos'
+import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { LinhaDaColecao } from './LinhaDaColecao'
 import { useFocoNaVizinha } from './useFocoNaVizinha'
-import { Vazio } from './Vazio'
+import { Vazio } from '../../componentes/Vazio'
 
 const LISTAS = { para: '/listas', nome: 'Listas' }
 const ID_DO_TITULO = 'lista-titulo'

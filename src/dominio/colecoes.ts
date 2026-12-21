@@ -2,13 +2,10 @@
 // 0025): os grupos por artista, o texto copiado e o nome da lista. Funções
 // puras; quem grava é src/dados.
 
-import type {
-  ItemDeLista,
-  Lista,
-  RetratoDeAlbum,
-  RetratoDeFaixa,
-} from '../dados/banco'
+import type { ItemDeLista, Lista, RetratoDeFaixa } from '../dados/banco'
 import { compararDatas } from './datas'
+import { lancamentoDe } from './registro'
+import { compararNomes } from './texto'
 
 /** O que as regras leem; a `Favorita` e o `ItemDeLista` do banco servem. */
 export interface FaixaDeColecao {
@@ -21,12 +18,6 @@ export interface GrupoDoArtista<T> {
   faixas: T[]
 }
 
-const nomes = new Intl.Collator('pt-BR', { sensitivity: 'base' })
-
-/** Um registro antigo não tem a data, só o ano. */
-const lancamento = ({ data, ano }: RetratoDeAlbum): string | null =>
-  data ?? (ano === null ? null : String(ano))
-
 /** "2.5" vira [2, 5]: como texto, a faixa 10 viria antes da 2. */
 const discoEFaixa = (posicao: string) => posicao.split('.').map(Number)
 
@@ -35,10 +26,10 @@ function compararFaixas(a: RetratoDeFaixa, b: RetratoDeFaixa): number {
   const [discoA, faixaA] = discoEFaixa(a.posicao)
   const [discoB, faixaB] = discoEFaixa(b.posicao)
   return (
-    compararDatas(lancamento(a.album), lancamento(b.album)) ||
-    nomes.compare(a.album.titulo, b.album.titulo) ||
+    compararDatas(lancamentoDe(a.album), lancamentoDe(b.album)) ||
+    compararNomes(a.album.titulo, b.album.titulo) ||
     // Dois discos de mesmo título e data não podem misturar as faixas.
-    nomes.compare(a.album.albumId, b.album.albumId) ||
+    compararNomes(a.album.albumId, b.album.albumId) ||
     discoA - discoB ||
     faixaA - faixaB
   )
@@ -58,7 +49,7 @@ export function faixasPorArtista<T extends FaixaDeColecao>(
   for (const { faixas } of grupos.values())
     faixas.sort((a, b) => compararFaixas(a.retrato, b.retrato))
   return [...grupos.values()].sort((a, b) =>
-    nomes.compare(a.artista, b.artista),
+    compararNomes(a.artista, b.artista),
   )
 }
 
@@ -87,7 +78,7 @@ export function itensEmOrdem(itens: readonly ItemDeLista[]): ItemDeLista[] {
 export function listasEmOrdem(listas: readonly Lista[]): Lista[] {
   return [...listas].sort(
     (a, b) =>
-      nomes.compare(a.nome, b.nome) || (a.criadoEm < b.criadoEm ? -1 : 1),
+      compararNomes(a.nome, b.nome) || (a.criadoEm < b.criadoEm ? -1 : 1),
   )
 }
 

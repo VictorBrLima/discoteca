@@ -7,7 +7,7 @@ import {
   textoParaCopiar,
   type FaixaDeColecao,
 } from '../../dominio/colecoes'
-import { BOTAO_SECUNDARIO } from './estilos'
+import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 
 export function BotaoCopiar({
   faixas,
