@@ -8,7 +8,7 @@ import { useRegistro } from '../dados/contextoBanco'
 import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { useAvisar } from './avisos'
 import { FormularioDaLista } from './FormularioDaLista'
-import { IconeMais } from './icones'
+import { IconeMais, IconeNaLista } from './icones'
 import { usePainelFlutuante } from './posicaoFlutuante'
 
 /** Um aviso de lista por vez, como no ♥ de faixa: em série, eles cobririam a tela. */
@@ -44,7 +44,7 @@ export function MenuDeListas(props: Props) {
         onClick={painel.alternar}
         className={`inline-flex size-11 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${quantas > 0 ? 'text-destaque' : 'text-tinta-suave hover:text-tinta'}`}
       >
-        <IconeMais />
+        {quantas > 0 ? <IconeNaLista /> : <IconeMais />}
       </button>
       {painel.aberto && (
         <div
@@ -60,6 +60,10 @@ export function MenuDeListas(props: Props) {
           // Acima do topo fixo (50), que cortaria o painel que abre para cima.
           className="z-55 w-72 rounded-md border border-linha bg-superficie py-1 shadow-menu"
         >
+          {/* No celular o painel cobre as linhas vizinhas. */}
+          <p className="mb-1 truncate border-b border-linha px-3 pt-1.5 pb-2 text-sm font-semibold">
+            {titulo}
+          </p>
           <Listas {...props} />
         </div>
       )}
@@ -137,9 +141,9 @@ function Listas({ faixa, listas, itens }: Props) {
           ref={grupo}
           role="group"
           aria-label="Suas listas"
-          // Cinco listas e meia à vista: a cortada mostra que há mais. Com o
+          // Quatro listas e meia à vista: a cortada mostra que há mais. Com o
           // campo, três e meia, para o painel caber na tela do celular.
-          className={`overflow-y-auto overscroll-contain ${comCampo ? 'max-h-[154px]' : 'max-h-[242px]'}`}
+          className={`overflow-y-auto overscroll-contain ${comCampo ? 'max-h-[154px]' : 'max-h-[198px]'}`}
         >
           {listas.map((lista) => (
             <label

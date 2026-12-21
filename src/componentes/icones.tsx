@@ -61,6 +61,16 @@ export function IconeMais({ className }: { className?: string }) {
   )
 }
 
+/** A faixa já está em alguma lista: a forma muda, e não só a cor. */
+export function IconeNaLista({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="12" cy="12" r="8.5" className="fill-current" />
+      <path d="M8.3 12.3l2.5 2.5 4.9-5.3" className="stroke-fundo" />
+    </Icone>
+  )
+}
+
 export function IconeNovamente({ className }: { className?: string }) {
   return (
     <Icone className={className}>

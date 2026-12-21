@@ -117,14 +117,16 @@ export function Layout() {
             </NavLink>
           </div>
         </header>
+        {/* No celular, o espaço no fim deixa a última linha subir acima de
+            dois avisos, que ocupam a largura toda. */}
         <main
           ref={conteudo}
           id="conteudo"
           tabIndex={-1}
           className={
             manejo?.larguraTotal
-              ? 'pb-16 outline-none'
-              : 'conteudo pt-12 pb-16 outline-none max-[760px]:pt-8'
+              ? 'pb-16 outline-none max-[760px]:pb-44'
+              : 'conteudo pt-12 pb-16 outline-none max-[760px]:pt-8 max-[760px]:pb-44'
           }
         >
           <Outlet />

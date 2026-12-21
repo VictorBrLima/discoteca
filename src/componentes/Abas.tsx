@@ -72,7 +72,7 @@ export function Abas({
             aria-selected={selecionada}
             tabIndex={selecionada ? 0 : -1}
             onClick={() => abrir(aba, false)}
-            className={`border-b-2 py-3.5 text-base font-semibold whitespace-nowrap transition-colors max-[480px]:text-[15px] max-[340px]:text-sm ${
+            className={`min-w-11 border-b-2 py-3.5 text-base font-semibold whitespace-nowrap transition-colors max-[480px]:text-[15px] max-[340px]:text-sm ${
               selecionada
                 ? 'border-destaque text-tinta'
                 : 'border-transparent text-tinta-suave hover:text-tinta'

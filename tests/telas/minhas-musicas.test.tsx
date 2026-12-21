@@ -272,6 +272,11 @@ describe('aba Listas', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Dê um nome à lista.',
     )
+    // A mensagem fica junto do campo, antes dele e dos botões.
+    expect(
+      screen.getByRole('alert').compareDocumentPosition(campo) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     await usuario.type(campo, 'Calmas{Enter}')
     await screen.findByRole('link', { name: /^Calmas/ })
     await waitFor(async () => expect(await nova()).toHaveFocus())
@@ -388,6 +393,7 @@ describe('a tela de uma lista (história 78)', () => {
   it('apagar volta para Listas; Desfazer traz a lista com as faixas', async () => {
     const id = await comTres()
     const usuario = abrirApp(`#/listas/${id}`)
+    const relogio = vi.spyOn(window, 'setTimeout')
     await usuario.click(
       await screen.findByRole('button', { name: 'Apagar lista' }),
     )
@@ -395,6 +401,8 @@ describe('a tela de uma lista (história 78)', () => {
     expect(window.location.hash).toBe('#/listas')
     expect(await banco.itensLista.count()).toBe(0)
     await screen.findByText('Lista Calmas apagada.')
+    // Perde-se mais do que num registro só: o Desfazer fica mais tempo.
+    expect(relogio).toHaveBeenCalledWith(expect.any(Function), 10_000)
     await usuario.click(await desfazer())
     expect(
       await screen.findByRole('link', { name: /^Calmas/ }),

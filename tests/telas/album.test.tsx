@@ -210,9 +210,14 @@ describe('cabeçalho do álbum (história 33)', () => {
     expect(
       screen.getByRole('img', { name: 'Capa de OK Computer' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('region', { name: 'OK Computer' }),
-    ).toHaveTextContent('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas')
+    // O álbum e as edições são dois pedidos: o texto pode chegar depois.
+    await waitFor(() =>
+      expect(
+        screen.getByRole('region', { name: 'OK Computer' }),
+      ).toHaveTextContent(
+        'Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas',
+      ),
+    )
   })
 
   it('quem entra direto não vê outro destino no Voltar enquanto carrega', async () => {
@@ -986,6 +991,9 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
     expect(await mais('Let Down')).toHaveAccessibleName(
       'Listas de Let Down: 1 lista',
     )
+    // Na lista, o ícone muda de forma, e não só de cor (WCAG 1.4.1).
+    const icone = async (titulo: string) => (await mais(titulo)).innerHTML
+    expect(await icone('Let Down')).not.toBe(await icone('Airbag'))
     expect(await mais('Airbag')).toHaveAccessibleName(
       'Listas de Airbag: nenhuma',
     )
@@ -1027,6 +1035,8 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
     ]
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await usuario.click(await mais('Let Down'))
+    // No celular o painel cobre as linhas: ele diz de qual faixa é.
+    expect(within(await painel()).getByText('Let Down')).toBeInTheDocument()
     const nomes = within(await painel())
       .getAllByRole('checkbox')
       .map((c) => c.closest('label')?.textContent)

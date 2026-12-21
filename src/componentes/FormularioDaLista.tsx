@@ -49,6 +49,18 @@ export function FormularioDaLista({
       <label htmlFor={id} className="text-sm font-semibold">
         Nome da lista
       </label>
+      {/* Antes do campo: embaixo, em tela estreita, os botões que quebram a
+          linha ficariam entre os dois. */}
+      {erro && (
+        <p
+          id={`${id}-erro`}
+          role="alert"
+          className="flex items-start gap-2 text-sm font-semibold text-erro"
+        >
+          <IconeAlerta className="size-5 flex-none" />
+          <span className="min-w-0">{erro}</span>
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <input
           ref={campo}
@@ -77,16 +89,6 @@ export function FormularioDaLista({
           </button>
         )}
       </div>
-      {erro && (
-        <p
-          id={`${id}-erro`}
-          role="alert"
-          className="flex items-start gap-2 text-sm font-semibold text-erro"
-        >
-          <IconeAlerta className="size-5 flex-none" />
-          <span className="min-w-0">{erro}</span>
-        </p>
-      )}
     </form>
   )
 }

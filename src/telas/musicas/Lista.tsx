@@ -22,6 +22,8 @@ import { Vazio } from './Vazio'
 
 const LISTAS = { para: '/listas', nome: 'Listas' }
 const ID_DO_TITULO = 'lista-titulo'
+/** Some a lista inteira, e a tela muda: o Desfazer fica mais tempo. */
+const DURACAO_AO_APAGAR = 10_000
 
 export function Lista() {
   const { id = '' } = useParams()
@@ -123,6 +125,7 @@ function Conteudo({
         desfazer,
         // Os avisos de antes, da lista e das faixas dela, já não valem.
         muda: [`lista:${lista.id}`, 'faixa-na-lista'],
+        duracao: DURACAO_AO_APAGAR,
       })
     } catch {
       aoApagar(false)
@@ -168,13 +171,16 @@ function Conteudo({
               <IconeEditar className="size-[18px]" />
               Renomear
             </button>
-            <button
-              type="button"
-              onClick={() => void apagar()}
-              className="inline-flex min-h-11 items-center rounded-md px-3 tipo-rotulo text-erro transition-colors hover:bg-superficie"
-            >
-              Apagar lista
-            </button>
+            {/* No celular, uma linha só dela, com o texto na margem. */}
+            <div className="max-[760px]:w-full">
+              <button
+                type="button"
+                onClick={() => void apagar()}
+                className="inline-flex min-h-11 items-center rounded-md px-3 tipo-rotulo text-erro transition-colors hover:bg-superficie max-[760px]:-ml-3"
+              >
+                Apagar lista
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -196,6 +202,7 @@ function Conteudo({
                 <button
                   type="button"
                   aria-label={`Tirar ${item.retrato.titulo} da lista`}
+                  title="Tirar da lista"
                   onClick={() => void tirar(item)}
                   className="inline-flex size-11 items-center justify-center rounded-md text-tinta-suave -outline-offset-4 transition-colors hover:bg-superficie-elevada hover:text-tinta"
                 >
