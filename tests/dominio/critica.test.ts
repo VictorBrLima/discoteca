@@ -164,6 +164,15 @@ describe('criticaDoDisco (histórias 57 a 60, decisão 0027)', () => {
     expect(critica.media).toBe(4)
   })
 
+  it('duas fontes sem rótulo contam como duas', () => {
+    const critica = criticaDoDisco([
+      nota(null, '8/10', 'Q1'),
+      nota(null, '4/10', 'Q2'),
+    ])
+    expect(critica.quantasNaMedia).toBe(2)
+    expect(critica.media).toBe(3)
+  })
+
   it('a indicação some quando o mesmo prêmio foi ganho', () => {
     const { premios } = criticaDoDisco([
       premio('indicacao', 'Grammy', 2012),

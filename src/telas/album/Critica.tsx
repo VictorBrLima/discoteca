@@ -133,8 +133,8 @@ function Fontes({ fontes }: Pick<CriticaDoDisco, 'fontes'>) {
     <>
       <h3 className="mt-7 tipo-titulo">Fontes</h3>
       <ul className="mt-1.5">
-        {fontes.map(({ fonte, nota }) => (
-          <li key={fonte} className={LINHA}>
+        {fontes.map(({ fonte, nota }, i) => (
+          <li key={i} className={LINHA}>
             <span className="min-w-0 break-words">{fonte}</span>
             <span className="flex-none text-tinta-suave">{nota}</span>
           </li>
@@ -149,8 +149,8 @@ function Premios({ premios }: Pick<CriticaDoDisco, 'premios'>) {
     <>
       <h3 className="mt-7 tipo-titulo">Prêmios e indicações</h3>
       <ul className="mt-1.5">
-        {premios.map(({ nome, ano, ganhou }) => (
-          <li key={`${nome}-${ganhou}`} className={LINHA}>
+        {premios.map(({ nome, ano, ganhou }, i) => (
+          <li key={i} className={LINHA}>
             <span className="min-w-0 break-words">{nome}</span>
             <span className="flex-none text-tinta-suave tabular-nums">
               {[ganhou ? 'Ganhou' : 'Indicado', ano]

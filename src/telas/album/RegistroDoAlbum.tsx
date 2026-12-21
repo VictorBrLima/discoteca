@@ -30,6 +30,7 @@ export function RegistroDoAlbum({
   const { albumId, titulo, artistaId } = retrato
   const jornada = useJornada(artistaId)
   const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
+  const jaOuviu = (doUsuario?.escutas.length ?? 0) > 0
   const registro = useRegistro()
   const { guardarSituacao } = useAcoesDoDisco()
   const [aberta, setAberta] = useState<EscutaAberta>()
@@ -38,9 +39,10 @@ export function RegistroDoAlbum({
   const tituloDaSituacao = useRef<HTMLHeadingElement>(null)
 
   // A primeira escuta salva abre a crítica (história 52): com o diálogo já
-  // fechado, a aba troca e recebe o foco.
+  // fechado e a escuta já lida do banco, a aba troca, sem passar pelo cadeado,
+  // e recebe o foco.
   useEffect(() => {
-    if (aberta || !acabouDeOuvir.current) return
+    if (aberta || !jaOuviu || !acabouDeOuvir.current) return
     acabouDeOuvir.current = false
     mudarParametros(
       (atuais) => {
@@ -50,14 +52,14 @@ export function RegistroDoAlbum({
       { replace: true },
     )
     document.getElementById(ID_DA_ABA_CRITICA)?.focus()
-  }, [aberta, mudarParametros])
+  }, [aberta, jaOuviu, mudarParametros])
 
   // Sem as duas leituras, a coluna entraria depois e empurraria o resto.
   if (jornada === undefined || !doUsuario) return null
 
   const registrar = () =>
     setAberta({
-      modo: doUsuario.escutas.length > 0 ? 'reescuta' : 'registrar',
+      modo: jaOuviu ? 'reescuta' : 'registrar',
       retrato,
     })
 
@@ -89,7 +91,7 @@ export function RegistroDoAlbum({
               nota: doUsuario.nota,
               aoSalvar: (nota) => registro.darNota(retrato, nota),
             }}
-            jaOuviu={doUsuario.escutas.length > 0}
+            jaOuviu={jaOuviu}
             aoRegistrar={registrar}
           />
           <Faixas disco={{ id: albumId, data }} retrato={retrato} />

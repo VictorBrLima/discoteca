@@ -120,11 +120,13 @@ export function criticaDoDisco(
   for (const { tipo, id, nome, nota } of linhas) {
     if (tipo !== 'nota' || nota === undefined) continue
     const fonte = nome ?? 'Fonte não informada'
-    const atual = porFonte.get(fonte)
+    // Pelo item: duas fontes sem rótulo não são a mesma.
+    const chave = id ?? fonte
+    const atual = porFonte.get(chave)
     const nova = { fonte, nota: comEscala(nota, id) }
     // Repetida, a fonte conta uma vez: fica a primeira que converte.
     if (!atual || (notaDe0a100(atual.nota) === null && notaDe0a100(nova.nota)))
-      porFonte.set(fonte, nova)
+      porFonte.set(chave, nova)
   }
   const { estrelas: media, notas } = criticaEmEstrelas([...porFonte.values()])
 
