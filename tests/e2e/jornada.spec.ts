@@ -34,7 +34,9 @@ test('da busca ao próximo disco, e de volta pelo Início', async ({ page }) => 
     .first()
     .click()
   const inicio = page.getByRole('region', { name: 'Continue sua jornada' })
-  await expect(inicio.getByRole('link', { name: 'The Bends' })).toBeVisible()
+  await expect(
+    inicio.getByRole('link', { name: 'The Bends', exact: true }),
+  ).toBeVisible()
   await expect(
     inicio.getByRole('link', { name: /^Ouvir no Spotify/ }),
   ).toHaveAttribute('href', /^https:\/\/open\.spotify\.com\/album\//)

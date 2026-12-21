@@ -1,6 +1,7 @@
 // A parte do usuário na camada local da busca (fase-1.md, Busca, "Camada
 // local"): discos com escuta, situação, nota ou ♥; artistas com jornada ou
-// Quero ouvir; e os resultados abertos antes. As faixas com ♥ entram na F1-9.
+// Quero ouvir; e os resultados abertos antes. As faixas com ♥ entram na F1-15,
+// com a aba Músicas (decisão 0025).
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import type {

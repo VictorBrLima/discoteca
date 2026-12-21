@@ -1,7 +1,10 @@
 import {
+  useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type RefObject,
 } from 'react'
 
@@ -74,7 +77,12 @@ export function usePosicaoFlutuante(
     // Captura: a rolagem da tabela também move o gatilho.
     window.addEventListener('scroll', medir, true)
     window.addEventListener('resize', medir)
+    // O painel que abriu para cima e cresceu cobriria o gatilho.
+    const tamanho =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(medir)
+    if (painel.current) tamanho?.observe(painel.current)
     return () => {
+      tamanho?.disconnect()
       window.removeEventListener('scroll', medir, true)
       window.removeEventListener('resize', medir)
       setPosicao(undefined)
@@ -83,4 +91,47 @@ export function usePosicaoFlutuante(
   // Antes da medida, sem coordenadas: o efeito de layout mede antes da
   // pintura. Sem visibility: hidden, que impediria o foco no painel.
   return posicao ? { position: 'fixed', ...posicao } : { position: 'fixed' }
+}
+
+/**
+ * Um painel que abre por um botão e fecha pelo mesmo botão, clicando fora ou
+ * quando o foco sai dele. Quem o usa trata as teclas e o foco ao abrir.
+ */
+export function usePainelFlutuante() {
+  const [aberto, setAberto] = useState(false)
+  const embrulho = useRef<HTMLDivElement>(null)
+  const botao = useRef<HTMLButtonElement>(null)
+  const painel = useRef<HTMLDivElement>(null)
+  const posicao = usePosicaoFlutuante(botao, painel, aberto)
+
+  // Clicar fora fecha, sem mexer no foco.
+  useEffect(() => {
+    if (!aberto) return
+    const fora = (evento: PointerEvent) => {
+      if (!embrulho.current?.contains(evento.target as Node)) setAberto(false)
+    }
+    document.addEventListener('pointerdown', fora)
+    return () => document.removeEventListener('pointerdown', fora)
+  }, [aberto])
+
+  return {
+    aberto,
+    embrulho,
+    botao,
+    painel,
+    posicao,
+    alternar: () => setAberto((a) => !a),
+    /** Fecha e devolve o foco ao botão. */
+    fechar() {
+      setAberto(false)
+      botao.current?.focus()
+    },
+    // O Tab para fora do painel e do botão o fecha. Sem destino (o clique num
+    // botão no Safari, a troca de janela), fica como está: o clique fora e o
+    // próprio botão já fecham, e fechar aqui faria o botão reabrir.
+    sairDoFoco(evento: FocusEvent) {
+      const destino = evento.relatedTarget as Node | null
+      if (destino && !embrulho.current?.contains(destino)) setAberto(false)
+    },
+  }
 }

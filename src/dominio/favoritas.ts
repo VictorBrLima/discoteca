@@ -29,6 +29,29 @@ function chaveDoTitulo(titulo: string): string {
   return normalizar(semSufixo) || semSufixo.trim()
 }
 
+/** Uma faixa guardada com a edição de onde veio. */
+export interface FaixaGuardadaDaEdicao extends FaixaGuardada {
+  edicaoId: string
+}
+
+/**
+ * Se duas faixas guardadas são a mesma, sem as faixas da edição à mão (o + de
+ * Minhas Músicas): a mesma gravação ou, entre edições do álbum, o mesmo
+ * título. Com a edição à mão, quem responde é `favoritasNaEdicao`.
+ */
+export function mesmaFaixa(
+  a: FaixaGuardadaDaEdicao,
+  b: FaixaGuardadaDaEdicao,
+): boolean {
+  if (a.gravacaoId === b.gravacaoId) return true
+  return (
+    a.albumId === b.albumId &&
+    // Na mesma edição, duas gravações são duas faixas, mesmo homônimas.
+    a.edicaoId !== b.edicaoId &&
+    chaveDoTitulo(a.retrato.titulo) === chaveDoTitulo(b.retrato.titulo)
+  )
+}
+
 /**
  * Os ♥ de cada faixa da edição, pelo id da faixa; uma faixa sem ♥ não entra.
  * Cada ♥ cai nas faixas de mesma gravação, mesmo dado em outro disco; se a

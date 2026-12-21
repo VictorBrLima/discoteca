@@ -210,9 +210,14 @@ describe('cabeçalho do álbum (história 33)', () => {
     expect(
       screen.getByRole('img', { name: 'Capa de OK Computer' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('region', { name: 'OK Computer' }),
-    ).toHaveTextContent('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas')
+    // O álbum e as edições são dois pedidos: o texto pode chegar depois.
+    await waitFor(() =>
+      expect(
+        screen.getByRole('region', { name: 'OK Computer' }),
+      ).toHaveTextContent(
+        'Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas',
+      ),
+    )
   })
 
   it('quem entra direto não vê outro destino no Voltar enquanto carrega', async () => {
@@ -827,7 +832,11 @@ describe('faixas (histórias 33, 38 e 39)', () => {
         gravacaoId: LET_DOWN.recording.id,
         albumId: OK_COMPUTER,
         edicaoId: ORIGINAL,
-        retrato: { titulo: 'Let Down', posicao: '1.5', album: RETRATO },
+        retrato: {
+          titulo: 'Let Down',
+          posicao: '1.5',
+          album: { ...RETRATO, data: '1997-05-21' },
+        },
       }),
     ])
     expect(await faixas()).toHaveTextContent('1 favorita')
@@ -953,5 +962,177 @@ describe('faixas (histórias 33, 38 e 39)', () => {
     expect(
       await screen.findByText('O MusicBrainz não tem as faixas desta edição.'),
     ).toBeInTheDocument()
+  })
+})
+
+describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
+  const mais = (titulo: string) =>
+    screen.findByRole('button', { name: new RegExp(`^Listas de ${titulo}:`) })
+  const painel = () => screen.findByRole('dialog', { name: /^Listas de / })
+  const marca = async (nome: string) =>
+    within(await painel()).findByRole('checkbox', { name: nome })
+  const faixasDa = async (listaId: string) =>
+    (await banco.itensLista.where('listaId').equals(listaId).toArray()).map(
+      (i) => i.retrato.titulo,
+    )
+  const criar = async (nome: string) =>
+    (await registro.criarLista(nome)).lista.id
+
+  it('sem lista nenhuma, abre no campo do nome; criar já põe a faixa', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await mais('Let Down'))
+    const nome = within(await painel()).getByRole('textbox', {
+      name: 'Nome da lista',
+    })
+    await waitFor(() => expect(nome).toHaveFocus())
+    await usuario.type(nome, 'Calmas{Enter}')
+
+    expect(await marca('Calmas')).toBeChecked()
+    expect(await mais('Let Down')).toHaveAccessibleName(
+      'Listas de Let Down: 1 lista',
+    )
+    // Na lista, o ícone muda de forma, e não só de cor (WCAG 1.4.1).
+    const icone = async (titulo: string) => (await mais(titulo)).innerHTML
+    expect(await icone('Let Down')).not.toBe(await icone('Airbag'))
+    expect(await mais('Airbag')).toHaveAccessibleName(
+      'Listas de Airbag: nenhuma',
+    )
+    const [item] = await banco.itensLista.toArray()
+    expect(item).toMatchObject({
+      gravacaoId: faixasDe1997.media[0].tracks[4].recording.id,
+      albumId: OK_COMPUTER,
+      edicaoId: ORIGINAL,
+      retrato: { titulo: 'Let Down', posicao: '1.5' },
+    })
+    // Pôr numa lista não registra nada no disco (história 51).
+    expect(await banco.biblioteca.count()).toBe(0)
+
+    expect(
+      await screen.findByText('Lista Calmas criada com Let Down.'),
+    ).toBeInTheDocument()
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () => expect(await banco.listas.count()).toBe(0))
+    expect(await banco.itensLista.count()).toBe(0)
+  })
+
+  it('nome vazio é recusado com mensagem, e o campo continua aberto', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await mais('Let Down'))
+    await usuario.click(
+      within(await painel()).getByRole('button', { name: 'Criar' }),
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Dê um nome à lista.',
+    )
+    expect(screen.getByRole('textbox', { name: 'Nome da lista' })).toHaveFocus()
+    expect(await banco.listas.count()).toBe(0)
+  })
+
+  it('marca várias listas sem fechar, em ordem alfabética, e desmarcar tira', async () => {
+    const [praCorrer, calmas] = [
+      await criar('Pra correr'),
+      await criar('Calmas'),
+    ]
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await mais('Let Down'))
+    // No celular o painel cobre as linhas: ele diz de qual faixa é.
+    expect(within(await painel()).getByText('Let Down')).toBeInTheDocument()
+    const nomes = within(await painel())
+      .getAllByRole('checkbox')
+      .map((c) => c.closest('label')?.textContent)
+    expect(nomes).toEqual(['Calmas', 'Pra correr'])
+    expect(await marca('Calmas')).toHaveFocus()
+
+    await usuario.click(await marca('Calmas'))
+    await waitFor(async () => expect(await marca('Calmas')).toBeChecked())
+    await usuario.click(await marca('Pra correr'))
+    await waitFor(async () => expect(await marca('Pra correr')).toBeChecked())
+    expect(await faixasDa(calmas)).toEqual(['Let Down'])
+    expect(await faixasDa(praCorrer)).toEqual(['Let Down'])
+    // Um aviso por vez: em série, eles cobririam a lista.
+    expect(screen.getAllByRole('button', { name: 'Desfazer' })).toHaveLength(1)
+
+    await usuario.click(await marca('Calmas'))
+    await waitFor(async () => expect(await marca('Calmas')).not.toBeChecked())
+    expect(await faixasDa(calmas)).toEqual([])
+    expect(
+      await screen.findByText('Let Down saiu da lista Calmas.'),
+    ).toBeInTheDocument()
+  })
+
+  it('Ctrl+Z desfaz com o foco na marca que acabou de mudar', async () => {
+    const calmas = await criar('Calmas')
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await mais('Let Down'))
+    await waitFor(async () => expect(await marca('Calmas')).toHaveFocus())
+    await usuario.keyboard(' ')
+    await screen.findByText('Let Down está na lista Calmas.')
+    await usuario.keyboard('{Control>}z{/Control}')
+    await waitFor(async () => expect(await faixasDa(calmas)).toEqual([]))
+    expect(await marca('Calmas')).not.toBeChecked()
+  })
+
+  it('a faixa posta numa edição aparece marcada em outra, e sai das duas', async () => {
+    const calmas = await criar('Calmas')
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await mais('Let Down'))
+    await usuario.click(await marca('Calmas'))
+    await waitFor(async () => expect(await faixasDa(calmas)).toHaveLength(1))
+    await usuario.selectOptions(
+      await seletor(),
+      'Edição especial (digital, 2017), 23 faixas',
+    )
+    await screen.findByRole('button', { name: 'Listas de Lift: nenhuma' })
+    expect(await mais('Let Down')).toHaveAccessibleName(/1 lista$/)
+    await usuario.click(await mais('Let Down'))
+    expect(await marca('Calmas')).toBeChecked()
+    await usuario.click(await marca('Calmas'))
+    await waitFor(async () => expect(await faixasDa(calmas)).toEqual([]))
+  })
+
+  it('fecha pelo mesmo botão, por Esc e clicando fora', async () => {
+    await criar('Calmas')
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const fechado = () =>
+      waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    await usuario.click(await mais('Let Down'))
+    await painel()
+    await usuario.click(await mais('Let Down'))
+    await fechado()
+
+    await usuario.click(await mais('Let Down'))
+    await painel()
+    await usuario.keyboard('{Escape}')
+    await fechado()
+    expect(await mais('Let Down')).toHaveFocus()
+
+    await usuario.click(await mais('Let Down'))
+    await painel()
+    await usuario.click(screen.getByRole('heading', { name: 'Faixas' }))
+    await fechado()
+  })
+
+  it('com listas, Nova lista abre o campo ali mesmo e depois devolve o foco', async () => {
+    await criar('Calmas')
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await mais('Let Down'))
+    await marca('Calmas')
+    await usuario.click(screen.getByRole('button', { name: 'Nova lista' }))
+    await usuario.type(
+      await screen.findByRole('textbox', { name: 'Nome da lista' }),
+      'Pra correr{Enter}',
+    )
+    expect(await marca('Pra correr')).toBeChecked()
+    expect(await marca('Calmas')).not.toBeChecked()
+    await screen.findByText('Lista Pra correr criada com Let Down.')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Nova lista' })).toHaveFocus(),
+    )
+
+    // No celular, dois avisos cobririam o painel: o novo toma o lugar.
+    await usuario.click(await marca('Calmas'))
+    await screen.findByText('Let Down está na lista Calmas.')
+    expect(screen.queryByText(/criada com Let Down/)).toBeNull()
   })
 })

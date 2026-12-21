@@ -1040,7 +1040,11 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
     abrirApp(`#/artista/${RADIOHEAD}/discografia`)
 
     await waitFor(async () =>
-      expect((await item())?.retrato).toEqual(RETRATO_OK_COMPUTER),
+      // O registro de antes da F1-9b também ganha a data (decisão 0025).
+      expect((await item())?.retrato).toEqual({
+        ...RETRATO_OK_COMPUTER,
+        data: '1997-05-21',
+      }),
     )
   })
 })

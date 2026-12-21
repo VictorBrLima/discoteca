@@ -61,6 +61,16 @@ export function IconeMais({ className }: { className?: string }) {
   )
 }
 
+/** A faixa já está em alguma lista: a forma muda, e não só a cor. */
+export function IconeNaLista({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="12" cy="12" r="8.5" className="fill-current" />
+      <path d="M8.3 12.3l2.5 2.5 4.9-5.3" className="stroke-fundo" />
+    </Icone>
+  )
+}
+
 export function IconeNovamente({ className }: { className?: string }) {
   return (
     <Icone className={className}>
@@ -89,6 +99,35 @@ export function IconeVisto({ className }: { className?: string }) {
   return (
     <Icone className={className}>
       <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Icone>
+  )
+}
+
+export function IconeFechar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+    </Icone>
+  )
+}
+
+/** Duas folhas, uma atrás da outra. */
+export function IconeCopiar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="1.5" />
+      <path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" />
+    </Icone>
+  )
+}
+
+/** Duas colcheias ligadas: Minhas Músicas, no topo do celular. */
+export function IconeMusica({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M9.5 17.5V6l10-2v11.5" />
+      <circle cx="7" cy="17.5" r="2.5" />
+      <circle cx="17" cy="15.5" r="2.5" />
     </Icone>
   )
 }

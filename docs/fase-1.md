@@ -237,7 +237,7 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 | F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Visão geral com a ficha, Discografia e Biografia ([0017](decisoes/0017-pagina-do-artista.md)) | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso, “Começar jornada” e a aba Jornada na F1-8 |
 | F1-7 Banco local | [#10](https://github.com/VictorBrLima/discoteca/issues/10) | Esquema, escutas e reescutas, situação, Sua nota e ♥ do álbum, registro pela tabela da Discografia, nota média do artista, desfazer, Configurações com exportação, armazenamento persistente ([0019](decisoes/0019-registro-na-f1-7.md)) | 43–51, 68–72, 84 | F1-6 | ♥ das faixas na F1-9; coluna Crítica na F1-11 |
 | F1-8 Jornada | [#11](https://github.com/VictorBrLima/discoteca/issues/11) | Modos, progresso, próximo disco, Primeiras impressões, “Começar jornada”, “Continue sua jornada” no Início e Ouvir no Spotify no disco da vez ([0021](decisoes/0021-jornada-na-f1-8.md)) | 18, 19, 26–32, 80 | F1-7, #2 | — |
-| F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Em duas partes ([0024](decisoes/0024-pagina-do-album.md)). F1-9a: edições, Spotify, link colado, ♥ das faixas, situação e ♥ no álbum, histórico de escutas com o diálogo de escuta da F1-7. F1-9b: +, Listas e Minhas Músicas | 33–42, 76–78 | F1-8, #2 | — |
+| F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Em duas partes ([0024](decisoes/0024-pagina-do-album.md)). F1-9a: edições, Spotify, link colado, ♥ das faixas, situação e ♥ no álbum, histórico de escutas com o diálogo de escuta da F1-7. F1-9b: +, Listas e Minhas Músicas ([0025](decisoes/0025-listas-e-minhas-musicas.md)) | 33–42, 76–78 | F1-8, #2 | — |
 | F1-10 Biblioteca | [#14](https://github.com/VictorBrLima/discoteca/issues/14) | Tela, filtros, ordenação, fileira Quero ouvir no Início | 73–75, 79 | F1-9 | — |
 | F1-11 Você × crítica | [#15](https://github.com/VictorBrLima/discoteca/issues/15) | Notas e prêmios do Wikidata, revelação por pop-up e pela configuração | 52–54, 57–60 | F1-9, levantamento do Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13)) | — |
 | F1-12 Estudo e “Na época” | [#16](https://github.com/VictorBrLima/discoteca/issues/16) | Estudo pela Wikipedia, bloco “Na época” | 55, 56, 61–63 | F1-11 | — |
@@ -367,7 +367,7 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
 - **Camada local:** o índice e os itens do usuário. Os itens do usuário são:
   - artistas com jornada ou Quero ouvir;
   - discos com escuta, situação, Sua nota ou ♥;
-  - faixas com ♥;
+  - faixas com ♥, a partir da F1-15, com a aba Músicas ([0025](decisoes/0025-listas-e-minhas-musicas.md));
   - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado. Cada um guarda o que a linha mostrava (nome, ano e artista ou país e tipo, foto), um por resultado, e a busca lembra os 100 mais recentes.
   - Um item do usuário que também está no índice ganha os dados de lá (país, tipo, foto); um disco com registro mostra o ano e o artista do registro.
 - **Comparação tolerante:**
@@ -455,7 +455,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 | `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |
 | `listas` | `id` (UUID) | `nome`, `criadoEm`, `alteradoEm` |
-| `itensLista` | `id` (UUID) | `listaId`, `gravacaoId`, `albumId`, `retrato` (faixa), `criadoEm` (define a ordem de inclusão) |
+| `itensLista` | `id` (UUID) | `listaId`, `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` (define a ordem de inclusão) |
 | `artistasQueroOuvir` | `artistaId` | `retrato` (nome do artista), `criadoEm` |
 | `linksSpotify` | `edicaoId` | `albumId`, `url`, `criadoEm` |
 | `revelacoes` | `alvo` (`disco:<id>` ou `artista:<id>`) | `criadoEm` |
@@ -470,7 +470,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - Excluir apaga o registro. Marcas de exclusão, necessárias para juntar dados de vários aparelhos, ficam para a Fase 8.
 
 **Retratos**
-- **Retrato de álbum:** título, artista, `artistaId`, ano original e `albumId`. A capa vem do Cover Art Archive pelo release group.
+- **Retrato de álbum:** título, artista, `artistaId`, ano original, `data` do primeiro lançamento (a partir da F1-9b; sem ela, vale o ano ([0025](decisoes/0025-listas-e-minhas-musicas.md))) e `albumId`. A capa vem do Cover Art Archive pelo release group.
 - **Retrato de faixa:** título, posição (disco e faixa, como “2.5”) e o retrato do álbum.
 - São cópias para exibir sem rede, gravadas quando o registro é criado e atualizadas sempre que o app recarrega o álbum. A fonte continua sendo o MusicBrainz, e vale o dado mais novo.
 - A jornada guarda a lista de discos do artista, atualizada ao recarregar a discografia. O próximo disco e o progresso são calculados na leitura, com as escutas e as situações do momento. Assim o “Continue sua jornada” do Início não depende da rede ([0021](decisoes/0021-jornada-na-f1-8.md)).
@@ -480,7 +480,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - aparece em qualquer edição que tenha a mesma gravação;
 - sem gravação em comum, casa pelo título normalizado dentro do álbum: minúsculas, sem acentos e sem sufixos como “- Remastered 2011” ou “(Remaster)”;
 - Minhas Músicas mostra todos os ♥, inclusive os de faixas bônus;
-- itens de lista usam a mesma chave.
+- itens de lista usam a mesma regra, e por ela uma faixa entra uma vez só em cada lista.
 
 **Nota e escutas**
 - A nota vai de 0 a 5 em meias estrelas (11 valores). Zero é nota válida; “sem nota” é a ausência de nota.
@@ -571,11 +571,13 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - capa, faixas grandes com ♥, link do Spotify e “Terminei”, que abre nota e resenha;
   - a tela fica acesa via Wake Lock, quando o navegador suporta;
   - não tem tocador nem controle do Spotify.
-- **Minhas Músicas:**
+- **Minhas Músicas** ([0025](decisoes/0025-listas-e-minhas-musicas.md)): um link no topo, com as abas Favoritas e Listas. Em Favoritas:
   - todos os ♥, agrupados por artista em ordem alfabética;
   - dentro de cada artista, na ordem de lançamento dos álbuns e de posição das faixas;
+  - tocar numa faixa abre o álbum na edição em que ela foi guardada, com a faixa destacada;
+  - o + ao lado de cada faixa, como no Álbum;
   - botão para copiar a lista como “Artista — Faixa”.
-- **Listas:** só listas de faixas, na ordem de inclusão. Dá para criar, renomear, apagar e remover itens.
+- **Listas:** a segunda aba de Minhas Músicas; cada lista tem a sua tela. As listas aparecem em ordem alfabética, aqui e no menu do +. Só listas de faixas, na ordem de inclusão. Dá para criar, renomear, apagar, remover itens e copiar como “Artista — Faixa”. O nome tem de 1 a 60 caracteres e pode se repetir.
 - **Diário:** escutas por data, filtro por ano e distribuição das 11 notas no ano. Cada escuta pode ser editada ou apagada.
 - **Configurações:**
   - exportar e importar o backup;
@@ -635,6 +637,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - Não testado: leitor de tela e celular de verdade. O relatório completo fica em `.impeccable/critique/`.
 - **Pendências da crítica da página do álbum (F1-9a, 20 dez 2026).** O `/impeccable critique` deu 29/40, com 22 achados, sem P0 nem P1. A F1-9a corrigiu os oito P2 e seis P3: faixas antes do histórico no celular; um aviso de ♥ de faixa por vez; a primeira seta do teclado, que salvava nota 0; seletor agrupado, com rótulo e com as edições sem link marcadas; erro do link com ícone e borda; situação do cabeçalho sem cara de botão; números da jornada uma vez só; alvos de 44px. Ficam para as próximas entregas oito P3: botão “Ver suas escutas” num disco Ouvido; “Pular a jornada” mais cedo no Tab; `max-[760px]` e `max-[1000px]`, que não incluem 760 e 1000 como o DESIGN.md diz; cor própria do botão Guardar do link; ano repetido no resumo; espaço vazio da faixa sem jornada; mais presença para Sua nota; título longo, que ocupa oito linhas a 320px. O relatório completo fica em `.impeccable/critique/`.
 - **Pendência da revisão de código da F1-9a (20 dez 2026).** No seletor, duas edições com a mesma marca, formato, ano e número de faixas, mas com links diferentes do Spotify, ficariam com o mesmo nome. Nenhum dos discos gravados tem o caso; se aparecer, o nome ganha um desempate, como o país ou o mês.
+- **Pendência das coletâneas de vários artistas (F1-9b, 20 dez 2026).** O app guarda o artista creditado no álbum, não o da faixa. Em Minhas Músicas e nas listas, uma faixa de uma coletânea fica no grupo desse crédito, e o texto copiado sai com ele (“Various Artists — Faixa”). Corrigir pede o crédito de cada faixa ao MusicBrainz e um campo novo no retrato da faixa.
 - **Pendências da revisão de código da F1-8 (19 dez 2026).** A revisão corrigiu o Desfazer da troca de modo, que devolvia uma lista de discos antiga. Ficam:
   - **F1-9 (feito):** o link colado e a edição preferida valem também no botão do Início, do cabeçalho do artista e da aba Jornada (`OuvirNoSpotify`).
   - **F1-14:** a importação do backup precisa conferir o formato de cada jornada (a lista `discos`): uma jornada sem ela derruba o Início.

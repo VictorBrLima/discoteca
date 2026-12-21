@@ -6,6 +6,7 @@ import type { EdicaoComFaixasMB } from '../../src/api/musicbrainz'
 import { faixasDaEdicao, type Faixa } from '../../src/dominio/faixas'
 import {
   favoritasNaEdicao,
+  mesmaFaixa,
   tituloSemRemaster,
 } from '../../src/dominio/favoritas'
 
@@ -125,6 +126,41 @@ describe('favoritasNaEdicao (história 39)', () => {
     expect(
       comCoracao([faixa('a', '???')], [guardada('antiga', '???')]),
     ).toEqual(['???'])
+  })
+})
+
+describe('mesmaFaixa (decisão 0025)', () => {
+  const daEdicao = (
+    edicaoId: string,
+    ...faixa: Parameters<typeof guardada>
+  ) => ({ ...guardada(...faixa), edicaoId })
+
+  it('a mesma gravação é a mesma faixa, até em outro disco', () => {
+    expect(
+      mesmaFaixa(
+        daEdicao('1997', 'a', 'Creep'),
+        daEdicao('2008', 'a', 'Creep (2008)', 'coletanea'),
+      ),
+    ).toBe(true)
+  })
+
+  it('em outra edição do álbum, vale o título sem o sufixo de remaster', () => {
+    const antiga = daEdicao('1969', 'a', 'Come Together')
+    const remaster = 'Come Together - Remastered 2009'
+    expect(mesmaFaixa(antiga, daEdicao('2009', 'b', remaster))).toBe(true)
+    expect(mesmaFaixa(antiga, daEdicao('2009', 'b', 'Something'))).toBe(false)
+    expect(
+      mesmaFaixa(antiga, daEdicao('2000', 'b', 'Come Together', 'coletanea')),
+    ).toBe(false)
+  })
+
+  it('duas faixas de mesmo título na mesma edição são duas faixas', () => {
+    expect(
+      mesmaFaixa(
+        daEdicao('1997', 'a', 'Introdução'),
+        daEdicao('1997', 'b', 'Introdução'),
+      ),
+    ).toBe(false)
   })
 })
 
