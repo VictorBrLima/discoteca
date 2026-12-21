@@ -28,6 +28,12 @@ import {
   type ResultadoDaBusca,
 } from './resultados'
 
+interface RespostaRemota {
+  resultados: ResultadoDaBusca[]
+  /** Sem as escutas: a próxima busca do mesmo texto tenta de novo. */
+  provisoria?: boolean
+}
+
 /** A música com o que a comparação e a repetição pedem, uma vez por item. */
 const paraComparar = <T extends MusicaDoUsuario>(musica: T) => ({
   ...musica,
@@ -139,10 +145,10 @@ export function useBusca(
 
   const remota = useQuery({
     queryKey: ['busca', aba, textoEstavel],
-    queryFn: async ({ signal }): Promise<ResultadoDaBusca[]> => {
+    queryFn: async ({ signal }): Promise<RespostaRemota> => {
       if (aba === 'artistas') {
         const r = await musicbrainz.buscarArtistas(textoEstavel, { signal })
-        return artistasDoMusicBrainz(r.dado)
+        return { resultados: artistasDoMusicBrainz(r.dado) }
       }
       if (aba === 'musicas') {
         const daBusca = prepararConsulta(textoEstavel)!
@@ -157,6 +163,7 @@ export function useBusca(
           ((await indice.obter())?.musicas ?? []).map(paraComparar),
           LIMITE_LOCAIS,
         )
+        let provisoria = false
         const escutas = await listenbrainz
           .escutasDasGravacoes(
             [
@@ -168,23 +175,30 @@ export function useBusca(
           .then((r) => r.dado)
           // Sem o ListenBrainz, fica a ordem do MusicBrainz.
           .catch((erro: unknown) => {
-            if (erro instanceof ErroApi) return new Map<string, number>()
+            if (erro instanceof ErroApi) {
+              provisoria = true
+              return new Map<string, number>()
+            }
             throw erro
           })
-        return ordenarMusicas(daBusca, musicas, escutas, doIndice).map(
-          musicaParaMostrar,
-        )
+        return {
+          resultados: ordenarMusicas(daBusca, musicas, escutas, doIndice).map(
+            musicaParaMostrar,
+          ),
+          provisoria,
+        }
       }
       const r = await musicbrainz.buscarAlbuns(textoEstavel, { signal })
-      return albunsDoMusicBrainz(r.dado)
+      return { resultados: albunsDoMusicBrainz(r.dado) }
     },
     enabled: ativa && textoEstavel !== '',
-    staleTime: Infinity,
+    staleTime: (consultada) =>
+      consultada.state.data?.provisoria ? 0 : Infinity,
   })
 
   // Resposta de um texto anterior não entra: só a do texto da tela.
   const emDia = textoEstavel === textoLimpo
-  const remotos = emDia ? remota.data : undefined
+  const remotos = emDia ? remota.data?.resultados : undefined
   const semFotos = useMemo(
     () => (remotos ? acrescentarRemotos(locais, remotos) : locais),
     [locais, remotos],

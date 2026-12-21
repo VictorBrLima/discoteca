@@ -177,7 +177,7 @@ export function casarComArtista(
 /** Um candidato da camada local: do índice ou dos itens do usuário. */
 export interface Candidato extends Comparavel {
   mbid: string
-  /** O que torna dois itens o mesmo resultado; sem ela, o MBID. */
+  /** Além do MBID, o que torna dois itens o mesmo resultado. */
   chave?: string
   /** Só nas músicas: o texto também pode trazer o artista. */
   comArtista?: boolean
@@ -189,6 +189,12 @@ export interface Candidato extends Comparavel {
   /** Faz parte da história do usuário: jornada, escuta, ♥ ou aberto antes. */
   doUsuario?: boolean
 }
+
+type ComChave = Pick<Candidato, 'mbid' | 'chave'>
+const jaVisto = (vistos: Set<string>, { mbid, chave }: ComChave) =>
+  vistos.has(mbid) || (chave !== undefined && vistos.has(chave))
+const marcarVisto = (vistos: Set<string>, { mbid, chave }: ComChave) =>
+  vistos.add(mbid).add(chave ?? mbid)
 
 /** Quantos resultados do MusicBrainz entram abaixo dos locais. */
 export const LIMITE_REMOTOS = 25
@@ -208,13 +214,12 @@ export function resultadosLocais<T extends Candidato>(
   const vistos = new Set<string>()
   const casados: Array<{ candidato: T; qualidade: number }> = []
   for (const candidato of [...doUsuario, ...doIndice]) {
-    const chave = candidato.chave ?? candidato.mbid
-    if (vistos.has(chave)) continue
+    if (jaVisto(vistos, candidato)) continue
     const qualidade =
       casar(consulta, candidato) ??
       (candidato.comArtista ? casarComArtista(consulta, candidato) : null)
     if (qualidade === null) continue
-    vistos.add(chave)
+    marcarVisto(vistos, candidato)
     casados.push({ candidato, qualidade })
   }
   const usuario = (c: T) => (c.doUsuario ? 0 : 1)
@@ -242,13 +247,13 @@ export function acrescentarRemotos<T extends { mbid: string; chave?: string }>(
   remotos: readonly T[],
   limite = LIMITE_REMOTOS,
 ): T[] {
-  const vistos = new Set(visiveis.map((v) => v.chave ?? v.mbid))
+  const vistos = new Set<string>()
+  for (const visivel of visiveis) marcarVisto(vistos, visivel)
   const novos: T[] = []
   for (const remoto of remotos) {
     if (novos.length >= limite) break
-    const chave = remoto.chave ?? remoto.mbid
-    if (vistos.has(chave)) continue
-    vistos.add(chave)
+    if (jaVisto(vistos, remoto)) continue
+    marcarVisto(vistos, remoto)
     novos.push(remoto)
   }
   return [...visiveis, ...novos]

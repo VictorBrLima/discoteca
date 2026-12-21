@@ -40,7 +40,7 @@ const OUTRA_VERSAO =
   /\b(live|ao vivo|en vivo|en directo|remix(ed)?|rmx|demo|instrumental|karaoke|acoustic|acústic[ao]|sessions?|rehearsal|outtake|take \d+|alternat(e|ive)|early version|a ?cappella|commentary|stripped|cover|tribute|sped up|slowed|music video|(?<!original |album |stereo |mono |single |\d )mix)\b/i
 /** Marcas que não mudam a música: remasterização, versão do álbum, feat. */
 const MESMA_MUSICA =
-  /\b(remaster(ed|izad[oa])?|(album|single|original|lp|mono|stereo|explicit|clean|radio) (version|edit|mix)|\d{4} (mix|version)|edit|mono|stereo|explicit|clean|feat\.?|ft\.|featuring)(\b|\s|$)/i
+  /\b(remaster(ed|izad[oa])?|(album|single|original|lp|mono|stereo|explicit|clean|radio) (version|edit|mix)|\d{4} (mix|version)|edit|(\w+ )?editions?|deluxe|bonus track|mono|stereo|explicit|clean|feat\.?|ft\.|featuring)(\b|\s|$)/i
 
 /** O fim entre parênteses, entre colchetes ou depois de " - ". */
 const SUFIXO = /\s*(?:\(([^()]*)\)|\[([^[\]]*)\]|\s[-–—]\s+([^-–—]+))\s*$/
@@ -65,7 +65,12 @@ function separar(titulo: string): { base: string; sufixos: string[] } {
 }
 
 export function versaoDaGravacao(titulo: string, desambiguacao = ''): Versao {
-  const marcas = [...separar(titulo).sufixos, desambiguacao].join(' ; ')
+  // "from the film Live and Let Die" fala do disco, não da gravação.
+  const nota = desambiguacao.replace(
+    /\bfrom (the )?(film|movie|album)\b.*/i,
+    '',
+  )
+  const marcas = [...separar(titulo).sufixos, nota].join(' ; ')
   if (OUTRA_VERSAO.test(marcas)) return 'escondida'
   return REGRAVACAO.test(marcas) ? 'regravacao' : 'original'
 }
@@ -79,11 +84,13 @@ export function chaveDaMusica(musica: {
   artistaMbid: string
   regravacao?: true
 }): string {
-  const titulo = separar(musica.nome).base
+  const { base: titulo, sufixos } = separar(musica.nome)
+  // Um ♥ guarda só o título: a marca dele diz que é a regravação.
+  const regravacao = musica.regravacao ?? REGRAVACAO.test(sufixos.join(' ; '))
   return [
     musica.artistaMbid,
     normalizar(titulo) || titulo.toLowerCase(),
-    ...(musica.regravacao ? ['regravacao'] : []),
+    ...(regravacao ? ['regravacao'] : []),
   ].join('|')
 }
 
@@ -198,31 +205,45 @@ export function ordenarMusicas(
   musicas: readonly MusicaDaBusca[],
   escutas: ReadonlyMap<string, number>,
   /** As do índice com título parecido: também contam como a mais ouvida. */
-  doIndice: ReadonlyArray<Pick<Musica, 'mbid' | 'nome'>> = [],
+  doIndice: ReadonlyArray<Pick<Musica, 'mbid' | 'nome' | 'artistaMbid'>> = [],
 ): MusicaDaBusca[] {
   const titulo = (nome: string) => normalizar(separar(nome).base)
-  const maisOuvida = new Map<string, number>()
-  const contar = (nome: string, n: number) =>
-    maisOuvida.set(titulo(nome), Math.max(maisOuvida.get(titulo(nome)) ?? 0, n))
+  /** Por título, a mais ouvida de cada artista. */
+  const ouvidas = new Map<string, Map<string, number>>()
+  const contar = (
+    { nome, artistaMbid }: Pick<Musica, 'nome' | 'artistaMbid'>,
+    n: number,
+  ) => {
+    const doTitulo = ouvidas.get(titulo(nome)) ?? new Map<string, number>()
+    doTitulo.set(artistaMbid, Math.max(doTitulo.get(artistaMbid) ?? 0, n))
+    ouvidas.set(titulo(nome), doTitulo)
+  }
+  // Só a de outro artista esconde: a regravação do próprio fica.
+  const maisOuvidaDeOutro = ({ nome, artistaMbid }: Musica) =>
+    Math.max(
+      0,
+      ...[...(ouvidas.get(titulo(nome)) ?? [])].flatMap(([artista, n]) =>
+        artista === artistaMbid ? [] : [n],
+      ),
+    )
   const casadas = musicas.flatMap((musica) => {
     const ouvida = Math.max(
       ...musica.gravacoes.map((id) => escutas.get(id) ?? 0),
     )
-    contar(musica.nome, ouvida)
+    contar(musica, ouvida)
     const peloNome = casar(consulta, musica)
     const qualidade = peloNome ?? casarComArtista(consulta, musica)
     return qualidade === null
       ? []
       : [{ musica, ouvida, qualidade, comNomeDoArtista: peloNome === null }]
   })
-  for (const { mbid, nome } of doIndice) contar(nome, escutas.get(mbid) ?? 0)
+  for (const musica of doIndice) contar(musica, escutas.get(musica.mbid) ?? 0)
 
   return casadas
     .filter(
       ({ musica, ouvida, comNomeDoArtista }) =>
         // Quem escreveu o artista quer a dele, mesmo pouco ouvida.
-        comNomeDoArtista ||
-        ouvida >= maisOuvida.get(titulo(musica.nome))! * PARTE_MINIMA,
+        comNomeDoArtista || ouvida >= maisOuvidaDeOutro(musica) * PARTE_MINIMA,
     )
     .sort(
       (a, b) =>

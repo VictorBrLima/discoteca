@@ -64,6 +64,7 @@ describe('a versão de uma gravação (história 12)', () => {
     ['Creep [demo]', ''],
     ['Creep (Dance mix) (remastered)', ''],
     ['Creep', 'music video'],
+    ['Creep (live) (Anniversary Edition)', ''],
   ])('esconde "%s" (%s)', (titulo, nota) => {
     expect(versaoDaGravacao(titulo, nota)).toBe('escondida')
   })
@@ -79,6 +80,12 @@ describe('a versão de uma gravação (história 12)', () => {
     'Nothing Compares 2 U',
   ])('"%s" é uma versão original', (titulo) => {
     expect(versaoDaGravacao(titulo)).toBe('original')
+  })
+
+  it('a nota que cita o disco não esconde a original', () => {
+    expect(versaoDaGravacao('Theme', 'from the film Live and Let Die')).toBe(
+      'original',
+    )
   })
 
   it('"Taylor’s Version" e "re-recorded" são regravações', () => {
@@ -179,6 +186,9 @@ describe('agruparMusicas (histórias 10 a 12)', () => {
       ['Love Story', undefined],
     ])
     expect(new Set(musicas.map(chaveDaMusica)).size).toBe(2)
+    // O ♥ só guarda o nome, e ainda assim é a mesma música.
+    const { nome, artistaMbid } = musicas[0]
+    expect(chaveDaMusica({ nome, artistaMbid })).toBe(chaveDaMusica(musicas[0]))
   })
 
   it('a resposta gravada: "Karma Police" sai do OK Computer de 1997', () => {
@@ -233,7 +243,7 @@ describe('ordenarMusicas (histórias 11 e 12)', () => {
           consulta('creep'),
           semRadiohead,
           new Map([...escutas, ['do-indice', 30000]]),
-          [{ mbid: 'do-indice', nome: 'Creep' }],
+          [{ mbid: 'do-indice', nome: 'Creep', artistaMbid: 'Fiona' }],
         ),
       ),
     ).toEqual(['rainha'])
@@ -246,6 +256,20 @@ describe('ordenarMusicas (histórias 11 e 12)', () => {
       'radio',
       'rainha',
     ])
+  })
+
+  it('a regravação pouco ouvida não some por causa da original do mesmo artista', () => {
+    const taylor = agruparMusicas([
+      gravacao('2008', 'Love Story', 'Taylor'),
+      gravacao('tv', 'Love Story (Taylor’s Version)', 'Taylor'),
+    ])
+    const ouvidas = new Map([
+      ['2008', 9000],
+      ['tv', 10],
+    ])
+    expect(
+      ids(ordenarMusicas(consulta('love story'), taylor, ouvidas)),
+    ).toEqual(['2008', 'tv'])
   })
 
   it('a regravação vem depois das originais, mesmo mais ouvida', () => {
@@ -294,5 +318,8 @@ describe('as músicas na camada local', () => {
   it('a do usuário, em outra gravação, toma o lugar da do índice', () => {
     const minha = { ...doIndice[0], mbid: 'outra-gravacao' }
     expect(locais('creep', [minha])).toEqual(['outra-gravacao', 'm1'])
+    // A mesma gravação com outra chave também é uma só linha.
+    const deVarios = { ...doIndice[0], chave: 'varios|creep' }
+    expect(locais('creep', [deVarios])).toEqual(['m0', 'm1'])
   })
 })
