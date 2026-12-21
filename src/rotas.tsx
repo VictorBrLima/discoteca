@@ -8,6 +8,7 @@ import { Configuracoes } from './telas/Configuracoes'
 import { Inicio } from './telas/Inicio'
 import { Lista } from './telas/musicas/Lista'
 import { MinhasMusicas } from './telas/musicas/MinhasMusicas'
+import { Ouvindo } from './telas/ouvindo/Ouvindo'
 import { NaoEncontrada } from './telas/NaoEncontrada'
 
 // Rotas com # (decisão 0002): o GitHub Pages não serve rotas de página única.
@@ -36,6 +37,7 @@ export function criarRoteador() {
           handle: { larguraTotal: true } satisfies ManejoDaRota,
         },
         { path: 'album/:id/estudo', Component: Estudo },
+        { path: 'ouvindo/:id', Component: Ouvindo },
         { path: 'biblioteca', Component: Biblioteca },
         {
           // Uma tela com duas abas: trocar de aba não a monta de novo.

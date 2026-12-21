@@ -569,7 +569,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - ordenação por última escuta (a inicial), nota, artista ou ano, com os itens sem nota ou sem escuta no fim;
   - filtros e ordem ficam no endereço.
 - **Ouvindo agora:**
-  - a entrada é decidida na F1-13, porque o botão saiu do Álbum ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)); mostra aquele disco e não muda nenhum status;
+  - a entrada é um link no título de Faixas, no Álbum ([0029](decisoes/0029-ouvindo-agora.md)); mostra aquele disco e não muda nenhum status;
   - capa, faixas grandes com ♥, link do Spotify e “Terminei”, que abre nota e resenha;
   - a tela fica acesa via Wake Lock, quando o navegador suporta;
   - não tem tocador nem controle do Spotify.

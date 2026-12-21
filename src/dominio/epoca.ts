@@ -2,7 +2,7 @@
 // na banda na data do disco e o que mudou desde o disco anterior.
 
 import type { RelacaoDoArtistaMB } from './artista'
-import { anoDe, compararDatas, ordenarPorData } from './datas'
+import { compararDatas, ordenarPorData } from './datas'
 import { compararNomes } from './texto'
 
 /** O que a regra lê de um disco. */
@@ -81,7 +81,7 @@ export function discoAnterior<T extends DiscoComData>(
 
 export interface Mudancas {
   /** Anos entre os dois discos; 0 no mesmo ano. */
-  anos: number | null
+  anos: number
   entrou: string[]
   saiu: string[]
 }
@@ -93,9 +93,8 @@ export function mudancasDesde(
 ): Mudancas {
   const antes = formacaoNaData(relacoes, anterior)
   const agora = formacaoNaData(relacoes, data)
-  const [de, ate] = [anoDe(anterior), anoDe(data)]
   return {
-    anos: de === null || ate === null ? null : ate - de,
+    anos: Number(data.slice(0, 4)) - Number(anterior.slice(0, 4)),
     entrou: agora.filter((nome) => !antes.includes(nome)),
     saiu: antes.filter((nome) => !agora.includes(nome)),
   }
