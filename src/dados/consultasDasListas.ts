@@ -1,8 +1,9 @@
-// As listas de faixas do usuário, ao vivo (decisão 0025).
+// As coleções de faixas do usuário, ao vivo (decisão 0025): as listas e
+// todas as favoritas.
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import { listasEmOrdem } from '../dominio/colecoes'
-import type { ItemDeLista, Lista } from './banco'
+import type { Favorita, ItemDeLista, Lista } from './banco'
 import { useBanco } from './contextoBanco'
 
 export interface ListasDoUsuario {
@@ -22,4 +23,10 @@ export function useListasDoUsuario(): ListasDoUsuario | undefined {
     ])
     return { listas: listasEmOrdem(listas), itens }
   }, [banco])
+}
+
+/** Todos os ♥ de faixa; undefined enquanto o banco lê. */
+export function useFavoritas(): Favorita[] | undefined {
+  const banco = useBanco()
+  return useLiveQuery(() => banco.favoritas.toArray(), [banco])
 }

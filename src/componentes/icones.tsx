@@ -93,6 +93,27 @@ export function IconeVisto({ className }: { className?: string }) {
   )
 }
 
+/** Duas folhas, uma atrás da outra. */
+export function IconeCopiar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="1.5" />
+      <path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" />
+    </Icone>
+  )
+}
+
+/** Duas colcheias ligadas: Minhas Músicas, no topo do celular. */
+export function IconeMusica({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M9.5 17.5V6l10-2v11.5" />
+      <circle cx="7" cy="17.5" r="2.5" />
+      <circle cx="17" cy="15.5" r="2.5" />
+    </Icone>
+  )
+}
+
 /** Seta para a esquerda; para a direita, gire 180°. */
 export function IconeSeta({ className }: { className?: string }) {
   return (

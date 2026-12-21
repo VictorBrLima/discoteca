@@ -4,6 +4,7 @@ import { Album } from './telas/album/Album'
 import { Artista } from './telas/artista/Artista'
 import { Configuracoes } from './telas/Configuracoes'
 import { Inicio } from './telas/Inicio'
+import { MinhasMusicas } from './telas/musicas/MinhasMusicas'
 import { NaoEncontrada } from './telas/NaoEncontrada'
 
 // Rotas com # (decisão 0002): o GitHub Pages não serve rotas de página única.
@@ -30,6 +31,14 @@ export function criarRoteador() {
           path: 'album/:id',
           Component: Album,
           handle: { larguraTotal: true } satisfies ManejoDaRota,
+        },
+        {
+          // Uma tela com duas abas: trocar de aba não a monta de novo.
+          Component: MinhasMusicas,
+          children: ['minhas-musicas', 'listas'].map((path) => ({
+            path,
+            handle: { tela: () => 'minhas-musicas' } satisfies ManejoDaRota,
+          })),
         },
         { path: 'configuracoes', Component: Configuracoes },
         { path: '*', Component: NaoEncontrada },

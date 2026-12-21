@@ -10,12 +10,12 @@ import {
 import { useAmbiente } from '../contextoAmbiente'
 import { Busca } from './busca/Busca'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
-import { IconeEngrenagem } from './icones'
+import { IconeEngrenagem, IconeMusica } from './icones'
 import { Logotipo } from './Logotipo'
 
-// Topo fixo do DESIGN.md, com a busca (F1-5) e as Configurações (F1-7). A
-// navegação (Biblioteca, Diário, Minhas Músicas) e a troca de tema entram
-// com as telas delas.
+// Topo fixo do DESIGN.md, com a busca (F1-5), Minhas Músicas (F1-9b) e as
+// Configurações (F1-7). O resto da navegação (Biblioteca, Diário) e a troca
+// de tema entram com as telas delas.
 /** O que cada rota diz ao Layout pelo `handle`. */
 export interface ManejoDaRota {
   /** A tela desenha a faixa de largura total; o contêiner fica com ela. */
@@ -82,7 +82,7 @@ export function Layout() {
           </div>
         )}
         <header className="sticky top-0 z-50 border-b border-linha bg-fundo">
-          <div className="conteudo flex min-h-[68px] flex-wrap items-center gap-x-4 gap-y-3 py-3.5">
+          <div className="conteudo flex min-h-[68px] items-center gap-x-4 max-[760px]:flex-wrap gap-y-3 py-3.5">
             <Link
               to="/"
               aria-label="Discoteca, Início"
@@ -103,13 +103,14 @@ export function Layout() {
             <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
               <Busca />
             </div>
-            {/* No celular, fica na primeira linha, à direita do logotipo. */}
+            {/* No celular, os dois ficam na primeira linha, à direita. */}
+            <LinkMinhasMusicas />
             <NavLink
               to="/configuracoes"
               aria-label="Configurações"
               title="Configurações"
               className={({ isActive }) =>
-                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:ml-auto ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
+                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:-ml-3 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
               }
             >
               <IconeEngrenagem />
@@ -130,5 +131,23 @@ export function Layout() {
         </main>
       </div>
     </ContextoCaminho>
+  )
+}
+
+/** Um link só para as Favoritas e as Listas, ativo nas duas (decisão 0025). */
+function LinkMinhasMusicas() {
+  const { pathname } = useLocation()
+  const ativo =
+    pathname === '/minhas-musicas' || /^\/listas(\/|$)/.test(pathname)
+  return (
+    <Link
+      to="/minhas-musicas"
+      aria-label="Minhas Músicas"
+      aria-current={ativo ? 'page' : undefined}
+      className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md px-3 tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:ml-auto max-[760px]:w-11 max-[760px]:px-0 ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`}
+    >
+      <span className="max-[760px]:hidden">Minhas Músicas</span>
+      <IconeMusica className="size-5 min-[760px]:hidden" />
+    </Link>
   )
 }

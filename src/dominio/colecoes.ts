@@ -64,6 +64,12 @@ export function textoParaCopiar(faixas: readonly FaixaDeColecao[]): string {
     .join('\n')
 }
 
+/** "Nenhuma faixa", "1 faixa", "12 faixas". */
+export function contarAsFaixas(quantas: number): string {
+  if (quantas === 0) return 'Nenhuma faixa'
+  return quantas === 1 ? '1 faixa' : `${quantas} faixas`
+}
+
 /** Em ordem alfabética; as de nome igual, da mais antiga à mais nova. */
 export function listasEmOrdem(listas: readonly Lista[]): Lista[] {
   return [...listas].sort(

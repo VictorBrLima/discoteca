@@ -13,9 +13,11 @@ import {
 import { useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
-import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
-import { IconeCoracao } from '../../componentes/icones'
+import {
+  CoracaoDaFaixa,
+  useAlternarFavorita,
+} from '../../componentes/CoracaoDaFaixa'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import type {
@@ -26,7 +28,6 @@ import type {
 } from '../../dados/banco'
 import { useListasDoUsuario } from '../../dados/consultasDasListas'
 import { useFavoritasDasFaixas } from '../../dados/consultasDoAlbum'
-import { useRegistro } from '../../dados/contextoBanco'
 import type { FaixaParaGuardar } from '../../dados/registro'
 import {
   duracaoDaEdicao,
@@ -151,8 +152,7 @@ function ListaDeFaixas({
   edicaoId: string
   rotuladaPor: string
 }) {
-  const registro = useRegistro()
-  const avisar = useAvisar()
+  const alternar = useAlternarFavorita()
   const destacada = useRef<HTMLLIElement>(null)
   const jaVista = useRef<string>(null)
   const idDaDestacada = discos
@@ -176,26 +176,6 @@ function ListaDeFaixas({
       album: retrato,
     },
   })
-
-  async function alternar(disco: number, faixa: Faixa) {
-    const dadas = favoritas.get(faixa.faixaId)
-    try {
-      const desfazer = dadas
-        ? await registro.desfavoritarFaixa(dadas.map((f) => f.id))
-        : await registro.favoritarFaixa(paraGuardar(disco, faixa))
-      avisar({
-        texto: dadas
-          ? `${faixa.titulo} saiu das suas favoritas.`
-          : `${faixa.titulo} está nas suas favoritas.`,
-        desfazer,
-        // Um aviso de ♥ de faixa por vez: em série, eles cobririam a lista.
-        // Para desfazer um mais antigo, basta tocar nele de novo.
-        muda: ['coracao-de-faixa'],
-      })
-    } catch {
-      avisar({ texto: 'Não deu para guardar o ♥. Tente de novo.' })
-    }
-  }
 
   return (
     // Dez linhas e meia à vista: a cortada mostra que há mais.
@@ -222,7 +202,12 @@ function ListaDeFaixas({
                     faixa={faixa}
                     destacada={aqui}
                     favorita={favoritas.has(faixa.faixaId)}
-                    aoAlternar={() => void alternar(disco.disco, faixa)}
+                    aoAlternar={() =>
+                      void alternar(
+                        paraGuardar(disco.disco, faixa),
+                        favoritas.get(faixa.faixaId),
+                      )
+                    }
                   >
                     <MenuDeListas
                       faixa={paraGuardar(disco.disco, faixa)}
@@ -282,15 +267,11 @@ function LinhaDaFaixa({
         {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
       </span>
       <div className="flex">
-        <button
-          type="button"
-          aria-pressed={favorita}
-          aria-label={`Favoritar ${faixa.titulo}`}
-          onClick={aoAlternar}
-          className={`inline-flex size-11 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${favorita ? 'text-coracao' : 'text-tinta-suave hover:text-tinta'}`}
-        >
-          <IconeCoracao marcado={favorita} />
-        </button>
+        <CoracaoDaFaixa
+          titulo={faixa.titulo}
+          marcado={favorita}
+          aoAlternar={aoAlternar}
+        />
         {children}
       </div>
     </li>
