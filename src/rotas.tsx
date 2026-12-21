@@ -38,6 +38,8 @@ export function criarRoteador() {
           Component: MinhasMusicas,
           children: ['minhas-musicas', 'listas'].map((path) => ({
             path,
+            // Quem desenha a aba é a tela; sem isto, o roteador avisa no console.
+            element: null,
             handle: { tela: () => 'minhas-musicas' } satisfies ManejoDaRota,
           })),
         },
