@@ -1,18 +1,18 @@
 // Configurações (fase-1.md, Telas; história 84). Na F1-7: a exportação do
 // backup e o aviso quando o navegador recusa guardar os dados. Na F1-11,
-// "Sempre mostrar a crítica". A importação chega na F1-14.
+// "Sempre mostrar a crítica"; na F1-14, a importação.
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useAvisar } from '../componentes/avisos'
-import { baixarArquivo } from '../componentes/baixarArquivo'
+import { baixarBackup, textoDoBackup } from '../componentes/baixarBackup'
 import { IconeAlerta } from '../componentes/icones'
-import { exportarBackup, guardarUltimaExportacao } from '../dados/backup'
 import { useBanco } from '../dados/contextoBanco'
 import { guardarSempreMostrar } from '../dados/opiniao'
 import { formatarData } from '../dominio/datas'
 import { hojeLocal } from '../dominio/registro'
 import { useTituloDaPagina } from '../tituloDaPagina'
+import { ImportarBackup } from './ImportarBackup'
 
 export function Configuracoes() {
   useTituloDaPagina('Configurações')
@@ -45,14 +45,7 @@ export function Configuracoes() {
   async function exportar() {
     setExportando(true)
     try {
-      const { nome, conteudo, exportadoEm } = await exportarBackup(banco)
-      baixarArquivo(nome, conteudo)
-      // O navegador não diz se o arquivo foi salvo: a pessoa confere.
-      setMensagem(
-        `Backup gerado: ${nome}. Confira se ele está nos seus downloads.`,
-      )
-      // O arquivo já saiu: falhar em guardar a data não é falhar em exportar.
-      await guardarUltimaExportacao(banco, exportadoEm).catch(() => {})
+      setMensagem(textoDoBackup(await baixarBackup(banco)))
     } catch {
       setMensagem('Não deu para exportar o backup. Tente de novo.')
     } finally {
@@ -122,9 +115,8 @@ export function Configuracoes() {
         </h2>
         <p className="mt-4">
           Um arquivo JSON com tudo o que você registrou: escutas, notas,
-          resenhas, situações, ♥ e os artistas que quer ouvir. O cache das
-          consultas não entra. A importação chega numa próxima versão; guarde o
-          arquivo.
+          resenhas, situações, ♥, listas, jornadas e os artistas que quer ouvir.
+          O cache das consultas não entra.
         </p>
         {estado && (
           <p className="mt-2 text-tinta-suave">
@@ -144,6 +136,7 @@ export function Configuracoes() {
         <p role="status" className="mt-3 min-h-6 text-tinta-suave">
           {mensagem}
         </p>
+        <ImportarBackup />
       </section>
     </section>
   )

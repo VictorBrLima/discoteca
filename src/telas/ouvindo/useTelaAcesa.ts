@@ -14,10 +14,13 @@ export function useTelaAcesa(): boolean {
     if (!trava) return
     let montado = true
     let atual: WakeLockSentinel | undefined
+    // Duas travas pedidas juntas deixariam uma sem quem a solte.
+    let pedindo = false
 
     async function pedir() {
       if (document.visibilityState !== 'visible' || !trava) return
-      if (atual && !atual.released) return
+      if (pedindo || (atual && !atual.released)) return
+      pedindo = true
       try {
         const nova = await trava.request('screen')
         // Saiu da tela enquanto o navegador respondia.
@@ -29,6 +32,8 @@ export function useTelaAcesa(): boolean {
         setAcesa(true)
       } catch {
         // Recusada: a tela apaga como sempre.
+      } finally {
+        pedindo = false
       }
     }
     const aoVoltar = () => void pedir()

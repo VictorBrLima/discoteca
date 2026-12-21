@@ -1,13 +1,14 @@
 // Sua escuta (DESIGN.md, Escutas; decisão 0019): Sua nota, a opinião de
 // agora, salva no toque; e o histórico, em que cada escuta passa pelo diálogo.
 
-import { useEffect, useId, useRef } from 'react'
+import { useId, useRef } from 'react'
 import { DURACAO_DO_AVISO } from '../../componentes/avisos'
 import {
   EstrelasDeLeitura,
   EstrelasInterativas,
 } from '../../componentes/Estrelas'
 import { IconeMais, IconeNovamente } from '../../componentes/icones'
+import { useFocoAoEncurtar } from '../../componentes/useFocoAoEncurtar'
 import {
   useNotaNoToque,
   type EntradaDaNota,
@@ -132,19 +133,7 @@ export function Historico({
 }) {
   const id = useId()
   const titulo = useRef<HTMLHeadingElement>(null)
-  const quantas = useRef(escutas.length)
-  const sumiu = useRef(false)
-
-  // Excluir pelo diálogo tira da tela o Editar que o abriu: o foco vai ao
-  // título. O diálogo pode fechar antes ou depois de a lista encurtar.
-  useEffect(() => {
-    if (escutas.length < quantas.current) sumiu.current = true
-    quantas.current = escutas.length
-    if (!sumiu.current || dialogoAberto) return
-    sumiu.current = false
-    if (document.activeElement === document.body)
-      titulo.current?.focus({ preventScroll: true })
-  }, [escutas.length, dialogoAberto])
+  useFocoAoEncurtar(titulo, escutas.length, dialogoAberto)
 
   return (
     <section

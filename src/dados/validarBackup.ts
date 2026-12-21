@@ -1,0 +1,228 @@
+// A leitura de um backup (fase-1.md, Backup; histórias 85 e 86): o arquivo
+// inteiro é conferido antes de qualquer mudança. Uma falha diz onde está.
+
+import { diaValido, notaValida, resenhaValida } from '../dominio/registro'
+import { normalizarLinkSpotify } from '../dominio/spotify'
+import { TABELAS, type NomeDaTabela } from './banco'
+import { FORMATO_DO_BACKUP, VERSAO_DO_BACKUP, type Backup } from './backup'
+
+/** O arquivo não serve; a mensagem é para a tela. */
+export class BackupInvalido extends Error {}
+
+type Regra = (valor: unknown) => boolean
+type Registro = Record<string, unknown>
+
+const ehObjeto = (v: unknown): v is Registro =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+const texto: Regra = (v) => typeof v === 'string'
+/** Entra em endereços e chaves: só letras, números, hífen e afins. */
+const id: Regra = (v) => typeof v === 'string' && /^[\w-]{1,100}$/.test(v)
+const instante: Regra = (v) =>
+  typeof v === 'string' &&
+  /^\d{4}-\d{2}-\d{2}T/.test(v) &&
+  !Number.isNaN(Date.parse(v))
+const um =
+  (...valores: unknown[]): Regra =>
+  (v) =>
+    valores.includes(v)
+const opcional =
+  (regra: Regra): Regra =>
+  (v) =>
+    v === undefined || regra(v)
+const ouNull =
+  (regra: Regra): Regra =>
+  (v) =>
+    v === null || regra(v)
+/** Como o MusicBrainz escreve: parcial, com "??" no que falta, ou vazia. */
+const dataParcial: Regra = (v) =>
+  typeof v === 'string' && /^([\d?]{4}(-[\d?]{2}){0,2})?$/.test(v)
+const lista =
+  (regra: Regra): Regra =>
+  (v) =>
+    Array.isArray(v) && v.every(regra)
+
+type Forma = Record<string, Regra>
+/** O primeiro campo que não passa; null quando todos passam. */
+const campoErrado = (forma: Forma, valor: Registro): string | null =>
+  Object.keys(forma).find((campo) => !forma[campo](valor[campo])) ?? null
+const objeto =
+  (forma: Forma): Regra =>
+  (v) =>
+    ehObjeto(v) && campoErrado(forma, v) === null
+
+const retratoDeAlbum = objeto({
+  albumId: id,
+  titulo: texto,
+  artista: texto,
+  // Um álbum sem crédito no MusicBrainz fica com o artista vazio.
+  artistaId: (v) => v === '' || id(v),
+  ano: ouNull(Number.isInteger),
+  data: opcional(ouNull(dataParcial)),
+})
+const retratoDeFaixa = objeto({
+  titulo: texto,
+  posicao: texto,
+  album: retratoDeAlbum,
+})
+const nota = opcional(notaValida)
+const criado = { criadoEm: instante }
+const alterado = { ...criado, alteradoEm: instante }
+const faixa = {
+  id,
+  gravacaoId: id,
+  albumId: id,
+  edicaoId: id,
+  retrato: retratoDeFaixa,
+  ...criado,
+}
+
+const FORMAS: Record<NomeDaTabela, Forma> = {
+  escutas: {
+    id,
+    albumId: id,
+    // Sem limite de futuro: o backup pode vir de um fuso à frente deste.
+    data: (v) => typeof v === 'string' && diaValido(v, '9999-12-31'),
+    nota,
+    resenha: opcional((v) => typeof v === 'string' && resenhaValida(v)),
+    retrato: retratoDeAlbum,
+    ...alterado,
+  },
+  jornadas: {
+    artistaId: id,
+    nome: texto,
+    modo: um('essencial', 'completo', 'arqueologo'),
+    inicio: texto,
+    discos: lista(
+      objeto({
+        id,
+        titulo: texto,
+        data: opcional(ouNull(dataParcial)),
+        tipo: um(
+          'estudio',
+          'ep',
+          'single',
+          'ao-vivo',
+          'coletanea',
+          'trilha',
+          'remix',
+          'demo',
+          'outros',
+        ),
+      }),
+    ),
+    ...alterado,
+  },
+  biblioteca: {
+    albumId: id,
+    situacao: opcional(um('quero-ouvir', 'ouvindo', 'abandonado')),
+    favorito: opcional(um(true)),
+    nota,
+    edicaoPreferida: opcional(id),
+    retrato: retratoDeAlbum,
+    ...alterado,
+  },
+  favoritas: faixa,
+  listas: { id, nome: texto, ...alterado },
+  itensLista: { ...faixa, listaId: id },
+  artistasQueroOuvir: { artistaId: id, retrato: texto, ...criado },
+  linksSpotify: {
+    edicaoId: id,
+    albumId: id,
+    // Vira o href de um botão: só um álbum do Spotify, já normalizado.
+    url: (v) => typeof v === 'string' && normalizarLinkSpotify(v) === v,
+    ...criado,
+  },
+  revelacoes: {
+    alvo: (v) => typeof v === 'string' && /^(disco|artista):[\w-]+$/.test(v),
+    ...criado,
+  },
+  buscasAbertas: {
+    id,
+    tipo: um('artista', 'album', 'musica'),
+    alvoId: id,
+    retrato: objeto({
+      nome: texto,
+      meta: texto,
+      desambiguacao: opcional(texto),
+      foto: opcional(texto),
+    }),
+    ...criado,
+  },
+  configuracoes: { chave: texto },
+}
+
+const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
+  sempreMostrarCritica: (v) => typeof v === 'boolean',
+  ultimaExportacao: instante,
+  lembreteAdiadoAte: instante,
+  persistencia: um('concedida', 'recusada', 'indisponivel'),
+  avisoDeArmazenamento: (v) => typeof v === 'boolean',
+  visaoDaBiblioteca: um('grade', 'lista'),
+}
+
+const CHAVES: Partial<Record<NomeDaTabela, string>> = {
+  jornadas: 'artistaId',
+  biblioteca: 'albumId',
+  artistasQueroOuvir: 'artistaId',
+  linksSpotify: 'edicaoId',
+  revelacoes: 'alvo',
+  configuracoes: 'chave',
+}
+
+const NAO_E_BACKUP =
+  'Este arquivo não é um backup da Discoteca. Escolha um arquivo .json exportado por aqui.'
+
+function conferirTabela(nome: NomeDaTabela, registros: unknown): void {
+  const danificado = (onde: string) =>
+    new BackupInvalido(
+      `O backup está danificado (tabela ${nome}${onde}). Seus dados não mudaram.`,
+    )
+  if (!Array.isArray(registros)) throw danificado('')
+  const vistos = new Set<unknown>()
+  registros.forEach((registro: unknown, i) => {
+    const onde = `, registro ${i + 1}`
+    if (!ehObjeto(registro)) throw danificado(onde)
+    const campo = campoErrado(FORMAS[nome], registro)
+    if (campo) throw danificado(`${onde}, campo ${campo}`)
+    if (nome === 'configuracoes') {
+      const regra = Object.hasOwn(
+        VALORES_DAS_CONFIGURACOES,
+        registro.chave as string,
+      )
+        ? VALORES_DAS_CONFIGURACOES[registro.chave as string]
+        : undefined
+      if (!regra?.(registro.valor)) throw danificado(`${onde}, campo valor`)
+    }
+    const chave = registro[CHAVES[nome] ?? 'id']
+    if (vistos.has(chave)) throw danificado(`${onde}, repetido`)
+    vistos.add(chave)
+  })
+}
+
+/** O backup conferido por inteiro; senão, BackupInvalido com a mensagem. */
+export function lerBackup(conteudo: string): Backup {
+  let lido: unknown
+  try {
+    lido = JSON.parse(conteudo)
+  } catch {
+    throw new BackupInvalido(NAO_E_BACKUP)
+  }
+  if (!ehObjeto(lido) || lido.formato !== FORMATO_DO_BACKUP)
+    throw new BackupInvalido(NAO_E_BACKUP)
+  if (lido.versao !== VERSAO_DO_BACKUP)
+    throw new BackupInvalido(
+      'Este backup é de uma versão da Discoteca que este app não conhece. Seus dados não mudaram.',
+    )
+  const { dados } = lido
+  if (!instante(lido.exportadoEm) || !ehObjeto(dados))
+    throw new BackupInvalido(NAO_E_BACKUP)
+  const estranha = Object.keys(dados).find(
+    (nome) => !(TABELAS as readonly string[]).includes(nome),
+  )
+  if (estranha !== undefined)
+    throw new BackupInvalido(
+      'O backup tem dados que este app não conhece. Seus dados não mudaram.',
+    )
+  for (const nome of TABELAS) conferirTabela(nome, dados[nome])
+  return lido as unknown as Backup
+}

@@ -10,7 +10,12 @@ import {
 import { useAmbiente } from '../contextoAmbiente'
 import { Busca } from './busca/Busca'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
-import { IconeBiblioteca, IconeEngrenagem, IconeMusica } from './icones'
+import {
+  IconeBiblioteca,
+  IconeDiario,
+  IconeEngrenagem,
+  IconeMusica,
+} from './icones'
 import { Logotipo } from './Logotipo'
 
 // Topo fixo do DESIGN.md, com a busca (F1-5), a Biblioteca (F1-10), Minhas
@@ -103,13 +108,20 @@ export function Layout() {
             <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
               <Busca />
             </div>
-            {/* No celular, os três ficam na primeira linha, à direita. */}
+            {/* No celular, os quatro ficam na primeira linha, à direita. */}
             <LinkDoTopo
               para="/biblioteca"
               nome="Biblioteca"
               ativo={pathname === '/biblioteca'}
               icone={<IconeBiblioteca />}
               className="max-[760px]:ml-auto"
+            />
+            <LinkDoTopo
+              para="/diario"
+              nome="Diário"
+              ativo={pathname === '/diario'}
+              icone={<IconeDiario />}
+              className="-ml-3 max-[340px]:-ml-4"
             />
             {/* Um link só para as Favoritas e as Listas (decisão 0025). */}
             <LinkDoTopo

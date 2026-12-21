@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
+import { useLembreteDeBackup } from '../dados/useLembreteDeBackup'
 import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
 import { useJornadas } from '../dados/consultasDaJornada'
 import type { EstadoNaJornada } from '../dominio/jornada'
@@ -11,6 +12,7 @@ import {
   type JornadaEmAndamento,
 } from './ContinueSuaJornada'
 import { JornadasCompletas } from './JornadasCompletas'
+import { LembreteDeBackup } from './LembreteDeBackup'
 import { QueroOuvir } from './QueroOuvir'
 
 // Início: com jornada em andamento, "Continue sua jornada" (história 80), a
@@ -38,9 +40,11 @@ export function Inicio() {
   useTituloDaPagina()
   const jornadas = useJornadas()
   const queroOuvir = useQueroOuvir()
+  const lembrar = useLembreteDeBackup()
   const focoNoProvisorio = useRef(false)
-  // Os dois juntos: a fileira não pode entrar depois e empurrar a tela.
-  const lendo = jornadas === undefined || queroOuvir === undefined
+  // Tudo junto: nada pode entrar depois e empurrar a tela.
+  const lendo =
+    jornadas === undefined || queroOuvir === undefined || lembrar === undefined
 
   // O Layout leva o foco ao título quando a tela abre. Se o banco ainda estava
   // lendo, o foco passa do título provisório para o definitivo.
@@ -73,9 +77,11 @@ export function Inicio() {
     queroOuvir.length > 0 && (
       <QueroOuvir itens={queroOuvir} className={className} />
     )
+  const lembrete = lembrar && <LembreteDeBackup />
   if (emAndamento.length > 0)
     return (
       <>
+        {lembrete}
         <ContinueSuaJornada jornadas={emAndamento} />
         {fileira('mt-14')}
         {completas.length > 0 && <JornadasCompletas jornadas={completas} />}
@@ -83,11 +89,15 @@ export function Inicio() {
     )
   return completas.length > 0 ? (
     <>
+      {lembrete}
       <JornadasCompletas jornadas={completas} telaToda />
       {fileira('mt-14')}
     </>
   ) : (
-    <DiscoPorDisco>{fileira('mt-12')}</DiscoPorDisco>
+    <>
+      {lembrete}
+      <DiscoPorDisco>{fileira('mt-12')}</DiscoPorDisco>
+    </>
   )
 }
 
