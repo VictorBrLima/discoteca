@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Capa } from '../../componentes/Capa'
+import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { IconeCoracao } from '../../componentes/icones'
 import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import {
@@ -154,33 +155,18 @@ export function Discografia({ mbid, nome }: Props) {
         >
           Mostrar
         </span>
-        {/* No celular, uma linha só que rola para o lado, até a borda da
-            tela: o chip cortado mostra que há mais. */}
-        <div className="flex flex-wrap gap-2 max-[760px]:-mx-4 max-[760px]:w-[calc(100%+2rem)] max-[760px]:scroll-px-4 max-[760px]:flex-nowrap max-[760px]:overflow-x-auto max-[760px]:px-4 max-[760px]:py-1 max-[760px]:[scrollbar-width:none]">
+        <div className={LINHA_DE_CHIPS}>
           {TIPOS_NOS_CHIPS.filter(({ tipo }) => contagem.has(tipo)).map(
-            ({ tipo, plural }) => {
-              const marcado = tipos.has(tipo)
-              const n = contagem.get(tipo) ?? 0
-              return (
-                <button
-                  key={tipo}
-                  ref={tipo === 'estudio' ? chipDoPadrao : undefined}
-                  type="button"
-                  aria-pressed={marcado}
-                  aria-label={`${plural}, ${n}`}
-                  onClick={() => alternar(tipo)}
-                  className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
-                    marcado
-                      ? 'border-tinta bg-tinta text-fundo'
-                      : 'border-contorno text-tinta-suave hover:border-tinta-suave hover:text-tinta'
-                  }`}
-                >
-                  {marcado && <Visto />}
-                  {plural}
-                  <span className="text-xs tabular-nums opacity-75">{n}</span>
-                </button>
-              )
-            },
+            ({ tipo, plural }) => (
+              <Chip
+                key={tipo}
+                ref={tipo === 'estudio' ? chipDoPadrao : undefined}
+                nome={plural}
+                quantos={contagem.get(tipo) ?? 0}
+                marcado={tipos.has(tipo)}
+                aoTocar={() => alternar(tipo)}
+              />
+            ),
           )}
         </div>
         {!padrao && (
@@ -378,21 +364,5 @@ function LinhaDoDisco({
         )}
       </td>
     </tr>
-  )
-}
-
-function Visto() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-      className="size-[15px] flex-none fill-none stroke-current"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </svg>
   )
 }

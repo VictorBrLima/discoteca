@@ -1,14 +1,8 @@
 import { useId, type RefObject } from 'react'
 import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import type { SituacaoGuardada } from '../../dados/banco'
+import { SITUACOES } from '../../dominio/biblioteca'
 import { NOMES_DAS_SITUACOES, type Situacao } from '../../dominio/registro'
-
-const ORDEM: readonly Situacao[] = [
-  'quero-ouvir',
-  'ouvindo',
-  'ouvido',
-  'abandonado',
-]
 
 /**
  * A situação em botões (DESIGN.md, Situação). Três ficam guardadas; Ouvido
@@ -51,7 +45,7 @@ export function SituacaoDoAlbum({
         Situação
       </h2>
       <div className="flex flex-wrap gap-2 max-[760px]:grid max-[760px]:w-full max-[760px]:grid-cols-2">
-        {ORDEM.map((opcao) => {
+        {SITUACOES.map((opcao) => {
           const marcada = opcao === situacao
           return (
             <button

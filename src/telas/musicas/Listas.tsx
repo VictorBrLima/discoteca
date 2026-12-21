@@ -10,8 +10,8 @@ import { useListasDoUsuario } from '../../dados/consultasDasListas'
 import { useRegistro } from '../../dados/contextoBanco'
 import { textoDaFalha } from '../../dados/registro'
 import { contarAsFaixas } from '../../dominio/colecoes'
-import { BOTAO_SECUNDARIO } from './estilos'
-import { Vazio } from './Vazio'
+import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
+import { Vazio } from '../../componentes/Vazio'
 
 export function Listas() {
   const colecoes = useListasDoUsuario()

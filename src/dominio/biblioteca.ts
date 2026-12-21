@@ -30,7 +30,7 @@ export interface DiscoDaBiblioteca {
   ultimaEscuta: Escuta | undefined
 }
 
-/** As situações, na ordem dos filtros. */
+/** As situações, na ordem dos botões e dos filtros. */
 export const SITUACOES: readonly Situacao[] = [
   'quero-ouvir',
   'ouvindo',

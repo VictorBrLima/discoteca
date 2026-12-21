@@ -15,7 +15,7 @@ import { BuscarUmArtista } from '../BuscarUmArtista'
 import { BotaoCopiar } from './BotaoCopiar'
 import { LinhaDaColecao } from './LinhaDaColecao'
 import { useFocoNaVizinha } from './useFocoNaVizinha'
-import { Vazio } from './Vazio'
+import { Vazio } from '../../componentes/Vazio'
 
 export function Favoritas() {
   const favoritas = useFavoritas()
