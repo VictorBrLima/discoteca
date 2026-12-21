@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { EdicaoComFaixasMB } from '../../src/api/musicbrainz'
 import type { RetratoDeFaixa } from '../../src/dados/banco'
 import {
   conferirNomeDaLista,
@@ -6,6 +7,8 @@ import {
   listasEmOrdem,
   textoParaCopiar,
 } from '../../src/dominio/colecoes'
+import { faixasDaEdicao } from '../../src/dominio/faixas'
+import oknotok from '../fixtures/musicbrainz/faixas-ok-computer-oknotok.json'
 
 /** O que cada teste muda numa faixa guardada; o resto tem um valor comum. */
 interface Dados {
@@ -139,6 +142,31 @@ describe('faixasPorArtista (história 76)', () => {
 })
 
 describe('textoParaCopiar (história 77)', () => {
+  it('na resposta gravada, os dois discos saem na ordem do álbum', () => {
+    const favoritas = faixasDaEdicao(oknotok as unknown as EdicaoComFaixasMB)
+      .flatMap(({ disco, faixas }) =>
+        faixas.map((f) =>
+          guardada(f.titulo, { posicao: `${disco}.${f.posicao}` }),
+        ),
+      )
+      .filter(({ retrato }) =>
+        ['Lift', 'Lucky', 'Palo Alto', 'Airbag', 'Pearly*'].includes(
+          retrato.titulo,
+        ),
+      )
+      .reverse()
+    const [radiohead] = faixasPorArtista(favoritas)
+    expect(textoParaCopiar(radiohead.faixas)).toBe(
+      [
+        'Radiohead — Airbag',
+        'Radiohead — Lucky',
+        'Radiohead — Lift',
+        'Radiohead — Pearly*',
+        'Radiohead — Palo Alto',
+      ].join('\n'),
+    )
+  })
+
   it('uma faixa por linha, "Artista — Faixa", na ordem recebida', () => {
     expect(
       textoParaCopiar([

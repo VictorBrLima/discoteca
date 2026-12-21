@@ -64,14 +64,14 @@ export function MenuDeListas(props: Props) {
           <p className="mb-1 truncate border-b border-linha px-3 pt-1.5 pb-2 text-sm font-semibold">
             {titulo}
           </p>
-          <Listas {...props} />
+          <ListasDoMenu {...props} />
         </div>
       )}
     </div>
   )
 }
 
-function Listas({ faixa, listas, itens }: Props) {
+function ListasDoMenu({ faixa, listas, itens }: Props) {
   const registro = useRegistro()
   const avisar = useAvisar()
   const { titulo } = faixa.retrato

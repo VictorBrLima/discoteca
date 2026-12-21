@@ -1,12 +1,13 @@
 // A tela de uma lista (história 78; decisão 0025): as faixas na ordem de
 // inclusão, com renomear, apagar, tirar e copiar.
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { FormularioDaLista } from '../../componentes/FormularioDaLista'
 import { IconeEditar, IconeFechar } from '../../componentes/icones'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
+import { useFocoAoFechar } from '../../componentes/useFocoAoFechar'
 import { Voltar } from '../../componentes/Voltar'
 import type { ItemDeLista, Lista as ListaGuardada } from '../../dados/banco'
 import { useListasDoUsuario } from '../../dados/consultasDasListas'
@@ -85,13 +86,7 @@ function Conteudo({
   const navegar = useNavigate()
   const { linhas, focarVizinha } = useFocoNaVizinha(ID_DO_TITULO)
   const [renomeando, setRenomeando] = useState(false)
-  const botaoRenomear = useRef<HTMLButtonElement>(null)
-  const jaAbriu = useRef(false)
-
-  useEffect(() => {
-    if (renomeando) jaAbriu.current = true
-    else if (jaAbriu.current) botaoRenomear.current?.focus()
-  }, [renomeando])
+  const botaoRenomear = useFocoAoFechar(renomeando)
 
   async function renomear(nome: string) {
     if (nome.trim() === lista.nome) {

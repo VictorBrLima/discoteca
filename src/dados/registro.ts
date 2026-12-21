@@ -323,6 +323,9 @@ export function criarRegistro(
   const itensDaLista = (listaId: string) =>
     itensLista.where('listaId').equals(listaId).toArray()
 
+  // Só pela gravação: o mesmo título em outra edição quem confere é a tela,
+  // que tem as faixas dela (favoritasNaEdicao). Aqui, uma segunda faixa de
+  // mesmo nome na edição seria recusada sem ninguém saber.
   const estaNaLista = async (listaId: string, gravacaoId: string) =>
     (await itensDaLista(listaId)).some((i) => i.gravacaoId === gravacaoId)
 

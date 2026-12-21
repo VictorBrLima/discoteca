@@ -1,10 +1,11 @@
 // As listas do usuário (história 78): criar uma e abrir a tela de cada uma.
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { FormularioDaLista } from '../../componentes/FormularioDaLista'
 import { IconeMais, IconeSeta } from '../../componentes/icones'
+import { useFocoAoFechar } from '../../componentes/useFocoAoFechar'
 import { useListasDoUsuario } from '../../dados/consultasDasListas'
 import { useRegistro } from '../../dados/contextoBanco'
 import { textoDaFalha } from '../../dados/registro'
@@ -61,14 +62,7 @@ function NovaLista() {
   const registro = useRegistro()
   const avisar = useAvisar()
   const [aberto, setAberto] = useState(false)
-  const botao = useRef<HTMLButtonElement>(null)
-  const jaAbriu = useRef(false)
-
-  // Fechado o campo, o foco volta ao botão que o abriu.
-  useEffect(() => {
-    if (aberto) jaAbriu.current = true
-    else if (jaAbriu.current) botao.current?.focus()
-  }, [aberto])
+  const botao = useFocoAoFechar(aberto)
 
   async function criar(nome: string) {
     try {
