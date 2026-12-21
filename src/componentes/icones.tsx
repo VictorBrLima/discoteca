@@ -93,6 +93,14 @@ export function IconeVisto({ className }: { className?: string }) {
   )
 }
 
+export function IconeFechar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+    </Icone>
+  )
+}
+
 /** Duas folhas, uma atrás da outra. */
 export function IconeCopiar({ className }: { className?: string }) {
   return (

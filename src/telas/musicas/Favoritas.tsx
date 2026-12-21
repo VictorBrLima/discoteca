@@ -1,6 +1,5 @@
 // Todas as faixas com ♥, por artista (histórias 76 e 77).
 
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
@@ -15,24 +14,14 @@ import { mesmaFaixa } from '../../dominio/favoritas'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { BotaoCopiar } from './BotaoCopiar'
 import { LinhaDaColecao } from './LinhaDaColecao'
+import { useFocoNaVizinha } from './useFocoNaVizinha'
 import { Vazio } from './Vazio'
 
 export function Favoritas() {
   const favoritas = useFavoritas()
   const colecoes = useListasDoUsuario()
   const alternar = useAlternarFavorita()
-  const conteudo = useRef<HTMLDivElement>(null)
-  // A linha some com o ♥: o foco vai à faixa que tomou o lugar dela.
-  const [focar, setFocar] = useState<{ id: string | undefined }>()
-  useEffect(() => {
-    if (!focar) return
-    const alvo = focar.id
-      ? conteudo.current?.querySelector<HTMLElement>(
-          `[data-favorita="${focar.id}"] [aria-pressed]`,
-        )
-      : document.getElementById('musicas-titulo')
-    alvo?.focus()
-  }, [focar])
+  const { linhas, focarVizinha } = useFocoNaVizinha('musicas-titulo')
 
   if (!favoritas || !colecoes) return null
 
@@ -40,9 +29,7 @@ export function Favoritas() {
   const emOrdem = grupos.flatMap((g) => g.faixas)
 
   async function tirar(favorita: Favorita) {
-    const i = emOrdem.indexOf(favorita)
-    const vizinha = emOrdem[i + 1] ?? emOrdem[i - 1]
-    if (await alternar(favorita, [favorita])) setFocar({ id: vizinha?.id })
+    if (await alternar(favorita, [favorita])) focarVizinha(emOrdem, favorita)
   }
 
   if (favoritas.length === 0)
@@ -56,7 +43,7 @@ export function Favoritas() {
     )
 
   return (
-    <div ref={conteudo}>
+    <div ref={linhas}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p className="text-tinta-suave">
           {contarAsFaixas(emOrdem.length)} de{' '}
@@ -84,7 +71,7 @@ export function Favoritas() {
               <LinhaDaColecao
                 key={favorita.id}
                 faixa={favorita}
-                data-favorita={favorita.id}
+                data-faixa={favorita.id}
               >
                 <CoracaoDaFaixa
                   titulo={favorita.retrato.titulo}

@@ -2,12 +2,13 @@
 // do usuário, para marcar uma ou várias, e "Nova lista" no fim. Caixas de
 // marcação, e não role="menu", que não aceita o campo do nome.
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ItemDeLista, Lista } from '../dados/banco'
 import { useRegistro } from '../dados/contextoBanco'
 import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { useAvisar } from './avisos'
-import { IconeAlerta, IconeMais } from './icones'
+import { FormularioDaLista } from './FormularioDaLista'
+import { IconeMais } from './icones'
 import { usePainelFlutuante } from './posicaoFlutuante'
 
 /** Um aviso de lista por vez, como no ♥ de faixa: em série, eles cobririam a tela. */
@@ -162,7 +163,9 @@ function Listas({ faixa, listas, itens }: Props) {
         className={listas.length > 0 ? 'mt-1 border-t border-linha pt-1' : ''}
       >
         {comCampo ? (
-          <NovaLista aoCriar={criar} />
+          <div className="px-3 py-2">
+            <FormularioDaLista acao="Criar" aoEnviar={criar} />
+          </div>
         ) : (
           <button
             ref={novaLista}
@@ -176,67 +179,5 @@ function Listas({ faixa, listas, itens }: Props) {
         )}
       </div>
     </>
-  )
-}
-
-function NovaLista({
-  aoCriar,
-}: {
-  aoCriar: (nome: string) => Promise<string | undefined>
-}) {
-  const id = useId()
-  const campo = useRef<HTMLInputElement>(null)
-  const [nome, setNome] = useState('')
-  const [erro, setErro] = useState<string>()
-
-  useEffect(() => campo.current?.focus(), [])
-
-  async function enviar(evento: FormEvent) {
-    evento.preventDefault()
-    const recusa = await aoCriar(nome)
-    if (!recusa) return
-    setErro(recusa)
-    campo.current?.focus()
-  }
-
-  return (
-    <form
-      noValidate
-      onSubmit={(evento) => void enviar(evento)}
-      className="grid grid-cols-[minmax(0,1fr)] gap-2 px-3 py-2"
-    >
-      <label htmlFor={id} className="text-sm font-semibold">
-        Nome da lista
-      </label>
-      <div className="flex gap-2">
-        <input
-          ref={campo}
-          id={id}
-          type="text"
-          autoComplete="off"
-          value={nome}
-          onChange={(evento) => setNome(evento.target.value)}
-          aria-invalid={erro !== undefined}
-          aria-describedby={erro ? `${id}-erro` : undefined}
-          className={`h-11 w-full min-w-0 flex-1 rounded-md bg-fundo px-3 ${erro ? 'border-2 border-erro' : 'border border-contorno focus:border-destaque'}`}
-        />
-        <button
-          type="submit"
-          className="inline-flex min-h-11 items-center rounded-md bg-primario px-4 text-sm font-semibold text-primario-tinta transition-colors hover:bg-primario-hover"
-        >
-          Criar
-        </button>
-      </div>
-      {erro && (
-        <p
-          id={`${id}-erro`}
-          role="alert"
-          className="flex items-start gap-2 text-sm font-semibold text-erro"
-        >
-          <IconeAlerta className="size-5 flex-none" />
-          <span className="min-w-0">{erro}</span>
-        </p>
-      )}
-    </form>
   )
 }

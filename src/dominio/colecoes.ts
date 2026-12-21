@@ -2,7 +2,12 @@
 // 0025): os grupos por artista, o texto copiado e o nome da lista. Funções
 // puras; quem grava é src/dados.
 
-import type { Lista, RetratoDeAlbum, RetratoDeFaixa } from '../dados/banco'
+import type {
+  ItemDeLista,
+  Lista,
+  RetratoDeAlbum,
+  RetratoDeFaixa,
+} from '../dados/banco'
 import { compararDatas } from './datas'
 
 /** O que as regras leem; a `Favorita` e o `ItemDeLista` do banco servem. */
@@ -68,6 +73,14 @@ export function textoParaCopiar(faixas: readonly FaixaDeColecao[]): string {
 export function contarAsFaixas(quantas: number): string {
   if (quantas === 0) return 'Nenhuma faixa'
   return quantas === 1 ? '1 faixa' : `${quantas} faixas`
+}
+
+/** Na ordem de inclusão (história 78). */
+export function itensEmOrdem(itens: readonly ItemDeLista[]): ItemDeLista[] {
+  // As horas em ISO comparam como texto na mesma ordem do tempo.
+  return [...itens].sort((a, b) =>
+    a.criadoEm === b.criadoEm ? 0 : a.criadoEm < b.criadoEm ? -1 : 1,
+  )
 }
 
 /** Em ordem alfabética; as de nome igual, da mais antiga à mais nova. */

@@ -4,6 +4,7 @@ import { Album } from './telas/album/Album'
 import { Artista } from './telas/artista/Artista'
 import { Configuracoes } from './telas/Configuracoes'
 import { Inicio } from './telas/Inicio'
+import { Lista } from './telas/musicas/Lista'
 import { MinhasMusicas } from './telas/musicas/MinhasMusicas'
 import { NaoEncontrada } from './telas/NaoEncontrada'
 
@@ -40,6 +41,7 @@ export function criarRoteador() {
             handle: { tela: () => 'minhas-musicas' } satisfies ManejoDaRota,
           })),
         },
+        { path: 'listas/:id', Component: Lista },
         { path: 'configuracoes', Component: Configuracoes },
         { path: '*', Component: NaoEncontrada },
       ],

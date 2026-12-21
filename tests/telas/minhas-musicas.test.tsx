@@ -249,10 +249,182 @@ describe('aba Listas', () => {
           .map((li) => li.textContent),
       ).toEqual(['Abertura1 faixa', 'Calmas2 faixas', 'ViagemNenhuma faixa']),
     )
+    expect(
+      within(painel).getByRole('link', { name: /^Calmas/ }),
+    ).toHaveAttribute('href', `#/listas/${lista.id}`)
   })
 
   it('sem listas, diz como criar a primeira', async () => {
     abrirApp('#/listas')
     expect(await screen.findByText('Nenhuma lista ainda')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Nova lista' }),
+    ).toBeInTheDocument()
+  })
+
+  it('Nova lista cria uma lista vazia, devolve o foco, e Desfazer a tira', async () => {
+    const usuario = abrirApp('#/listas')
+    const nova = () => screen.findByRole('button', { name: 'Nova lista' })
+    await usuario.click(await nova())
+    const campo = screen.getByRole('textbox', { name: 'Nome da lista' })
+    await waitFor(() => expect(campo).toHaveFocus())
+    await usuario.keyboard('{Enter}')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Dê um nome à lista.',
+    )
+    await usuario.type(campo, 'Calmas{Enter}')
+    await screen.findByRole('link', { name: /^Calmas/ })
+    await waitFor(async () => expect(await nova()).toHaveFocus())
+
+    await screen.findByText('Lista Calmas criada.')
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await screen.findByText('Nenhuma lista ainda')
+  })
+
+  it('Cancelar e Esc fecham o campo sem criar', async () => {
+    const usuario = abrirApp('#/listas')
+    const nova = () => screen.findByRole('button', { name: 'Nova lista' })
+    for (const sair of ['Cancelar', 'Esc']) {
+      await usuario.click(await nova())
+      await usuario.type(
+        screen.getByRole('textbox', { name: 'Nome da lista' }),
+        'Calmas',
+      )
+      if (sair === 'Esc') await usuario.keyboard('{Escape}')
+      else await usuario.click(screen.getByRole('button', { name: sair }))
+      await waitFor(async () => expect(await nova()).toHaveFocus())
+    }
+    expect(await banco.listas.count()).toBe(0)
+  })
+})
+
+describe('a tela de uma lista (história 78)', () => {
+  /** Uma lista com Lucky, Idioteque e Hyperballad, nessa ordem. */
+  const comTres = async () => {
+    const { lista } = await registro.criarLista('Calmas')
+    for (const f of [LUCKY, IDIOTEQUE, HYPERBALLAD]) {
+      await registro.porNaLista(lista.id, f)
+      // A ordem é a hora da inclusão, em milissegundos.
+      await new Promise((ok) => setTimeout(ok, 5))
+    }
+    return lista.id
+  }
+  const titulo = (name: string) =>
+    screen.findByRole('heading', { level: 1, name })
+  const faixas = async () =>
+    within(await screen.findByRole('list', { name: 'Faixas da lista' }))
+      .getAllByRole('listitem')
+      .map((li) => /^\S+/.exec(li.textContent ?? '')?.[0])
+  const tirar = (nome: string) =>
+    screen.findByRole('button', { name: `Tirar ${nome} da lista` })
+  const desfazer = () => screen.findByRole('button', { name: 'Desfazer' })
+
+  it('da aba à lista: as faixas na ordem de inclusão, com artista e disco', async () => {
+    await comTres()
+    const usuario = abrirApp('#/listas')
+    await usuario.click(await screen.findByRole('link', { name: /^Calmas/ }))
+    await waitFor(async () => expect(await titulo('Calmas')).toHaveFocus())
+    expect(await faixas()).toEqual(['Lucky', 'Idioteque', 'Hyperballad'])
+    expect(screen.getByText('3 faixas')).toBeInTheDocument()
+    const link = screen.getByRole('link', { name: /^Hyperballad/ })
+    expect(link).toHaveTextContent('Björk · Post · 1995')
+    expect(link.getAttribute('href')).toContain('faixa=gravacao-Hyperballad')
+    expect(
+      screen.getByRole('link', { name: 'Minhas Músicas' }),
+    ).toHaveAttribute('aria-current')
+    expect(
+      screen.getByRole('button', { name: 'Voltar para Listas' }),
+    ).toBeInTheDocument()
+  })
+
+  it('quem entra direto volta para Listas', async () => {
+    abrirApp(`#/listas/${await comTres()}`)
+    expect(
+      await screen.findByRole('link', { name: 'Voltar para Listas' }),
+    ).toHaveAttribute('href', '#/listas')
+  })
+
+  it('tirar uma faixa leva o foco à seguinte; Desfazer devolve ao lugar', async () => {
+    const usuario = abrirApp(`#/listas/${await comTres()}`)
+    await usuario.click(await tirar('Idioteque'))
+    await waitFor(async () =>
+      expect(await faixas()).toEqual(['Lucky', 'Hyperballad']),
+    )
+    await waitFor(async () => expect(await tirar('Hyperballad')).toHaveFocus())
+    await screen.findByText('Idioteque saiu da lista Calmas.')
+    await usuario.click(await desfazer())
+    await waitFor(async () =>
+      expect(await faixas()).toEqual(['Lucky', 'Idioteque', 'Hyperballad']),
+    )
+  })
+
+  it('sem faixas, diz como pôr a primeira e não oferece copiar', async () => {
+    const { lista } = await registro.criarLista('Calmas', LUCKY)
+    const usuario = abrirApp(`#/listas/${lista.id}`)
+    await usuario.click(await tirar('Lucky'))
+    await screen.findByText('Nenhuma faixa ainda')
+    expect(screen.queryByRole('button', { name: 'Copiar' })).toBeNull()
+    await waitFor(async () => expect(await titulo('Calmas')).toHaveFocus())
+  })
+
+  it('renomear começa pelo nome atual e tem Desfazer', async () => {
+    const usuario = abrirApp(`#/listas/${await comTres()}`)
+    const renomear = () => screen.findByRole('button', { name: 'Renomear' })
+    await usuario.click(await renomear())
+    const campo = screen.getByRole('textbox', { name: 'Nome da lista' })
+    expect(campo).toHaveValue('Calmas')
+    await usuario.clear(campo)
+    await usuario.keyboard('{Enter}')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Dê um nome à lista.',
+    )
+    await usuario.type(campo, 'De noite{Enter}')
+    expect(await titulo('De noite')).toBeInTheDocument()
+    await waitFor(async () => expect(await renomear()).toHaveFocus())
+    await usuario.click(await desfazer())
+    expect(await titulo('Calmas')).toBeInTheDocument()
+  })
+
+  it('apagar volta para Listas; Desfazer traz a lista com as faixas', async () => {
+    const id = await comTres()
+    const usuario = abrirApp(`#/listas/${id}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Apagar lista' }),
+    )
+    await screen.findByText('Nenhuma lista ainda')
+    expect(window.location.hash).toBe('#/listas')
+    expect(await banco.itensLista.count()).toBe(0)
+    await screen.findByText('Lista Calmas apagada.')
+    await usuario.click(await desfazer())
+    expect(
+      await screen.findByRole('link', { name: /^Calmas/ }),
+    ).toHaveTextContent('3 faixas')
+  })
+
+  it('copia as faixas na ordem da lista', async () => {
+    const usuario = abrirApp(`#/listas/${await comTres()}`)
+    await usuario.click(await screen.findByRole('button', { name: 'Copiar' }))
+    await screen.findByText('3 faixas copiadas.')
+    expect(await navigator.clipboard.readText()).toBe(
+      'Radiohead — Lucky\nRadiohead — Idioteque\nBjörk — Hyperballad',
+    )
+  })
+
+  it('uma lista que não existe diz isso, com a volta para Listas', async () => {
+    abrirApp('#/listas/sumiu')
+    expect(await titulo('Lista não encontrada')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Listas' }),
+    ).toHaveAttribute('href', '#/listas')
+  })
+
+  it('de uma lista para outra, o campo de renomear não fica aberto', async () => {
+    const a = await comTres()
+    const { lista: b } = await registro.criarLista('Viagem')
+    const usuario = abrirApp(`#/listas/${a}`)
+    await usuario.click(await screen.findByRole('button', { name: 'Renomear' }))
+    window.location.hash = `#/listas/${b.id}`
+    expect(await titulo('Viagem')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Nome da lista' })).toBeNull()
   })
 })

@@ -15,10 +15,13 @@ function enderecoDaFaixa(faixa: FaixaParaGuardar): string {
 /** Uma faixa guardada: a capa, o título e o disco num link, e as ações. */
 export function LinhaDaColecao({
   faixa,
+  comArtista = false,
   children,
   ...resto
 }: {
   faixa: FaixaParaGuardar
+  /** Fora de um grupo do artista, a linha diz quem é. */
+  comArtista?: boolean
   /** Os botões da linha. */
   children: ReactNode
 } & ComponentProps<'li'>) {
@@ -42,6 +45,7 @@ export function LinhaDaColecao({
             {titulo}
           </span>{' '}
           <span className="block text-sm break-words text-tinta-suave">
+            {comArtista && `${album.artista} · `}
             {album.titulo}
             {album.ano !== null && ` · ${album.ano}`}
           </span>

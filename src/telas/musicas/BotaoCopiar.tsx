@@ -7,6 +7,7 @@ import {
   textoParaCopiar,
   type FaixaDeColecao,
 } from '../../dominio/colecoes'
+import { BOTAO_SECUNDARIO } from './estilos'
 
 export function BotaoCopiar({
   faixas,
@@ -32,7 +33,7 @@ export function BotaoCopiar({
     <button
       type="button"
       onClick={() => void copiar()}
-      className="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-contorno px-[18px] tipo-rotulo transition-colors hover:border-tinta hover:bg-superficie"
+      className={BOTAO_SECUNDARIO}
     >
       <IconeCopiar className="size-[18px]" />
       Copiar
