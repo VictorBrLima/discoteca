@@ -162,7 +162,7 @@ function AvisoComTempo({
       }}
       className="flex max-w-[min(640px,calc(100vw-48px))] items-center gap-4 rounded-md bg-tinta py-2.5 pr-2.5 pl-4 font-medium text-fundo shadow-aviso motion-safe:animate-aviso max-[760px]:max-w-none"
     >
-      <p className="min-w-0 py-2">{texto}</p>
+      <p className="min-w-0 py-2 break-words">{texto}</p>
       {link && (
         // Fora do roteador: o endereço com # basta para trocar de tela.
         <a

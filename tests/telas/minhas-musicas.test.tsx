@@ -416,6 +416,18 @@ describe('a tela de uma lista (história 78)', () => {
     expect(
       screen.getByRole('link', { name: 'Voltar para Listas' }),
     ).toHaveAttribute('href', '#/listas')
+    // Na primeira tela, o foco fica onde o navegador o pôs.
+    expect(document.body).toHaveFocus()
+  })
+
+  it('a lista que some da tela deixa o foco no título novo', async () => {
+    const id = await comTres()
+    const usuario = abrirApp('#/listas')
+    await usuario.click(await screen.findByRole('link', { name: /^Calmas/ }))
+    await waitFor(async () => expect(await titulo('Calmas')).toHaveFocus())
+    // Como se outra aba do navegador a apagasse.
+    await registro.apagarLista(id)
+    expect(await titulo('Lista não encontrada')).toHaveFocus()
   })
 
   it('de uma lista para outra, o campo de renomear não fica aberto', async () => {
