@@ -55,7 +55,7 @@ let pedidosDoIndice: number
 
 beforeEach(() => {
   cache = new Cache('teste-busca')
-  banco = new BancoDoUsuario('teste-busca-usuario')
+  banco = new BancoDoUsuario(`teste-busca-usuario-${crypto.randomUUID()}`)
   consultasAoMB = []
   pedidosDoIndice = 0
   servirIndice(indiceDeTeste)

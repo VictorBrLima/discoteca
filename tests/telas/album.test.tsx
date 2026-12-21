@@ -38,7 +38,7 @@ let registro: Registro
 
 beforeEach(() => {
   cache = new Cache('teste-artista-e-album')
-  banco = new BancoDoUsuario('teste-album-usuario')
+  banco = new BancoDoUsuario(`teste-album-usuario-${crypto.randomUUID()}`)
   registro = criarRegistro(banco, { persistir: undefined })
   servidor.use(
     http.get(endereco('/indice-de-teste.json'), () =>

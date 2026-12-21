@@ -50,7 +50,7 @@ let pedidosAWikipedia: URL[]
 
 beforeEach(() => {
   cache = new Cache('teste-artista')
-  banco = new BancoDoUsuario('teste-artista-usuario')
+  banco = new BancoDoUsuario(`teste-artista-usuario-${crypto.randomUUID()}`)
   pedidosAWikipedia = []
   servidor.use(
     http.get('https://www.wikidata.org/w/api.php', () =>

@@ -11,7 +11,7 @@ let banco: BancoDoUsuario
 let baixados: Array<{ nome: string; conteudo: Blob }>
 
 beforeEach(() => {
-  banco = new BancoDoUsuario('teste-configuracoes')
+  banco = new BancoDoUsuario(`teste-configuracoes-${crypto.randomUUID()}`)
   baixados = []
   // Só o relógio: o userEvent precisa do setTimeout de verdade.
   vi.useFakeTimers({ toFake: ['Date'] })
