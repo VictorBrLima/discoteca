@@ -66,7 +66,9 @@ function responderEdicoes(porDisco: Record<string, object>) {
 
 beforeEach(() => {
   cache = new Cache('teste-jornada-tela')
-  banco = new BancoDoUsuario('teste-jornada-tela-usuario')
+  banco = new BancoDoUsuario(
+    `teste-jornada-tela-usuario-${crypto.randomUUID()}`,
+  )
   registro = criarRegistro(banco, { persistir: undefined })
   responderEdicoes({ [OK_COMPUTER]: edicoesOkComputer })
   responderPopulares()

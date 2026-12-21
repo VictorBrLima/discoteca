@@ -14,7 +14,9 @@ Regras de julgamento para a revisão. As regras mecânicas ficam no `npm run che
 - **Entrada montada no próprio teste isola um caso;** a regra também tem pelo menos um caso sobre fixture gravada. Objetos criados dentro do `it` ou por um auxiliar do arquivo de teste não são fixtures.
 - **O valor esperado vem da especificação ou de um exemplo real**, nunca recalculado do jeito que o código calcula. Numa regra migrada sem mudança do protótipo, o esperado pode vir da função do protótipo rodada sobre a fixture, e um comentário no teste diz isso.
 - **Um teste de "não aparece" parte da tela com o item visível** e confere que ele some depois da ação. Se o item nunca chega a aparecer no caso, o teste espera antes a resposta que o traria. Sem isso, ele passa só porque conferiu cedo demais (aconteceu com as Primeiras impressões, na F1-8).
-- **O que chega depois é conferido dentro de `waitFor`, buscando o elemento de novo.** O foco muda num efeito, logo depois de o título aparecer; e o `findBy` devolve o elemento daquele momento, que a tela pode trocar por outro igual quando o carregamento termina. Dois testes da jornada falhavam de vez em quando por isso (F1-9a). Um teste que falha às vezes é repetido e explicado, não só rodado de novo.
+- **O que chega depois é conferido dentro de `waitFor`, buscando o elemento de novo.** O foco muda num efeito, logo depois de o título aparecer; e o `findBy` devolve o elemento daquele momento, que a tela pode trocar por outro igual quando o carregamento termina. Dois testes da jornada falhavam de vez em quando por isso (F1-9a). Um teste que falha às vezes é repetido e explicado, não só rodado de novo. O mesmo vale para um texto que vem de outro pedido: ver o seletor de edições não garante que o cabeçalho do álbum já chegou (F1-9b).
+- **No Playwright, o nome é exato (`exact: true`) quando outro elemento o contém.** "The Bends" também achava "Ouvir no Spotify: The Bends", e o teste da jornada falhava quando os dois já estavam na tela (F1-9b).
+- **Um teste de tela usa um nome de banco só dele** (`crypto.randomUUID()`). O Dexie guarda as consultas em memória por 3 s, pelo nome do banco, mesmo depois de ele ser apagado: com um nome fixo, um teste pode ler os dados do anterior. Em Minhas Músicas, 14 de 200 rodadas falhavam por isso (F1-9b).
 
 ## Domínio
 
@@ -25,6 +27,8 @@ Regras de julgamento para a revisão. As regras mecânicas ficam no `npm run che
 - **Uma tela cujo componente sobrevive à troca de parâmetro da rota** (`/artista/A` → `/artista/B`) recomeça o estado local com `key` pelo parâmetro, e um teste navega de um para o outro. Sem isso, o estado do anterior vaza para o seguinte (na F1-6, uma foto que falhou escondia a do artista seguinte).
 - **Um painel ou menu que abre por um botão tem um teste que o fecha pelo mesmo botão.** Quando ele também fecha ao perder o foco, esse tratamento ignora o próprio botão e o foco sem destino (`relatedTarget` nulo, comum no Safari). Sem isso, o clique fecha pela perda de foco e abre de novo em seguida (aconteceu com o painel de nota, na F1-7).
 - **Um atalho de teclado é testado com o foco onde a ação o deixa,** não só no corpo da página. Na F1-8, o aviso da troca de modo mostrava "Ctrl+Z", mas o foco ficava num botão de opção, onde o atalho era ignorado.
+- **Um estado nunca aparece só pela cor:** a forma ou o texto também muda, e um teste compara os dois estados. Na F1-9b, o + de uma faixa já posta numa lista só trocava de cor, com quase o mesmo brilho no tema claro.
+- **Quando a tela troca o título que tem o foco, o foco vai para o título novo,** e um teste confere. Senão ele cai no corpo da página, e o Tab recomeça do topo. Na F1-9b, acontecia quando "Lista não encontrada" entrava no lugar da lista.
 
 ## Dados
 

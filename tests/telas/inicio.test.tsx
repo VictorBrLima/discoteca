@@ -31,7 +31,7 @@ let registro: Registro
 
 beforeEach(() => {
   cache = new Cache('teste-inicio')
-  banco = new BancoDoUsuario('teste-inicio-usuario')
+  banco = new BancoDoUsuario(`teste-inicio-usuario-${crypto.randomUUID()}`)
   registro = criarRegistro(banco, { persistir: undefined })
   servidor.use(
     http.get('https://musicbrainz.org/ws/2/release', ({ request }) =>
