@@ -25,6 +25,8 @@ import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import faixasDe1997 from '../fixtures/musicbrainz/faixas-ok-computer.json'
 import faixasDe2016 from '../fixtures/musicbrainz/faixas-ok-computer-digital-2016.json'
 import faixasOknotok from '../fixtures/musicbrainz/faixas-ok-computer-oknotok.json'
+import notaDoPublico from '../fixtures/musicbrainz/nota-do-publico-ok-computer.json'
+import avaliacoesOkComputer from '../fixtures/wikidata/avaliacoes-ok-computer.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 
@@ -643,6 +645,14 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
         screen.getByRole('complementary', { name: 'Sua jornada' }),
       ).toHaveTextContent('Disco 3 de 9 · 1 ouvido'),
     )
+    // A primeira escuta abre a crítica; o registro fica na aba ao lado.
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    )
+    await usuario.click(screen.getByRole('tab', { name: 'Sua escuta' }))
     expect(
       await screen.findByRole('button', { name: 'Registrar reescuta' }),
     ).toBeInTheDocument()
@@ -1134,5 +1144,154 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
     await usuario.click(await marca('Calmas'))
     await screen.findByText('Let Down está na lista Calmas.')
     expect(screen.queryByText(/criada com Let Down/)).toBeNull()
+  })
+})
+
+describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
+  let consultas: string[]
+  beforeEach(() => {
+    consultas = []
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', ({ request }) => {
+        consultas.push(new URL(request.url).searchParams.get('query')!)
+        return HttpResponse.json(avaliacoesOkComputer)
+      }),
+      http.get(
+        'https://musicbrainz.org/ws/2/release-group/:id',
+        ({ request }) => {
+          if (new URL(request.url).searchParams.get('inc') !== 'ratings')
+            return HttpResponse.json(albumOkComputer)
+          consultas.push('público')
+          return HttpResponse.json(notaDoPublico)
+        },
+      ),
+    )
+  })
+  const aba = (name: string | RegExp) => screen.findByRole('tab', { name })
+  const abrirCritica = () => abrirApp(`#/album/${OK_COMPUTER}?aba=critica`)
+  const linha = async (nome: string) =>
+    (await screen.findByText(nome)).closest('li')!
+
+  it('trancada antes da escuta: explica, e nada é consultado', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await aba('Crítica, trancada'))
+    expect(
+      await screen.findByText('A crítica abre depois da sua escuta'),
+    ).toBeInTheDocument()
+    expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}?aba=critica`)
+    // As faixas já chegaram: uma consulta indevida teria saído antes.
+    await screen.findByText('Airbag')
+    expect(consultas).toEqual([])
+  })
+
+  it('a primeira escuta abre a crítica, com você, a crítica e o público', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    expect(await linha('Média da crítica')).toHaveTextContent(
+      'Média da crítica2 fontes5 de 5 estrelas',
+    )
+    expect(await linha('Você')).toHaveTextContent('Sem nota')
+    expect(await linha('Público')).toHaveTextContent(
+      '90 votos4,6 de 5 estrelas',
+    )
+    expect(await linha('AllMusic')).toHaveTextContent('5/5')
+    expect(await linha('Album of the Year')).toHaveTextContent('94/100')
+    await waitFor(async () => expect(await aba('Crítica')).toHaveFocus())
+  })
+
+  it('a reescuta não troca de aba', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar reescuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    await screen.findByText('Reescuta de OK Computer registrada.')
+    expect(await aba('Sua escuta')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('Revelar agora pede confirmação, vale só para o disco e fica guardado', async () => {
+    const usuario = abrirCritica()
+    const revelar = () => screen.findByRole('button', { name: 'Revelar agora' })
+    await usuario.click(await revelar())
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Ouvir antes' }),
+    )
+    expect(await banco.revelacoes.count()).toBe(0)
+    expect(consultas).toEqual([])
+
+    await usuario.click(await revelar())
+    await usuario.click(await screen.findByRole('button', { name: 'Revelar' }))
+    expect(await linha('AllMusic')).toBeInTheDocument()
+    await waitFor(async () => expect(await aba('Crítica')).toHaveFocus())
+    expect((await banco.revelacoes.toArray()).map((r) => r.alvo)).toEqual([
+      `disco:${OK_COMPUTER}`,
+    ])
+    // Revelar não marca o disco como ouvido.
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('"Sempre mostrar a crítica" abre sem escuta e sem confirmação', async () => {
+    await banco.configuracoes.put({
+      chave: 'sempreMostrarCritica',
+      valor: true,
+    })
+    abrirCritica()
+    expect(await linha('AllMusic')).toBeInTheDocument()
+    expect(await aba('Crítica')).toBeInTheDocument()
+  })
+
+  it('apagar a única escuta tranca de novo', async () => {
+    const { escuta } = await registro.registrarEscuta(RETRATO, {
+      data: '2026-01-10',
+    })
+    abrirCritica()
+    await linha('AllMusic')
+    await registro.apagarEscuta(escuta.id)
+    expect(
+      await screen.findByText('A crítica abre depois da sua escuta'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('AllMusic')).not.toBeInTheDocument()
+  })
+
+  it('sem notas no Wikidata, diz isso; sem votos, o público não aparece', async () => {
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json({ results: { bindings: [] } }),
+      ),
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', () =>
+        HttpResponse.json({
+          ...albumOkComputer,
+          rating: { value: null, 'votes-count': 0 },
+        }),
+      ),
+    )
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10', nota: 4 })
+    abrirCritica()
+    expect(await linha('Média da crítica')).toHaveTextContent(
+      'Sem notas da crítica',
+    )
+    expect(await linha('Você')).toHaveTextContent('4 de 5 estrelas')
+    expect(screen.queryByText('Público')).not.toBeInTheDocument()
+    expect(screen.queryByText('Fontes')).not.toBeInTheDocument()
+  })
+
+  it('trocar de aba não perde a edição do endereço', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}?edicao=xyz`)
+    await usuario.click(await aba(/^Crítica/))
+    await waitFor(() =>
+      expect(window.location.hash).toContain('edicao=xyz&aba=critica'),
+    )
+    await usuario.click(await aba('Sua escuta'))
+    await waitFor(() =>
+      expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}?edicao=xyz`),
+    )
   })
 })

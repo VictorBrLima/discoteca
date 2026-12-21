@@ -191,6 +191,16 @@ function endereco(caminho: string, parametros: Record<string, string>): string {
   return url.toString()
 }
 
+/** O álbum com a nota do público (`release-group/<id>?inc=ratings`). */
+interface AlbumComNotaMB {
+  rating?: { value: number | null; 'votes-count': number }
+}
+
+export interface NotaDoPublico {
+  nota: number
+  votos: number
+}
+
 export function criarMusicBrainz(cliente: Cliente) {
   return {
     /**
@@ -338,6 +348,28 @@ export function criarMusicBrainz(cliente: Cliente) {
         tipo: 'edicoes',
         url: endereco(`release-group/${id}`, { inc: 'artist-credits' }),
       })
+    },
+
+    /**
+     * A nota do público (0 a 5) e quantos votaram; null sem votos. É um pedido
+     * à parte do álbum, feito só com a crítica liberada (decisão 0027).
+     */
+    async notaDoPublico(
+      id: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<NotaDoPublico | null>> {
+      const r = await cliente.obter<AlbumComNotaMB>({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        tipo: 'edicoes',
+        url: endereco(`release-group/${id}`, { inc: 'ratings' }),
+      })
+      const { value, 'votes-count': votos } = r.dado.rating ?? {}
+      return {
+        ...r,
+        dado:
+          typeof value === 'number' && votos ? { nota: value, votos } : null,
+      }
     },
 
     /** As faixas de uma edição; só da edição exibida, nunca de todas. */

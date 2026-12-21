@@ -18,9 +18,12 @@ export interface EscutaAberta {
 
 export function RegistrarEscuta({
   aberto: { modo, retrato, escuta },
+  aoRegistrar,
   aoFechar,
 }: {
   aberto: EscutaAberta
+  /** A escuta nova foi salva; vem antes do aoFechar. */
+  aoRegistrar?: () => void
   aoFechar: () => void
 }) {
   const registro = useRegistro()
@@ -66,6 +69,7 @@ export function RegistrarEscuta({
             : `Escuta de ${titulo} registrada.`,
           salva,
         )
+        aoRegistrar?.()
       }}
       aoExcluir={
         escuta &&

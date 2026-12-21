@@ -1,10 +1,13 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { IconeCadeado } from './icones'
 
 export interface AbaDaTela {
   id: string
   nome: string
   endereco: string
+  /** O conteúdo ainda não abriu: a aba leva um cadeado. */
+  trancada?: boolean
   /** Ids que ligam a aba ao painel dela (aria-controls, aria-labelledby). */
   idDaAba: string
   idDoPainel: string
@@ -79,6 +82,12 @@ export function Abas({
             }`}
           >
             {aba.nome}
+            {aba.trancada && (
+              <>
+                <IconeCadeado className="-mt-1 ml-1.5 inline size-4" />
+                <span className="sr-only">, trancada</span>
+              </>
+            )}
           </button>
         )
       })}

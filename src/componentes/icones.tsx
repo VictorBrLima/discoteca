@@ -121,6 +121,15 @@ export function IconeCopiar({ className }: { className?: string }) {
   )
 }
 
+export function IconeCadeado({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="5" y="10.5" width="14" height="10" rx="1.5" />
+      <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
+    </Icone>
+  )
+}
+
 /** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
 export function IconeBiblioteca({ className }: { className?: string }) {
   return (

@@ -194,8 +194,8 @@ export function Discografia({ mbid, nome }: Props) {
             : 'Nenhum disco destes tipos.'}
         </p>
       ) : (
-        // Até a coluna Crítica chegar (F1-11), a tabela não ocupa a largura
-        // toda: o ano fica perto do título (F5 da crítica da F1-6).
+        // A tabela não ocupa a largura toda: o ano fica perto do título (F5 da
+        // crítica da F1-6).
         <div className="max-w-[64rem] overflow-x-auto">
           {/* No celular, cada linha vira uma grade de duas linhas (o disco
               em cima; ano, situação e nota embaixo), sem rolar para o lado.

@@ -30,8 +30,9 @@ export function SuaEscuta({
 }) {
   const id = useId()
   return (
-    <section aria-labelledby={`${id}-titulo`} className="max-w-[40rem]">
-      <h2 id={`${id}-titulo`} className="tipo-headline">
+    <section aria-labelledby={`${id}-titulo`}>
+      {/* A aba já mostra este nome. */}
+      <h2 id={`${id}-titulo`} className="sr-only">
         Sua escuta
       </h2>
       <NotaDeAgora {...nota} />
@@ -69,7 +70,7 @@ function NotaDeAgora(entrada: EntradaDaNota) {
   }
 
   return (
-    <div className="mt-5">
+    <div>
       <h3 id={id} className="tipo-titulo">
         Sua nota
       </h3>

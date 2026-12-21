@@ -16,7 +16,10 @@ const PAGINAS = new Map(
 
 /** O corpo gravado para o endereço; undefined quando não há. */
 function resposta({ hostname, pathname, searchParams }: URL) {
-  if (hostname === 'query.wikidata.org') return '{"results":{"bindings":[]}}'
+  if (hostname === 'query.wikidata.org')
+    return searchParams.get('query')?.includes('P444')
+      ? gravada('wikidata/avaliacoes-ok-computer.json')
+      : '{"results":{"bindings":[]}}'
   if (hostname === 'api.listenbrainz.org')
     return pathname.includes('top-release-groups')
       ? gravada('listenbrainz/albuns-populares-radiohead-30-primeiros.json')
@@ -34,7 +37,9 @@ function resposta({ hostname, pathname, searchParams }: URL) {
     case 'artist/a74b1b7f-71a5-4011-9441-d0b5e4122711':
       return gravada('musicbrainz/artista-radiohead.json')
     case 'release-group/b1392450-e666-3926-a536-22c65f834433':
-      return gravada('musicbrainz/album-ok-computer.json')
+      return searchParams.get('inc') === 'ratings'
+        ? gravada('musicbrainz/nota-do-publico-ok-computer.json')
+        : gravada('musicbrainz/album-ok-computer.json')
     // As faixas da original e da edição especial digital de 2017.
     case 'release/1834eae1-741b-3c03-9ca5-0df3decb43ea':
       return gravada('musicbrainz/faixas-ok-computer.json')

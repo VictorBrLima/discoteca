@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
 import { useJornadas } from '../dados/consultasDaJornada'
@@ -122,18 +123,7 @@ function DiscoPorDisco({ children }: { children: ReactNode }) {
           </p>
           <BuscarUmArtista className="mt-6" />
           <p className="mt-6 flex items-start gap-3 text-tinta-suave">
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-              className="mt-0.5 size-5 flex-none fill-none stroke-destaque"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="5" y="10.5" width="14" height="10" rx="1.5" />
-              <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
-            </svg>
+            <IconeCadeado className="mt-0.5 size-5 text-destaque" />
             Sua opinião vem primeiro: a crítica e os prêmios de cada disco só
             abrem depois que você o ouve.
           </p>
