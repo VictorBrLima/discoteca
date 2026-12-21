@@ -3,6 +3,7 @@
 // arquivo; o script os importa para escrever exatamente o que o app lê.
 
 import type { Cache } from './cache'
+import type { Musica } from '../dominio/musicas'
 import type { Cliente } from './cliente'
 
 export interface ArtistaDoIndice {
@@ -38,11 +39,16 @@ export interface AlbumDoIndice {
   posicao: number
 }
 
+/** Uma música do índice (F1-15), com a posição no ranking de músicas. */
+export type MusicaDoIndice = Musica & { posicao: number }
+
 export interface IndiceDeBusca {
   /** A data no nome do arquivo, AAAA-MM-DD. */
   versao: string
   artistas: ArtistaDoIndice[]
   albuns: AlbumDoIndice[]
+  /** Ausente numa cópia guardada de antes da F1-15. */
+  musicas?: MusicaDoIndice[]
 }
 
 export interface DependenciasDoIndice {

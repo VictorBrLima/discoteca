@@ -80,6 +80,36 @@ export function criarListenBrainz(cliente: Cliente) {
       })
     },
 
+    /**
+     * As escutas de cada gravação, num pedido só, para a ordem da aba Músicas
+     * (decisão 0031). Quem não tem escuta fica de fora.
+     */
+    async escutasDasGravacoes(
+      gravacoes: readonly string[],
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<Map<string, number>>> {
+      const r = await cliente.obter<Array<[string, number]>>({
+        ...opcoes,
+        fonte: 'ListenBrainz',
+        tipo: 'listenbrainz',
+        grupo: 'busca',
+        url: `${BASE}/recording`,
+        corpo: { recording_mbids: gravacoes },
+        resumir: (resposta) =>
+          (
+            resposta as Array<{
+              recording_mbid: string
+              total_listen_count: number | null
+            }>
+          ).flatMap((g) =>
+            g.total_listen_count
+              ? [[g.recording_mbid, g.total_listen_count]]
+              : [],
+          ),
+      })
+      return { ...r, dado: new Map(r.dado) }
+    },
+
     /** null quando o ListenBrainz não tem álbum do artista. */
     albumMaisOuvido(
       artista: string,

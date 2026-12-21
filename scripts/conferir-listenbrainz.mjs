@@ -11,7 +11,7 @@
 
 import { INTERVALO, obterJson, RespostaNaoJson } from './rede.ts'
 
-const RANKINGS = ['release-groups', 'artists']
+const RANKINGS = ['release-groups', 'artists', 'recordings']
 const rede = {
   obter: fetch,
   esperar: (ms) => new Promise((resolver) => setTimeout(resolver, ms)),

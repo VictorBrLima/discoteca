@@ -2,7 +2,7 @@
 // tolerante"), sem biblioteca. O texto digitado passa pelo mesmo
 // `normalizar` que gerou o `nomeSemAcentos` do índice.
 
-import { normalizar } from './texto'
+import { normalizar } from './texto.ts'
 
 export interface Consulta {
   /** Os termos normalizados; vazio quando o texto é só de símbolos ("÷"). */
@@ -150,14 +150,51 @@ export function casar(consulta: Consulta, item: Comparavel): number | null {
   return erros === 0 ? COMECO_DE_PALAVRAS : COM_ERRO + erros
 }
 
+/** O nome com o artista ao lado, uma vez por item: ver `preparados`. */
+const nomesComArtista = new WeakMap<Comparavel, Comparavel>()
+
+/**
+ * Para "creep tlc" achar a música pelo título e pelo artista juntos. Aqui não
+ * há tolerância a erro: "creep" está a uma letra de "Creedence", e a busca por
+ * um título traria músicas famosas que não têm nada com ele.
+ */
+export function casarComArtista(
+  consulta: Consulta,
+  item: Comparavel & { artista?: string },
+): number | null {
+  let junto = nomesComArtista.get(item)
+  if (!junto) {
+    const nome = `${item.nome} ${item.artista ?? ''}`
+    junto = { nome, nomeSemAcentos: normalizar(nome) }
+    nomesComArtista.set(item, junto)
+  }
+  const qualidade = casar(consulta, junto)
+  return qualidade !== null && qualidade <= COMECO_DE_PALAVRAS
+    ? qualidade
+    : null
+}
+
 /** Um candidato da camada local: do índice ou dos itens do usuário. */
 export interface Candidato extends Comparavel {
   mbid: string
+  /** Além do MBID, o que torna dois itens o mesmo resultado. */
+  chave?: string
+  /** Só nas músicas: o texto também pode trazer o artista. */
+  comArtista?: boolean
+  artista?: string
+  /** Regravação do próprio artista: depois das originais. */
+  regravacao?: true
   /** Posição no índice (1 = o mais ouvido); itens só do usuário não têm. */
   posicao?: number
   /** Faz parte da história do usuário: jornada, escuta, ♥ ou aberto antes. */
   doUsuario?: boolean
 }
+
+type ComChave = Pick<Candidato, 'mbid' | 'chave'>
+const jaVisto = (vistos: Set<string>, { mbid, chave }: ComChave) =>
+  vistos.has(mbid) || (chave !== undefined && vistos.has(chave))
+const marcarVisto = (vistos: Set<string>, { mbid, chave }: ComChave) =>
+  vistos.add(mbid).add(chave ?? mbid)
 
 /** Quantos resultados do MusicBrainz entram abaixo dos locais. */
 export const LIMITE_REMOTOS = 25
@@ -177,10 +214,12 @@ export function resultadosLocais<T extends Candidato>(
   const vistos = new Set<string>()
   const casados: Array<{ candidato: T; qualidade: number }> = []
   for (const candidato of [...doUsuario, ...doIndice]) {
-    if (vistos.has(candidato.mbid)) continue
-    const qualidade = casar(consulta, candidato)
+    if (jaVisto(vistos, candidato)) continue
+    const qualidade =
+      casar(consulta, candidato) ??
+      (candidato.comArtista ? casarComArtista(consulta, candidato) : null)
     if (qualidade === null) continue
-    vistos.add(candidato.mbid)
+    marcarVisto(vistos, candidato)
     casados.push({ candidato, qualidade })
   }
   const usuario = (c: T) => (c.doUsuario ? 0 : 1)
@@ -190,6 +229,8 @@ export function resultadosLocais<T extends Candidato>(
       (a, b) =>
         usuario(a.candidato) - usuario(b.candidato) ||
         a.qualidade - b.qualidade ||
+        Number(a.candidato.regravacao ?? 0) -
+          Number(b.candidato.regravacao ?? 0) ||
         posicao(a.candidato) - posicao(b.candidato),
     )
     .slice(0, limite)
@@ -201,17 +242,18 @@ export function resultadosLocais<T extends Candidato>(
  * posição deles (história 6): na ordem do MusicBrainz, sem os MBIDs já
  * mostrados, até o limite.
  */
-export function acrescentarRemotos<T extends { mbid: string }>(
+export function acrescentarRemotos<T extends { mbid: string; chave?: string }>(
   visiveis: readonly T[],
   remotos: readonly T[],
   limite = LIMITE_REMOTOS,
 ): T[] {
-  const vistos = new Set(visiveis.map((v) => v.mbid))
+  const vistos = new Set<string>()
+  for (const visivel of visiveis) marcarVisto(vistos, visivel)
   const novos: T[] = []
   for (const remoto of remotos) {
     if (novos.length >= limite) break
-    if (vistos.has(remoto.mbid)) continue
-    vistos.add(remoto.mbid)
+    if (jaVisto(vistos, remoto)) continue
+    marcarVisto(vistos, remoto)
     novos.push(remoto)
   }
   return [...visiveis, ...novos]

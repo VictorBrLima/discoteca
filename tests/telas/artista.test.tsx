@@ -208,7 +208,9 @@ describe('cabeçalho do artista (F1-6)', () => {
   it('chega pela busca: Enter no artista abre a página dele', async () => {
     const usuario = abrirApp('#/')
     await usuario.type(
-      screen.getByRole('combobox', { name: 'Buscar artistas e álbuns' }),
+      screen.getByRole('combobox', {
+        name: 'Buscar artistas, álbuns e músicas',
+      }),
       'radiohead',
     )
     await screen.findByRole('option', { name: /^Radiohead,/ })

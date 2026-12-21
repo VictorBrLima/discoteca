@@ -13,6 +13,8 @@ export const IDENTIFICADOR =
 export interface Pedido {
   fonte: Fonte
   url: string
+  /** Vai como JSON, num POST; faz parte do endereço no cache. */
+  corpo?: unknown
   /** Escolhe a validade no cache. */
   tipo: TipoDeDado
   /** Só vale para fontes com fila. Padrão: alta. */
@@ -87,8 +89,11 @@ export function criarCliente({
   return {
     async obter<T>(pedido: Pedido): Promise<Resultado<T>> {
       const { fonte, url, tipo, prioridade, grupo, signal, resumir } = pedido
+      const corpo =
+        pedido.corpo === undefined ? undefined : JSON.stringify(pedido.corpo)
+      const chave = corpo === undefined ? url : url + '#' + corpo
 
-      const guardado = await cache.ler<T>(url)
+      const guardado = await cache.ler<T>(chave)
       // Dado no prazo: abre sem ir à rede (história 88).
       if (guardado && !guardado.vencido)
         return { dado: guardado.dado, vencido: false }
@@ -97,7 +102,19 @@ export function criarCliente({
       const endereco = identificar(fonte, url)
       const buscar = async () => {
         await fila?.vez({ prioridade, grupo, signal })
-        return fetch(endereco.url, { headers: endereco.headers, signal })
+        return fetch(endereco.url, {
+          signal,
+          ...(corpo === undefined
+            ? { headers: endereco.headers }
+            : {
+                method: 'POST',
+                body: corpo,
+                headers: {
+                  ...endereco.headers,
+                  'Content-Type': 'application/json',
+                },
+              }),
+        })
       }
 
       try {
@@ -105,9 +122,9 @@ export function criarCliente({
           signal,
           esperaBaseMs,
         })
-        const corpo = await lerJson(fonte, resposta)
-        const dado = (resumir ? resumir(corpo) : corpo) as T
-        await cache.guardar(url, tipo, dado)
+        const lido = await lerJson(fonte, resposta)
+        const dado = (resumir ? resumir(lido) : lido) as T
+        await cache.guardar(chave, tipo, dado)
         return { dado, vencido: false }
       } catch (erro) {
         // Rede falhou com dado vencido guardado: serve o vencido e avisa.

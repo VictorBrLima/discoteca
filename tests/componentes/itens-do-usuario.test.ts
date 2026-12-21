@@ -28,12 +28,67 @@ const vazio = {
   escutas: [],
   artistas: [],
   jornadas: [],
+  favoritas: [],
   abertas: [],
 }
 
 describe('montarItensDoUsuario', () => {
   it('sem registros, nada', () => {
-    expect(montarItensDoUsuario(vazio)).toEqual({ artistas: [], albuns: [] })
+    expect(montarItensDoUsuario(vazio)).toEqual({
+      artistas: [],
+      albuns: [],
+      musicas: [],
+    })
+  })
+
+  it('faixas com ♥ e músicas abertas antes; o ♥ vence a linha guardada', () => {
+    const itens = montarItensDoUsuario({
+      ...vazio,
+      favoritas: [
+        {
+          id: 'f1',
+          gravacaoId: 'airbag',
+          albumId: 'ok',
+          edicaoId: 'ed1',
+          retrato: {
+            titulo: 'Airbag',
+            posicao: '1.1',
+            album: retrato('ok', 'OK Computer'),
+          },
+          criadoEm: QUANDO,
+        },
+      ],
+      abertas: [
+        {
+          ...aberta('musica', 'airbag', 'Airbag', 'Velho • Radiohead'),
+          retrato: {
+            nome: 'Airbag',
+            meta: 'Velho • Radiohead',
+            artistaId: RADIOHEAD,
+            albumId: 'ok',
+            edicaoId: 'ed0',
+          },
+        },
+        {
+          ...aberta('musica', 'creep', 'Creep'),
+          retrato: {
+            nome: 'Creep',
+            meta: 'Pablo Honey • Radiohead',
+            artistaId: RADIOHEAD,
+            albumId: 'pablo',
+            edicaoId: 'ed2',
+          },
+        },
+        // Sem o álbum, a linha não teria aonde levar.
+        aberta('musica', 'perdida', 'Perdida'),
+      ],
+    })
+    expect(
+      itens.musicas.map((m) => [m.mbid, m.edicaoMbid, m.artista, m.meta]),
+    ).toEqual([
+      ['airbag', 'ed1', 'Radiohead', undefined],
+      ['creep', 'ed2', 'Radiohead', 'Pablo Honey • Radiohead'],
+    ])
   })
 
   it('um disco só com a edição preferida não entra', () => {

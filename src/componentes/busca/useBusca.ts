@@ -10,10 +10,12 @@ import {
   prepararConsulta,
   resultadosLocais,
 } from '../../dominio/busca'
+import { chaveDaMusica, ordenarMusicas } from '../../dominio/musicas'
 import {
   useFontesDaBusca,
   type AlbumDoUsuario,
   type ArtistaDoUsuario,
+  type MusicaDoUsuario,
 } from './fontes'
 import { useItensDoUsuario } from './itensDoUsuario'
 import {
@@ -21,9 +23,23 @@ import {
   albunsDoMusicBrainz,
   artistaDoIndice,
   artistasDoMusicBrainz,
+  musicaParaMostrar,
   type Aba,
   type ResultadoDaBusca,
 } from './resultados'
+
+interface RespostaRemota {
+  resultados: ResultadoDaBusca[]
+  /** Sem as escutas: a próxima busca do mesmo texto tenta de novo. */
+  provisoria?: boolean
+}
+
+/** A música com o que a comparação e a repetição pedem, uma vez por item. */
+const paraComparar = <T extends MusicaDoUsuario>(musica: T) => ({
+  ...musica,
+  chave: chaveDaMusica(musica),
+  comArtista: true,
+})
 
 /** Pausa na digitação antes de consultar o MusicBrainz. */
 export const PAUSA_MS = 200
@@ -54,6 +70,7 @@ export function useBusca(
   const {
     indice,
     musicbrainz,
+    listenbrainz,
     wikidata,
     avisoDeDemoraMs = AVISO_DE_DEMORA_MS,
   } = useFontesDaBusca()
@@ -84,8 +101,16 @@ export function useBusca(
         ...a,
         doUsuario: true,
       })),
+      musicas: itensDoUsuario.musicas.map((m) => ({
+        ...paraComparar(m),
+        doUsuario: true,
+      })),
     }
   }, [itensDoUsuario, dadosDoIndice])
+  const musicasDoIndice = useMemo(
+    () => (dadosDoIndice?.musicas ?? []).map(paraComparar),
+    [dadosDoIndice],
+  )
 
   const locais = useMemo<ResultadoDaBusca[]>(() => {
     if (!consulta) return []
@@ -96,13 +121,20 @@ export function useBusca(
         dadosDoIndice?.artistas ?? [],
         LIMITE_LOCAIS,
       ).map(artistaDoIndice)
+    if (aba === 'musicas')
+      return resultadosLocais<MusicaDoUsuario & { doUsuario?: boolean }>(
+        consulta,
+        doUsuario.musicas,
+        musicasDoIndice,
+        LIMITE_LOCAIS,
+      ).map(musicaParaMostrar)
     return resultadosLocais<AlbumDoUsuario & { doUsuario?: boolean }>(
       consulta,
       doUsuario.albuns,
       dadosDoIndice?.albuns ?? [],
       LIMITE_LOCAIS,
     ).map(albumDoIndice)
-  }, [consulta, aba, dadosDoIndice, doUsuario])
+  }, [consulta, aba, dadosDoIndice, doUsuario, musicasDoIndice])
 
   // O texto só vai ao MusicBrainz depois da pausa.
   const [textoEstavel, setTextoEstavel] = useState(textoLimpo)
@@ -113,21 +145,60 @@ export function useBusca(
 
   const remota = useQuery({
     queryKey: ['busca', aba, textoEstavel],
-    queryFn: async ({ signal }): Promise<ResultadoDaBusca[]> => {
+    queryFn: async ({ signal }): Promise<RespostaRemota> => {
       if (aba === 'artistas') {
         const r = await musicbrainz.buscarArtistas(textoEstavel, { signal })
-        return artistasDoMusicBrainz(r.dado)
+        return { resultados: artistasDoMusicBrainz(r.dado) }
+      }
+      if (aba === 'musicas') {
+        const daBusca = prepararConsulta(textoEstavel)!
+        const { dado: musicas } = await musicbrainz.buscarMusicas(
+          textoEstavel,
+          { signal },
+        )
+        // As parecidas do índice dizem se a do MusicBrainz é a famosa.
+        const doIndice = resultadosLocais(
+          daBusca,
+          [],
+          ((await indice.obter())?.musicas ?? []).map(paraComparar),
+          LIMITE_LOCAIS,
+        )
+        let provisoria = false
+        const escutas = await listenbrainz
+          .escutasDasGravacoes(
+            [
+              ...doIndice.map((m) => m.mbid),
+              ...musicas.flatMap((m) => m.gravacoes),
+            ],
+            { signal },
+          )
+          .then((r) => r.dado)
+          // Sem o ListenBrainz, fica a ordem do MusicBrainz.
+          .catch((erro: unknown) => {
+            if (erro instanceof ErroApi) {
+              provisoria = true
+              return new Map<string, number>()
+            }
+            throw erro
+          })
+        return {
+          resultados: ordenarMusicas(daBusca, musicas, escutas, doIndice).map(
+            musicaParaMostrar,
+          ),
+          provisoria,
+        }
       }
       const r = await musicbrainz.buscarAlbuns(textoEstavel, { signal })
-      return albunsDoMusicBrainz(r.dado)
+      return { resultados: albunsDoMusicBrainz(r.dado) }
     },
     enabled: ativa && textoEstavel !== '',
-    staleTime: Infinity,
+    staleTime: (consultada) =>
+      consultada.state.data?.provisoria ? 0 : Infinity,
   })
 
   // Resposta de um texto anterior não entra: só a do texto da tela.
   const emDia = textoEstavel === textoLimpo
-  const remotos = emDia ? remota.data : undefined
+  const remotos = emDia ? remota.data?.resultados : undefined
   const semFotos = useMemo(
     () => (remotos ? acrescentarRemotos(locais, remotos) : locais),
     [locais, remotos],

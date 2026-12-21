@@ -3,11 +3,16 @@
 
 import type { AlbumDaBuscaMB, ArtistaDaBuscaMB } from '../../api/musicbrainz'
 import { anoDe } from '../../dominio/datas'
+import { chaveDaMusica } from '../../dominio/musicas'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { juntar, metaDoArtista } from '../metaDoArtista'
-import type { AlbumDoUsuario, ArtistaDoUsuario } from './fontes'
+import type {
+  AlbumDoUsuario,
+  ArtistaDoUsuario,
+  MusicaDoUsuario,
+} from './fontes'
 
-export type Aba = 'artistas' | 'albuns'
+export type Aba = 'artistas' | 'albuns' | 'musicas'
 
 export interface ResultadoDeArtista {
   aba: 'artistas'
@@ -28,7 +33,43 @@ export interface ResultadoDeAlbum {
   meta: string
 }
 
-export type ResultadoDaBusca = ResultadoDeArtista | ResultadoDeAlbum
+export interface ResultadoDeMusica {
+  aba: 'musicas'
+  /** A gravação, destacada no álbum. */
+  mbid: string
+  nome: string
+  /** "OK Computer • Radiohead". */
+  meta: string
+  /** A mesma música em outra gravação não aparece de novo. */
+  chave: string
+  artistaMbid: string
+  albumMbid: string
+  edicaoMbid: string
+}
+
+export type ResultadoDaBusca =
+  ResultadoDeArtista | ResultadoDeAlbum | ResultadoDeMusica
+
+export function musicaParaMostrar(musica: MusicaDoUsuario): ResultadoDeMusica {
+  return {
+    aba: 'musicas',
+    mbid: musica.mbid,
+    nome: musica.nome,
+    meta: musica.meta ?? juntar([musica.album, musica.artista]),
+    chave: chaveDaMusica(musica),
+    artistaMbid: musica.artistaMbid,
+    albumMbid: musica.albumMbid,
+    edicaoMbid: musica.edicaoMbid,
+  }
+}
+
+/** Onde a linha leva; a música abre no álbum, com a faixa destacada. */
+export function enderecoDoResultado(resultado: ResultadoDaBusca): string {
+  if (resultado.aba === 'artistas') return `/artista/${resultado.mbid}`
+  if (resultado.aba === 'albuns') return `/album/${resultado.mbid}`
+  const { albumMbid, edicaoMbid, mbid } = resultado
+  return `/album/${albumMbid}?edicao=${edicaoMbid}&faixa=${mbid}`
+}
 
 export function artistaDoIndice(artista: ArtistaDoUsuario): ResultadoDeArtista {
   return {

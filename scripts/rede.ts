@@ -64,8 +64,7 @@ export async function obterJson<T>(url: string, rede: Rede): Promise<T> {
   }
 }
 
-// As músicas ('recordings') entram na F1-15.
-export type Ranking = 'artists' | 'release-groups'
+export type Ranking = 'artists' | 'release-groups' | 'recordings'
 
 /**
  * Os `total` primeiros do ranking geral do ListenBrainz, de todos os tempos,

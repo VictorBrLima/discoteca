@@ -8,7 +8,7 @@ test('da busca ao próximo disco, e de volta pelo Início', async ({ page }) => 
   await page.goto('/')
 
   await page
-    .getByRole('combobox', { name: 'Buscar artistas e álbuns' })
+    .getByRole('combobox', { name: 'Buscar artistas, álbuns e músicas' })
     .fill('radiohead')
   await page
     .getByRole('option', { name: /^Radiohead/ })

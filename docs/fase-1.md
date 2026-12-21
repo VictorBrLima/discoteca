@@ -355,11 +355,13 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
 Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não sustenta uma busca fluida. Medido em 6 dez 2026, cada busca levou de 0,5 s a 1,2 s, e metade das tentativas voltou “servidor ocupado” (503), além do limite de 1 req/s. Por isso a busca tem duas camadas.
 
 - **Índice local (F1-4; dados dos artistas na F1-5, [0016](decisoes/0016-dados-do-artista-no-indice.md)):**
-  - **Geração:** `node scripts/gerar-indice.mjs` gera `public/indice-busca-<AAAA-MM-DD>.json` e grava em `src/api/indice-atual.json` o nome desse arquivo, que o app importa no build; o índice da data anterior é apagado. A paginação do ranking e a nova tentativa ficam em `scripts/rede.ts`, as mesmas do levantamento de `scripts/levantamento-spotify.mjs`. Toda a rede acontece antes de qualquer escrita: com o ranking de álbuns bloqueado, nada é gravado. Com `--a-partir-do-atual`, o script parte do índice publicado em vez dos rankings: os mesmos artistas e álbuns, nas mesmas posições, com o nome sem acentos refeito e os dados dos artistas consultados de novo.
+  - **Geração:** `node scripts/gerar-indice.mjs` gera `public/indice-busca-<AAAA-MM-DD>.json` e grava em `src/api/indice-atual.json` o nome desse arquivo, que o app importa no build; o índice da data anterior é apagado. A paginação do ranking e a nova tentativa ficam em `scripts/rede.ts`, as mesmas do levantamento de `scripts/levantamento-spotify.mjs`. Toda a rede acontece antes de qualquer escrita: com o ranking de álbuns bloqueado, nada é gravado. Com `--a-partir-do-atual`, o script parte do índice publicado em vez dos rankings: os mesmos artistas e álbuns, nas mesmas posições, com o nome sem acentos refeito e os dados dos artistas consultados de novo. Com `--so-musicas`, só as músicas são consultadas.
   - **Álbuns:** os do ranking geral de álbuns do ListenBrainz que `tipoDeLancamento` classifica como disco de estúdio, com o tipo consultado no MusicBrainz em lotes de 100 (`release-group?query=rgid:A OR rgid:B …`). O script lê até 3000 posições do ranking para juntar 1000.
-  - **Conteúdo:** até 1000 artistas e 1000 álbuns; as 1000 músicas entram na F1-15. O formato fica em `src/api/indice.ts`:
+  - **Conteúdo:** até 1000 artistas, 1000 álbuns e 1000 músicas (F1-15). O formato fica em `src/api/indice.ts`:
     - artista: MBID, nome, nome sem acentos, posição no ranking e, quando a fonte tem o dado, país e tipo como o MusicBrainz os escreve (`GB`, `Group`), desambiguação e o nome do arquivo da foto no Commons;
-    - álbum: MBID, nome, nome sem acentos, crédito do artista, MBID do primeiro artista, ano do primeiro lançamento e posição no ranking de álbuns, contando os que não são de estúdio.
+    - álbum: MBID, nome, nome sem acentos, crédito do artista, MBID do primeiro artista, ano do primeiro lançamento e posição no ranking de álbuns, contando os que não são de estúdio;
+    - música: MBID da gravação, nome, nome sem acentos, crédito e MBID do artista, título e MBID do álbum de origem, MBID da edição, posição no ranking de músicas e, se for o caso, a marca de regravação.
+  - **Músicas:** as do ranking geral do ListenBrainz, com as edições de cada gravação consultadas no MusicBrainz em lotes de 100 e as regras da [0031](decisoes/0031-aba-musicas.md). O ranking vai até a posição 1000, e as repetidas e as escondidas saem. Um lote recusado é pedido de novo no fim; sem o ranking, ficam as músicas do índice publicado.
   - **Dados dos artistas:** país, tipo e desambiguação vêm da busca do MusicBrainz por `arid:`, em lotes de 100; a foto, do Wikidata, numa consulta SPARQL por lote de 50 (P434 → P18). Um lote que falha deixa só os artistas dele sem o dado, com um aviso.
   - **Nome sem acentos:** `normalizar` (`src/dominio/texto.ts`), a mesma função que a busca aplica ao texto digitado.
   - **Atualização:** o dono do app roda o script de novo quando quiser; sem o ListenBrainz, com `--a-partir-do-atual`.
@@ -368,7 +370,7 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
 - **Camada local:** o índice e os itens do usuário. Os itens do usuário são:
   - artistas com jornada ou Quero ouvir;
   - discos com escuta, situação, Sua nota ou ♥;
-  - faixas com ♥, a partir da F1-15, com a aba Músicas ([0025](decisoes/0025-listas-e-minhas-musicas.md));
+  - faixas com ♥ ([0025](decisoes/0025-listas-e-minhas-musicas.md)), na aba Músicas;
   - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado. Cada um guarda o que a linha mostrava (nome, ano e artista ou país e tipo, foto), um por resultado, e a busca lembra os 100 mais recentes.
   - Um item do usuário que também está no índice ganha os dados de lá (país, tipo, foto); um disco com registro mostra o ano e o artista do registro.
 - **Comparação tolerante:**
@@ -384,7 +386,7 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
   - enquanto ela não responde, um aviso acima do esqueleto diz “Buscando no MusicBrainz…”; depois de 6 s, “Está demorando. Os resultados locais continuam aqui.” O leitor de tela anuncia os dois;
   - resultados com um MBID já mostrado são descartados;
   - artistas de propósito especial do MusicBrainz (`[unknown]`, `[no artist]`, Various Artists e outros, que catalogam discos sem artista definido) ficam fora dos resultados.
-- **Abas:** Artistas (padrão) | Álbuns | Músicas (a partir da F1-15). Enter abre o primeiro resultado da aba ativa.
+- **Abas:** Artistas (padrão) | Álbuns | Músicas. Enter abre o primeiro resultado da aba ativa.
 - **Ordem dos resultados:**
   1. itens do usuário;
   2. relevância: a nota `score` da busca do MusicBrainz e, para itens locais, a qualidade do casamento;
@@ -392,7 +394,10 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
 - **O que cada aba mostra:**
   - **Artistas:** foto ou iniciais, nome, país • tipo, desambiguação.
   - **Álbuns:** capa, nome, ano • artista; só discos originais. Clicar abre a página do álbum.
-  - **Músicas (F1-15, depois do marco):** as regras (agrupamento das gravações, álbum de origem, versões escondidas e ordem) são decididas no planejamento dessa entrega, com o app já em uso. Até lá, a aba não aparece.
+  - **Músicas (F1-15, [0031](decisoes/0031-aba-musicas.md)):** cada música uma vez, com a capa do álbum de origem, o nome e “álbum • artista”. Clicar abre o álbum na edição mais antiga, com a faixa destacada.
+    - Ficam escondidas as gravações ao vivo, remixes, demos e outras versões, e as de outro artista com o mesmo título e menos de 10% das escutas da mais ouvida.
+    - As regravações do próprio artista vêm depois das originais; entre iguais no casamento, a mais ouvida vem antes (escutas do ListenBrainz, num pedido só).
+    - O texto pode trazer o artista junto do título (“creep tlc”).
 - **Sem selo de faixa explícita:** o MusicBrainz não fornece esse dado.
 
 ### Regras de domínio
@@ -608,7 +613,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
      - situação Ouvido calculada a partir das escutas;
      - formação na data do disco e mudanças desde o anterior;
      - ordenação dos resultados de busca (e agrupamento das músicas, a partir da F1-15);
-     - álbum de origem de uma música (F1-15);
+     - agrupamento, ordem e álbum de origem das músicas;
      - comparação tolerante;
      - tipo de lançamento;
      - original × reedição;

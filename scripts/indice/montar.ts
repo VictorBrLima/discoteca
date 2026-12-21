@@ -6,8 +6,11 @@ import type {
   AlbumDoIndice,
   ArtistaDoIndice,
   IndiceDeBusca,
+  MusicaDoIndice,
 } from '../../src/api/indice.ts'
+import type { GravacaoDaBuscaMB } from '../../src/api/musicbrainz.ts'
 import { anoDe } from '../../src/dominio/datas.ts'
+import { agruparMusicas } from '../../src/dominio/musicas.ts'
 import { normalizar } from '../../src/dominio/texto.ts'
 import { tipoDeLancamento } from '../../src/dominio/tipos.ts'
 
@@ -45,6 +48,38 @@ export interface GrupoMB {
     joinphrase?: string
     artist: { id: string; name: string }
   }>
+}
+
+/** Um item do ranking geral de músicas do ListenBrainz. */
+export interface MusicaDoRanking {
+  recording_mbid: string | null
+}
+
+/**
+ * Até `limite` músicas, na ordem do ranking, pelas regras da aba Músicas
+ * (src/dominio/musicas.ts). Cada uma fica na posição da sua gravação mais
+ * ouvida.
+ */
+export function montarMusicas(
+  ranking: readonly MusicaDoRanking[],
+  gravacoes: readonly GravacaoDaBuscaMB[],
+  limite = QUANTIDADE,
+): MusicaDoIndice[] {
+  const porId = new Map(gravacoes.map((g) => [g.id, g]))
+  const posicoes = new Map<string, number>()
+  const noRanking: GravacaoDaBuscaMB[] = []
+  for (const [i, { recording_mbid: id }] of ranking.entries()) {
+    const gravacao = id ? porId.get(id) : undefined
+    if (!id || !gravacao || posicoes.has(id)) continue
+    posicoes.set(id, i + 1)
+    noRanking.push(gravacao)
+  }
+  return agruparMusicas(noRanking)
+    .slice(0, limite)
+    .map(({ gravacoes, ...musica }) => ({
+      ...musica,
+      posicao: posicoes.get(gravacoes[0])!,
+    }))
 }
 
 /** Até `limite` discos de estúdio, na ordem do ranking. */
@@ -171,6 +206,7 @@ export function completarArtistas(
 export function renormalizar(indice: IndiceDeBusca): {
   artistas: ArtistaDoIndice[]
   albuns: AlbumDoIndice[]
+  musicas: MusicaDoIndice[]
 } {
   return {
     artistas: indice.artistas.map(({ mbid, nome, posicao }) => ({
@@ -187,6 +223,10 @@ export function renormalizar(indice: IndiceDeBusca): {
       artistaMbid: album.artistaMbid,
       ano: album.ano,
       posicao: album.posicao,
+    })),
+    musicas: (indice.musicas ?? []).map((musica) => ({
+      ...musica,
+      nomeSemAcentos: normalizar(musica.nome),
     })),
   }
 }

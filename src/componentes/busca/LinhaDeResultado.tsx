@@ -35,7 +35,12 @@ export function LinhaDeResultado({ resultado, id, ativa, aoEscolher }: Props) {
       {resultado.aba === 'artistas' ? (
         <FotoDoArtista nome={resultado.nome} foto={resultado.foto} />
       ) : (
-        <CapaDoAlbum nome={resultado.nome} mbid={resultado.mbid} />
+        <CapaDoAlbum
+          nome={resultado.nome}
+          mbid={
+            resultado.aba === 'musicas' ? resultado.albumMbid : resultado.mbid
+          }
+        />
       )}
       <span className="min-w-0 flex-1">
         <span className="block truncate tipo-rotulo">

@@ -8,7 +8,9 @@ import type {
   AlbumDoIndice,
   ArtistaDoIndice,
   IndiceDeBusca,
+  MusicaDoIndice,
 } from '../../src/api/indice.ts'
+import type { GravacaoDaBuscaMB } from '../../src/api/musicbrainz.ts'
 import {
   fotosDaResposta,
   urlDasFotos,
@@ -20,20 +22,26 @@ import {
   completarArtistas,
   montarAlbuns,
   montarArtistas,
+  montarMusicas,
   QUANTIDADE,
   renormalizar,
   type AlbumDoRanking,
   type ArtistaDoRanking,
   type ArtistaMB,
   type GrupoMB,
+  type MusicaDoRanking,
 } from './montar.ts'
 
 /** Até onde o ranking de álbuns é lido para juntar 1000 discos de estúdio. */
 const TETO_DO_RANKING = 3000
-/** Release groups ou artistas por busca no MusicBrainz, o máximo do `limit`. */
+/** O ranking de músicas do ListenBrainz não passa disto. */
+const TETO_DAS_MUSICAS = 1000
+/** Release groups, gravações ou artistas por busca no MusicBrainz, o máximo do `limit`. */
 const LOTE = 100
 /** MBIDs por consulta SPARQL: mantém a URL abaixo de uns 3 KB. */
 const LOTE_WIKIDATA = 50
+/** Antes de repetir os lotes que o MusicBrainz recusou por estar ocupado. */
+const PAUSA_DA_REPETICAO = 20_000
 
 const PREFIXO = 'indice-busca-'
 
@@ -54,6 +62,7 @@ export interface Resumo {
   arquivo: string
   artistas: number
   albuns: number
+  musicas: number
   /** Os artistas saíram dos álbuns porque o ranking de artistas falhou. */
   artistasTiradosDosAlbuns: boolean
 }
@@ -76,6 +85,15 @@ export function urlDosArtistas(ids: readonly string[]): string {
   return url.toString()
 }
 
+/** A busca em lote do MusicBrainz pelos MBIDs de gravação. */
+export function urlDasGravacoes(ids: readonly string[]): string {
+  const url = new URL('https://musicbrainz.org/ws/2/recording')
+  url.searchParams.set('query', ids.map((id) => `rid:${id}`).join(' OR '))
+  url.searchParams.set('limit', String(LOTE))
+  url.searchParams.set('fmt', 'json')
+  return url.toString()
+}
+
 /** Os MBIDs em lotes do tamanho dado. */
 function emLotes(ids: readonly string[], tamanho: number): string[][] {
   const lotes: string[][] = []
@@ -86,8 +104,9 @@ function emLotes(ids: readonly string[], tamanho: number): string[][] {
 
 /**
  * Consulta os MBIDs em lotes, a 1 req/s. Um lote que falha (servidor ocupado
- * mesmo depois das novas tentativas) não impede os seguintes: devolve quantos
- * MBIDs ficaram sem resposta e o último erro.
+ * mesmo depois das novas tentativas) não impede os seguintes, e é pedido de
+ * novo no fim, uma vez. Devolve quantos MBIDs ficaram sem resposta e o último
+ * erro.
  */
 async function emLotesTolerantes(
   ids: readonly string[],
@@ -95,18 +114,24 @@ async function emLotesTolerantes(
   consultar: (lote: string[]) => Promise<void>,
   deps: Dependencias,
 ): Promise<{ semResposta: number; erro?: unknown }> {
-  let semResposta = 0
+  let pendentes = emLotes(ids, tamanho)
   let erro: unknown
-  for (const lote of emLotes(ids, tamanho)) {
-    await deps.esperar(INTERVALO)
-    try {
-      await consultar(lote)
-    } catch (e) {
-      semResposta += lote.length
-      erro = e
+  for (const pausa of [0, PAUSA_DA_REPETICAO]) {
+    if (pendentes.length === 0) break
+    if (pausa) await deps.esperar(pausa)
+    const recusados: string[][] = []
+    for (const lote of pendentes) {
+      await deps.esperar(INTERVALO)
+      try {
+        await consultar(lote)
+      } catch (e) {
+        recusados.push(lote)
+        erro = e
+      }
     }
+    pendentes = recusados
   }
-  return { semResposta, erro }
+  return { semResposta: pendentes.flat().length, erro }
 }
 
 /**
@@ -170,12 +195,13 @@ function mensagem(erro: unknown): string {
 async function gravar(
   artistas: ArtistaDoIndice[],
   albuns: AlbumDoIndice[],
+  musicas: MusicaDoIndice[],
   tirados: boolean,
   deps: Dependencias,
 ): Promise<Resumo> {
   const versao = deps.hoje()
   const arquivo = `${PREFIXO}${versao}.json`
-  const indice: IndiceDeBusca = { versao, artistas, albuns }
+  const indice: IndiceDeBusca = { versao, artistas, albuns, musicas }
   await deps.escrever(`public/${arquivo}`, JSON.stringify(indice))
   await deps.escrever(
     'src/api/indice-atual.json',
@@ -189,6 +215,7 @@ async function gravar(
     arquivo,
     artistas: artistas.length,
     albuns: albuns.length,
+    musicas: musicas.length,
     artistasTiradosDosAlbuns: tirados,
   }
 }
@@ -223,6 +250,48 @@ async function consultarGrupos(
   return { grupos, consultados }
 }
 
+/**
+ * As músicas do ranking, com as edições de cada gravação consultadas no
+ * MusicBrainz. São um extra: uma falha deixa as que já vieram,
+ * com um aviso; sem o ranking, ficam as do índice publicado.
+ */
+async function consultarMusicas(deps: Dependencias): Promise<MusicaDoIndice[]> {
+  let ranking: MusicaDoRanking[]
+  try {
+    await deps.esperar(INTERVALO)
+    ranking = await paginarRanking<MusicaDoRanking>(
+      'recordings',
+      TETO_DAS_MUSICAS,
+      deps,
+    )
+  } catch (erro) {
+    deps.avisar(
+      `O ranking de músicas do ListenBrainz falhou (${mensagem(erro)}): ficam as músicas do índice publicado.`,
+    )
+    return (await deps.lerIndiceAtual())?.musicas ?? []
+  }
+  const ids = [...new Set(ranking.flatMap((m) => m.recording_mbid ?? []))]
+  const gravacoes: GravacaoDaBuscaMB[] = []
+  const consultar = async (lote: string[]) => {
+    const resposta = await obterJson<{ recordings?: GravacaoDaBuscaMB[] }>(
+      urlDasGravacoes(lote),
+      deps,
+    )
+    gravacoes.push(...(resposta.recordings ?? []))
+  }
+  const { semResposta, erro } = await emLotesTolerantes(
+    ids,
+    LOTE,
+    consultar,
+    deps,
+  )
+  if (semResposta > 0)
+    deps.avisar(
+      `A busca de gravações do MusicBrainz falhou (${mensagem(erro)}): ${semResposta} gravações ficam de fora.`,
+    )
+  return montarMusicas(ranking, gravacoes)
+}
+
 export async function gerarIndice(deps: Dependencias): Promise<Resumo> {
   // 1. Rede: álbuns (sem eles não há índice), tipos no MusicBrainz, artistas.
   const ranking = await paginarRanking<AlbumDoRanking>(
@@ -254,8 +323,24 @@ export async function gerarIndice(deps: Dependencias): Promise<Resumo> {
     tirados = true
   }
 
-  // 2. Rede: os dados dos artistas. 3. Disco.
-  return gravar(await completar(artistas, deps), albuns, tirados, deps)
+  // 2. Rede: as músicas e os dados dos artistas. 3. Disco.
+  const musicas = await consultarMusicas(deps)
+  return gravar(await completar(artistas, deps), albuns, musicas, tirados, deps)
+}
+
+async function indicePublicado(deps: Dependencias): Promise<IndiceDeBusca> {
+  const atual = await deps.lerIndiceAtual()
+  if (!atual)
+    throw new Error(
+      'Não há índice publicado: src/api/indice-atual.json não aponta para um arquivo de public/.',
+    )
+  return atual
+}
+
+/** Só as músicas: os artistas e os álbuns publicados ficam como estão. */
+export async function atualizarMusicas(deps: Dependencias): Promise<Resumo> {
+  const { artistas, albuns } = await indicePublicado(deps)
+  return gravar(artistas, albuns, await consultarMusicas(deps), false, deps)
 }
 
 /**
@@ -264,11 +349,7 @@ export async function gerarIndice(deps: Dependencias): Promise<Resumo> {
  * `normalizar` atual e os dados dos artistas consultados de novo.
  */
 export async function refazerIndice(deps: Dependencias): Promise<Resumo> {
-  const atual = await deps.lerIndiceAtual()
-  if (!atual)
-    throw new Error(
-      'Não há índice publicado: src/api/indice-atual.json não aponta para um arquivo de public/.',
-    )
-  const { artistas, albuns } = renormalizar(atual)
-  return gravar(await completar(artistas, deps), albuns, false, deps)
+  const atual = await indicePublicado(deps)
+  const { artistas, albuns, musicas } = renormalizar(atual)
+  return gravar(await completar(artistas, deps), albuns, musicas, false, deps)
 }

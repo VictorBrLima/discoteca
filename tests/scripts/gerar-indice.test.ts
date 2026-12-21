@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  atualizarMusicas,
   gerarIndice,
   refazerIndice,
   type Dependencias,
@@ -20,6 +21,10 @@ interface Cenario {
   bloquearArtistas?: boolean
   /** O ranking de artistas responde sempre "servidor ocupado". */
   artistasFora?: boolean
+  /** Quantas respostas 503 a busca de gravações dá antes de responder. */
+  recusasDeGravacoes?: number
+  /** O ranking de músicas do ListenBrainz devolve a verificação antirrobô. */
+  bloquearMusicas?: boolean
   /** Arquivos que já estão em public/. */
   emPublic?: string[]
   /** A busca de artistas por `arid:` no MusicBrainz responde sempre 503. */
@@ -40,6 +45,8 @@ function falso(cenario: Cenario = {}) {
     bloquearAlbuns = false,
     bloquearArtistas = false,
     artistasFora = false,
+    bloquearMusicas = false,
+    recusasDeGravacoes = 0,
     emPublic = [],
     artistasMBFora = false,
     loteMBFora,
@@ -75,6 +82,45 @@ function falso(cenario: Cenario = {}) {
         { artist_mbid: 'beyonce', artist_name: 'Beyoncé' },
       ].slice(offset)
       return JSON.stringify({ payload: { artists } })
+    }
+    if (url.pathname === '/1/stats/sitewide/recordings') {
+      if (bloquearMusicas) return PAGINA_ANTIRROBO
+      const recordings = [
+        { recording_mbid: 'creep' },
+        { recording_mbid: null },
+        { recording_mbid: 'creep-ao-vivo' },
+        { recording_mbid: 'karma' },
+        { recording_mbid: 'creep-coletanea' },
+      ].slice(Number(url.searchParams.get('offset')))
+      return JSON.stringify({ payload: { recordings } })
+    }
+    if (url.pathname === '/ws/2/recording') {
+      const ids = [...url.searchParams.get('query')!.matchAll(/rid:(\S+)/g)]
+      // Fora de ordem, como o MusicBrainz responde.
+      const recordings = ids.reverse().map(([, id]) => ({
+        id,
+        title: id.startsWith('creep') ? 'Creep' : 'Karma Police',
+        ...(id === 'creep-ao-vivo' && { disambiguation: 'live' }),
+        'artist-credit': [
+          { name: 'Radiohead', artist: { id: 'radiohead', name: 'Radiohead' } },
+        ],
+        releases: [
+          {
+            id: `ed-${id}`,
+            title: 'Disco',
+            status: 'Official',
+            date: '1993',
+            'release-group': {
+              id: `rg-${id}`,
+              title: 'Disco',
+              'primary-type': 'Album',
+              'secondary-types':
+                id === 'creep-coletanea' ? ['Compilation'] : [],
+            },
+          },
+        ],
+      }))
+      return JSON.stringify({ recordings })
     }
     if (url.pathname === '/ws/2/release-group') {
       const ids = [...url.searchParams.get('query')!.matchAll(/rgid:(\S+)/g)]
@@ -125,6 +171,9 @@ function falso(cenario: Cenario = {}) {
   }
 
   let lotesMB = 0
+  /** O lote `loteMBFora` falha também quando é pedido de novo, no fim. */
+  let urlFora: string | undefined
+  let recusas = 0
   const deps: Dependencias = {
     obter: async (url) => {
       pedidos.push(url)
@@ -134,9 +183,15 @@ function falso(cenario: Cenario = {}) {
       if (endereco.pathname === '/ws/2/artist') {
         // As novas tentativas repetem a URL: o lote conta uma vez só.
         if (!pedidos.slice(0, -1).includes(url)) lotesMB++
-        if (artistasMBFora || lotesMB === loteMBFora)
+        if (lotesMB === loteMBFora) urlFora ??= url
+        if (artistasMBFora || url === urlFora)
           return new Response('', { status: 503 })
       }
+      if (
+        endereco.pathname === '/ws/2/recording' &&
+        recusas++ < recusasDeGravacoes
+      )
+        return new Response('', { status: 503 })
       if (wikidataFora && endereco.hostname === 'query.wikidata.org')
         return new Response('', { status: 503 })
       return new Response(responder(endereco), { status: 200 })
@@ -185,6 +240,7 @@ describe('gerarIndice', () => {
       arquivo: `indice-busca-${HOJE}.json`,
       artistas: 2,
       albuns: 3,
+      musicas: 2,
       artistasTiradosDosAlbuns: false,
     })
     expect(indice().versao).toBe(HOJE)
@@ -193,6 +249,77 @@ describe('gerarIndice', () => {
       'Beyoncé',
     ])
     expect(indice().albuns.map((a) => a.mbid)).toEqual(['rg-0', 'rg-1', 'rg-2'])
+  })
+
+  it('as músicas do ranking, uma vez cada, na posição da gravação mais ouvida (F1-15)', async () => {
+    const { deps, indice, pedidosAo } = falso()
+    const resumo = await gerarIndice(deps)
+    expect(resumo.musicas).toBe(2)
+    expect(pedidosAo('/ws/2/recording')).toHaveLength(1)
+    expect(indice().musicas).toEqual([
+      {
+        mbid: 'creep',
+        nome: 'Creep',
+        nomeSemAcentos: 'creep',
+        artista: 'Radiohead',
+        artistaMbid: 'radiohead',
+        album: 'Disco',
+        albumMbid: 'rg-creep',
+        edicaoMbid: 'ed-creep',
+        posicao: 1,
+      },
+      expect.objectContaining({ mbid: 'karma', posicao: 4 }),
+    ])
+  })
+
+  it('um lote de músicas recusado é pedido de novo no fim, e só então vira aviso', async () => {
+    const umaVolta = falso({ recusasDeGravacoes: 4 })
+    await gerarIndice(umaVolta.deps)
+    expect(umaVolta.indice().musicas).toHaveLength(2)
+    expect(umaVolta.avisos.join()).not.toContain('gravações')
+
+    const semVolta = falso({ recusasDeGravacoes: 99 })
+    await gerarIndice(semVolta.deps)
+    expect(semVolta.indice().musicas).toEqual([])
+    expect(semVolta.avisos.join()).toContain('4 gravações ficam de fora')
+  })
+
+  it('só as músicas: os artistas e os álbuns publicados ficam como estão', async () => {
+    const artista = {
+      mbid: 'mo',
+      nome: 'MØ',
+      nomeSemAcentos: 'mo',
+      posicao: 9,
+      pais: 'DK',
+    }
+    const { deps, indice, pedidosAo } = falso({
+      indiceAtual: { versao: '', artistas: [artista], albuns: [] },
+    })
+    await atualizarMusicas(deps)
+    expect(indice().artistas).toEqual([artista])
+    expect(indice().musicas).toHaveLength(2)
+    expect(pedidosAo('/ws/2/artist')).toEqual([])
+  })
+
+  it('com o ranking de músicas bloqueado, ficam as do índice publicado, com um aviso', async () => {
+    const musica = {
+      mbid: 'antiga',
+      nome: 'Antiga',
+      nomeSemAcentos: 'antiga',
+      artista: 'A',
+      artistaMbid: 'a',
+      album: 'B',
+      albumMbid: 'b',
+      edicaoMbid: 'e',
+      posicao: 9,
+    }
+    const { deps, indice, avisos } = falso({
+      bloquearMusicas: true,
+      indiceAtual: { versao: '', artistas: [], albuns: [], musicas: [musica] },
+    })
+    await gerarIndice(deps)
+    expect(indice().musicas).toEqual([musica])
+    expect(avisos.join()).toContain('ranking de músicas')
   })
 
   it('aponta o app para o arquivo novo em src/api/indice-atual.json', async () => {
@@ -323,6 +450,7 @@ describe('refazerIndice (a partir do índice publicado)', () => {
       arquivo: `indice-busca-${HOJE}.json`,
       artistas: 2,
       albuns: 1,
+      musicas: 0,
       artistasTiradosDosAlbuns: false,
     })
     expect(indice().versao).toBe(HOJE)

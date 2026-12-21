@@ -26,6 +26,7 @@ import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
+import buscaMusicas from '../fixtures/musicbrainz/busca-musica-karma-police-recorte.json'
 import fotosGravadas from '../fixtures/wikidata/fotos-dos-artistas.json'
 import { servidor } from '../msw/servidor'
 // Itens copiados do índice publicado em 16 dez 2026 (Radiohead, Beyoncé,
@@ -114,7 +115,7 @@ function abrirApp({
   window.location.hash = '#/'
   const cliente = criarCliente({
     cache,
-    filas: { MusicBrainz: new Fila(0) },
+    filas: { MusicBrainz: new Fila(0), ListenBrainz: new Fila(0) },
     esperaBaseMs: 0,
   })
   const busca: FontesDaBusca = {
@@ -135,7 +136,9 @@ function abrirApp({
   )
   return {
     usuario: userEvent.setup(),
-    campo: screen.getByRole('combobox', { name: 'Buscar artistas e álbuns' }),
+    campo: screen.getByRole('combobox', {
+      name: 'Buscar artistas, álbuns e músicas',
+    }),
   }
 }
 
@@ -155,7 +158,9 @@ describe('busca (F1-5)', () => {
   it('um só campo de busca, no topo do Início (1)', async () => {
     abrirApp()
     expect(
-      screen.getAllByRole('combobox', { name: 'Buscar artistas e álbuns' }),
+      screen.getAllByRole('combobox', {
+        name: 'Buscar artistas, álbuns e músicas',
+      }),
     ).toHaveLength(1)
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
@@ -202,19 +207,20 @@ describe('busca (F1-5)', () => {
     ).toBeInTheDocument()
   })
 
-  it('abas Artistas (aberta) e Álbuns; não há aba Músicas (4)', async () => {
+  it('abas Artistas (aberta), Álbuns e Músicas (4)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'r')
 
     const abas = await screen.findAllByRole('tab')
-    expect(abas.map((aba) => aba.textContent)).toEqual(['Artistas', 'Álbuns'])
+    expect(abas.map((aba) => aba.textContent)).toEqual([
+      'Artistas',
+      'Álbuns',
+      'Músicas',
+    ])
     expect(screen.getByRole('tab', { name: 'Artistas' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
-    expect(
-      screen.queryByRole('tab', { name: /Músicas/ }),
-    ).not.toBeInTheDocument()
   })
 
   it('itens da história do usuário vêm primeiro (5): um artista Quero ouvir', async () => {
@@ -628,5 +634,117 @@ describe('itens do usuário na busca (F1-7)', () => {
         }),
       ]),
     )
+  })
+})
+
+describe('aba Músicas (F1-15)', () => {
+  const KARMA_POLICE = '9e2ad5bc-c6f9-40d2-a36f-3122ee2072a3'
+  const EASY_STAR = '77282331'
+  const PIERCE = '06b3d902'
+  /** As escutas por começo do MBID; as outras gravações não têm. */
+  function servirEscutas(porMbid: Record<string, number> | null) {
+    servidor.use(
+      http.post(
+        'https://api.listenbrainz.org/1/popularity/recording',
+        async ({ request }) => {
+          if (!porMbid) return new HttpResponse(null, { status: 503 })
+          const { recording_mbids } = (await request.json()) as {
+            recording_mbids: string[]
+          }
+          return HttpResponse.json(
+            recording_mbids.map((id) => ({
+              recording_mbid: id,
+              total_listen_count: porMbid[id.slice(0, 8)] ?? null,
+            })),
+          )
+        },
+      ),
+    )
+  }
+  async function buscarMusica(texto: string) {
+    const { usuario, campo } = abrirApp()
+    await usuario.click(campo)
+    await usuario.click(await screen.findByRole('tab', { name: 'Músicas' }))
+    await usuario.type(campo, texto)
+    return usuario
+  }
+  beforeEach(() => servirMB('recording', buscaMusicas))
+
+  it('cada música uma vez, com "álbum • artista", das mais ouvidas para as menos (10 a 12)', async () => {
+    servirEscutas({ '9e2ad5bc': 9000, [EASY_STAR]: 1000, [PIERCE]: 2000 })
+    await buscarMusica('karma police')
+    await esperarRemotos()
+
+    const linhas = screen.getAllByRole('option')
+    // A do índice primeiro; o cover para ninar (sem escutas) não aparece.
+    expect(linhas.map((l) => l.getAttribute('aria-label'))).toEqual([
+      'Karma Police, OK Computer • Radiohead',
+      expect.stringMatching(/^Karma Police, .+ • Pierce the Veil$/),
+      expect.stringMatching(/^Karma Police, Radiodread • Easy Star All/),
+      // Casa pelo artista: "karma" + "(French) Police".
+      expect.stringMatching(/^Karma, .+ • French Police$/),
+    ])
+    expect(
+      within(linhas[0]).getByRole('img', { name: 'Capa de Karma Police' }),
+    ).toBeInTheDocument()
+  })
+
+  it('sem o ListenBrainz, mostra tudo na ordem do MusicBrainz, sem erro', async () => {
+    servirEscutas(null)
+    await buscarMusica('karma police')
+    await esperarRemotos()
+    expect(nomesNaLista().length).toBeGreaterThan(3)
+    expect(screen.queryByText(/ListenBrainz/)).not.toBeInTheDocument()
+  })
+
+  it('clicar abre o álbum original na edição e na faixa, e a busca a lembra (13)', async () => {
+    servirEscutas({})
+    const usuario = await buscarMusica('karma')
+    await usuario.click(
+      await screen.findByRole('option', { name: /OK Computer • Radiohead/ }),
+    )
+    expect(window.location.hash).toBe(
+      `#/album/${OK_COMPUTER}?edicao=1834eae1-741b-3c03-9ca5-0df3decb43ea&faixa=${KARMA_POLICE}`,
+    )
+    await waitFor(async () =>
+      expect(await banco.buscasAbertas.toArray()).toEqual([
+        expect.objectContaining({
+          tipo: 'musica',
+          alvoId: KARMA_POLICE,
+          retrato: {
+            nome: 'Karma Police',
+            meta: 'OK Computer • Radiohead',
+            artistaId: RADIOHEAD,
+            albumId: OK_COMPUTER,
+            edicaoId: '1834eae1-741b-3c03-9ca5-0df3decb43ea',
+          },
+        }),
+      ]),
+    )
+  })
+
+  it('a faixa com ♥ vem primeiro e não se repete', async () => {
+    servirEscutas({ '9e2ad5bc': 9000 })
+    await banco.favoritas.add({
+      id: 'f1',
+      gravacaoId: 'minha-gravacao',
+      albumId: OK_COMPUTER,
+      edicaoId: 'minha-edicao',
+      retrato: {
+        titulo: 'Karma Police (remastered)',
+        posicao: '1.6',
+        album: {
+          albumId: OK_COMPUTER,
+          titulo: 'OK Computer',
+          artista: 'Radiohead',
+          artistaId: RADIOHEAD,
+          ano: 1997,
+        },
+      },
+      criadoEm: '2026-12-17T15:00:00.000Z',
+    })
+    await buscarMusica('karma police')
+    await esperarRemotos()
+    expect(nomesNaLista()).toEqual(['Karma Police (remastered)', 'Karma'])
   })
 })
