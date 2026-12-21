@@ -149,6 +149,7 @@ export interface Configuracao {
     | 'lembreteAdiadoAte'
     | 'persistencia'
     | 'avisoDeArmazenamento'
+    | 'visaoDaBiblioteca'
   valor: unknown
 }
 
