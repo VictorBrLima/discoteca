@@ -27,7 +27,8 @@ export function MinhasMusicas() {
       <h1
         id="musicas-titulo"
         tabIndex={-1}
-        className="tipo-display outline-none"
+        // Em duas linhas, o acento do Ú encostaria na de cima.
+        className="tipo-display leading-none! outline-none"
       >
         Minhas Músicas
       </h1>

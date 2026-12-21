@@ -53,7 +53,8 @@ export function Abas({
       aria-label={rotulo}
       onKeyDown={aoTeclar}
       // Quebra a linha em vez de rolar: a rolagem cortaria o anel de foco.
-      className="flex flex-wrap gap-x-8 max-[760px]:gap-x-6 max-[480px]:gap-x-3 max-[340px]:gap-x-1.5"
+      // No celular, as quatro do Artista só cabem mais juntas.
+      className={`flex flex-wrap gap-x-8 max-[760px]:gap-x-6 ${abas.length > 3 ? 'max-[480px]:gap-x-3 max-[340px]:gap-x-1.5' : ''}`}
     >
       {abas.map((aba) => {
         const selecionada = aba.id === atual

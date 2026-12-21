@@ -73,7 +73,8 @@ export function Favoritas() {
           <h2 id={`musicas-${artistaId}`} className="tipo-headline break-words">
             <Link
               to={`/artista/${artistaId}`}
-              className="no-underline hover:underline"
+              // Com a área extra, o alvo de toque passa de 44px.
+              className="relative no-underline after:absolute after:inset-x-0 after:-inset-y-1.5 hover:underline"
             >
               {artista}
             </Link>
