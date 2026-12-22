@@ -289,6 +289,7 @@ describe('busca no MusicBrainz (F1-5)', () => {
     expect(pedidos[0].searchParams.get('query')).toBe(
       'arid:(a OR b) AND primarytype:album AND firstreleasedate:[2026-08-23 TO 2026-12-21]',
     )
+    expect(pedidos[0].searchParams.get('limit')).toBe('100')
     expect(dado.map((a) => a.id)).toEqual(['novo', 'antigo'])
   })
 

@@ -51,7 +51,8 @@ export function Recomendados({
   })
 
   if (referencias.length === 0) return null
-  const falhou = prontos && parecidos.every((p) => p.isError)
+  // Uma referência que falhou pode ser a que traria as recomendações.
+  const falhou = prontos && parecidos.some((p) => p.isError)
   return (
     <section aria-labelledby="recomendados-titulo" className={className}>
       <h2 id="recomendados-titulo" className="mb-1 tipo-headline">
@@ -60,7 +61,7 @@ export function Recomendados({
       <p className="mb-6 text-tinta-suave">
         Discos de artistas parecidos com os que você ouviu.
       </p>
-      {falhou ? (
+      {falhou && recomendacoes.length === 0 ? (
         <p className="text-tinta-suave">
           Não deu para buscar recomendações agora.
         </p>

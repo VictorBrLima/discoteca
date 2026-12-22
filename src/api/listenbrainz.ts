@@ -147,7 +147,10 @@ export function criarListenBrainz(cliente: Cliente) {
       return { ...r, dado: new Map(r.dado) }
     },
 
-    /** Os álbuns e os artistas mais ouvidos da semana no ListenBrainz (F1-16). */
+    /**
+     * Os álbuns e os artistas mais ouvidos da semana no ListenBrainz (F1-16).
+     * Antes de a estatística da semana sair, a resposta vem sem a lista.
+     */
     async emAltaNaSemana(
       opcoes: Opcoes = {},
     ): Promise<Resultado<EmAltaNaSemana>> {
@@ -164,16 +167,18 @@ export function criarListenBrainz(cliente: Cliente) {
         (resposta) =>
           primeirosComId(
             (
-              resposta as {
-                payload: {
-                  release_groups: Array<{
-                    release_group_mbid: string | null
-                    release_group_name: string
-                    artist_name: string
-                  }>
+              (
+                resposta as {
+                  payload?: {
+                    release_groups?: Array<{
+                      release_group_mbid: string | null
+                      release_group_name: string
+                      artist_name: string
+                    }>
+                  }
                 }
-              }
-            ).payload.release_groups.map((a) => ({
+              ).payload?.release_groups ?? []
+            ).map((a) => ({
               id: a.release_group_mbid,
               titulo: a.release_group_name,
               artista: a.artist_name,
@@ -185,15 +190,17 @@ export function criarListenBrainz(cliente: Cliente) {
         (resposta) =>
           primeirosComId(
             (
-              resposta as {
-                payload: {
-                  artists: Array<{
-                    artist_mbid: string | null
-                    artist_name: string
-                  }>
+              (
+                resposta as {
+                  payload?: {
+                    artists?: Array<{
+                      artist_mbid: string | null
+                      artist_name: string
+                    }>
+                  }
                 }
-              }
-            ).payload.artists.map((a) => ({
+              ).payload?.artists ?? []
+            ).map((a) => ({
               id: a.artist_mbid,
               nome: a.artist_name,
             })),

@@ -8,7 +8,7 @@ import type { Escuta } from '../dados/banco'
 import { formatarData } from '../dominio/datas'
 import { artistasDosLancamentos, inicioDosLancamentos } from '../dominio/inicio'
 import { hojeLocal } from '../dominio/registro'
-import { RegistrarUmDisco } from './RegistrarUmDisco'
+import { BotaoRegistrarUmaEscuta } from './RegistrarUmDisco'
 
 /** Quantos lançamentos a coluna mostra. */
 const LANCAMENTOS = 5
@@ -25,9 +25,11 @@ const DO_FIM = 24
 export function ColunaDoInicio({
   escutas,
   jornadas,
+  aoRegistrar,
 }: {
   escutas: readonly Escuta[]
   jornadas: readonly { artistaId: string }[]
+  aoRegistrar: () => void
 }) {
   const coluna = useColunaFixa()
   return (
@@ -38,7 +40,7 @@ export function ColunaDoInicio({
     >
       {/* Abaixo de 1000px a coluna desce para o fim: o botão vai para o topo. */}
       <div className="max-[1000px]:hidden">
-        <RegistrarUmDisco escutas={escutas} />
+        <BotaoRegistrarUmaEscuta aoTocar={aoRegistrar} />
       </div>
       <EmAlta />
       <Lancamentos artistas={artistasDosLancamentos(escutas, jornadas)} />
@@ -112,6 +114,10 @@ function EmAlta() {
         </p>
       ) : !dado ? (
         <p className="mt-3 text-sm text-tinta-suave">Carregando…</p>
+      ) : dado.albuns.length + dado.artistas.length === 0 ? (
+        <p className="mt-3 text-sm text-tinta-suave">
+          A lista da semana ainda não saiu.
+        </p>
       ) : (
         <>
           <h3 className="mt-4 text-sm font-semibold text-tinta-suave">

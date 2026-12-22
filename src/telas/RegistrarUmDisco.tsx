@@ -15,27 +15,43 @@ import { retratoDoAlbum } from './album/retratoDoAlbum'
 const RESULTADOS = 8
 
 /**
- * O botão do topo da coluna do Início (F1-16, decisão 0032): acha o álbum
- * pelo nome e abre o registro de escuta, sem sair do Início.
+ * O botão do topo da coluna do Início (F1-16, decisão 0032). No celular ele
+ * fica no alto da coluna principal: as duas posições abrem o mesmo diálogo.
  */
-export function RegistrarUmDisco({ escutas }: { escutas: readonly Escuta[] }) {
-  const [buscando, setBuscando] = useState(false)
+export function BotaoRegistrarUmaEscuta({ aoTocar }: { aoTocar: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={aoTocar}
+      className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-primario px-[18px] tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover"
+    >
+      <IconeMais className="size-5" />
+      Registrar uma escuta
+    </button>
+  )
+}
+
+/**
+ * Acha o álbum pelo nome e abre o registro de escuta, sem sair do Início.
+ * Fica fora das duas posições do botão, que o CSS esconde conforme a largura.
+ */
+export function RegistrarUmDisco({
+  escutas,
+  buscando,
+  aoFecharABusca,
+}: {
+  escutas: readonly Escuta[]
+  buscando: boolean
+  aoFecharABusca: () => void
+}) {
   const [aberta, setAberta] = useState<EscutaAberta>()
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setBuscando(true)}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-primario px-[18px] tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover"
-      >
-        <IconeMais className="size-5" />
-        Registrar uma escuta
-      </button>
       {buscando && (
         <EscolherDisco
-          aoFechar={() => setBuscando(false)}
+          aoFechar={aoFecharABusca}
           aoEscolher={(retrato) => {
-            setBuscando(false)
+            aoFecharABusca()
             setAberta({
               modo: escutas.some((e) => e.albumId === retrato.albumId)
                 ? 'reescuta'
@@ -92,6 +108,7 @@ function EscolherDisco({
       const { dado } = await consultas.fetchQuery({
         queryKey: ['album', albumId],
         queryFn: ({ signal }) => musicbrainz.album(albumId, { signal }),
+        staleTime: Infinity,
       })
       aoEscolher(retratoDoAlbum(albumId, dado))
     } catch {

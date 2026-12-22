@@ -15,6 +15,9 @@ export function ultimasResenhas(
     .slice(0, quantas)
 }
 
+/** Quantas escutas, das mais novas, servem de referência às recomendações. */
+export const ESCUTAS_DE_REFERENCIA = 20
+
 export interface ArtistaDeReferencia {
   id: string
   nome: string
@@ -22,13 +25,16 @@ export interface ArtistaDeReferencia {
 
 /**
  * Os artistas das escutas mais recentes, cada um uma vez: primeiro os de nota
- * 4 ou mais; sem nota alta, os ouvidos por último.
+ * 4 ou mais; sem nota alta, os ouvidos por último. Só as últimas escutas
+ * contam, para a recomendação seguir o que a pessoa ouve agora.
  */
 export function artistasDeReferencia(
   escutas: readonly Escuta[],
   quantos = 3,
 ): ArtistaDeReferencia[] {
-  const emOrdem = escutasEmOrdem(escutas).filter((e) => e.retrato.artistaId)
+  const emOrdem = escutasEmOrdem(escutas)
+    .slice(0, ESCUTAS_DE_REFERENCIA)
+    .filter((e) => e.retrato.artistaId)
   const bemAvaliadas = emOrdem.filter((e) => (e.nota ?? 0) >= 4)
   const vistos = new Set<string>()
   const artistas: ArtistaDeReferencia[] = []

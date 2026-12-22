@@ -196,6 +196,8 @@ const LIMITE_DA_BUSCA = 25
  * no meio de dezenas de covers com o mesmo título e a mesma nota.
  */
 const LIMITE_DE_GRAVACOES = 100
+/** O máximo da busca do MusicBrainz: os lançamentos filtram depois (F1-16). */
+const LIMITE_DOS_LANCAMENTOS = 100
 /** Sem isto, as gravações piratas ao vivo tomam todas as vagas. */
 const SO_OFICIAIS = '+status:official -comment:live'
 /**
@@ -363,13 +365,15 @@ export function criarMusicBrainz(cliente: Cliente) {
       ate: string,
       opcoes: Opcoes = {},
     ): Promise<Resultado<AlbumDaBuscaMB[]>> {
-      const r = await cliente.obter<AlbumDaBuscaMB[]>({
+      return cliente.obter<AlbumDaBuscaMB[]>({
         ...opcoes,
         fonte: 'MusicBrainz',
         tipo: 'novidades',
         url: endereco('release-group', {
           query: `arid:(${artistas.join(' OR ')}) AND primarytype:album AND firstreleasedate:[${desde} TO ${ate}]`,
-          limit: String(LIMITE_DA_BUSCA),
+          // Ao vivo e coletâneas também são Album: o limite alto deixa espaço
+          // para o filtro abaixo não esvaziar a lista.
+          limit: String(LIMITE_DOS_LANCAMENTOS),
         }),
         resumir: (resposta) =>
           ((resposta as PaginaDeAlbuns)['release-groups'] ?? [])
@@ -380,7 +384,6 @@ export function criarMusicBrainz(cliente: Cliente) {
               ),
             ),
       })
-      return r
     },
 
     /**

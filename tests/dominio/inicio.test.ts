@@ -61,6 +61,16 @@ describe('artistasDeReferencia', () => {
     ])
     expect(artistasDeReferencia(escutas, 1)).toEqual([{ id: 'c', nome: 'C' }])
   })
+
+  it('só as 20 escutas mais novas contam', () => {
+    const antiga = escuta('velho', '2020-01-01', { nota: 5 })
+    const recentes = Array.from({ length: 20 }, (_, i) =>
+      escuta('novo', `2026-01-${String(i + 1).padStart(2, '0')}`),
+    )
+    expect(
+      artistasDeReferencia([antiga, ...recentes]).map((a) => a.id),
+    ).toEqual(['novo'])
+  })
 })
 
 describe('recomendar', () => {

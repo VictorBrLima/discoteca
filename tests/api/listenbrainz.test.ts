@@ -123,6 +123,22 @@ describe('ListenBrainz: Primeiras impressões', () => {
     expect(dado.artistas.every((a) => a.id)).toBe(true)
   })
 
+  it('Em alta antes de a lista da semana sair: nada, sem erro', async () => {
+    servidor.use(
+      http.get(
+        'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
+        () => HttpResponse.json({ payload: {} }),
+      ),
+      http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
+        HttpResponse.json({}),
+      ),
+    )
+    expect((await lb.emAltaNaSemana()).dado).toEqual({
+      albuns: [],
+      artistas: [],
+    })
+  })
+
   it('artistas parecidos: os vinte primeiros, na ordem do ListenBrainz Labs (F1-16)', async () => {
     servidor.use(
       http.get('https://labs.api.listenbrainz.org/similar-artists/json', () =>

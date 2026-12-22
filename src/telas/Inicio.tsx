@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useBanco } from '../dados/contextoBanco'
@@ -18,7 +18,7 @@ import { LembreteDeBackup } from './LembreteDeBackup'
 import { QueroOuvir } from './QueroOuvir'
 import { ColunaDoInicio } from './ColunaDoInicio'
 import { Recomendados } from './Recomendados'
-import { RegistrarUmDisco } from './RegistrarUmDisco'
+import { BotaoRegistrarUmaEscuta, RegistrarUmDisco } from './RegistrarUmDisco'
 import { UltimasResenhas } from './UltimasResenhas'
 
 // Início: com jornada em andamento, "Continue sua jornada" (história 80), a
@@ -51,6 +51,7 @@ export function Inicio() {
   const banco = useBanco()
   const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
   const focoNoProvisorio = useRef(false)
+  const [buscando, setBuscando] = useState(false)
   // Tudo junto: nada pode entrar depois e empurrar a tela.
   const lendo =
     jornadas === undefined ||
@@ -120,7 +121,7 @@ export function Inicio() {
       <div className="mt-14 grid grid-cols-[minmax(0,1fr)_minmax(0,320px)] items-start gap-x-14 gap-y-14 max-[1000px]:grid-cols-[minmax(0,1fr)]">
         <div className="grid min-w-0 content-start gap-14">
           <div className="min-[1000px]:hidden">
-            <RegistrarUmDisco escutas={escutas} />
+            <BotaoRegistrarUmaEscuta aoTocar={() => setBuscando(true)} />
           </div>
           {fileira('')}
           <UltimasResenhas escutas={escutas} />
@@ -129,8 +130,17 @@ export function Inicio() {
             <JornadasCompletas jornadas={completas} />
           )}
         </div>
-        <ColunaDoInicio escutas={escutas} jornadas={jornadas} />
+        <ColunaDoInicio
+          escutas={escutas}
+          jornadas={jornadas}
+          aoRegistrar={() => setBuscando(true)}
+        />
       </div>
+      <RegistrarUmDisco
+        escutas={escutas}
+        buscando={buscando}
+        aoFecharABusca={() => setBuscando(false)}
+      />
     </>
   )
 }
