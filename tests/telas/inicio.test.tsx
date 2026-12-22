@@ -306,21 +306,17 @@ describe('Continue sua jornada (história 80)', () => {
     ).toHaveFocus()
   })
 
-  it('a mexida por último vem primeiro; passando de três, mostra o resto num toque', async () => {
+  it('a mexida por último vem primeiro, todas no carrossel, sem botão para mostrar mais', async () => {
     for (const nome of ['A', 'B', 'C', 'D']) {
       await comecarOutra(nome)
       // A ordem sai da hora da gravação, em milissegundos.
       await new Promise((r) => setTimeout(r, 3))
     }
-    const usuario = abrir()
-    expect(await artistas()).toEqual(['D', 'C', 'B'])
-
-    await usuario.click(
-      screen.getByRole('button', { name: 'Mostrar as 4 jornadas' }),
-    )
+    abrir()
     expect(await artistas()).toEqual(['D', 'C', 'B', 'A'])
-    // O botão sai da tela: o foco vai ao primeiro card que entrou.
-    expect(screen.getByRole('link', { name: 'A' })).toHaveFocus()
+    expect(
+      screen.queryByRole('button', { name: /^Mostrar as/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('ao voltar ao Início, o foco vai para o título', async () => {
