@@ -264,6 +264,35 @@ describe('busca no MusicBrainz (F1-5)', () => {
     expect(pedidos[0].searchParams.get('limit')).toBe('100')
   })
 
+  it('lançamentos dos artistas: a janela de datas, sem ao vivo nem coletânea, o mais novo primeiro (F1-16)', async () => {
+    const album = (id: string, data: string, secundarios: string[] = []) => ({
+      id,
+      title: id,
+      score: 100,
+      'primary-type': 'Album',
+      'secondary-types': secundarios,
+      'first-release-date': data,
+    })
+    const pedidos = servirBusca('release-group', {
+      count: 3,
+      'release-groups': [
+        album('antigo', '2026-09-01'),
+        album('ao-vivo', '2026-12-01', ['Live']),
+        album('novo', '2026-11-20'),
+      ],
+    })
+    const { dado } = await mb.lancamentosDosArtistas(
+      ['a', 'b'],
+      '2026-08-23',
+      '2026-12-21',
+    )
+    expect(pedidos[0].searchParams.get('query')).toBe(
+      'arid:(a OR b) AND primarytype:album AND firstreleasedate:[2026-08-23 TO 2026-12-21]',
+    )
+    expect(pedidos[0].searchParams.get('limit')).toBe('100')
+    expect(dado.map((a) => a.id)).toEqual(['novo', 'antigo'])
+  })
+
   it('a busca de álbuns também escapa a sintaxe', async () => {
     const pedidos = servirBusca('release-group', { 'release-groups': [] })
 

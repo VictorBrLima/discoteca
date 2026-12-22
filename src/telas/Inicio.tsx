@@ -1,6 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
+import { useBanco } from '../dados/contextoBanco'
 import { useLembreteDeBackup } from '../dados/useLembreteDeBackup'
 import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
 import { useJornadas } from '../dados/consultasDaJornada'
@@ -14,10 +16,15 @@ import {
 import { JornadasCompletas } from './JornadasCompletas'
 import { LembreteDeBackup } from './LembreteDeBackup'
 import { QueroOuvir } from './QueroOuvir'
+import { ColunaDoInicio } from './ColunaDoInicio'
+import { Recomendados } from './Recomendados'
+import { BotaoRegistrarUmaEscuta, RegistrarUmDisco } from './RegistrarUmDisco'
+import { UltimasResenhas } from './UltimasResenhas'
 
 // Início: com jornada em andamento, "Continue sua jornada" (história 80), a
-// fileira Quero ouvir (história 79) e as completas. Sem jornada nenhuma,
-// explica o ritual. A busca fica no topo.
+// fileira Quero ouvir (história 79) e as completas, em duas colunas com as
+// resenhas, as recomendações e as novidades (F1-16, decisão 0032). Sem nada
+// registrado, explica o ritual.
 const SEM_JORNADA = Array<EstadoNaJornada>(12).fill('falta')
 
 const PASSOS = [
@@ -41,10 +48,16 @@ export function Inicio() {
   const jornadas = useJornadas()
   const queroOuvir = useQueroOuvir()
   const lembrar = useLembreteDeBackup()
+  const banco = useBanco()
+  const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
   const focoNoProvisorio = useRef(false)
+  const [buscando, setBuscando] = useState(false)
   // Tudo junto: nada pode entrar depois e empurrar a tela.
   const lendo =
-    jornadas === undefined || queroOuvir === undefined || lembrar === undefined
+    jornadas === undefined ||
+    queroOuvir === undefined ||
+    lembrar === undefined ||
+    escutas === undefined
 
   // O Layout leva o foco ao título quando a tela abre. Se o banco ainda estava
   // lendo, o foco passa do título provisório para o definitivo.
@@ -78,25 +91,56 @@ export function Inicio() {
       <QueroOuvir itens={queroOuvir} className={className} />
     )
   const lembrete = lembrar && <LembreteDeBackup />
-  if (emAndamento.length > 0)
+  // Sem nada registrado, o ritual explicado; na Fase 8, a última página das
+  // boas-vindas depois do cadastro (decisão 0032).
+  if (escutas.length === 0 && jornadas.length === 0)
     return (
       <>
         {lembrete}
-        <ContinueSuaJornada jornadas={emAndamento} />
-        {fileira('mt-14')}
-        {completas.length > 0 && <JornadasCompletas jornadas={completas} />}
+        <DiscoPorDisco>{fileira('mt-12')}</DiscoPorDisco>
       </>
     )
-  return completas.length > 0 ? (
+  const conhecidos = new Set([
+    ...escutas.map((e) => e.retrato.artistaId),
+    ...jornadas.map((j) => j.artistaId),
+    ...queroOuvir.map((item) =>
+      item.tipo === 'disco' ? item.retrato.artistaId : item.artistaId,
+    ),
+  ])
+  return (
     <>
       {lembrete}
-      <JornadasCompletas jornadas={completas} telaToda />
-      {fileira('mt-14')}
-    </>
-  ) : (
-    <>
-      {lembrete}
-      <DiscoPorDisco>{fileira('mt-12')}</DiscoPorDisco>
+      {emAndamento.length > 0 ? (
+        <ContinueSuaJornada jornadas={emAndamento} />
+      ) : completas.length > 0 ? (
+        <JornadasCompletas jornadas={completas} telaToda />
+      ) : (
+        <SuaDiscoteca />
+      )}
+      {/* Duas colunas (F1-16): o que é seu à esquerda, as novidades à direita. */}
+      <div className="mt-14 grid grid-cols-[minmax(0,1fr)_minmax(0,320px)] items-start gap-x-14 gap-y-14 max-[1000px]:grid-cols-[minmax(0,1fr)]">
+        <div className="grid min-w-0 content-start gap-14">
+          <div className="min-[1000px]:hidden">
+            <BotaoRegistrarUmaEscuta aoTocar={() => setBuscando(true)} />
+          </div>
+          {fileira('')}
+          <UltimasResenhas escutas={escutas} />
+          <Recomendados escutas={escutas} conhecidos={conhecidos} />
+          {emAndamento.length > 0 && completas.length > 0 && (
+            <JornadasCompletas jornadas={completas} />
+          )}
+        </div>
+        <ColunaDoInicio
+          escutas={escutas}
+          jornadas={jornadas}
+          aoRegistrar={() => setBuscando(true)}
+        />
+      </div>
+      <RegistrarUmDisco
+        escutas={escutas}
+        buscando={buscando}
+        aoFecharABusca={() => setBuscando(false)}
+      />
     </>
   )
 }
@@ -156,6 +200,26 @@ function DiscoPorDisco({ children }: { children: ReactNode }) {
           </li>
         ))}
       </ol>
+    </section>
+  )
+}
+
+/** Com escutas e sem jornada: o convite para a próxima, acima do resumo. */
+function SuaDiscoteca() {
+  return (
+    <section aria-labelledby="inicio-titulo">
+      <h1
+        id="inicio-titulo"
+        tabIndex={-1}
+        className="tipo-display outline-none"
+      >
+        Sua discoteca
+      </h1>
+      <p className="mt-4 max-w-[40rem] text-tinta-suave">
+        Escolha um artista e ouça a obra dele disco por disco, na ordem em que
+        saíram.
+      </p>
+      <BuscarUmArtista className="mt-6" />
     </section>
   )
 }

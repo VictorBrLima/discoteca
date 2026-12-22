@@ -24,6 +24,13 @@ function resposta({ hostname, pathname, searchParams }: URL) {
         : '{"results":{"bindings":[]}}'
   if (hostname === 'pt.wikipedia.org')
     return gravada('wikipedia/estudo-ok-computer.json')
+  // A coluna e as recomendações do Início (F1-16).
+  if (hostname === 'labs.api.listenbrainz.org')
+    return gravada('listenbrainz/parecidos-radiohead.json')
+  if (pathname === '/1/stats/sitewide/release-groups')
+    return gravada('listenbrainz/em-alta-albuns.json')
+  if (pathname === '/1/stats/sitewide/artists')
+    return gravada('listenbrainz/em-alta-artistas.json')
   if (hostname === 'api.listenbrainz.org')
     return pathname.includes('top-release-groups')
       ? gravada('listenbrainz/albuns-populares-radiohead-30-primeiros.json')

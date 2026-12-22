@@ -108,6 +108,15 @@ export function Layout() {
             <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
               <Busca />
             </div>
+            {/* Na tela larga, o Início também tem nome no topo; abaixo de
+                1000px ele tiraria espaço da busca, e o logotipo leva ao Início. */}
+            <LinkDoTopo
+              para="/"
+              nome="Início"
+              ativo={pathname === '/'}
+              icone={null}
+              className="max-[1000px]:hidden"
+            />
             {/* No celular, os quatro ficam na primeira linha, à direita. */}
             <LinkDoTopo
               para="/biblioteca"

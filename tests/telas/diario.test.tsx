@@ -6,6 +6,8 @@ import { ambienteDoModo } from '../../src/ambiente'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
+import { inicioSemNovidades } from '../msw/inicio'
+import { servidor } from '../msw/servidor'
 
 const disco = (albumId: string, titulo: string, ano: number) => ({
   albumId,
@@ -126,6 +128,7 @@ describe('Lembrete de backup no Início (história 84)', () => {
   const lembrete = () =>
     screen.findByRole('complementary', { name: 'Lembrete de backup' })
   beforeEach(async () => {
+    servidor.use(...inicioSemNovidades)
     const antigo = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000)
     await criarRegistro(banco, {
       persistir: undefined,
@@ -139,7 +142,9 @@ describe('Lembrete de backup no Início (história 84)', () => {
       within(await lembrete()).getByRole('button', { name: 'Depois' }),
     )
     await waitFor(() =>
-      expect(screen.queryByRole('complementary')).not.toBeInTheDocument(),
+      expect(
+        screen.queryByRole('complementary', { name: 'Lembrete de backup' }),
+      ).not.toBeInTheDocument(),
     )
     expect(await banco.configuracoes.get('lembreteAdiadoAte')).toBeDefined()
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()

@@ -8,6 +8,13 @@ import { normalizar } from '../dominio/texto'
 import type { Cliente, Pedido, Resultado } from './cliente'
 
 const BASE = 'https://api.listenbrainz.org/1/popularity'
+const ESTATISTICAS = 'https://api.listenbrainz.org/1/stats/sitewide'
+const PARECIDOS = 'https://labs.api.listenbrainz.org/similar-artists/json'
+/** O algoritmo que a página de artista do ListenBrainz usa. */
+const ALGORITMO =
+  'session_based_days_7500_session_300_contribution_5_threshold_10_limit_100_filter_True_skip_30'
+/** Quantos de cada lista o Início mostra; pede a mais porque há itens sem id. */
+const EM_ALTA = 5
 
 /** Quantas faixas o bloco mostra. */
 const QUANTAS_FAIXAS = 5
@@ -38,6 +45,36 @@ export interface AlbumPopular {
 }
 
 type Opcoes = Pick<Pedido, 'prioridade' | 'signal'>
+
+export interface AlbumEmAlta {
+  /** O release group no MusicBrainz. */
+  id: string
+  titulo: string
+  artista: string
+}
+
+export interface ArtistaEmAlta {
+  id: string
+  nome: string
+}
+
+export interface EmAltaNaSemana {
+  albuns: AlbumEmAlta[]
+  artistas: ArtistaEmAlta[]
+}
+
+export interface ArtistaParecido {
+  id: string
+  nome: string
+}
+
+/** Os mais ouvidos da semana com id no MusicBrainz, sem repetir. */
+function primeirosComId<T extends { id: string | null }>(itens: T[]): T[] {
+  const vistos = new Set<string>()
+  return itens
+    .filter((i) => i.id && !vistos.has(i.id) && vistos.add(i.id))
+    .slice(0, EM_ALTA)
+}
 
 /** As primeiras; a mesma música em duas gravações conta uma vez. */
 function resumirFaixas(resposta: unknown): FaixaPopular[] {
@@ -108,6 +145,89 @@ export function criarListenBrainz(cliente: Cliente) {
           ),
       })
       return { ...r, dado: new Map(r.dado) }
+    },
+
+    /**
+     * Os álbuns e os artistas mais ouvidos da semana no ListenBrainz (F1-16).
+     * Antes de a estatística da semana sair, a resposta vem sem a lista.
+     */
+    async emAltaNaSemana(
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<EmAltaNaSemana>> {
+      const pedir = <T>(lista: string, resumir: (resposta: unknown) => T) =>
+        cliente.obter<T>({
+          ...opcoes,
+          fonte: 'ListenBrainz',
+          tipo: 'novidades',
+          url: `${ESTATISTICAS}/${lista}?range=week&count=${EM_ALTA * 4}`,
+          resumir,
+        })
+      const albuns = await pedir(
+        'release-groups',
+        (resposta) =>
+          primeirosComId(
+            (
+              (
+                resposta as {
+                  payload?: {
+                    release_groups?: Array<{
+                      release_group_mbid: string | null
+                      release_group_name: string
+                      artist_name: string
+                    }>
+                  }
+                }
+              ).payload?.release_groups ?? []
+            ).map((a) => ({
+              id: a.release_group_mbid,
+              titulo: a.release_group_name,
+              artista: a.artist_name,
+            })),
+          ) as AlbumEmAlta[],
+      )
+      const artistas = await pedir(
+        'artists',
+        (resposta) =>
+          primeirosComId(
+            (
+              (
+                resposta as {
+                  payload?: {
+                    artists?: Array<{
+                      artist_mbid: string | null
+                      artist_name: string
+                    }>
+                  }
+                }
+              ).payload?.artists ?? []
+            ).map((a) => ({
+              id: a.artist_mbid,
+              nome: a.artist_name,
+            })),
+          ) as ArtistaEmAlta[],
+      )
+      return {
+        vencido: albuns.vencido || artistas.vencido,
+        erro: albuns.erro ?? artistas.erro,
+        dado: { albuns: albuns.dado, artistas: artistas.dado },
+      }
+    },
+
+    /** Os artistas parecidos, do mais ao menos parecido (ListenBrainz Labs). */
+    artistasParecidos(
+      artista: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<ArtistaParecido[]>> {
+      return cliente.obter({
+        ...opcoes,
+        fonte: 'ListenBrainz',
+        tipo: 'listenbrainz',
+        url: `${PARECIDOS}?artist_mbids=${artista}&algorithm=${ALGORITMO}`,
+        resumir: (resposta) =>
+          (resposta as Array<{ artist_mbid: string; name: string }>)
+            .slice(0, 20)
+            .map((a) => ({ id: a.artist_mbid, nome: a.name })),
+      })
     },
 
     /** null quando o ListenBrainz não tem álbum do artista. */
