@@ -170,6 +170,13 @@
   text-transform: uppercase;
   text-wrap: balance;
 }
+/* O título do Início em duas colunas: 70% do display, ao lado da coluna. */
+@utility tipo-display-compacto {
+  font: 800 clamp(2.1rem, 1.4rem + 3.5vw, 4.2rem) / 0.88 var(--font-cartaz);
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
 @utility tipo-headline {
   font: 700 clamp(1.75rem, 1.4rem + 1vw, 2.25rem) / 1 var(--font-cartaz);
   letter-spacing: 0.005em;

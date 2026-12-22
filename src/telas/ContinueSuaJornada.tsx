@@ -34,18 +34,18 @@ export function ContinueSuaJornada({
   }, [todas])
 
   return (
-    <section aria-labelledby="inicio-titulo">
+    <section aria-labelledby="inicio-titulo" className="@container">
       <h1
         id="inicio-titulo"
         tabIndex={-1}
-        className="tipo-display outline-none"
+        className="tipo-display-compacto outline-none"
       >
         Continue sua jornada
       </h1>
       <p className="mt-4 mb-8 text-tinta-suave">
         O próximo disco de cada artista, na ordem de lançamento.
       </p>
-      <ul className="grid grid-cols-3 gap-6 max-[1180px]:grid-cols-2 max-[760px]:grid-cols-1">
+      <ul className="grid grid-cols-3 gap-6 @max-[72rem]:grid-cols-2 @max-[44rem]:grid-cols-1">
         {visiveis.map((jornada, i) => (
           <CardDaJornada
             key={jornada.artistaId}

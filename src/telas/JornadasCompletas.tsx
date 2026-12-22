@@ -48,7 +48,7 @@ export function JornadasCompletas({
         <h1
           id="inicio-titulo"
           tabIndex={-1}
-          className="tipo-display outline-none"
+          className="tipo-display-compacto outline-none"
         >
           {titulo}
         </h1>
