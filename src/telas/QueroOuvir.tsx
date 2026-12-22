@@ -1,17 +1,13 @@
-import { useEffect, useRef, useState, type Ref } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
-import { BOTAO_SECUNDARIO } from '../componentes/estilos'
+import { Carrossel } from '../componentes/Carrossel'
 import { Iniciais } from '../componentes/Iniciais'
 import type { ItemQueroOuvir } from '../dominio/biblioteca'
 
-/** Uma fileira no computador. */
-const A_VISTA = 6
-
 /**
  * Os discos e os artistas Quero ouvir (história 79, decisão 0026), o mexido
- * por último primeiro. O artista é um círculo com as iniciais: a foto não é
- * guardada.
+ * por último primeiro, num carrossel com o último à vista pela metade. O
+ * artista é um círculo com as iniciais: a foto não é guardada.
  */
 export function QueroOuvir({
   itens,
@@ -20,15 +16,6 @@ export function QueroOuvir({
   itens: readonly ItemQueroOuvir[]
   className?: string
 }) {
-  const [todos, setTodos] = useState(false)
-  const primeiroQueEntrou = useRef<HTMLAnchorElement>(null)
-  const visiveis = todos ? itens : itens.slice(0, A_VISTA)
-
-  // O botão some ao ser tocado: o foco segue para o que ele trouxe.
-  useEffect(() => {
-    if (todos) primeiroQueEntrou.current?.focus()
-  }, [todos])
-
   return (
     <section
       aria-labelledby="quero-ouvir-titulo"
@@ -37,35 +24,22 @@ export function QueroOuvir({
       <h2 id="quero-ouvir-titulo" className="mb-6 tipo-headline">
         Quero ouvir
       </h2>
-      <ul className="grid grid-cols-6 gap-6 @max-[48rem]:grid-cols-4 @max-[36rem]:grid-cols-3 @max-[26rem]:grid-cols-2 @max-[26rem]:gap-4">
-        {visiveis.map((item, i) => (
+      <Carrossel
+        anterior="Anteriores do Quero ouvir"
+        proximo="Mais do Quero ouvir"
+      >
+        {itens.map((item) => (
           <Item
             key={item.tipo === 'disco' ? item.retrato.albumId : item.artistaId}
             item={item}
-            ref={i === A_VISTA ? primeiroQueEntrou : undefined}
           />
         ))}
-      </ul>
-      {visiveis.length < itens.length && (
-        <button
-          type="button"
-          onClick={() => setTodos(true)}
-          className={`mt-6 ${BOTAO_SECUNDARIO}`}
-        >
-          Mostrar todos os {itens.length}
-        </button>
-      )}
+      </Carrossel>
     </section>
   )
 }
 
-function Item({
-  item,
-  ref,
-}: {
-  item: ItemQueroOuvir
-  ref?: Ref<HTMLAnchorElement>
-}) {
+function Item({ item }: { item: ItemQueroOuvir }) {
   const { para, nome, detalhe } =
     item.tipo === 'disco'
       ? {
@@ -82,20 +56,25 @@ function Item({
         }
   const imagem = 'mb-2.5 w-full transition-opacity group-hover:opacity-85'
   return (
-    <li className="min-w-0">
-      <Link ref={ref} to={para} className="group block rounded-sm no-underline">
+    // Cinco e meio à vista; três e meio abaixo de 48rem; dois e meio abaixo de 26rem.
+    <li className="w-[calc((100%-7.5rem)/5.5)] flex-none snap-start @max-[48rem]:w-[calc((100%-4.5rem)/3.5)] @max-[26rem]:w-[calc((100%-3rem)/2.5)]">
+      <Link to={para} className="group block rounded-sm no-underline">
         {item.tipo === 'disco' ? (
-          <Capa
-            titulo={nome}
-            releaseGroup={item.retrato.albumId}
-            className={imagem}
-          />
+          <span data-ancora-da-seta className="block">
+            <Capa
+              titulo={nome}
+              releaseGroup={item.retrato.albumId}
+              className={imagem}
+            />
+          </span>
         ) : (
-          <Iniciais
-            texto={nome}
-            redondo
-            className={`aspect-square ${imagem}`}
-          />
+          <span data-ancora-da-seta className="block">
+            <Iniciais
+              texto={nome}
+              redondo
+              className={`aspect-square ${imagem}`}
+            />
+          </span>
         )}
         <span className="block leading-snug font-semibold break-words group-hover:underline">
           {nome}

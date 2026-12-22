@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
+import { Carrossel } from '../componentes/Carrossel'
 import { IconeSeta } from '../componentes/icones'
 import { OuvirNoSpotify } from '../componentes/OuvirNoSpotify'
 import type { JornadaLida } from '../dados/consultasDaJornada'
@@ -12,9 +12,6 @@ export interface JornadaEmAndamento extends JornadaLida {
   proximo: DiscoDaDiscografia
 }
 
-/** O espaço entre os cards, em px: o mesmo do gap do trilho. */
-const ESPACO = 24
-
 /**
  * O próximo disco de cada jornada em andamento (história 80; DESIGN.md, Card
  * de jornada do Início), a mexida por último primeiro, num carrossel: dois
@@ -25,47 +22,6 @@ export function ContinueSuaJornada({
 }: {
   jornadas: readonly JornadaEmAndamento[]
 }) {
-  const trilho = useRef<HTMLUListElement>(null)
-  const [pontas, setPontas] = useState({ inicio: true, fim: true })
-
-  // As setas só aparecem quando há para onde passar.
-  useEffect(() => {
-    const elemento = trilho.current
-    if (!elemento) return
-    const medir = () =>
-      setPontas({
-        inicio: elemento.scrollLeft <= 1,
-        fim:
-          elemento.scrollLeft + elemento.clientWidth >=
-          elemento.scrollWidth - 1,
-      })
-    medir()
-    elemento.addEventListener('scroll', medir, { passive: true })
-    const observador =
-      typeof ResizeObserver === 'undefined'
-        ? undefined
-        : new ResizeObserver(medir)
-    observador?.observe(elemento)
-    return () => {
-      elemento.removeEventListener('scroll', medir)
-      observador?.disconnect()
-    }
-  }, [jornadas.length])
-
-  /** Passa um card para o lado; sem animação para quem pede menos movimento. */
-  function passar(sentido: 1 | -1) {
-    const elemento = trilho.current
-    const card = elemento?.querySelector('li')
-    if (!elemento || !card) return
-    const semMovimento = window.matchMedia?.(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-    elemento.scrollBy?.({
-      left: sentido * (card.getBoundingClientRect().width + ESPACO),
-      behavior: semMovimento ? 'auto' : 'smooth',
-    })
-  }
-
   return (
     <section aria-labelledby="inicio-titulo" className="@container">
       <h1
@@ -78,59 +34,12 @@ export function ContinueSuaJornada({
       <p className="mt-4 mb-8 text-tinta-suave">
         O próximo disco de cada artista, na ordem de lançamento.
       </p>
-      <div className="relative">
-        <ul
-          ref={trilho}
-          className="flex snap-x snap-mandatory items-start gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {jornadas.map((jornada) => (
-            <CardDaJornada key={jornada.artistaId} jornada={jornada} />
-          ))}
-        </ul>
-        {!pontas.inicio && (
-          <SetaDoCarrossel
-            nome="Jornadas anteriores"
-            aoTocar={() => passar(-1)}
-            className="left-2"
-            iconeClassName=""
-          />
-        )}
-        {!pontas.fim && (
-          <SetaDoCarrossel
-            nome="Próximas jornadas"
-            aoTocar={() => passar(1)}
-            className="right-2"
-            iconeClassName="rotate-180"
-          />
-        )}
-      </div>
+      <Carrossel anterior="Jornadas anteriores" proximo="Próximas jornadas">
+        {jornadas.map((jornada) => (
+          <CardDaJornada key={jornada.artistaId} jornada={jornada} />
+        ))}
+      </Carrossel>
     </section>
-  )
-}
-
-function SetaDoCarrossel({
-  nome,
-  aoTocar,
-  className,
-  iconeClassName,
-}: {
-  nome: string
-  aoTocar: () => void
-  className: string
-  iconeClassName: string
-}) {
-  return (
-    // Na altura do meio da capa: aba (44px), borda e respiro (19px) e meia
-    // capa (48px). Assim a seta não cobre o botão do Spotify.
-    <button
-      type="button"
-      aria-label={nome}
-      title={nome}
-      onClick={aoTocar}
-      className={`absolute top-[111px] inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-contorno bg-superficie-elevada text-tinta shadow-menu transition-colors hover:border-tinta ${className}`}
-    >
-      <IconeSeta className={`size-5 ${iconeClassName}`} />
-    </button>
   )
 }
 
@@ -152,6 +61,7 @@ function CardDaJornada({ jornada }: { jornada: JornadaEmAndamento }) {
           to={`/album/${proximo.id}`}
           tabIndex={-1}
           aria-hidden="true"
+          data-ancora-da-seta
           className="row-span-2 self-start max-[760px]:row-span-1"
         >
           <Capa
