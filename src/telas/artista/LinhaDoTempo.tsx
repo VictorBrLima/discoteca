@@ -1,17 +1,14 @@
 // A linha do tempo da jornada (DESIGN.md, Linha do tempo): os discos do modo
 // em ordem de lançamento, numa fileira que rola por dentro.
 
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { useEffect, useRef, type Ref } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
-import { IconeSeta } from '../../componentes/icones'
+import { SetasDoTrilho, useTrilho } from '../../componentes/Carrossel'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
 import type { DiscoDaDiscografia, ItemDaLinha } from '../../dominio/jornada'
 import { nomeDoTipo } from './nomesDosTipos'
 import { textoDaPosicao } from './textosDaJornada'
-
-const BOTAO =
-  'inline-flex size-11 items-center justify-center rounded-md border border-contorno transition-colors hover:border-tinta hover:bg-superficie aria-disabled:cursor-default aria-disabled:border-linha aria-disabled:text-tinta-suave aria-disabled:opacity-50 aria-disabled:hover:bg-transparent'
 
 export function LinhaDoTempo({
   jornada,
@@ -21,20 +18,15 @@ export function LinhaDoTempo({
   /** Leva o foco ao que vem depois: a lista pode ter centenas de links. */
   aoPular: () => void
 }) {
-  const fileira = useRef<HTMLOListElement>(null)
-  const daVez = useRef<HTMLLIElement>(null)
-  const [pontas, setPontas] = useState({ inicio: true, fim: true })
   const { linha, modo, proximo } = jornada
-
-  function medir() {
-    const el = fileira.current
-    if (!el) return
-    const inicio = el.scrollLeft <= 1
-    const fim = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1
-    setPontas((antes) =>
-      antes.inicio === inicio && antes.fim === fim ? antes : { inicio, fim },
-    )
-  }
+  // As setas do carrossel (DESIGN.md, Carrossel) sobre as bordas da fileira.
+  const {
+    trilho: fileira,
+    estado,
+    medir,
+    passar,
+  } = useTrilho<HTMLOListElement>([linha.length])
+  const daVez = useRef<HTMLLIElement>(null)
 
   function centralizar() {
     const el = fileira.current
@@ -63,11 +55,6 @@ export function LinhaDoTempo({
     return () => window.removeEventListener('resize', aoMudarATela)
   }, [proximo?.id, modo, linha.length])
 
-  const andar = (sentido: 1 | -1) => {
-    const el = fileira.current
-    el?.scrollBy({ left: sentido * el.clientWidth * 0.8 })
-  }
-
   return (
     <section aria-labelledby="linha-titulo" className="min-w-0">
       <button
@@ -81,45 +68,30 @@ export function LinhaDoTempo({
         <h2 id="linha-titulo" className="tipo-headline">
           Linha do tempo
         </h2>
-        {!(pontas.inicio && pontas.fim) && (
-          <div className="flex gap-2">
-            <button
-              type="button"
-              aria-label="Discos anteriores"
-              aria-disabled={pontas.inicio}
-              onClick={() => andar(-1)}
-              className={BOTAO}
-            >
-              <IconeSeta />
-            </button>
-            <button
-              type="button"
-              aria-label="Próximos discos"
-              aria-disabled={pontas.fim}
-              onClick={() => andar(1)}
-              className={BOTAO}
-            >
-              <IconeSeta className="size-5 rotate-180" />
-            </button>
-          </div>
-        )}
       </div>
-      <ol
-        ref={fileira}
-        onScroll={medir}
-        className="relative grid auto-cols-[160px] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain scroll-smooth p-1 pb-4 max-[760px]:auto-cols-[132px]"
-      >
-        {linha.map((item, i) => (
-          <Parada
-            key={item.disco.id}
-            ref={item.estado === 'atual' ? daVez : undefined}
-            item={item}
-            primeira={i === 0}
-            seguinte={linha[i + 1]}
-            lugar={textoDaPosicao(jornada)}
-          />
-        ))}
-      </ol>
+      <div className="relative">
+        <ol
+          ref={fileira}
+          className="relative grid auto-cols-[160px] grid-flow-col gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-x-contain scroll-smooth p-1 pb-4 max-[760px]:auto-cols-[132px]"
+        >
+          {linha.map((item, i) => (
+            <Parada
+              key={item.disco.id}
+              ref={item.estado === 'atual' ? daVez : undefined}
+              item={item}
+              primeira={i === 0}
+              seguinte={linha[i + 1]}
+              lugar={textoDaPosicao(jornada)}
+            />
+          ))}
+        </ol>
+        <SetasDoTrilho
+          estado={estado}
+          passar={passar}
+          anterior="Discos anteriores"
+          proximo="Próximos discos"
+        />
+      </div>
     </section>
   )
 }
@@ -165,11 +137,13 @@ function Parada({
         aria-current={atual ? 'step' : undefined}
         className={`group flex flex-1 flex-col gap-1 rounded-md border-2 p-2 no-underline transition-colors hover:bg-superficie ${atual ? 'border-sulco-atual bg-superficie' : 'border-transparent'}`}
       >
-        <Capa
-          titulo={disco.titulo}
-          releaseGroup={disco.id}
-          className={`mb-1 w-full transition-opacity ${ouvido || atual ? '' : 'opacity-50 group-hover:opacity-100 group-focus-visible:opacity-100'}`}
-        />
+        <span data-ancora-da-seta className="block">
+          <Capa
+            titulo={disco.titulo}
+            releaseGroup={disco.id}
+            className={`mb-1 w-full transition-opacity ${ouvido || atual ? '' : 'opacity-50 group-hover:opacity-100 group-focus-visible:opacity-100'}`}
+          />
+        </span>
         <span className="line-clamp-3 text-[15px] leading-tight font-semibold break-words">
           {disco.titulo}
         </span>{' '}

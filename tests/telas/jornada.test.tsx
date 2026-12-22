@@ -523,15 +523,12 @@ describe('linha do tempo na aba Jornada', () => {
       abrir('/jornada')
       const dentro = await linha()
       await dentro.findByRole('button', { name: 'Próximos discos' })
+      // No começo da fileira, a seta para trás não aparece.
       expect(
         dentro
           .getAllByRole('button')
           .map((b) => b.getAttribute('aria-label') ?? b.textContent),
-      ).toEqual([
-        'Pular a linha do tempo',
-        'Discos anteriores',
-        'Próximos discos',
-      ])
+      ).toEqual(['Pular a linha do tempo', 'Próximos discos'])
     })
 
     it('a da jornada completa abre no fim, no último disco ouvido', async () => {
