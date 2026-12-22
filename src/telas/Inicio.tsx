@@ -110,16 +110,17 @@ export function Inicio() {
   return (
     <>
       {lembrete}
-      {emAndamento.length > 0 ? (
-        <ContinueSuaJornada jornadas={emAndamento} />
-      ) : completas.length > 0 ? (
-        <JornadasCompletas jornadas={completas} telaToda />
-      ) : (
-        <SuaDiscoteca />
-      )}
-      {/* Duas colunas (F1-16): o que é seu à esquerda, as novidades à direita. */}
-      <div className="mt-14 grid grid-cols-[minmax(0,1fr)_minmax(0,320px)] items-start gap-x-14 gap-y-14 max-[1000px]:grid-cols-[minmax(0,1fr)]">
+      {/* Duas colunas (F1-16): o que é seu à esquerda, a começar pelas
+          jornadas, e as novidades à direita, alinhadas com o título. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,320px)] items-start gap-x-14 gap-y-14 max-[1000px]:grid-cols-[minmax(0,1fr)]">
         <div className="grid min-w-0 content-start gap-14">
+          {emAndamento.length > 0 ? (
+            <ContinueSuaJornada jornadas={emAndamento} />
+          ) : completas.length > 0 ? (
+            <JornadasCompletas jornadas={completas} telaToda />
+          ) : (
+            <SuaDiscoteca />
+          )}
           <div className="min-[1000px]:hidden">
             <BotaoRegistrarUmaEscuta aoTocar={() => setBuscando(true)} />
           </div>
@@ -211,7 +212,7 @@ function SuaDiscoteca() {
       <h1
         id="inicio-titulo"
         tabIndex={-1}
-        className="tipo-display outline-none"
+        className="tipo-display-compacto outline-none"
       >
         Sua discoteca
       </h1>

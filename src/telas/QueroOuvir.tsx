@@ -30,11 +30,14 @@ export function QueroOuvir({
   }, [todos])
 
   return (
-    <section aria-labelledby="quero-ouvir-titulo" className={className}>
+    <section
+      aria-labelledby="quero-ouvir-titulo"
+      className={`@container ${className}`}
+    >
       <h2 id="quero-ouvir-titulo" className="mb-6 tipo-headline">
         Quero ouvir
       </h2>
-      <ul className="grid grid-cols-6 gap-6 max-[1000px]:grid-cols-3 max-[760px]:grid-cols-2 max-[760px]:gap-4">
+      <ul className="grid grid-cols-6 gap-6 @max-[48rem]:grid-cols-4 @max-[36rem]:grid-cols-3 @max-[26rem]:grid-cols-2 @max-[26rem]:gap-4">
         {visiveis.map((item, i) => (
           <Item
             key={item.tipo === 'disco' ? item.retrato.albumId : item.artistaId}
