@@ -370,27 +370,13 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
     expect(links[1]).toHaveAttribute('href', '#/artista/id-Björk')
   })
 
-  it('passando de seis, mostra o resto num toque, e o foco segue', async () => {
+  it('todos no carrossel, sem botão para mostrar mais', async () => {
     await queroDiscos('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H')
-    const usuario = abrir()
-    expect(await nomes()).toHaveLength(6)
-    await usuario.click(
-      (await fileira()).getByRole('button', { name: 'Mostrar todos os 8' }),
-    )
-    expect(await nomes()).toHaveLength(8)
-    await waitFor(async () =>
-      expect(
-        (await fileira()).getByRole('link', { name: /^B / }),
-      ).toHaveFocus(),
-    )
-    expect((await fileira()).queryByRole('button')).not.toBeInTheDocument()
-  })
-
-  it('com seis, não há botão', async () => {
-    await queroDiscos('A', 'B', 'C', 'D', 'E', 'F')
     abrir()
-    expect(await nomes()).toHaveLength(6)
-    expect((await fileira()).queryByRole('button')).not.toBeInTheDocument()
+    expect(await nomes()).toHaveLength(8)
+    expect(
+      (await fileira()).queryByRole('button', { name: /^Mostrar/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('o disco sai da fileira quando é ouvido, e ela some quando fica vazia', async () => {
