@@ -14,6 +14,7 @@ export type TipoDeDado =
   | 'wikipedia'
   | 'wikidata'
   | 'indice'
+  | 'novidades'
 
 const DIA = 24 * 60 * 60 * 1000
 
@@ -29,6 +30,8 @@ export const VALIDADE: Record<TipoDeDado, number> = {
   wikidata: 30 * DIA,
   // A versão vai no nome do arquivo: a cópia guardada nunca vence, é trocada.
   indice: Infinity,
+  // Em alta e lançamentos mudam com a semana (F1-16, decisão 0032).
+  novidades: DIA / 2,
 }
 
 interface Resposta {

@@ -11,6 +11,9 @@ import {
   type ListenBrainz,
 } from '../../src/api/listenbrainz'
 import albuns from '../fixtures/listenbrainz/albuns-populares-radiohead-30-primeiros.json'
+import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
+import emAltaArtistas from '../fixtures/listenbrainz/em-alta-artistas.json'
+import parecidos from '../fixtures/listenbrainz/parecidos-radiohead.json'
 import faixas from '../fixtures/listenbrainz/faixas-populares-radiohead-30-primeiras.json'
 import { servidor } from '../msw/servidor'
 
@@ -96,6 +99,42 @@ describe('ListenBrainz: Primeiras impressões', () => {
     // Outra lista é outro pedido, mesmo com o endereço igual.
     await lb.escutasDasGravacoes(['a'])
     expect(corpos).toHaveLength(2)
+  })
+
+  it('Em alta na semana: cinco álbuns e cinco artistas, só os com id (F1-16)', async () => {
+    servidor.use(
+      http.get(
+        'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
+        () => HttpResponse.json(emAltaAlbuns),
+      ),
+      http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
+        HttpResponse.json(emAltaArtistas),
+      ),
+    )
+    const { dado } = await lb.emAltaNaSemana()
+    expect(dado.albuns).toHaveLength(5)
+    expect(dado.artistas).toHaveLength(5)
+    expect(dado.albuns[0]).toEqual({
+      id: '21159e3f-172e-43f6-aa7d-8e06a81fea49',
+      titulo: 'ARIRANG',
+      artista: 'BTS',
+    })
+    // A gravação tem itens sem id (CODE KUNST, Jung Kook): ficam de fora.
+    expect(dado.artistas.every((a) => a.id)).toBe(true)
+  })
+
+  it('artistas parecidos: os vinte primeiros, na ordem do ListenBrainz Labs (F1-16)', async () => {
+    servidor.use(
+      http.get('https://labs.api.listenbrainz.org/similar-artists/json', () =>
+        HttpResponse.json(parecidos),
+      ),
+    )
+    const { dado } = await lb.artistasParecidos(RADIOHEAD)
+    expect(dado).toHaveLength(20)
+    expect(dado[0]).toEqual({
+      id: '5b11f4ce-a62d-471e-81fc-a69a8278c7da',
+      nome: 'Nirvana',
+    })
   })
 
   it('artista sem dados: nenhuma faixa e nenhum álbum, sem erro', async () => {

@@ -354,6 +354,36 @@ export function criarMusicBrainz(cliente: Cliente) {
     },
 
     /**
+     * Os álbuns que os artistas lançaram entre `desde` e `ate` (AAAA-MM-DD),
+     * o mais novo primeiro, sem ao vivo, coletâneas e remixes (F1-16).
+     */
+    async lancamentosDosArtistas(
+      artistas: readonly string[],
+      desde: string,
+      ate: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<AlbumDaBuscaMB[]>> {
+      const r = await cliente.obter<AlbumDaBuscaMB[]>({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        tipo: 'novidades',
+        url: endereco('release-group', {
+          query: `arid:(${artistas.join(' OR ')}) AND primarytype:album AND firstreleasedate:[${desde} TO ${ate}]`,
+          limit: String(LIMITE_DA_BUSCA),
+        }),
+        resumir: (resposta) =>
+          ((resposta as PaginaDeAlbuns)['release-groups'] ?? [])
+            .filter((a) => !a['secondary-types']?.length)
+            .sort((a, b) =>
+              (b['first-release-date'] ?? '').localeCompare(
+                a['first-release-date'] ?? '',
+              ),
+            ),
+      })
+      return r
+    },
+
+    /**
      * Músicas pelo texto digitado, já reunidas (decisão 0031): a resposta tem
      * uns 400 KB, e só as músicas vão para o cache.
      */

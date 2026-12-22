@@ -1,0 +1,113 @@
+import { useQueries } from '@tanstack/react-query'
+import { Link } from 'react-router'
+import { Capa } from '../componentes/Capa'
+import { Iniciais } from '../componentes/Iniciais'
+import { useFontesDaBusca } from '../componentes/busca/fontes'
+import type { Escuta } from '../dados/banco'
+import { artistasDeReferencia, recomendar } from '../dominio/inicio'
+
+/**
+ * Discos de artistas parecidos com os que você ouviu e avaliou bem (F1-16,
+ * decisão 0032): os parecidos vêm do ListenBrainz Labs, e o disco de cada um
+ * é o mais ouvido no ListenBrainz. A versão completa fica para a Fase 6.
+ */
+export function Recomendados({
+  escutas,
+  conhecidos,
+  className = '',
+}: {
+  escutas: readonly Escuta[]
+  /** Os artistas que a pessoa já tem: escutas, jornadas e Quero ouvir. */
+  conhecidos: ReadonlySet<string>
+  className?: string
+}) {
+  const { listenbrainz } = useFontesDaBusca()
+  const referencias = artistasDeReferencia(escutas)
+  const parecidos = useQueries({
+    queries: referencias.map((r) => ({
+      queryKey: ['parecidos', r.id],
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        listenbrainz.artistasParecidos(r.id, { signal }),
+      staleTime: Infinity,
+    })),
+  })
+  const prontos = parecidos.every((p) => !p.isPending)
+  const recomendacoes = prontos
+    ? recomendar(
+        referencias.flatMap((referencia, i) => {
+          const dado = parecidos[i].data?.dado
+          return dado ? [{ referencia, artistas: dado }] : []
+        }),
+        conhecidos,
+      )
+    : []
+  const albuns = useQueries({
+    queries: recomendacoes.map((r) => ({
+      queryKey: ['album-mais-ouvido', r.artista.id],
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        listenbrainz.albumMaisOuvido(r.artista.id, { signal }),
+      staleTime: Infinity,
+    })),
+  })
+
+  if (referencias.length === 0) return null
+  const falhou = prontos && parecidos.every((p) => p.isError)
+  return (
+    <section aria-labelledby="recomendados-titulo" className={className}>
+      <h2 id="recomendados-titulo" className="mb-1 tipo-headline">
+        Recomendados para você
+      </h2>
+      <p className="mb-6 text-tinta-suave">
+        Discos de artistas parecidos com os que você ouviu.
+      </p>
+      {falhou ? (
+        <p className="text-tinta-suave">
+          Não deu para buscar recomendações agora.
+        </p>
+      ) : !prontos ? (
+        <p className="text-tinta-suave">Procurando discos para você…</p>
+      ) : recomendacoes.length === 0 ? (
+        <p className="text-tinta-suave">
+          Ainda não há artistas parecidos para recomendar.
+        </p>
+      ) : (
+        <ul className="grid grid-cols-3 gap-6 max-[760px]:grid-cols-2 max-[760px]:gap-4">
+          {recomendacoes.map(({ artista, porque }, i) => {
+            const album = albuns[i]?.data?.dado
+            return (
+              <li key={artista.id} className="relative min-w-0">
+                {album ? (
+                  <Capa
+                    titulo={album.titulo}
+                    releaseGroup={album.id}
+                    className="w-full"
+                  />
+                ) : (
+                  <Iniciais
+                    texto={artista.nome}
+                    redondo={false}
+                    className="aspect-square w-full"
+                  />
+                )}
+                <Link
+                  to={album ? `/album/${album.id}` : `/artista/${artista.id}`}
+                  className="mt-3 block leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
+                >
+                  {album?.titulo ?? artista.nome}
+                </Link>
+                {album && (
+                  <p className="text-sm break-words text-tinta-suave">
+                    {artista.nome}
+                  </p>
+                )}
+                <p className="mt-1 text-sm break-words text-tinta-suave">
+                  Porque você ouviu {porque.nome}
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}

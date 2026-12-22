@@ -34,15 +34,15 @@ Uma área do produto por fase, para publicar, usar e ajustar antes de seguir. Ca
 | 3 | Analytics: discos por mês, distribuição de notas, décadas, gêneros, tempo ouvido, retrospectiva anual | Precisa de alguns meses de dados |
 | 4 | Artista a fundo: Participações, Prêmios da carreira, Estudo do artista, Ranking da discografia e Ramificações ao completar | Aprofunda a página do artista |
 | 5 | Trilhas de gênero: jornada pela história de um gênero | Reaproveita a jornada por artista |
-| 6 | Novidades: seguir artistas; Em alta, Lançamentos e Por vir, globais, por país e dos artistas seguidos; recomendações | Começa por “seguir artista”, que é a base dos lançamentos dos seus artistas; vem antes dos avisos da Fase 7 |
+| 6 | Novidades: seguir artistas; Em alta, Lançamentos e Por vir, globais, por país e dos artistas seguidos; recomendações (a F1-16 adianta Em alta na semana, os lançamentos dos seus artistas e uma versão simples das recomendações, [0032](decisoes/0032-inicio-em-duas-colunas.md)) | Começa por “seguir artista”, que é a base dos lançamentos dos seus artistas; vem antes dos avisos da Fase 7 |
 | 7 | App instalável e avisos: PWA, uso offline, notificação de lançamentos | Avisos dependem do app instalável e das Novidades |
-| 8 | Conta e sincronização: conta obrigatória; os dados locais sobem sem perda e passam a valer no app e no site | Primeiro servidor do projeto ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)) |
-| 9 | Comunidade: compartilhar resenhas e listas dentro do app, seguir pessoas, feed | Depende da conta |
+| 8 | Conta e sincronização: conta obrigatória; os dados locais sobem sem perda e passam a valer no app e no site; boas-vindas depois do cadastro, com "Disco por disco" como última página ([0032](decisoes/0032-inicio-em-duas-colunas.md)) | Primeiro servidor do projeto ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)) |
+| 9 | Comunidade: compartilhar resenhas e listas dentro do app, seguir pessoas, feed (a timeline, no alto da coluna do Início, com página própria) | Depende da conta |
 | 10 | Spotify conectado: login, envio de ♥ às Músicas Curtidas, playlists sincronizadas | Por último e condicional: em Modo de Desenvolvimento o Spotify aceita no máximo 5 usuários; a cota ampliada, pelas regras divulgadas em 2025, exige empresa registrada, serviço lançado e 250 mil usuários ativos por mês ([0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md)) |
 
 ## Objetivos da Fase 1
 
-A Fase 1 entrega a base do hub em 15 entregas, de F1-1 a F1-15 (lista em [Decisões de implementação](#decisões-de-implementação)).
+A Fase 1 entrega a base do hub em 16 entregas, de F1-1 a F1-16 (lista em [Decisões de implementação](#decisões-de-implementação)).
 
 - **Marco usável ao fim da F1-9a (página do álbum ([0024](decisoes/0024-pagina-do-album.md))):** publicado em PRD e usado de verdade antes das entregas F1-10 a F1-15; a F1-9b (Listas e Minhas Músicas) não faz parte do marco. A aba Músicas da busca é a F1-15. Está pronto quando, no PRD, dá para buscar um artista, começar a jornada, abrir o próximo disco no Spotify, marcar como ouvido com nota, ver o próximo disco, exportar um backup e reabrir o app no dia seguinte com tudo lá.
 - **Fim da Fase 1:** as histórias abaixo atendidas, testes passando no GitHub Actions e uma semana de uso real em PRD.
@@ -50,7 +50,7 @@ A Fase 1 entrega a base do hub em 15 entregas, de F1-1 a F1-15 (lista em [Decis�
 
 ## Fora do escopo
 
-Ficam para as fases do Roteiro: Perfil (Fase 2); Analytics e retrospectiva anual (Fase 3); abas Participações, Prêmios da carreira e Estudo do artista, ranking da discografia, playlist “Melhores de” e ramificações ao completar um artista (Fase 4); trilhas de gênero (Fase 5); seguir artistas, Em alta, Lançamentos, Por vir e Recomendações (Fase 6); app instalável (PWA), funcionamento offline completo e avisos (Fase 7); conta e sincronização entre aparelhos (Fase 8); comunidade, feed e compartilhamento de resenhas e listas (Fase 9); login do Spotify, curtir no Spotify, criar e atualizar playlists (Fase 10).
+Ficam para as fases do Roteiro: Perfil (Fase 2); Analytics e retrospectiva anual (Fase 3); abas Participações, Prêmios da carreira e Estudo do artista, ranking da discografia, playlist “Melhores de” e ramificações ao completar um artista (Fase 4); trilhas de gênero (Fase 5); seguir artistas, Por vir, Em alta e Lançamentos por país, Talvez você goste e Saia da caixa (Fase 6; Em alta na semana, os lançamentos dos seus artistas e uma versão simples das recomendações entram na F1-16); app instalável (PWA), funcionamento offline completo e avisos (Fase 7); conta e sincronização entre aparelhos (Fase 8); comunidade, feed e compartilhamento de resenhas e listas (Fase 9); login do Spotify, curtir no Spotify, criar e atualizar playlists (Fase 10).
 
 Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; nota por faixa e aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY; busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
 
@@ -167,6 +167,11 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 
 79. Como ouvinte, quero ver no Início os álbuns e os artistas Quero ouvir, os mexidos por último primeiro, numa fileira de capas ([0026](decisoes/0026-biblioteca.md)).
 80. Como ouvinte, quero ver no Início o próximo disco de cada jornada em andamento, para continuar de onde parei.
+94. Como ouvinte, quero ver no Início as minhas últimas resenhas, a mais nova primeiro, com o caminho para o Diário ([0032](decisoes/0032-inicio-em-duas-colunas.md)).
+95. Como ouvinte, quero registrar uma escuta a partir do Início, achando o disco pelo nome, sem sair dele.
+96. Como ouvinte, quero ver discos de artistas parecidos com os que ouvi e avaliei bem, com o motivo de cada um.
+97. Como ouvinte, quero ver os álbuns e os artistas mais ouvidos da semana.
+98. Como ouvinte, quero ver os álbuns lançados nos últimos quatro meses pelos artistas que ouvi ou sigo numa jornada.
 
 ### Diário e backup
 
@@ -244,6 +249,7 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 | F1-13 Ouvindo agora | [#17](https://github.com/VictorBrLima/discoteca/issues/17) | Tela focada no disco | 64–67 | F1-9 | — |
 | F1-14 Diário e importação | [#18](https://github.com/VictorBrLima/discoteca/issues/18) | Diário, importação do backup, lembrete de backup | 81–83, 85, 86 | F1-7 | — |
 | F1-15 Aba Músicas | [#19](https://github.com/VictorBrLima/discoteca/issues/19) | Músicas no índice local e na busca, com as regras decididas no planejamento da entrega | 10–13 | F1-9; feita por último, depois do marco e com o app em uso | — |
+| F1-16 Início em duas colunas | [#48](https://github.com/VictorBrLima/discoteca/issues/48) | Jornadas em cima; Quero ouvir, últimas resenhas e recomendados à esquerda; registrar, Em alta e lançamentos na coluna da direita ([0032](decisoes/0032-inicio-em-duas-colunas.md)) | 94–98 | F1-15 | Timeline na Fase 9; boas-vindas na Fase 8 |
 
 Além das entregas, duas issues preparam o caminho: a direção visual em `DESIGN.md` ([#6](https://github.com/VictorBrLima/discoteca/issues/6)), que bloqueia a F1-5, e o levantamento da cobertura de notas da crítica no Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13), `pendência`), que bloqueia a F1-11. Os bloqueios também estão registrados como vínculos nativos “Blocked by” no GitHub.
 
@@ -309,6 +315,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
       | Edições e faixas | 30 dias |
       | Artista (ficha e integrantes) | 30 dias |
       | ListenBrainz | 7 dias |
+      | Em alta e lançamentos do Início (F1-16) | 12 horas |
       | Wikipedia e Wikidata | 30 dias |
 
     - as capas são imagens do Cover Art Archive e ficam no cache do próprio navegador;

@@ -62,6 +62,7 @@ describe('Cache', () => {
       wikipedia: 30,
       wikidata: 30,
       indice: Infinity,
+      novidades: 0.5,
     })
   })
 
