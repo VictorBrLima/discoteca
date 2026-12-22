@@ -1,6 +1,6 @@
 # 0008 — Hub de música, roteiro em fases e opinião primeiro
 
-6 dez 2026 · aceita
+6 dez 2026 · aceita · a conta opcional foi substituída pela [0018](0018-conta-obrigatoria-na-fase-8.md)
 
 A Discoteca deixa de ser só um diário de jornada e passa a ser o hub de quem gosta de música: jornada, conhecimento sobre cada obra, biblioteca, perfil, analytics, novidades e comunidade interna.
 

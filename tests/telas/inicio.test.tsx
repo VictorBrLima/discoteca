@@ -1,0 +1,534 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw/http'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { App } from '../../src/App'
+import { ambienteDoModo } from '../../src/ambiente'
+import { Cache } from '../../src/api/cache'
+import { criarCliente } from '../../src/api/cliente'
+import { Fila } from '../../src/api/fila'
+import { criarIndice } from '../../src/api/indice'
+import { criarListenBrainz } from '../../src/api/listenbrainz'
+import { criarMusicBrainz } from '../../src/api/musicbrainz'
+import { criarWikidata } from '../../src/api/wikidata'
+import { criarWikipedia } from '../../src/api/wikipedia'
+import { BancoDoUsuario } from '../../src/dados/banco'
+import { criarRegistro, type Registro } from '../../src/dados/registro'
+import { discosDaDiscografia } from '../../src/dominio/discografia'
+import { criarRoteador } from '../../src/rotas'
+import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
+import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
+import emAltaArtistas from '../fixtures/listenbrainz/em-alta-artistas.json'
+import parecidosRadiohead from '../fixtures/listenbrainz/parecidos-radiohead.json'
+import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
+import buscaOkComputer from '../fixtures/musicbrainz/busca-album-ok-computer.json'
+import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
+import { servidor } from '../msw/servidor'
+
+const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+const DISCOS = discosDaDiscografia(gruposDaRadiohead)
+const ESTUDIO = DISCOS.filter((d) => d.tipo === 'estudio')
+const OK_COMPUTER = ESTUDIO[2].id
+
+let cache: Cache
+let banco: BancoDoUsuario
+let registro: Registro
+
+beforeEach(() => {
+  cache = new Cache('teste-inicio')
+  banco = new BancoDoUsuario(`teste-inicio-usuario-${crypto.randomUUID()}`)
+  registro = criarRegistro(banco, { persistir: undefined })
+  servidor.use(
+    http.get('https://musicbrainz.org/ws/2/release', ({ request }) =>
+      HttpResponse.json(
+        new URL(request.url).searchParams.get('release-group') === OK_COMPUTER
+          ? edicoesOkComputer
+          : { 'release-count': 0, releases: [] },
+      ),
+    ),
+    http.get('https://musicbrainz.org/ws/2/artist', () =>
+      HttpResponse.json({ count: 0, artists: [] }),
+    ),
+    http.get('https://musicbrainz.org/ws/2/release-group', () =>
+      HttpResponse.json({ count: 0, 'release-groups': [] }),
+    ),
+    http.get('https://query.wikidata.org/sparql', () =>
+      HttpResponse.json({ results: { bindings: [] } }),
+    ),
+    // A coluna e as recomendações do Início (F1-16).
+    http.get(
+      'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
+      () => HttpResponse.json(emAltaAlbuns),
+    ),
+    http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
+      HttpResponse.json(emAltaArtistas),
+    ),
+    http.get('https://labs.api.listenbrainz.org/similar-artists/json', () =>
+      HttpResponse.json(parecidosRadiohead),
+    ),
+    http.get(
+      'https://api.listenbrainz.org/1/popularity/top-release-groups-for-artist/:id',
+      () => HttpResponse.json([]),
+    ),
+  )
+})
+afterEach(async () => {
+  await cache.apagarTudo()
+  await banco.delete()
+})
+
+function abrir(hash = '#/') {
+  window.location.hash = hash
+  const cliente = criarCliente({
+    cache,
+    filas: { MusicBrainz: new Fila(0) },
+    esperaBaseMs: 0,
+  })
+  render(
+    <App
+      ambiente={ambienteDoModo('production')}
+      roteador={criarRoteador()}
+      banco={banco}
+      busca={{
+        indice: criarIndice({ cliente, cache, arquivo: null, base: '/' }),
+        musicbrainz: criarMusicBrainz(cliente),
+        wikidata: criarWikidata(cliente),
+        wikipedia: criarWikipedia(cliente),
+        listenbrainz: criarListenBrainz(cliente),
+      }}
+    />,
+  )
+  return userEvent.setup()
+}
+
+/** Uma jornada de um disco só, com o nome do disco no do artista. */
+const comecarOutra = (artista: string) =>
+  registro.comecarJornada({
+    artistaId: `id-${artista}`,
+    nome: artista,
+    modo: 'essencial',
+    discos: [
+      {
+        id: `disco-${artista}`,
+        titulo: `Disco de ${artista}`,
+        data: '1990',
+        tipo: 'estudio',
+      },
+    ],
+  })
+const comecarRadiohead = () =>
+  registro.comecarJornada({
+    artistaId: RADIOHEAD,
+    nome: 'Radiohead',
+    modo: 'essencial',
+    discos: DISCOS,
+  })
+const ouvir = async (ids: string[]) => {
+  for (const albumId of ids)
+    await registro.registrarEscuta(
+      {
+        albumId,
+        titulo: albumId,
+        artista: 'Radiohead',
+        artistaId: RADIOHEAD,
+        ano: null,
+      },
+      { data: '2026-12-01' },
+    )
+}
+/** As seções do Início, na ordem da tela, pelo primeiro título de cada uma. */
+const nomesDasSecoes = async () => {
+  await screen.findByRole('region', { name: 'Em alta na semana' })
+  return screen
+    .getAllByRole('region')
+    .map((r) => within(r).getAllByRole('heading')[0].textContent)
+}
+const lista = async () =>
+  within(await screen.findByRole('region', { name: 'Continue sua jornada' }))
+/** O nome de cada artista, na ordem dos cards. */
+const artistas = async () =>
+  (await lista())
+    .getAllByRole('listitem')
+    .map((li) => within(li).getAllByRole('link')[0].textContent)
+
+describe('Continue sua jornada (história 80)', () => {
+  it('mostra o próximo disco, a posição e os links para o artista, o disco e o Spotify', async () => {
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+    abrir()
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Continue sua jornada',
+      }),
+    ).toBeInTheDocument()
+    const card = within((await lista()).getByRole('listitem'))
+    expect(card.getByRole('link', { name: 'Radiohead' })).toHaveAttribute(
+      'href',
+      `#/artista/${RADIOHEAD}`,
+    )
+    expect(card.getByRole('link', { name: 'OK Computer' })).toHaveAttribute(
+      'href',
+      `#/album/${OK_COMPUTER}`,
+    )
+    expect(card.getByText('1997 · Disco 3 de 9')).toBeInTheDocument()
+    expect(
+      await card.findByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+    ).toHaveAttribute(
+      'href',
+      'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
+    )
+  })
+
+  describe('a edição e o link escolhidos no álbum (decisão 0024)', () => {
+    const retrato = {
+      albumId: OK_COMPUTER,
+      titulo: 'OK Computer',
+      artista: 'Radiohead',
+      artistaId: RADIOHEAD,
+      ano: 1997,
+    }
+    const ORIGINAL = '1834eae1-741b-3c03-9ca5-0df3decb43ea'
+    const OKNOTOK = 'd7881c68-914a-4da3-8a7d-be89f0201307'
+    const colar = (edicaoId: string) =>
+      registro.colarLink(
+        { albumId: OK_COMPUTER, edicaoId, equivalentes: [edicaoId] },
+        'https://open.spotify.com/album/CCCCCCCCCCCCCCCCCCCCCC',
+      )
+    async function linkDoCard() {
+      await comecarRadiohead()
+      await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+      abrir()
+      const link = await (
+        await lista()
+      ).findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
+      return link.getAttribute('href')
+    }
+
+    it('o botão abre a edição preferida', async () => {
+      await registro.preferirEdicao(retrato, OKNOTOK)
+      expect(await linkDoCard()).toBe(
+        'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ',
+      )
+    })
+
+    it('o link colado vence o do MusicBrainz', async () => {
+      await colar(ORIGINAL)
+      expect(await linkDoCard()).toBe(
+        'https://open.spotify.com/album/CCCCCCCCCCCCCCCCCCCCCC',
+      )
+    })
+
+    it('o link colado em outra edição não muda o botão', async () => {
+      await colar(OKNOTOK)
+      expect(await linkDoCard()).toBe(
+        'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
+      )
+    })
+
+    it('a edição preferida sem link diz isso, sem abrir outra', async () => {
+      const miniDisc = edicoesOkComputer.releases.find(
+        (e) => e.media[0].format === 'MiniDisc',
+      )!
+      await registro.preferirEdicao(retrato, miniDisc.id)
+      await comecarRadiohead()
+      await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+      abrir()
+      const card = await lista()
+      expect(
+        await card.findByText(
+          'A edição que você escolheu não tem link no Spotify.',
+        ),
+      ).toBeInTheDocument()
+      expect(card.queryByRole('link', { name: /Spotify/ })).toBeNull()
+    })
+  })
+
+  it('sem jornada, explica o ritual', async () => {
+    abrir()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('region', { name: 'Continue sua jornada' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('a jornada completa sai da lista (decisão 0021)', async () => {
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.map((d) => d.id))
+    await comecarOutra('Pixies')
+    abrir()
+    expect(await artistas()).toEqual(['Pixies'])
+  })
+
+  it('a completa fica numa lista abaixo, com link para a aba Jornada', async () => {
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.map((d) => d.id))
+    await comecarOutra('Pixies')
+    abrir()
+    const completas = within(
+      await screen.findByRole('region', { name: 'Jornada completa' }),
+    )
+    expect(completas.getAllByRole('listitem')).toHaveLength(1)
+    expect(completas.getByRole('heading', { level: 2 })).toBeInTheDocument()
+    expect(completas.getByRole('link', { name: 'Radiohead' })).toHaveAttribute(
+      'href',
+      `#/artista/${RADIOHEAD}/jornada`,
+    )
+    expect(
+      completas.getByText('Essencial · 9 de 9 ouvidos'),
+    ).toBeInTheDocument()
+  })
+
+  it('só com completas, elas são o título, com o convite para outro artista', async () => {
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.map((d) => d.id))
+    await comecarOutra('Pixies')
+    await ouvir(['disco-Pixies'])
+    const usuario = abrir()
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Jornadas completas',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Disco por disco')).not.toBeInTheDocument()
+
+    await usuario.click(
+      screen.getByRole('button', { name: 'Buscar um artista' }),
+    )
+    expect(
+      screen.getByRole('combobox', {
+        name: 'Buscar artistas, álbuns e músicas',
+      }),
+    ).toHaveFocus()
+  })
+
+  it('a mexida por último vem primeiro, todas no carrossel, sem botão para mostrar mais', async () => {
+    for (const nome of ['A', 'B', 'C', 'D']) {
+      await comecarOutra(nome)
+      // A ordem sai da hora da gravação, em milissegundos.
+      await new Promise((r) => setTimeout(r, 3))
+    }
+    abrir()
+    expect(await artistas()).toEqual(['D', 'C', 'B', 'A'])
+    expect(
+      screen.queryByRole('button', { name: /^Mostrar as/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('ao voltar ao Início, o foco vai para o título', async () => {
+    await comecarOutra('Pixies')
+    const usuario = abrir('#/endereco-que-nao-existe')
+    await usuario.click(
+      await screen.findByRole('link', { name: 'Voltar ao Início' }),
+    )
+    const titulo = await screen.findByRole('heading', {
+      level: 1,
+      name: 'Continue sua jornada',
+    })
+    await waitFor(() => expect(titulo).toHaveFocus())
+  })
+})
+
+describe('Quero ouvir (história 79, decisão 0026)', () => {
+  const disco = (titulo: string, artista = 'Pixies') => ({
+    albumId: `disco-${titulo}`,
+    titulo,
+    artista,
+    artistaId: `id-${artista}`,
+    ano: 1989,
+  })
+  // A ordem sai da hora da gravação, em milissegundos.
+  const umInstante = () => new Promise((r) => setTimeout(r, 3))
+  const queroDiscos = async (...titulos: string[]) => {
+    for (const titulo of titulos) {
+      await registro.definirSituacao(disco(titulo), 'quero-ouvir')
+      await umInstante()
+    }
+  }
+  const fileira = async () =>
+    within(await screen.findByRole('region', { name: 'Quero ouvir' }))
+  const nomes = async () =>
+    (await fileira()).getAllByRole('link').map((link) => link.textContent)
+
+  it('discos e artistas juntos, o mexido por último primeiro, cada um com o seu link', async () => {
+    await queroDiscos('Doolittle')
+    await registro.alternarArtistaQueroOuvir('id-Björk', 'Björk')
+    await umInstante()
+    await queroDiscos('Bossanova')
+    abrir()
+    const links = (await fileira()).getAllByRole('link')
+    expect(links).toHaveLength(3)
+    // O nome acessível: as iniciais no círculo do artista são decorativas.
+    expect(links[0]).toHaveAccessibleName('Bossanova Pixies · 1989')
+    expect(links[1]).toHaveAccessibleName('Björk Artista')
+    expect(links[2]).toHaveAccessibleName('Doolittle Pixies · 1989')
+    expect(links[0]).toHaveAttribute('href', '#/album/disco-Bossanova')
+    expect(links[1]).toHaveAttribute('href', '#/artista/id-Björk')
+  })
+
+  it('todos no carrossel, sem botão para mostrar mais', async () => {
+    await queroDiscos('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H')
+    abrir()
+    expect(await nomes()).toHaveLength(8)
+    expect(
+      (await fileira()).queryByRole('button', { name: /^Mostrar/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('o disco sai da fileira quando é ouvido, e ela some quando fica vazia', async () => {
+    await queroDiscos('Doolittle')
+    abrir()
+    expect(await nomes()).toHaveLength(1)
+    await registro.registrarEscuta(disco('Doolittle'), { data: '2026-12-01' })
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('region', { name: 'Quero ouvir' }),
+      ).not.toBeInTheDocument(),
+    )
+  })
+
+  it('com jornadas, fica entre as em andamento e as completas', async () => {
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.map((d) => d.id))
+    await comecarOutra('Air')
+    await queroDiscos('Doolittle')
+    abrir()
+    await fileira()
+    expect(await nomesDasSecoes()).toEqual([
+      'Continue sua jornada',
+      'Quero ouvir',
+      'Recomendados para você',
+      'Jornada completa',
+      'Em alta na semana',
+      'Lançamentos dos seus artistas',
+    ])
+  })
+
+  it('sem jornada, vem antes dos passos do ritual', async () => {
+    await queroDiscos('Doolittle')
+    abrir()
+    const titulo = (await fileira()).getByRole('heading', { level: 2 })
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Disco por disco' }),
+    ).toBeInTheDocument()
+    expect(
+      titulo.compareDocumentPosition(
+        screen.getByRole('heading', { name: 'Escolha um artista' }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('só com jornadas completas, vem depois delas', async () => {
+    await comecarOutra('Air')
+    await ouvir(['disco-Air'])
+    await queroDiscos('Doolittle')
+    abrir()
+    await fileira()
+    expect(await nomesDasSecoes()).toEqual([
+      'Jornada completa',
+      'Quero ouvir',
+      'Recomendados para você',
+      'Em alta na semana',
+      'Lançamentos dos seus artistas',
+    ])
+  })
+})
+
+describe('Início em duas colunas (F1-16, decisão 0032)', () => {
+  const comResenha = () =>
+    registro.registrarEscuta(
+      {
+        albumId: OK_COMPUTER,
+        titulo: 'OK Computer',
+        artista: 'Radiohead',
+        artistaId: RADIOHEAD,
+        ano: 1997,
+      },
+      { data: '2026-12-01', nota: 5, resenha: 'Volto a ele todo ano.' },
+    )
+
+  it('sem jornada, com escutas: sua discoteca, resenhas, recomendações e a coluna', async () => {
+    await comResenha()
+    abrir()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sua discoteca' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Escolha um artista' }),
+    ).toBeNull()
+    const resenhas = within(
+      screen.getByRole('region', { name: 'Suas últimas resenhas' }),
+    )
+    expect(resenhas.getByText('Volto a ele todo ano.')).toBeInTheDocument()
+    const recomendados = within(
+      screen.getByRole('region', { name: 'Recomendados para você' }),
+    )
+    expect(
+      await recomendados.findByRole('link', { name: 'Nirvana' }),
+    ).toHaveAttribute('href', '#/artista/5b11f4ce-a62d-471e-81fc-a69a8278c7da')
+    expect(
+      recomendados.getAllByText('Porque você ouviu Radiohead'),
+    ).toHaveLength(6)
+    const emAlta = within(
+      screen.getByRole('region', { name: 'Em alta na semana' }),
+    )
+    expect(await emAlta.findAllByRole('listitem')).toHaveLength(10)
+  })
+
+  it('o botão acha o disco e abre o registro de escuta', async () => {
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group', () =>
+        HttpResponse.json(buscaOkComputer),
+      ),
+      http.get(
+        `https://musicbrainz.org/ws/2/release-group/${OK_COMPUTER}`,
+        () => HttpResponse.json(albumOkComputer),
+      ),
+    )
+    await comResenha()
+    const usuario = abrir()
+    const [botao] = await screen.findAllByRole('button', {
+      name: 'Registrar uma escuta',
+    })
+    await usuario.click(botao)
+    await usuario.type(
+      screen.getByLabelText('Qual disco você ouviu?'),
+      'ok computer',
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: /^OK Computer/ }),
+    )
+    const dialogo = await screen.findByRole('dialog', {
+      name: 'Registrar reescuta',
+    })
+    expect(
+      within(dialogo).getByText(/OK Computer · Radiohead/),
+    ).toBeInTheDocument()
+  })
+
+  it('sem nada registrado, continua o ritual, sem a coluna', async () => {
+    abrir()
+    await screen.findByRole('heading', { name: 'Disco por disco' })
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+})
+
+describe('busca com jornada', () => {
+  it('acha o artista da jornada que não está no índice', async () => {
+    await comecarOutra('Banda do Bairro')
+    const usuario = abrir()
+    await usuario.type(
+      screen.getByRole('combobox', {
+        name: 'Buscar artistas, álbuns e músicas',
+      }),
+      'bairro',
+    )
+    expect(
+      await screen.findByRole('option', { name: /Banda do Bairro/ }),
+    ).toBeInTheDocument()
+  })
+})

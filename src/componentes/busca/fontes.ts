@@ -1,0 +1,92 @@
+// De onde a busca tira os resultados (decisão 0007): o índice local, os itens
+// do usuário e o MusicBrainz. O app usa as instâncias de src/api; os testes
+// passam as suas pelo <App busca={…}>.
+
+import { createContext, useContext } from 'react'
+import {
+  indice,
+  listenbrainz,
+  musicbrainz,
+  wikidata,
+  wikipedia,
+} from '../../api'
+import type {
+  AlbumDoIndice,
+  ArtistaDoIndice,
+  Indice,
+  MusicaDoIndice,
+} from '../../api/indice'
+import type { ListenBrainz } from '../../api/listenbrainz'
+import type { MusicBrainz } from '../../api/musicbrainz'
+import type { Wikidata } from '../../api/wikidata'
+import type { Wikipedia } from '../../api/wikipedia'
+
+/**
+ * Um artista da história do usuário, no formato do índice; posição opcional.
+ * `meta`, de um resultado aberto antes, vale no lugar de país e tipo.
+ */
+export type ArtistaDoUsuario = Pick<
+  ArtistaDoIndice,
+  'mbid' | 'nome' | 'nomeSemAcentos'
+> &
+  Partial<ArtistaDoIndice> & { meta?: string }
+
+/**
+ * Um álbum da história do usuário, no formato do índice; o resto opcional.
+ * `meta`, de um resultado aberto antes, vale no lugar de ano e artista.
+ */
+export type AlbumDoUsuario = Pick<
+  AlbumDoIndice,
+  'mbid' | 'nome' | 'nomeSemAcentos'
+> &
+  Partial<AlbumDoIndice> & { meta?: string }
+
+/**
+ * Uma faixa com ♥ ou uma música aberta antes, no formato do índice. `meta`,
+ * de um resultado aberto antes, vale no lugar de álbum e artista.
+ */
+export type MusicaDoUsuario = Omit<MusicaDoIndice, 'posicao'> & {
+  posicao?: number
+  meta?: string
+}
+
+/**
+ * Artistas com jornada ou Quero ouvir, discos com escuta ou situação, faixas
+ * com ♥ e resultados abertos antes (fase-1.md, Busca, "Camada local"). Vêm
+ * do banco do usuário: ver itensDoUsuario.ts.
+ */
+export interface ItensDoUsuario {
+  artistas: readonly ArtistaDoUsuario[]
+  albuns: readonly AlbumDoUsuario[]
+  musicas: readonly MusicaDoUsuario[]
+}
+
+export interface FontesDaBusca {
+  indice: Indice
+  musicbrainz: MusicBrainz
+  /** A foto dos artistas que não a têm no índice (decisão 0016). */
+  wikidata: Wikidata
+  /** A biografia do artista (aba Biografia). */
+  wikipedia: Wikipedia
+  /** As Primeiras impressões (aba Jornada). */
+  listenbrainz: ListenBrainz
+  /**
+   * Depois de quanto tempo sem resposta do MusicBrainz o aviso passa a dizer
+   * que está demorando; padrão de 6 s. Os testes usam um tempo curto.
+   */
+  avisoDeDemoraMs?: number
+}
+
+const PADRAO: FontesDaBusca = {
+  indice,
+  musicbrainz,
+  wikidata,
+  wikipedia,
+  listenbrainz,
+}
+
+export const ContextoBusca = createContext<FontesDaBusca>(PADRAO)
+
+export function useFontesDaBusca(): FontesDaBusca {
+  return useContext(ContextoBusca)
+}

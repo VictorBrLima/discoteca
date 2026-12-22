@@ -1,0 +1,64 @@
+{
+  "head" : {
+    "vars" : [ "album", "lingua", "titulo" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "lingua" : {
+        "type" : "literal",
+        "value" : "pt"
+      },
+      "album" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q33328630"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "OK Computer OKNOTOK 1997 2017"
+      }
+    }, {
+      "lingua" : {
+        "type" : "literal",
+        "value" : "en"
+      },
+      "album" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q202996"
+      },
+      "titulo" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "OK Computer"
+      }
+    }, {
+      "lingua" : {
+        "type" : "literal",
+        "value" : "pt"
+      },
+      "album" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q202996"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "OK Computer"
+      }
+    }, {
+      "lingua" : {
+        "type" : "literal",
+        "value" : "en"
+      },
+      "album" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q33328630"
+      },
+      "titulo" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "OK Computer OKNOTOK 1997 2017"
+      }
+    } ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "head" : {
+    "vars" : [ "mbid", "foto" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "mbid" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "foto" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/Nirvana%20around%201992.jpg"
+      }
+    }, {
+      "mbid" : {
+        "type" : "literal",
+        "value" : "859d0860-d480-4efd-970c-c05d5f1776b8"
+      },
+      "foto" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/Beyonc%C3%A9%20-%20Tottenham%20Hotspur%20Stadium%20-%201st%20June%202023%20%2810%20of%20118%29%20%2852946364598%29%20%28best%20crop%29.jpg"
+      }
+    }, {
+      "mbid" : {
+        "type" : "literal",
+        "value" : "a74b1b7f-71a5-4011-9441-d0b5e4122711"
+      },
+      "foto" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/RadioheadO2211125%20composite.jpg"
+      }
+    }, {
+      "mbid" : {
+        "type" : "literal",
+        "value" : "8e3fcd7d-bda1-4ca0-b987-b8528d2ee74e"
+      },
+      "foto" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/2180%20-%20Pittsburgh%20-%20Mellon%20Arena%20-%20Genesis%20-%20The%20Carpet%20Crawlers.JPG"
+      }
+    }, {
+      "mbid" : {
+        "type" : "literal",
+        "value" : "3ab2ee23-1c2f-458c-9c8c-ca4844729120"
+      },
+      "foto" : {
+        "type" : "uri",
+        "value" : "http://commons.wikimedia.org/wiki/Special:FilePath/Danish%20singer%20M%C3%98.jpg"
+      }
+    } ]
+  }
+}

@@ -1,0 +1,208 @@
+// O banco do usuário (fase-1.md, Dados do usuário): tudo o que o usuário
+// registra fica aqui, num banco separado do cache das APIs. O nome muda por
+// ambiente (decisão 0011). Cada mudança de esquema é uma versão nova do Dexie,
+// com teste.
+
+import Dexie, { type EntityTable } from 'dexie'
+import type { DiscoDaDiscografia } from '../dominio/jornada'
+import type { Modo } from '../dominio/tipos'
+
+/** Cópia do álbum para exibir sem rede; a fonte continua o MusicBrainz. */
+export interface RetratoDeAlbum {
+  albumId: string
+  titulo: string
+  artista: string
+  artistaId: string
+  /** Ano do primeiro lançamento; null quando o MusicBrainz não tem data. */
+  ano: number | null
+  /**
+   * A data do primeiro lançamento, parcial ou completa (decisão 0025).
+   * Ausente nos registros de antes da F1-9b: vale o ano.
+   */
+  data?: string | null
+}
+
+/** Cópia da faixa para exibir sem rede. */
+export interface RetratoDeFaixa {
+  titulo: string
+  /** O disco e a faixa nele: "2.5" é a quinta do disco 2. */
+  posicao: string
+  album: RetratoDeAlbum
+}
+
+/** 0 a 5 em passos de 0,5. Zero é nota; "sem nota" é a ausência do campo. */
+export type Nota = number
+
+export interface Escuta {
+  id: string
+  albumId: string
+  /** O dia da escuta, AAAA-MM-DD, nunca no futuro. */
+  data: string
+  nota?: Nota
+  /** Até 280 caracteres. */
+  resenha?: string
+  retrato: RetratoDeAlbum
+  criadoEm: string
+  alteradoEm: string
+}
+
+export type ModoDaJornada = Modo
+
+export interface Jornada {
+  artistaId: string
+  /** O nome do artista. */
+  nome: string
+  modo: ModoDaJornada
+  inicio: string
+  /**
+   * Todos os discos do artista, de todos os tipos, para calcular o próximo e
+   * o progresso sem rede (decisão 0021).
+   */
+  discos: DiscoDaDiscografia[]
+  criadoEm: string
+  alteradoEm: string
+}
+
+/** A situação guardada; Ouvido é calculado pelas escutas (decisão 0019). */
+export type SituacaoGuardada = 'quero-ouvir' | 'ouvindo' | 'abandonado'
+
+export interface ItemDaBiblioteca {
+  albumId: string
+  situacao?: SituacaoGuardada
+  favorito?: true
+  /** Sua nota: a opinião de agora. */
+  nota?: Nota
+  edicaoPreferida?: string
+  retrato: RetratoDeAlbum
+  criadoEm: string
+  alteradoEm: string
+}
+
+export interface Favorita {
+  id: string
+  gravacaoId: string
+  albumId: string
+  edicaoId: string
+  retrato: RetratoDeFaixa
+  criadoEm: string
+}
+
+export interface Lista {
+  id: string
+  nome: string
+  criadoEm: string
+  alteradoEm: string
+}
+
+export interface ItemDeLista {
+  id: string
+  listaId: string
+  gravacaoId: string
+  albumId: string
+  edicaoId: string
+  retrato: RetratoDeFaixa
+  criadoEm: string
+}
+
+export interface ArtistaQueroOuvir {
+  artistaId: string
+  /** O nome do artista. */
+  retrato: string
+  criadoEm: string
+}
+
+export interface LinkSpotify {
+  edicaoId: string
+  albumId: string
+  url: string
+  criadoEm: string
+}
+
+export interface Revelacao {
+  /** `disco:<id>` ou `artista:<id>`. */
+  alvo: string
+  criadoEm: string
+}
+
+/** O que a linha do resultado mostra, para listá-lo de novo sem rede. */
+export interface RetratoDaBusca {
+  nome: string
+  /** "Reino Unido • Banda", "1997 • Radiohead"; vazio quando não há. */
+  meta: string
+  desambiguacao?: string
+  /** Nome do arquivo da foto no Commons. */
+  foto?: string
+  /** De uma música: o que o endereço dela pede. */
+  artistaId?: string
+  albumId?: string
+  edicaoId?: string
+}
+
+export interface BuscaAberta {
+  id: string
+  tipo: 'artista' | 'album' | 'musica'
+  alvoId: string
+  retrato: RetratoDaBusca
+  criadoEm: string
+}
+
+export interface Configuracao {
+  chave:
+    | 'sempreMostrarCritica'
+    | 'ultimaExportacao'
+    | 'lembreteAdiadoAte'
+    | 'persistencia'
+    | 'avisoDeArmazenamento'
+    | 'visaoDaBiblioteca'
+  valor: unknown
+}
+
+/** As tabelas da versão 1, na ordem da fase-1.md; o backup exporta todas. */
+export const TABELAS = [
+  'escutas',
+  'jornadas',
+  'biblioteca',
+  'favoritas',
+  'listas',
+  'itensLista',
+  'artistasQueroOuvir',
+  'linksSpotify',
+  'revelacoes',
+  'buscasAbertas',
+  'configuracoes',
+] as const
+
+export type NomeDaTabela = (typeof TABELAS)[number]
+
+export class BancoDoUsuario extends Dexie {
+  escutas!: EntityTable<Escuta, 'id'>
+  jornadas!: EntityTable<Jornada, 'artistaId'>
+  biblioteca!: EntityTable<ItemDaBiblioteca, 'albumId'>
+  favoritas!: EntityTable<Favorita, 'id'>
+  listas!: EntityTable<Lista, 'id'>
+  itensLista!: EntityTable<ItemDeLista, 'id'>
+  artistasQueroOuvir!: EntityTable<ArtistaQueroOuvir, 'artistaId'>
+  linksSpotify!: EntityTable<LinkSpotify, 'edicaoId'>
+  revelacoes!: EntityTable<Revelacao, 'alvo'>
+  buscasAbertas!: EntityTable<BuscaAberta, 'id'>
+  configuracoes!: EntityTable<Configuracao, 'chave'>
+
+  constructor(nome: string) {
+    super(nome)
+    // Só a chave e os campos consultados entram no esquema; o resto do
+    // registro é guardado sem índice.
+    this.version(1).stores({
+      escutas: 'id, albumId, data',
+      jornadas: 'artistaId',
+      biblioteca: 'albumId, retrato.artistaId',
+      favoritas: 'id, gravacaoId, albumId',
+      listas: 'id',
+      itensLista: 'id, listaId, gravacaoId',
+      artistasQueroOuvir: 'artistaId',
+      linksSpotify: 'edicaoId, albumId',
+      revelacoes: 'alvo',
+      buscasAbertas: 'id, alvoId, criadoEm',
+      configuracoes: 'chave',
+    })
+  }
+}

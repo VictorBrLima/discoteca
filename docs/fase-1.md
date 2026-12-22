@@ -16,11 +16,11 @@ A Discoteca é o hub de quem gosta de música: um lugar para percorrer a obra de
 
 - **Jornada:** discografia em ordem de lançamento original, um disco por vez, com progresso e próximo disco.
 - **Conhecimento:** ao registrar a escuta, o contexto da época e o estudo do disco; ao completar um artista, o estudo da carreira.
-- **Opinião própria primeiro:** a crítica (notas da crítica, prêmios, estudo e bloco “Na época” de cada disco, e a bio do artista) fica oculta até você marcar o disco como ouvido; a bio, até a primeira escuta de um disco do artista. Dá para revelar item a item, com uma confirmação, ou mandar mostrar sempre, nas configurações.
-- **Biblioteca:** status de cada disco (Quero ouvir, Ouvindo, Ouvido) e marcadores (Prioridade, Abandonado, Arquivado, Favorito), em capas ou em lista, com filtros.
+- **Opinião própria primeiro:** a crítica (notas da crítica, prêmios, estudo e bloco “Na época” de cada disco) fica oculta até você marcar o disco como ouvido. Dá para revelar disco a disco, com uma confirmação, ou mandar mostrar sempre, nas configurações. A bio do artista fica numa aba própria, Biografia, que só abre quando você escolhe ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)).
+- **Biblioteca:** a situação de cada disco (Quero ouvir, Ouvindo, Ouvido, Abandonado) e o ♥ do álbum, em capas ou em lista, com filtros.
 - **Perfil e analytics:** artistas, discos e gêneros favoritos, e sua história em números.
 - **Novidades:** Em alta, Lançamentos e Por vir, globais, por país e dos artistas que você segue, com avisos.
-- **Comunidade interna:** compartilhar resenhas e listas com outras pessoas dentro da Discoteca. A conta é opcional: o app funciona sem ela, e quem criar uma depois leva os dados locais junto.
+- **Comunidade interna:** compartilhar resenhas e listas com outras pessoas dentro da Discoteca. A partir da Fase 8 a conta é obrigatória, e quem já usava leva os dados locais junto; publicar na comunidade continua opcional ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)).
 - **Spotify:** um toque abre o disco certo, desde a Fase 1. Playlists sincronizadas só na Fase 10, se o Spotify liberar o uso amplo.
 
 ## Roteiro
@@ -34,23 +34,23 @@ Uma área do produto por fase, para publicar, usar e ajustar antes de seguir. Ca
 | 3 | Analytics: discos por mês, distribuição de notas, décadas, gêneros, tempo ouvido, retrospectiva anual | Precisa de alguns meses de dados |
 | 4 | Artista a fundo: Participações, Prêmios da carreira, Estudo do artista, Ranking da discografia e Ramificações ao completar | Aprofunda a página do artista |
 | 5 | Trilhas de gênero: jornada pela história de um gênero | Reaproveita a jornada por artista |
-| 6 | Novidades: seguir artistas; Em alta, Lançamentos e Por vir, globais, por país e dos artistas seguidos; recomendações | Começa por “seguir artista”, que é a base dos lançamentos dos seus artistas; vem antes dos avisos da Fase 7 |
+| 6 | Novidades: seguir artistas; Em alta, Lançamentos e Por vir, globais, por país e dos artistas seguidos; recomendações (a F1-16 adianta Em alta na semana, os lançamentos dos seus artistas e uma versão simples das recomendações, [0032](decisoes/0032-inicio-em-duas-colunas.md)) | Começa por “seguir artista”, que é a base dos lançamentos dos seus artistas; vem antes dos avisos da Fase 7 |
 | 7 | App instalável e avisos: PWA, uso offline, notificação de lançamentos | Avisos dependem do app instalável e das Novidades |
-| 8 | Conta e sincronização: conta simples e opcional; dados locais sobem sem perda e passam a valer em vários aparelhos | Primeiro servidor do projeto |
-| 9 | Comunidade: compartilhar resenhas e listas dentro do app, seguir pessoas, feed | Depende da conta |
+| 8 | Conta e sincronização: conta obrigatória; os dados locais sobem sem perda e passam a valer no app e no site; boas-vindas depois do cadastro, com "Disco por disco" como última página ([0032](decisoes/0032-inicio-em-duas-colunas.md)) | Primeiro servidor do projeto ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)) |
+| 9 | Comunidade: compartilhar resenhas e listas dentro do app, seguir pessoas, feed (a timeline, no alto da coluna do Início, com página própria) | Depende da conta |
 | 10 | Spotify conectado: login, envio de ♥ às Músicas Curtidas, playlists sincronizadas | Por último e condicional: em Modo de Desenvolvimento o Spotify aceita no máximo 5 usuários; a cota ampliada, pelas regras divulgadas em 2025, exige empresa registrada, serviço lançado e 250 mil usuários ativos por mês ([0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md)) |
 
 ## Objetivos da Fase 1
 
-A Fase 1 entrega a base do hub em 15 entregas, de F1-1 a F1-15 (lista em [Decisões de implementação](#decisões-de-implementação)).
+A Fase 1 entrega a base do hub em 16 entregas, de F1-1 a F1-16 (lista em [Decisões de implementação](#decisões-de-implementação)).
 
-- **Marco usável ao fim da F1-9 (página do álbum):** publicado em PRD e usado de verdade antes das entregas F1-10 a F1-15. A aba Músicas da busca é a F1-15. Está pronto quando, no PRD, dá para buscar um artista, começar a jornada, abrir o próximo disco no Spotify, marcar como ouvido com nota, ver o próximo disco, exportar um backup e reabrir o app no dia seguinte com tudo lá.
+- **Marco usável ao fim da F1-9a (página do álbum ([0024](decisoes/0024-pagina-do-album.md))):** publicado em PRD e usado de verdade antes das entregas F1-10 a F1-15; a F1-9b (Listas e Minhas Músicas) não faz parte do marco. A aba Músicas da busca é a F1-15. Está pronto quando, no PRD, dá para buscar um artista, começar a jornada, abrir o próximo disco no Spotify, marcar como ouvido com nota, ver o próximo disco, exportar um backup e reabrir o app no dia seguinte com tudo lá.
 - **Fim da Fase 1:** as histórias abaixo atendidas, testes passando no GitHub Actions e uma semana de uso real em PRD.
 - **Não objetivos:** tudo o que está em [Fora do escopo](#fora-do-escopo).
 
 ## Fora do escopo
 
-Ficam para as fases do Roteiro: Perfil (Fase 2); Analytics e retrospectiva anual (Fase 3); abas Participações, Prêmios da carreira e Estudo do artista, ranking da discografia, playlist “Melhores de” e ramificações ao completar um artista (Fase 4); trilhas de gênero (Fase 5); seguir artistas, Em alta, Lançamentos, Por vir e Recomendações (Fase 6); app instalável (PWA), funcionamento offline completo e avisos (Fase 7); conta e sincronização entre aparelhos (Fase 8); comunidade, feed e compartilhamento de resenhas e listas (Fase 9); login do Spotify, curtir no Spotify, criar e atualizar playlists (Fase 10).
+Ficam para as fases do Roteiro: Perfil (Fase 2); Analytics e retrospectiva anual (Fase 3); abas Participações, Prêmios da carreira e Estudo do artista, ranking da discografia, playlist “Melhores de” e ramificações ao completar um artista (Fase 4); trilhas de gênero (Fase 5); seguir artistas, Por vir, Em alta e Lançamentos por país, Talvez você goste e Saia da caixa (Fase 6; Em alta na semana, os lançamentos dos seus artistas e uma versão simples das recomendações entram na F1-16); app instalável (PWA), funcionamento offline completo e avisos (Fase 7); conta e sincronização entre aparelhos (Fase 8); comunidade, feed e compartilhamento de resenhas e listas (Fase 9); login do Spotify, curtir no Spotify, criar e atualizar playlists (Fase 10).
 
 Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; nota por faixa e aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY; busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
 
@@ -77,59 +77,61 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 ### Artista
 
 16. Como ouvinte, quero que a página do artista tenha um cabeçalho com foto, nome, minha nota média e o progresso da jornada, visível em todas as abas, para saber onde estou.
-17. Como ouvinte, quero que a aba Jornada venha primeiro e em destaque na página do artista, para que o método de escuta seja o centro do app.
+17. Como ouvinte, quero que a página do artista tenha as abas Visão geral, Discografia, Jornada e Biografia, nesta ordem, e abra na Visão geral, com a minha jornada sempre à vista no cabeçalho, para que o método de escuta seja o centro do app ([0017](decisoes/0017-pagina-do-artista.md)).
 18. Como ouvinte que ainda não tem jornada com um artista, quero cair na Visão geral com um botão “Começar jornada”, para entender quem ele é antes de começar.
-19. Como ouvinte que já tem jornada com um artista, quero cair direto na aba Jornada com o próximo disco no topo, para continuar sem procurar.
-20. Como ouvinte, quero ver na Visão geral a ficha do artista (origem, início, integrantes atuais e antigos, gêneros), para ter contexto, e a bio, que fica oculta como a crítica (história 52), por costumar trazer opinião e prêmios, até eu ouvir o primeiro disco do artista.
-21. Como ouvinte, quero ver a discografia como linha do tempo com capas e selos de tipo, para enxergar a carreira inteira.
+19. Como ouvinte que já tem jornada com um artista, quero ver na Visão geral o disco da vez, com um atalho para a aba Jornada, para continuar sem procurar ([0017](decisoes/0017-pagina-do-artista.md)).
+20. Como ouvinte, quero ver na Visão geral a ficha do artista (origem, início, integrantes atuais e antigos, gêneros), para ter contexto, e a bio completa numa aba Biografia, que só abre quando eu escolho, por costumar trazer opinião e prêmios ([0017](decisoes/0017-pagina-do-artista.md)).
+21. Como ouvinte, quero ver a discografia em ordem de lançamento, com capa, tipo e ano de cada disco, para enxergar a carreira inteira ([0017](decisoes/0017-pagina-do-artista.md)).
 22. Como ouvinte, quero que a discografia mostre por padrão só os discos originais (o primeiro lançamento de cada álbum de estúdio, sem versões deluxe, ao vivo ou remaster), para não me perder em singles, coletâneas e reedições.
 23. Como ouvinte, quero ligar filtros para ver EPs, singles, ao vivo, coletâneas, trilhas, remixes e demos, para explorar quando quiser.
-24. Como ouvinte, quero que remasters e reedições apareçam dentro do disco original e nunca como entradas separadas na linha do tempo, para a ordem cronológica não se perder.
-25. Como ouvinte, quero ver uma capa gerada (gradiente com iniciais) quando o disco não tiver capa, para a linha do tempo não ficar com buracos.
+24. Como ouvinte, quero que remasters e reedições apareçam dentro do disco original e nunca como entradas separadas na discografia, para a ordem cronológica não se perder.
+25. Como ouvinte, quero ver uma capa gerada (gradiente com iniciais) quando o disco não tiver capa, para a discografia não ficar com buracos.
 
 ### Jornada
 
 26. Como ouvinte, quero escolher o modo Essencial (só estúdio), Completo (estúdio, EPs e ao vivo) ou Arqueólogo (tudo), para ajustar a jornada ao meu interesse.
 27. Como ouvinte, quero trocar de modo a qualquer momento sem perder o que já ouvi, para aumentar ou reduzir a jornada no meio do caminho.
 28. Como ouvinte, quero ver o progresso como “ouvidos do modo ÷ total do modo”, para saber quanto falta.
-29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os marcados como Abandonado ou Arquivado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
-30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) acima da jornada, para provar o estilo antes de encarar a discografia.
+29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os que estão na situação Abandonado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
+30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) na aba Jornada, acima da linha do tempo ([0021](decisoes/0021-jornada-na-f1-8.md)), para provar o estilo antes de encarar a discografia. Quando o ListenBrainz pede um token para as faixas, aparece só o álbum ([0022](decisoes/0022-faixas-populares-pedem-token.md)).
 31. Como ouvinte, quero que as Primeiras impressões não apareçam quando não houver dados, sem mensagem de erro, para a tela não ficar poluída.
 32. Como ouvinte, quero que as Primeiras impressões funcionem sem eu criar conta nem colar chave em lugar nenhum.
+
+Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-na-f1-8.md).
 
 ### Álbum
 
 33. Como ouvinte, quero abrir o álbum e ver capa, data original, tipo e lista de faixas da edição original, para ouvir o disco como foi lançado.
 34. Como ouvinte, quero um botão que abra no Spotify a edição escolhida no seletor (por padrão, a original), nunca uma busca, para começar a ouvir com um toque.
 35. Como ouvinte, quero ver as edições do disco (Original, Remaster, Edição especial) num seletor que troca o link do Spotify e as faixas, e que lembre a edição escolhida da próxima vez, para escolher a versão que vou ouvir.
-36. Como ouvinte, quero saber quando o link do Spotify vem de uma edição diferente da original, sem aviso quando for o mesmo disco relançado em digital (pendência [#2](https://github.com/VictorBrLima/discoteca/issues/2)), e poder colar o link manualmente quando o MusicBrainz não tiver nenhum, para não ficar sem ouvir.
+36. Como ouvinte, quero saber quando o link do Spotify vem de uma edição diferente da original, sem aviso quando for o mesmo disco relançado em digital ([0020](decisoes/0020-original-e-reedicao.md)), e poder colar o link manualmente quando o MusicBrainz não tiver nenhum, para não ficar sem ouvir.
 37. Como ouvinte, quero que o link colado tenha prioridade sobre o do MusicBrainz, para corrigir links errados.
 38. Como ouvinte, quero marcar com ♥ as faixas que mais gostei, para guardá-las.
 39. Como ouvinte, quero que o ♥ dado numa faixa continue valendo quando troco de edição, para não perder favoritas por causa de um remaster.
 40. Como ouvinte, quero usar o + ao lado de uma faixa para colocá-la em uma lista existente ou criar uma lista na hora.
 41. Como ouvinte, quero que uma faixa possa estar em várias listas.
-42. Como ouvinte, quero dar ao álbum, na própria página dele, um status e marcadores (ver Biblioteca), para organizar sem sair do disco.
+42. Como ouvinte, quero dar ao álbum, na própria página dele, uma situação e o ♥ (ver Biblioteca), para organizar sem sair do disco.
 
 ### Registro
 
-43. Como ouvinte, quero marcar um disco como ouvido, para registrar a escuta.
+43. Como ouvinte, quero marcar um disco como ouvido, para registrar a escuta, e registrar de novo quando ouvir outra vez (reescuta) ([0019](decisoes/0019-registro-na-f1-7.md)).
 44. Como ouvinte, quero registrar que ouvi ontem ou na semana passada, para não perder escutas que esqueci de marcar.
-45. Como ouvinte, quero dar nota de 0 a 5 estrelas em meias estrelas.
+45. Como ouvinte, quero dar nota de 0 a 5 estrelas em meias estrelas: Sua nota, a opinião de agora, e uma nota a cada escuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 46. Como ouvinte, quero que 0 estrelas seja uma nota válida, diferente de “sem nota”, para registrar que detestei.
 47. Como ouvinte, quero poder registrar uma escuta sem nota, para avaliar depois.
-48. Como ouvinte, quero escrever uma resenha curta do disco.
+48. Como ouvinte, quero escrever uma resenha curta do disco, de até 280 caracteres, em cada escuta.
 49. Como ouvinte, quero ver um aviso com “Desfazer” por alguns segundos depois de marcar ouvido, dar ♥ ou nota, para corrigir um toque errado.
-50. Como ouvinte, quero que, ao registrar uma escuta, o álbum apareça como Ouvido no lugar de Quero ouvir ou Ouvindo, e que o status anterior volte se eu apagar a última escuta.
-51. Como ouvinte, quero que nenhuma escuta, nota ou ♥ seja registrada sem uma ação minha, para que o registro reflita só o que eu fiz.
+50. Como ouvinte, quero que, ao registrar uma escuta, o álbum apareça como Ouvido no lugar de Quero ouvir, Ouvindo ou Abandonado, e que a situação anterior volte se eu apagar a última escuta.
+51. Como ouvinte, quero que nenhuma escuta, nota ou ♥ seja registrada sem uma ação minha, e que dar nota ou ♥ não marque o disco como ouvido, para que o registro reflita só o que eu fiz.
 
 ### Crítica, contexto e estudo
 
 52. Como ouvinte, quero que a crítica de um disco (notas da crítica, prêmios, estudo e bloco “Na época”) fique escondida até eu marcar o disco como ouvido, para não ser influenciado.
-53. Como ouvinte, quero revelar a crítica de um disco específico antes de ouvi-lo, ou a bio de um artista, confirmando num pop-up, quando eu decidir.
-54. Como ouvinte, quero uma configuração para sempre mostrar a crítica de tudo (discos e bios de artistas), para não precisar esperar a escuta.
+53. Como ouvinte, quero revelar a crítica de um disco específico antes de ouvi-lo, confirmando num pop-up, quando eu decidir.
+54. Como ouvinte, quero uma configuração para sempre mostrar a crítica de todos os discos, para não precisar esperar a escuta.
 55. Como ouvinte, quero que, ao registrar a escuta (ou ao revelar a crítica), apareça um bloco “Na época” com o primeiro parágrafo de contexto da Wikipedia, o ano, a formação (quando for banda) e o que mudou desde o disco anterior, para entender o momento do disco.
 56. Como ouvinte, quero um link do bloco “Na época” para o estudo completo do disco.
-57. Como ouvinte, quero ver a média da crítica convertida em estrelas ao lado da minha nota, para comparar na mesma escala.
+57. Como ouvinte, quero ver a média da crítica convertida em estrelas, com a nota do público, ao lado da minha nota, para comparar na mesma escala ([0027](decisoes/0027-critica-depois-da-escuta.md)).
 58. Como ouvinte, quero ver cada fonte da crítica com a nota no formato original (8/10, A−, 92%), para saber de onde veio a média.
 59. Como ouvinte, quero ver “sem notas da crítica” quando não houver dados, para não achar que é um erro.
 60. Como ouvinte, quero ver os prêmios e indicações do disco depois de ouvi-lo.
@@ -146,13 +148,13 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 
 ### Biblioteca
 
-68. Como ouvinte, quero dar a um álbum o status Quero ouvir ou Ouvindo, para organizar o que vem pela frente.
-69. Como ouvinte, quero que o status Ouvido venha das minhas escutas, sem marcar duas vezes, para biblioteca e diário nunca divergirem.
-70. Como ouvinte, quero combinar os marcadores Prioridade, Abandonado, Arquivado e Favorito num mesmo álbum.
-71. Como ouvinte, quero que Arquivado tire o álbum da Biblioteca e do Início sem apagar nada, e que um filtro mostre os arquivados.
+68. Como ouvinte, quero dar a um álbum a situação Quero ouvir, Ouvindo ou Abandonado, para organizar o que vem pela frente e o que deixei no meio ([0019](decisoes/0019-registro-na-f1-7.md)).
+69. Como ouvinte, quero que a situação Ouvido venha das minhas escutas, sem marcar duas vezes, para biblioteca e diário nunca divergirem.
+70. Como ouvinte, quero marcar um álbum com ♥, para guardar os favoritos, separado do ♥ das faixas ([0019](decisoes/0019-registro-na-f1-7.md)).
+71. Como ouvinte, quero que a situação Abandonado e o ♥ convivam com as escutas, sem apagar nada do que registrei ([0019](decisoes/0019-registro-na-f1-7.md)).
 72. Como ouvinte, quero marcar um artista como Quero ouvir.
-73. Como ouvinte, quero uma tela Biblioteca com todos os álbuns que têm status, marcador ou escuta, exceto os arquivados, em grade de capas ou em lista.
-74. Como ouvinte, quero filtrar a Biblioteca por status e por marcador, vendo quantos álbuns há em cada filtro.
+73. Como ouvinte, quero uma tela Biblioteca com todos os álbuns que têm situação, ♥, Sua nota ou escuta, em grade de capas ou em lista ([0026](decisoes/0026-biblioteca.md)).
+74. Como ouvinte, quero filtrar a Biblioteca por situação e por ♥, vendo quantos álbuns há em cada filtro.
 75. Como ouvinte, quero ordenar a Biblioteca por última escuta, nota, artista ou ano de lançamento.
 
 ### Coleção
@@ -163,8 +165,13 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 
 ### Início
 
-79. Como ouvinte, quero ver no Início os álbuns Quero ouvir (os com Prioridade primeiro) e os artistas Quero ouvir, numa fileira de capas.
+79. Como ouvinte, quero ver no Início os álbuns e os artistas Quero ouvir, os mexidos por último primeiro, numa fileira de capas ([0026](decisoes/0026-biblioteca.md)).
 80. Como ouvinte, quero ver no Início o próximo disco de cada jornada em andamento, para continuar de onde parei.
+94. Como ouvinte, quero ver no Início as minhas últimas resenhas, a mais nova primeiro, com o caminho para o Diário ([0032](decisoes/0032-inicio-em-duas-colunas.md)).
+95. Como ouvinte, quero registrar uma escuta a partir do Início, achando o disco pelo nome, sem sair dele.
+96. Como ouvinte, quero ver discos de artistas parecidos com os que ouvi e avaliei bem, com o motivo de cada um.
+97. Como ouvinte, quero ver os álbuns e os artistas mais ouvidos da semana.
+98. Como ouvinte, quero ver os álbuns lançados nos últimos quatro meses pelos artistas que ouvi ou sigo numa jornada.
 
 ### Diário e backup
 
@@ -191,12 +198,12 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 | --- | --- | --- | --- |
 | Site estático no GitHub Pages, repositório público | GitHub Pro para Pages privado; serviço externo de previews | Custo; mais uma conta para manter | [0001](decisoes/0001-ambientes-e-github-pages.md) |
 | Rotas com `#` | `404.html` que redireciona para o app | Mais frágil | [0002](decisoes/0002-rotas-com-hash.md) |
-| Dados só no navegador até a Fase 8 | Servidor próprio desde a Fase 1 | O app continua estático e gratuito; o primeiro servidor só se justifica com conta e sincronização | Roteiro; [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) |
+| Dados só no navegador até a Fase 8 | Servidor próprio desde a Fase 1 | O app continua estático e gratuito; o primeiro servidor só se justifica com conta e sincronização | Roteiro; [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md); [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md) |
 | Cada escuta é um registro próprio | Campos ouvido, nota e resenha por álbum, como no protótipo | Não sustenta diário por data, data retroativa nem re-escutas sem migração | [0003](decisoes/0003-escutas-e-ids-do-musicbrainz.md) |
 | Cache das APIs persistente no IndexedDB | Cache só em memória, como no protótipo | Com 1 req/s, cada recarga refaria todas as consultas | [0004](decisoes/0004-cache-persistente.md) |
-| ListenBrainz para Primeiras impressões e popularidade | Last.fm | O Last.fm exige chave de API; o ListenBrainz não, e já usa IDs do MusicBrainz | [0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md) |
+| ListenBrainz para Primeiras impressões e popularidade | Last.fm | O Last.fm exige chave de API; o ListenBrainz não exige, e já usa IDs do MusicBrainz. As faixas mais ouvidas às vezes pedem um token ([0022](decisoes/0022-faixas-populares-pedem-token.md)) | [0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md) |
 | Busca em duas camadas (local e MusicBrainz) | Mínimo de 3 letras com espera; buscar os três tipos a cada pausa | Pouco fluido; cerca de 3 s de fila | [0007](decisoes/0007-busca-em-duas-camadas.md) |
-| Conta opcional | Comunidade ou login obrigatórios | Contraria “os dados são seus” | [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) |
+| Conta obrigatória a partir da Fase 8; comunidade opcional | Conta opcional, com o app funcionando também sem ela | Dois caminhos de dados em cada tela, e os recursos do site (contagens, Em alta, ranking) fora do alcance de quem não tem conta | [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md), que substitui a [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) neste ponto |
 | Spotify conectado só na Fase 10 | Playlists do Spotify como prioridade | Cota de 5 usuários em Modo de Desenvolvimento | [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) |
 | Ouvido calculado a partir das escutas | Ouvido marcado à mão; status “Na biblioteca” | Biblioteca e diário divergiriam; com streaming não existe “ter o disco” | [0009](decisoes/0009-status-e-marcadores.md) |
 | Estudo do disco direto da Wikipedia | Estudos gerados pelo Claude | Custo por uso da API | [especificacao.md](especificacao.md), Fontes |
@@ -207,12 +214,13 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 | Risco | Efeito | Mitigação | Onde |
 | --- | --- | --- | --- |
 | MusicBrainz ocupado: em 6 dez 2026, metade das tentativas voltou 503, e o limite é 1 req/s ([0007](decisoes/0007-busca-em-duas-camadas.md)) | Telas lentas ou com erro | Camada local na busca; cache persistente; nova tentativa em 503 | F1-2, F1-5 |
-| Rankings de artistas e músicas do ListenBrainz devolveram página antirrobô ([0007](decisoes/0007-busca-em-duas-camadas.md)) | O índice local pode sair só com álbuns | Confirmar o acesso no início da F1-4; se falhar, o índice usa os 1000 álbuns e os artistas desses álbuns | F1-4 |
+| Verificação antirrobô na frente da API do ListenBrainz: intermitente, devolve 200 com uma página HTML e não libera com identificação (conferido em 8 e 15 dez 2026; relatos e fontes na [#7](https://github.com/VictorBrLima/discoteca/issues/7)) | O script do índice pode ficar sem ranking; no navegador, o pedido prévio do CORS também falha | Script: resposta que não é JSON para a geração sem gravar nada, e o dono roda de novo mais tarde; com o ranking de artistas indisponível, os artistas saem dos álbuns. Para refazer o índice sem o ListenBrainz, `--a-partir-do-atual` parte do índice publicado ([0016](decisoes/0016-dados-do-artista-no-indice.md)). App: o índice é opcional, e as Primeiras impressões somem sem erro | F1-4, F1-8 |
+| O ListenBrainz às vezes exige token nas faixas mais ouvidas, contra robôs (401 e, horas depois, 200 em 19 dez 2026); o bloqueio pode virar permanente ou chegar ao álbum | Primeiras impressões só com o álbum, ou ausentes | O bloco mostra o que houver, e as faixas voltam sozinhas; se virar permanente, o token fica no servidor da Fase 8 ([0022](decisoes/0022-faixas-populares-pedem-token.md)) | F1-8 |
 | Cobertura fraca do ListenBrainz e do Wikidata para artistas brasileiros e menores ([0005](decisoes/0005-listenbrainz-no-lugar-do-lastfm.md)) | Primeiras impressões e crítica ausentes | Cada bloco some sem erro (histórias 31 e 59) | F1-8, F1-11 |
-| Cobertura de notas da crítica no Wikidata nunca medida | “Sem notas da crítica” pode ser o caso comum | Levantamento sobre os 1000 álbuns mais ouvidos, como o de [0006](decisoes/0006-levantamento-links-do-spotify.md), antes da F1-11 | Antes da F1-11 |
-| Regra de reedição por data ([0006](decisoes/0006-levantamento-links-do-spotify.md)) | Aviso falso de “reedição” em 21,7% do top 1000 | Pendência [#2](https://github.com/VictorBrLima/discoteca/issues/2); a F1-3 migra a regra atual com testes, e a correção entra antes da F1-9, a primeira entrega que mostra o aviso | Antes da F1-9 |
+| Poucas notas da crítica no Wikidata: 25% do top 1000, 3% dos brasileiros ([0027](decisoes/0027-critica-depois-da-escuta.md)) | “Sem notas da crítica” é o caso comum | Escala pela fonte; nota do público do MusicBrainz ao lado | F1-11 |
+| Regra de reedição por data ([0006](decisoes/0006-levantamento-links-do-spotify.md)) | Aviso falso de “reedição” em 21,7% do top 1000 | Corrigida na [#2](https://github.com/VictorBrLima/discoteca/issues/2): o número de faixas decide, não a data ([0020](decisoes/0020-original-e-reedicao.md)) | Antes da F1-9 |
 | O navegador apaga o IndexedDB por falta de espaço, ou o Safari após 7 dias sem visita | Perda de todos os dados | Exportação JSON desde a F1-7; pedido de armazenamento persistente; lembrete de backup (história 84) | F1-7, F1-14 |
-| Textos da Wikipedia trazem opinião e prêmios (bio do artista, artigo do disco) | Influência antes da escuta | A bio do artista também fica oculta até a primeira escuta de um disco dele ou até ser revelada (histórias 20 e 53) | F1-6, F1-11 |
+| Textos da Wikipedia trazem opinião e prêmios (bio do artista, artigo do disco) | Influência antes da escuta | A bio do artista fica numa aba própria, que só abre quando o usuário escolhe (história 20, [0017](decisoes/0017-pagina-do-artista.md)); o artigo do disco segue a regra da crítica | F1-6, F1-12 |
 | Texto da Wikipedia inserido como HTML | Execução de código na página (XSS) | Texto puro da API de extratos; nenhum HTML do artigo é inserido | F1-6, F1-12 |
 | Importar um arquivo inválido | Apaga os dados e não restaura nada | Validar formato e versão antes de apagar; trocar tudo numa única transação; backup automático antes | F1-14 |
 | Repositório público | Vazamento de segredo | Não há segredo no código: ListenBrainz sem chave, Spotify futuro via PKCE ([0001](decisoes/0001-ambientes-e-github-pages.md)) | — |
@@ -226,21 +234,22 @@ Esta é a lista de referência das entregas. A tabela de `setup-inicial.md` apon
 
 | Entrega | Issue | Conteúdo | Histórias | Depende de | Provisório até |
 | --- | --- | --- | --- | --- | --- |
-| F1-1 Base do app | [#3](https://github.com/VictorBrLima/discoteca/issues/3) | Rotas com `#`, layout provisório, Tailwind, Vitest com Testing Library, MSW, `fake-indexeddb` e `@testing-library/user-event`, `strict` explícito no `tsconfig`, regra contra `any` no oxlint, workflow de publicação de QA e PRD, faixa QA | 87, 91–93 | — | Layout definitivo vem do `DESIGN.md` ([#6](https://github.com/VictorBrLima/discoteca/issues/6)), antes da F1-5 |
+| F1-1 Base do app | [#3](https://github.com/VictorBrLima/discoteca/issues/3) | Rotas com `#`, layout inicial, Tailwind, Vitest com Testing Library, MSW, `fake-indexeddb` e `@testing-library/user-event`, `strict` explícito no `tsconfig`, regra contra `any` no oxlint, workflow de publicação de QA e PRD, faixa QA | 87, 91–93 | — | O layout passou a seguir o `DESIGN.md` na [#6](https://github.com/VictorBrLima/discoteca/issues/6) |
 | F1-2 Cliente das APIs | [#4](https://github.com/VictorBrLima/discoteca/issues/4) | Fila do MusicBrainz, novas tentativas, cache, erros e mensagens | 88, 89 | F1-1 | — |
-| F1-3 Regras de domínio | [#5](https://github.com/VictorBrLima/discoteca/issues/5) | Tipo de lançamento, original × reedição (comportamento atual), edição original, datas, progresso, próximo disco, link do Spotify, nota da crítica | — | F1-1 | Correção da #2 antes da F1-9 |
+| F1-3 Regras de domínio | [#5](https://github.com/VictorBrLima/discoteca/issues/5) | Tipo de lançamento, original × reedição, edição original, datas, progresso, próximo disco, link do Spotify, nota da crítica | — | F1-1 | Reedição corrigida na #2 ([0020](decisoes/0020-original-e-reedicao.md)) |
 | F1-4 Índice de busca | [#7](https://github.com/VictorBrLima/discoteca/issues/7) | Script e arquivo do índice local (artistas e álbuns) | — | F1-2 | Músicas entram no índice na F1-15 |
 | F1-5 Busca | [#8](https://github.com/VictorBrLima/discoteca/issues/8) | Início com a busca e as abas Artistas e Álbuns | 1–9, 14, 15 | F1-3, F1-4, `DESIGN.md` (#6) | A camada “itens do usuário” começa vazia; F1-7 (escutas e status), F1-8 (jornadas) e F1-9 (♥) acrescentam suas fontes |
-| F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Discografia, Visão geral com a ficha e a bio oculta | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso e “Começar jornada” na F1-8; revelar a bio na F1-11 |
-| F1-7 Banco local | [#10](https://github.com/VictorBrLima/discoteca/issues/10) | Esquema, escutas, status e marcadores, painel de registro aberto pela discografia, desfazer (escuta e nota), Configurações com exportação, armazenamento persistente | 43–51, 68–72, 84 | F1-6 | ♥ e seu desfazer na F1-9 |
-| F1-8 Jornada | [#11](https://github.com/VictorBrLima/discoteca/issues/11) | Modos, progresso, próximo disco, Primeiras impressões, “Começar jornada”, “Continuar de onde parei” no Início | 18, 19, 26–32, 80 | F1-7 | — |
-| F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Edições, Spotify, ♥, +, Minhas Músicas e Listas, status e marcadores no álbum, painel de registro | 33–42, 76–78 | F1-8, #2 | — |
+| F1-6 Página do artista | [#9](https://github.com/VictorBrLima/discoteca/issues/9) | Cabeçalho, Visão geral com a ficha, Discografia e Biografia ([0017](decisoes/0017-pagina-do-artista.md)) | 16, 17, 20–25 | F1-3, F1-5 | Nota média na F1-7; progresso, “Começar jornada” e a aba Jornada na F1-8 |
+| F1-7 Banco local | [#10](https://github.com/VictorBrLima/discoteca/issues/10) | Esquema, escutas e reescutas, situação, Sua nota e ♥ do álbum, registro pela tabela da Discografia, nota média do artista, desfazer, Configurações com exportação, armazenamento persistente ([0019](decisoes/0019-registro-na-f1-7.md)) | 43–51, 68–72, 84 | F1-6 | ♥ das faixas na F1-9; coluna Crítica descartada na F1-11 |
+| F1-8 Jornada | [#11](https://github.com/VictorBrLima/discoteca/issues/11) | Modos, progresso, próximo disco, Primeiras impressões, “Começar jornada”, “Continue sua jornada” no Início e Ouvir no Spotify no disco da vez ([0021](decisoes/0021-jornada-na-f1-8.md)) | 18, 19, 26–32, 80 | F1-7, #2 | — |
+| F1-9 Página do álbum | [#12](https://github.com/VictorBrLima/discoteca/issues/12) | Em duas partes ([0024](decisoes/0024-pagina-do-album.md)). F1-9a: edições, Spotify, link colado, ♥ das faixas, situação e ♥ no álbum, histórico de escutas com o diálogo de escuta da F1-7. F1-9b: +, Listas e Minhas Músicas ([0025](decisoes/0025-listas-e-minhas-musicas.md)) | 33–42, 76–78 | F1-8, #2 | — |
 | F1-10 Biblioteca | [#14](https://github.com/VictorBrLima/discoteca/issues/14) | Tela, filtros, ordenação, fileira Quero ouvir no Início | 73–75, 79 | F1-9 | — |
-| F1-11 Você × crítica | [#15](https://github.com/VictorBrLima/discoteca/issues/15) | Notas e prêmios do Wikidata, revelação por pop-up e pela configuração, revelar a bio | 52–54, 57–60 | F1-9, levantamento do Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13)) | — |
+| F1-11 Você × crítica | [#15](https://github.com/VictorBrLima/discoteca/issues/15) | Notas e prêmios do Wikidata, revelação por pop-up e pela configuração | 52–54, 57–60 | F1-9, levantamento do Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13)) | — |
 | F1-12 Estudo e “Na época” | [#16](https://github.com/VictorBrLima/discoteca/issues/16) | Estudo pela Wikipedia, bloco “Na época” | 55, 56, 61–63 | F1-11 | — |
 | F1-13 Ouvindo agora | [#17](https://github.com/VictorBrLima/discoteca/issues/17) | Tela focada no disco | 64–67 | F1-9 | — |
 | F1-14 Diário e importação | [#18](https://github.com/VictorBrLima/discoteca/issues/18) | Diário, importação do backup, lembrete de backup | 81–83, 85, 86 | F1-7 | — |
 | F1-15 Aba Músicas | [#19](https://github.com/VictorBrLima/discoteca/issues/19) | Músicas no índice local e na busca, com as regras decididas no planejamento da entrega | 10–13 | F1-9; feita por último, depois do marco e com o app em uso | — |
+| F1-16 Início em duas colunas | [#48](https://github.com/VictorBrLima/discoteca/issues/48) | Jornadas em cima; Quero ouvir, últimas resenhas e recomendados à esquerda; registrar, Em alta e lançamentos na coluna da direita ([0032](decisoes/0032-inicio-em-duas-colunas.md)) | 94–98 | F1-15 | Timeline na Fase 9; boas-vindas na Fase 8 |
 
 Além das entregas, duas issues preparam o caminho: a direção visual em `DESIGN.md` ([#6](https://github.com/VictorBrLima/discoteca/issues/6)), que bloqueia a F1-5, e o levantamento da cobertura de notas da crítica no Wikidata ([#13](https://github.com/VictorBrLima/discoteca/issues/13), `pendência`), que bloqueia a F1-11. Os bloqueios também estão registrados como vínculos nativos “Blocked by” no GitHub.
 
@@ -249,8 +258,8 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
 - **Três ambientes:** Dev (servidor local), QA e PRD. Os dois últimos ficam no GitHub Pages do repositório público `VictorBrLima/discoteca`: PRD em `/discoteca/`, a partir do branch `main`, e QA em `/discoteca/qa/`, a partir do branch `qa`.
 - **Modo do Vite:** escolhe o ambiente no build (`vite build --mode qa`). Ele define:
   - o `base`;
-  - o nome do banco do usuário (`discoteca` / `discoteca-qa`);
-  - o nome do banco do cache (`discoteca-cache` / `discoteca-qa-cache`);
+  - o nome do banco do usuário (`discoteca` / `discoteca-qa`; no Dev, `discoteca-dev`);
+  - o nome do banco do cache (`discoteca-cache` / `discoteca-qa-cache`; no Dev, `discoteca-dev-cache`);
   - a faixa “QA” no topo.
 - **Workflow:** um único workflow do GitHub Actions dispara em push para `main` ou `qa`. Ele faz checkout dos dois branches, gera os dois builds, põe o do QA na subpasta `qa/` e publica tudo junto no GitHub Pages.
 - **Fluxo de trabalho:** o pull request de cada issue vai para `qa`. Depois do merge, o dono do app testa no QA. A promoção `qa → main` é decisão dele.
@@ -262,6 +271,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   | `#/artista/<mbid>` | Artista, na aba escolhida pelas histórias 18 e 19 |
   | `#/artista/<mbid>/<aba>` | Artista na aba `jornada`, `discografia` ou `visao-geral` |
   | `#/album/<release-group>` | Álbum, na edição preferida ou na original |
+  | `#/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
   | `#/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
   | `#/ouvindo/<release-group>` | Ouvindo agora |
   | `#/biblioteca` | Biblioteca |
@@ -285,7 +295,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     - fila única de 1 req/s para todas as chamadas ao MusicBrainz;
     - duas prioridades: alta (busca e tela visível) e baixa (pré-carga e revalidação);
     - pedidos de uma tela que o usuário deixou são cancelados com `AbortSignal`, e buscas antigas saem da fila.
-  - **Outras fontes:** Wikipedia, Wikidata, ListenBrainz e Cover Art Archive não passam por essa fila, mas usam o mesmo cache e a mesma política de nova tentativa.
+  - **Outras fontes:** Wikipedia, Wikidata, ListenBrainz e Cover Art Archive não passam por essa fila, mas usam o mesmo cache e a mesma política de nova tentativa. O ListenBrainz tem fila própria, também de 1 req/s, porque o limite dele é o mesmo ([0014](decisoes/0014-identificacao-no-navegador.md)).
   - **Nova tentativa:**
     - até 4 tentativas para 503, 429, outros 5xx e erro de rede;
     - a espera é de 3 s × número da tentativa, ou o tempo do `Retry-After` quando ele vier;
@@ -293,7 +303,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     - é a política de `scripts/levantamento-spotify.mjs`;
     - o TanStack Query roda com `retry: false`, para não multiplicar as tentativas.
   - **Erro final:** `ErroApi`, com tipo `sem-rede`, `fora` ou `limite` (ver Erros).
-  - **Identificação:** navegadores não deixam o `fetch` definir o `User-Agent`. A F1-2 começa conferindo, na documentação atual, como um cliente de navegador se identifica no MusicBrainz e na Wikimedia (a Wikimedia aceita o cabeçalho `Api-User-Agent`), e ajusta a regra do `CLAUDE.md` com o resultado. O identificador é `Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)`.
+  - **Identificação** ([0014](decisoes/0014-identificacao-no-navegador.md)): Wikipedia e Wikidata recebem `Api-User-Agent: Discoteca/0.1 (https://github.com/VictorBrLima/discoteca)`, e a API `action` recebe `origin=*`. MusicBrainz, ListenBrainz e Cover Art Archive não recebem cabeçalho próprio, porque o CORS deles recusa `Api-User-Agent` e o navegador não deixa o `fetch` definir o `User-Agent`.
   - **Cache:**
     - fica num banco próprio, separado do banco do usuário, para que mudar o cache nunca exija migrar dados do usuário; pode ser apagado a qualquer momento;
     - validade por tipo:
@@ -305,12 +315,16 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
       | Edições e faixas | 30 dias |
       | Artista (ficha e integrantes) | 30 dias |
       | ListenBrainz | 7 dias |
+      | Em alta e lançamentos do Início (F1-16) | 12 horas |
       | Wikipedia e Wikidata | 30 dias |
 
     - as capas são imagens do Cover Art Archive e ficam no cache do próprio navegador;
     - a validade diz quando atualizar, não quando apagar: se a rede falha, o app serve o dado vencido e avisa.
+    - na F1-2, o dado vencido é atualizado na hora, com a prioridade de quem pediu. Mostrar o vencido primeiro e revalidar em segundo plano (prioridade baixa) entra na primeira entrega com hooks do TanStack Query (F1-5 ou F1-6).
+    - uma resposta 200 que não é JSON (manutenção, proxy, verificação antirrobô) conta como a fonte fora do ar;
+    - as Primeiras impressões guardam só o resumo (cinco faixas e um álbum), porque a resposta do ListenBrainz passa de 1 MB por artista.
   - **Edições de um álbum:**
-    - uma consulta paginada (`release?release-group=<id>&inc=url-rels+release-groups&limit=100`), como no levantamento [0006](decisoes/0006-levantamento-links-do-spotify.md), em vez de uma consulta por edição;
+    - uma consulta paginada (`release?release-group=<id>&inc=url-rels+release-groups+media&limit=100`), como no levantamento [0006](decisoes/0006-levantamento-links-do-spotify.md), em vez de uma consulta por edição;
     - as faixas (`inc=recordings`) só da edição exibida.
 - **Fontes:**
 
@@ -320,7 +334,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   | Cover Art Archive | Capas |
   | Wikidata | Notas da crítica, prêmios e foto do artista (propriedade P18, servida pelo Wikimedia Commons; sem foto, iniciais) |
   | Wikipedia | Bio, estudo e bloco “Na época” |
-  | ListenBrainz | Primeiras impressões e popularidade das músicas, sem chave |
+  | ListenBrainz | Primeiras impressões; as faixas às vezes pedem token ([0022](decisoes/0022-faixas-populares-pedem-token.md)) |
 
   O Last.fm não entra na Fase 1.
 - **Erros (história 89):**
@@ -331,8 +345,10 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     | Tipo | Mensagem |
     | --- | --- |
     | `sem-rede` | “Sem internet. Mostrando o que já estava salvo.” |
-    | `fora` | “O <fonte> não respondeu. Tente de novo em alguns minutos.” |
+    | `fora` | “<fonte> não respondeu. Tente de novo em alguns minutos.” |
     | `limite` | “Muitas consultas seguidas. Aguarde alguns segundos.” |
+
+    Sem nada em cache, `sem-rede` não promete o que estava salvo: “Sem internet.” e, abaixo, “Este conteúdo ainda não foi salvo neste aparelho.”
 
 ### Termos
 
@@ -345,17 +361,25 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
 
 Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não sustenta uma busca fluida. Medido em 6 dez 2026, cada busca levou de 0,5 s a 1,2 s, e metade das tentativas voltou “servidor ocupado” (503), além do limite de 1 req/s. Por isso a busca tem duas camadas.
 
-- **Índice local (F1-4):**
-  - **Geração:** o script `scripts/gerar-indice.mjs` reaproveita a paginação do ranking do ListenBrainz de `scripts/levantamento-spotify.mjs` e gera `public/indice-busca-<AAAA-MM-DD>.json`.
-  - **Conteúdo:** até 1000 artistas e 1000 álbuns; as 1000 músicas entram na F1-15. Cada item tem MBID, nome, nome sem acentos, artista, ano e posição no ranking.
-  - **Atualização:** o dono do app roda o script de novo quando quiser.
-  - **Download:** o app baixa o arquivo na primeira busca, a partir de `import.meta.env.BASE_URL` (que funciona também em `/qa/`), e o guarda no banco do cache. Quando a data no nome do arquivo muda, a cópia guardada é trocada.
-  - **Alternativa:** se o ranking de artistas ou de músicas estiver bloqueado, o índice usa os álbuns e os artistas desses álbuns (ver Riscos).
+- **Índice local (F1-4; dados dos artistas na F1-5, [0016](decisoes/0016-dados-do-artista-no-indice.md)):**
+  - **Geração:** `node scripts/gerar-indice.mjs` gera `public/indice-busca-<AAAA-MM-DD>.json` e grava em `src/api/indice-atual.json` o nome desse arquivo, que o app importa no build; o índice da data anterior é apagado. A paginação do ranking e a nova tentativa ficam em `scripts/rede.ts`, as mesmas do levantamento de `scripts/levantamento-spotify.mjs`. Toda a rede acontece antes de qualquer escrita: com o ranking de álbuns bloqueado, nada é gravado. Com `--a-partir-do-atual`, o script parte do índice publicado em vez dos rankings: os mesmos artistas e álbuns, nas mesmas posições, com o nome sem acentos refeito e os dados dos artistas consultados de novo. Com `--so-musicas`, só as músicas são consultadas.
+  - **Álbuns:** os do ranking geral de álbuns do ListenBrainz que `tipoDeLancamento` classifica como disco de estúdio, com o tipo consultado no MusicBrainz em lotes de 100 (`release-group?query=rgid:A OR rgid:B …`). O script lê até 3000 posições do ranking para juntar 1000.
+  - **Conteúdo:** até 1000 artistas, 1000 álbuns e 1000 músicas (F1-15). O formato fica em `src/api/indice.ts`:
+    - artista: MBID, nome, nome sem acentos, posição no ranking e, quando a fonte tem o dado, país e tipo como o MusicBrainz os escreve (`GB`, `Group`), desambiguação e o nome do arquivo da foto no Commons;
+    - álbum: MBID, nome, nome sem acentos, crédito do artista, MBID do primeiro artista, ano do primeiro lançamento e posição no ranking de álbuns, contando os que não são de estúdio;
+    - música: MBID da gravação, nome, nome sem acentos, crédito e MBID do artista, título e MBID do álbum de origem, MBID da edição, posição no ranking de músicas e, se for o caso, a marca de regravação.
+  - **Músicas:** as do ranking geral do ListenBrainz, com as edições de cada gravação consultadas no MusicBrainz em lotes de 100 e as regras da [0031](decisoes/0031-aba-musicas.md). O ranking vai até a posição 1000, e as repetidas e as escondidas saem. Um lote recusado é pedido de novo no fim; sem o ranking, ficam as músicas do índice publicado.
+  - **Dados dos artistas:** país, tipo e desambiguação vêm da busca do MusicBrainz por `arid:`, em lotes de 100; a foto, do Wikidata, numa consulta SPARQL por lote de 50 (P434 → P18). Um lote que falha deixa só os artistas dele sem o dado, com um aviso.
+  - **Nome sem acentos:** `normalizar` (`src/dominio/texto.ts`), a mesma função que a busca aplica ao texto digitado.
+  - **Atualização:** o dono do app roda o script de novo quando quiser; sem o ListenBrainz, com `--a-partir-do-atual`.
+  - **Download:** o app baixa o arquivo na primeira busca, a partir de `import.meta.env.BASE_URL` (que funciona também em `/qa/`), pelo `cliente.obter`, e o guarda no banco do cache, sem prazo de validade. Quando a data no nome do arquivo muda, a cópia guardada é trocada. Sem rede, vale a cópia de uma versão anterior; sem nenhuma, a busca segue só com o MusicBrainz, sem erro. Antes da primeira geração, `indice-atual.json` tem `"arquivo": null`, e o app segue sem índice.
+  - **Alternativa:** se o ranking de artistas falhar (bloqueado pela verificação antirrobô ou fora do ar), o índice usa os artistas dos álbuns, cada um na posição do seu álbum mais bem colocado (ver Riscos).
 - **Camada local:** o índice e os itens do usuário. Os itens do usuário são:
   - artistas com jornada ou Quero ouvir;
-  - discos com escuta ou status;
-  - faixas com ♥;
-  - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado.
+  - discos com escuta, situação, Sua nota ou ♥;
+  - faixas com ♥ ([0025](decisoes/0025-listas-e-minhas-musicas.md)), na aba Músicas;
+  - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado. Cada um guarda o que a linha mostrava (nome, ano e artista ou país e tipo, foto), um por resultado, e a busca lembra os 100 mais recentes.
+  - Um item do usuário que também está no índice ganha os dados de lá (país, tipo, foto); um disco com registro mostra o ano e o artista do registro.
 - **Comparação tolerante:**
   - o texto é comparado em minúsculas, sem acentos e sem pontuação, casando pelo início das palavras;
   - aceita 1 erro (letra trocada, faltando, sobrando ou invertida) em termos de 4 a 7 letras, e 2 erros a partir de 8;
@@ -366,8 +390,10 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
   - as buscas antigas saem da fila;
   - trocar de aba consulta aquele tipo;
   - traz até 25 resultados, que entram abaixo dos locais sem deslocá-los, com linhas de esqueleto enquanto chegam;
-  - resultados com um MBID já mostrado são descartados.
-- **Abas:** Artistas (padrão) | Álbuns | Músicas (a partir da F1-15). Enter abre o primeiro resultado da aba ativa.
+  - enquanto ela não responde, um aviso acima do esqueleto diz “Buscando no MusicBrainz…”; depois de 6 s, “Está demorando. Os resultados locais continuam aqui.” O leitor de tela anuncia os dois;
+  - resultados com um MBID já mostrado são descartados;
+  - artistas de propósito especial do MusicBrainz (`[unknown]`, `[no artist]`, Various Artists e outros, que catalogam discos sem artista definido) ficam fora dos resultados.
+- **Abas:** Artistas (padrão) | Álbuns | Músicas. Enter abre o primeiro resultado da aba ativa.
 - **Ordem dos resultados:**
   1. itens do usuário;
   2. relevância: a nota `score` da busca do MusicBrainz e, para itens locais, a qualidade do casamento;
@@ -375,40 +401,46 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
 - **O que cada aba mostra:**
   - **Artistas:** foto ou iniciais, nome, país • tipo, desambiguação.
   - **Álbuns:** capa, nome, ano • artista; só discos originais. Clicar abre a página do álbum.
-  - **Músicas (F1-15, depois do marco):** as regras (agrupamento das gravações, álbum de origem, versões escondidas e ordem) são decididas no planejamento dessa entrega, com o app já em uso. Até lá, a aba não aparece.
+  - **Músicas (F1-15, [0031](decisoes/0031-aba-musicas.md)):** cada música uma vez, com a capa do álbum de origem, o nome e “álbum • artista”. Clicar abre o álbum na edição mais antiga, com a faixa destacada.
+    - Ficam escondidas as gravações ao vivo, remixes, demos e outras versões, e as de outro artista com o mesmo título e menos de 10% das escutas da mais ouvida.
+    - As regravações do próprio artista vêm depois das originais; entre iguais no casamento, a mais ouvida vem antes (escutas do ListenBrainz, num pedido só).
+    - O texto pode trazer o artista junto do título (“creep tlc”).
 - **Sem selo de faixa explícita:** o MusicBrainz não fornece esse dado.
 
 ### Regras de domínio
 
-Migradas do protótipo, com testes.
+Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge do protótipo, vale a [0015](decisoes/0015-regras-da-f1-3-que-divergem-do-prototipo.md).
 
 - **Tipo de lançamento:** usa a classificação do protótipo (`kindOf`): estúdio, EP, single, ao vivo, coletânea, trilha, remix, demo e outros.
   - Os tipos secundários do MusicBrainz têm precedência sobre o primário, nesta ordem: Live, Compilation, Soundtrack, Remix/DJ-mix, Demo.
   - Outros tipos secundários (Mixtape/Street, Interview, Spokenword) viram “outros”.
 - **Original × reedição:**
-  - A F1-3 migra o `reissueTag` sem mudança, com testes que travam o comportamento atual. Ele já serve para agrupar as reedições dentro do disco original na linha do tempo.
-  - A correção da pendência #2, que trata do aviso de link de reedição, entra como mudança própria antes da F1-9, a primeira entrega que mostra esse aviso. Foi o decidido em [0006](decisoes/0006-levantamento-links-do-spotify.md): corrigir “antes de ir para a interface”.
-  - Cada correção ganha um fixture real. A saída do levantamento 0006 (`scripts/saida/`) já tem os casos.
-- **Edição original de um álbum:** entre as edições com status Official (se não houver nenhuma, entre todas), a mais antiga sem marca de reedição; se nenhuma estiver sem marca, a mais antiga.
+  - Uma edição com “remaster” no texto é Remaster; com “deluxe”, “anniversary”, “edition” e afins, Edição especial. O texto é o título mais a desambiguação.
+  - Sem marca no texto, uma edição lançada mais de um ano depois do álbum é o **mesmo disco** se tiver o número de faixas de uma edição do lançamento, e Reedição se tiver faixas a mais ou a menos ([0020](decisoes/0020-original-e-reedicao.md)).
+  - Uma nova mixagem posterior (“2019 mix”, “Dolby Atmos mix”) é Edição especial.
+  - No seletor, a edição original é “Original”; o mesmo disco relançado leva o formato e o ano: “Original (digital, 2016)”.
+- **Edição original de um álbum:** entre as edições com status Official (se não houver nenhuma, entre todas) e sem marca de reedição, a que tem a data do primeiro lançamento do álbum; sem ela, a mais antiga. Se nenhuma estiver sem marca, a mais antiga de todas ([0024](decisoes/0024-pagina-do-album.md)).
   - Empate de data: vence a que tem link do Spotify, depois a ordem do MusicBrainz.
-  - Edições repetidas (mesmo título, desambiguação, ano e link) contam uma vez.
-  - O seletor mostra até 30 edições.
+  - O seletor junta edições equivalentes: o mesmo disco, por formato e número de faixas; as outras, também por ano. Links diferentes do Spotify nunca se juntam.
+  - O seletor agrupa as opções (Originais, Remasters, Reedições, Edições especiais) e marca com “sem link” as que o botão não teria como abrir, pela mesma regra dele.
+  - O seletor mostra até 30 opções. A original, a preferida e as que têm link ficam sempre.
 - **Datas:**
   - Datas parciais completam para o primeiro dia: “1997” vale 1997-01-01.
   - Empate de data: título em ordem alfabética.
   - Discos sem data ficam no fim e contam no total do modo.
   - Discos ainda não lançados não contam no total e não viram próximo disco.
-  - A discografia carrega até 600 álbuns por artista (6 páginas).
+  - A discografia carrega até 600 álbuns por artista (6 páginas), só os que têm edição oficial ou sem status ([0023](decisoes/0023-so-lancamentos-oficiais.md)).
 - **Modos da jornada:** Essencial = estúdio; Completo = estúdio + EP + ao vivo; Arqueólogo = todos os tipos.
 - **Progresso:** discos do modo com escuta ÷ total de discos do modo.
-- **Próximo disco:** o mais antigo do modo sem escuta e sem os marcadores Abandonado ou Arquivado. Os pulados continuam no total do modo.
+- **Próximo disco:** o mais antigo do modo sem escuta e fora da situação Abandonado ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)). Os pulados continuam no total do modo.
 - **Link do Spotify:**
-  - **Normalização:** pela regra do protótipo (`cleanSpotify`). Ela aceita `open.spotify.com/album/…`, com ou sem `intl-xx`, e `spotify:album:…`, ignora parâmetros como `?si=` e devolve sempre `https://open.spotify.com/album/<id>`. Um link inválido não é aceito.
+  - **Normalização:** pela regra do protótipo (`cleanSpotify`). Ela aceita `open.spotify.com/album/…`, com ou sem `intl-xx`, e `spotify:album:…`, ignora parâmetros como `?si=` e devolve sempre `https://open.spotify.com/album/<id>`. Um link inválido não é aceito, e um que o MusicBrainz marca como encerrado não conta.
   - **Escolha do botão, nesta ordem:**
     1. o link colado para a edição exibida;
     2. o link do MusicBrainz da edição exibida;
-    3. se a edição exibida for a original e não tiver link, o da edição mais antiga que tiver, com aviso de qual edição é.
+    3. se a edição exibida for a original e não tiver link, o da edição mais antiga com link que seja o mesmo disco, sem aviso; sem nenhuma, o da edição mais antiga que tiver, com aviso de qual edição é ([0020](decisoes/0020-original-e-reedicao.md)).
   - O link colado fica guardado por edição.
+  - A edição preferida e o link colado valem em todo botão Ouvir no Spotify: no álbum, no Início e na jornada.
   - O botão nunca gera link de busca do Spotify.
 - **Nota da crítica:**
   - Cada nota vira um valor de 0 a 100 pela regra do protótipo (`normScore`). O sinal de menos Unicode (“−”) vira “-” antes da conversão, e resultados inválidos são descartados.
@@ -431,17 +463,17 @@ Migradas do protótipo, com testes.
 
 | Tabela | Chave | Campos |
 | --- | --- | --- |
-| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0 a 5 em passos de 0,5, ou ausente), `resenha` (ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
-| `jornadas` | `artistaId` | `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `proximo` (retrato do próximo disco), `criadoEm`, `alteradoEm` |
-| `biblioteca` | `albumId` | `status` (`quero-ouvir`, `ouvindo` ou ausente), `marcadores` (lista com `prioridade`, `abandonado`, `arquivado`, `favorito`), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `jornadas` | `artistaId` | `nome` (do artista), `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `discos` (a lista do artista: id, título, data e tipo), `criadoEm`, `alteradoEm` |
+| `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |
 | `listas` | `id` (UUID) | `nome`, `criadoEm`, `alteradoEm` |
-| `itensLista` | `id` (UUID) | `listaId`, `gravacaoId`, `albumId`, `retrato` (faixa), `criadoEm` (define a ordem de inclusão) |
+| `itensLista` | `id` (UUID) | `listaId`, `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` (define a ordem de inclusão) |
 | `artistasQueroOuvir` | `artistaId` | `retrato` (nome do artista), `criadoEm` |
 | `linksSpotify` | `edicaoId` | `albumId`, `url`, `criadoEm` |
 | `revelacoes` | `alvo` (`disco:<id>` ou `artista:<id>`) | `criadoEm` |
 | `buscasAbertas` | `id` (UUID) | `tipo` (`artista`, `album` ou `musica`), `alvoId`, `retrato`, `criadoEm` |
-| `configuracoes` | `chave` | `valor`: `sempreMostrarCritica`, `ultimaExportacao`, `lembreteAdiadoAte`, `persistencia` |
+| `configuracoes` | `chave` | `valor`: `sempreMostrarCritica`, `ultimaExportacao`, `lembreteAdiadoAte`, `persistencia`, `avisoDeArmazenamento`, `visaoDaBiblioteca` (`grade` ou `lista`, a partir da F1-10) |
 
 **Identificadores e datas**
 - Registros que podem se repetir (escutas, favoritas, listas, itens de lista, buscas abertas) usam UUID (`crypto.randomUUID()`).
@@ -451,34 +483,36 @@ Migradas do protótipo, com testes.
 - Excluir apaga o registro. Marcas de exclusão, necessárias para juntar dados de vários aparelhos, ficam para a Fase 8.
 
 **Retratos**
-- **Retrato de álbum:** título, artista, `artistaId`, ano original e `albumId`. A capa vem do Cover Art Archive pelo release group.
-- **Retrato de faixa:** título, posição e o retrato do álbum.
+- **Retrato de álbum:** título, artista, `artistaId`, ano original, `data` do primeiro lançamento (a partir da F1-9b; sem ela, vale o ano ([0025](decisoes/0025-listas-e-minhas-musicas.md))) e `albumId`. A capa vem do Cover Art Archive pelo release group.
+- **Retrato de faixa:** título, posição (disco e faixa, como “2.5”) e o retrato do álbum.
 - São cópias para exibir sem rede, gravadas quando o registro é criado e atualizadas sempre que o app recarrega o álbum. A fonte continua sendo o MusicBrainz, e vale o dado mais novo.
-- O retrato do próximo disco da jornada é recalculado ao registrar uma escuta e ao recarregar a discografia. Assim o “Continuar de onde parei” do Início não depende da rede.
+- A jornada guarda a lista de discos do artista, atualizada ao recarregar a discografia. O próximo disco e o progresso são calculados na leitura, com as escutas e as situações do momento. Assim o “Continue sua jornada” do Início não depende da rede ([0021](decisoes/0021-jornada-na-f1-8.md)).
 
 **♥**
 - o ♥ fica na gravação clicada, com o álbum e a edição;
 - aparece em qualquer edição que tenha a mesma gravação;
 - sem gravação em comum, casa pelo título normalizado dentro do álbum: minúsculas, sem acentos e sem sufixos como “- Remastered 2011” ou “(Remaster)”;
 - Minhas Músicas mostra todos os ♥, inclusive os de faixas bônus;
-- itens de lista usam a mesma chave.
+- itens de lista usam a mesma regra, e por ela uma faixa entra uma vez só em cada lista.
 
 **Nota e escutas**
 - A nota vai de 0 a 5 em meias estrelas (11 valores). Zero é nota válida; “sem nota” é a ausência de nota.
-- A nota atual de um álbum é a da escuta mais recente que tem nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
+- Sua nota é a opinião de agora, guardada no álbum (`biblioteca.nota`), e muda no toque das estrelas. Cada escuta tem a nota daquele dia.
+- Salvar a escuta mais recente com nota também põe essa nota em Sua nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
+- A nota média do artista é a média de Sua nota nos discos dele que têm nota.
 - A data de uma escuta é um dia e não pode ser no futuro.
-- Marcar como ouvido um disco que já está Ouvido abre a escuta existente para edição. Re-escutas ficam para depois.
+- Registrar de novo um disco Ouvido cria uma reescuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 
-**Status e marcadores** (ver [0009](decisoes/0009-status-e-marcadores.md))
-- O status guardado é Quero ouvir ou Ouvindo. Ouvido é calculado: um álbum com pelo menos uma escuta é Ouvido, e isso vence o status guardado. Apagar a última escuta devolve o status guardado.
-- Os marcadores são combináveis.
-- Um álbum está na Biblioteca quando tem status, marcador ou escuta.
+**Situação e ♥ do álbum** (ver [0013](decisoes/0013-regras-que-mudaram-no-mockup.md) e [0019](decisoes/0019-registro-na-f1-7.md), que substituem a [0009](decisoes/0009-status-e-marcadores.md))
+- A situação guardada é Quero ouvir, Ouvindo ou Abandonado. Ouvido é calculado: um álbum com pelo menos uma escuta é Ouvido, e isso vence a situação guardada. Apagar a última escuta devolve a situação guardada.
+- O ♥ do álbum é independente da situação e das escutas.
+- Um álbum está na Biblioteca quando tem situação, ♥, Sua nota ou escuta.
 
-**Desfazer:** marcar como ouvido, dar ♥ e dar nota mostram um aviso com “Desfazer” por 5 segundos.
+**Desfazer:** salvar e apagar escuta, dar ♥ e dar nota mostram um aviso com “Desfazer” por 6 segundos, com o tempo parado enquanto o mouse ou o foco estão nele (DESIGN.md, Aviso com Desfazer).
 
 **Armazenamento persistente:** o app pede ao navegador na primeira gravação. Se o navegador recusar, as Configurações mostram um aviso.
 
-**Lembrete de backup (F1-14):** quando a última exportação tiver mais de 30 dias e houver registros novos desde então, aparece no Início uma faixa discreta com “Exportar agora” e “Depois”. “Depois” adia o lembrete por 7 dias.
+**Lembrete de backup (F1-14):** quando a última exportação tiver mais de 30 dias e houver registros novos desde então (sem nenhuma exportação, 30 dias depois do primeiro registro, [0030](decisoes/0030-diario-e-importacao.md)), aparece no Início uma faixa discreta com “Exportar agora” e “Depois”. “Depois” adia o lembrete por 7 dias.
 
 **Backup**
 - **Formato:** `{ "formato": "discoteca-backup", "versao": 1, "exportadoEm": "<ISO 8601>", "dados": { "<tabela>": [ … ] } }`. Inclui todas as tabelas acima e nunca o cache.
@@ -488,7 +522,7 @@ Migradas do protótipo, com testes.
   1. escolher o arquivo;
   2. validar o arquivo inteiro (formato, versão conhecida, campos e tipos de cada tabela). Se algo falhar, o app para com uma mensagem, sem tocar nos dados;
   3. confirmar;
-  4. baixar automaticamente o backup do estado atual;
+  4. baixar automaticamente o backup do estado atual, se houver registros ([0030](decisoes/0030-diario-e-importacao.md));
   5. substituir tudo numa única transação.
 
 **Migrações:** cada mudança de esquema é uma nova versão do Dexie, com teste, a partir da F1-7. O banco começa vazio: não há importação dos dados do protótipo.
@@ -497,27 +531,26 @@ Migradas do protótipo, com testes.
 
 Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/0010-decisoes-da-revisao-da-fase-1.md).
 
-- **O que fica oculto:** a lista é fechada. De um disco: notas da crítica, prêmios, estudo e bloco “Na época”. De um artista: a bio.
+- **O que fica oculto:** a lista é fechada. De um disco: notas da crítica, prêmios, estudo e bloco “Na época”. A bio do artista não fica oculta: fica na aba Biografia, que só abre quando o usuário escolhe ([0017](decisoes/0017-pagina-do-artista.md)).
 - **Quando o disco libera:** o conteúdo do disco aparece quando o álbum é Ouvido. Ao registrar uma escuta, com nota ou sem, aparece a revelação: você × crítica, prêmios e o bloco “Na época”, com link para o estudo completo.
-- **Quando a bio libera:** na primeira escuta de qualquer disco do artista. Antes disso, quem cai na Visão geral vê a ficha (origem, início, integrantes, gêneros) e o botão “Revelar bio”.
 - **Como revelar antes:**
-  - o botão “Revelar”, no item, pede confirmação num pop-up, vale só para aquele disco ou artista e a revelação fica guardada em `revelacoes`;
+  - o botão “Revelar”, no item, pede confirmação num pop-up, vale só para aquele disco e a revelação fica guardada em `revelacoes`;
   - a configuração “Sempre mostrar a crítica” libera tudo.
 - **Bloco “Na época”, em partes. Cada parte some sem erro se faltar o dado:**
   - **Contexto:** o primeiro parágrafo da parte “Contexto” do estudo; sem essa parte, o primeiro parágrafo do artigo.
   - **Ano de lançamento.**
-  - **Formação na data do disco:** pelas relações de integrante do MusicBrainz, com datas. Integrantes sem datas ficam fora da formação e da comparação.
+  - **Formação na data do disco:** pelas relações de integrante do MusicBrainz, com datas. Integrantes sem datas ficam fora da formação e da comparação, salvo os marcados como originais, que contam desde o começo ([0028](decisoes/0028-estudo-e-na-epoca.md)).
   - **O que mudou desde o disco anterior:** anos de intervalo, quem entrou e quem saiu. O disco anterior é o anterior no modo da jornada; sem jornada, o álbum de estúdio anterior.
 
 ### Estudo do disco (F1-12)
 
-- **Artigo:** achado pelo Wikidata do release group, pelo link do MusicBrainz para o Wikidata ou pela propriedade P436. Usa o artigo em português; se não houver, o em inglês, com o aviso “em inglês”.
+- **Artigo:** achado pelo Wikidata do release group, pela propriedade P436 ([0028](decisoes/0028-estudo-e-na-epoca.md)). Usa o artigo em português; se não houver, o em inglês, com o aviso “em inglês”.
 - **Texto:** vem da API de extratos da Wikipedia, em texto puro com os títulos de seção. Nenhum HTML do artigo é inserido na página, o que resolve o risco de XSS.
 - **Seções:** os títulos são comparados sem acentos e sem maiúsculas, pelo início.
 
   | Parte | Títulos em português | Títulos em inglês |
   | --- | --- | --- |
-  | Contexto | Antecedentes, Contexto, Histórico, Concepção | Background, History, Conception |
+  | Contexto | Antecedentes, Contexto, Histórico, História, Concepção | Background, History, Conception |
   | Gravação | Gravação, Produção, Composição | Recording, Production, Composition, Writing |
   | Recepção | Recepção, Recepção crítica, Lançamento | Reception, Critical reception, Release |
   | Legado | Legado, Impacto, Influência | Legacy, Impact, Influence |
@@ -528,44 +561,47 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - A consulta reaproveita a do protótipo: P444 para notas, prêmios ganhos e indicações.
   - Uma indicação some quando o mesmo prêmio foi ganho.
   - Uma nota repetida da mesma fonte conta uma vez.
+  - Uma nota sem escala usa a da fonte, quando conhecida ([0027](decisoes/0027-critica-depois-da-escuta.md)).
 
 ### Telas
 
 - **Início:**
   - a busca, com o menu de resultados em abas;
-  - “Continuar de onde parei”: o retrato do próximo disco de cada jornada;
-  - a fileira Quero ouvir: discos e artistas, com Prioridade primeiro;
+  - “Continue sua jornada”: o próximo disco de cada jornada em andamento; as completas ficam numa lista abaixo ([0021](decisoes/0021-jornada-na-f1-8.md));
+  - a fileira Quero ouvir: discos e artistas juntos, os mexidos por último primeiro, seis à vista e um botão que mostra o resto;
   - o lembrete de backup, quando for o caso.
 - **Artista:**
-  - cabeçalho fixo com foto, nome, nota média e progresso;
-  - três abas, nesta ordem: Jornada (primeira e em destaque), Discografia e Visão geral;
-  - a aba aberta ao entrar depende de haver jornada (histórias 18 e 19).
-- **Álbum:** capa, data original, tipo, seletor de edição, botão do Spotify, botão “Ouvindo agora”, ouvido com data, nota, resenha, status e marcadores, e faixas com ♥ e +. Depois de ouvido, ou revelado: você × crítica, prêmios, “Na época” e estudo.
-- **Biblioteca:**
-  - álbuns em grade de capas ou lista;
-  - filtros por status (Quero ouvir, Ouvindo, Ouvido) e por marcador, com contagem e combinados com “e”;
-  - ordenação por última escuta, nota, artista ou ano, com os itens sem nota ou sem escuta no fim;
-  - os arquivados só aparecem no filtro próprio.
+  - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas;
+  - quatro abas, nesta ordem: Visão geral, Discografia, Jornada (a partir da F1-8) e Biografia;
+  - abre sempre na Visão geral ([0017](decisoes/0017-pagina-do-artista.md)).
+- **Álbum** ([0024](decisoes/0024-pagina-do-album.md)): capa, data original, tipo, seletor de edição com Ouvir no Spotify ao lado, situação, ♥, Sua nota, histórico de escutas, jornada lateral, e faixas com ♥ e + (F1-9b). A partir da F1-11 e da F1-12, depois de ouvido ou revelado: você × crítica, prêmios, “Na época” e estudo.
+- **Biblioteca** ([0026](decisoes/0026-biblioteca.md)): mostra e abre; quem registra é o Álbum.
+  - álbuns em grade de capas ou lista, com a situação, Sua nota e o ♥; a escolha entre as duas fica guardada;
+  - filtros com contagem: uma situação de cada vez (Quero ouvir, Ouvindo, Ouvido ou Abandonado), combinada com o ♥;
+  - ordenação por última escuta (a inicial), nota, artista ou ano, com os itens sem nota ou sem escuta no fim;
+  - filtros e ordem ficam no endereço.
 - **Ouvindo agora:**
-  - aberta pelo botão na página do álbum, mostra aquele disco e não muda nenhum status;
+  - a entrada é um link no título de Faixas, no Álbum ([0029](decisoes/0029-ouvindo-agora.md)); mostra aquele disco e não muda nenhum status;
   - capa, faixas grandes com ♥, link do Spotify e “Terminei”, que abre nota e resenha;
   - a tela fica acesa via Wake Lock, quando o navegador suporta;
   - não tem tocador nem controle do Spotify.
-- **Minhas Músicas:**
+- **Minhas Músicas** ([0025](decisoes/0025-listas-e-minhas-musicas.md)): um link no topo, com as abas Favoritas e Listas. Em Favoritas:
   - todos os ♥, agrupados por artista em ordem alfabética;
   - dentro de cada artista, na ordem de lançamento dos álbuns e de posição das faixas;
+  - tocar numa faixa abre o álbum na edição em que ela foi guardada, com a faixa destacada;
+  - o + ao lado de cada faixa, como no Álbum;
   - botão para copiar a lista como “Artista — Faixa”.
-- **Listas:** só listas de faixas, na ordem de inclusão. Dá para criar, renomear, apagar e remover itens.
-- **Diário:** escutas por data, filtro por ano e distribuição das 11 notas no ano. Cada escuta pode ser editada ou apagada.
+- **Listas:** a segunda aba de Minhas Músicas; cada lista tem a sua tela. As listas aparecem em ordem alfabética, aqui e no menu do +. Só listas de faixas, na ordem de inclusão. Dá para criar, renomear, apagar, remover itens e copiar como “Artista — Faixa”. O nome tem de 1 a 60 caracteres e pode se repetir.
+- **Diário** ([0030](decisoes/0030-diario-e-importacao.md)): escutas por data, agrupadas por mês, filtro por ano e distribuição das 11 notas no ano. Cada escuta pode ser editada ou apagada.
 - **Configurações:**
   - exportar e importar o backup;
-  - “Sempre mostrar a crítica”, que vale para discos e bios;
+  - “Sempre mostrar a crítica”, que vale para todos os discos;
   - o aviso de armazenamento não persistente, quando houver.
 
 ### Visual
 
 - **Referências:** o Musicboard inspira as páginas de artista e de álbum. O Letterboxd inspira o Início, o Diário e a forma de avaliar (estrelas grandes, resenha curta). A inspiração é de estrutura e sensação, sem copiar marca nem cores.
-- **Documento de design:** o `/impeccable` registra a direção em `DESIGN.md`, na raiz do repositório, antes da F1-5. O protótipo deixa de ser referência visual, e o layout da F1-1 é provisório. Cada tela nova passa pelo `/impeccable critique`.
+- **Documento de design:** a direção visual está em `DESIGN.md`, na raiz do repositório, e os tokens em `src/index.css` (issue #6, decisão [0012](decisoes/0012-mockup-da-direcao-visual.md)). O protótipo não é referência visual. Cada tela nova segue o `DESIGN.md` e passa pelo `/impeccable critique`.
 
 ## Decisões de teste
 
@@ -581,10 +617,10 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
      - filtros e contagens da Biblioteca;
      - importar e exportar.
   2. **Regras de domínio:** funções puras testadas por entrada e saída. Cobre:
-     - status calculado a partir das escutas;
+     - situação Ouvido calculada a partir das escutas;
      - formação na data do disco e mudanças desde o anterior;
      - ordenação dos resultados de busca (e agrupamento das músicas, a partir da F1-15);
-     - álbum de origem de uma música (F1-15);
+     - agrupamento, ordem e álbum de origem das músicas;
      - comparação tolerante;
      - tipo de lançamento;
      - original × reedição;
@@ -601,10 +637,24 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - títulos de seção em português e em inglês caem na parte certa, e o resto vai para “Mais”;
   - um ♥ dado numa edição aparece em outra que tenha a mesma gravação;
   - o “Na época” com dados parciais mostra só o que tem.
-- **Playwright:** um fluxo completo (buscar artista → começar jornada → marcar como ouvido → ver o próximo disco), rodado localmente antes de promover `qa → main`.
+- **Playwright:** um fluxo completo (buscar artista → começar jornada → marcar como ouvido → ver o próximo disco), rodado localmente antes de abrir o PR de cada entrega e de promover `qa → main`.
 - **Integração contínua:** os testes rodam em cada pull request pelo GitHub Actions.
 
 ## Notas
 
-- **Pendência: regra original × reedição.** Muitos discos anteriores ao streaming só têm link do Spotify numa edição digital lançada anos depois. No MusicBrainz, o *OK Computer* tem link só nas edições de 2016 e 2017. A regra atual marca essas edições como “Reedição” por data, e o app avisaria que o link aponta para uma reedição quando provavelmente é o mesmo disco. O levantamento dos 1000 álbuns mais ouvidos do ListenBrainz ([0006](decisoes/0006-levantamento-links-do-spotify.md)) mostrou que isso afeta 21,7% deles (37% do top 100); só 3,1% não têm link nenhum. A correção é a issue [#2](https://github.com/VictorBrLima/discoteca/issues/2) (`pendência`), a resolver antes da F1-9.
+- **Pendências da crítica da busca (F1-5, 16 dez 2026).** O `/impeccable critique` da busca e do Início deu 26/40. A F1-5 corrigiu os quatro achados P1 (menu fora da tela, disco longe do título, Início sem ação, carregamento sem aviso) e o filtro dos artistas de propósito especial. Ficam para as próximas entregas: dica útil no menu sem texto; abas ligadas à lista para o leitor de tela (`tabpanel`); “Tentar de novo” na faixa de erro; botão de limpar o campo; no celular, o topo que some ao rolar, campo de 44px e menu acima do teclado; aviso de lançamento futuro e homônimos na aba Álbuns; atalho `/` para a busca; iniciais em tons da paleta; frase do Início que diga “diário”; título da página do artista sem “Carregando…”; caminho no “Nada encontrado”; texto de 13px no topo fora da escala. O relatório completo fica em `.impeccable/critique/`.
+- **Pendências da crítica da página do artista (F1-6, 16 dez 2026).** O `/impeccable critique` deu 28/40, sem achados P0 ou P1. A F1-6 corrigiu os oito P2: índice “Nesta página” e “Voltar ao topo” na Biografia, com o texto em 60ch; tabela da Discografia mais estreita até as colunas da F1-7; número da carreira na grade da Visão geral; grade de colunas automáticas entre 761 e 1180px; links da Ficha em Ouvir e Redes; resumo dos discos de estúdio na faixa, com menos espaço vertical; alvos de 24px nos links de lista. Ficam para as próximas entregas: capa gerada enquanto a capa real carrega (hoje, um quadrado vazio); gêneros do MusicBrainz em inglês e minúsculas, até 4 e com inicial maiúscula; dica nos chips menos óbvios (Outros, Demos); `text-wrap: balance` nos subtítulos da Biografia; `tabIndex` dos painéis das abas, que soma uma parada de Tab. O relatório completo fica em `.impeccable/critique/`.
+- **Pendências da revisão de código da F1-6 (17 dez 2026).** A discografia acima de 600 lançamentos: o MusicBrainz não os entrega em ordem de data, então um álbum de estúdio pode ficar de fora e mudar a numeração; o aviso já diz isso, e a solução é pedir primeiro os álbuns (`type=album`) e depois o resto.
+- **Pendências da crítica da Jornada (F1-8, 19 dez 2026).** O `/impeccable critique` deu 29/40, com 24 achados. A F1-8 corrigiu os quatro P1 e mais sete: só lançamentos oficiais ([0023](decisoes/0023-so-lancamentos-oficiais.md)), link do disco seguinte já pronto, jornadas completas no Início, um botão do Spotify só na aba Jornada, Desfazer na troca de modo, “Pular a linha do tempo” antes das setas, linha do tempo da jornada completa aberta no fim, Primeiras impressões escondidas no fim e área de toque de “Buscar de novo”. Ficam para as próximas entregas:
+  - **P2:** marcar como ouvido no card do Início (hoje são quatro passos; o DESIGN.md pede um botão só, a decidir); explicar o modo Arqueólogo com um exemplo; legenda dos sulcos para quem enxerga; avisos fixos (Desfazer e armazenamento) que cobrem botões; “Disco N de M”, que muda de sentido com o modo.
+  - **P3:** “Mostrar as 4 jornadas” que esconde um card só; Parar, que volta o modo para Essencial; paradas do Tab antes do card na aba Jornada; Início com uma jornada só, que melhora com Quero ouvir (F1-10); alturas diferentes dos cards a 1100px. O texto de disco sem link ganha o “colar link” na F1-9.
+  - Não testado: leitor de tela e celular de verdade. O relatório completo fica em `.impeccable/critique/`.
+- **Pendências da crítica da página do álbum (F1-9a, 20 dez 2026).** O `/impeccable critique` deu 29/40, com 22 achados, sem P0 nem P1. A F1-9a corrigiu os oito P2 e seis P3: faixas antes do histórico no celular; um aviso de ♥ de faixa por vez; a primeira seta do teclado, que salvava nota 0; seletor agrupado, com rótulo e com as edições sem link marcadas; erro do link com ícone e borda; situação do cabeçalho sem cara de botão; números da jornada uma vez só; alvos de 44px. Ficam para as próximas entregas oito P3: botão “Ver suas escutas” num disco Ouvido; “Pular a jornada” mais cedo no Tab; `max-[760px]` e `max-[1000px]`, que não incluem 760 e 1000 como o DESIGN.md diz; cor própria do botão Guardar do link; ano repetido no resumo; espaço vazio da faixa sem jornada; mais presença para Sua nota; título longo, que ocupa oito linhas a 320px. O relatório completo fica em `.impeccable/critique/`.
+- **Pendência da revisão de código da F1-9a (20 dez 2026).** No seletor, duas edições com a mesma marca, formato, ano e número de faixas, mas com links diferentes do Spotify, ficariam com o mesmo nome. Nenhum dos discos gravados tem o caso; se aparecer, o nome ganha um desempate, como o país ou o mês.
+- **Pendência das coletâneas de vários artistas (F1-9b, 20 dez 2026).** O app guarda o artista creditado no álbum, não o da faixa. Em Minhas Músicas e nas listas, uma faixa de uma coletânea fica no grupo desse crédito, e o texto copiado sai com ele (“Various Artists — Faixa”). Corrigir pede o crédito de cada faixa ao MusicBrainz e um campo novo no retrato da faixa.
+- **Pendências da revisão de código da F1-8 (19 dez 2026).** A revisão corrigiu o Desfazer da troca de modo, que devolvia uma lista de discos antiga. Ficam:
+  - **F1-9 (feito):** o link colado e a edição preferida valem também no botão do Início, do cabeçalho do artista e da aba Jornada (`OuvirNoSpotify`).
+  - **F1-14:** a importação do backup precisa conferir o formato de cada jornada (a lista `discos`): uma jornada sem ela derruba o Início.
+  - **Sem entrega definida:** com o app aberto na virada do dia, “Ainda não lançado”, o total e o próximo disco só se atualizam no próximo registro ou ao reabrir a tela.
+- **Pendências da crítica do registro na Discografia (F1-7, 18 dez 2026).** O `/impeccable critique` deu 25/40, com 22 achados. A F1-7 corrigiu o P1, os dez P2 e quatro P3. Ficam para as próximas entregas sete P3: estrelas vazias mais discretas na tabela; anel de foco em volta do painel inteiro das abas (junto com o `tabIndex` da lista da F1-6); rótulo “Ouvido: registrar a escuta”, que mistura estado e ação; registrar vários discos de uma vez; título grande demais em Configurações; situação e nota sem rótulo visível na linha do celular; contador da resenha anunciado ao leitor de tela ao passar de 280 caracteres. Falta também testar o registro no Safari e no Firefox; até aqui, só no Chrome. O relatório completo fica em `.impeccable/critique/`.
 - **Gestão:** decisões fechadas viram notas curtas em `docs/decisoes/`. Pendências e entregas viram issues no GitHub, com as etiquetas `pendência` e `fase-1`. As entregas foram criadas pelo `/to-tickets` em 6 dez 2026, a partir da tabela de Escopo e entrega (issues #3 a #19).

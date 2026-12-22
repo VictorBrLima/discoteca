@@ -1,0 +1,209 @@
+// Ícones desenhados no mockup do Selo do vinil (DESIGN.md, Icon): 24px de
+// caixa, traço de 1,6. Decorativos: quem os usa dá o nome acessível.
+
+import type { ReactNode } from 'react'
+
+function Icone({
+  children,
+  className = 'size-5',
+  preenchido = false,
+}: {
+  children: ReactNode
+  className?: string
+  preenchido?: boolean
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      className={`flex-none ${preenchido ? 'fill-current' : 'fill-none'} stroke-current ${className}`}
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  )
+}
+
+export const CAMINHO_DA_ESTRELA =
+  'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z'
+
+export function IconeCoracao({
+  marcado,
+  className,
+}: {
+  marcado: boolean
+  className?: string
+}) {
+  return (
+    <Icone className={className} preenchido={marcado}>
+      <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" />
+    </Icone>
+  )
+}
+
+/** O triângulo de tocar, cheio. */
+export function IconeTocar({ className }: { className?: string }) {
+  return (
+    <Icone className={className} preenchido>
+      <path d="M8 5.5v13l10.5-6.5z" />
+    </Icone>
+  )
+}
+
+export function IconeMais({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </Icone>
+  )
+}
+
+/** A faixa já está em alguma lista: a forma muda, e não só a cor. */
+export function IconeNaLista({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="12" cy="12" r="8.5" className="fill-current" />
+      <path d="M8.3 12.3l2.5 2.5 4.9-5.3" className="stroke-fundo" />
+    </Icone>
+  )
+}
+
+export function IconeNovamente({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" />
+    </Icone>
+  )
+}
+
+export function IconeEditar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4.5 19.5l1-4L15.7 5.3a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.5 18.5z" />
+    </Icone>
+  )
+}
+
+export function IconeAbrir({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </Icone>
+  )
+}
+
+export function IconeVisto({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Icone>
+  )
+}
+
+export function IconeFechar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+    </Icone>
+  )
+}
+
+/** Duas folhas, uma atrás da outra. */
+export function IconeCopiar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="1.5" />
+      <path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" />
+    </Icone>
+  )
+}
+
+export function IconeCadeado({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="5" y="10.5" width="14" height="10" rx="1.5" />
+      <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" />
+    </Icone>
+  )
+}
+
+/** Um calendário com um dia marcado: o Diário. */
+export function IconeDiario({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="4" y="5.5" width="16" height="15" rx="1.5" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8.5 14.5h3" />
+    </Icone>
+  )
+}
+
+/** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
+export function IconeBiblioteca({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4.5 4.5v15M8.5 4.5v15M12.5 4.5v15M16 5.5l4 14" />
+    </Icone>
+  )
+}
+
+export function IconeGrade({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <rect x="4.5" y="4.5" width="6" height="6" rx="1" />
+      <rect x="13.5" y="4.5" width="6" height="6" rx="1" />
+      <rect x="4.5" y="13.5" width="6" height="6" rx="1" />
+      <rect x="13.5" y="13.5" width="6" height="6" rx="1" />
+    </Icone>
+  )
+}
+
+export function IconeLista({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M9 6.5h10.5M9 12h10.5M9 17.5h10.5M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />
+    </Icone>
+  )
+}
+
+/** Duas colcheias ligadas: Minhas Músicas, no topo do celular. */
+export function IconeMusica({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M9.5 17.5V6l10-2v11.5" />
+      <circle cx="7" cy="17.5" r="2.5" />
+      <circle cx="17" cy="15.5" r="2.5" />
+    </Icone>
+  )
+}
+
+/** Seta para a esquerda; para a direita, gire 180°. */
+export function IconeSeta({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="m15 18-6-6 6-6" />
+    </Icone>
+  )
+}
+
+/** Engrenagem das Configurações (desenho do Lucide, licença ISC). */
+export function IconeEngrenagem({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </Icone>
+  )
+}
+
+/** O alerta das faixas de aviso: um círculo com o ponto de exclamação. */
+export function IconeAlerta({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5M12 16.5v.01" />
+    </Icone>
+  )
+}

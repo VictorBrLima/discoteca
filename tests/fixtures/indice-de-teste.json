@@ -1,0 +1,122 @@
+{
+  "versao": "2026-12-16",
+  "artistas": [
+    {
+      "mbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+      "nome": "Radiohead",
+      "nomeSemAcentos": "radiohead",
+      "posicao": 1,
+      "pais": "GB",
+      "tipo": "Group",
+      "foto": "RadioheadO2211125 composite.jpg"
+    },
+    {
+      "mbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+      "nome": "Nirvana",
+      "nomeSemAcentos": "nirvana",
+      "posicao": 12,
+      "pais": "US",
+      "tipo": "Group",
+      "desambiguacao": "1980s–1990s US grunge band",
+      "foto": "Nirvana around 1992.jpg"
+    },
+    {
+      "mbid": "73e5e69d-3554-40d8-8516-00cb38737a1c",
+      "nome": "Rihanna",
+      "nomeSemAcentos": "rihanna",
+      "posicao": 35,
+      "pais": "US",
+      "tipo": "Person",
+      "desambiguacao": "Barbadian R&B/pop singer",
+      "foto": "Rihanna visits U.S. Embassy in Barbados 2024 (cropped).jpg"
+    },
+    {
+      "mbid": "b2d122f9-eadb-4930-a196-8f221eeb0c66",
+      "nome": "Rammstein",
+      "nomeSemAcentos": "rammstein",
+      "posicao": 50,
+      "pais": "DE",
+      "tipo": "Group",
+      "foto": "Rammstein at Wacken Open Air 2013 06.jpg"
+    },
+    {
+      "mbid": "859d0860-d480-4efd-970c-c05d5f1776b8",
+      "nome": "Beyoncé",
+      "nomeSemAcentos": "beyonce",
+      "posicao": 99,
+      "pais": "US",
+      "tipo": "Person",
+      "foto": "Beyoncé - Tottenham Hotspur Stadium - 1st June 2023 (10 of 118) (52946364598) (best crop).jpg"
+    },
+    {
+      "mbid": "3ab2ee23-1c2f-458c-9c8c-ca4844729120",
+      "nome": "MØ",
+      "nomeSemAcentos": "mo",
+      "posicao": 724,
+      "pais": "DK",
+      "tipo": "Person",
+      "desambiguacao": "Danish singer",
+      "foto": "Danish singer MØ.jpg"
+    }
+  ],
+  "albuns": [
+    {
+      "mbid": "b1392450-e666-3926-a536-22c65f834433",
+      "nome": "OK Computer",
+      "nomeSemAcentos": "ok computer",
+      "artista": "Radiohead",
+      "artistaMbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+      "ano": 1997,
+      "posicao": 1
+    },
+    {
+      "mbid": "1b022e01-4da6-387b-8658-8678046e4cef",
+      "nome": "Nevermind",
+      "nomeSemAcentos": "nevermind",
+      "artista": "Nirvana",
+      "artistaMbid": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+      "ano": 1991,
+      "posicao": 2
+    },
+    {
+      "mbid": "e75c0549-ad55-39e3-8025-c72c5d4a3c5d",
+      "nome": "Kid A",
+      "nomeSemAcentos": "kid a",
+      "artista": "Radiohead",
+      "artistaMbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+      "ano": 2000,
+      "posicao": 18
+    },
+    {
+      "mbid": "e05f9927-e24b-41c5-928d-d0e008a12444",
+      "nome": "÷",
+      "nomeSemAcentos": "",
+      "artista": "Ed Sheeran",
+      "artistaMbid": "b8a7c51f-362c-4dcb-a259-bc6e0095f0a6",
+      "ano": 2017,
+      "posicao": 185
+    },
+    {
+      "mbid": "c24e5416-cd2e-4cff-851b-5faa78db98a2",
+      "nome": "×",
+      "nomeSemAcentos": "",
+      "artista": "Ed Sheeran",
+      "artistaMbid": "b8a7c51f-362c-4dcb-a259-bc6e0095f0a6",
+      "ano": 2014,
+      "posicao": 267
+    }
+  ],
+  "musicas": [
+    {
+      "mbid": "9e2ad5bc-c6f9-40d2-a36f-3122ee2072a3",
+      "nome": "Karma Police",
+      "nomeSemAcentos": "karma police",
+      "artista": "Radiohead",
+      "artistaMbid": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+      "album": "OK Computer",
+      "albumMbid": "b1392450-e666-3926-a536-22c65f834433",
+      "edicaoMbid": "1834eae1-741b-3c03-9ca5-0df3decb43ea",
+      "posicao": 40
+    }
+  ]
+}

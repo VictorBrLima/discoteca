@@ -1,111 +1,249 @@
+/* Fontes locais (sem CDN): só os pesos que o DESIGN.md usa. Sem ".css" no
+   fim, porque o exports da Big Shoulders já acrescenta a extensão. */
+@import '@fontsource/big-shoulders-display/700';
+@import '@fontsource/big-shoulders-display/800';
+@import '@fontsource/schibsted-grotesk/400';
+@import '@fontsource/schibsted-grotesk/500';
+@import '@fontsource/schibsted-grotesk/600';
+@import '@fontsource/jetbrains-mono/400';
+@import 'tailwindcss';
+
+/*
+ * Tokens do DESIGN.md (direção "Selo do vinil").
+ * Os dois temas usam os mesmos nomes (regra Same Names): o componente escreve
+ * `bg-fundo` e o valor muda com o tema do aparelho. A troca manual de tema
+ * entra com a tela de Configurações; até lá, vale só prefers-color-scheme.
+ */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  color-scheme: dark;
+  --fundo: #16130f;
+  --superficie: #1f1b16;
+  --superficie-elevada: #29241d;
+  --linha: #3a342b;
+  --contorno: #756b5b;
+  --tinta: #f2efe8;
+  --tinta-suave: #a89f90;
+  --destaque: #e3b23c;
+  --primario: #e3b23c;
+  --primario-hover: #edc25a;
+  --primario-tinta: #16130f;
+  --sulco-atual: #e3b23c;
+  --sulco-apagado: #4f473b;
+  /* O selo do centro dos sulcos e o furo, na cor do que está atrás. */
+  --sulco-selo: #2f45b5;
+  --sulco-furo: var(--fundo);
+  --erro: #d9694c;
+  --faixa-qa: #1c2142;
+  /* Coração marcado, estrelas e o Desfazer do aviso invertido (DESIGN.md). */
+  --coracao: #e3b23c;
+  --estrela: #e3b23c;
+  --estrela-contorno: #e3b23c;
+  --desfazer: #2f45b5;
+  --desfazer-hover: #e3ded3;
+  /* Cor das sombras de quem flutua sobre a página (DESIGN.md, Elevation). */
+  --sh: rgb(0 0 0 / 0.6);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+    color-scheme: light;
+    --fundo: #f2efe8;
+    --superficie: #e8e2d5;
+    --superficie-elevada: #ddd5c4;
+    --linha: #c9c0ad;
+    --contorno: #857a66;
+    --tinta: #16130f;
+    --tinta-suave: #5b5244;
+    --destaque: #2f45b5;
+    --primario: #16130f;
+    --primario-hover: #3a342b;
+    --primario-tinta: #f2efe8;
+    --sulco-atual: #a87708;
+    --sulco-apagado: #b3a98f;
+    --erro: #a8361f;
+    --faixa-qa: #e3e7f8;
+    --coracao: #b8361f;
+    --estrela: #e3b23c;
+    --estrela-contorno: #8a6411;
+    --desfazer: #e3b23c;
+    --desfazer-hover: #2a251e;
+    --sh: rgb(22 19 15 / 0.22);
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+@theme inline {
+  /* Só as cores do DESIGN.md existem como classe: a paleta padrão sai. */
+  --color-*: initial;
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-elevada: var(--superficie-elevada);
+  --color-linha: var(--linha);
+  --color-contorno: var(--contorno);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-destaque: var(--destaque);
+  --color-primario: var(--primario);
+  --color-primario-hover: var(--primario-hover);
+  --color-primario-tinta: var(--primario-tinta);
+  --color-sulco-atual: var(--sulco-atual);
+  --color-sulco-apagado: var(--sulco-apagado);
+  --color-sulco-selo: var(--sulco-selo);
+  --color-sulco-furo: var(--sulco-furo);
+  --color-erro: var(--erro);
+  --color-faixa-qa: var(--faixa-qa);
+  --color-coracao: var(--coracao);
+  --color-estrela: var(--estrela);
+  --color-estrela-contorno: var(--estrela-contorno);
+  --color-desfazer: var(--desfazer);
+  --color-desfazer-hover: var(--desfazer-hover);
+
+  /* Iguais nos dois temas. */
+  --color-cobalto: #2f45b5;
+  --color-cobalto-fundo: #24379a;
+  --color-cobalto-claro: #dde2f7;
+  --color-mostarda: #e3b23c;
+  --color-papel: #f2efe8;
+  --color-vinil: #16130f;
+
+  --font-sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --font-cartaz: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --shadow-menu: 0 18px 40px -16px var(--sh);
+  --shadow-aviso: 0 14px 32px -10px var(--sh);
+  --shadow-dialogo: 0 24px 60px -20px var(--sh);
+}
+
+/* A entrada do aviso com Desfazer: sobe 12px e aparece (DESIGN.md, Motion).
+   Só com motion-safe: quem pede menos movimento vê o aviso parado. */
+@theme {
+  --animate-aviso: aviso-entra 0.35s var(--ease-saida);
+
+  @keyframes aviso-entra {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
   }
 }
-p {
-  margin: 0;
+
+/* Contêiner do app: 1440px, com margem lateral que cresce com a tela. */
+@utility conteudo {
+  margin-inline: auto;
+  max-width: 1440px;
+  padding-inline: clamp(16px, 3.4vw, 48px);
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/*
+ * Faixa cobalto dos cabeçalhos de Artista e Álbum, igual nos dois temas. Os
+ * tokens mudam só dentro dela (regra Same Names): texto em papel, secundário
+ * em cobalto claro, destaque e foco em mostarda.
+ */
+@utility faixa {
+  --tinta: #f2efe8;
+  --tinta-suave: #dde2f7;
+  --contorno: #dde2f7;
+  --destaque: #e3b23c;
+  --superficie: #24379a;
+  --superficie-elevada: #24379a;
+  --primario: #e3b23c;
+  --primario-hover: #edc25a;
+  --primario-tinta: #16130f;
+  --sulco-atual: #e3b23c;
+  --sulco-apagado: #7f8fdb;
+  --sulco-selo: #e3b23c;
+  --sulco-furo: #2f45b5;
+  --coracao: #e3b23c;
+  background: #2f45b5;
+  color: var(--tinta);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Escala tipográfica do DESIGN.md. Big Shoulders só em títulos e números. */
+@utility tipo-display {
+  font: 800 clamp(3rem, 2rem + 5vw, 6rem) / 0.88 var(--font-cartaz);
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+/* O título do Início em duas colunas: 70% do display, ao lado da coluna. */
+@utility tipo-display-compacto {
+  font: 800 clamp(2.1rem, 1.4rem + 3.5vw, 4.2rem) / 0.88 var(--font-cartaz);
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+@utility tipo-headline {
+  font: 700 clamp(1.75rem, 1.4rem + 1vw, 2.25rem) / 1 var(--font-cartaz);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+@utility tipo-numeral {
+  font: 700 48px / 1 var(--font-cartaz);
+  font-variant-numeric: tabular-nums;
+}
+@utility tipo-titulo {
+  font: 600 18px / 1.3 var(--font-sans);
+}
+@utility tipo-corpo {
+  font: 400 16px / 1.5 var(--font-sans);
+}
+@utility tipo-rotulo {
+  font: 600 15px / 1.3 var(--font-sans);
+}
+@utility tipo-pequeno {
+  font: 400 14px / 1.45 var(--font-sans);
+}
+@utility tipo-dado {
+  font: 400 12px / 1.4 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+@layer base {
+  html {
+    accent-color: var(--destaque);
+    scrollbar-color: var(--contorno) var(--fundo);
+  }
+
+  body {
+    background: var(--fundo);
+    caret-color: var(--destaque);
+    color: var(--tinta);
+    font: 400 16px / 1.5 var(--font-sans);
+  }
+
+  ::selection {
+    background: #e3b23c;
+    color: #16130f;
+  }
+
+  /* Foco sempre visível (história 90): mostarda no escuro, cobalto no claro. */
+  :focus-visible {
+    outline: 2px solid var(--destaque);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
+
+  /* Sem palavra sozinha na última linha. */
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
 }

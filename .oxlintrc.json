@@ -3,6 +3,31 @@
   "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Só src/api fala com a rede: use os módulos de lá, que passam pelo cache e pela fila."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "Só src/api fala com a rede: use os módulos de lá, que passam pelo cache e pela fila."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/api/**"],
+      "rules": {
+        "no-restricted-globals": "off"
+      }
+    }
+  ]
 }

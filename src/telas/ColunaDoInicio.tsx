@@ -1,0 +1,272 @@
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { Capa } from '../componentes/Capa'
+import { Iniciais } from '../componentes/Iniciais'
+import { useFontesDaBusca } from '../componentes/busca/fontes'
+import type { Escuta } from '../dados/banco'
+import { formatarData } from '../dominio/datas'
+import { artistasDosLancamentos, inicioDosLancamentos } from '../dominio/inicio'
+import { hojeLocal } from '../dominio/registro'
+import { BotaoRegistrarUmaEscuta } from './RegistrarUmDisco'
+
+/** Quantos lançamentos a coluna mostra. */
+const LANCAMENTOS = 5
+/** A distância do topo fixo, em px, quando a coluna cabe na tela. */
+const DO_TOPO = 96
+/** A folga no fim da tela, em px, quando a coluna é mais alta que ela. */
+const DO_FIM = 24
+
+/**
+ * A coluna da direita do Início (F1-16, decisão 0032): o registro de uma
+ * escuta, Em alta na semana e os lançamentos dos seus artistas. Rola com a
+ * página até o fim dela aparecer e então para, até o fim do Início.
+ */
+export function ColunaDoInicio({
+  escutas,
+  jornadas,
+  aoRegistrar,
+}: {
+  escutas: readonly Escuta[]
+  jornadas: readonly { artistaId: string }[]
+  aoRegistrar: () => void
+}) {
+  const coluna = useColunaFixa()
+  return (
+    <aside
+      ref={coluna}
+      aria-label="Novidades"
+      className="grid content-start gap-10 self-start min-[1000px]:sticky"
+    >
+      {/* Abaixo de 1000px a coluna desce para o fim: o botão vai para o topo. */}
+      <div className="max-[1000px]:hidden">
+        <BotaoRegistrarUmaEscuta aoTocar={aoRegistrar} />
+      </div>
+      <EmAlta />
+      <Lancamentos artistas={artistasDosLancamentos(escutas, jornadas)} />
+    </aside>
+  )
+}
+
+/**
+ * A coluna para no topo quando cabe na tela; mais alta que ela, para quando o
+ * fim dela chega ao fim da tela.
+ */
+function useColunaFixa() {
+  const coluna = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const elemento = coluna.current
+    if (!elemento) return
+    const ajustar = () => {
+      const sobra = window.innerHeight - elemento.offsetHeight - DO_FIM
+      elemento.style.top = `${Math.min(DO_TOPO, sobra)}px`
+    }
+    ajustar()
+    // Sem ResizeObserver (navegador antigo), ajusta só ao mudar a janela.
+    const observador =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(ajustar)
+    observador?.observe(elemento)
+    window.addEventListener('resize', ajustar)
+    return () => {
+      observador?.disconnect()
+      window.removeEventListener('resize', ajustar)
+    }
+  }, [])
+  return coluna
+}
+
+function Bloco({
+  titulo,
+  nota,
+  children,
+}: {
+  titulo: string
+  nota?: string
+  children: ReactNode
+}) {
+  const id = `coluna-${titulo.toLowerCase().replaceAll(' ', '-')}`
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id} className="border-b border-linha pb-2 tipo-titulo">
+        {titulo}
+      </h2>
+      {children}
+      {nota && <p className="mt-3 text-sm text-tinta-suave">{nota}</p>}
+    </section>
+  )
+}
+
+function EmAlta() {
+  const { listenbrainz } = useFontesDaBusca()
+  const consulta = useQuery({
+    queryKey: ['em-alta'],
+    queryFn: ({ signal }) => listenbrainz.emAltaNaSemana({ signal }),
+    staleTime: Infinity,
+  })
+  const dado = consulta.data?.dado
+  return (
+    <Bloco titulo="Em alta na semana" nota="Os mais ouvidos no ListenBrainz.">
+      {consulta.isError ? (
+        <p className="mt-3 text-sm text-tinta-suave">
+          Não deu para ver o que está em alta agora.
+        </p>
+      ) : !dado ? (
+        <p className="mt-3 text-sm text-tinta-suave">Carregando…</p>
+      ) : dado.albuns.length + dado.artistas.length === 0 ? (
+        <p className="mt-3 text-sm text-tinta-suave">
+          A lista da semana ainda não saiu.
+        </p>
+      ) : (
+        <>
+          <h3 className="mt-4 text-sm font-semibold text-tinta-suave">
+            Álbuns
+          </h3>
+          <ol className="mt-1">
+            {dado.albuns.map((album, i) => (
+              <Linha
+                key={album.id}
+                posicao={i + 1}
+                para={`/album/${album.id}`}
+                titulo={album.titulo}
+                meta={album.artista}
+                imagem={
+                  <Capa
+                    titulo={album.titulo}
+                    releaseGroup={album.id}
+                    className="size-11 flex-none"
+                  />
+                }
+              />
+            ))}
+          </ol>
+          <h3 className="mt-5 text-sm font-semibold text-tinta-suave">
+            Artistas
+          </h3>
+          <ol className="mt-1">
+            {dado.artistas.map((artista, i) => (
+              <Linha
+                key={artista.id}
+                posicao={i + 1}
+                para={`/artista/${artista.id}`}
+                titulo={artista.nome}
+                imagem={
+                  <Iniciais
+                    texto={artista.nome}
+                    redondo
+                    className="size-11 flex-none text-sm"
+                  />
+                }
+              />
+            ))}
+          </ol>
+        </>
+      )}
+    </Bloco>
+  )
+}
+
+function Lancamentos({ artistas }: { artistas: readonly string[] }) {
+  const { musicbrainz } = useFontesDaBusca()
+  // O dia fica fixo enquanto a tela está aberta: a chave da consulta não muda.
+  const [hoje] = useState(() => hojeLocal(new Date()))
+  const desde = inicioDosLancamentos(hoje)
+  const consulta = useQuery({
+    queryKey: ['lancamentos', artistas, desde],
+    queryFn: ({ signal }) =>
+      musicbrainz.lancamentosDosArtistas(artistas, desde, hoje, { signal }),
+    enabled: artistas.length > 0,
+    staleTime: Infinity,
+  })
+  const albuns = consulta.data?.dado.slice(0, LANCAMENTOS)
+  return (
+    <Bloco
+      titulo="Lançamentos dos seus artistas"
+      nota="Álbuns dos últimos quatro meses de quem você ouviu ou segue numa jornada."
+    >
+      {artistas.length === 0 ? (
+        <p className="mt-3 text-sm text-tinta-suave">
+          Ouça um disco e os álbuns novos do artista aparecem aqui.
+        </p>
+      ) : consulta.isError ? (
+        <p className="mt-3 text-sm text-tinta-suave">
+          Não deu para ver os lançamentos agora.
+        </p>
+      ) : !albuns ? (
+        <p className="mt-3 text-sm text-tinta-suave">Carregando…</p>
+      ) : albuns.length === 0 ? (
+        <p className="mt-3 text-sm text-tinta-suave">
+          Nenhum álbum novo dos seus artistas por enquanto.
+        </p>
+      ) : (
+        <ol className="mt-2">
+          {albuns.map((album) => {
+            const artista = (album['artist-credit'] ?? [])
+              .map((c) => c.name + (c.joinphrase ?? ''))
+              .join('')
+            const data = album['first-release-date']
+            return (
+              <Linha
+                key={album.id}
+                para={`/album/${album.id}`}
+                titulo={album.title}
+                meta={[artista, data && formatarData(data)]
+                  .filter(Boolean)
+                  .join(' · ')}
+                imagem={
+                  <Capa
+                    titulo={album.title}
+                    releaseGroup={album.id}
+                    className="size-11 flex-none"
+                  />
+                }
+              />
+            )
+          })}
+        </ol>
+      )}
+    </Bloco>
+  )
+}
+
+function Linha({
+  posicao,
+  para,
+  titulo,
+  meta,
+  imagem,
+}: {
+  posicao?: number
+  para: string
+  titulo: string
+  meta?: string
+  imagem: ReactNode
+}) {
+  return (
+    <li className="relative flex min-h-14 items-center gap-3 py-1.5">
+      {posicao !== undefined && (
+        <span
+          aria-hidden="true"
+          className="w-4 flex-none text-right text-sm tabular-nums text-tinta-suave"
+        >
+          {posicao}
+        </span>
+      )}
+      {imagem}
+      <span className="min-w-0">
+        <Link
+          to={para}
+          className="block leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
+        >
+          {titulo}
+        </Link>
+        {meta && (
+          <span className="block text-sm break-words text-tinta-suave">
+            {meta}
+          </span>
+        )}
+      </span>
+    </li>
+  )
+}

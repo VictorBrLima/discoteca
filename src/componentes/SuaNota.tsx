@@ -1,0 +1,123 @@
+// Sua nota numa linha de lista (DESIGN.md, Estrelas; decisão 0019): as
+// estrelas de leitura num botão que abre um painel com as estrelas grandes,
+// porque as de 18px dariam alvos de 9px. A nota salva no toque, com aviso e
+// Desfazer; o Desfazer volta a nota de quando o painel abriu.
+
+import { useEffect, useId, type KeyboardEvent, type MouseEvent } from 'react'
+import type { Nota } from '../dados/banco'
+import { textoDaNota, textoDasEstrelas } from '../dominio/registro'
+import { EstrelasDeLeitura, EstrelasInterativas } from './Estrelas'
+import { usePainelFlutuante } from './posicaoFlutuante'
+import { useNotaNoToque, type EntradaDaNota } from './useNotaNoToque'
+
+const ESTILO_DO_BOTAO =
+  'inline-flex min-h-9 items-center rounded-md px-3 text-sm font-semibold transition-colors hover:bg-superficie-elevada focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque max-[760px]:min-h-11'
+
+export function SuaNota(entrada: EntradaDaNota) {
+  const { titulo, nota } = entrada
+  const { aberto, embrulho, botao, painel, posicao, ...controle } =
+    usePainelFlutuante()
+  const { alternar, fechar, sairDoFoco } = controle
+  const { valor, mudar, recomecar } = useNotaNoToque(entrada)
+  const idDoRotulo = useId()
+
+  useEffect(() => {
+    if (aberto)
+      painel.current?.querySelector<HTMLElement>('[role="slider"]')?.focus()
+  }, [aberto, painel])
+
+  function teclar(evento: KeyboardEvent) {
+    // Enter nas estrelas fecha; nos botões, aperta o botão.
+    const nasEstrelas =
+      (evento.target as Element).closest('[role="slider"]') !== null
+    if (evento.key === 'Escape' || (evento.key === 'Enter' && nasEstrelas)) {
+      evento.preventDefault()
+      fechar()
+    }
+  }
+
+  // O toque numa estrela já salvou: o painel fecha.
+  function clicar(evento: MouseEvent) {
+    if ((evento.target as Element).closest('[data-valor]')) fechar()
+  }
+
+  /** Dar 0 e Tirar nota: salvam e fecham, como o toque numa estrela. */
+  function escolher(nova: Nota | undefined) {
+    void mudar(nova)
+    fechar()
+  }
+
+  return (
+    <div ref={embrulho} onBlur={sairDoFoco} className="inline-block">
+      <button
+        ref={botao}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={aberto}
+        aria-label={`Sua nota de ${titulo}: ${textoDasEstrelas(nota)}`}
+        onClick={() => {
+          if (!aberto) recomecar()
+          alternar()
+        }}
+        className="relative inline-flex min-h-8 items-center gap-2 max-[480px]:gap-1 max-[480px]:px-0.5 after:absolute after:inset-x-0 after:-inset-y-1.5 rounded-sm px-1.5 whitespace-nowrap transition-colors hover:bg-superficie focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
+      >
+        <EstrelasDeLeitura nota={nota} />
+        {nota !== undefined && (
+          <span className="min-w-[2.2ch] text-sm font-semibold max-[340px]:hidden">
+            {textoDaNota(nota)}
+          </span>
+        )}
+      </button>
+      {aberto && (
+        <div
+          ref={painel}
+          role="dialog"
+          aria-labelledby={idDoRotulo}
+          style={posicao}
+          onKeyDown={teclar}
+          onClick={clicar}
+          className="z-40 flex flex-col gap-3 rounded-md border border-linha bg-superficie p-4 shadow-menu"
+        >
+          <p id={idDoRotulo} className="max-w-72 text-sm font-semibold">
+            Sua nota de {titulo}
+          </p>
+          <div className="flex items-center gap-4">
+            <EstrelasInterativas
+              valor={valor}
+              aoMudar={(nova) => void mudar(nova)}
+              rotuladoPor={idDoRotulo}
+            />
+            {/* O slider já diz o valor; o texto é para quem vê. */}
+            <output
+              aria-hidden="true"
+              className={`min-w-[4.5rem] ${valor === undefined ? 'text-tinta-suave' : 'font-semibold'}`}
+            >
+              {valor === undefined ? 'Sem nota' : textoDaNota(valor)}
+            </output>
+          </div>
+          {/* Com o toque, o 0 e a nota vazia não têm estrela para tocar. */}
+          <div className="-mx-2 -mb-1 flex gap-1 border-t border-linha pt-2">
+            {valor !== 0 && (
+              <button
+                type="button"
+                onClick={() => escolher(0)}
+                className={ESTILO_DO_BOTAO}
+              >
+                Dar 0
+              </button>
+            )}
+            {valor !== undefined && (
+              <button
+                type="button"
+                onClick={() => escolher(undefined)}
+                className={ESTILO_DO_BOTAO}
+              >
+                Tirar nota
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

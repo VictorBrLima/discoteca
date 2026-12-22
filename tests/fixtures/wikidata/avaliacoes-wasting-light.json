@@ -1,0 +1,118 @@
+{
+  "head" : {
+    "vars" : [ "tipo", "item", "itemLabel", "nota", "quando" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q904528"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "indicacao"
+      },
+      "itemLabel" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Grammy Award para álbum do ano"
+      },
+      "quando" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2012-01-01T00:00:00Z"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q691892"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "premio"
+      },
+      "itemLabel" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Grammy Award para melhor álbum de rock"
+      },
+      "quando" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2012-01-01T00:00:00Z"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q31181"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "nota"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "AllMusic"
+      },
+      "nota" : {
+        "type" : "literal",
+        "value" : "4.5"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q48989591"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "nota"
+      },
+      "itemLabel" : {
+        "xml:lang" : "pt-br",
+        "type" : "literal",
+        "value" : "Album of the Year"
+      },
+      "nota" : {
+        "type" : "literal",
+        "value" : "73"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q4778122"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "nota"
+      },
+      "itemLabel" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "AnyDecentMusic?"
+      },
+      "nota" : {
+        "type" : "literal",
+        "value" : "6.9"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q150248"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "nota"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Metacritic"
+      },
+      "nota" : {
+        "type" : "literal",
+        "value" : "78"
+      }
+    } ]
+  }
+}

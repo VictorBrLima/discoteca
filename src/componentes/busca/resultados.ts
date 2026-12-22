@@ -1,0 +1,180 @@
+// As linhas de resultado da busca, montadas a partir do índice, dos itens do
+// usuário ou do MusicBrainz, já com os textos em português.
+
+import type { AlbumDaBuscaMB, ArtistaDaBuscaMB } from '../../api/musicbrainz'
+import { anoDe } from '../../dominio/datas'
+import { chaveDaMusica } from '../../dominio/musicas'
+import { tipoDeLancamento } from '../../dominio/tipos'
+import { juntar, metaDoArtista } from '../metaDoArtista'
+import type {
+  AlbumDoUsuario,
+  ArtistaDoUsuario,
+  MusicaDoUsuario,
+} from './fontes'
+
+export type Aba = 'artistas' | 'albuns' | 'musicas'
+
+export interface ResultadoDeArtista {
+  aba: 'artistas'
+  mbid: string
+  nome: string
+  desambiguacao?: string
+  /** "Reino Unido • Banda"; vazio quando não há país nem tipo. */
+  meta: string
+  /** Nome do arquivo da foto no Commons. */
+  foto?: string
+}
+
+export interface ResultadoDeAlbum {
+  aba: 'albuns'
+  mbid: string
+  nome: string
+  /** "1997 • Radiohead". */
+  meta: string
+}
+
+export interface ResultadoDeMusica {
+  aba: 'musicas'
+  /** A gravação, destacada no álbum. */
+  mbid: string
+  nome: string
+  /** "OK Computer • Radiohead". */
+  meta: string
+  /** A mesma música em outra gravação não aparece de novo. */
+  chave: string
+  artistaMbid: string
+  albumMbid: string
+  edicaoMbid: string
+}
+
+export type ResultadoDaBusca =
+  ResultadoDeArtista | ResultadoDeAlbum | ResultadoDeMusica
+
+export function musicaParaMostrar(musica: MusicaDoUsuario): ResultadoDeMusica {
+  return {
+    aba: 'musicas',
+    mbid: musica.mbid,
+    nome: musica.nome,
+    meta: musica.meta ?? juntar([musica.album, musica.artista]),
+    chave: chaveDaMusica(musica),
+    artistaMbid: musica.artistaMbid,
+    albumMbid: musica.albumMbid,
+    edicaoMbid: musica.edicaoMbid,
+  }
+}
+
+/** Onde a linha leva; a música abre no álbum, com a faixa destacada. */
+export function enderecoDoResultado(resultado: ResultadoDaBusca): string {
+  if (resultado.aba === 'artistas') return `/artista/${resultado.mbid}`
+  if (resultado.aba === 'albuns') return `/album/${resultado.mbid}`
+  const { albumMbid, edicaoMbid, mbid } = resultado
+  return `/album/${albumMbid}?edicao=${edicaoMbid}&faixa=${mbid}`
+}
+
+export function artistaDoIndice(artista: ArtistaDoUsuario): ResultadoDeArtista {
+  return {
+    aba: 'artistas',
+    mbid: artista.mbid,
+    nome: artista.nome,
+    desambiguacao: artista.desambiguacao,
+    meta: artista.meta ?? metaDoArtista(artista.pais, artista.tipo),
+    foto: artista.foto,
+  }
+}
+
+export function artistaDoMusicBrainz(
+  artista: ArtistaDaBuscaMB,
+): ResultadoDeArtista {
+  return {
+    aba: 'artistas',
+    mbid: artista.id,
+    nome: artista.name,
+    desambiguacao: artista.disambiguation || undefined,
+    meta: metaDoArtista(artista.country, artista.type),
+  }
+}
+
+/**
+ * Artistas de propósito especial do MusicBrainz ([unknown], [no artist],
+ * Various Artists…): servem para catalogar discos sem artista definido e
+ * não têm obra para percorrer. Além destes MBIDs fixos, todos trazem
+ * "Special Purpose" na desambiguação.
+ */
+const ARTISTAS_ESPECIAIS = new Set([
+  '125ec42a-7229-4250-afc5-e057484327fe', // [unknown]
+  'eec63d3c-3308-4fc5-bc59-bd4d0be0b4a7', // [no artist]
+  '89ad4ac3-39f7-470e-963a-56509c546377', // Various Artists
+  'f731ccc4-e22a-43af-a747-64213329e088', // [anonymous]
+  '9be7f096-97ec-4615-8957-8d40b5dcbc41', // [traditional]
+  '33cf029c-63b0-41a0-9855-be2a3665fb3b', // [data]
+  '314e1c25-dde7-4e4d-b2f4-0a7b9f7c56dc', // [dialogue]
+])
+
+function artistaEspecial(artista: ArtistaDaBuscaMB): boolean {
+  return (
+    ARTISTAS_ESPECIAIS.has(artista.id) ||
+    /special purpose/i.test(artista.disambiguation ?? '')
+  )
+}
+
+/** Os artistas da busca do MusicBrainz, sem os de propósito especial. */
+export function artistasDoMusicBrainz(
+  artistas: readonly ArtistaDaBuscaMB[],
+): ResultadoDeArtista[] {
+  return artistas
+    .filter((artista) => !artistaEspecial(artista))
+    .map(artistaDoMusicBrainz)
+}
+
+export function albumDoIndice(album: AlbumDoUsuario): ResultadoDeAlbum {
+  return {
+    aba: 'albuns',
+    mbid: album.mbid,
+    nome: album.nome,
+    meta: album.meta ?? juntar([album.ano, album.artista]),
+  }
+}
+
+/** Só os discos originais (história 9); o resto da resposta fica de fora. */
+export function albunsDoMusicBrainz(
+  grupos: readonly AlbumDaBuscaMB[],
+): ResultadoDeAlbum[] {
+  return grupos
+    .filter((grupo) => tipoDeLancamento(grupo) === 'estudio')
+    .map((grupo) => ({
+      aba: 'albuns',
+      mbid: grupo.id,
+      nome: grupo.title,
+      meta: juntar([
+        anoDe(grupo['first-release-date']),
+        (grupo['artist-credit'] ?? [])
+          .map((c) => c.name + (c.joinphrase ?? ''))
+          .join(''),
+      ]),
+    }))
+}
+
+/** O nome acessível da linha: nome, desambiguação e metadado. */
+export function nomeAcessivel(resultado: ResultadoDaBusca): string {
+  const partes = [resultado.nome]
+  if (resultado.aba === 'artistas' && resultado.desambiguacao)
+    partes.push(resultado.desambiguacao)
+  if (resultado.meta) partes.push(resultado.meta)
+  return partes.join(', ')
+}
+
+/**
+ * A foto do Commons na largura pedida; o padrão, 88px, é o dobro da linha de
+ * resultado, para telas densas.
+ */
+export function enderecoDaFoto(arquivo: string, largura = 88): string {
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}?width=${largura}`
+}
+
+/** A capa do disco original no Cover Art Archive, em 250px. */
+export function enderecoDaCapa(
+  releaseGroup: string,
+  lado: 250 | 500 = 250,
+): string {
+  return `https://coverartarchive.org/release-group/${releaseGroup}/front-${lado}`
+}

@@ -73,23 +73,28 @@ Na Fase 1, o ♥ e as listas ficam só no app. O envio para as Músicas Curtidas
 
 Uma issue por sessão, sempre no mesmo ciclo:
 
-1. **Abrir:** `git pull`, depois `claude` na pasta do projeto.
+1. **Abrir:** `git switch qa` e `git pull` (as entregas partem do `qa`), depois `claude` na pasta do projeto.
 2. **Planejar** (modo plano, Shift+Tab duas vezes):
 
    ```text
    Leia o CLAUDE.md e a issue #N. Explique o que vai fazer, quais arquivos vai mexer e quais testes vai escrever. Ainda não escreva código.
    ```
-3. **Construir:** aprovado o plano, rode `/implement #N`. Acompanhe e interrompa se ele fugir do plano.
-4. **Conferir:** `npm test` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, rode `/impeccable critique`.
-5. **Entender:**
+
+   Se a entrega usa uma lista que vem de uma API, conte os itens por tipo e abra alguns antes de escrever a regra. Os discos piratas da Radiohead estavam nas respostas gravadas desde a F1-6 e só foram notados na crítica da F1-8.
+3. **Construir:** aprovado o plano, rode `/mattpocock-skills:implement #N`. Acompanhe e interrompa se ele fugir do plano. Cada parte começa com o teste vermelho: crie antes as assinaturas que lançam "não implementado", para cada caso falhar pela regra e não pelo módulo ausente. Um caso que confirma uma regra já escrita (como um caso sobre fixture gravada depois) é visto falhando com a regra desligada por um instante.
+4. **Conferir:** `npm run check` e `npm run dev`; teste a tela você mesmo. Se houver tela nova, tire capturas em 320, 360, 390 e 1440px, medindo se algo passa da largura. Se a tela mostra um texto que a pessoa escreve, inclua um no tamanho máximo e uma palavra longa sem espaço: na F1-9b, foi ela que passou por cima do Desfazer. Depois, rode `/impeccable critique`. Confirme cada achado no código ou na tela antes de corrigir: na F1-9a, 5 dos 24 da avaliação de design não se confirmaram. Depois da última mudança de código, e antes de abrir o pull request, rode `npm run e2e`: ele não faz parte do GitHub Actions. Se todos os testes falharem com "Vitest failed to find the runner", o terminal abriu a pasta com a letra do disco minúscula: rode de novo a partir de `V:\`, maiúsculo.
+5. **Revisar:** `git fetch` e `/mattpocock-skills:code-review origin/qa`. O `origin/qa` é o ponto de onde o branch saiu, mesmo que o `qa` local esteja velho. Revisa o branch desde ele em dois eixos: os padrões do [`CODING_STANDARDS.md`](../CODING_STANDARDS.md) e a especificação (a issue e a `fase-1.md`). Corrija os achados reais antes do pull request. O `/code-review` procura defeitos e complementa essa revisão, mas não a substitui, porque não lê a issue. Antes do pull request, confira um a um os critérios de aceite dela e diga onde cada um está provado (teste, captura ou QA).
+6. **Entender:**
 
    ```text
    Explique este diff como se eu fosse júnior: o que cada arquivo faz e por que foi feito assim.
    ```
-6. **Entregar:** peça o pull request, espere o GitHub Actions ficar verde e faça o merge.
-7. **Fechar:** `/retro` e uma linha em `docs/decisoes/` se algo foi decidido.
+7. **Entregar:** peça o pull request para o `qa`, espere o GitHub Actions ficar verde, faça o merge e confira no QA. A promoção `qa → main` é sua, juntando várias entregas.
+8. **Fechar:** `/mattpocock-skills:retro` e uma linha em `docs/decisoes/` se algo foi decidido.
 
-Se uma sessão ficar longa ou confusa, peça `/handoff`, abra uma sessão nova e cole o resumo. Contexto limpo dá resultado melhor que insistir na mesma conversa.
+As skills `implement`, `retro` e `handoff` só rodam quando você digita o comando: o Claude não as chama sozinho.
+
+Se uma sessão ficar longa ou confusa, peça `/mattpocock-skills:handoff`, abra uma sessão nova e cole o resumo. Contexto limpo dá resultado melhor que insistir na mesma conversa.
 
 ## Veredito dos plugins que você listou
 
