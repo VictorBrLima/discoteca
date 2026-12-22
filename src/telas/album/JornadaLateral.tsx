@@ -5,6 +5,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
+import { SetasDoTrilho, useTrilho } from '../../componentes/Carrossel'
 import { CAMINHO_DA_ESTRELA } from '../../componentes/icones'
 import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
@@ -27,9 +28,15 @@ export function JornadaLateral({
   aoPular: () => void
 }) {
   const coluna = useRef<HTMLElement>(null)
-  const lista = useRef<HTMLOListElement>(null)
   const aqui = useRef<HTMLLIElement>(null)
   const { linha, modo } = jornada
+  // No celular, a fileira é um carrossel (DESIGN.md, Carrossel), com setas.
+  const {
+    trilho: lista,
+    estado,
+    medir,
+    passar,
+  } = useTrilho<HTMLOListElement>([linha.length])
   const doUsuario = useRegistroDosDiscos(linha.map((item) => item.disco.id))
 
   // Abre com o disco desta página à vista. Rola a coluna ou, na fileira, a
@@ -44,6 +51,7 @@ export function JornadaLateral({
         left: item.offsetLeft - (fileira.clientWidth - item.offsetWidth) / 2,
         behavior: 'instant',
       })
+      medir()
       const { current: lateral } = coluna
       if (!lateral) return
       // Ao abrir, a faixa empurra a coluna para baixo: só parte dela aparece.
@@ -89,34 +97,42 @@ export function JornadaLateral({
           Jornada de {jornada.nome}
         </h2>
       </div>
-      <ol
-        ref={lista}
-        className="relative grid gap-0.5 p-1 max-[1000px]:auto-cols-[228px] max-[1000px]:grid-flow-col max-[1000px]:gap-2 max-[1000px]:overflow-x-auto max-[1000px]:overscroll-x-contain max-[1000px]:pb-3"
-      >
-        {linha.map((item) => {
-          const { id } = item.disco
-          return (
-            <li
-              key={id}
-              ref={id === albumId ? aqui : undefined}
-              className="min-w-0"
-            >
-              <Disco
-                item={item}
-                destacado={id === albumId}
-                daVez={id === jornada.proximo?.id}
-                doUsuario={doUsuario?.get(id)}
-              />
-              {item.anosAteOProximo !== null && (
-                <p className="relative flex h-8 items-center pl-[62px] text-xs font-semibold text-tinta-suave tabular-nums before:absolute before:inset-y-1 before:left-[28px] before:border-l-[3px] before:border-dotted before:border-contorno max-[1000px]:hidden">
-                  +{item.anosAteOProximo} anos
-                  <span className="sr-only"> até o próximo disco</span>
-                </p>
-              )}
-            </li>
-          )
-        })}
-      </ol>
+      <div className="relative">
+        <ol
+          ref={lista}
+          className="relative grid gap-0.5 p-1 max-[1000px]:auto-cols-[228px] max-[1000px]:grid-flow-col max-[1000px]:gap-2 max-[1000px]:[scrollbar-width:none] max-[1000px]:[&::-webkit-scrollbar]:hidden max-[1000px]:overflow-x-auto max-[1000px]:overscroll-x-contain max-[1000px]:pb-3"
+        >
+          {linha.map((item) => {
+            const { id } = item.disco
+            return (
+              <li
+                key={id}
+                ref={id === albumId ? aqui : undefined}
+                className="min-w-0"
+              >
+                <Disco
+                  item={item}
+                  destacado={id === albumId}
+                  daVez={id === jornada.proximo?.id}
+                  doUsuario={doUsuario?.get(id)}
+                />
+                {item.anosAteOProximo !== null && (
+                  <p className="relative flex h-8 items-center pl-[62px] text-xs font-semibold text-tinta-suave tabular-nums before:absolute before:inset-y-1 before:left-[28px] before:border-l-[3px] before:border-dotted before:border-contorno max-[1000px]:hidden">
+                    +{item.anosAteOProximo} anos
+                    <span className="sr-only"> até o próximo disco</span>
+                  </p>
+                )}
+              </li>
+            )
+          })}
+        </ol>
+        <SetasDoTrilho
+          estado={estado}
+          passar={passar}
+          anterior="Discos anteriores"
+          proximo="Próximos discos"
+        />
+      </div>
     </nav>
   )
 }

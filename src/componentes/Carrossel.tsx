@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type DependencyList,
+  type ReactNode,
+} from 'react'
 import { IconeSeta } from './icones'
 
-/** O espaço entre os itens, em px: o mesmo do gap-6 do trilho. */
-const ESPACO = 24
-
 /**
- * Um carrossel horizontal (DESIGN.md, Início): os itens (cada um um <li>,
+ * O carrossel horizontal (DESIGN.md, Carrossel): os itens (cada um um <li>,
  * com a largura que quem usa escolhe) ficam numa linha que encaixa em cada
  * um, sem barra de rolagem. Setas de 44px passam um item; cada uma só
  * aparece quando há para onde passar. A seta fica na altura do meio do
@@ -21,33 +25,71 @@ export function Carrossel({
   proximo: string
   children: ReactNode
 }) {
-  const trilho = useRef<HTMLUListElement>(null)
-  const [estado, setEstado] = useState({
+  const { trilho, estado, passar } = useTrilho<HTMLUListElement>([children])
+  return (
+    <div className="relative">
+      <ul
+        ref={trilho}
+        className="flex snap-x snap-mandatory items-start gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </ul>
+      <SetasDoTrilho
+        estado={estado}
+        passar={passar}
+        anterior={anterior}
+        proximo={proximo}
+      />
+    </div>
+  )
+}
+
+export interface EstadoDoTrilho {
+  inicio: boolean
+  fim: boolean
+  /** Onde fica o meio das setas, em px a partir do topo do trilho. */
+  topo: number
+}
+
+/**
+ * Mede um trilho que rola na horizontal: se está no começo ou no fim e onde
+ * ficam as setas. `passar` anda um item. Quem tem a própria lógica de
+ * rolagem (centralizar o disco da vez) chama `medir` depois dela.
+ */
+export function useTrilho<T extends HTMLElement>(dependencias: DependencyList) {
+  const trilho = useRef<T>(null)
+  const [estado, setEstado] = useState<EstadoDoTrilho>({
     inicio: true,
     fim: true,
     topo: 0,
   })
 
+  const medir = useCallback(() => {
+    const elemento = trilho.current
+    if (!elemento) return
+    const ancora = elemento.querySelector<HTMLElement>(
+      'li:first-child [data-ancora-da-seta]',
+    )
+    const topo = Math.round(
+      ancora
+        ? ancora.getBoundingClientRect().top -
+            elemento.getBoundingClientRect().top +
+            ancora.offsetHeight / 2
+        : elemento.offsetHeight / 2,
+    )
+    const inicio = elemento.scrollLeft <= 1
+    const fim =
+      elemento.scrollLeft + elemento.clientWidth >= elemento.scrollWidth - 1
+    setEstado((antes) =>
+      antes.inicio === inicio && antes.fim === fim && antes.topo === topo
+        ? antes
+        : { inicio, fim, topo },
+    )
+  }, [])
+
   useEffect(() => {
     const elemento = trilho.current
     if (!elemento) return
-    const medir = () => {
-      const ancora = elemento.querySelector<HTMLElement>(
-        'li:first-child [data-ancora-da-seta]',
-      )
-      const topo = ancora
-        ? ancora.getBoundingClientRect().top -
-          elemento.getBoundingClientRect().top +
-          ancora.offsetHeight / 2
-        : elemento.offsetHeight / 2
-      setEstado({
-        inicio: elemento.scrollLeft <= 1,
-        fim:
-          elemento.scrollLeft + elemento.clientWidth >=
-          elemento.scrollWidth - 1,
-        topo,
-      })
-    }
     medir()
     elemento.addEventListener('scroll', medir, { passive: true })
     const observador =
@@ -59,30 +101,40 @@ export function Carrossel({
       elemento.removeEventListener('scroll', medir)
       observador?.disconnect()
     }
-  }, [children])
+  }, dependencias)
 
   /** Passa um item para o lado; sem animação para quem pede menos movimento. */
-  function passar(sentido: 1 | -1) {
+  const passar = (sentido: 1 | -1) => {
     const elemento = trilho.current
     const item = elemento?.querySelector('li')
     if (!elemento || !item) return
+    const espaco = parseFloat(getComputedStyle(elemento).columnGap) || 0
     const semMovimento = window.matchMedia?.(
       '(prefers-reduced-motion: reduce)',
     ).matches
     elemento.scrollBy?.({
-      left: sentido * (item.getBoundingClientRect().width + ESPACO),
+      left: sentido * (item.getBoundingClientRect().width + espaco),
       behavior: semMovimento ? 'auto' : 'smooth',
     })
   }
 
+  return { trilho, estado, medir, passar }
+}
+
+/** As setas sobre as bordas do trilho; o pai precisa ser `relative`. */
+export function SetasDoTrilho({
+  estado,
+  passar,
+  anterior,
+  proximo,
+}: {
+  estado: EstadoDoTrilho
+  passar: (sentido: 1 | -1) => void
+  anterior: string
+  proximo: string
+}) {
   return (
-    <div className="relative">
-      <ul
-        ref={trilho}
-        className="flex snap-x snap-mandatory items-start gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {children}
-      </ul>
+    <>
       {!estado.inicio && (
         <Seta
           nome={anterior}
@@ -100,7 +152,7 @@ export function Carrossel({
           iconeClassName="rotate-180"
         />
       )}
-    </div>
+    </>
   )
 }
 
@@ -124,7 +176,7 @@ function Seta({
       title={nome}
       onClick={aoTocar}
       style={{ top: topo }}
-      className={`absolute inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-contorno bg-superficie-elevada text-tinta shadow-menu transition-colors hover:border-tinta ${className}`}
+      className={`absolute z-10 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-contorno bg-superficie-elevada text-tinta shadow-menu transition-colors hover:border-tinta ${className}`}
     >
       <IconeSeta className={`size-5 ${iconeClassName}`} />
     </button>

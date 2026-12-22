@@ -1,6 +1,7 @@
 import { useQueries } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
+import { Carrossel } from '../componentes/Carrossel'
 import { Iniciais } from '../componentes/Iniciais'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
 import type { Escuta } from '../dados/banco'
@@ -54,7 +55,10 @@ export function Recomendados({
   // Uma referência que falhou pode ser a que traria as recomendações.
   const falhou = prontos && parecidos.some((p) => p.isError)
   return (
-    <section aria-labelledby="recomendados-titulo" className={className}>
+    <section
+      aria-labelledby="recomendados-titulo"
+      className={`@container ${className}`}
+    >
       <h2 id="recomendados-titulo" className="mb-1 tipo-headline">
         Recomendados para você
       </h2>
@@ -72,24 +76,33 @@ export function Recomendados({
           Ainda não há artistas parecidos para recomendar.
         </p>
       ) : (
-        <ul className="grid grid-cols-3 gap-6 max-[760px]:grid-cols-2 max-[760px]:gap-4">
+        <Carrossel
+          anterior="Recomendações anteriores"
+          proximo="Mais recomendações"
+        >
           {recomendacoes.map(({ artista, porque }, i) => {
             const album = albuns[i]?.data?.dado
             return (
-              <li key={artista.id} className="relative min-w-0">
-                {album ? (
-                  <Capa
-                    titulo={album.titulo}
-                    releaseGroup={album.id}
-                    className="w-full"
-                  />
-                ) : (
-                  <Iniciais
-                    texto={artista.nome}
-                    redondo={false}
-                    className="aspect-square w-full"
-                  />
-                )}
+              // Dois e meio à vista; um e meio abaixo de 36rem de coluna.
+              <li
+                key={artista.id}
+                className="relative w-[calc((100%-3rem)/2.5)] flex-none snap-start @max-[36rem]:w-[calc((100%-1.5rem)/1.5)]"
+              >
+                <span data-ancora-da-seta className="block">
+                  {album ? (
+                    <Capa
+                      titulo={album.titulo}
+                      releaseGroup={album.id}
+                      className="w-full"
+                    />
+                  ) : (
+                    <Iniciais
+                      texto={artista.nome}
+                      redondo={false}
+                      className="aspect-square w-full"
+                    />
+                  )}
+                </span>
                 <Link
                   to={album ? `/album/${album.id}` : `/artista/${artista.id}`}
                   className="mt-3 block leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
@@ -107,7 +120,7 @@ export function Recomendados({
               </li>
             )
           })}
-        </ul>
+        </Carrossel>
       )}
     </section>
   )
