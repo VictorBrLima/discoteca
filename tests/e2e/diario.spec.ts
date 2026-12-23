@@ -20,6 +20,15 @@ test('a escuta entra no Diário, sai no backup e volta na importação', async (
   })
   await expect(editar).toHaveCount(1)
 
+  // O Perfil (Fase 2) já mostra a primeira escuta.
+  await page.getByRole('link', { name: 'Perfil' }).click()
+  await expect(
+    page
+      .getByRole('region', { name: 'O que você ouviu' })
+      .getByRole('link', { name: 'OK Computer' }),
+  ).toBeVisible()
+  await page.getByRole('link', { name: 'Diário', exact: true }).click()
+
   await page.getByRole('link', { name: 'Configurações' }).click()
   const baixado = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Exportar backup' }).click()
