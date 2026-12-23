@@ -89,7 +89,8 @@ export interface EstudoDoArtista {
 const HISTORIA = /hist[oó]ri|carreira|trajet|history|career|biograph/i
 const INFLUENCIAS = /influ[eê]ncia|influences/i
 const ESTILO = /estilo|sonoridade|style|artistry/i
-const LEGADO = /legado|legacy|reconhecimento|impacto/i
+const LEGADO =
+  /legado|legacy|reconhecimento|recognition|impact|influ[eê]ncia|influence/i
 
 /** Frases por fase: o começo da história, não o parágrafo inteiro. */
 const FRASES_DA_FASE = 3
@@ -135,14 +136,20 @@ export function estudoDoArtista(artigo: ArtigoLido): EstudoDoArtista {
       })
   }
   const com = (padrao: RegExp) => secoes.filter((s) => padrao.test(s.titulo))
-  const influencias = com(INFLUENCIAS)
+  // "Influências" sem "legado" no título; sem nenhuma, o estilo.
+  const deInfluencia = com(INFLUENCIAS).filter(
+    (s) => !/legado|legacy/i.test(s.titulo),
+  )
+  const influencias = deInfluencia.length > 0 ? deInfluencia : com(ESTILO)
+  const usadas = new Set(influencias)
   return {
     fases,
-    influencias: paragrafos(
-      influencias.length > 0 ? influencias : com(ESTILO),
+    influencias: paragrafos(influencias, 2),
+    // Uma seção vai para uma parte só: "Legado e influência" é legado.
+    legado: paragrafos(
+      com(LEGADO).filter((s) => !usadas.has(s)),
       2,
     ),
-    legado: paragrafos(com(LEGADO), 2),
   }
 }
 

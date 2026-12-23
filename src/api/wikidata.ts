@@ -91,7 +91,7 @@ export function avaliacoesDaResposta(
         id,
         // Sem rótulo nas três línguas, o serviço devolve o próprio QID.
         nome: rotulo && rotulo !== id ? rotulo : null,
-        ano: linha.quando ? Number(linha.quando.value.slice(0, 4)) : null,
+        ano: anoDoWikidata(linha.quando),
         ...(linha.nota ? { nota: linha.nota.value } : {}),
       },
     ]
@@ -147,6 +147,12 @@ function rotulo(campo: Campo | undefined, item: Campo | undefined) {
   return valor && valor !== id ? valor : null
 }
 
+/** O ano de uma data do Wikidata; null sem data ou com uma que não lê. */
+function anoDoWikidata(quando: Campo | undefined): number | null {
+  const ano = quando ? Number(quando.value.slice(0, 4)) : NaN
+  return Number.isFinite(ano) ? ano : null
+}
+
 export function premiosDaResposta(
   resposta: RespostaDosPremios,
 ): PremioDoArtista[] {
@@ -158,7 +164,7 @@ export function premiosDaResposta(
         tipo,
         id: linha.item?.value.split('/').at(-1) ?? null,
         nome: rotulo(linha.itemLabel, linha.item),
-        ano: linha.quando ? Number(linha.quando.value.slice(0, 4)) : null,
+        ano: anoDoWikidata(linha.quando),
         obra: rotulo(linha.obraLabel, linha.obra),
       },
     ]

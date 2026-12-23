@@ -76,6 +76,17 @@ function Ranking({
   const registro = useRegistro()
   const avisar = useAvisar()
   const [anuncio, setAnuncio] = useState('')
+  const botoes = useRef(new Map<string, HTMLButtonElement>())
+  const titulo = useRef<HTMLHeadingElement>(null)
+  // O botão tocado, para voltar a ele: mover o item no DOM tira o foco.
+  const focar = useRef<string | null>(null)
+  const ordem = discos.map((d) => d.id).join(',')
+
+  useEffect(() => {
+    if (!focar.current) return
+    botoes.current.get(focar.current)?.focus()
+    focar.current = null
+  }, [ordem])
 
   function guardar(ordem: string[] | undefined) {
     registro
@@ -89,13 +100,21 @@ function Ranking({
     const destino = indice + sentido
     // Na ponta, o botão fica como está: sem sumir, o foco não se perde.
     if (destino < 0 || destino >= discos.length) return
+    focar.current = `${discos[indice].id}:${sentido}`
     guardar(moverNaLista(discos, indice, sentido).map((d) => d.id))
     setAnuncio(`${discos[indice].titulo}, agora em ${destino + 1}º lugar.`)
   }
 
+  const guardarBotao = (chave: string) => (botao: HTMLButtonElement | null) => {
+    if (botao) botoes.current.set(chave, botao)
+    else botoes.current.delete(chave)
+  }
+
   return (
     <div>
-      <h3 className="tipo-titulo">Ranking da discografia</h3>
+      <h3 ref={titulo} tabIndex={-1} className="tipo-titulo outline-none">
+        Ranking da discografia
+      </h3>
       <p className="mt-1 text-tinta-suave">
         {salva
           ? 'Na sua ordem.'
@@ -130,12 +149,14 @@ function Ranking({
             </span>
             <span className="flex gap-1">
               <BotaoDeMover
+                ref={guardarBotao(`${disco.id}:-1`)}
                 rotulo={`Subir ${disco.titulo}`}
                 ponta={i === 0}
                 sentido={-1}
                 aoTocar={() => mover(i, -1)}
               />
               <BotaoDeMover
+                ref={guardarBotao(`${disco.id}:1`)}
                 rotulo={`Descer ${disco.titulo}`}
                 ponta={i === discos.length - 1}
                 sentido={1}
@@ -153,7 +174,13 @@ function Ranking({
           type="button"
           onClick={() => {
             guardar(undefined)
-            setAnuncio('Ranking de volta à ordem das notas.')
+            // O botão some: o foco vai ao título do ranking.
+            titulo.current?.focus()
+            setAnuncio((a) =>
+              a === 'Ranking de volta à ordem das notas.'
+                ? 'Ranking de volta à ordem das notas, de novo.'
+                : 'Ranking de volta à ordem das notas.',
+            )
           }}
           className={`mt-4 ${BOTAO_SECUNDARIO}`}
         >
@@ -165,11 +192,13 @@ function Ranking({
 }
 
 function BotaoDeMover({
+  ref,
   rotulo,
   ponta,
   sentido,
   aoTocar,
 }: {
+  ref: (botao: HTMLButtonElement | null) => void
   rotulo: string
   ponta: boolean
   sentido: -1 | 1
@@ -177,6 +206,7 @@ function BotaoDeMover({
 }) {
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={rotulo}
       aria-disabled={ponta}
@@ -228,6 +258,8 @@ function MelhoresDe({
 
   async function criar() {
     setOcupado(true)
+    // Antes da gravação: a leitura ao vivo pode trazer a lista antes do await.
+    criou.current = true
     try {
       const { desfazer } = await registro.criarListaComFaixas(
         nomeDaLista,
@@ -238,9 +270,9 @@ function MelhoresDe({
           retrato,
         })),
       )
-      criou.current = true
       avisar({ texto: `Lista ${nomeDaLista} criada.`, desfazer })
     } catch {
+      criou.current = false
       avisar({ texto: 'Não deu para criar a lista. Tente de novo.' })
     } finally {
       setOcupado(false)

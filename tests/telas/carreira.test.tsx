@@ -266,12 +266,20 @@ describe('Você completou (F4-3)', () => {
         segundo.id,
       ]),
     )
+    await waitFor(() =>
+      expect(
+        bloco.getByRole('button', { name: `Descer ${segundo.titulo}` }),
+      ).toHaveFocus(),
+    )
     await usuario.click(
       await bloco.findByRole('button', { name: 'Restaurar pelas notas' }),
     )
     await waitFor(async () =>
       expect(await banco.rankings.get(RADIOHEAD)).toBeUndefined(),
     )
+    expect(
+      bloco.getByRole('heading', { name: 'Ranking da discografia' }),
+    ).toHaveFocus()
   })
 
   it('sem favoritas, a lista Melhores de não dá para criar', async () => {

@@ -102,6 +102,18 @@ describe('estudoDoArtista', () => {
     expect(estudo.legado).toEqual(['L1.', 'L2.'])
   })
 
+  it('uma seção de legado e influência entra só no legado', () => {
+    const estudo = estudoDoArtista({
+      introducao: [],
+      secoes: [
+        { titulo: 'Influências', nivel: 2, paragrafos: ['Inf.'] },
+        { titulo: 'Legado e influência', nivel: 2, paragrafos: ['Leg.'] },
+      ],
+    })
+    expect(estudo.influencias).toEqual(['Inf.'])
+    expect(estudo.legado).toEqual(['Leg.'])
+  })
+
   it('devolve partes vazias quando o artigo não as tem', () => {
     expect(estudoDoArtista({ introducao: ['Só.'], secoes: [] })).toEqual({
       fases: [],

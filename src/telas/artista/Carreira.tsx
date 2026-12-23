@@ -204,6 +204,9 @@ function Participacoes({ mbid }: { mbid: string }) {
         </p>
       ) : (
         <>
+          <p aria-live="polite" className="sr-only">
+            {lista.length === 1 ? '1 disco' : `${lista.length} discos`}
+          </p>
           <div
             role="group"
             aria-labelledby={idDoFiltro}
@@ -238,7 +241,7 @@ function Participacoes({ mbid }: { mbid: string }) {
                   : 'Nenhuma participação em álbum de estúdio. Marque um tipo acima para ver as outras.'}
             </p>
           ) : (
-            <ul aria-live="polite">
+            <ul>
               {lista.map(({ disco, credito }) => (
                 <li
                   key={disco.id}
@@ -393,8 +396,8 @@ function EstudoAberto({
               <p className="text-tinta-suave">{SEM_PARTE}</p>
             ) : (
               <ol className="flex flex-col gap-5">
-                {estudo.fases.map((f) => (
-                  <li key={f.titulo}>
+                {estudo.fases.map((f, i) => (
+                  <li key={i}>
                     <h4 className="font-semibold">{f.titulo}</h4>
                     <p className="mt-1 max-w-[68ch]">{f.texto}</p>
                   </li>

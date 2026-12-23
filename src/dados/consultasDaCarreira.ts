@@ -51,7 +51,6 @@ export function useFimDaJornada(
       favoritas: faixasDosMelhores(favoritas, artistaId),
       lista,
     }
-    // A lista de ids muda de identidade a cada leitura da jornada.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // A chave segue os ids: a lista muda de identidade a cada leitura.
   }, [banco, artistaId, chave, nomeDaLista])
 }
