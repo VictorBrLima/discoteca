@@ -252,7 +252,7 @@ describe('cabeçalho do artista (F1-6)', () => {
 })
 
 describe('abas do artista (decisão 0017)', () => {
-  it('abre na Visão geral, com as quatro abas', async () => {
+  it('abre na Visão geral, com as cinco abas', async () => {
     abrirApp(`#/artista/${RADIOHEAD}`)
     await titulo()
 
@@ -260,6 +260,7 @@ describe('abas do artista (decisão 0017)', () => {
       'Visão geral',
       'Discografia',
       'Jornada',
+      'Carreira',
       'Biografia',
     ])
     expect(aba('Visão geral')).toHaveAttribute('aria-selected', 'true')
@@ -312,13 +313,13 @@ describe('abas do artista (decisão 0017)', () => {
   it('setas, Home e End andam entre as abas; só a selecionada entra no Tab', async () => {
     const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
     await titulo()
-    expect(abas().map((a) => a.tabIndex)).toEqual([0, -1, -1, -1])
+    expect(abas().map((a) => a.tabIndex)).toEqual([0, -1, -1, -1, -1])
 
     aba('Visão geral').focus()
     await usuario.keyboard('{ArrowRight}')
     expect(aba('Discografia')).toHaveFocus()
     expect(aba('Discografia')).toHaveAttribute('aria-selected', 'true')
-    expect(abas().map((a) => a.tabIndex)).toEqual([-1, 0, -1, -1])
+    expect(abas().map((a) => a.tabIndex)).toEqual([-1, 0, -1, -1, -1])
 
     await usuario.keyboard('{End}')
     expect(aba('Biografia')).toHaveFocus()

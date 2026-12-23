@@ -1,0 +1,111 @@
+{
+  "head" : {
+    "vars" : [ "tipo", "item", "itemLabel", "quando", "obra", "obraLabel" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q904528"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "indicacao"
+      },
+      "quando" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1997-01-01T00:00:00Z"
+      },
+      "obra" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q202996"
+      },
+      "itemLabel" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Grammy Award para álbum do ano"
+      },
+      "obraLabel" : {
+        "xml:lang" : "pt-br",
+        "type" : "literal",
+        "value" : "OK Computer"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q1542129"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "premio"
+      },
+      "quando" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "1997-01-01T00:00:00Z"
+      },
+      "obra" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q202996"
+      },
+      "itemLabel" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Grammy Award para melhor álbum de música alternativa"
+      },
+      "obraLabel" : {
+        "xml:lang" : "pt-br",
+        "type" : "literal",
+        "value" : "OK Computer"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q179191"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "premio"
+      },
+      "quando" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#dateTime",
+        "type" : "literal",
+        "value" : "2019-01-01T00:00:00Z"
+      },
+      "itemLabel" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Rock and Roll Hall of Fame"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q96387385"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "premio"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Libera Award for Best Live Act"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q96387404"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "premio"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Libera Award for Video of the Year"
+      }
+    } ]
+  }
+}

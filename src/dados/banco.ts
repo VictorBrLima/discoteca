@@ -154,10 +154,22 @@ export interface Configuracao {
     | 'persistencia'
     | 'avisoDeArmazenamento'
     | 'visaoDaBiblioteca'
+    | 'vitrine'
   valor: unknown
 }
 
-/** As tabelas da versão 1, na ordem da fase-1.md; o backup exporta todas. */
+/** A ordem que o usuário deu à discografia ao completar (Fase 4, ranking). */
+export interface Ranking {
+  artistaId: string
+  /** Os álbuns, do primeiro ao último lugar. */
+  ordem: string[]
+  alteradoEm: string
+}
+
+/**
+ * As tabelas, na ordem da fase-1.md, mais as das fases seguintes (rankings,
+ * versão 2); o backup exporta todas.
+ */
 export const TABELAS = [
   'escutas',
   'jornadas',
@@ -170,6 +182,7 @@ export const TABELAS = [
   'revelacoes',
   'buscasAbertas',
   'configuracoes',
+  'rankings',
 ] as const
 
 export type NomeDaTabela = (typeof TABELAS)[number]
@@ -186,6 +199,7 @@ export class BancoDoUsuario extends Dexie {
   revelacoes!: EntityTable<Revelacao, 'alvo'>
   buscasAbertas!: EntityTable<BuscaAberta, 'id'>
   configuracoes!: EntityTable<Configuracao, 'chave'>
+  rankings!: EntityTable<Ranking, 'artistaId'>
 
   constructor(nome: string) {
     super(nome)
@@ -204,5 +218,7 @@ export class BancoDoUsuario extends Dexie {
       buscasAbertas: 'id, alvoId, criadoEm',
       configuracoes: 'chave',
     })
+    // Fase 4: o ranking da discografia (decisão 0033). Só cria a tabela.
+    this.version(2).stores({ rankings: 'artistaId' })
   }
 }

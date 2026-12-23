@@ -1,9 +1,11 @@
-// As abas do Artista (decisão 0017), na ordem do mockup.
+// As abas do Artista (decisão 0017), na ordem do mockup; a Carreira entrou
+// na Fase 4 (docs/fase-4.md).
 
 export const ABAS = [
   { id: 'visao-geral', nome: 'Visão geral' },
   { id: 'discografia', nome: 'Discografia' },
   { id: 'jornada', nome: 'Jornada' },
+  { id: 'carreira', nome: 'Carreira' },
   { id: 'biografia', nome: 'Biografia' },
 ] as const
 

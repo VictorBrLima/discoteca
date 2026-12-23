@@ -20,6 +20,7 @@ import { NaoEncontrada } from '../NaoEncontrada'
 import { ABAS, abaDoEndereco, idDaAba, idDoPainel, type Aba } from './abas'
 import { AbasDoArtista } from './AbasDoArtista'
 import { Biografia } from './Biografia'
+import { Carreira } from './Carreira'
 import { Discografia } from './Discografia'
 import { Jornada } from './Jornada'
 import { resumoDosDiscos } from './resumoDosDiscos'
@@ -102,6 +103,9 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
             )}
             {id === aba && id === 'jornada' && (
               <Jornada mbid={mbid} nome={artista?.name} />
+            )}
+            {id === aba && id === 'carreira' && (
+              <Carreira mbid={mbid} artista={artista} />
             )}
             {id === aba && id === 'biografia' && (
               <Biografia mbid={mbid} artista={artista} />

@@ -147,6 +147,16 @@ export interface Registro {
   apagarLista(id: string): Promise<Desfazer>
   /** Põe a faixa no fim; uma gravação que já está na lista fica como está. */
   porNaLista(listaId: string, faixa: FaixaParaGuardar): Promise<Desfazer>
+  /** Cria a lista já com as faixas, nesta ordem (Melhores de, Fase 4). */
+  criarListaComFaixas(
+    nome: string,
+    faixas: readonly FaixaParaGuardar[],
+  ): Promise<{ lista: Lista; desfazer: Desfazer }>
+  /** Guarda a ordem do ranking do artista; undefined volta às notas. */
+  ordenarRanking(
+    artistaId: string,
+    ordem: readonly string[] | undefined,
+  ): Promise<void>
   /** Tira pelos ids dos itens: dois podem cair na mesma faixa. */
   tirarDaLista(ids: readonly string[]): Promise<Desfazer>
   /** Troca o retrato dos registros que já existem; não cria nenhum. */
@@ -700,6 +710,47 @@ export function criarRegistro(
       garantirPersistencia()
       // Sem item novo, não há o que apagar.
       return () => itensLista.delete(item.id)
+    },
+
+    async criarListaComFaixas(texto, faixas) {
+      const instante = agora().toISOString()
+      const lista: Lista = {
+        id: novoId(),
+        nome: nomeParaGuardar(texto),
+        criadoEm: instante,
+        alteradoEm: instante,
+      }
+      // A lista segue a ordem de criação: um milissegundo a mais por faixa.
+      const base = Date.parse(instante)
+      const itens = faixas.map((faixa, i) =>
+        novoItem(lista.id, faixa, new Date(base + i).toISOString()),
+      )
+      await banco.transaction('rw', listas, itensLista, async () => {
+        await listas.add(lista)
+        await itensLista.bulkAdd(itens)
+      })
+      garantirPersistencia()
+      const desfazer = () =>
+        banco.transaction('rw', listas, itensLista, async () => {
+          // Renomeada ou com faixas a mais, a lista já é de uma ação nova.
+          const ids = new Set(itens.map((i) => i.id))
+          if ((await listas.get(lista.id))?.alteradoEm !== instante) return
+          if ((await itensDaLista(lista.id)).some((i) => !ids.has(i.id))) return
+          await listas.delete(lista.id)
+          await itensLista.bulkDelete([...ids])
+        })
+      return { lista, desfazer }
+    },
+
+    async ordenarRanking(artistaId, ordem) {
+      if (ordem === undefined) await banco.rankings.delete(artistaId)
+      else
+        await banco.rankings.put({
+          artistaId,
+          ordem: [...ordem],
+          alteradoEm: agora().toISOString(),
+        })
+      garantirPersistencia()
     },
 
     async tirarDaLista(ids) {

@@ -17,11 +17,13 @@ const PAGINAS = new Map(
 /** O corpo gravado para o endereço; undefined quando não há. */
 function resposta({ hostname, pathname, searchParams }: URL) {
   if (hostname === 'query.wikidata.org')
-    return searchParams.get('query')?.includes('P444')
-      ? gravada('wikidata/avaliacoes-ok-computer.json')
-      : searchParams.get('query')?.includes('schema:about')
-        ? gravada('wikidata/artigos-ok-computer.json')
-        : '{"results":{"bindings":[]}}'
+    return searchParams.get('query')?.includes('P1411')
+      ? gravada('wikidata/premios-radiohead.json')
+      : searchParams.get('query')?.includes('P444')
+        ? gravada('wikidata/avaliacoes-ok-computer.json')
+        : searchParams.get('query')?.includes('schema:about')
+          ? gravada('wikidata/artigos-ok-computer.json')
+          : '{"results":{"bindings":[]}}'
   if (hostname === 'pt.wikipedia.org')
     return gravada('wikipedia/estudo-ok-computer.json')
   // A coluna e as recomendações do Início (F1-16).
@@ -42,13 +44,19 @@ function resposta({ hostname, pathname, searchParams }: URL) {
     case 'recording':
       return gravada('musicbrainz/busca-musica-karma-police-recorte.json')
     case 'release-group':
-      return searchParams.has('query')
-        ? '{"count":0,"release-groups":[]}'
-        : PAGINAS.get(searchParams.get('offset') ?? '0')
+      if (searchParams.has('query')) return '{"count":0,"release-groups":[]}'
+      // As participações (Fase 4): só a primeira página foi gravada.
+      if (searchParams.get('inc') === 'artist-credits')
+        return searchParams.get('offset') === '0'
+          ? gravada('musicbrainz/participacoes-radiohead.json')
+          : '{"release-group-count":588,"release-groups":[]}'
+      return PAGINAS.get(searchParams.get('offset') ?? '0')
     case 'release':
       return gravada('musicbrainz/edicoes-ok-computer.json')
     case 'artist/a74b1b7f-71a5-4011-9441-d0b5e4122711':
       return gravada('musicbrainz/artista-radiohead.json')
+    case 'artist/8ed2e0b3-aa4c-4e13-bec3-dc7393ed4d6b':
+      return gravada('musicbrainz/artista-thom-yorke.json')
     case 'release-group/b1392450-e666-3926-a536-22c65f834433':
       return searchParams.get('inc') === 'ratings'
         ? gravada('musicbrainz/nota-do-publico-ok-computer.json')
