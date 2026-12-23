@@ -198,6 +198,16 @@ export function IconeEngrenagem({ className }: { className?: string }) {
   )
 }
 
+/** Pessoa do Perfil: cabeça e ombros (desenho do Lucide, licença ISC). */
+export function IconePessoa({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M20 21a8 8 0 0 0-16 0" />
+    </Icone>
+  )
+}
+
 /** O alerta das faixas de aviso: um círculo com o ponto de exclamação. */
 export function IconeAlerta({ className }: { className?: string }) {
   return (

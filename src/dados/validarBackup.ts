@@ -2,6 +2,7 @@
 // inteiro é conferido antes de qualquer mudança. Uma falha diz onde está.
 
 import { diaValido, notaValida, resenhaValida } from '../dominio/registro'
+import { vitrineValida } from '../dominio/perfil'
 import { normalizarLinkSpotify } from '../dominio/spotify'
 import { TABELAS, type NomeDaTabela } from './banco'
 import { FORMATO_DO_BACKUP, VERSAO_DO_BACKUP, type Backup } from './backup'
@@ -161,6 +162,7 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   persistencia: um('concedida', 'recusada', 'indisponivel'),
   avisoDeArmazenamento: (v) => typeof v === 'boolean',
   visaoDaBiblioteca: um('grade', 'lista'),
+  vitrine: vitrineValida,
 }
 
 const CHAVES: Partial<Record<NomeDaTabela, string>> = {

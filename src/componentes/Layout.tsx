@@ -15,6 +15,7 @@ import {
   IconeDiario,
   IconeEngrenagem,
   IconeMusica,
+  IconePessoa,
 } from './icones'
 import { Logotipo } from './Logotipo'
 
@@ -143,6 +144,18 @@ export function Layout() {
               icone={<IconeMusica />}
               className="-ml-3 max-[340px]:-ml-4"
             />
+            {/* O Perfil (Fase 2) fica num ícone, como as Configurações, para não
+                apertar os links de texto (decisão 0033). */}
+            <NavLink
+              to="/perfil"
+              aria-label="Perfil"
+              title="Perfil"
+              className={({ isActive }) =>
+                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:-ml-3 max-[340px]:-ml-4 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
+              }
+            >
+              <IconePessoa />
+            </NavLink>
             <NavLink
               to="/configuracoes"
               aria-label="Configurações"

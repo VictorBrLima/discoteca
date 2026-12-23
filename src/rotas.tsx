@@ -10,6 +10,7 @@ import { Inicio } from './telas/Inicio'
 import { Lista } from './telas/musicas/Lista'
 import { MinhasMusicas } from './telas/musicas/MinhasMusicas'
 import { Ouvindo } from './telas/ouvindo/Ouvindo'
+import { Perfil } from './telas/perfil/Perfil'
 import { NaoEncontrada } from './telas/NaoEncontrada'
 
 // Rotas com # (decisão 0002): o GitHub Pages não serve rotas de página única.
@@ -52,6 +53,7 @@ export function criarRoteador() {
           })),
         },
         { path: 'listas/:id', Component: Lista },
+        { path: 'perfil', Component: Perfil },
         { path: 'configuracoes', Component: Configuracoes },
         { path: '*', Component: NaoEncontrada },
       ],

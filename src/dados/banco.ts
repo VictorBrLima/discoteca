@@ -154,6 +154,7 @@ export interface Configuracao {
     | 'persistencia'
     | 'avisoDeArmazenamento'
     | 'visaoDaBiblioteca'
+    | 'vitrine'
   valor: unknown
 }
 
