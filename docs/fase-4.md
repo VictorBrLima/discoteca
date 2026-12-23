@@ -37,9 +37,10 @@ Uma aba nova, **Carreira**, com Prêmios da carreira, Participações e o Estudo
   - Cada linha mostra o ano, a capa de 44px, o título, o crédito completo ("Thom Yorke & …") e o link para o disco.
 - **Estudo do artista.**
   - Lê o mesmo artigo da Biografia (pt, ou en se não houver) com `lerArtigo`. Seções:
-    - Fases da carreira: as seções de história, carreira e trajetória, cada subtítulo uma fase, com o primeiro parágrafo;
+    - Fases da carreira: as seções de história, carreira e trajetória, cada subtítulo uma fase, com as três primeiras frases do primeiro parágrafo;
     - Influências: estilo, influências, sonoridade;
     - Legado: legado, influência, reconhecimento.
+    - Influências e legado mostram até dois parágrafos, cada um com até quatro frases, para o estudo não repetir a Biografia.
   - Momentos de virada vêm do usuário: os dois discos da jornada em que Sua nota mais subiu e mais caiu em relação ao disco anterior com nota.
   - Seção sem correspondência no artigo: "O artigo não tem esta parte."
   - Trancado (cadeado, como a crítica do disco) até a jornada completa ou "Revelar o estudo", que fica em `revelacoes` como `estudo-artista:<mbid>`.

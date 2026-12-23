@@ -153,6 +153,7 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     ...criado,
   },
   configuracoes: { chave: texto },
+  rankings: { artistaId: id, ordem: lista(id), alteradoEm: instante },
 }
 
 const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
@@ -172,7 +173,11 @@ const CHAVES: Partial<Record<NomeDaTabela, string>> = {
   linksSpotify: 'edicaoId',
   revelacoes: 'alvo',
   configuracoes: 'chave',
+  rankings: 'artistaId',
 }
+
+/** As tabelas que um backup mais antigo pode não ter. */
+const OPCIONAIS: readonly NomeDaTabela[] = ['rankings']
 
 const NAO_E_BACKUP =
   'Este arquivo não é um backup da Discoteca. Escolha um arquivo .json exportado por aqui.'
@@ -228,6 +233,8 @@ export function lerBackup(conteudo: string): Backup {
     throw new BackupInvalido(
       'O backup tem dados que este app não conhece. Seus dados não mudaram.',
     )
+  // Um backup de antes da Fase 4 não tem os rankings: vale como vazio.
+  for (const nome of OPCIONAIS) dados[nome] ??= []
   for (const nome of TABELAS) conferirTabela(nome, dados[nome])
   return lido as unknown as Backup
 }

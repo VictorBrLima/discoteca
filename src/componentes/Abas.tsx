@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { IconeCadeado } from './icones'
 
@@ -31,6 +31,21 @@ export function Abas({
 }) {
   const navegar = useNavigate()
   const botoes = useRef(new Map<string, HTMLButtonElement>())
+  const lista = useRef<HTMLDivElement>(null)
+  // Com cinco ou mais, a lista rola no celular: a aberta fica à vista.
+  const rola = abas.length > 4
+
+  useEffect(() => {
+    const caixa = lista.current
+    const botao = botoes.current.get(atual)
+    if (!rola || !caixa || !botao || caixa.scrollWidth <= caixa.clientWidth)
+      return
+    const inicio = botao.offsetLeft - caixa.offsetLeft
+    const fim = inicio + botao.offsetWidth
+    if (inicio < caixa.scrollLeft) caixa.scrollLeft = inicio - 8
+    else if (fim > caixa.scrollLeft + caixa.clientWidth)
+      caixa.scrollLeft = fim - caixa.clientWidth + 8
+  }, [atual, rola])
 
   function abrir({ id, endereco }: AbaDaTela, focar: boolean) {
     if (focar) botoes.current.get(id)?.focus()
@@ -55,9 +70,10 @@ export function Abas({
       role="tablist"
       aria-label={rotulo}
       onKeyDown={aoTeclar}
-      // Quebra a linha em vez de rolar: a rolagem cortaria o anel de foco.
-      // No celular, as quatro do Artista só cabem mais juntas.
-      className={`flex flex-wrap gap-x-8 max-[760px]:gap-x-6 ${abas.length > 3 ? 'max-[480px]:gap-x-3 max-[340px]:gap-x-1.5' : ''}`}
+      ref={lista}
+      // Até quatro, quebra a linha em vez de rolar. Com mais, rola abaixo de
+      // 480px, sem barra; o respiro em volta guarda o anel de foco.
+      className={`flex flex-wrap gap-x-8 max-[760px]:gap-x-6 ${abas.length > 3 && !rola ? 'max-[480px]:gap-x-3 max-[340px]:gap-x-1.5' : ''} ${rola ? 'max-[480px]:-mx-1 max-[480px]:-my-1 max-[480px]:flex-nowrap max-[480px]:overflow-x-auto max-[480px]:px-1 max-[480px]:py-1 max-[480px]:[scrollbar-width:none] max-[480px]:[&::-webkit-scrollbar]:hidden' : ''}`}
     >
       {abas.map((aba) => {
         const selecionada = aba.id === atual

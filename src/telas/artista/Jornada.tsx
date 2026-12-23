@@ -31,6 +31,7 @@ import {
   textoDoProgresso,
 } from './textosDaJornada'
 import { useDiscografia } from './useDiscografia'
+import { VoceCompletou } from './VoceCompletou'
 
 const PRIMARIO =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover'
@@ -159,6 +160,9 @@ export function Jornada({ mbid, nome }: Props) {
           aoPular={() => tituloDoModo.current?.focus()}
         />
         <ModoDaJornada jornada={jornada} titulo={tituloDoModo} />
+        {!jornada.proximo && jornada.ouvidos > 0 && (
+          <VoceCompletou jornada={jornada} />
+        )}
       </div>
     )
   return (

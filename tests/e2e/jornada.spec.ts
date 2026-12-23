@@ -46,3 +46,26 @@ test('da busca ao próximo disco, e de volta pelo Início', async ({ page }) => 
   await expect(inicio.getByText('1994 · Disco 2 de 9')).toBeVisible()
   expect(semResposta).toEqual([])
 })
+
+// Fase 4: a aba Carreira lê os prêmios (Wikidata) e as participações
+// (MusicBrainz); o estudo fica trancado até completar a jornada.
+test('a aba Carreira mostra prêmios, participações e o estudo trancado', async ({
+  page,
+}) => {
+  const semResposta = await trocarRede(page)
+  await page.goto('/#/artista/a74b1b7f-71a5-4011-9441-d0b5e4122711/carreira')
+
+  const premios = page.getByRole('region', { name: 'Prêmios da carreira' })
+  await expect(
+    premios.getByText('Grammy Award para álbum do ano').first(),
+  ).toBeVisible()
+  const participacoes = page.getByRole('region', { name: 'Participações' })
+  await participacoes.getByRole('button', { name: /^Remixes, / }).click()
+  await expect(
+    participacoes.getByText(/Thom Yorke feat\. Radiohead/),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'O estudo abre ao completar a jornada' }),
+  ).toBeVisible()
+  expect(semResposta).toEqual([])
+})

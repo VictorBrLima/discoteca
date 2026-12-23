@@ -98,6 +98,73 @@ export function avaliacoesDaResposta(
   })
 }
 
+/** Um prêmio ou indicação da carreira (Fase 4). */
+export interface PremioDoArtista {
+  tipo: 'premio' | 'indicacao'
+  /** O QID do prêmio. */
+  id: string | null
+  nome: string | null
+  ano: number | null
+  /** A obra premiada (P1686), quando o Wikidata diz. */
+  obra: string | null
+}
+
+export interface RespostaDosPremios {
+  results?: {
+    bindings: Array<{
+      tipo: Campo
+      item?: Campo
+      itemLabel?: Campo
+      quando?: Campo
+      obra?: Campo
+      obraLabel?: Campo
+    }>
+  }
+}
+
+/**
+ * Prêmios (P166) e indicações (P1411) do artista pelo MBID (P434), com o
+ * ano (P585) e a obra (P1686), rotulados em português ou em inglês.
+ */
+export function urlDosPremiosDoArtista(mbid: string): string {
+  const consulta =
+    `SELECT ?tipo ?item ?itemLabel ?quando ?obra ?obraLabel WHERE { ` +
+    `?a wdt:P434 ${JSON.stringify(mbid)} . ` +
+    `{ ?a p:P166 ?d . ?d ps:P166 ?item . BIND("premio" AS ?tipo) } ` +
+    `UNION { ?a p:P1411 ?d . ?d ps:P1411 ?item . BIND("indicacao" AS ?tipo) } ` +
+    `OPTIONAL { ?d pq:P585 ?quando } OPTIONAL { ?d pq:P1686 ?obra } ` +
+    `SERVICE wikibase:label { bd:serviceParam wikibase:language "pt-br,pt,en" . } }`
+  const url = new URL('https://query.wikidata.org/sparql')
+  url.searchParams.set('format', 'json')
+  url.searchParams.set('query', consulta)
+  return url.toString()
+}
+
+/** Sem rótulo nas três línguas, o serviço devolve o próprio QID. */
+function rotulo(campo: Campo | undefined, item: Campo | undefined) {
+  const id = item?.value.split('/').at(-1)
+  const valor = campo?.value
+  return valor && valor !== id ? valor : null
+}
+
+export function premiosDaResposta(
+  resposta: RespostaDosPremios,
+): PremioDoArtista[] {
+  return (resposta.results?.bindings ?? []).flatMap((linha) => {
+    const tipo = linha.tipo.value
+    if (tipo !== 'premio' && tipo !== 'indicacao') return []
+    return [
+      {
+        tipo,
+        id: linha.item?.value.split('/').at(-1) ?? null,
+        nome: rotulo(linha.itemLabel, linha.item),
+        ano: linha.quando ? Number(linha.quando.value.slice(0, 4)) : null,
+        obra: rotulo(linha.obraLabel, linha.obra),
+      },
+    ]
+  })
+}
+
 /** Uma linha do SPARQL dos artigos: o item, a língua e o título. */
 interface RespostaDosArtigosDoDisco {
   results?: {
@@ -191,6 +258,20 @@ export function criarWikidata(cliente: Cliente) {
         url: urlDasAvaliacoes(releaseGroup),
       })
       return { ...r, dado: avaliacoesDaResposta(r.dado) }
+    },
+
+    /** Prêmios e indicações da carreira do artista; vazia quando não há. */
+    async premiosDoArtista(
+      mbid: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<PremioDoArtista[]>> {
+      const r = await cliente.obter<RespostaDosPremios>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: urlDosPremiosDoArtista(mbid),
+      })
+      return { ...r, dado: premiosDaResposta(r.dado) }
     },
 
     /** Os títulos do artigo do disco, em português e em inglês. */

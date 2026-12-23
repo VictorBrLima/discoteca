@@ -124,6 +124,23 @@ export interface GrupoDaDiscografiaMB {
   disambiguation?: string | null
 }
 
+/** Um nome do crédito (`inc=artist-credits`): "Thom Yorke" + " feat. ". */
+export interface CreditoMB {
+  name: string
+  joinphrase?: string
+  artist: { id: string; name: string }
+}
+
+/** Um álbum da listagem por artista com o crédito completo (Fase 4). */
+export interface GrupoComCreditoMB extends GrupoDaDiscografiaMB {
+  'artist-credit': CreditoMB[]
+}
+
+interface PaginaDeParticipacoes {
+  'release-group-count': number
+  'release-groups': GrupoComCreditoMB[]
+}
+
 interface PaginaDaDiscografia {
   'release-group-count': number
   'release-groups': GrupoDaDiscografiaMB[]
@@ -495,6 +512,44 @@ export function criarMusicBrainz(cliente: Cliente) {
         dado:
           typeof value === 'number' && votos ? { nota: value, votos } : null,
       }
+    },
+
+    /**
+     * Todos os álbuns em que o artista aparece no crédito, em qualquer
+     * posição, com o crédito completo (Fase 4, Participações). Lê até
+     * LIMITE_DA_DISCOGRAFIA, em páginas de 100, como a discografia.
+     */
+    async participacoes(
+      mbid: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<GrupoComCreditoMB[]>> {
+      const grupos: GrupoComCreditoMB[] = []
+      let vencido = false
+      let erro: Resultado<GrupoComCreditoMB[]>['erro']
+      while (grupos.length < LIMITE_DA_DISCOGRAFIA) {
+        const pagina = await cliente.obter<PaginaDeParticipacoes>({
+          ...opcoes,
+          fonte: 'MusicBrainz',
+          tipo: 'discografia',
+          url: endereco('release-group', {
+            artist: mbid,
+            inc: 'artist-credits',
+            limit: '100',
+            offset: String(grupos.length),
+          }),
+        })
+        const lidos = pagina.dado['release-groups'] ?? []
+        grupos.push(...lidos)
+        vencido ||= pagina.vencido
+        erro ??= pagina.erro
+        if (
+          lidos.length === 0 ||
+          grupos.length >= pagina.dado['release-group-count']
+        )
+          break
+      }
+      const dado = grupos.slice(0, LIMITE_DA_DISCOGRAFIA)
+      return erro ? { dado, vencido, erro } : { dado, vencido }
     },
 
     /** As faixas de uma edição; só da edição exibida, nunca de todas. */
