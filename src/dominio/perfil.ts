@@ -3,6 +3,7 @@
 
 import type { Escuta, RetratoDeAlbum } from '../dados/banco'
 import type { DiscoDaBiblioteca } from './biblioteca'
+import { escutasEmOrdem, momentoDaEscuta } from './registro'
 import { compararNomes } from './texto'
 
 /** Quantos discos a vitrine aceita. */
@@ -81,7 +82,7 @@ export function artistasFavoritos(
       media,
       pontuacao: media + bonus,
       ultimaEscuta: doArtista
-        .map((d) => d.ultimaEscuta?.data ?? '')
+        .map((d) => (d.ultimaEscuta ? momentoDaEscuta(d.ultimaEscuta) : ''))
         .sort()
         .at(-1)!,
     })
@@ -173,14 +174,14 @@ export function generosFavoritos(
 
 /** Os discos ouvidos, o retrato da escuta mais recente de cada um. */
 export function discosOuvidos(escutas: readonly Escuta[]): RetratoDeAlbum[] {
-  const ultimo = new Map<string, Escuta>()
-  for (const escuta of escutas) {
-    const antes = ultimo.get(escuta.albumId)
-    if (!antes || escuta.data >= antes.data) ultimo.set(escuta.albumId, escuta)
-  }
-  return [...ultimo.values()]
-    .sort((a, b) => b.data.localeCompare(a.data))
-    .map((e) => e.retrato)
+  // Da mais recente à primeira, como a Biblioteca e o Diário; fica a primeira
+  // vez que cada disco aparece.
+  const vistos = new Set<string>()
+  return escutasEmOrdem(escutas).flatMap((e) => {
+    if (vistos.has(e.albumId)) return []
+    vistos.add(e.albumId)
+    return [e.retrato]
+  })
 }
 
 /** A vitrine guardada, sem os discos que deixaram de ter escuta. */

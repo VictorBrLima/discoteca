@@ -19,6 +19,7 @@ import {
   generosFavoritos,
   numerosDoPerfil,
   vitrine,
+  vitrineValida,
   TAMANHO_DA_VITRINE,
   type ArtistaFavorito,
   type ArtistaOuvido,
@@ -54,9 +55,7 @@ export function Perfil() {
       banco.favoritas.count(),
       banco.configuracoes.get('vitrine'),
     ])
-    const ids = Array.isArray(guardada?.valor)
-      ? (guardada.valor as string[])
-      : []
+    const ids = vitrineValida(guardada?.valor) ? guardada.valor : []
     return { escutas, favoritas, vitrine: ids }
   }, [banco])
   const biblioteca = useBiblioteca()
@@ -263,10 +262,13 @@ function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
   const ids = favoritos.map((f) => f.artistaId)
   const fotos = useQuery({
     queryKey: ['fotos', ids],
-    queryFn: ({ signal }) => wikidata.fotosDosArtistas(ids, { signal }),
+    // A mesma chave e a mesma forma (o Map) da busca.
+    queryFn: async ({ signal }) =>
+      (await wikidata.fotosDosArtistas(ids, { signal })).dado,
     enabled: ids.length > 0,
+    staleTime: Infinity,
     retry: false,
-  }).data?.dado
+  }).data
   return (
     <Secao id="artistas-favoritos-titulo" titulo="Artistas favoritos">
       {favoritos.length === 0 ? (
@@ -344,7 +346,11 @@ function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
 
   return (
     <Secao id="generos-titulo" titulo="Gêneros favoritos">
-      <p role="status" className="mb-4 min-h-6 text-sm text-tinta-suave">
+      <p
+        role="status"
+        aria-live={faltam ? 'off' : 'polite'}
+        className="mb-4 min-h-6 text-sm text-tinta-suave"
+      >
         {faltam
           ? `Lendo os gêneros no MusicBrainz: ${lidos} de ${artistas.length} artistas.`
           : favoritos.length === 0
@@ -360,6 +366,9 @@ function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
             >
               <span className="font-semibold break-words first-letter:uppercase">
                 {g.nome}
+                <span className="sr-only">
+                  : {Math.round(g.relativo * 100)}% do primeiro
+                </span>
               </span>
               <span
                 aria-hidden="true"
@@ -419,7 +428,12 @@ function OQueOuviu({
       </ul>
       {(emAndamento.length > 0 || completas.length > 0) && (
         <>
-          <h3 className="mt-8 font-semibold">Jornadas</h3>
+          <div className="mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h3 className="font-semibold">Jornadas</h3>
+            <Link to="/" className={`tipo-rotulo ${LINK}`}>
+              Ver no Início
+            </Link>
+          </div>
           <ul className="mt-2 flex flex-col">
             {[...emAndamento, ...completas].map((j) => (
               <li
@@ -458,7 +472,7 @@ function OQueQuerOuvir({
       id="quer-ouvir-titulo"
       titulo="O que você quer ouvir"
       acao={
-        discos.length > 0 ? (
+        itens.length > 0 ? (
           <Link
             to="/biblioteca?situacao=quero-ouvir"
             className={`tipo-rotulo ${LINK}`}

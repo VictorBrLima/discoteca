@@ -157,6 +157,14 @@ describe('Perfil: vitrine', () => {
     expect(ouvidos.map((r) => r.albumId)).toEqual(['a', 'b'])
   })
 
+  it('no mesmo dia, vale a escuta registrada por último', () => {
+    const mesmoDia = discosOuvidos([
+      escuta('a', '2026-07-01', { criadoEm: '2026-07-01T10:00:00Z' }),
+      escuta('b', '2026-07-01', { criadoEm: '2026-07-01T20:00:00Z' }),
+    ])
+    expect(mesmoDia.map((r) => r.albumId)).toEqual(['b', 'a'])
+  })
+
   it('mantém a ordem guardada e tira o que deixou de ter escuta', () => {
     expect(vitrine(['b', 'sumiu', 'a'], ouvidos).map((r) => r.albumId)).toEqual(
       ['b', 'a'],

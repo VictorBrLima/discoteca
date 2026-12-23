@@ -3,7 +3,12 @@ import { Capa } from '../../componentes/Capa'
 import { IconeSeta } from '../../componentes/icones'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { useBanco } from '../../dados/contextoBanco'
-import { moverNaLista, TAMANHO_DA_VITRINE, vitrine } from '../../dominio/perfil'
+import {
+  moverNaLista,
+  TAMANHO_DA_VITRINE,
+  vitrine,
+  vitrineValida,
+} from '../../dominio/perfil'
 import { normalizar } from '../../dominio/texto'
 
 const BOTAO_PEQUENO =
@@ -43,10 +48,23 @@ export function EditarVitrine({
     if (elemento && !elemento.open) elemento.showModal()
   }, [])
 
-  const guardar = (nova: readonly RetratoDeAlbum[]) =>
-    banco.configuracoes.put({
-      chave: 'vitrine',
-      valor: nova.map((d) => d.albumId),
+  /**
+   * Relê a vitrine guardada antes de mudar: dois toques rápidos não se
+   * sobrepõem, porque cada um parte do que o outro gravou.
+   */
+  const guardar = (mudar: (atual: RetratoDeAlbum[]) => RetratoDeAlbum[]) =>
+    banco.transaction('rw', banco.configuracoes, async () => {
+      const guardada = await banco.configuracoes.get('vitrine')
+      const atual = vitrine(
+        vitrineValida(guardada?.valor) ? guardada.valor : [],
+        ouvidos,
+      )
+      await banco.configuracoes.put({
+        chave: 'vitrine',
+        valor: mudar(atual)
+          .slice(0, TAMANHO_DA_VITRINE)
+          .map((d) => d.albumId),
+      })
     })
 
   return (
@@ -87,7 +105,7 @@ export function EditarVitrine({
                 type="button"
                 aria-label={`Subir ${d.titulo}`}
                 disabled={i === 0}
-                onClick={() => guardar(moverNaLista(escolhidos, i, -1))}
+                onClick={() => guardar((atual) => moverNaLista(atual, i, -1))}
                 className={BOTAO_PEQUENO}
               >
                 <IconeSeta className="size-5 rotate-90" />
@@ -96,7 +114,7 @@ export function EditarVitrine({
                 type="button"
                 aria-label={`Descer ${d.titulo}`}
                 disabled={i === escolhidos.length - 1}
-                onClick={() => guardar(moverNaLista(escolhidos, i, 1))}
+                onClick={() => guardar((atual) => moverNaLista(atual, i, 1))}
                 className={BOTAO_PEQUENO}
               >
                 <IconeSeta className="size-5 -rotate-90" />
@@ -104,7 +122,9 @@ export function EditarVitrine({
               <button
                 type="button"
                 onClick={() =>
-                  guardar(escolhidos.filter((e) => e.albumId !== d.albumId))
+                  guardar((atual) =>
+                    atual.filter((e) => e.albumId !== d.albumId),
+                  )
                 }
                 className="inline-flex min-h-11 flex-none items-center rounded-md px-3 font-semibold transition-colors hover:bg-superficie-elevada max-[480px]:px-2"
               >
@@ -143,7 +163,13 @@ export function EditarVitrine({
               <button
                 type="button"
                 disabled={cheia}
-                onClick={() => guardar([...escolhidos, d])}
+                onClick={() =>
+                  guardar((atual) =>
+                    atual.some((e) => e.albumId === d.albumId)
+                      ? atual
+                      : [...atual, d],
+                  )
+                }
                 className="flex min-h-14 w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-superficie-elevada disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
               >
                 <Capa
