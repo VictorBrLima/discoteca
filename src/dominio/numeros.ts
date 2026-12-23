@@ -4,6 +4,14 @@
 import type { Escuta } from '../dados/banco'
 import { compararNomes } from './texto'
 
+/** "1 disco", "3 discos". */
+export function contar(n: number, um: string, varios: string): string {
+  return `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`
+}
+
+/** A duração de um disco: ms; null = o MusicBrainz não tem; 'erro' = não respondeu. */
+export type Duracao = number | null | 'erro'
+
 /** Os anos com escuta, do mais recente ao mais antigo. */
 export function anosComEscuta(escutas: readonly Escuta[]): number[] {
   return [...new Set(escutas.map((e) => Number(e.data.slice(0, 4))))].sort(
@@ -87,15 +95,17 @@ export interface TempoOuvido {
   faltam: number
   /** Discos sem duração no MusicBrainz. */
   semDuracao: number
+  /** Discos cujo pedido falhou: podem dar certo numa nova tentativa. */
+  falharam: number
 }
 
 /**
  * A duração da edição original de cada disco, vezes as escutas dele. Na
- * duração, undefined = ainda não chegou; null = o MusicBrainz não tem.
+ * duração, undefined = ainda não chegou.
  */
 export function tempoOuvido(
   escutas: readonly Escuta[],
-  duracoes: ReadonlyMap<string, number | null | undefined>,
+  duracoes: ReadonlyMap<string, Duracao | undefined>,
 ): TempoOuvido {
   const porDisco = new Map<string, number>()
   for (const { albumId } of escutas)
@@ -103,13 +113,15 @@ export function tempoOuvido(
   let ms = 0
   let faltam = 0
   let semDuracao = 0
+  let falharam = 0
   for (const [albumId, vezes] of porDisco) {
     const duracao = duracoes.get(albumId)
     if (duracao === undefined) faltam++
     else if (duracao === null) semDuracao++
+    else if (duracao === 'erro') falharam++
     else ms += duracao * vezes
   }
-  return { ms, faltam, semDuracao }
+  return { ms, faltam, semDuracao, falharam }
 }
 
 /** "37 horas", "1 hora e 12 minutos", "48 minutos". */

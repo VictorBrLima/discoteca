@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -12,6 +12,7 @@ import { useBiblioteca, useQueroOuvir } from '../../dados/consultasDaBiblioteca'
 import { useJornadas, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useBanco } from '../../dados/contextoBanco'
 import { formatarData } from '../../dominio/datas'
+import { contar } from '../../dominio/numeros'
 import {
   artistasFavoritos,
   artistasMaisOuvidos,
@@ -23,11 +24,11 @@ import {
   TAMANHO_DA_VITRINE,
   type ArtistaFavorito,
   type ArtistaOuvido,
-  type GeneroDoArtista,
 } from '../../dominio/perfil'
 import { textoDaNota } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
+import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
 import { EditarVitrine } from './EditarVitrine'
 
 /** O que o Perfil lê do banco de uma vez. */
@@ -108,6 +109,8 @@ function Conteudo({
   jornadas: JornadaLida[]
   queroOuvir: NonNullable<ReturnType<typeof useQueroOuvir>>
 }) {
+  // O ano de hoje, lido uma vez: o render fica puro.
+  const [anoAtual] = useState(() => new Date().getFullYear())
   const completas = jornadas.filter((j) => j.proximo === null)
   const emAndamento = jornadas.filter((j) => j.proximo !== null)
   const numeros = numerosDoPerfil(
@@ -128,7 +131,7 @@ function Conteudo({
         <Numero rotulo="Faixas favoritas" valor={numeros.faixasFavoritas} />
       </dl>
       <p className="mt-4">
-        <Link to="/numeros" className={`tipo-rotulo ${LINK}`}>
+        <Link to={`/numeros?ano=${anoAtual}`} className={`tipo-rotulo ${LINK}`}>
           Ver seus números
         </Link>
       </p>
@@ -329,23 +332,8 @@ function FotoDoArtista({ nome, foto }: { nome: string; foto?: string }) {
 }
 
 function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
-  const { musicbrainz } = useFontesDaBusca()
   // A mesma consulta da página do artista: o que já foi aberto vem do cache.
-  const consultas = useQueries({
-    queries: artistas.map((a) => ({
-      queryKey: ['artista', a.artistaId],
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        musicbrainz.artista(a.artistaId, { signal }),
-      staleTime: Infinity,
-      retry: 1,
-    })),
-  })
-  const lidos = consultas.filter((c) => !c.isPending).length
-  const generos = new Map<string, readonly GeneroDoArtista[]>()
-  artistas.forEach((a, i) => {
-    const dado = consultas[i].data?.dado
-    if (dado) generos.set(a.artistaId, dado.genres ?? [])
-  })
+  const { generos, lidos } = useGenerosDosArtistas(artistas)
   const favoritos = generosFavoritos(artistas, generos)
   const faltam = lidos < artistas.length
 
@@ -518,8 +506,4 @@ function OQueQuerOuvir({
       )}
     </Secao>
   )
-}
-
-function contar(n: number, um: string, varios: string): string {
-  return `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`
 }

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import { EstrelasDeLeitura } from '../../componentes/Estrelas'
@@ -11,6 +11,7 @@ import { useBanco } from '../../dados/contextoBanco'
 import { formatarData, nomeDoMes } from '../../dominio/datas'
 import {
   anosComEscuta,
+  contar,
   doAno,
   formatarTempo,
   retrospectiva,
@@ -19,11 +20,8 @@ import {
 import { discosOuvidos } from '../../dominio/perfil'
 import { textoDaNota } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
-import { Decadas, Generos } from './Numeros'
+import { Decadas, Generos } from './Cartoes'
 import { useDuracoes } from './useDuracoes'
-
-const contar = (n: number, um: string, varios: string) =>
-  `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`
 
 /** A Retrospectiva de um ano (F3-2, docs/fase-3.md). */
 export function Retrospectiva() {
@@ -55,7 +53,7 @@ function DoAno({
 }) {
   const r = retrospectiva(escutas, ano)
   const doAnoAtual = doAno(escutas, ano)
-  const duracoes = useDuracoes(discosOuvidos(doAnoAtual))
+  const { duracoes } = useDuracoes(discosOuvidos(doAnoAtual))
   const tempo = tempoOuvido(doAnoAtual, duracoes)
   const anterior = anos.find((a) => a < ano)
   const seguinte = [...anos].reverse().find((a) => a > ano)
@@ -70,9 +68,7 @@ function DoAno({
       >
         {ano}
       </h1>
-      <p className="mt-2 text-lg text-tinta-suave" aria-hidden="true">
-        Sua retrospectiva
-      </p>
+      <p className="mt-2 text-lg text-tinta-suave">Sua retrospectiva</p>
       <dl className="mt-6 grid grid-cols-4 gap-x-6 gap-y-4 border-y border-linha py-5 max-[760px]:grid-cols-2">
         <Total
           rotulo="Discos ouvidos"
@@ -197,12 +193,15 @@ function Total({ rotulo, valor }: { rotulo: string; valor: string }) {
 }
 
 function Cartao({ titulo, children }: { titulo: string; children: ReactNode }) {
+  const id = useId()
   return (
     <section
-      aria-label={titulo}
+      aria-labelledby={id}
       className="min-w-0 rounded-md border border-linha bg-superficie p-5 max-[480px]:p-4"
     >
-      <h2 className="tipo-titulo">{titulo}</h2>
+      <h2 id={id} className="tipo-titulo">
+        {titulo}
+      </h2>
       <div className="mt-4">{children}</div>
     </section>
   )

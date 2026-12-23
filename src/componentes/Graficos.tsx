@@ -52,7 +52,16 @@ export function Colunas({
                 height: maior === 0 ? 0 : (d.valor / maior) * altura,
               }}
             />
-            <Dica dado={d} />
+            <Dica
+              dado={d}
+              lado={
+                i === 0
+                  ? 'esquerda'
+                  : i === dados.length - 1
+                    ? 'direita'
+                    : 'meio'
+              }
+            />
           </div>
         ))}
       </div>
@@ -105,9 +114,18 @@ export function Barras({ dados }: { dados: readonly Dado[] }) {
   )
 }
 
-function Dica({ dado }: { dado: Dado }) {
+const LADOS = {
+  esquerda: 'left-0',
+  meio: 'left-1/2 -translate-x-1/2',
+  direita: 'right-0',
+} as const
+
+/** Nas colunas da ponta, a dica se alinha à borda, para não sair do cartão. */
+function Dica({ dado, lado }: { dado: Dado; lado: keyof typeof LADOS }) {
   return (
-    <span className="pointer-events-none absolute bottom-full left-1/2 z-10 hidden -translate-x-1/2 rounded-md border border-linha bg-superficie-elevada px-2.5 py-1.5 text-left whitespace-nowrap shadow-dialogo group-hover:block">
+    <span
+      className={`pointer-events-none absolute bottom-full z-10 hidden rounded-md border border-linha bg-superficie-elevada px-2.5 py-1.5 text-left whitespace-nowrap shadow-dialogo group-hover:block ${LADOS[lado]}`}
+    >
       <strong className="block text-sm tabular-nums">
         {dado.valorEmTexto}
       </strong>

@@ -19,7 +19,7 @@ Duas telas lidas do banco local: **Seus números** (`#/numeros`), com filtro de 
 
 ## Histórias de usuário
 
-1. No Perfil, "Ver seus números" abre Seus números com o ano atual; posso escolher outro ano ou "Todos".
+1. No Perfil, "Ver seus números" abre Seus números com o ano atual (ou o mais recente com escutas); posso escolher outro ano ou "Todos".
 2. Vejo os discos ouvidos por mês (12 barras no ano; no "Todos", por ano), com o total em cada barra.
 3. Vejo a distribuição das minhas notas de 0 a 5, em meias, e a média.
 4. Vejo de que décadas são os discos que ouvi e quais gêneros dominam.
@@ -32,7 +32,7 @@ Duas telas lidas do banco local: **Seus números** (`#/numeros`), com filtro de 
 - **Notas.** Usam a nota da escuta (o retrato da época), como o Diário (`distribuicaoDasNotas`). Escutas sem nota ficam fora da média e aparecem como "sem nota".
 - **Décadas.** Vêm do ano do retrato do disco; sem ano, "sem data".
 - **Gêneros.** A mesma regra dos gêneros favoritos (Fase 2), restrita às escutas do período.
-- **Tempo ouvido.** É a duração da edição original de cada disco (`duracaoDaEdicao`), vezes o número de escutas. As durações vêm da consulta de faixas que o Álbum já usa, em cache, pela fila de 1 req/s. Os discos ainda sem duração mostram "Calculando: 12 de 80 discos" e ficam fora da soma até chegarem. Um disco sem faixas no MusicBrainz fica fora e é contado à parte ("3 discos sem duração").
+- **Tempo ouvido.** É a duração da edição original de cada disco (`duracaoDaEdicao`), vezes o número de escutas. As durações vêm da consulta de faixas que o Álbum já usa, em cache, pela fila de 1 req/s. Os discos ainda sem duração mostram "Calculando: faltam 12 discos de 80" e ficam fora da soma até chegarem. Um disco sem faixas no MusicBrainz fica fora e é contado à parte ("3 discos ficaram de fora"); um pedido que falhou também, à parte, com "Tentar de novo".
 - **Retrospectiva.**
   - Artista do ano: o que tem mais discos ouvidos no ano, com a média como desempate.
   - Disco mais bem avaliado: a maior nota do ano; no empate, a escuta mais recente.

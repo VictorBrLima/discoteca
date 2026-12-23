@@ -1,42 +1,24 @@
-import { useQueries } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useSearchParams } from 'react-router'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
-import {
-  Barras,
-  CartaoDoGrafico,
-  Colunas,
-  type Dado,
-} from '../../componentes/Graficos'
+import { CartaoDoGrafico, Colunas, type Dado } from '../../componentes/Graficos'
 import { Vazio } from '../../componentes/Vazio'
-import { useFontesDaBusca } from '../../componentes/busca/fontes'
-import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import type { Escuta } from '../../dados/banco'
 import { useBanco } from '../../dados/contextoBanco'
 import { nomeDoMes } from '../../dominio/datas'
 import { distribuicaoDasNotas } from '../../dominio/diario'
 import {
   anosComEscuta,
-  decadas,
+  contar,
   discosPorAno,
   discosPorMes,
   doAno,
-  formatarTempo,
-  tempoOuvido,
 } from '../../dominio/numeros'
-import {
-  artistasMaisOuvidos,
-  discosOuvidos,
-  generosFavoritos,
-  type GeneroDoArtista,
-} from '../../dominio/perfil'
 import { textoDaNota } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
-import { useDuracoes } from './useDuracoes'
-
-const contar = (n: number, um: string, varios: string) =>
-  `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`
+import { Decadas, Generos, TempoOuvido } from './Cartoes'
 
 /**
  * Seus números (F3-1, docs/fase-3.md): discos por mês, notas, décadas,
@@ -188,102 +170,6 @@ function Notas({ escutas }: { escutas: Escuta[] }) {
       colunaDoValor="Escutas"
     >
       {media !== null && <Colunas dados={dados} altura={120} />}
-    </CartaoDoGrafico>
-  )
-}
-
-export function Decadas({ escutas }: { escutas: Escuta[] }) {
-  const dados: Dado[] = decadas(escutas).map(({ decada, discos }) => ({
-    chave: String(decada),
-    rotulo: decada === null ? 'Sem data' : `Anos ${decada}`,
-    valor: discos,
-    valorEmTexto: contar(discos, 'disco', 'discos'),
-  }))
-  return (
-    <CartaoDoGrafico
-      id="decadas-titulo"
-      titulo="Décadas"
-      resumo="De quando são os discos que você ouviu."
-      dados={dados}
-      colunaDoValor="Discos"
-    >
-      <Barras dados={dados} />
-    </CartaoDoGrafico>
-  )
-}
-
-export function Generos({ escutas }: { escutas: Escuta[] }) {
-  const { musicbrainz } = useFontesDaBusca()
-  const artistas = artistasMaisOuvidos(escutas)
-  // A mesma consulta da página do artista e do Perfil.
-  const consultas = useQueries({
-    queries: artistas.map((a) => ({
-      queryKey: ['artista', a.artistaId],
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        musicbrainz.artista(a.artistaId, { signal }),
-      staleTime: Infinity,
-      retry: 1,
-    })),
-  })
-  const lidos = consultas.filter((c) => !c.isPending).length
-  const generos = new Map<string, readonly GeneroDoArtista[]>()
-  artistas.forEach((a, i) => {
-    const dado = consultas[i].data?.dado
-    if (dado) generos.set(a.artistaId, dado.genres ?? [])
-  })
-  const dados: Dado[] = generosFavoritos(artistas, generos).map((g) => ({
-    chave: g.nome,
-    rotulo: g.nome,
-    valor: Math.round(g.peso * 10) / 10,
-    valorEmTexto: `peso ${g.peso.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`,
-  }))
-  const faltam = lidos < artistas.length
-  return (
-    <CartaoDoGrafico
-      id="generos-numeros-titulo"
-      titulo="Gêneros"
-      resumo={
-        <span role="status" aria-live={faltam ? 'off' : 'polite'}>
-          {faltam
-            ? `Lendo os gêneros no MusicBrainz: ${lidos} de ${artistas.length} artistas.`
-            : dados.length === 0
-              ? 'O MusicBrainz ainda não tem gêneros para estes artistas.'
-              : 'O peso soma os discos ouvidos de cada artista do gênero.'}
-        </span>
-      }
-      dados={dados}
-      colunaDoValor="Peso"
-    >
-      {dados.length > 0 && <Barras dados={dados} />}
-    </CartaoDoGrafico>
-  )
-}
-
-function TempoOuvido({ escutas }: { escutas: Escuta[] }) {
-  const discos = discosOuvidos(escutas)
-  const duracoes = useDuracoes(discos)
-  const { ms, faltam, semDuracao } = tempoOuvido(escutas, duracoes)
-  return (
-    <CartaoDoGrafico
-      id="tempo-titulo"
-      titulo="Tempo ouvido"
-      resumo="A duração da edição original de cada disco, vezes as escutas."
-    >
-      <p className="font-cartaz text-6xl leading-none font-extrabold max-[480px]:text-5xl">
-        {faltam > 0 && ms === 0 ? 'Calculando…' : formatarTempo(ms)}
-      </p>
-      <p role="status" className="mt-3 min-h-6 text-sm text-tinta-suave">
-        {faltam > 0
-          ? `Calculando: faltam ${contar(faltam, 'disco', 'discos')} de ${discos.length}.`
-          : semDuracao > 0
-            ? `${contar(semDuracao, 'disco ficou', 'discos ficaram')} de fora: o MusicBrainz não tem a duração ou não respondeu.`
-            : ''}
-      </p>
-      <p className="mt-auto pt-2 text-sm">
-        <Link to="/diario" className={LINK}>
-          Ver as escutas no Diário
-        </Link>
-      </p>
     </CartaoDoGrafico>
   )
 }

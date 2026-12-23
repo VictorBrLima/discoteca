@@ -8,6 +8,7 @@ import {
   formatarTempo,
   retrospectiva,
   tempoOuvido,
+  type Duracao,
 } from '../../src/dominio/numeros'
 
 const escuta = (
@@ -92,12 +93,29 @@ describe('Seus números (F3-1)', () => {
         escuta('b', '2026-01-01'),
         escuta('c', '2026-01-01'),
       ],
-      new Map<string, number | null>([
+      new Map<string, Duracao>([
         ['a', 30 * 60000],
+        ['b', null],
+        ['d', 'erro'],
+      ]),
+    )
+    expect(tempo).toEqual({
+      ms: 60 * 60000,
+      faltam: 1,
+      semDuracao: 1,
+      falharam: 0,
+    })
+  })
+
+  it('o pedido que falhou fica à parte do que não tem duração', () => {
+    const tempo = tempoOuvido(
+      [escuta('a', '2026-01-01'), escuta('b', '2026-01-01')],
+      new Map<string, Duracao>([
+        ['a', 'erro'],
         ['b', null],
       ]),
     )
-    expect(tempo).toEqual({ ms: 60 * 60000, faltam: 1, semDuracao: 1 })
+    expect(tempo).toEqual({ ms: 0, faltam: 0, semDuracao: 1, falharam: 1 })
   })
 
   it('formata o tempo em horas e minutos', () => {
