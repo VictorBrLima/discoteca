@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react'
+import Dexie from 'dexie'
 import { createElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
@@ -40,11 +41,11 @@ afterEach(async () => {
   await banco.delete()
 })
 
-describe('BancoDoUsuario, versão 1', () => {
-  it('tem as 11 tabelas da fase-1.md, cada uma com a sua chave', async () => {
+describe('BancoDoUsuario, versão 2', () => {
+  it('tem as 11 tabelas da fase-1.md e os rankings da Fase 4', async () => {
     await banco.open()
 
-    expect(banco.verno).toBe(1)
+    expect(banco.verno).toBe(2)
     const chaves = Object.fromEntries(
       banco.tables.map((t) => [t.name, t.schema.primKey.keyPath]),
     )
@@ -60,8 +61,29 @@ describe('BancoDoUsuario, versão 1', () => {
       revelacoes: 'alvo',
       buscasAbertas: 'id',
       configuracoes: 'chave',
+      rankings: 'artistaId',
     })
     expect([...TABELAS].sort()).toEqual(Object.keys(chaves).sort())
+  })
+
+  it('um banco da versão 1 sobe para a 2 sem perder as escutas', async () => {
+    const nome = `teste-migracao-${crypto.randomUUID()}`
+    const antigo = new Dexie(nome)
+    antigo.version(1).stores({ escutas: 'id, albumId, data' })
+    await antigo.table('escutas').add({
+      id: 'e1',
+      albumId: OK_COMPUTER.albumId,
+      data: '2026-01-01',
+      retrato: OK_COMPUTER,
+      criadoEm: AGORA,
+      alteradoEm: AGORA,
+    })
+    antigo.close()
+    const novo = new BancoDoUsuario(nome)
+    expect(await novo.escutas.count()).toBe(1)
+    expect(await novo.rankings.count()).toBe(0)
+    expect(novo.verno).toBe(2)
+    await novo.delete()
   })
 
   it('acha as escutas de um disco pelo albumId', async () => {

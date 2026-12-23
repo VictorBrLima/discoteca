@@ -36,3 +36,24 @@ export async function guardarSempreMostrar(
 ): Promise<void> {
   await banco.configuracoes.put({ chave: 'sempreMostrarCritica', valor })
 }
+
+const alvoDoEstudo = (mbid: string) => `estudo-artista:${mbid}`
+
+/** O estudo do artista revelado antes de completar (Fase 4). */
+export function useEstudoRevelado(mbid: string): boolean | undefined {
+  const banco = useBanco()
+  return useLiveQuery(
+    async () => (await banco.revelacoes.get(alvoDoEstudo(mbid))) !== undefined,
+    [banco, mbid],
+  )
+}
+
+export async function revelarEstudo(
+  banco: BancoDoUsuario,
+  mbid: string,
+): Promise<void> {
+  await banco.revelacoes.put({
+    alvo: alvoDoEstudo(mbid),
+    criadoEm: new Date().toISOString(),
+  })
+}

@@ -75,6 +75,11 @@ async function encher() {
   })
   await banco.revelacoes.add({ alvo: `disco:${RETRATO.albumId}`, ...quando })
   await banco.configuracoes.put({ chave: 'visaoDaBiblioteca', valor: 'lista' })
+  await banco.rankings.put({
+    artistaId: 'a1',
+    ordem: ['d1', 'd2'],
+    alteradoEm: '2026-12-01T12:00:00.000Z',
+  })
 }
 const tudo = async () =>
   Object.fromEntries(
@@ -120,6 +125,15 @@ describe('importarBackup (histórias 85 e 86)', () => {
     await banco.configuracoes.delete('lembreteAdiadoAte')
     await importarBackup(banco, lerBackup(conteudo))
     expect(await banco.configuracoes.get('lembreteAdiadoAte')).toBeUndefined()
+  })
+
+  it('um backup de antes da Fase 4, sem rankings, continua válido', async () => {
+    await encher()
+    const { conteudo } = await exportarBackup(banco)
+    const antigo = JSON.parse(conteudo)
+    delete antigo.dados.rankings
+    const lido = lerBackup(JSON.stringify(antigo))
+    expect(lido.dados.rankings).toEqual([])
   })
 
   it('exportar e importar, ida e volta: tudo igual', async () => {
