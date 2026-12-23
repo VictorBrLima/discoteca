@@ -7,6 +7,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { EstrelasDeLeitura } from '../../componentes/Estrelas'
+import { LINK } from '../../componentes/estilos'
 import {
   RegistrarEscuta,
   type EscutaAberta,
@@ -111,6 +112,19 @@ function Escutas({
           />
         ))}
       </div>
+      <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 tipo-rotulo">
+        {ano && (
+          <Link to={`/retrospectiva/${ano}`} className={LINK}>
+            Ver a retrospectiva de {ano}
+          </Link>
+        )}
+        <Link
+          to={ano ? `/numeros?ano=${ano}` : '/numeros?ano=todos'}
+          className={LINK}
+        >
+          Ver seus números
+        </Link>
+      </p>
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)_300px] items-start gap-x-16 gap-y-10 max-[1000px]:grid-cols-[minmax(0,1fr)]">
         <SuasNotas escutas={visiveis} ano={ano} />
         <div className="col-start-1 row-start-1 grid max-w-[46rem] gap-10 max-[1000px]:row-start-2">

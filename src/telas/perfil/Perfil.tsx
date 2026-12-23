@@ -127,6 +127,11 @@ function Conteudo({
         <Numero rotulo="Artistas completos" valor={numeros.artistasCompletos} />
         <Numero rotulo="Faixas favoritas" valor={numeros.faixasFavoritas} />
       </dl>
+      <p className="mt-4">
+        <Link to="/numeros" className={`tipo-rotulo ${LINK}`}>
+          Ver seus números
+        </Link>
+      </p>
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)_minmax(0,360px)] gap-x-16 gap-y-14 max-[1000px]:grid-cols-[minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-14">
           <Vitrine discos={naVitrine} ouvidos={ouvidos} ids={dados.vitrine} />
