@@ -34,6 +34,8 @@ export interface Tokens {
   venceEm: number
   /** Muda a cada conexão: uma rodada da conexão anterior para. */
   conexao?: string
+  /** A conta da Discoteca que conectou: outra não usa estes tokens. */
+  usuario?: string
 }
 
 interface Pendente {
@@ -222,13 +224,16 @@ export async function concluirConexao(
     sessionStorage.getItem(chaveDoPendente(config)),
   )
   sessionStorage.removeItem(chaveDoRetorno(config))
-  sessionStorage.removeItem(chaveDoPendente(config))
-  if (retorno.error === 'access_denied') return 'recusado'
+  const desistir = (resultado: ResultadoDaConexao) => {
+    sessionStorage.removeItem(chaveDoPendente(config))
+    return resultado
+  }
+  if (retorno.error === 'access_denied') return desistir('recusado')
   // O state confere que a volta é a desta conexão, e não um link de outro.
   if (!retorno.code || !pendente || pendente.estado !== retorno.state)
-    return 'erro'
+    return desistir('erro')
   // Outra conta entrou na Discoteca entre a ida e a volta.
-  if (pendente.usuario !== usuario) return 'erro'
+  if (pendente.usuario !== usuario) return desistir('erro')
   try {
     const { status, dado } = await pedirToken(
       {
@@ -241,16 +246,23 @@ export async function concluirConexao(
       buscar,
     )
     if (status !== 200 || !dado.access_token || !dado.refresh_token)
-      return 'erro'
+      return desistir('erro')
+    // Sair da conta durante a troca apaga a conexão pela metade: aí os
+    // tokens não são guardados.
+    const ainda = lerJson<Pendente>(
+      sessionStorage.getItem(chaveDoPendente(config)),
+    )
+    if (ainda?.estado !== pendente.estado) return desistir('erro')
     guardarTokens(config, {
       acesso: dado.access_token,
       renovacao: dado.refresh_token,
       venceEm: agora() + (dado.expires_in ?? 3600) * 1000,
       conexao: aleatorio(12),
+      usuario,
     })
-    return 'conectado'
+    return desistir('conectado')
   } catch {
-    return 'erro'
+    return desistir('erro')
   }
 }
 
@@ -263,10 +275,23 @@ let renovando: Promise<string> | null = null
  */
 export function tokenDeAcesso(
   config: ConfiguracaoDoSpotify,
-  { forcar = false, buscar = fetch, agora = Date.now } = {},
+  {
+    forcar = false,
+    buscar = fetch,
+    agora = Date.now,
+    conexao,
+  }: {
+    forcar?: boolean
+    buscar?: typeof fetch
+    agora?: () => number
+    /** A conexão de quem pede: outra (reconectou, saiu) é recusada. */
+    conexao?: string
+  } = {},
 ): Promise<string> {
+  const daConexao = (t: Tokens | null): t is Tokens =>
+    t !== null && (conexao === undefined || t.conexao === conexao)
   const tokens = lerTokens(config)
-  if (!tokens) return Promise.reject(new ErroDoSpotify('sem-sessao'))
+  if (!daConexao(tokens)) return Promise.reject(new ErroDoSpotify('sem-sessao'))
   if (!forcar && tokens.venceEm - 60_000 > agora())
     return Promise.resolve(tokens.acesso)
   renovando ??= (async () => {
@@ -285,7 +310,7 @@ export function tokenDeAcesso(
         // Outra aba pode ter renovado antes e trocado o refresh token: aí
         // vale o dela.
         const atuais = lerTokens(config)
-        if (atuais && atuais.renovacao !== tokens.renovacao)
+        if (daConexao(atuais) && atuais.renovacao !== tokens.renovacao)
           return atuais.acesso
         apagarTokens(config)
         throw new ErroDoSpotify('sem-sessao', status)
@@ -297,12 +322,13 @@ export function tokenDeAcesso(
         renovacao: dado.refresh_token ?? tokens.renovacao,
         venceEm: agora() + (dado.expires_in ?? 3600) * 1000,
         conexao: tokens.conexao,
+        usuario: tokens.usuario,
       }
       // Enquanto o pedido ia, a pessoa pode ter saído da conta ou
       // desconectado (tokens apagados), ou outra aba renovado: não ressuscita
       // a conexão nem pisa no token da outra aba.
       const atuais = lerTokens(config)
-      if (!atuais) throw new ErroDoSpotify('sem-sessao')
+      if (!daConexao(atuais)) throw new ErroDoSpotify('sem-sessao')
       if (atuais.renovacao !== tokens.renovacao) return atuais.acesso
       guardarTokens(config, novos)
       return novos.acesso

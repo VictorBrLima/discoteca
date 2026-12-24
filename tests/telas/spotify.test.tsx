@@ -79,7 +79,12 @@ afterEach(async () => {
 function conectar() {
   localStorage.setItem(
     config.chave,
-    JSON.stringify({ acesso: 'a', renovacao: 'r', venceEm: Date.now() + 3e6 }),
+    JSON.stringify({
+      acesso: 'a',
+      renovacao: 'r',
+      venceEm: Date.now() + 3e6,
+      usuario: 'sem-conta',
+    }),
   )
 }
 
@@ -192,5 +197,24 @@ describe('Lista › Levar ao Spotify', () => {
     expect(
       await screen.findByRole('button', { name: 'Levar ao Spotify' }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('tokens de outra conta da Discoteca', () => {
+  it('não contam como conexão e são esquecidos', async () => {
+    localStorage.setItem(
+      config.chave,
+      JSON.stringify({
+        acesso: 'a',
+        renovacao: 'r',
+        venceEm: Date.now() + 3e6,
+        usuario: 'outra-conta',
+      }),
+    )
+    abrirApp('#/configuracoes')
+    expect(
+      await screen.findByRole('button', { name: 'Conectar ao Spotify' }),
+    ).toBeInTheDocument()
+    expect(lerTokens(config)).toBeNull()
   })
 })

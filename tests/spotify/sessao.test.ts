@@ -260,3 +260,38 @@ describe('a conexão presa à conta da Discoteca', () => {
     expect(sessionStorage.getItem(`${config.chave}-pendente`)).toBeNull()
   })
 })
+
+describe('tokens presos à conta e à conexão', () => {
+  it('sair durante a troca do código não guarda os tokens', async () => {
+    const url = new URL(await enderecoDeConexao(config, '#/configuracoes'))
+    await voltarDoSpotify({ code: 'c', state: url.searchParams.get('state')! })
+    const buscar = vi.fn(async () => {
+      esquecerSpotify('discoteca-qa') // Saiu da conta enquanto trocava.
+      return respostaJson(200, {
+        access_token: 'a',
+        refresh_token: 'r',
+        expires_in: 3600,
+      })
+    })
+    expect(await concluirConexao(config, buscar as typeof fetch)).toBe('erro')
+    expect(lerTokens(config)).toBeNull()
+  })
+
+  it('a API de uma conexão não usa os tokens de outra', async () => {
+    localStorage.setItem(
+      config.chave,
+      JSON.stringify({
+        acesso: 'a',
+        renovacao: 'r',
+        venceEm: 9e12,
+        conexao: 'nova',
+      }),
+    )
+    await expect(
+      tokenDeAcesso(config, { conexao: 'velha', agora: () => 0 }),
+    ).rejects.toMatchObject({ tipo: 'sem-sessao' })
+    expect(
+      await tokenDeAcesso(config, { conexao: 'nova', agora: () => 0 }),
+    ).toBe('a')
+  })
+})

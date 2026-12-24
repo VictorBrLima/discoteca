@@ -66,7 +66,12 @@ function ComSpotify({
   children: ReactNode
 }) {
   const avisar = useAvisar()
-  const [conectado, setConectado] = useState(() => lerTokens(config) !== null)
+  const [conectado, setConectado] = useState(() => {
+    // Tokens de outra conta da Discoteca não valem aqui: são esquecidos.
+    const tokens = lerTokens(config)
+    if (tokens && tokens.usuario !== usuario) apagarTokens(config)
+    return tokens?.usuario === usuario
+  })
   const [sessao, setSessao] = useState(() => crypto.randomUUID())
   const vivo = useRef(true)
   useEffect(() => {
@@ -97,22 +102,25 @@ function ComSpotify({
     setSessao(crypto.randomUUID())
   }, [config])
 
+  // A conexão desta montagem: a API e a rodada só valem para ela.
+  const conexao = useMemo(
+    () => (conectado ? lerTokens(config)?.conexao : undefined),
+    [conectado, config],
+  )
   const api = useMemo(
     () =>
       apiDoTeste ??
       criarApiDoSpotify((forcar) =>
-        tokenDeAcesso(config, { forcar }).catch((erro: unknown) => {
+        tokenDeAcesso(config, { forcar, conexao }).catch((erro: unknown) => {
           // Sem tokens válidos, a tela volta a oferecer a conexão.
           if (lerTokens(config) === null) setConectado(false)
           throw erro
         }),
       ),
-    [apiDoTeste, config],
+    [apiDoTeste, config, conexao],
   )
 
   const valor = useMemo<Spotify>(() => {
-    // A conexão desta montagem: outra (ou nenhuma) faz a rodada parar.
-    const conexao = conectado ? lerTokens(config)?.conexao : undefined
     return {
       disponivel: true,
       conectado,
@@ -130,10 +138,15 @@ function ComSpotify({
       sessao,
       ativo: () => {
         const tokens = lerTokens(config)
-        return vivo.current && tokens !== null && tokens.conexao === conexao
+        return (
+          vivo.current &&
+          tokens !== null &&
+          tokens.conexao === conexao &&
+          tokens.usuario === usuario
+        )
       },
     }
-  }, [api, conectado, config, desconectar, sessao, usuario])
+  }, [api, conectado, conexao, config, desconectar, sessao, usuario])
 
   return <ContextoDoSpotify value={valor}>{children}</ContextoDoSpotify>
 }
