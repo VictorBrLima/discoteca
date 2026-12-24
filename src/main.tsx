@@ -11,10 +11,11 @@ import { registrarApp } from './pwa/registrar.ts'
 import { criarRoteador } from './rotas.tsx'
 
 const ambiente = ambienteDoModo(import.meta.env.MODE)
-const roteador = criarRoteador()
+// Antes do roteador: a conta limpa o erro que o login devolve no endereço.
 // A conta é obrigatória onde há servidor configurado (Fase 8, decisão 0037).
 const configuracao = configuracaoDoAmbiente()
 const conta = configuracao && criarServicoDeConta(ambiente, configuracao)
+const roteador = criarRoteador()
 registrarApp()
 
 function desenhar() {

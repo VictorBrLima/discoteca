@@ -63,14 +63,31 @@ export interface RegistroLocal {
   dados: Record<string, unknown>
 }
 
+/** O que o espelho sabe de um registro: a marca e a data da versão. */
+export interface NoEspelho {
+  marca: string
+  alterado?: string
+}
+
+/** Um milissegundo depois: o apagado vence só a versão que este aparelho viu. */
+function logoDepois(iso: string | undefined, agora: string): string {
+  if (!iso) return agora
+  return new Date(Date.parse(iso) + 1).toISOString()
+}
+
 /**
  * O que sobe: o que é novo ou mudou desde o espelho, e o que o espelho tem e
- * o banco não (apagado aqui). A data de um registro alterado é o
- * `alteradoEm` dele, quando tem; senão, agora.
+ * o banco não (apagado aqui).
+ *
+ * - A data de um registro alterado é o `alteradoEm` dele, quando muda junto;
+ *   um registro que mudou sem mudar a data (ou que não a tem) leva a hora da
+ *   rodada, para não perder para a própria versão anterior.
+ * - O apagado leva a data da versão que o espelho conhece, mais 1 ms: vence
+ *   essa versão, mas perde para uma edição feita depois em outro aparelho.
  */
 export function mudancasLocais(
   registros: RegistroLocal[],
-  espelho: Map<string, string>,
+  espelho: Map<string, NoEspelho>,
   agora: string,
 ): Mudanca[] {
   const vistos = new Set<string>()
@@ -78,17 +95,22 @@ export function mudancasLocais(
   for (const { tabela, chave, dados } of registros) {
     const id = idDoEspelho(tabela, chave)
     vistos.add(id)
-    if (espelho.get(id) === marcaDe(dados)) continue
+    const conhecido = espelho.get(id)
+    if (conhecido?.marca === marcaDe(dados)) continue
     const alterado = dados.alteradoEm
+    const dataPropria =
+      typeof alterado === 'string' &&
+      (conhecido?.alterado === undefined ||
+        Date.parse(alterado) !== Date.parse(conhecido.alterado))
     mudancas.push({
       tabela,
       chave,
       dados,
       excluido: false,
-      alterado_em: typeof alterado === 'string' ? alterado : agora,
+      alterado_em: dataPropria ? alterado : agora,
     })
   }
-  for (const id of espelho.keys()) {
+  for (const [id, conhecido] of espelho) {
     if (vistos.has(id)) continue
     const barra = id.indexOf('/')
     mudancas.push({
@@ -96,7 +118,7 @@ export function mudancasLocais(
       chave: id.slice(barra + 1),
       dados: null,
       excluido: true,
-      alterado_em: agora,
+      alterado_em: logoDepois(conhecido.alterado, agora),
     })
   }
   return mudancas

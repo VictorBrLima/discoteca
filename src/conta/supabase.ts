@@ -72,8 +72,23 @@ export function criarServicoDeConta(
   // Lido antes de a biblioteca limpar o endereço: o Google e o link mandam o
   // erro na própria URL.
   const params = new URLSearchParams(location.search)
+  // O link vencido pode voltar com o erro depois do #, onde ficam as rotas:
+  // lido e trocado pelo Início antes de o roteador ler o endereço.
+  const doHash = /^#(?!\/)/.test(location.hash)
+    ? new URLSearchParams(location.hash.slice(1))
+    : null
+  if (doHash?.has('error'))
+    history.replaceState(
+      history.state,
+      '',
+      location.pathname + location.search + '#/',
+    )
   let erroDoRetorno =
-    params.get('error_description') ?? params.get('error') ?? null
+    params.get('error_description') ??
+    params.get('error') ??
+    (doHash?.has('error')
+      ? (doHash.get('error_description') ?? doHash.get('error'))
+      : null)
 
   let cliente: Promise<SupabaseClient> | undefined
   function supabase(): Promise<SupabaseClient> {
@@ -169,7 +184,6 @@ export function criarServicoDeConta(
         p_ambiente: ambiente.nome,
       })
       if (error) throw erroDe(error)
-      await s.auth.signOut({ scope: 'local' })
     },
 
     servidor: {

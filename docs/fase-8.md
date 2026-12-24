@@ -42,13 +42,14 @@ Os dados ficam presos ao navegador em que foram registrados. O celular e o compu
 - **Sincronização:**
   - Cada registro de cada tabela do banco vira uma linha no servidor, com a tabela, a chave e os dados. Fica de fora o que é do aparelho: as mesmas chaves que a importação do backup não troca, mais o estado da sincronização.
   - O navegador guarda um espelho com a marca de cada registro na última vez que subiu ou desceu. O que difere do espelho sobe; o que o espelho tem e o banco não, sobe como apagado.
-  - Vale o alterado por último: a data é o `alteradoEm` do registro, quando ele tem, ou a hora da rodada. O servidor recusa o mais velho e devolve a versão dele, que o navegador aplica.
+  - Vale o alterado por último. A data é o `alteradoEm` do registro, quando ele mudou junto; se o registro mudou sem mudar a data (a lista de discos da jornada) ou não a tem, vale a hora da rodada. O servidor recusa o mais velho e devolve a versão dele, que o navegador aplica, e trata uma data no futuro (relógio adiantado) como agora.
+  - O apagado leva a data da versão que o aparelho conhecia, mais 1 ms: apagar sem rede perde para uma edição feita depois em outro aparelho.
   - Uma mudança daqui que ainda não subiu nunca é trocada pelo que desce; ela sobe na próxima rodada, e o servidor decide.
   - Quando roda: ao entrar, 2 segundos depois de cada gravação, ao voltar a conexão, ao voltar ao app e a cada 5 minutos com ele aberto. Uma rodada por vez.
   - Primeiro login neste navegador: tudo o que está aqui sobe, e a conta fica com os dois lados. Entrar com outra conta apaga antes os dados da conta anterior neste navegador.
   - Importar um backup troca os dados do navegador, e a próxima rodada leva a troca para a conta.
-- **Sair:** antes, uma rodada. Se ela falhar, a Discoteca pergunta, porque sair apaga a cópia deste navegador e o que não subiu se perde. Sair vale só para este navegador.
-- **Apagar a conta:** com confirmação. No PRD, apaga tudo e a conta. No QA (e no Dev), apaga só os dados daquele ambiente, e a conta só se não sobrar nada.
+- **Sair:** antes, uma rodada; depois dela, nenhuma outra grava no navegador. Se ela falhar, a Discoteca pergunta, porque sair apaga a cópia deste navegador e o que não subiu se perde. Sair vale só para este navegador.
+- **Apagar a conta:** com confirmação. No PRD, apaga tudo e a conta. No QA (e no Dev), apaga só os dados daquele ambiente, e a conta continua. Se o pedido falhar, a sincronização continua ligada.
 - **Ambientes:** Dev, QA e PRD usam o mesmo projeto do Supabase e a mesma conta, com os dados separados pela coluna `ambiente`. Cada ambiente guarda a própria sessão no navegador.
 - **Boas-vindas:** depois da primeira rodada da sessão, se a conta ainda não as viu. Abrir já conta como visto (`configuracoes.boasVindas`), e a marca sincroniza: o outro aparelho não as mostra de novo.
 

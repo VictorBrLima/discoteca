@@ -54,6 +54,8 @@ grant select, insert, update, delete on public.registros to authenticated;
 
 -- Sobe um lote: grava o que é mais novo que o daqui e devolve, como estão
 -- aqui, os que ficaram de fora por serem mais velhos (o navegador aplica).
+-- Uma data no futuro (o relógio do aparelho adiantado) vale como agora, senão
+-- venceria para sempre.
 create or replace function public.enviar_registros(
   p_ambiente text,
   p_registros jsonb
@@ -67,7 +69,7 @@ begin
   return query
   with entrada as (
     select r.tabela, r.chave, r.dados, coalesce(r.excluido, false) as excluido,
-      r.alterado_em
+      least(r.alterado_em, now()) as alterado_em
     from jsonb_to_recordset(p_registros) as r(
       tabela text, chave text, dados jsonb, excluido boolean,
       alterado_em timestamptz
@@ -103,7 +105,7 @@ revoke execute on function public.enviar_registros(text, jsonb) from public, ano
 grant execute on function public.enviar_registros(text, jsonb) to authenticated;
 
 -- Apagar a conta. No PRD, apaga tudo e a conta; no QA e no Dev, só os dados
--- daquele ambiente, e a conta só se não sobrar nada.
+-- daquele ambiente, e a conta continua.
 create or replace function public.apagar_conta(p_ambiente text)
 returns void
 language plpgsql
@@ -118,11 +120,9 @@ begin
   end if;
   if p_ambiente = 'prd' then
     delete from public.registros where user_id = uid;
+    delete from auth.users where id = uid;
   else
     delete from public.registros where user_id = uid and ambiente = p_ambiente;
-  end if;
-  if not exists (select 1 from public.registros where user_id = uid) then
-    delete from auth.users where id = uid;
   end if;
 end;
 $$;

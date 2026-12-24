@@ -35,6 +35,7 @@ export class Sincronizador {
   private outraDepois = false
   private espera: ReturnType<typeof setTimeout> | undefined
   private desligar: Array<() => void> = []
+  private parado = false
 
   private readonly banco: BancoDoUsuario
   private readonly servidor: ServidorDeRegistros
@@ -63,6 +64,7 @@ export class Sincronizador {
   }
 
   iniciar(): void {
+    this.parado = false
     const prefixo = `idb://${this.banco.name}/`
     const aoGravar = (partes: Record<string, unknown>) => {
       // As gravações da própria rodada também pedem uma: ela não acha nada
@@ -89,7 +91,18 @@ export class Sincronizador {
   }
 
   parar(): void {
+    this.parado = true
     for (const desligar of this.desligar.splice(0)) desligar()
+  }
+
+  /**
+   * Para e espera a rodada em andamento: depois disso, nenhuma rodada grava
+   * no banco. Usado antes de limpar o navegador ao sair.
+   */
+  async encerrar(): Promise<void> {
+    this.parar()
+    this.outraDepois = false
+    await this.rodando?.catch(() => undefined)
   }
 
   private pedirLogo() {
@@ -102,13 +115,14 @@ export class Sincronizador {
 
   /** Uma rodada já; devolve se deu certo. */
   agora(): Promise<boolean> {
+    if (this.parado) return Promise.resolve(false)
     if (this.rodando) {
       this.outraDepois = true
       return this.rodando
     }
     this.rodando = this.rodar().finally(() => {
       this.rodando = null
-      if (this.outraDepois) {
+      if (this.outraDepois && !this.parado) {
         this.outraDepois = false
         void this.agora()
       }

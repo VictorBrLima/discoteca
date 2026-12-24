@@ -197,6 +197,8 @@ export interface EspelhoDoRegistro {
   /** `tabela/chave`. */
   id: string
   marca: string
+  /** O alterado_em da versão que subiu ou desceu (ausente nos antigos). */
+  alterado?: string
 }
 
 /**

@@ -146,6 +146,34 @@ describe('sincronizar', () => {
     expect(servidor.linhas.get('escutas/e1')?.dados).toMatchObject({ nota: 1 })
   })
 
+  it('apagar sem rede perde para uma edição feita depois no outro aparelho', async () => {
+    await celular.escutas.add(escuta('e1', '2026-12-20T10:00:00.000Z', 4))
+    await sincronizar(celular, servidor, 'conta-1', AGORA)
+    await sincronizar(computador, servidor, 'conta-1', AGORA)
+
+    await computador.escutas.put(escuta('e1', '2026-12-21T10:00:00.000Z', 5))
+    await sincronizar(computador, servidor, 'conta-1', AGORA)
+    // O celular apagou antes de receber a edição, e só sincroniza depois.
+    await celular.escutas.delete('e1')
+    await sincronizar(celular, servidor, 'conta-1', AGORA)
+
+    expect(await celular.escutas.get('e1')).toMatchObject({ nota: 5 })
+    expect(servidor.linhas.get('escutas/e1')?.excluido).toBe(false)
+  })
+
+  it('um registro alterado sem mudar o alteradoEm sobe mesmo assim', async () => {
+    await celular.escutas.add(escuta('e1', '2026-12-20T10:00:00.000Z', 4))
+    await sincronizar(celular, servidor, 'conta-1', AGORA)
+    // Como a lista de discos da jornada, que muda sem mudar a data.
+    await celular.escutas.update('e1', { resenha: 'Nova' })
+    await sincronizar(celular, servidor, 'conta-1', AGORA)
+
+    expect(await celular.escutas.get('e1')).toMatchObject({ resenha: 'Nova' })
+    expect(servidor.linhas.get('escutas/e1')?.dados).toMatchObject({
+      resenha: 'Nova',
+    })
+  })
+
   it('com outra conta guardada, apaga os dados dela antes de descer os da nova', async () => {
     await celular.escutas.add(escuta('e1', '2026-12-20T10:00:00.000Z', 4))
     await sincronizar(celular, servidor, 'conta-1', AGORA)

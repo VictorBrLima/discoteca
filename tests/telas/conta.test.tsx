@@ -41,7 +41,7 @@ function contaFalsa(dentro: Usuario | null = null) {
       trocar(ANA)
     }),
     sair: vi.fn(async () => trocar(null)),
-    apagarConta: vi.fn(async () => trocar(null)),
+    apagarConta: vi.fn(async () => {}),
     servidor,
   } satisfies ServicoDeConta
   return { servico, servidor }
@@ -245,6 +245,34 @@ describe('Conta (Fase 8)', () => {
     ).toBeInTheDocument()
     expect(servico.apagarConta).toHaveBeenCalledOnce()
     expect(await banco.configuracoes.count()).toBe(0)
+  })
+
+  it('se apagar a conta falhar, avisa e continua dentro, sincronizando', async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    const { servico, servidor } = contaFalsa(ANA)
+    servico.apagarConta.mockRejectedValueOnce(new ErroDaConta('sem-rede'))
+    const usuario = abrirApp(servico)
+
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Apagar a conta' }),
+    )
+    await usuario.click(
+      screen.getByRole('button', { name: 'Apagar para sempre' }),
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não deu para apagar a conta',
+    )
+    await banco.configuracoes.put({
+      chave: 'sempreMostrarCritica',
+      valor: true,
+    })
+    await waitFor(
+      () =>
+        expect(servidor.linhas.has('configuracoes/sempreMostrarCritica')).toBe(
+          true,
+        ),
+      { timeout: 5000 },
+    )
   })
 
   it('o Perfil mostra o nome da conta', async () => {

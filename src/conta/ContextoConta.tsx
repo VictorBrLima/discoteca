@@ -76,15 +76,18 @@ function ComConta({
             async sair(mesmoSemSincronizar = false) {
               const sincronizou = await sincronizador.agora()
               if (!sincronizou && !mesmoSemSincronizar) return false
-              sincronizador.parar()
+              await sincronizador.encerrar()
               await limparDadosDoNavegador(banco)
               await servico.sair()
               return true
             },
             async apagar() {
-              sincronizador.parar()
+              // Se o pedido falhar, a sincronização continua ligada.
               await servico.apagarConta()
+              await sincronizador.encerrar()
               await limparDadosDoNavegador(banco)
+              // A conta já não existe: sair só limpa a sessão deste navegador.
+              await servico.sair().catch(() => undefined)
             },
           }
         : null,

@@ -43,7 +43,10 @@ export interface ServicoDeConta {
   /** Entra com o código do e-mail. */
   confirmarCodigo(email: string, codigo: string): Promise<void>
   sair(): Promise<void>
-  /** Apaga os dados no servidor e, no PRD, a conta (decisão 0037). */
+  /**
+   * Apaga os dados no servidor e, no PRD, a conta (decisão 0037). Não sai:
+   * quem chama limpa o navegador e depois chama sair().
+   */
   apagarConta(): Promise<void>
   /** Os registros da conta, neste ambiente. */
   servidor: ServidorDeRegistros

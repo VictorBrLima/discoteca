@@ -22,9 +22,12 @@ describe('mudancasLocais', () => {
   it('sobe o novo e o alterado, não o igual, e marca o apagado', () => {
     const igual = { id: 'e1', nota: 4 }
     const espelho = new Map([
-      ['escutas/e1', marcaDe(igual)],
-      ['escutas/e2', marcaDe({ id: 'e2', nota: 1 })],
-      ['escutas/e3', marcaDe({ id: 'e3' })],
+      ['escutas/e1', { marca: marcaDe(igual) }],
+      ['escutas/e2', { marca: marcaDe({ id: 'e2', nota: 1 }) }],
+      [
+        'escutas/e3',
+        { marca: marcaDe({ id: 'e3' }), alterado: '2026-12-20T10:00:00+00:00' },
+      ],
     ])
     const mudancas = mudancasLocais(
       [
@@ -59,13 +62,38 @@ describe('mudancasLocais', () => {
         chave: 'e3',
         dados: null,
         excluido: true,
-        alterado_em: agora,
+        // Vence a versão conhecida, não uma edição feita depois noutro aparelho.
+        alterado_em: '2026-12-20T10:00:00.001Z',
       },
     ])
   })
 
+  it('um registro que mudou sem mudar a data leva a hora da rodada', () => {
+    const espelho = new Map([
+      [
+        'jornadas/r1',
+        {
+          marca: marcaDe({ discos: [1] }),
+          alterado: '2026-12-20T10:00:00+00:00',
+        },
+      ],
+    ])
+    const [mudanca] = mudancasLocais(
+      [
+        {
+          tabela: 'jornadas',
+          chave: 'r1',
+          dados: { discos: [1, 2], alteradoEm: '2026-12-20T10:00:00.000Z' },
+        },
+      ],
+      espelho,
+      agora,
+    )
+    expect(mudanca.alterado_em).toBe(agora)
+  })
+
   it('uma chave com barra continua inteira no apagado', () => {
-    const espelho = new Map([['revelacoes/disco:a/b', 'x']])
+    const espelho = new Map([['revelacoes/disco:a/b', { marca: 'x' }]])
     expect(mudancasLocais([], espelho, agora)[0]).toMatchObject({
       tabela: 'revelacoes',
       chave: 'disco:a/b',

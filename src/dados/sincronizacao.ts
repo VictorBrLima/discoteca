@@ -98,7 +98,7 @@ async function lerLocal(banco: BancoDoUsuario) {
       }
     }
     const espelho = new Map(
-      (await banco.espelho.toArray()).map((e) => [e.id, e.marca]),
+      (await banco.espelho.toArray()).map(({ id, ...no }) => [id, no]),
     )
     return { registros, espelho }
   })
@@ -142,7 +142,7 @@ async function aplicar(
         const marca = marcaDe(remoto.dados)
         if (marca === atual) continue
         await banco.table(tabela).put(remoto.dados)
-        await banco.espelho.put({ id, marca })
+        await banco.espelho.put({ id, marca, alterado: remoto.alterado_em })
       }
       aplicados++
     }
@@ -156,13 +156,13 @@ async function guardarEnviados(
   enviados: Mudanca[],
 ): Promise<void> {
   await banco.transaction('rw', [...TODAS], async () => {
-    for (const { tabela, chave, dados, excluido } of enviados) {
+    for (const { tabela, chave, dados, excluido, alterado_em } of enviados) {
       const id = idDoEspelho(tabela, chave)
       const atual = await marcaAtual(banco, tabela as NomeDaTabela, chave)
       if (excluido) {
         if (atual === undefined) await banco.espelho.delete(id)
       } else if (atual === marcaDe(dados)) {
-        await banco.espelho.put({ id, marca: atual })
+        await banco.espelho.put({ id, marca: atual, alterado: alterado_em })
       }
     }
   })
