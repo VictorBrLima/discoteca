@@ -63,6 +63,9 @@ const DO_NAVEGADOR = [
   'persistencia',
   'avisoDeArmazenamento',
   'lembreteAdiadoAte',
+  // Fase 7: a permissão de notificar e o que já foi avisado são do aparelho.
+  'lancamentosAvisados',
+  'notificarLancamentos',
 ]
 
 /**

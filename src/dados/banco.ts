@@ -155,6 +155,9 @@ export interface Configuracao {
     | 'avisoDeArmazenamento'
     | 'visaoDaBiblioteca'
     | 'vitrine'
+    // Fase 7: os avisos de lançamento e a notificação do sistema.
+    | 'lancamentosAvisados'
+    | 'notificarLancamentos'
   valor: unknown
 }
 

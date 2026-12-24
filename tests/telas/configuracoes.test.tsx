@@ -277,3 +277,62 @@ describe('Importar backup (histórias 85 e 86)', () => {
     expect(await ids()).toEqual(['de-agora'])
   })
 })
+
+describe('App e avisos (Fase 7)', () => {
+  const caixa = () =>
+    screen.findByRole('checkbox', {
+      name: 'Avisar dos lançamentos com notificação',
+    })
+  const notificacao = (resposta: NotificationPermission) =>
+    vi.stubGlobal(
+      'Notification',
+      Object.assign(function Notification() {}, {
+        permission: 'default',
+        requestPermission: vi.fn(async () => resposta),
+      }),
+    )
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('sem o pedido do navegador, explica como instalar', async () => {
+    abrirApp()
+    expect(
+      await screen.findByRole('heading', { name: 'App e avisos' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/no iPhone, "Compartilhar"/)).toBeInTheDocument()
+  })
+
+  it('ligar pede a permissão e guarda; desligar guarda também', async () => {
+    notificacao('granted')
+    const usuario = abrirApp()
+    await waitFor(async () => expect(await caixa()).toBeEnabled())
+    await usuario.click(await caixa())
+    await waitFor(async () => expect(await caixa()).toBeChecked())
+    expect((await banco.configuracoes.get('notificarLancamentos'))?.valor).toBe(
+      true,
+    )
+    expect(
+      screen.getByText(/confere os lançamentos quando você abre o app/),
+    ).toBeInTheDocument()
+    await usuario.click(await caixa())
+    await waitFor(async () => expect(await caixa()).not.toBeChecked())
+    expect((await banco.configuracoes.get('notificarLancamentos'))?.valor).toBe(
+      false,
+    )
+  })
+
+  it('com a permissão negada, explica e não liga', async () => {
+    notificacao('denied')
+    const usuario = abrirApp()
+    await waitFor(async () => expect(await caixa()).toBeEnabled())
+    await usuario.click(await caixa())
+    expect(
+      await screen.findByText(/bloqueou as notificações/),
+    ).toBeInTheDocument()
+    expect(await caixa()).not.toBeChecked()
+    expect(
+      await banco.configuracoes.get('notificarLancamentos'),
+    ).toBeUndefined()
+  })
+})

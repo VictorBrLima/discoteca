@@ -171,6 +171,22 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   avisoDeArmazenamento: (v) => typeof v === 'boolean',
   visaoDaBiblioteca: um('grade', 'lista'),
   vitrine: vitrineValida,
+  lancamentosAvisados: objeto({
+    conferidoEm: instante,
+    artistas: opcional(lista(id)),
+    avisos: lista(
+      objeto({
+        albumId: id,
+        titulo: texto,
+        artista: texto,
+        artistaId: id,
+        data: texto,
+        achadoEm: instante,
+        vistoEm: opcional(instante),
+      }),
+    ),
+  }),
+  notificarLancamentos: (v) => typeof v === 'boolean',
 }
 
 const CHAVES: Partial<Record<NomeDaTabela, string>> = {

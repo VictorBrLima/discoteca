@@ -123,6 +123,21 @@ describe('cliente das APIs', () => {
     expect(chamadas).toHaveLength(4)
   })
 
+  it('com o navegador sem internet, serve o guardado sem ir à rede (Fase 7)', async () => {
+    await cache.guardar(URL_DISCOGRAFIA, 'discografia', { antigo: true })
+    vi.setSystemTime(Date.now() + 8 * DIA)
+    const chamadas = responder(MB, () => HttpResponse.json(discografia))
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    try {
+      const r = await pedirDiscografia()
+      expect(r).toMatchObject({ dado: { antigo: true }, vencido: true })
+      expect(r.erro).toMatchObject({ tipo: 'sem-rede' })
+      expect(chamadas).toHaveLength(0)
+    } finally {
+      online.mockRestore()
+    }
+  })
+
   it('503 seguido de resposta boa: tenta de novo e entrega', async () => {
     const chamadas = responder(
       MB,

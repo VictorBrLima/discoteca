@@ -12,6 +12,7 @@ import { guardarSempreMostrar } from '../dados/opiniao'
 import { formatarData } from '../dominio/datas'
 import { hojeLocal } from '../dominio/registro'
 import { useTituloDaPagina } from '../tituloDaPagina'
+import { AppEAvisos } from './AppEAvisos'
 import { ImportarBackup } from './ImportarBackup'
 
 export function Configuracoes() {
@@ -105,6 +106,8 @@ export function Configuracoes() {
           Ligada, as notas e os prêmios de todos os discos já aparecem abertos.
         </p>
       </section>
+
+      <AppEAvisos />
 
       <section
         aria-labelledby="backup-titulo"

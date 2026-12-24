@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -203,6 +203,47 @@ describe('Novidades (Fase 6)', () => {
     await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
     expect(
       await seguidos.findByRole('link', { name: 'Gal Costa' }),
+    ).toBeInTheDocument()
+  })
+
+  it('os discos novos ainda não vistos aparecem no topo e no Início (Fase 7)', async () => {
+    await banco.configuracoes.put({
+      chave: 'lancamentosAvisados',
+      valor: {
+        conferidoEm: '2026-12-23T12:00:00.000Z',
+        avisos: [
+          {
+            albumId: 'g-novo',
+            titulo: 'Disco Recém-Saído',
+            artista: 'Gal Costa',
+            artistaId: 'art-1',
+            data: '2026-12-20',
+            achadoEm: '2026-12-23T12:00:00.000Z',
+          },
+        ],
+      },
+    })
+    const usuario = abrir('#/')
+    await usuario.click(
+      await screen.findByRole('link', {
+        name: 'Ver as novidades, 1 disco novo',
+      }),
+    )
+    const desde = await secao('Saiu desde sua última visita')
+    expect(
+      desde.getByRole('link', { name: 'Disco Recém-Saído' }),
+    ).toHaveAttribute('href', '#/album/g-novo')
+    expect(
+      desde.getByText('1 disco novo de quem você segue.'),
+    ).toBeInTheDocument()
+    await waitFor(async () => {
+      const guardado = (await banco.configuracoes.get('lancamentosAvisados'))
+        ?.valor as { avisos: { vistoEm?: string }[] }
+      expect(guardado.avisos[0].vistoEm).toBeDefined()
+    })
+    // Visto, o aviso continua na tela até sair dela.
+    expect(
+      screen.getByRole('region', { name: 'Saiu desde sua última visita' }),
     ).toBeInTheDocument()
   })
 })
