@@ -42,6 +42,17 @@ const lista =
   (v) =>
     Array.isArray(v) && v.every(regra)
 
+/** Um objeto de chaves que são ids, com todos os valores passando na regra. */
+const mapa =
+  (regra: Regra): Regra =>
+  (v) =>
+    ehObjeto(v) &&
+    Object.entries(v).every(([chave, valor]) => id(chave) && regra(valor))
+const idDoSpotify: Regra = (v) =>
+  typeof v === 'string' && /^[A-Za-z0-9]{22}$/.test(v)
+const uriDeFaixa: Regra = (v) =>
+  typeof v === 'string' && /^spotify:track:[A-Za-z0-9]{22}$/.test(v)
+
 type Forma = Record<string, Regra>
 /** O primeiro campo que não passa; null quando todos passam. */
 const campoErrado = (forma: Forma, valor: Registro): string | null =>
@@ -191,6 +202,20 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   boasVindas: (v) => v === true,
   curtidasVistasAte: instante,
   pushAtivo: (v) => typeof v === 'boolean',
+  playlistsDoSpotify: mapa(
+    objeto({
+      playlist: idDoSpotify,
+      dono: (v) => typeof v === 'string' && v.length > 0 && v.length <= 100,
+    }),
+  ),
+  spotifyCurtidas: objeto({
+    ligado: (v) => typeof v === 'boolean',
+    enviadas: mapa(
+      objeto({ uri: uriDeFaixa, nossa: (v) => typeof v === 'boolean' }),
+    ),
+    conta: opcional(texto),
+  }),
+  spotifyListas: mapa(texto),
 }
 
 const CHAVES: Partial<Record<NomeDaTabela, string>> = {

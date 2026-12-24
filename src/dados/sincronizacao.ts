@@ -13,6 +13,7 @@ import {
   type RegistroLocal,
   type RegistroRemoto,
 } from '../dominio/sincronizacao'
+import { chaveDosTokens } from '../spotify/sessao'
 import { DO_NAVEGADOR } from './backup'
 import { TABELAS, type BancoDoUsuario, type NomeDaTabela } from './banco'
 
@@ -84,6 +85,9 @@ export async function limparDadosDoNavegador(
     for (const nome of TODAS) await banco.table(nome).clear()
     await banco.configuracoes.bulkPut(ficam)
   })
+  // A conexão com o Spotify e o cache das faixas (Fase 10) também.
+  await banco.faixasSpotify.clear()
+  localStorage.removeItem(chaveDosTokens(banco.name))
 }
 
 /** Lê tudo o que sincroniza, com a chave de cada registro, e o espelho. */

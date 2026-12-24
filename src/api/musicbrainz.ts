@@ -654,6 +654,27 @@ export function criarMusicBrainz(cliente: Cliente) {
         url: endereco(`release/${edicao}`, { inc: 'recordings' }),
       })
     },
+
+    /**
+     * Os ISRC da gravação (Fase 10): o último recurso para achar a faixa no
+     * Spotify quando o disco não tem link.
+     */
+    async isrcs(
+      gravacao: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<string[]>> {
+      return cliente.obter<string[]>({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        tipo: 'faixas',
+        url: endereco(`recording/${gravacao}`, { inc: 'isrcs' }),
+        resumir: (resposta) =>
+          ((resposta as { isrcs?: unknown[] }).isrcs ?? []).filter(
+            (i): i is string =>
+              typeof i === 'string' && /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(i),
+          ),
+      })
+    },
   }
 }
 

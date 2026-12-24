@@ -70,6 +70,10 @@ export const DO_NAVEGADOR: readonly string[] = [
   'sincronizacao',
   // Fase 9: a inscrição do push é deste aparelho.
   'pushAtivo',
+  // Fase 10: a conexão com o Spotify é deste aparelho (as playlists ligadas
+  // às listas, não: playlistsDoSpotify vai com a pessoa).
+  'spotifyCurtidas',
+  'spotifyListas',
 ]
 
 /**

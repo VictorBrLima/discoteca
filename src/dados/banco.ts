@@ -165,6 +165,11 @@ export interface Configuracao {
     // aparelho recebe o push com o app fechado.
     | 'curtidasVistasAte'
     | 'pushAtivo'
+    // Fase 10: a playlist de cada lista (vai com a pessoa); o que este
+    // aparelho já levou às Curtidas e a última versão de cada playlist.
+    | 'playlistsDoSpotify'
+    | 'spotifyCurtidas'
+    | 'spotifyListas'
   valor: unknown
 }
 
@@ -206,6 +211,19 @@ export interface EspelhoDoRegistro {
 }
 
 /**
+ * A faixa do Spotify achada para uma gravação (Fase 10, decisão 0039): um
+ * cache deste navegador, fora do backup e da sincronização.
+ */
+export interface FaixaNoSpotify {
+  gravacaoId: string
+  /** A edição de onde a faixa foi procurada: outra edição procura de novo. */
+  edicaoId: string
+  /** null: o Spotify não tem; procura de novo depois de um tempo. */
+  uri: string | null
+  procuradaEm: string
+}
+
+/**
  * As tabelas, na ordem da fase-1.md, mais as das fases seguintes (rankings,
  * versão 2); o backup exporta todas.
  */
@@ -244,6 +262,7 @@ export class BancoDoUsuario extends Dexie {
   trilhas!: EntityTable<TrilhaGuardada, 'trilhaId'>
   seguidos!: EntityTable<ArtistaSeguido, 'artistaId'>
   espelho!: EntityTable<EspelhoDoRegistro, 'id'>
+  faixasSpotify!: EntityTable<FaixaNoSpotify, 'gravacaoId'>
 
   constructor(nome: string) {
     super(nome)
@@ -270,5 +289,7 @@ export class BancoDoUsuario extends Dexie {
     this.version(4).stores({ seguidos: 'artistaId' })
     // Fase 8: o espelho da sincronização com a conta (decisão 0037).
     this.version(5).stores({ espelho: 'id' })
+    // Fase 10: a faixa do Spotify de cada gravação (decisão 0039).
+    this.version(6).stores({ faixasSpotify: 'gravacaoId' })
   }
 }

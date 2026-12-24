@@ -1,0 +1,196 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { App } from '../../src/App'
+import { ambienteDoModo } from '../../src/ambiente'
+import type { EdicaoMB } from '../../src/api/musicbrainz'
+import type { FontesDaBusca } from '../../src/componentes/busca/fontes'
+import { BancoDoUsuario, type RetratoDeFaixa } from '../../src/dados/banco'
+import { criarRoteador } from '../../src/rotas'
+import type { ApiDoSpotify } from '../../src/spotify/api'
+import {
+  configuracaoDoSpotify,
+  lerTokens,
+  type ConfiguracaoDoSpotify,
+} from '../../src/spotify/sessao'
+
+const AMBIENTE = ambienteDoModo('production')
+const ALBUM = 'a0000000-0000-0000-0000-000000000001'
+const EDICAO = 'e0000000-0000-0000-0000-000000000001'
+const DISCO = '6dVIqQ8qmQ5GBnJ9shOYGE'
+const URI = 'spotify:track:0000000000000000000001'
+const AGORA = '2026-12-24T12:00:00.000Z'
+
+const retrato: RetratoDeFaixa = {
+  titulo: 'Airbag',
+  posicao: '1.1',
+  album: {
+    albumId: ALBUM,
+    titulo: 'OK Computer',
+    artista: 'Radiohead',
+    artistaId: 'radiohead',
+    ano: 1997,
+    data: '1997-05-21',
+  },
+}
+const faixa = { gravacaoId: 'g1', albumId: ALBUM, edicaoId: EDICAO, retrato }
+const edicao: EdicaoMB = {
+  id: EDICAO,
+  title: 'OK Computer',
+  date: '1997-05-21',
+  status: 'Official',
+  relations: [
+    {
+      type: 'streaming',
+      url: { resource: `https://open.spotify.com/album/${DISCO}` },
+    },
+  ],
+}
+
+let banco: BancoDoUsuario
+let config: ConfiguracaoDoSpotify
+let api: ApiDoSpotify
+
+beforeEach(() => {
+  banco = new BancoDoUsuario(`teste-spotify-tela-${crypto.randomUUID()}`)
+  config = configuracaoDoSpotify(AMBIENTE, 'cliente-teste')!
+  localStorage.clear()
+  api = {
+    eu: vi.fn(async () => ({ id: 'ana', nome: 'Ana' })),
+    faixasDoAlbum: vi.fn(async () => [
+      { uri: URI, nome: 'Airbag', disco: 1, numero: 1 },
+    ]),
+    buscarPorIsrc: vi.fn(async () => null),
+    naBiblioteca: vi.fn(async (uris: readonly string[]) =>
+      uris.map(() => false),
+    ),
+    salvar: vi.fn(async () => undefined),
+    remover: vi.fn(async () => undefined),
+    criarPlaylist: vi.fn(async () => 'p0000000000000000000001'.slice(0, 22)),
+    renomearPlaylist: vi.fn(async () => undefined),
+    trocarFaixas: vi.fn(async () => undefined),
+  }
+})
+afterEach(async () => {
+  localStorage.clear()
+  await banco.delete()
+})
+
+function conectar() {
+  localStorage.setItem(
+    config.chave,
+    JSON.stringify({ acesso: 'a', renovacao: 'r', venceEm: Date.now() + 3e6 }),
+  )
+}
+
+function abrirApp(hash: string, comSpotify = true) {
+  window.location.hash = hash
+  const busca = {
+    musicbrainz: {
+      edicoes: vi.fn(async () => ({ dado: [edicao], vencido: false })),
+      isrcs: vi.fn(async () => ({ dado: [], vencido: false })),
+    },
+  } as unknown as FontesDaBusca
+  render(
+    <App
+      ambiente={AMBIENTE}
+      roteador={criarRoteador()}
+      banco={banco}
+      busca={busca}
+      spotify={comSpotify ? config : null}
+      apiDoSpotify={api}
+    />,
+  )
+  return userEvent.setup()
+}
+
+describe('Configurações › Spotify', () => {
+  it('sem o Client ID no build, o Spotify não aparece', async () => {
+    abrirApp('#/configuracoes', false)
+    await screen.findByRole('heading', { name: 'App e avisos' })
+    expect(
+      screen.queryByRole('heading', { name: 'Spotify' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('desconectado, oferece a conexão e explica o limite do modo pessoal', async () => {
+    abrirApp('#/configuracoes')
+    expect(
+      await screen.findByRole('button', { name: 'Conectar ao Spotify' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/até cinco/)).toBeInTheDocument()
+  })
+
+  it('conectado, leva as favoritas às Curtidas e desconecta só aqui', async () => {
+    conectar()
+    await banco.favoritas.add({ ...faixa, id: 'f1', criadoEm: AGORA })
+    const usuario = abrirApp('#/configuracoes')
+    expect(await screen.findByText('Conectado como Ana.')).toBeInTheDocument()
+
+    await usuario.click(
+      screen.getByRole('checkbox', {
+        name: 'Levar as favoritas às Músicas Curtidas',
+      }),
+    )
+    expect(
+      await screen.findByText('1 faixa foi para as Curtidas.'),
+    ).toBeInTheDocument()
+    expect(api.salvar).toHaveBeenCalledWith([URI])
+
+    await usuario.click(screen.getByRole('button', { name: 'Desconectar' }))
+    expect(
+      await screen.findByRole('button', { name: 'Conectar ao Spotify' }),
+    ).toBeInTheDocument()
+    expect(lerTokens(config)).toBeNull()
+  })
+})
+
+describe('Lista › Levar ao Spotify', () => {
+  beforeEach(async () => {
+    await banco.listas.add({
+      id: 'l1',
+      nome: 'Para a estrada',
+      criadoEm: AGORA,
+      alteradoEm: AGORA,
+    })
+    await banco.itensLista.add({
+      ...faixa,
+      id: 'i1',
+      listaId: 'l1',
+      criadoEm: AGORA,
+    })
+  })
+
+  it('desconectado, a lista não mostra o botão', async () => {
+    abrirApp('#/listas/l1')
+    await screen.findByRole('button', { name: 'Renomear' })
+    expect(
+      screen.queryByRole('button', { name: 'Levar ao Spotify' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('conectado, cria a playlist e passa a abrir no Spotify', async () => {
+    conectar()
+    const usuario = abrirApp('#/listas/l1')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Levar ao Spotify' }),
+    )
+    expect(
+      await screen.findByText(/A lista está no Spotify, como playlist privada/),
+    ).toBeInTheDocument()
+    expect(api.trocarFaixas).toHaveBeenCalledWith(expect.any(String), [URI])
+    expect(
+      await screen.findByRole('link', { name: 'Abrir no Spotify' }),
+    ).toHaveAttribute(
+      'href',
+      expect.stringMatching(/open\.spotify\.com\/playlist\//),
+    )
+
+    await usuario.click(
+      screen.getByRole('button', { name: 'Desligar do Spotify' }),
+    )
+    expect(
+      await screen.findByRole('button', { name: 'Levar ao Spotify' }),
+    ).toBeInTheDocument()
+  })
+})
