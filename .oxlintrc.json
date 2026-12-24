@@ -24,7 +24,7 @@
       }
     },
     {
-      "files": ["src/api/**"],
+      "files": ["src/api/**", "src/spotify/sessao.ts", "src/spotify/api.ts"],
       "rules": {
         "no-restricted-globals": "off"
       }

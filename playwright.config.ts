@@ -28,6 +28,7 @@ export default defineConfig({
       VITE_SUPABASE_URL: '',
       VITE_SUPABASE_CHAVE: '',
       VITE_VAPID_PUBLICA: '',
+      VITE_SPOTIFY_CLIENT_ID: '',
     },
   },
 })

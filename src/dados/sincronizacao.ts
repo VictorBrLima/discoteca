@@ -13,6 +13,7 @@ import {
   type RegistroLocal,
   type RegistroRemoto,
 } from '../dominio/sincronizacao'
+import { esquecerSpotify } from '../spotify/sessao'
 import { DO_NAVEGADOR } from './backup'
 import { TABELAS, type BancoDoUsuario, type NomeDaTabela } from './banco'
 
@@ -74,6 +75,9 @@ async function lerEstado(
 export async function limparDadosDoNavegador(
   banco: BancoDoUsuario,
 ): Promise<void> {
+  // Primeiro a conexão com o Spotify (Fase 10): uma rodada em curso para de
+  // gravar desde já, e uma conexão pela metade não volta para outra conta.
+  esquecerSpotify(banco.name)
   await banco.transaction('rw', [...TODAS], async () => {
     const ficam = (
       await banco.configuracoes.bulkGet([
@@ -84,6 +88,7 @@ export async function limparDadosDoNavegador(
     for (const nome of TODAS) await banco.table(nome).clear()
     await banco.configuracoes.bulkPut(ficam)
   })
+  await banco.faixasSpotify.clear()
 }
 
 /** Lê tudo o que sincroniza, com a chave de cada registro, e o espelho. */

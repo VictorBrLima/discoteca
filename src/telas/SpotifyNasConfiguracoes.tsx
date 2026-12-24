@@ -1,0 +1,187 @@
+// Configurações › Spotify (Fase 10, docs/fase-10.md): conectar a conta e
+// ligar o envio das faixas ♥ às Músicas Curtidas. As listas viram playlists
+// na tela de cada lista.
+
+import { useQuery } from '@tanstack/react-query'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { BOTAO_SECUNDARIO } from '../componentes/estilos'
+import { useBanco } from '../dados/contextoBanco'
+import {
+  ligarCurtidas,
+  lerEstadoDasCurtidas,
+  sincronizarCurtidas,
+  type ResumoDasCurtidas,
+} from '../dados/spotify'
+import { useDependenciasDoSpotify } from '../dados/useSpotifyAoAbrir'
+import { useSpotify } from '../spotify/useSpotify'
+import { ErroDoSpotify } from '../spotify/erros'
+
+export function SpotifyNasConfiguracoes() {
+  const spotify = useSpotify()
+  if (!spotify.disponivel) return null
+
+  return (
+    <section
+      aria-labelledby="spotify-titulo"
+      className="mt-12 max-w-[60ch] max-[760px]:mt-10"
+    >
+      <h2 id="spotify-titulo" className="tipo-headline">
+        Spotify
+      </h2>
+      {spotify.conectado ? <Conectado /> : <Desconectado />}
+    </section>
+  )
+}
+
+function Desconectado() {
+  const { conectar } = useSpotify()
+  const [indo, setIndo] = useState(false)
+  return (
+    <>
+      <p className="mt-4">
+        Conecte sua conta para levar as suas favoritas às Músicas Curtidas e as
+        listas como playlists. Nada volta do Spotify para a Discoteca.
+      </p>
+      <button
+        type="button"
+        disabled={indo}
+        onClick={() => {
+          setIndo(true)
+          void conectar().catch(() => setIndo(false))
+        }}
+        className={`mt-4 ${BOTAO_SECUNDARIO}`}
+      >
+        Conectar ao Spotify
+      </button>
+      <p className="mt-3 text-tinta-suave">
+        No modo pessoal do Spotify, só entram as contas que o dono do app
+        cadastrou, até cinco.
+      </p>
+    </>
+  )
+}
+
+function textoDoResumo({ postas, semFaixa }: ResumoDasCurtidas): string {
+  const foram =
+    postas === 0
+      ? 'As favoritas já estão nas Curtidas.'
+      : postas === 1
+        ? '1 faixa foi para as Curtidas.'
+        : `${postas} faixas foram para as Curtidas.`
+  if (semFaixa.length === 0) return foram
+  return `${foram} ${
+    semFaixa.length === 1
+      ? '1 não está no Spotify.'
+      : `${semFaixa.length} não estão no Spotify.`
+  }`
+}
+
+function Conectado() {
+  const banco = useBanco()
+  const spotify = useSpotify()
+  const deps = useDependenciasDoSpotify()
+  const conta = useQuery({
+    queryKey: ['spotify', 'eu', spotify.sessao],
+    queryFn: () => spotify.api!.eu(),
+    enabled: spotify.api !== null,
+    staleTime: Infinity,
+    retry: false,
+  })
+  const ligado = useLiveQuery(
+    async () => (await lerEstadoDasCurtidas(banco)).ligado,
+    [banco],
+  )
+  const [mensagem, setMensagem] = useState('')
+  const [semFaixa, setSemFaixa] = useState<ResumoDasCurtidas['semFaixa']>([])
+  const [enviando, setEnviando] = useState(false)
+
+  async function mudar(ligar: boolean) {
+    setMensagem('')
+    setSemFaixa([])
+    try {
+      await ligarCurtidas(banco, ligar)
+      if (!ligar) {
+        setMensagem('Desligado. O que já foi para as Curtidas continua lá.')
+        return
+      }
+      if (!deps) return
+      setEnviando(true)
+      setMensagem('Procurando as favoritas no Spotify…')
+      const resumo = await sincronizarCurtidas(deps)
+      setMensagem(textoDoResumo(resumo))
+      setSemFaixa(resumo.semFaixa)
+    } catch (erro) {
+      setMensagem(
+        erro instanceof ErroDoSpotify
+          ? erro.message
+          : 'Não deu para levar as faixas ao Spotify. Tente de novo.',
+      )
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <>
+      <p className="mt-4">
+        {conta.data
+          ? `Conectado como ${conta.data.nome}.`
+          : conta.error instanceof ErroDoSpotify
+            ? conta.error.message
+            : 'Conectado.'}
+      </p>
+
+      <label className="mt-6 flex min-h-11 cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          checked={ligado ?? false}
+          disabled={ligado === undefined || enviando}
+          aria-describedby="spotify-curtidas-texto"
+          onChange={(e) => void mudar(e.target.checked)}
+          className="mt-0.5 size-5 flex-none accent-destaque"
+        />
+        <span className="font-semibold">
+          Levar as favoritas às Músicas Curtidas
+        </span>
+      </label>
+      <p id="spotify-curtidas-texto" className="text-tinta-suave">
+        Ao marcar uma faixa como favorita, ela vai para as Curtidas; ao
+        desmarcar, sai de lá, a não ser que já estivesse curtida antes. As
+        listas viram playlists na página de cada lista.
+      </p>
+      <p role="status" className="mt-3 min-h-6 text-tinta-suave">
+        {mensagem}
+      </p>
+      {semFaixa.length > 0 && (
+        <details className="mt-1">
+          <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">
+            Ver as que não estão no Spotify
+          </summary>
+          <ul className="mt-1 space-y-1 text-tinta-suave">
+            {semFaixa.map((f) => (
+              <li key={f.gravacaoId}>
+                {f.retrato.titulo}, de {f.retrato.album.artista} (
+                {f.retrato.album.titulo})
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <button
+        type="button"
+        onClick={() => {
+          spotify.desconectar()
+          setMensagem('')
+        }}
+        className={`mt-3 ${BOTAO_SECUNDARIO}`}
+      >
+        Desconectar
+      </button>
+      <p className="mt-3 text-tinta-suave">
+        Desconectar só esquece a conta neste aparelho; nada muda no Spotify.
+      </p>
+    </>
+  )
+}

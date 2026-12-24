@@ -10,6 +10,7 @@ import {
 import { useAmbiente } from '../contextoAmbiente'
 import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
 import { usePushAoAbrir } from '../pwa/usePushAoAbrir'
+import { useSpotifyAoAbrir } from '../dados/useSpotifyAoAbrir'
 import { useBoasVindasDepoisDoCadastro } from '../telas/conta/useBoasVindas'
 import { Busca } from './busca/Busca'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
@@ -49,6 +50,7 @@ export function Layout() {
   const primeiraTela = useRef(true)
   useConferenciaAoAbrir()
   usePushAoAbrir()
+  useSpotifyAoAbrir()
   useBoasVindasDepoisDoCadastro()
 
   // Ao trocar de tela, o foco vai para o título dela: quem usa leitor de tela
