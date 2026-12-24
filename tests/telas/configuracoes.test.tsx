@@ -313,7 +313,7 @@ describe('App e avisos (Fase 7)', () => {
       true,
     )
     expect(
-      screen.getByText(/confere os lançamentos quando você abre o app/),
+      await screen.findByText(/confere os lançamentos quando você abre o app/),
     ).toBeInTheDocument()
     await usuario.click(await caixa())
     await waitFor(async () => expect(await caixa()).not.toBeChecked())

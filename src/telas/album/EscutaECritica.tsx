@@ -1,15 +1,21 @@
-// As abas Sua escuta e Crítica, ao lado das faixas (DESIGN.md, Álbum). A aba
-// aberta fica no endereço (?aba=critica), sem mexer na edição nem na faixa.
+// As abas Sua escuta, Crítica e, com conta, Comunidade (Fase 9), ao lado das
+// faixas (DESIGN.md, Álbum). A aba aberta fica no endereço (?aba=critica ou
+// ?aba=comunidade), sem mexer na edição nem na faixa.
 
 import { useSearchParams } from 'react-router'
 import { Abas } from '../../componentes/Abas'
 import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
+import { useServicoDaComunidade } from '../comunidade/useComunidade'
+import { ComunidadeDoDisco } from './ComunidadeDoDisco'
 import { Critica, CriticaTrancada } from './Critica'
 import { NaEpoca } from './NaEpoca'
 import { SuaEscuta } from './SuaEscuta'
 import type { DiscoDoEstudo } from './useEstudo'
 
 export const ID_DA_ABA_CRITICA = 'album-aba-critica'
+const ID_DA_ABA_COMUNIDADE = 'album-aba-comunidade'
+
+type Aba = 'escuta' | 'critica' | 'comunidade'
 
 export function EscutaECritica({
   nota,
@@ -27,12 +33,19 @@ export function EscutaECritica({
 }) {
   const { albumId, titulo } = nota
   const [parametros] = useSearchParams()
-  const naCritica = parametros.get('aba') === 'critica'
+  const comConta = useServicoDaComunidade() !== null
+  const pedida = parametros.get('aba')
+  const atual: Aba =
+    pedida === 'critica' || (pedida === 'comunidade' && comConta)
+      ? pedida
+      : 'escuta'
+  const naCritica = atual === 'critica'
+  const naComunidade = atual === 'comunidade'
 
-  const endereco = (critica: boolean) => {
+  const endereco = (aba: Aba) => {
     const novos = new URLSearchParams(parametros)
-    if (critica) novos.set('aba', 'critica')
-    else novos.delete('aba')
+    if (aba === 'escuta') novos.delete('aba')
+    else novos.set('aba', aba)
     return `/album/${albumId}${novos.size > 0 ? `?${novos}` : ''}`
   }
 
@@ -40,32 +53,48 @@ export function EscutaECritica({
     <div className="max-w-[40rem]">
       <div className="mb-6 border-b border-linha">
         <Abas
-          rotulo="Sua escuta e a crítica"
+          rotulo={
+            comConta
+              ? 'Sua escuta, a crítica e a comunidade'
+              : 'Sua escuta e a crítica'
+          }
           abas={[
             {
               id: 'escuta',
               nome: 'Sua escuta',
-              endereco: endereco(false),
+              endereco: endereco('escuta'),
               idDaAba: 'album-aba-escuta',
               idDoPainel: 'album-painel-escuta',
             },
             {
               id: 'critica',
               nome: 'Crítica',
-              endereco: endereco(true),
+              endereco: endereco('critica'),
               idDaAba: ID_DA_ABA_CRITICA,
               idDoPainel: 'album-painel-critica',
               trancada: liberada === false,
             },
+            ...(comConta
+              ? [
+                  {
+                    id: 'comunidade',
+                    nome: 'Comunidade',
+                    endereco: endereco('comunidade'),
+                    idDaAba: ID_DA_ABA_COMUNIDADE,
+                    idDoPainel: 'album-painel-comunidade',
+                    trancada: liberada === false,
+                  },
+                ]
+              : []),
           ]}
-          atual={naCritica ? 'critica' : 'escuta'}
+          atual={atual}
         />
       </div>
       <div
         role="tabpanel"
         id="album-painel-escuta"
         aria-labelledby="album-aba-escuta"
-        hidden={naCritica}
+        hidden={atual !== 'escuta'}
       >
         <SuaEscuta nota={nota} jaOuviu={jaOuviu} aoRegistrar={aoRegistrar} />
       </div>
@@ -93,6 +122,30 @@ export function EscutaECritica({
             />
           ))}
       </div>
+      {comConta && (
+        <div
+          role="tabpanel"
+          id="album-painel-comunidade"
+          aria-labelledby={ID_DA_ABA_COMUNIDADE}
+          hidden={!naComunidade}
+        >
+          {naComunidade &&
+            liberada !== undefined &&
+            (liberada ? (
+              <ComunidadeDoDisco albumId={albumId} />
+            ) : (
+              <CriticaTrancada
+                albumId={albumId}
+                titulo={titulo}
+                chamada="A comunidade abre depois da sua escuta"
+                explicacao="Sua opinião vem primeiro. Registre uma escuta para ver as resenhas de quem também ouviu e a média da Discoteca."
+                aoRevelar={() =>
+                  document.getElementById(ID_DA_ABA_COMUNIDADE)?.focus()
+                }
+              />
+            ))}
+        </div>
+      )}
     </div>
   )
 }

@@ -16,6 +16,7 @@ import {
 import type { Escuta } from '../../dados/banco'
 import { formatarData } from '../../dominio/datas'
 import { textoDaNota } from '../../dominio/registro'
+import { BotaoPublicar } from '../comunidade/BotaoPublicar'
 
 const TEXTO =
   'inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold transition-colors hover:bg-superficie'
@@ -195,14 +196,24 @@ function LinhaDaEscuta({
             {primeira ? 'Primeira escuta' : 'Reescuta'}
           </span>
         </p>
-        <button
-          type="button"
-          aria-label={`Editar a escuta de ${dia}`}
-          onClick={aoEditar}
-          className={`ml-auto ${TEXTO}`}
-        >
-          Editar
-        </button>
+        <span className="ml-auto flex flex-wrap justify-end">
+          {/* Só o que tem opinião vai à comunidade (Fase 9). */}
+          {(escuta.nota !== undefined || escuta.resenha) && (
+            <BotaoPublicar
+              tipo="resenha"
+              origemId={escuta.id}
+              sobre={`a escuta de ${dia}`}
+            />
+          )}
+          <button
+            type="button"
+            aria-label={`Editar a escuta de ${dia}`}
+            onClick={aoEditar}
+            className={TEXTO}
+          >
+            Editar
+          </button>
+        </span>
       </div>
       {escuta.nota === undefined ? (
         <p className="text-sm text-tinta-suave">Sem nota</p>

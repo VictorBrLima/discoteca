@@ -1,0 +1,150 @@
+// As consultas e as ações da comunidade (Fase 9, docs/fase-9.md), com o
+// TanStack Query: cada ação invalida o que a comunidade mostra.
+
+import {
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useCallback, useMemo } from 'react'
+import {
+  POR_PAGINA_DO_FEED,
+  type MotivoDaDenuncia,
+  type Perfil,
+  type ServicoDaComunidade,
+  type TipoDaPublicacao,
+} from '../../conta/comunidade'
+import { useConta } from '../../conta/useConta'
+import { useBanco } from '../../dados/contextoBanco'
+
+const RAIZ = 'comunidade'
+
+/** A comunidade de quem está dentro; null sem conta (os testes e o Dev). */
+export function useServicoDaComunidade(): ServicoDaComunidade | null {
+  return useConta()?.servico.comunidade ?? null
+}
+
+function useConsulta<T>(
+  chave: readonly unknown[],
+  ler: (c: ServicoDaComunidade) => Promise<T>,
+) {
+  const comunidade = useServicoDaComunidade()
+  return useQuery({
+    queryKey: [RAIZ, ...chave],
+    queryFn: () => ler(comunidade!),
+    enabled: comunidade !== null,
+    staleTime: 30_000,
+  })
+}
+
+export const useMeuPerfil = () =>
+  useConsulta(['meu-perfil'], (c) => c.meuPerfil())
+
+export const useMinhasPublicacoes = () =>
+  useConsulta(['minhas'], (c) => c.minhasPublicacoes())
+
+export const useDoDisco = (albumId: string) =>
+  useConsulta(['disco', albumId], (c) => c.doDisco(albumId))
+
+export const useDaPessoa = (arroba: string) =>
+  useConsulta(['pessoa', arroba], (c) => c.daPessoa(arroba))
+
+export const usePublicacao = (id: string) =>
+  useConsulta(['publicacao', id], (c) => c.publicacao(id))
+
+export const useBuscaDePessoas = (texto: string) =>
+  useConsulta(['busca', texto.trim()], (c) => c.buscarPessoas(texto))
+
+export const useCurtidasRecebidas = () =>
+  useConsulta(['curtidas-recebidas'], (c) => c.curtidasRecebidas())
+
+export const useEmAltaNaDiscoteca = () =>
+  useConsulta(['em-alta'], (c) => c.emAlta())
+
+export const useBloqueados = () =>
+  useConsulta(['bloqueados'], (c) => c.bloqueados())
+
+export function useFeed() {
+  const comunidade = useServicoDaComunidade()
+  return useInfiniteQuery({
+    queryKey: [RAIZ, 'feed'],
+    queryFn: ({ pageParam }) => comunidade!.feed(pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (ultima) =>
+      ultima.length < POR_PAGINA_DO_FEED
+        ? undefined
+        : ultima.at(-1)?.publicadaEm,
+    enabled: comunidade !== null,
+    staleTime: 30_000,
+  })
+}
+
+/**
+ * As curtidas recebidas desde a última visita à Comunidade. A marca
+ * (`curtidasVistasAte`) sincroniza: vistas num aparelho, vistas em todos.
+ */
+export function useCurtidasNovas(): number {
+  const banco = useBanco()
+  const { data } = useCurtidasRecebidas()
+  const vistasAte = useLiveQuery(
+    async () => (await banco.configuracoes.get('curtidasVistasAte'))?.valor,
+    [banco],
+  )
+  if (!data) return 0
+  const desde = typeof vistasAte === 'string' ? vistasAte : ''
+  return data.filter((c) => c.em > desde).length
+}
+
+export function useMarcarCurtidasVistas() {
+  const banco = useBanco()
+  return useCallback(
+    (ate: string) =>
+      banco.configuracoes
+        .put({ chave: 'curtidasVistasAte', valor: ate })
+        .catch(() => undefined),
+    [banco],
+  )
+}
+
+/** As ações; cada uma recarrega a comunidade depois. Null sem conta. */
+export function useAcoesDaComunidade() {
+  const comunidade = useServicoDaComunidade()
+  const conta = useConta()
+  const consultas = useQueryClient()
+
+  return useMemo(() => {
+    if (!comunidade) return null
+    const c = comunidade
+    const recarregar = () => consultas.invalidateQueries({ queryKey: [RAIZ] })
+    const depois =
+      <A extends unknown[]>(acao: (...args: A) => Promise<unknown>) =>
+      async (...args: A) => {
+        await acao(...args)
+        await recarregar()
+      }
+    return {
+      criarPerfil: async (dados: Omit<Perfil, 'id'>) => {
+        const perfil = await c.criarPerfil(dados)
+        await recarregar()
+        return perfil
+      },
+      /** Sobe o registro antes: a publicação aponta para ele no servidor. */
+      publicar: depois(async (tipo: TipoDaPublicacao, origemId: string) => {
+        await conta?.sincronizador.agora()
+        await c.publicar(tipo, origemId)
+      }),
+      tirar: depois((tipo: TipoDaPublicacao, origemId: string) =>
+        c.tirar(tipo, origemId),
+      ),
+      seguir: depois((id: string) => c.seguir(id)),
+      deixarDeSeguir: depois((id: string) => c.deixarDeSeguir(id)),
+      curtir: depois((id: string) => c.curtir(id)),
+      descurtir: depois((id: string) => c.descurtir(id)),
+      bloquear: depois((id: string) => c.bloquear(id)),
+      desbloquear: depois((id: string) => c.desbloquear(id)),
+      denunciar: (id: string, motivo: MotivoDaDenuncia, detalhe?: string) =>
+        c.denunciar(id, motivo, detalhe),
+    }
+  }, [comunidade, conta, consultas])
+}

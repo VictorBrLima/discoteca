@@ -79,9 +79,38 @@ VITE_SUPABASE_CHAVE=<chave pública>
 
 O `npm run e2e` sobe o próprio Dev sem conta, mesmo com o `.env.local`; só não pode haver outro `npm run dev` aberto, porque ele seria reaproveitado.
 
+## Fase 9: a comunidade
+
+Feito uma vez, depois dos passos acima ([fase-9.md](fase-9.md), [0038](decisoes/0038-comunidade.md)).
+
+### 7. As tabelas da comunidade
+
+No **SQL Editor**, rode o conteúdo de [`supabase/comunidade.sql`](../supabase/comunidade.sql). Ele cria os perfis, as publicações, os seguimentos, as curtidas, os bloqueios, as denúncias, os números do site (com o pg_cron de hora em hora) e as tabelas do push, e troca a função de apagar a conta. Se reclamar do `pg_cron`, ligue a extensão em **Database › Extensions** e rode de novo; o script pode rodar mais de uma vez.
+
+### 8. As chaves do push
+
+As chaves VAPID e o segredo da tarefa vêm num arquivo fora do repositório. Nunca os ponha no código.
+
+1. No GitHub, em **Settings › Secrets and variables › Actions › Variables**, crie `VAPID_PUBLICA` com a chave pública. Ela vai no build, como a chave do Supabase.
+2. No Supabase, em **Edge Functions › Secrets**, crie `VAPID_PUBLICA`, `VAPID_PRIVADA` e `SEGREDO_DA_TAREFA`.
+
+### 9. A função que avisa
+
+1. Em **Edge Functions › Deploy a new function › Via Editor**, dê o nome `conferir-lancamentos`.
+2. Crie dois arquivos com o conteúdo de [`index.ts`](../supabase/functions/conferir-lancamentos/index.ts) e [`logica.ts`](../supabase/functions/conferir-lancamentos/logica.ts), com esses mesmos nomes, e publique.
+3. Nos detalhes da função, desligue **Verify JWT** (Enforce JWT verification): quem a chama prova o segredo da tarefa.
+
+### 10. O agendamento
+
+No **SQL Editor**, rode [`supabase/push.sql`](../supabase/push.sql) trocando `COLE_AQUI_O_SEGREDO` pelo mesmo `SEGREDO_DA_TAREFA`. Ele guarda o segredo no Vault e chama a função aos 40 minutos de cada hora. Para conferir: `select * from cron.job_run_details order by start_time desc limit 5;` e `select status_code, content from net._http_response order by created desc limit 5;` (200 com `{"enviados":…}` é o esperado).
+
 ## Se algo der errado
 
 - **"redirect_uri_mismatch" no Google:** o endereço do passo 5.3 não é o que o Supabase mostra.
 - **O link do e-mail abre e volta para Entrar:** o endereço não está nas Redirect URLs do passo 3, ou o link foi aberto em outro navegador. Use o código.
 - **"Foram muitos e-mails nesta hora":** o e-mail embutido do plano gratuito manda poucos por hora. Espere ou entre com o Google.
 - **Depois de uma semana sem uso:** o plano gratuito pausa o projeto. Reative em https://supabase.com/dashboard.
+- **A função responde 401:** o segredo do `push.sql` não é o `SEGREDO_DA_TAREFA` das Edge Functions. Rode o `push.sql` de novo com o certo.
+- **A função responde 500 com "permission denied for table":** o `comunidade.sql` que rodou é anterior aos direitos da `service_role`. Rode a versão atual de novo.
+- **A função responde 500 com "MusicBrainz 503":** o MusicBrainz recusou por excesso; a próxima hora tenta de novo.
+- **Nenhum aviso chega:** confira se a notificação está ligada em Configurações › App e avisos no aparelho, com a conta dentro, e se a tabela `inscricoes_push` tem uma linha para ele.

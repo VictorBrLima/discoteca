@@ -9,6 +9,7 @@ import { Iniciais } from '../../componentes/Iniciais'
 import { useConta, useSincronizacao } from '../../conta/useConta'
 import type { EstadoDoSincronizador } from '../../conta/sincronizador'
 import { useAmbiente } from '../../contextoAmbiente'
+import { ComunidadeNaConta } from '../comunidade/ComunidadeNaConta'
 
 function textoDa({ situacao, ultimaEm }: EstadoDoSincronizador): string {
   const hora = ultimaEm?.toLocaleTimeString('pt-BR', {
@@ -125,6 +126,7 @@ export function SuaConta() {
           {mensagem}
         </p>
       )}
+      <ComunidadeNaConta />
 
       {pergunta === 'sair' && (
         <Confirmar
@@ -147,7 +149,7 @@ export function SuaConta() {
           aoFechar={() => setPergunta(null)}
         >
           {ambiente === 'prd'
-            ? 'Apaga a conta e tudo o que você registrou, neste e nos outros aparelhos. Não tem como desfazer: se quiser guardar, exporte o backup antes.'
+            ? 'Apaga a conta, tudo o que você registrou e o que publicou na comunidade, neste e nos outros aparelhos. Não tem como desfazer: se quiser guardar, exporte o backup antes.'
             : 'No QA, apaga só os dados de testes deste ambiente; a conta continua valendo para a Discoteca. Não tem como desfazer.'}
         </Confirmar>
       )}

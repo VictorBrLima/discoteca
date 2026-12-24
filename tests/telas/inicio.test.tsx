@@ -12,6 +12,7 @@ import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { discosDaDiscografia } from '../../src/dominio/discografia'
@@ -24,6 +25,8 @@ import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import buscaOkComputer from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import { servidor } from '../msw/servidor'
+import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
+import { ANA, contaFalsa } from './contaFalsa'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const DISCOS = discosDaDiscografia(gruposDaRadiohead)
@@ -77,7 +80,7 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrir(hash = '#/') {
+function abrir(hash = '#/', conta?: ServicoDeConta) {
   window.location.hash = hash
   const cliente = criarCliente({
     cache,
@@ -96,6 +99,7 @@ function abrir(hash = '#/') {
         wikipedia: criarWikipedia(cliente),
         listenbrainz: criarListenBrainz(cliente),
       }}
+      conta={conta}
     />,
   )
   return userEvent.setup()
@@ -530,5 +534,56 @@ describe('busca com jornada', () => {
     expect(
       await screen.findByRole('option', { name: /Banda do Bairro/ }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Comunidade no Início (Fase 9)', () => {
+  it('as publicações de quem você segue e as curtidas novas', async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    const comunidade = new ComunidadeFalsa(ANA.id)
+    const bia = { id: 'conta-bia', arroba: 'bia', nome: 'Bia Lima' }
+    comunidade.perfis.push(bia)
+    comunidade.sigo.add(bia.id)
+    comunidade.publicacoes.push({
+      id: 'p-lista',
+      tipo: 'lista',
+      autor: bia,
+      publicadaEm: '2026-12-20T10:00:00.000Z',
+      curtidas: 0,
+      curti: false,
+      nome: 'Para a estrada',
+      itens: [],
+    })
+    comunidade.curtidas = [
+      {
+        publicacaoId: 'p-minha',
+        quem: bia,
+        titulo: 'OK Computer',
+        tipo: 'resenha',
+        em: '2026-12-21T10:00:00.000Z',
+      },
+    ]
+    await registro.registrarEscuta(
+      {
+        albumId: 'a1',
+        titulo: 'Kid A',
+        artista: 'Radiohead',
+        artistaId: 'r1',
+        ano: 2000,
+      },
+      { data: '2026-12-01' },
+    )
+    abrir('#/', contaFalsa(ANA, comunidade).servico)
+    const bloco = await screen.findByRole('region', { name: /^Comunidade/ })
+    expect(
+      await within(bloco).findByRole('link', { name: 'Para a estrada' }),
+    ).toHaveAttribute('href', '#/comunidade/p-lista')
+    expect(within(bloco).getByText('1 curtida nova')).toBeInTheDocument()
+  })
+
+  it('sem conta, o bloco não aparece', async () => {
+    abrir('#/')
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('region', { name: /^Comunidade/ })).toBeNull()
   })
 })

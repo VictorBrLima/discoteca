@@ -2,7 +2,8 @@
 // - guarda o app (HTML, JS, CSS, fontes e ícones) para abrir sem internet;
 // - guarda as capas e fotos já vistas;
 // - confere os lançamentos dos artistas seguidos em segundo plano, onde o
-//   navegador deixa (Chrome do Android, com o app instalado), e avisa.
+//   navegador deixa (Chrome do Android, com o app instalado), e avisa;
+// - mostra o push do servidor (Fase 9), que avisa mesmo com o app fechado.
 // Os dados das fontes continuam no cache do cliente (IndexedDB), como no app.
 
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
@@ -74,7 +75,15 @@ async function conferirEAvisar(): Promise<void> {
     })
     const ligada =
       (await banco.configuracoes.get('notificarLancamentos'))?.valor === true
-    if (novos.length === 0 || !ligada || Notification.permission !== 'granted')
+    // Com o push do servidor, ele avisa: a conferência só registra.
+    const pelaPush =
+      (await banco.configuracoes.get('pushAtivo'))?.valor === true
+    if (
+      novos.length === 0 ||
+      !ligada ||
+      pelaPush ||
+      Notification.permission !== 'granted'
+    )
       return
     const { titulo, corpo } = textoDaNotificacao(novos)
     await self.registration.showNotification(titulo, {
@@ -97,6 +106,25 @@ self.addEventListener('periodicsync', (evento) => {
   const periodico = evento as EventoPeriodico
   if (periodico.tag === CONFERENCIA)
     periodico.waitUntil(conferirEAvisar().catch(() => undefined))
+})
+
+// O push do servidor (Fase 9): o título, o texto e o endereço vêm prontos.
+self.addEventListener('push', (evento) => {
+  let dados: { titulo?: string; corpo?: string; endereco?: string } = {}
+  try {
+    dados = evento.data?.json() ?? {}
+  } catch {
+    // Um push sem JSON ainda avisa, com o texto padrão.
+  }
+  evento.waitUntil(
+    self.registration.showNotification(dados.titulo ?? 'Discoteca', {
+      body: dados.corpo ?? 'Saiu um disco novo de um artista que você segue.',
+      tag: CONFERENCIA,
+      icon: `${escopo}pwa-192.png`,
+      lang: 'pt-BR',
+      data: { endereco: `${escopo}${dados.endereco ?? '#/novidades'}` },
+    }),
+  )
 })
 
 // O toque na notificação abre as Novidades, numa janela já aberta se houver.
