@@ -54,6 +54,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_CHAVE: ${{ vars.SUPABASE_CHAVE }}
+          # A chave pública do push (Fase 9); sem ela, o push fica de fora.
+          VITE_VAPID_PUBLICA: ${{ vars.VAPID_PUBLICA }}
         run: |
           npm ci
           npm run build
@@ -63,6 +65,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_CHAVE: ${{ vars.SUPABASE_CHAVE }}
+          # A chave pública do push (Fase 9); sem ela, o push fica de fora.
+          VITE_VAPID_PUBLICA: ${{ vars.VAPID_PUBLICA }}
         run: |
           npm ci
           npm run build:qa

@@ -2,6 +2,7 @@
 // o app usa o Supabase, e os testes, uma conta de mentira.
 
 import type { ServidorDeRegistros } from '../dados/sincronizacao'
+import type { ServicoDaComunidade } from './comunidade'
 
 export interface Usuario {
   id: string
@@ -50,4 +51,6 @@ export interface ServicoDeConta {
   apagarConta(): Promise<void>
   /** Os registros da conta, neste ambiente. */
   servidor: ServidorDeRegistros
+  /** A comunidade (Fase 9), neste ambiente. */
+  comunidade: ServicoDaComunidade
 }

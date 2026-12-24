@@ -10,6 +10,7 @@ import { formatarData } from '../dominio/datas'
 import { inicioDosLancamentos } from '../dominio/inicio'
 import { artistasDasNovidades } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
+import { ComunidadeNoInicio } from './comunidade/ComunidadeNoInicio'
 import { LinkDasNovidades } from './novidades/LinkDasNovidades'
 import { BotaoRegistrarUmaEscuta } from './RegistrarUmDisco'
 
@@ -22,7 +23,7 @@ const DO_FIM = 24
 
 /**
  * A coluna da direita do Início (F1-16, decisão 0032): o registro de uma
- * escuta, Em alta na semana e os lançamentos dos seus artistas. Rola com a
+ * escuta, a Comunidade (Fase 9), Em alta na semana e os lançamentos dos seus artistas. Rola com a
  * página até o fim dela aparecer e então para, até o fim do Início.
  */
 export function ColunaDoInicio({
@@ -46,6 +47,7 @@ export function ColunaDoInicio({
       <div className="max-[1000px]:hidden">
         <BotaoRegistrarUmaEscuta aoTocar={aoRegistrar} />
       </div>
+      <ComunidadeNoInicio />
       <EmAlta />
       <Lancamentos
         artistas={seguidos && artistasDasNovidades(seguidos, escutas, jornadas)}

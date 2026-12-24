@@ -6,6 +6,9 @@ import { Artista } from './telas/artista/Artista'
 import { Diario } from './telas/diario/Diario'
 import { Biblioteca } from './telas/biblioteca/Biblioteca'
 import { Configuracoes } from './telas/Configuracoes'
+import { Comunidade } from './telas/comunidade/Comunidade'
+import { Pessoa } from './telas/comunidade/Pessoa'
+import { Publicada } from './telas/comunidade/Publicada'
 import { BoasVindas } from './telas/conta/BoasVindas'
 import { Inicio } from './telas/Inicio'
 import { Lista } from './telas/musicas/Lista'
@@ -69,6 +72,9 @@ export function criarRoteador() {
           handle: { larguraTotal: true } satisfies ManejoDaRota,
         },
         { path: 'novidades', Component: Novidades },
+        { path: 'comunidade', Component: Comunidade },
+        { path: 'comunidade/:id', Component: Publicada },
+        { path: 'pessoa/:arroba', Component: Pessoa },
         { path: 'configuracoes', Component: Configuracoes },
         { path: 'boas-vindas', Component: BoasVindas },
         { path: '*', Component: NaoEncontrada },

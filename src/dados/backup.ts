@@ -68,6 +68,8 @@ export const DO_NAVEGADOR: readonly string[] = [
   'notificarLancamentos',
   // Fase 8: até onde este navegador já sincronizou, e com qual conta.
   'sincronizacao',
+  // Fase 9: a inscrição do push é deste aparelho.
+  'pushAtivo',
 ]
 
 /**

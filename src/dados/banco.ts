@@ -161,6 +161,10 @@ export interface Configuracao {
     // Fase 8: o estado da sincronização deste navegador e as boas-vindas.
     | 'sincronizacao'
     | 'boasVindas'
+    // Fase 9: até quando as curtidas recebidas foram vistas; e se este
+    // aparelho recebe o push com o app fechado.
+    | 'curtidasVistasAte'
+    | 'pushAtivo'
   valor: unknown
 }
 
