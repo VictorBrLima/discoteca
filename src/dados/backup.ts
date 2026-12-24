@@ -59,13 +59,15 @@ export async function guardarUltimaExportacao(
 }
 
 /** O que é deste navegador, e não do usuário: a importação não toca. */
-const DO_NAVEGADOR = [
+export const DO_NAVEGADOR: readonly string[] = [
   'persistencia',
   'avisoDeArmazenamento',
   'lembreteAdiadoAte',
   // Fase 7: a permissão de notificar e o que já foi avisado são do aparelho.
   'lancamentosAvisados',
   'notificarLancamentos',
+  // Fase 8: até onde este navegador já sincronizou, e com qual conta.
+  'sincronizacao',
 ]
 
 /**

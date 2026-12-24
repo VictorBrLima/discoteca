@@ -4,6 +4,8 @@
 # porque o GitHub Pages publica o site inteiro de uma vez.
 # Todo dia, às 6h de Brasília, publica de novo com o Em alta por país do dia
 # (decisão 0035).
+# O endereço e a chave pública do Supabase (Fase 8, decisão 0037) vêm das
+# variáveis do repositório; a build do QA e a do PRD falham sem eles.
 name: Publicar
 
 on:
@@ -49,12 +51,18 @@ jobs:
 
       - name: Gerar o PRD
         working-directory: prd
+        env:
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_CHAVE: ${{ vars.SUPABASE_CHAVE }}
         run: |
           npm ci
           npm run build
 
       - name: Gerar o QA
         working-directory: qa
+        env:
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_CHAVE: ${{ vars.SUPABASE_CHAVE }}
         run: |
           npm ci
           npm run build:qa

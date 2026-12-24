@@ -22,5 +22,8 @@ export default defineConfig({
     command: `npx vite --port ${PORTA} --strictPort`,
     url: `http://localhost:${PORTA}/`,
     reuseExistingServer: true,
+    // Sem a conta da Fase 8, mesmo com um .env.local: o Vite não troca o que
+    // já está no ambiente do processo.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_CHAVE: '' },
   },
 })
