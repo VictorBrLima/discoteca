@@ -102,6 +102,7 @@ const REGISTROS = [
   'linksSpotify',
   'rankings',
   'trilhas',
+  'seguidos',
 ] as const satisfies readonly NomeDaTabela[]
 
 const DIA = 24 * 60 * 60 * 1000

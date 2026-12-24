@@ -168,6 +168,21 @@ export interface AlbumDaBuscaMB {
   }>
 }
 
+/** Uma edição da busca por país e data (`release?query=country:…`). */
+interface PaginaDeEdicoesDaBusca {
+  releases?: Array<{
+    score: number
+    date?: string
+    'artist-credit'?: AlbumDaBuscaMB['artist-credit']
+    'release-group'?: {
+      id: string
+      title: string
+      'primary-type'?: string | null
+      'secondary-types'?: string[]
+    }
+  }>
+}
+
 /** Um álbum pelo MBID (`release-group/<id>?inc=artist-credits`). */
 export type AlbumMB = Omit<AlbumDaBuscaMB, 'score'> & {
   disambiguation?: string
@@ -400,6 +415,52 @@ export function criarMusicBrainz(cliente: Cliente) {
                 a['first-release-date'] ?? '',
               ),
             ),
+      })
+    },
+
+    /**
+     * Os álbuns com edição no país entre `desde` e `ate` (Fase 6), um por
+     * release group, sem ao vivo, coletâneas e remixes, na ordem das datas:
+     * o mais novo primeiro, ou o mais próximo primeiro no Por vir.
+     */
+    async lancamentosNoPais(
+      pais: string,
+      desde: string,
+      ate: string,
+      opcoes: Opcoes & { porVir?: boolean } = {},
+    ): Promise<Resultado<AlbumDaBuscaMB[]>> {
+      const { porVir = false, ...resto } = opcoes
+      return cliente.obter<AlbumDaBuscaMB[]>({
+        ...resto,
+        fonte: 'MusicBrainz',
+        tipo: 'novidades',
+        url: endereco('release', {
+          query: `country:${pais} AND date:[${desde} TO ${ate}] AND primarytype:album AND status:official`,
+          limit: String(LIMITE_DOS_LANCAMENTOS),
+        }),
+        resumir: (resposta) => {
+          const vistos = new Set<string>()
+          const albuns: AlbumDaBuscaMB[] = []
+          for (const r of (resposta as PaginaDeEdicoesDaBusca).releases ?? []) {
+            const g = r['release-group']
+            if (!g || g['secondary-types']?.length || vistos.has(g.id)) continue
+            vistos.add(g.id)
+            albuns.push({
+              id: g.id,
+              title: g.title,
+              score: r.score,
+              'primary-type': g['primary-type'],
+              'first-release-date': r.date,
+              'artist-credit': r['artist-credit'],
+            })
+          }
+          return albuns.sort((a, b) => {
+            const ordem = (a['first-release-date'] ?? '').localeCompare(
+              b['first-release-date'] ?? '',
+            )
+            return porVir ? ordem : -ordem
+          })
+        },
       })
     },
 

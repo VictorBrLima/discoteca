@@ -251,6 +251,24 @@ describe('cabeçalho do artista (F1-6)', () => {
   })
 })
 
+describe('Seguir (Fase 6)', () => {
+  it('o botão segue e deixa de seguir, e o Desfazer volta atrás', async () => {
+    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    const botao = await screen.findByRole('button', {
+      name: 'Seguir este artista',
+    })
+    expect(botao).toHaveAttribute('aria-pressed', 'false')
+    await usuario.click(botao)
+    await waitFor(() => expect(botao).toHaveAttribute('aria-pressed', 'true'))
+    expect(botao).toHaveTextContent('Seguindo')
+    expect((await banco.seguidos.get(RADIOHEAD))?.nome).toBe('Radiohead')
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () =>
+      expect(await banco.seguidos.get(RADIOHEAD)).toBeUndefined(),
+    )
+  })
+})
+
 describe('abas do artista (decisão 0017)', () => {
   it('abre na Visão geral, com as cinco abas', async () => {
     abrirApp(`#/artista/${RADIOHEAD}`)

@@ -1,5 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { LINK } from '../componentes/estilos'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useBanco } from '../dados/contextoBanco'
@@ -103,6 +105,12 @@ export function Inicio() {
           <div className="mt-12">
             <TrilhasNoInicio />
           </div>
+          <p className="mt-10 text-tinta-suave">
+            O que está em alta e o que acabou de sair:{' '}
+            <Link to="/novidades" className={LINK}>
+              Ver as novidades
+            </Link>
+          </p>
         </DiscoPorDisco>
       </>
     )

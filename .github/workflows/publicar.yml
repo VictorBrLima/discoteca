@@ -2,12 +2,16 @@
 # /discoteca/qa/, juntos, no GitHub Pages (decisão 0001).
 # Um push em qualquer um dos dois branches gera os dois builds de novo,
 # porque o GitHub Pages publica o site inteiro de uma vez.
+# Todo dia, às 6h de Brasília, publica de novo com o Em alta por país do dia
+# (decisão 0035).
 name: Publicar
 
 on:
   push:
     branches: [main, qa]
   workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * *'
 
 permissions:
   contents: read
@@ -60,6 +64,13 @@ jobs:
           mkdir -p site/qa
           cp -r prd/dist/. site/
           cp -r qa/dist/. site/qa/
+
+      # Lê o ranking da Apple Music e acha os álbuns no MusicBrainz. Se uma
+      # das fontes falhar, o site sai sem o arquivo e a tela diz isso.
+      - name: Gerar o Em alta por país
+        continue-on-error: true
+        timeout-minutes: 25
+        run: node qa/scripts/gerar-em-alta.mjs site/dados/em-alta.json site/qa/dados/em-alta.json
 
       - uses: actions/configure-pages@v6
 

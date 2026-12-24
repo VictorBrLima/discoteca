@@ -16,14 +16,21 @@ export function Recomendados({
   escutas,
   conhecidos,
   className = '',
+  titulo = 'Recomendados para você',
+  quantas = 6,
+  referenciasMax = 3,
 }: {
   escutas: readonly Escuta[]
   /** Os artistas que a pessoa já tem: escutas, jornadas e Quero ouvir. */
   conhecidos: ReadonlySet<string>
   className?: string
+  /** Nas Novidades, "Talvez você goste", com mais referências e discos. */
+  titulo?: string
+  quantas?: number
+  referenciasMax?: number
 }) {
   const { listenbrainz } = useFontesDaBusca()
-  const referencias = artistasDeReferencia(escutas)
+  const referencias = artistasDeReferencia(escutas, referenciasMax)
   const parecidos = useQueries({
     queries: referencias.map((r) => ({
       queryKey: ['parecidos', r.id],
@@ -40,6 +47,7 @@ export function Recomendados({
           return dado ? [{ referencia, artistas: dado }] : []
         }),
         conhecidos,
+        quantas,
       )
     : []
   const albuns = useQueries({
@@ -60,7 +68,7 @@ export function Recomendados({
       className={`@container ${className}`}
     >
       <h2 id="recomendados-titulo" className="mb-1 tipo-headline">
-        Recomendados para você
+        {titulo}
       </h2>
       <p className="mb-6 text-tinta-suave">
         Discos de artistas parecidos com os que você ouviu.
@@ -83,10 +91,11 @@ export function Recomendados({
           {recomendacoes.map(({ artista, porque }, i) => {
             const album = albuns[i]?.data?.dado
             return (
-              // Dois e meio à vista; um e meio abaixo de 36rem de coluna.
+              // Dois e meio à vista; um e meio abaixo de 36rem de coluna; quatro e
+              // meio a partir de 64rem (as Novidades, na largura toda).
               <li
                 key={artista.id}
-                className="relative w-[calc((100%-3rem)/2.5)] flex-none snap-start @max-[36rem]:w-[calc((100%-1.5rem)/1.5)]"
+                className="relative w-[calc((100%-3rem)/2.5)] flex-none snap-start @max-[36rem]:w-[calc((100%-1.5rem)/1.5)] @min-[64rem]:w-[calc((100%-6rem)/4.5)]"
               >
                 <span data-ancora-da-seta className="block">
                   {album ? (
