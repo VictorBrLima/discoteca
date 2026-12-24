@@ -185,6 +185,16 @@ describe('página da trilha', () => {
     expect(await banco.escutas.count()).toBe(1)
   })
 
+  it('o Desfazer de Parar não apaga uma trilha recomeçada', async () => {
+    await registro.comecarTrilha('mpb')
+    const desfazer = await registro.pararTrilha('mpb')
+    await registro.esconderDaTrilha('mpb', SEGUNDO.albumId)
+    await desfazer()
+    expect(await banco.trilhas.get('mpb')).toMatchObject({
+      escondidos: [SEGUNDO.albumId],
+    })
+  })
+
   it('um endereço sem trilha diz que não encontrou', async () => {
     abrir('#/trilhas/nao-existe')
     expect(

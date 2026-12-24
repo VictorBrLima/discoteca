@@ -782,8 +782,13 @@ export function criarRegistro(
         await banco.trilhas.delete(trilhaId)
         return atual
       })
+      // Se a trilha recomeçou depois, a nova fica: o Desfazer não a apaga.
       return async () => {
-        if (antes) await banco.trilhas.put(antes)
+        if (!antes) return
+        await banco.transaction('rw', banco.trilhas, async () => {
+          if (!(await banco.trilhas.get(trilhaId)))
+            await banco.trilhas.add(antes)
+        })
       }
     },
 

@@ -112,7 +112,12 @@ function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
                 disco={lida.progresso.proximo}
                 aoRegistrar={registrar}
               />
-            ) : lida.progresso.total > 0 ? (
+            ) : lida.progresso.total === 0 ? (
+              <p className="text-tinta-suave">
+                Você tirou todos os discos da trilha. Restaure algum no fim da
+                página para seguir.
+              </p>
+            ) : (
               <section aria-labelledby="trilha-completa">
                 <h2 id="trilha-completa" className="tipo-headline">
                   Trilha completa
@@ -122,7 +127,7 @@ function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
                   {trilha.nome}.
                 </p>
               </section>
-            ) : null}
+            )}
             {lida.progresso.decadas.map((d) => (
               <section key={d.decada} aria-labelledby={idDaDecada(d.decada)}>
                 <div className="mb-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-linha pb-3">
@@ -146,8 +151,15 @@ function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
                       ouvido={lida.progresso.ouvidosIds.has(disco.albumId)}
                       aoRegistrar={() => registrar(disco)}
                       aoTirar={() => {
-                        // A linha some: o foco vai ao título da década.
-                        document.getElementById(idDaDecada(d.decada))?.focus()
+                        // A linha some: o foco vai ao título da década ou, se ela
+                        // sumir junto, ao título da trilha.
+                        document
+                          .getElementById(
+                            d.discos.length > 1
+                              ? idDaDecada(d.decada)
+                              : 'trilha-titulo',
+                          )
+                          ?.focus()
                         acoes.esconder(disco)
                       }}
                     />
@@ -324,10 +336,7 @@ function DiscoDaVez({
         releaseGroup={disco.albumId}
         className="row-span-2 w-full max-[760px]:row-span-1"
       />
-      <div
-        aria-live="polite"
-        className="min-w-0 self-end max-[760px]:self-center"
-      >
+      <div className="min-w-0 self-end max-[760px]:self-center">
         <h2 className="tipo-headline break-words">{disco.titulo}</h2>
         <p className="mt-2 font-semibold">{disco.artista}</p>
         <p className="mt-1 text-tinta-suave tabular-nums">
@@ -415,7 +424,7 @@ function DiscoNaTrilha({
             <button
               type="button"
               onClick={aoRegistrar}
-              aria-label={`Marcar ${disco.titulo} como ouvido`}
+              aria-label={`Marcar como ouvido, ${disco.titulo}`}
               className={BOTAO_SECUNDARIO}
             >
               Marcar como ouvido
@@ -478,8 +487,10 @@ function Tirados({
               type="button"
               aria-label={`Restaurar ${disco.titulo}`}
               onClick={() => {
-                // O item some: o foco fica no título da seção (ou some com ela).
-                titulo.current?.focus()
+                // O item some: o foco fica no título da seção ou, se ela
+                // sumir junto, no título da trilha.
+                if (escondidos.length > 1) titulo.current?.focus()
+                else document.getElementById('trilha-titulo')?.focus()
                 aoRestaurar(disco)
               }}
               className={BOTAO_SECUNDARIO}

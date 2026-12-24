@@ -44,9 +44,11 @@ export function CartaoDaTrilha({
         </span>
         {guardada && (
           <span className="mt-2 text-sm font-semibold tabular-nums">
-            {progresso.ouvidos === progresso.total
-              ? 'Trilha completa'
-              : `${progresso.ouvidos} de ${progresso.total} ouvidos`}
+            {progresso.total === 0
+              ? 'Todos os discos tirados'
+              : progresso.ouvidos === progresso.total
+                ? 'Trilha completa'
+                : `${progresso.ouvidos} de ${progresso.total} ouvidos`}
           </span>
         )}
       </span>
