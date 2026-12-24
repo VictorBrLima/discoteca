@@ -62,12 +62,15 @@ export async function conferirLancamentos({
     .map((s) => s.artistaId)
   if (ids.length === 0 || !hojeConfere(guardado, agora, ids)) return []
   const hoje = hojeLocal(agora)
-  const { dado } = await musicbrainz.lancamentosDosArtistas(
+  const { dado, erro } = await musicbrainz.lancamentosDosArtistas(
     ids,
     somarDias(hoje, -DIAS_DE_AVISO),
     hoje,
     { prioridade: 'baixa' },
   )
+  // Com a rede falhando, a resposta é a antiga: não conta como conferência,
+  // e a próxima tentativa não espera as 6 horas.
+  if (erro) throw erro
   const deles = new Set(ids)
   const discos = dado.flatMap((a) => discoQueSaiu(a, deles) ?? [])
   // Lê de novo dentro da transação: o app e o service worker podem conferir

@@ -23,15 +23,18 @@ export function useLancamentosAvisados():
 /** Marca como vistos os avisos que a pessoa acabou de ver. */
 export async function marcarAvisosVistos(
   banco: BancoDoUsuario,
+  albuns: readonly string[],
   agora = new Date(),
 ): Promise<void> {
   await banco.transaction('rw', banco.configuracoes, async () => {
     const atual = (await banco.configuracoes.get('lancamentosAvisados'))
       ?.valor as LancamentosAvisados | undefined
-    if (!atual || atual.avisos.every((a) => a.vistoEm)) return
+    if (!atual) return
+    const marcado = marcarVistos(atual, albuns, agora)
+    if (marcado.avisos.every((a, i) => a === atual.avisos[i])) return
     await banco.configuracoes.put({
       chave: 'lancamentosAvisados',
-      valor: marcarVistos(atual, agora),
+      valor: marcado,
     })
   })
 }

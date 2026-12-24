@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ErroApi } from '../../src/api/erros'
 import type { AlbumDaBuscaMB } from '../../src/api/musicbrainz'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { conferirLancamentos } from '../../src/dados/conferirLancamentos'
@@ -44,6 +45,25 @@ describe('conferirLancamentos', () => {
       await conferirLancamentos({ banco, musicbrainz, agora: AGORA }),
     ).toEqual([])
     expect(musicbrainz.lancamentosDosArtistas).not.toHaveBeenCalled()
+  })
+
+  it('com a rede falhando, não conta como conferência', async () => {
+    await banco.seguidos.put({
+      artistaId: 'caetano',
+      nome: 'Caetano',
+      seguidoEm: '2026-12-01T10:00:00Z',
+    })
+    const musicbrainz = {
+      lancamentosDosArtistas: vi.fn(async () => ({
+        dado: [],
+        vencido: true,
+        erro: new ErroApi('sem-rede', 'MusicBrainz'),
+      })),
+    }
+    await expect(
+      conferirLancamentos({ banco, musicbrainz, agora: AGORA }),
+    ).rejects.toMatchObject({ tipo: 'sem-rede' })
+    expect(await banco.configuracoes.get('lancamentosAvisados')).toBeUndefined()
   })
 
   it('pede os 14 dias dos seguidos, guarda os avisos e não repete em 6 horas', async () => {

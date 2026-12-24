@@ -13,13 +13,13 @@ O site não tem servidor, então não há push de verdade: nenhuma notificação
 ## Decisões
 
 1. **Service worker próprio** (`src/sw.ts`, estratégia `injectManifest` do `vite-plugin-pwa`, que já estava instalado). Ele importa o mesmo cliente das APIs e o mesmo banco do app. Assim, a conferência em segundo plano também passa por `cliente.obter`, com o cache, as novas tentativas e a identificação. Os módulos do Workbox que ele usa (`workbox-precaching`, `-routing`, `-strategies`, `-expiration`, `-cacheable-response`) já vinham com o plugin, na versão 7.4.1, e foram declarados no `package.json`.
-2. **O app guarda só o próprio código, ícones e fontes latinas.** Os dados das fontes continuam no cache do cliente (IndexedDB), que nunca apaga o vencido. Sem internet, o cliente serve o guardado na hora, sem esperar as novas tentativas.
-3. **As capas e fotos de outros sites ficam num cache próprio** (até 600, por 90 dias). QA e PRD dividem a origem: o escopo entra no nome do cache, e a página do QA tem o próprio service worker.
+2. **O app guarda só o próprio código, ícones e fontes latinas.** Os dados das fontes continuam no cache do cliente (IndexedDB), que nunca apaga o vencido. Sem internet, o cliente serve o guardado na hora, sem esperar as novas tentativas; sem nada guardado, ainda tenta a rede.
+3. **As capas e fotos de outros sites ficam num cache próprio** (até 200, por 90 dias, servidas e atualizadas por trás). QA e PRD dividem a origem: o escopo entra no nome do cache, e a página do QA tem o próprio service worker. Por isso o service worker não usa a limpeza de precaches antigos do Workbox: ela apaga todo cache cujo nome contém o escopo, e o do PRD (`/discoteca/`) está dentro do nome do cache do QA.
 4. **A versão nova espera a pessoa** (`registerType: 'prompt'`): uma faixa oferece "Atualizar agora", para não recarregar no meio de um registro.
 5. **Avisos locais.**
    - A conferência roda ao abrir o app e ao seguir alguém, no máximo a cada 6 horas.
    - Cobre os artistas seguidos (Fase 6), e não os das jornadas e escutas: seguir é o pedido explícito de saber dos lançamentos.
-   - Onde o navegador permite (Periodic Background Sync, no Chrome com o app instalado), o service worker também confere em segundo plano e notifica.
+   - Onde o navegador permite (Periodic Background Sync, no Chrome com o app instalado), o service worker também confere em segundo plano e notifica. O app pede essa conferência de novo a cada abertura e ao ser instalado, enquanto a notificação estiver ligada.
 6. **Os avisos ficam em `configuracoes`**, sem tabela nova nem versão nova do banco, e contam como do navegador, como a permissão de guardar.
 7. **No desenvolvimento e nos testes, sem service worker.** O Vitest usa um dublê do registro (`tests/stubs/pwa-register.ts`). O service worker é conferido na build, à mão.
 

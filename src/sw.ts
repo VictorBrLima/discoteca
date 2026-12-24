@@ -7,13 +7,9 @@
 
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { ExpirationPlugin } from 'workbox-expiration'
-import {
-  cleanupOutdatedCaches,
-  precacheAndRoute,
-  type PrecacheEntry,
-} from 'workbox-precaching'
+import { precacheAndRoute, type PrecacheEntry } from 'workbox-precaching'
 import { registerRoute } from 'workbox-routing'
-import { CacheFirst } from 'workbox-strategies'
+import { StaleWhileRevalidate } from 'workbox-strategies'
 import { ambienteDoModo } from './ambiente'
 import { Cache } from './api/cache'
 import { criarCliente } from './api/cliente'
@@ -34,19 +30,25 @@ const ambiente = ambienteDoModo(import.meta.env.MODE)
 
 // QA e PRD dividem a origem: o escopo entra no nome dos caches.
 const escopo = self.registration.scope
+// Sem cleanupOutdatedCaches: ele apaga todo precache cujo nome contém o
+// escopo, e o escopo do PRD (/discoteca/) está dentro do nome do cache do QA
+// (/discoteca/qa/). O nome do precache não muda entre versões; o Workbox
+// troca as entradas dentro dele.
 precacheAndRoute(self.__WB_MANIFEST)
-cleanupOutdatedCaches()
 
 registerRoute(
   ({ request, url }) =>
     request.destination === 'image' && url.origin !== self.location.origin,
-  new CacheFirst({
+  // Serve a guardada e atualiza por trás: uma capa que falhou uma vez (a
+  // resposta opaca não diz o status) se corrige na visita seguinte.
+  new StaleWhileRevalidate({
     cacheName: `discoteca-imagens-${escopo}`,
     plugins: [
-      // Capas de outro site chegam opacas (status 0).
+      // Capas de outro site chegam opacas (status 0); cada uma pesa na cota
+      // do navegador, por isso o limite é baixo.
       new CacheableResponsePlugin({ statuses: [0, 200] }),
       new ExpirationPlugin({
-        maxEntries: 600,
+        maxEntries: 200,
         maxAgeSeconds: 60 * 60 * 24 * 90,
         purgeOnQuotaError: true,
       }),
@@ -105,12 +107,22 @@ self.addEventListener('notificationclick', (evento) => {
     escopo
   evento.waitUntil(
     (async () => {
+      // Só as janelas que este service worker controla: as do outro
+      // ambiente (QA dentro do PRD) ficam de fora.
       const janelas = await self.clients.matchAll({ type: 'window' })
-      const aberta = janelas.find((j) => j.url.startsWith(escopo))
-      if (aberta) {
-        await aberta.focus()
-        await aberta.navigate(endereco)
-      } else await self.clients.openWindow(endereco)
+      const aberta = janelas.find(
+        (j) => new URL(j.url).pathname === new URL(escopo).pathname,
+      )
+      try {
+        if (aberta) {
+          await aberta.focus()
+          await aberta.navigate(endereco)
+          return
+        }
+      } catch {
+        // Sem poder levar a janela aberta, abre outra.
+      }
+      await self.clients.openWindow(endereco)
     })(),
   )
 })

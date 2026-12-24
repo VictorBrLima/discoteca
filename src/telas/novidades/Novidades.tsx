@@ -251,8 +251,12 @@ function DesdeSuaVisita() {
     setMostrar(avisosNaoVistos(avisados ?? undefined))
   const quantos = mostrar?.length ?? 0
   useEffect(() => {
-    if (quantos > 0) void marcarAvisosVistos(banco).catch(() => undefined)
-  }, [banco, quantos])
+    if (!mostrar?.length) return
+    void marcarAvisosVistos(
+      banco,
+      mostrar.map((a) => a.albumId),
+    ).catch(() => undefined)
+  }, [banco, mostrar])
   if (!mostrar || quantos === 0) return null
   return (
     <Secao

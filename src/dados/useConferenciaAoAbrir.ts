@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
+import { ligarConferenciaPeriodica } from '../pwa/conferenciaPeriodica'
 import { conferirLancamentos } from './conferirLancamentos'
 import { useSeguidos } from './consultasDosSeguidos'
 import { useBanco } from './contextoBanco'
@@ -21,6 +22,20 @@ export function useConferenciaAoAbrir(): void {
     ?.map((s) => s.artistaId)
     .sort()
     .join(',')
+  // Com a notificação ligada, pede de novo a conferência em segundo plano ao
+  // abrir e ao instalar: o navegador só a permite com o app instalado, e a
+  // pessoa pode ter ligado a notificação antes de instalar.
+  useEffect(() => {
+    const pedir = () =>
+      void banco.configuracoes
+        .get('notificarLancamentos')
+        .then((c) => (c?.valor === true ? ligarConferenciaPeriodica() : false))
+        .catch(() => undefined)
+    pedir()
+    window.addEventListener('appinstalled', pedir)
+    return () => window.removeEventListener('appinstalled', pedir)
+  }, [banco])
+
   useEffect(() => {
     if (!quem) return
     const espera = setTimeout(() => {

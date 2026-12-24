@@ -92,7 +92,10 @@ describe('vistos', () => {
       AGORA,
     )
     expect(avisosNaoVistos(guardar)).toHaveLength(1)
-    expect(avisosNaoVistos(marcarVistos(guardar, AGORA))).toEqual([])
+    expect(avisosNaoVistos(marcarVistos(guardar, ['a'], AGORA))).toEqual([])
+    expect(
+      avisosNaoVistos(marcarVistos(guardar, ['outro'], AGORA)),
+    ).toHaveLength(1)
     expect(avisosNaoVistos(undefined)).toEqual([])
   })
 })

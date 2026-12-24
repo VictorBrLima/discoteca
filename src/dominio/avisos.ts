@@ -103,16 +103,18 @@ export function avisosNaoVistos(
   return (guardado?.avisos ?? []).filter((a) => !a.vistoEm)
 }
 
-/** Marca todos como vistos. */
+/** Marca como vistos os discos mostrados; os que chegaram depois esperam. */
 export function marcarVistos(
   guardado: LancamentosAvisados,
+  albuns: readonly string[],
   agora: Date,
 ): LancamentosAvisados {
   const quando = agora.toISOString()
+  const vistos = new Set(albuns)
   return {
     ...guardado,
     avisos: guardado.avisos.map((a) =>
-      a.vistoEm ? a : { ...a, vistoEm: quando },
+      a.vistoEm || !vistos.has(a.albumId) ? a : { ...a, vistoEm: quando },
     ),
   }
 }

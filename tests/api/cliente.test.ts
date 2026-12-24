@@ -132,13 +132,6 @@ describe('cliente das APIs', () => {
       const r = await pedirDiscografia()
       expect(r).toMatchObject({ dado: { antigo: true }, vencido: true })
       expect(r.erro).toMatchObject({ tipo: 'sem-rede' })
-      await expect(
-        cliente.obter({
-          fonte: 'MusicBrainz',
-          url: `${MB}?outra=1`,
-          tipo: 'discografia',
-        }),
-      ).rejects.toMatchObject({ tipo: 'sem-rede' })
       expect(chamadas).toHaveLength(0)
     } finally {
       online.mockRestore()

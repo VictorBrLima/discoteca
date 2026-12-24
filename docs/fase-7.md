@@ -38,15 +38,16 @@ A Discoteca só abre com internet e pelo navegador, e um disco novo de quem a pe
 - **Aviso:**
   - Um disco vira aviso uma vez só, com data completa, dos últimos 14 dias e não do futuro.
   - Ficam guardados os 30 mais novos.
-  - Abrir as Novidades marca todos como vistos; a lista fica na tela até a pessoa sair dela.
+  - Abrir as Novidades marca como vistos os discos mostrados; a lista fica na tela até a pessoa sair dela, e um disco achado durante a visita espera a próxima.
 - **Notificação:**
   - Só com a permissão do navegador e a opção ligada.
   - Um disco: "Disco novo de ‹artista›"; vários: "3 discos novos".
   - O toque abre as Novidades.
 - **Dados:** os avisos e a escolha da notificação ficam em `configuracoes` (`lancamentosAvisados` e `notificarLancamentos`). São do navegador: entram no backup, mas a importação não os troca.
 - **Sem internet:**
-  - O cliente das APIs não tenta a rede: serve o que está guardado, mesmo vencido, com a faixa de aviso de dado antigo, ou falha na hora com a mensagem de sem rede.
-  - O app guarda as capas e fotos já vistas (até 600, por 90 dias).
+  - O cliente das APIs serve na hora o que está guardado, mesmo vencido, com a faixa de aviso de dado antigo. Sem nada guardado, ainda tenta a rede, porque o navegador às vezes se diz sem internet com a conexão funcionando.
+  - O app guarda as capas e fotos já vistas (até 200, por 90 dias), servindo a guardada e atualizando por trás.
+  - Uma conferência com a rede falhando não conta: a próxima tentativa não espera as 6 horas.
 - **Versão nova:** o app só troca de versão quando a pessoa toca em "Atualizar agora".
 
 ## Telas
