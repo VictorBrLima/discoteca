@@ -200,6 +200,37 @@ describe('importarBackup (histórias 85 e 86)', () => {
     expect(await banco.configuracoes.get('visaoDaBiblioteca')).toBeUndefined()
   })
 
+  it('os avisos de lançamento passam na conferência e ficam com o navegador (Fase 7)', async () => {
+    const avisados = {
+      conferidoEm: '2026-12-23T12:00:00.000Z',
+      avisos: [
+        {
+          albumId: 'g1',
+          titulo: 'Disco',
+          artista: 'Gal Costa',
+          artistaId: 'a1',
+          data: '2026-12-20',
+          achadoEm: '2026-12-23T12:00:00.000Z',
+          vistoEm: '2026-12-23T13:00:00.000Z',
+        },
+      ],
+    }
+    await banco.configuracoes.bulkPut([
+      { chave: 'lancamentosAvisados', valor: avisados },
+      { chave: 'notificarLancamentos', valor: true },
+    ])
+    const { conteudo } = await exportarBackup(banco)
+    await banco.configuracoes.put({
+      chave: 'notificarLancamentos',
+      valor: false,
+    })
+    await importarBackup(banco, lerBackup(conteudo))
+    // A escolha feita neste navegador depois do backup é a que vale.
+    expect((await banco.configuracoes.get('notificarLancamentos'))?.valor).toBe(
+      false,
+    )
+  })
+
   it('uma falha no meio desfaz tudo', async () => {
     await encher()
     const antes = await tudo()
