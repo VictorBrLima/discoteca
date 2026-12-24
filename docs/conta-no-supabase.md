@@ -25,7 +25,15 @@ Em **Authentication** › **URL Configuration**:
 
 ## 4. O e-mail com o código
 
-Em **Authentication** › **Emails** › **Magic Link**, troque o corpo do e-mail por:
+O Supabase só deixa editar o e-mail com um servidor de envio próprio (SMTP). O Gmail serve, sem custo e sem domínio, e sobe o limite para 30 e-mails por hora.
+
+1. Com a verificação em duas etapas ligada na conta Google, crie uma senha de app em https://myaccount.google.com/apppasswords (nome: Discoteca) e copie as 16 letras.
+2. Em **Authentication** › **Emails** › **SMTP Settings**, ligue **Enable custom SMTP** e preencha:
+   - **Sender email address** e **Username:** o seu endereço do Gmail;
+   - **Sender name:** `Discoteca`;
+   - **Host:** `smtp.gmail.com`; **Port number:** `465`;
+   - **Password:** a senha de app, sem espaços.
+3. Em **Templates** › **Magic link or OTP**, ponha o assunto "Seu código da Discoteca" e, em **Source**, troque o corpo por:
 
 ```html
 <h2>Entrar na Discoteca</h2>
@@ -34,7 +42,9 @@ Em **Authentication** › **Emails** › **Magic Link**, troque o corpo do e-mai
 <p>O link e o código valem por uma hora.</p>
 ```
 
-O assunto pode ser "Seu código da Discoteca". Faça o mesmo em **Confirm signup**, que é o e-mail que vai no primeiro login.
+4. Faça o mesmo em **Confirm sign up**, que é o e-mail que vai no primeiro login.
+
+Sem o SMTP, o e-mail padrão traz só o link: entrar pelo e-mail funciona no navegador, mas não no app instalado do iPhone (ali, use o Google).
 
 ## 5. O Google
 
