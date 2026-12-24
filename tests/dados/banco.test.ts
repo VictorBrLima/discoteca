@@ -41,11 +41,11 @@ afterEach(async () => {
   await banco.delete()
 })
 
-describe('BancoDoUsuario, versão 2', () => {
-  it('tem as 11 tabelas da fase-1.md e os rankings da Fase 4', async () => {
+describe('BancoDoUsuario, versão 3', () => {
+  it('tem as 11 tabelas da fase-1.md, os rankings da Fase 4 e as trilhas da Fase 5', async () => {
     await banco.open()
 
-    expect(banco.verno).toBe(2)
+    expect(banco.verno).toBe(3)
     const chaves = Object.fromEntries(
       banco.tables.map((t) => [t.name, t.schema.primKey.keyPath]),
     )
@@ -62,11 +62,12 @@ describe('BancoDoUsuario, versão 2', () => {
       buscasAbertas: 'id',
       configuracoes: 'chave',
       rankings: 'artistaId',
+      trilhas: 'trilhaId',
     })
     expect([...TABELAS].sort()).toEqual(Object.keys(chaves).sort())
   })
 
-  it('um banco da versão 1 sobe para a 2 sem perder as escutas', async () => {
+  it('um banco da versão 1 sobe para a 3 sem perder as escutas', async () => {
     const nome = `teste-migracao-${crypto.randomUUID()}`
     const antigo = new Dexie(nome)
     antigo.version(1).stores({ escutas: 'id, albumId, data' })
@@ -82,7 +83,8 @@ describe('BancoDoUsuario, versão 2', () => {
     const novo = new BancoDoUsuario(nome)
     expect(await novo.escutas.count()).toBe(1)
     expect(await novo.rankings.count()).toBe(0)
-    expect(novo.verno).toBe(2)
+    expect(await novo.trilhas.count()).toBe(0)
+    expect(novo.verno).toBe(3)
     await novo.delete()
   })
 

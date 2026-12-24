@@ -152,6 +152,14 @@ export interface Registro {
     nome: string,
     faixas: readonly FaixaParaGuardar[],
   ): Promise<{ lista: Lista; desfazer: Desfazer }>
+  /** Começa a trilha de gênero; uma que já existe fica como está. */
+  comecarTrilha(trilhaId: string): Promise<void>
+  /** Apaga só a trilha; escutas, notas e ♥ ficam. */
+  pararTrilha(trilhaId: string): Promise<Desfazer>
+  /** Tira o disco da trilha; começa a trilha se ainda não começou. */
+  esconderDaTrilha(trilhaId: string, albumId: string): Promise<Desfazer>
+  /** Devolve à trilha um disco tirado. */
+  restaurarNaTrilha(trilhaId: string, albumId: string): Promise<void>
   /** Guarda a ordem do ranking do artista; undefined volta às notas. */
   ordenarRanking(
     artistaId: string,
@@ -369,6 +377,18 @@ export function criarRegistro(
       ...(dados.nota === undefined ? {} : { nota: dados.nota }),
       ...(resenha ? { resenha } : {}),
     }
+  }
+
+  async function restaurarNaTrilha(trilhaId: string, albumId: string) {
+    await banco.transaction('rw', banco.trilhas, async () => {
+      const atual = await banco.trilhas.get(trilhaId)
+      if (!atual?.escondidos.includes(albumId)) return
+      await banco.trilhas.put({
+        ...atual,
+        escondidos: atual.escondidos.filter((id) => id !== albumId),
+        alteradoEm: agora().toISOString(),
+      })
+    })
   }
 
   return {
@@ -741,6 +761,55 @@ export function criarRegistro(
         })
       return { lista, desfazer }
     },
+
+    async comecarTrilha(trilhaId) {
+      const instante = agora().toISOString()
+      await banco.transaction('rw', banco.trilhas, async () => {
+        if (await banco.trilhas.get(trilhaId)) return
+        await banco.trilhas.add({
+          trilhaId,
+          escondidos: [],
+          comecadaEm: instante,
+          alteradoEm: instante,
+        })
+      })
+      garantirPersistencia()
+    },
+
+    async pararTrilha(trilhaId) {
+      const antes = await banco.transaction('rw', banco.trilhas, async () => {
+        const atual = await banco.trilhas.get(trilhaId)
+        await banco.trilhas.delete(trilhaId)
+        return atual
+      })
+      // Se a trilha recomeçou depois, a nova fica: o Desfazer não a apaga.
+      return async () => {
+        if (!antes) return
+        await banco.transaction('rw', banco.trilhas, async () => {
+          if (!(await banco.trilhas.get(trilhaId)))
+            await banco.trilhas.add(antes)
+        })
+      }
+    },
+
+    async esconderDaTrilha(trilhaId, albumId) {
+      const instante = agora().toISOString()
+      await banco.transaction('rw', banco.trilhas, async () => {
+        const atual = await banco.trilhas.get(trilhaId)
+        const escondidos = atual?.escondidos ?? []
+        if (escondidos.includes(albumId)) return
+        await banco.trilhas.put({
+          trilhaId,
+          escondidos: [...escondidos, albumId],
+          comecadaEm: atual?.comecadaEm ?? instante,
+          alteradoEm: instante,
+        })
+      })
+      garantirPersistencia()
+      return () => restaurarNaTrilha(trilhaId, albumId)
+    },
+
+    restaurarNaTrilha: restaurarNaTrilha,
 
     async ordenarRanking(artistaId, ordem) {
       if (ordem === undefined) await banco.rankings.delete(artistaId)

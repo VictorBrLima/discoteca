@@ -1,0 +1,505 @@
+// A página de uma trilha de gênero (Fase 5, docs/fase-5.md): a faixa com o
+// nome, o progresso e a linha das décadas; o disco da vez; os discos-chave
+// por década, cada um com a linha de por que importa e a fonte; os tirados
+// da trilha e as fontes no fim.
+
+import { useRef, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { useAvisar } from '../../componentes/avisos'
+import { Capa } from '../../componentes/Capa'
+import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { IconeVisto } from '../../componentes/icones'
+import { NaoEncontrado } from '../../componentes/NaoEncontrado'
+import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import {
+  RegistrarEscuta,
+  type EscutaAberta,
+} from '../../componentes/RegistrarEscuta'
+import { Sulcos } from '../../componentes/Sulcos'
+import { Voltar } from '../../componentes/Voltar'
+import { useTrilhaLida, type TrilhaLida } from '../../dados/consultasDasTrilhas'
+import { useRegistro } from '../../dados/contextoBanco'
+import { trilhaPeloId } from '../../dados/trilhas/catalogo'
+import { anoDe } from '../../dominio/datas'
+import type { EstadoNaJornada } from '../../dominio/jornada'
+import { retratoDoDisco } from '../../dominio/registro'
+import {
+  nomeDaDecada,
+  resumoDaTrilha,
+  type DiscoDaTrilha,
+  type Trilha as TrilhaDeGenero,
+} from '../../dominio/trilhas'
+import { useTituloDaPagina } from '../../tituloDaPagina'
+
+const PRIMARIO =
+  'inline-flex min-h-11 items-center justify-center rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover'
+const TERCIARIO =
+  'inline-flex min-h-11 items-center rounded-md px-3 font-semibold no-underline transition-colors hover:bg-superficie-elevada'
+
+const idDaDecada = (decada: number) => `trilha-decada-${decada}`
+
+export function Trilha() {
+  const { id = '' } = useParams()
+  const trilha = trilhaPeloId(id)
+  useTituloDaPagina(trilha ? `Trilha: ${trilha.nome}` : 'Trilha não encontrada')
+  if (!trilha)
+    return (
+      <div className="conteudo pt-12 max-[760px]:pt-8">
+        <NaoEncontrado
+          titulo="Trilha não encontrada"
+          texto="A Discoteca não tem uma trilha neste endereço."
+        />
+      </div>
+    )
+  return <PaginaDaTrilha key={trilha.id} trilha={trilha} />
+}
+
+/** O que dizer do disco tocado e o Desfazer, numa ação só. */
+function useAcoesDaTrilha(trilha: TrilhaDeGenero) {
+  const registro = useRegistro()
+  const avisar = useAvisar()
+  const falhou = () => avisar({ texto: 'Não deu para guardar. Tente de novo.' })
+  return {
+    comecar: () => void registro.comecarTrilha(trilha.id).catch(falhou),
+    parar: () =>
+      void registro
+        .pararTrilha(trilha.id)
+        .then((desfazer) =>
+          avisar({ texto: `Trilha ${trilha.nome} parada.`, desfazer }),
+        )
+        .catch(falhou),
+    esconder: (disco: DiscoDaTrilha) =>
+      void registro
+        .esconderDaTrilha(trilha.id, disco.albumId)
+        .then((desfazer) =>
+          avisar({ texto: `${disco.titulo} saiu da trilha.`, desfazer }),
+        )
+        .catch(falhou),
+    restaurar: (disco: DiscoDaTrilha) =>
+      void registro
+        .restaurarNaTrilha(trilha.id, disco.albumId)
+        .then(() => avisar({ texto: `${disco.titulo} voltou à trilha.` }))
+        .catch(falhou),
+  }
+}
+
+function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
+  const lida = useTrilhaLida(trilha)
+  const acoes = useAcoesDaTrilha(trilha)
+  const [aberta, setAberta] = useState<EscutaAberta>()
+  const registrar = (disco: DiscoDaTrilha) =>
+    setAberta({
+      modo: 'registrar',
+      retrato: retratoDoDisco(
+        { id: disco.albumId, titulo: disco.titulo, data: disco.data },
+        disco.artista,
+        disco.artistaId,
+      ),
+    })
+
+  return (
+    <>
+      <CabecalhoDaTrilha
+        trilha={trilha}
+        lida={lida}
+        aoComecar={acoes.comecar}
+      />
+      {lida && (
+        <div className="conteudo pt-10 max-[760px]:pt-6">
+          <div className="flex max-w-[64rem] flex-col gap-14 max-[760px]:gap-10">
+            {lida.progresso.proximo ? (
+              <DiscoDaVez
+                disco={lida.progresso.proximo}
+                aoRegistrar={registrar}
+              />
+            ) : lida.progresso.total === 0 ? (
+              <p className="text-tinta-suave">
+                Você tirou todos os discos da trilha. Restaure algum no fim da
+                página para seguir.
+              </p>
+            ) : (
+              <section aria-labelledby="trilha-completa">
+                <h2 id="trilha-completa" className="tipo-headline">
+                  Trilha completa
+                </h2>
+                <p className="mt-2 text-tinta-suave">
+                  Você ouviu os {lida.progresso.total} discos da trilha{' '}
+                  {trilha.nome}.
+                </p>
+              </section>
+            )}
+            {lida.progresso.decadas.map((d) => (
+              <section key={d.decada} aria-labelledby={idDaDecada(d.decada)}>
+                <div className="mb-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-linha pb-3">
+                  <h2
+                    id={idDaDecada(d.decada)}
+                    tabIndex={-1}
+                    className="tipo-headline outline-none"
+                  >
+                    {nomeDaDecada(d.decada)}
+                  </h2>
+                  <p className="text-tinta-suave tabular-nums">
+                    {d.ouvidos} de {d.discos.length}{' '}
+                    {d.discos.length === 1 ? 'ouvido' : 'ouvidos'}
+                  </p>
+                </div>
+                <ol>
+                  {d.discos.map((disco) => (
+                    <DiscoNaTrilha
+                      key={disco.albumId}
+                      disco={disco}
+                      ouvido={lida.progresso.ouvidosIds.has(disco.albumId)}
+                      aoRegistrar={() => registrar(disco)}
+                      aoTirar={() => {
+                        // A linha some: o foco vai ao título da década ou, se ela
+                        // sumir junto, ao título da trilha.
+                        document
+                          .getElementById(
+                            d.discos.length > 1
+                              ? idDaDecada(d.decada)
+                              : 'trilha-titulo',
+                          )
+                          ?.focus()
+                        acoes.esconder(disco)
+                      }}
+                    />
+                  ))}
+                </ol>
+              </section>
+            ))}
+            {lida.progresso.escondidos.length > 0 && (
+              <Tirados lida={lida} aoRestaurar={acoes.restaurar} />
+            )}
+            <section aria-labelledby="trilha-fontes">
+              <h2 id="trilha-fontes" className="tipo-titulo">
+                De onde vêm as escolhas
+              </h2>
+              <p className="mt-1 max-w-[68ch] text-tinta-suave">
+                Cada disco diz a sua fonte. A trilha foi montada a partir de:
+              </p>
+              <ul className="mt-3 flex flex-col gap-2">
+                {trilha.fontes.map((f) => (
+                  <li key={f.url}>
+                    <a
+                      href={f.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={LINK}
+                    >
+                      {f.nome}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {lida.guardada && (
+                <button
+                  type="button"
+                  onClick={acoes.parar}
+                  className={`mt-8 ${BOTAO_SECUNDARIO}`}
+                >
+                  Parar a trilha
+                </button>
+              )}
+            </section>
+          </div>
+        </div>
+      )}
+      {aberta && (
+        <RegistrarEscuta
+          aberto={aberta}
+          aoFechar={() => setAberta(undefined)}
+        />
+      )}
+    </>
+  )
+}
+
+function CabecalhoDaTrilha({
+  trilha,
+  lida,
+  aoComecar,
+}: {
+  trilha: TrilhaDeGenero
+  lida: TrilhaLida | undefined
+  aoComecar: () => void
+}) {
+  const estados: EstadoNaJornada[] = lida
+    ? lida.progresso.decadas.flatMap((d) =>
+        d.discos.map((disco) =>
+          lida.progresso.ouvidosIds.has(disco.albumId)
+            ? 'ouvido'
+            : disco === lida.progresso.proximo
+              ? 'atual'
+              : 'falta',
+        ),
+      )
+    : []
+  const progresso = lida
+    ? `${lida.progresso.ouvidos} de ${lida.progresso.total} ouvidos`
+    : ''
+  return (
+    <section aria-labelledby="trilha-titulo" className="faixa">
+      <div className="conteudo grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-12 gap-y-4 pt-4 pb-2 max-[760px]:grid-cols-[minmax(0,1fr)]">
+        <div className="col-span-full">
+          <Voltar />
+        </div>
+        <div className="min-w-0">
+          <h1
+            id="trilha-titulo"
+            tabIndex={-1}
+            className="tipo-display break-words outline-none"
+          >
+            {trilha.nome}
+          </h1>
+          <p className="mt-3 max-w-[60ch]">{trilha.descricao}</p>
+          <p className="mt-1 text-tinta-suave">{resumoDaTrilha(trilha)}</p>
+        </div>
+        {lida && (
+          <div className="flex items-center gap-4">
+            <Sulcos discos={estados} tamanho={88} />
+            <div>
+              <p className="font-semibold tabular-nums">{progresso}</p>
+              {lida.guardada ? (
+                <p className="text-sm text-tinta-suave">Trilha começada</p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={aoComecar}
+                  className={`mt-2 ${PRIMARIO}`}
+                >
+                  Começar a trilha
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+        {lida && <LinhaDasDecadas lida={lida} />}
+      </div>
+    </section>
+  )
+}
+
+/** As décadas em linha: cada uma leva ao seu trecho da trilha. */
+function LinhaDasDecadas({ lida }: { lida: TrilhaLida }) {
+  function ir(decada: number) {
+    const titulo = document.getElementById(idDaDecada(decada))
+    titulo?.scrollIntoView({ block: 'start' })
+    titulo?.focus({ preventScroll: true })
+  }
+  return (
+    <nav aria-label="Décadas da trilha" className="col-span-full mt-2">
+      <ol className="-mx-1 flex gap-2 overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {lida.progresso.decadas.map((d) => {
+          const completa = d.ouvidos === d.discos.length
+          return (
+            <li key={d.decada} className="flex-none">
+              <button
+                type="button"
+                onClick={() => ir(d.decada)}
+                className="flex min-h-11 flex-col items-start rounded-md border border-contorno/45 px-3 py-1.5 text-left transition-colors hover:border-contorno"
+              >
+                <span className="flex items-center gap-1.5 font-semibold">
+                  {completa && <IconeVisto className="size-4" />}
+                  {nomeDaDecada(d.decada)}
+                </span>
+                <span className="text-xs tabular-nums">
+                  {d.ouvidos} de {d.discos.length}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+function metaDoDisco(disco: DiscoDaTrilha): string {
+  return [anoDe(disco.data), disco.subgenero].filter(Boolean).join(' · ')
+}
+
+function DiscoDaVez({
+  disco,
+  aoRegistrar,
+}: {
+  disco: DiscoDaTrilha
+  aoRegistrar: (disco: DiscoDaTrilha) => void
+}) {
+  return (
+    <section
+      aria-label="Disco da vez"
+      className="grid grid-cols-[200px_minmax(0,1fr)] gap-x-7 gap-y-5 rounded-md border-2 border-sulco-atual bg-superficie p-6 max-[760px]:grid-cols-[104px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:p-4"
+    >
+      <Capa
+        key={disco.albumId}
+        titulo={disco.titulo}
+        releaseGroup={disco.albumId}
+        className="row-span-2 w-full max-[760px]:row-span-1"
+      />
+      <div className="min-w-0 self-end max-[760px]:self-center">
+        <h2 className="tipo-headline break-words">{disco.titulo}</h2>
+        <p className="mt-2 font-semibold">{disco.artista}</p>
+        <p className="mt-1 text-tinta-suave tabular-nums">
+          {metaDoDisco(disco)}
+        </p>
+        <p className="mt-3 max-w-[60ch] max-[760px]:hidden">{disco.porque}</p>
+      </div>
+      <div className="flex flex-col gap-4 max-[760px]:col-span-full">
+        <p className="max-w-[60ch] min-[761px]:hidden">{disco.porque}</p>
+        <div className="flex flex-wrap items-start gap-3">
+          <OuvirNoSpotify
+            disco={{
+              id: disco.albumId,
+              titulo: disco.titulo,
+              data: disco.data,
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => aoRegistrar(disco)}
+            className={BOTAO_SECUNDARIO}
+          >
+            Marcar como ouvido
+          </button>
+          <Link
+            to={`/artista/${disco.artistaId}/jornada`}
+            className={TERCIARIO}
+          >
+            Aprofundar em {disco.artista}
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function DiscoNaTrilha({
+  disco,
+  ouvido,
+  aoRegistrar,
+  aoTirar,
+}: {
+  disco: DiscoDaTrilha
+  ouvido: boolean
+  aoRegistrar: () => void
+  aoTirar: () => void
+}) {
+  return (
+    <li className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-5 gap-y-3 border-b border-linha py-5 max-[480px]:grid-cols-[64px_minmax(0,1fr)] max-[480px]:gap-x-4">
+      <Capa
+        titulo={disco.titulo}
+        releaseGroup={disco.albumId}
+        className="w-full"
+      />
+      <div className="min-w-0">
+        <h3 className="tipo-titulo break-words">
+          <Link
+            to={`/album/${disco.albumId}`}
+            className="underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+          >
+            {disco.titulo}
+          </Link>
+        </h3>
+        <p className="mt-0.5">
+          <Link
+            to={`/artista/${disco.artistaId}`}
+            className="hover:text-destaque"
+          >
+            {disco.artista}
+          </Link>
+          <span className="text-tinta-suave tabular-nums">
+            {' '}
+            · {metaDoDisco(disco)}
+          </span>
+        </p>
+        <p className="mt-2 max-w-[64ch]">{disco.porque}</p>
+        <p className="mt-1 text-sm text-tinta-suave">Fonte: {disco.fonte}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {ouvido ? (
+            <span className="inline-flex min-h-11 items-center gap-2 px-1 font-semibold">
+              <IconeVisto className="size-[18px]" />
+              Ouvido
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={aoRegistrar}
+              aria-label={`Marcar como ouvido, ${disco.titulo}`}
+              className={BOTAO_SECUNDARIO}
+            >
+              Marcar como ouvido
+            </button>
+          )}
+          <Link
+            to={`/artista/${disco.artistaId}/jornada`}
+            aria-label={`Aprofundar em ${disco.artista}`}
+            className={TERCIARIO}
+          >
+            Aprofundar
+          </Link>
+          <button
+            type="button"
+            onClick={aoTirar}
+            aria-label={`Tirar ${disco.titulo} da trilha`}
+            className={`${TERCIARIO} text-tinta-suave hover:text-tinta`}
+          >
+            Tirar da trilha
+          </button>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function Tirados({
+  lida,
+  aoRestaurar,
+}: {
+  lida: TrilhaLida
+  aoRestaurar: (disco: DiscoDaTrilha) => void
+}) {
+  const titulo = useRef<HTMLHeadingElement>(null)
+  const { escondidos } = lida.progresso
+  return (
+    <section aria-labelledby="trilha-tirados">
+      <h2
+        id="trilha-tirados"
+        ref={titulo}
+        tabIndex={-1}
+        className="tipo-titulo outline-none"
+      >
+        Tirados da trilha
+      </h2>
+      <p className="mt-1 text-tinta-suave">
+        Não contam no progresso. Restaure para trazer de volta.
+      </p>
+      <ul className="mt-3 border-t border-linha">
+        {escondidos.map((disco) => (
+          <li
+            key={disco.albumId}
+            className="flex items-center justify-between gap-4 border-b border-linha py-2"
+          >
+            <span className="min-w-0 break-words">
+              {disco.artista} — {disco.titulo}{' '}
+              <span className="text-tinta-suave">({anoDe(disco.data)})</span>
+            </span>
+            <button
+              type="button"
+              aria-label={`Restaurar ${disco.titulo}`}
+              onClick={() => {
+                // O item some: o foco fica no título da seção ou, se ela
+                // sumir junto, no título da trilha.
+                if (escondidos.length > 1) titulo.current?.focus()
+                else document.getElementById('trilha-titulo')?.focus()
+                aoRestaurar(disco)
+              }}
+              className={BOTAO_SECUNDARIO}
+            >
+              Restaurar
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

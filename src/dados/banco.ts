@@ -166,6 +166,15 @@ export interface Ranking {
   alteradoEm: string
 }
 
+/** A trilha de gênero começada (Fase 5): os discos que o usuário tirou dela. */
+export interface TrilhaGuardada {
+  trilhaId: string
+  /** Os álbuns tirados da trilha, que não contam no progresso. */
+  escondidos: string[]
+  comecadaEm: string
+  alteradoEm: string
+}
+
 /**
  * As tabelas, na ordem da fase-1.md, mais as das fases seguintes (rankings,
  * versão 2); o backup exporta todas.
@@ -183,6 +192,7 @@ export const TABELAS = [
   'buscasAbertas',
   'configuracoes',
   'rankings',
+  'trilhas',
 ] as const
 
 export type NomeDaTabela = (typeof TABELAS)[number]
@@ -200,6 +210,7 @@ export class BancoDoUsuario extends Dexie {
   buscasAbertas!: EntityTable<BuscaAberta, 'id'>
   configuracoes!: EntityTable<Configuracao, 'chave'>
   rankings!: EntityTable<Ranking, 'artistaId'>
+  trilhas!: EntityTable<TrilhaGuardada, 'trilhaId'>
 
   constructor(nome: string) {
     super(nome)
@@ -220,5 +231,7 @@ export class BancoDoUsuario extends Dexie {
     })
     // Fase 4: o ranking da discografia (decisão 0033). Só cria a tabela.
     this.version(2).stores({ rankings: 'artistaId' })
+    // Fase 5: as trilhas de gênero começadas (decisão 0034).
+    this.version(3).stores({ trilhas: 'trilhaId' })
   }
 }

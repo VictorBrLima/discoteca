@@ -1,0 +1,215 @@
+{
+  "id": "rock-alternativo",
+  "nome": "Rock alternativo",
+  "descricao": "Do college rock dos anos 80 ao indie de hoje: as bandas que nasceram fora das grandes gravadoras e mudaram o rock.",
+  "fontes": [
+    {
+      "nome": "Rolling Stone, 500 maiores álbuns de todos os tempos (2020)",
+      "url": "https://www.rollingstone.com/music/music-lists/best-albums-of-all-time-1062063/"
+    },
+    {
+      "nome": "Wikipedia: Alternative rock",
+      "url": "https://en.wikipedia.org/wiki/Alternative_rock"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "de790d3d-a35c-364c-a8fb-adfb73084a45",
+      "titulo": "Murmur",
+      "artista": "R.E.M.",
+      "artistaId": "ea4dfa26-f633-4da6-a52a-f49ea4897b58",
+      "data": "1983-04-11",
+      "decada": 1980,
+      "subgenero": "College rock",
+      "porque": "O som abafado e a voz quase ininteligível de Stipe viraram o modelo do rock das rádios universitárias americanas.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "2c644807-3b5d-39d4-8c65-dec603bf3f3a",
+      "titulo": "Let It Be",
+      "artista": "The Replacements",
+      "artistaId": "dc0d05ce-2f47-4962-b4fa-8631a0a51987",
+      "data": "1984-10-02",
+      "decada": 1980,
+      "subgenero": "Indie americano",
+      "porque": "Junta a raiva do punk a canções sinceras e mostrou que uma banda de selo pequeno podia ter alcance de clássico.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "d8dde278-482c-3cc8-a530-fea70476f3a5",
+      "titulo": "The Queen Is Dead",
+      "artista": "The Smiths",
+      "artistaId": "40f5d9e4-2de7-4f2d-ad41-e31a9a9fea27",
+      "data": "1986-06-16",
+      "decada": 1980,
+      "subgenero": "Indie britânico",
+      "porque": "As guitarras de Johnny Marr e as letras de Morrissey definiram o indie britânico para as décadas seguintes.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "24769a99-8189-3d8c-947e-dbc8574dad5c",
+      "titulo": "Daydream Nation",
+      "artista": "Sonic Youth",
+      "artistaId": "5cbef01b-cc35-4f52-af7b-d0df0c4f61b9",
+      "data": "1988-10-18",
+      "decada": 1980,
+      "subgenero": "Noise rock",
+      "porque": "Afinações próprias e microfonia viram canção: o disco que levou o barulho do underground de Nova York ao centro.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "1aa41b19-5a72-341b-bd91-4cf61d1dab6b",
+      "titulo": "Doolittle",
+      "artista": "Pixies",
+      "artistaId": "b6b2bb8d-54a9-491f-9607-7b546023b433",
+      "data": "1989-04-17",
+      "decada": 1980,
+      "subgenero": "Rock alternativo",
+      "porque": "A dinâmica de verso baixo e refrão explosivo que Kurt Cobain admitiu ter copiado.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "1b022e01-4da6-387b-8658-8678046e4cef",
+      "titulo": "Nevermind",
+      "artista": "Nirvana",
+      "artistaId": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+      "data": "1991-09-24",
+      "decada": 1990,
+      "subgenero": "Grunge",
+      "porque": "Tirou o rock alternativo do circuito independente e o pôs no topo das paradas.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "cb76227e-3ac0-3002-9a10-615a5b73cc59",
+      "titulo": "Loveless",
+      "artista": "My Bloody Valentine",
+      "artistaId": "8ca01f46-53ac-4af2-8516-55a909c0905e",
+      "data": "1991-11-04",
+      "decada": 1990,
+      "subgenero": "Shoegaze",
+      "porque": "Camadas de guitarra distorcida e vozes submersas: o disco que define o shoegaze.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "869f9eac-2a40-3a41-80a3-6bf2297a7cbc",
+      "titulo": "Slanted and Enchanted",
+      "artista": "Pavement",
+      "artistaId": "36bfa85f-737b-41db-a8fc-b8825850ffc3",
+      "data": "1992-04-20",
+      "decada": 1990,
+      "subgenero": "Lo-fi",
+      "porque": "Gravação caseira e melodias tortas fizeram do descuido um estilo do indie dos anos 90.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "a159e102-18bb-42ca-a59e-5f96a7eff241",
+      "titulo": "Siamese Dream",
+      "artista": "The Smashing Pumpkins",
+      "artistaId": "ba0d6274-db14-4ef5-b28d-657ebde1a396",
+      "data": "1993-07-26",
+      "decada": 1990,
+      "subgenero": "Rock alternativo",
+      "porque": "Paredes de guitarra e produção cuidadosa mostraram um lado grandioso do rock alternativo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "67461c8e-d864-3910-9bf4-39e44357aac9",
+      "titulo": "Parklife",
+      "artista": "Blur",
+      "artistaId": "ba853904-ae25-4ebb-89d6-c44cfbd71bd2",
+      "data": "1994-04-25",
+      "decada": 1990,
+      "subgenero": "Britpop",
+      "porque": "Crônicas da vida inglesa que puseram o britpop no centro da música britânica.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b1392450-e666-3926-a536-22c65f834433",
+      "titulo": "OK Computer",
+      "artista": "Radiohead",
+      "artistaId": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+      "data": "1997-05-21",
+      "decada": 1990,
+      "subgenero": "Art rock",
+      "porque": "Ambição de rock progressivo com angústia de fim de século; mudou o que uma banda de guitarras podia tentar.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "efea26d1-a016-30f6-b8e2-bc8c02336b0a",
+      "titulo": "Is This It",
+      "artista": "The Strokes",
+      "artistaId": "f181961b-20f7-459e-89de-920ef03c7ed0",
+      "data": "2001-07-30",
+      "decada": 2000,
+      "subgenero": "Garage revival",
+      "porque": "Canções curtas e secas que trouxeram de volta o rock de garagem e abriram a década.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "e7227840-5ef2-3813-af26-15dab34e1a51",
+      "titulo": "Turn On the Bright Lights",
+      "artista": "Interpol",
+      "artistaId": "b23e8a63-8f47-4882-b55b-df2c92ef400e",
+      "data": "2002-08-19",
+      "decada": 2000,
+      "subgenero": "Post-punk revival",
+      "porque": "O baixo e o clima sombrio do post-punk do fim dos anos 70, renovados em Nova York.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "05affa96-5959-32da-8d75-1c9eb985ca59",
+      "titulo": "Funeral",
+      "artista": "Arcade Fire",
+      "artistaId": "52074ba6-e495-4ef3-9bb4-0703888a9f68",
+      "data": "2004-09-14",
+      "decada": 2000,
+      "subgenero": "Indie rock",
+      "porque": "Arranjos grandes e coros catárticos que provaram o alcance do indie da internet.",
+      "fonte": "Rolling Stone, 500 maiores álbuns (2020)"
+    },
+    {
+      "albumId": "a348ba2f-f8b3-4686-b928-e63d8d94d543",
+      "titulo": "AM",
+      "artista": "Arctic Monkeys",
+      "artistaId": "ada7a83c-e3e1-40f1-93f9-3e73dbc9298a",
+      "data": "2013-09-09",
+      "decada": 2010,
+      "subgenero": "Indie rock",
+      "porque": "O groove lento e o peso do hard rock deram à banda o seu maior sucesso.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "08aa7a6c-3e43-4459-87b2-e47faf3a088a",
+      "titulo": "Currents",
+      "artista": "Tame Impala",
+      "artistaId": "63aa26c3-d59b-4da4-84ac-716b54f1ef4d",
+      "data": "2015-07-15",
+      "decada": 2010,
+      "subgenero": "Psicodelia",
+      "porque": "Kevin Parker trocou as guitarras por sintetizadores e aproximou a psicodelia do pop.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8eac43e3-2fbc-488b-b728-f79c17836fef",
+      "titulo": "A Hero’s Death",
+      "artista": "Fontaines D.C.",
+      "artistaId": "fd87acc7-e0a0-4a45-bc2a-d2ab5c10be68",
+      "data": "2020-07-31",
+      "decada": 2020,
+      "subgenero": "Post-punk",
+      "porque": "O novo post-punk irlandês, mais introspectivo, indicado ao Grammy de melhor disco de rock.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "1339f18d-220a-4405-8ae9-e52993b1ef70",
+      "titulo": "the record",
+      "artista": "boygenius",
+      "artistaId": "3ceeddbd-fba5-4bdb-99f7-2d028ed5afda",
+      "data": "2023-03-31",
+      "decada": 2020,
+      "subgenero": "Indie rock",
+      "porque": "O supergrupo de Julien Baker, Phoebe Bridgers e Lucy Dacus, premiado no Grammy de melhor disco alternativo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}
