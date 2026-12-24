@@ -3,49 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
-import {
-  ErroDaConta,
-  type ServicoDeConta,
-  type Usuario,
-} from '../../src/conta/tipos'
+import { ErroDaConta, type ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
-import { ServidorFalso } from '../dados/servidorFalso'
-
-const ANA: Usuario = {
-  id: 'conta-ana',
-  email: 'ana@exemplo.com',
-  nome: 'Ana Souza',
-}
-
-/** Uma conta de mentira: guarda quem está dentro e avisa as trocas. */
-function contaFalsa(dentro: Usuario | null = null) {
-  let usuario = dentro
-  const ouvintes = new Set<(u: Usuario | null) => void>()
-  const trocar = (u: Usuario | null) => {
-    usuario = u
-    for (const avisar of ouvintes) avisar(u)
-  }
-  const servidor = new ServidorFalso()
-  const servico = {
-    usuarioAtual: async () => usuario,
-    aoMudar: (avisar: (u: Usuario | null) => void) => {
-      ouvintes.add(avisar)
-      return () => ouvintes.delete(avisar)
-    },
-    erroDoRetorno: () => null,
-    entrarComGoogle: vi.fn(async () => {}),
-    pedirCodigo: vi.fn(async (_email: string) => {}),
-    confirmarCodigo: vi.fn(async (_email: string, codigo: string) => {
-      if (codigo !== '123456') throw new ErroDaConta('codigo')
-      trocar(ANA)
-    }),
-    sair: vi.fn(async () => trocar(null)),
-    apagarConta: vi.fn(async () => {}),
-    servidor,
-  } satisfies ServicoDeConta
-  return { servico, servidor }
-}
+import { ANA, contaFalsa } from './contaFalsa'
 
 let banco: BancoDoUsuario
 

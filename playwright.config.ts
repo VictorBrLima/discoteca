@@ -24,6 +24,10 @@ export default defineConfig({
     reuseExistingServer: true,
     // Sem a conta da Fase 8, mesmo com um .env.local: o Vite não troca o que
     // já está no ambiente do processo.
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_CHAVE: '' },
+    env: {
+      VITE_SUPABASE_URL: '',
+      VITE_SUPABASE_CHAVE: '',
+      VITE_VAPID_PUBLICA: '',
+    },
   },
 })

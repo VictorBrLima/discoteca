@@ -12,6 +12,7 @@ import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { discosDaDiscografia } from '../../src/dominio/discografia'
@@ -31,6 +32,8 @@ import avaliacoesOkComputer from '../fixtures/wikidata/avaliacoes-ok-computer.js
 import estudoOkComputer from '../fixtures/wikipedia/estudo-ok-computer.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
+import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
+import { ANA, contaFalsa } from './contaFalsa'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const OK_COMPUTER = 'b1392450-e666-3926-a536-22c65f834433'
@@ -86,7 +89,7 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrirApp(hash: string) {
+function abrirApp(hash: string, conta?: ServicoDeConta) {
   window.location.hash = hash
   const cliente = criarCliente({
     cache,
@@ -110,6 +113,7 @@ function abrirApp(hash: string) {
         wikipedia: criarWikipedia(cliente),
         listenbrainz: criarListenBrainz(cliente),
       }}
+      conta={conta}
     />,
   )
   return userEvent.setup()
@@ -1546,5 +1550,120 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
       screen.getByRole('link', { name: 'Voltar para OK Computer' }),
     )
     await waitFor(() => expect(soltar).toHaveBeenCalled())
+  })
+})
+
+describe('Comunidade no álbum (Fase 9)', () => {
+  const BIA = { id: 'conta-bia', arroba: 'bia', nome: 'Bia Lima' }
+  let comunidade: ComunidadeFalsa
+  beforeEach(async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    comunidade = new ComunidadeFalsa(ANA.id)
+    comunidade.perfis.push(BIA)
+    comunidade.numeros.set(OK_COMPUTER, { resenhas: 3, media: 4.5 })
+    comunidade.publicacoes.push({
+      id: 'p-bia',
+      tipo: 'resenha',
+      autor: BIA,
+      publicadaEm: '2026-12-20T10:00:00.000Z',
+      curtidas: 2,
+      curti: false,
+      albumId: OK_COMPUTER,
+      retrato: RETRATO,
+      data: '2026-12-19',
+      nota: 5,
+      resenha: 'Um disco que envelheceu bem.',
+    })
+  })
+  const abrirComConta = (hash: string) =>
+    abrirApp(hash, contaFalsa(ANA, comunidade).servico)
+  const aba = (name: string | RegExp) => screen.findByRole('tab', { name })
+
+  it('sem conta, não há a aba Comunidade', async () => {
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await aba('Sua escuta')
+    expect(
+      screen.queryByRole('tab', { name: /Comunidade/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('trancada antes da escuta, como a crítica', async () => {
+    const usuario = abrirComConta(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await aba('Comunidade, trancada'))
+    expect(
+      await screen.findByText('A comunidade abre depois da sua escuta'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Um disco que envelheceu bem.')).toBeNull()
+  })
+
+  it('depois da escuta: os números do site e as resenhas publicadas', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-12-01' })
+    abrirComConta(`#/album/${OK_COMPUTER}?aba=comunidade`)
+    expect(
+      await screen.findByText('3 resenhas publicadas · média 4,5 de 5'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Um disco que envelheceu bem.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Bia Lima' })).toHaveAttribute(
+      'href',
+      '#/pessoa/bia',
+    )
+  })
+
+  it('curtir mostra na hora e grava na comunidade', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-12-01' })
+    const usuario = abrirComConta(`#/album/${OK_COMPUTER}?aba=comunidade`)
+    const curtir = await screen.findByRole('button', {
+      name: 'Curtir a resenha de OK Computer',
+    })
+    expect(curtir).toHaveAttribute('aria-pressed', 'false')
+    await usuario.click(curtir)
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Curtir a resenha de OK Computer' }),
+      ).toHaveAttribute('aria-pressed', 'true'),
+    )
+    expect(comunidade.publicacoes[0].curti).toBe(true)
+    expect(comunidade.publicacoes[0].curtidas).toBe(3)
+  })
+
+  it('a primeira publicação pede o @ e publica a escuta', async () => {
+    const { escuta } = await registro.registrarEscuta(RETRATO, {
+      data: '2026-12-01',
+      nota: 4,
+      resenha: 'Paranoid Android ainda impressiona.',
+    })
+    const usuario = abrirComConta(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', {
+        name: /^Publicar a escuta de .* na comunidade$/,
+      }),
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'Escolha o seu @' }),
+    ).toBeInTheDocument()
+    const campo = screen.getByLabelText('Seu @')
+    expect(campo).toHaveValue('ana_souza')
+    await usuario.clear(campo)
+    await usuario.type(campo, 'bia')
+    await usuario.click(
+      screen.getByRole('button', { name: 'Guardar e publicar' }),
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Esse @ já é de alguém',
+    )
+    await usuario.clear(campo)
+    await usuario.type(campo, 'ana')
+    await usuario.click(
+      screen.getByRole('button', { name: 'Guardar e publicar' }),
+    )
+    expect(
+      await screen.findByText('Publicada na comunidade.'),
+    ).toBeInTheDocument()
+    expect(comunidade.minhas).toEqual([
+      expect.objectContaining({ tipo: 'resenha', origemId: escuta.id }),
+    ])
+    expect(
+      await screen.findByRole('button', { name: /^Publicar a escuta de/ }),
+    ).toHaveAttribute('aria-pressed', 'true')
   })
 })

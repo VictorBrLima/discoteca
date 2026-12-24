@@ -7,6 +7,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import type { Ambiente } from '../ambiente'
 import type { Mudanca, RegistroRemoto } from '../dominio/sincronizacao'
+import { criarComunidade } from './supabaseComunidade'
 import { ErroDaConta, type ServicoDeConta, type Usuario } from './tipos'
 
 /** O endereço e a chave pública do projeto; sem eles, o app fica sem conta. */
@@ -185,6 +186,8 @@ export function criarServicoDeConta(
       })
       if (error) throw erroDe(error)
     },
+
+    comunidade: criarComunidade(supabase, ambiente.nome),
 
     servidor: {
       async enviar(mudancas: Mudanca[]) {

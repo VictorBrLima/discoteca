@@ -532,6 +532,13 @@ function QuemE() {
         />
       )}
       <span className="min-w-0 break-words">{nome ?? email}</span>
+      {/* A porta da comunidade (Fase 9): o topo já não tem espaço. */}
+      <Link
+        to="/comunidade"
+        className="ml-auto inline-flex min-h-11 items-center text-tinta-suave hover:text-tinta hover:underline"
+      >
+        Comunidade
+      </Link>
     </p>
   )
 }

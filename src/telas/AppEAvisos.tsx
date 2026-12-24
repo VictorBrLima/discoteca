@@ -1,5 +1,6 @@
 // Configurações › App e avisos (Fase 7, docs/fase-7.md): instalar a Discoteca
-// e ligar a notificação dos lançamentos dos artistas seguidos.
+// e ligar a notificação dos lançamentos dos artistas seguidos. Com conta e a
+// chave VAPID no build, ela vem pelo push do servidor (Fase 9).
 
 import { useState } from 'react'
 import { BOTAO_SECUNDARIO } from '../componentes/estilos'
@@ -10,11 +11,14 @@ import {
   desligarConferenciaPeriodica,
   ligarConferenciaPeriodica,
 } from '../pwa/conferenciaPeriodica'
+import { cancelarOPush, inscreverNoPush } from '../pwa/push'
 import { instalarApp, useApp } from '../pwa/registrar'
+import { useServicoDaComunidade } from './comunidade/useComunidade'
 
 export function AppEAvisos() {
   const banco = useBanco()
   const ligada = useNotificacaoLigada()
+  const comunidade = useServicoDaComunidade()
   const { instalacao, instalado } = useApp()
   const [mensagem, setMensagem] = useState('')
 
@@ -24,6 +28,8 @@ export function AppEAvisos() {
       if (!ligar) {
         await guardarNotificacao(banco, false)
         await desligarConferenciaPeriodica()
+        await cancelarOPush(comunidade)
+        await banco.configuracoes.put({ chave: 'pushAtivo', valor: false })
         return
       }
       if (!('Notification' in window)) {
@@ -38,6 +44,14 @@ export function AppEAvisos() {
         return
       }
       await guardarNotificacao(banco, true)
+      const push = comunidade ? await inscreverNoPush(comunidade) : false
+      await banco.configuracoes.put({ chave: 'pushAtivo', valor: push })
+      if (push) {
+        setMensagem(
+          'Ligada. O servidor da Discoteca avisa dos lançamentos, mesmo com o app fechado.',
+        )
+        return
+      }
       setMensagem(
         (await ligarConferenciaPeriodica())
           ? 'Ligada. A Discoteca confere os lançamentos de tempos em tempos, mesmo fechada.'

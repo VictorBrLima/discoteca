@@ -15,6 +15,7 @@ import { useRegistro } from '../../dados/contextoBanco'
 import { textoDaFalha } from '../../dados/registro'
 import { contarAsFaixas, itensEmOrdem } from '../../dominio/colecoes'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { BotaoPublicar } from '../comunidade/BotaoPublicar'
 import { BotaoCopiar } from './BotaoCopiar'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { LinhaDaColecao } from './LinhaDaColecao'
@@ -166,6 +167,14 @@ function Conteudo({
               <IconeEditar className="size-[18px]" />
               Renomear
             </button>
+            {itens.length > 0 && (
+              <BotaoPublicar
+                tipo="lista"
+                origemId={lista.id}
+                sobre={`a lista ${lista.nome}`}
+                className="px-3"
+              />
+            )}
             {/* No celular, uma linha só dela, com o texto na margem. */}
             <div className="max-[760px]:w-full">
               <button

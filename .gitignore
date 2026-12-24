@@ -42,3 +42,6 @@ scripts/saida/
 # Playwright MCP (capturas e registros locais)
 .playwright-mcp/
 public/dados/
+
+# Chaves do push (nunca no repositório)
+chaves-do-push.txt

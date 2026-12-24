@@ -12,12 +12,15 @@ import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
 import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
 import indiceTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
+import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
+import { ANA, contaFalsa } from './contaFalsa'
 
 let cache: Cache
 let banco: BancoDoUsuario
@@ -60,7 +63,7 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrir(hash: string) {
+function abrir(hash: string, conta?: ServicoDeConta) {
   window.location.hash = hash
   const cliente = criarCliente({
     cache,
@@ -84,6 +87,7 @@ function abrir(hash: string) {
         wikipedia: criarWikipedia(cliente),
         listenbrainz: criarListenBrainz(cliente),
       }}
+      conta={conta}
     />,
   )
   return userEvent.setup()
@@ -245,5 +249,41 @@ describe('Novidades (Fase 6)', () => {
     expect(
       screen.getByRole('region', { name: 'Saiu desde sua última visita' }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Em alta na Discoteca (Fase 9)', () => {
+  it('com conta, os discos que mais gente registrou, na ordem', async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    const comunidade = new ComunidadeFalsa(ANA.id)
+    comunidade.alta = [
+      {
+        albumId: 'g-alta-1',
+        retrato: {
+          albumId: 'g-alta-1',
+          titulo: 'Clube da Esquina',
+          artista: 'Milton Nascimento',
+          artistaId: 'milton',
+          ano: 1972,
+        },
+        pessoas: 4,
+      },
+    ]
+    abrir('#/novidades', contaFalsa(ANA, comunidade).servico)
+    const secao = await screen.findByRole('region', {
+      name: 'Em alta na Discoteca',
+    })
+    expect(
+      within(secao).getByRole('link', { name: 'Clube da Esquina' }),
+    ).toHaveAttribute('href', '#/album/g-alta-1')
+    expect(within(secao).getByText('4 pessoas ouviram')).toBeInTheDocument()
+  })
+
+  it('sem conta, a seção não aparece', async () => {
+    abrir('#/novidades')
+    await screen.findByRole('heading', { level: 1, name: 'Novidades' })
+    expect(
+      screen.queryByRole('region', { name: 'Em alta na Discoteca' }),
+    ).toBeNull()
   })
 })

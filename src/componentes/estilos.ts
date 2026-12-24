@@ -5,3 +5,19 @@ export const BOTAO_SECUNDARIO =
 /** Link no meio do texto: sublinhado mostarda. */
 export const LINK =
   'underline decoration-destaque decoration-1 underline-offset-4 hover:text-destaque'
+
+/** Botão primário do DESIGN.md: um por área. */
+export const BOTAO_PRIMARIO =
+  'inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md bg-primario px-[18px] tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover disabled:cursor-wait disabled:opacity-60'
+
+/** Ação de menor peso: só texto (DESIGN.md, Ghost). */
+export const BOTAO_FANTASMA =
+  'inline-flex min-h-11 items-center gap-2 px-1 tipo-rotulo text-tinta-suave transition-colors hover:text-tinta'
+
+/** Moldura dos diálogos (`<dialog>` modal), como o Confirmar. */
+export const DIALOGO =
+  'm-auto w-[min(460px,calc(100vw-32px))] rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]'
+
+/** Campo de texto do DESIGN.md. */
+export const CAMPO =
+  'h-11 w-full rounded-md border border-contorno bg-fundo px-3 focus:border-destaque aria-invalid:border-2 aria-invalid:border-erro'

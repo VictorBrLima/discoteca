@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useBanco } from '../dados/contextoBanco'
 import { limparDadosDoNavegador } from '../dados/sincronizacao'
+import { cancelarOPush } from '../pwa/push'
 import { Entrar } from '../telas/conta/Entrar'
 import { Sincronizador } from './sincronizador'
 import type { ServicoDeConta, Usuario } from './tipos'
@@ -77,6 +78,9 @@ function ComConta({
               const sincronizou = await sincronizador.agora()
               if (!sincronizou && !mesmoSemSincronizar) return false
               await sincronizador.encerrar()
+              // Com a sessão ainda valendo: o aparelho para de receber os
+              // avisos desta conta (Fase 9).
+              await cancelarOPush(servico.comunidade)
               await limparDadosDoNavegador(banco)
               await servico.sair()
               return true
@@ -85,6 +89,8 @@ function ComConta({
               // Se o pedido falhar, a sincronização continua ligada.
               await servico.apagarConta()
               await sincronizador.encerrar()
+              // O servidor já apagou a inscrição; falta a do navegador.
+              await cancelarOPush(null)
               await limparDadosDoNavegador(banco)
               // A conta já não existe: sair só limpa a sessão deste navegador.
               await servico.sair().catch(() => undefined)

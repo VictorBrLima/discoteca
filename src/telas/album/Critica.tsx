@@ -171,10 +171,15 @@ export function CriticaTrancada({
   titulo,
   aoRevelar,
   nivel: Titulo = 'h3',
+  chamada = 'A crítica abre depois da sua escuta',
+  explicacao = 'Sua opinião vem primeiro. Registre uma escuta para ver as notas da crítica, a do público, os prêmios e o estudo do disco.',
 }: {
   albumId: string
   titulo: string
   aoRevelar: () => void
+  /** O título e o texto do bloco; a aba Comunidade usa os dela. */
+  chamada?: string
+  explicacao?: string
   /** O título do bloco, pelo lugar dele na página. */
   nivel?: 'h2' | 'h3'
 }) {
@@ -183,13 +188,8 @@ export function CriticaTrancada({
     <div className="flex items-start gap-3.5 rounded-md border border-dashed border-contorno px-5 py-5">
       <IconeCadeado className="mt-0.5 size-5 flex-none text-destaque" />
       <div className="min-w-0">
-        <Titulo className="tipo-titulo">
-          A crítica abre depois da sua escuta
-        </Titulo>
-        <p className="mt-1.5 text-tinta-suave">
-          Sua opinião vem primeiro. Registre uma escuta para ver as notas da
-          crítica, a do público, os prêmios e o estudo do disco.
-        </p>
+        <Titulo className="tipo-titulo">{chamada}</Titulo>
+        <p className="mt-1.5 text-tinta-suave">{explicacao}</p>
         <button
           type="button"
           onClick={() => setConfirmando(true)}

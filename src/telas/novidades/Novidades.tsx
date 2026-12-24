@@ -35,10 +35,15 @@ import {
   somarDias,
   textoDaAtualizacao,
 } from '../../dominio/novidades'
+import { contar } from '../../dominio/numeros'
 import { hojeLocal } from '../../dominio/registro'
 import { nomeDaDecada } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Recomendados } from '../Recomendados'
+import {
+  useEmAltaNaDiscoteca,
+  useServicoDaComunidade,
+} from '../comunidade/useComunidade'
 
 /** Quantos álbuns cada carrossel mostra. */
 const POR_LISTA = 12
@@ -101,6 +106,7 @@ export function Novidades() {
         <div className="mt-12 flex flex-col gap-16 max-[760px]:mt-8 max-[760px]:gap-12">
           <DesdeSuaVisita />
           <EmAlta />
+          <EmAltaNaDiscoteca />
           <Lancamentos artistas={artistas} hoje={hoje} />
           <PorVir artistas={artistas} hoje={hoje} />
           <Recomendados
@@ -236,6 +242,40 @@ const daBusca = (albuns: readonly AlbumDaBuscaMB[]): AlbumDaLista[] =>
       ? formatarData(a['first-release-date'])
       : undefined,
   }))
+
+// ------------------------------------------------- Em alta na Discoteca
+
+/**
+ * Os discos que mais gente ouviu na Discoteca nos últimos 7 dias (Fase 9),
+ * recalculados de hora em hora no servidor. Sem conta ou sem dados, some.
+ */
+function EmAltaNaDiscoteca() {
+  if (useServicoDaComunidade() === null) return null
+  return <ListaEmAltaNaDiscoteca />
+}
+
+function ListaEmAltaNaDiscoteca() {
+  const { data } = useEmAltaNaDiscoteca()
+  if (!data || data.length === 0) return null
+  return (
+    <Secao
+      titulo="Em alta na Discoteca"
+      texto="Os discos que mais gente registrou aqui nos últimos 7 dias."
+    >
+      <CarrosselDeAlbuns
+        anterior="Discos anteriores em alta na Discoteca"
+        proximo="Próximos discos em alta na Discoteca"
+        itens={data.slice(0, POR_LISTA).map((d, i) => ({
+          id: d.albumId,
+          titulo: d.retrato.titulo,
+          artista: d.retrato.artista,
+          meta: contar(d.pessoas, 'pessoa ouviu', 'pessoas ouviram'),
+          posicao: i + 1,
+        }))}
+      />
+    </Secao>
+  )
+}
 
 // --------------------------------------------- Saiu desde sua última visita
 
