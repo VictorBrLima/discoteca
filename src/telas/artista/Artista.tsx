@@ -298,8 +298,6 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
       <button
         type="button"
         aria-pressed={segue}
-        // Seguir é saber dos lançamentos; o nome acessível não muda.
-        aria-label="Seguir este artista"
         onClick={seguir}
         className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
           segue
@@ -312,7 +310,7 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
         ) : (
           <IconeMais className="size-[18px]" />
         )}
-        <span>{segue ? 'Seguindo' : 'Seguir'}</span>
+        <span>Seguir</span>
       </button>
     </div>
   )

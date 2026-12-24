@@ -40,16 +40,16 @@ Uma página **Novidades** (`#/novidades`) e o botão **Seguir** na página do ar
 ## Regras
 
 - **Seus artistas:** primeiro os seguidos, do seguido por último ao mais antigo; depois os das jornadas e os das escutas. São no máximo 25, sem repetir. Valem para os lançamentos e o Por vir, aqui e no Início.
-- **Lançamentos de um país:** os álbuns oficiais com edição naquele país no último mês, pela busca de edições do MusicBrainz. Ficam de fora os tipos secundários (ao vivo, coletânea, remix), e cada álbum aparece uma vez.
+- **Lançamentos de um país:** os álbuns oficiais com edição naquele país no último mês, pela busca de edições do MusicBrainz. Ficam de fora os tipos secundários (ao vivo, coletânea, remix), e cada álbum aparece uma vez. Junta até 3 páginas de 100 edições antes de ordenar.
 - **Por vir:** do dia seguinte até um ano à frente, o mais próximo primeiro.
-- **Em alta por país:** os 25 álbuns mais tocados na Apple Music em cada país, achados no MusicBrainz. Um álbum que não é achado fica de fora. O arquivo é gerado uma vez por dia. Sem ele, a seção avisa e o Em alta do mundo continua funcionando.
+- **Em alta por país:** os 25 álbuns mais tocados na Apple Music em cada país, achados no MusicBrainz. Um álbum que não é achado fica de fora. O arquivo é gerado uma vez por dia; uma geração que falha mantém o do dia anterior. Sem arquivo, a seção avisa e o Em alta do mundo continua funcionando.
 - **Saia da caixa:** seis discos sem escuta. Começa pela trilha menos ouvida, com um disco de cada década por vez.
 - **Banco:** a tabela `seguidos` (`artistaId`, `nome`, `seguidoEm`) é a versão 4 do banco e entra no backup. Um backup antigo, sem ela, continua válido.
 
 ## Telas
 
 - **Novidades (`#/novidades`):** o título em display e uma frase. Cada seção tem o título em Headline e a frase da fonte. Os recortes ficam numa linha de chips: Mundo e os países no Em alta, e Seus artistas e os países nos lançamentos e no Por vir. Os álbuns ficam em carrossel, como nas Recomendações. A seção dos seguidos é uma lista com Deixar de seguir e, embaixo, "Seguir ‹artista›" para os artistas das jornadas.
-- **Artista:** o botão Seguir/Seguindo (`aria-pressed`) em "Seu registro".
+- **Artista:** o botão Seguir (`aria-pressed`) em "Seu registro".
 - **Início:** "Ver as novidades" no fim da coluna e no Início de quem ainda não registrou nada.
 
 ## Fora do escopo

@@ -8,6 +8,7 @@ import { useBanco } from '../dados/contextoBanco'
 import { useLembreteDeBackup } from '../dados/useLembreteDeBackup'
 import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
 import { useJornadas } from '../dados/consultasDaJornada'
+import { useSeguidos } from '../dados/consultasDosSeguidos'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
 import { BuscarUmArtista } from './BuscarUmArtista'
@@ -50,6 +51,7 @@ export function Inicio() {
   useTituloDaPagina()
   const jornadas = useJornadas()
   const queroOuvir = useQueroOuvir()
+  const seguidos = useSeguidos()
   const lembrar = useLembreteDeBackup()
   const banco = useBanco()
   const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
@@ -60,6 +62,7 @@ export function Inicio() {
     jornadas === undefined ||
     queroOuvir === undefined ||
     lembrar === undefined ||
+    seguidos === undefined ||
     escutas === undefined
 
   // O Layout leva o foco ao título quando a tela abre. Se o banco ainda estava
@@ -117,6 +120,7 @@ export function Inicio() {
   const conhecidos = new Set([
     ...escutas.map((e) => e.retrato.artistaId),
     ...jornadas.map((j) => j.artistaId),
+    ...seguidos.map((s) => s.artistaId),
     ...queroOuvir.map((item) =>
       item.tipo === 'disco' ? item.retrato.artistaId : item.artistaId,
     ),

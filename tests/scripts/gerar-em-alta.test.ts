@@ -45,6 +45,22 @@ describe('escolherGrupo', () => {
     expect(escolherGrupo(grupos, 'Caju (Deluxe)', 'Liniker')?.id).toBe('certo')
     expect(escolherGrupo(grupos, 'Indigo Borboleta', 'Liniker')).toBeUndefined()
   })
+
+  it('acha a dupla pelo nome inteiro do crédito', () => {
+    const dupla = {
+      id: 'dupla',
+      title: 'Manifesto Musical',
+      'artist-credit': [
+        {
+          name: 'Henrique & Juliano',
+          artist: { id: 'hj', name: 'Henrique & Juliano' },
+        },
+      ],
+    }
+    expect(
+      escolherGrupo([dupla], 'Manifesto Musical', 'Henrique & Juliano')?.id,
+    ).toBe('dupla')
+  })
 })
 
 /** A Apple devolve dois álbuns por país; o MusicBrainz acha só o primeiro. */

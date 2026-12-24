@@ -31,7 +31,11 @@ interface GrupoDaBusca {
   title: string
   'first-release-date'?: string
   'primary-type'?: string
-  'artist-credit'?: { name: string; artist: { id: string; name: string } }[]
+  'artist-credit'?: {
+    name: string
+    joinphrase?: string
+    artist: { id: string; name: string }
+  }[]
 }
 
 /** Sem acento, caixa e pontuação: para comparar nomes. */
@@ -60,7 +64,8 @@ export function primeiroArtista(nome: string): string {
 
 /**
  * O release group que corresponde ao álbum da Apple: mesmo título e o
- * artista no crédito; entre vários, o lançado primeiro.
+ * artista no crédito (o primeiro artista ou o nome inteiro, para duplas como
+ * "Henrique & Juliano"); entre vários, o lançado primeiro.
  */
 export function escolherGrupo(
   grupos: readonly GrupoDaBusca[],
@@ -68,14 +73,20 @@ export function escolherGrupo(
   artista: string,
 ): GrupoDaBusca | undefined {
   const t = comparavel(limparTitulo(titulo))
-  const a = comparavel(primeiroArtista(artista))
+  const aceitos = new Set([
+    comparavel(primeiroArtista(artista)),
+    comparavel(artista),
+  ])
   return grupos
     .filter(
       (g) =>
         comparavel(g.title) === t &&
-        (g['artist-credit'] ?? []).some(
-          (c) => comparavel(c.name) === a || comparavel(c.artist.name) === a,
-        ),
+        [
+          ...(g['artist-credit'] ?? []).flatMap((c) => [c.name, c.artist.name]),
+          (g['artist-credit'] ?? [])
+            .map((c) => c.name + (c.joinphrase ?? ''))
+            .join(''),
+        ].some((nome) => aceitos.has(comparavel(nome))),
     )
     .sort((x, y) =>
       (x['first-release-date'] || '9999').localeCompare(

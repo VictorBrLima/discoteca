@@ -119,16 +119,20 @@ export function Novidades() {
 function Secao({
   titulo,
   texto,
+  idDoTitulo,
   children,
 }: {
   titulo: string
   texto: string
+  /** Para levar o foco ao título quando o conteúdo some. */
+  idDoTitulo?: string
   children: ReactNode
 }) {
-  const id = useId()
+  const gerado = useId()
+  const id = idDoTitulo ?? gerado
   return (
     <section aria-labelledby={id} className="@container">
-      <h2 id={id} className="tipo-headline">
+      <h2 id={id} tabIndex={-1} className="tipo-headline outline-none">
         {titulo}
       </h2>
       <p className="mt-1 mb-5 max-w-[60ch] text-tinta-suave">{texto}</p>
@@ -270,6 +274,7 @@ function EmAlta() {
       <Estado>A lista da semana ainda não saiu.</Estado>
     ) : (
       <CarrosselDeAlbuns
+        key={recorte}
         anterior="Álbuns anteriores"
         proximo="Mais álbuns em alta"
         itens={albuns.map((a, i) => ({
@@ -294,6 +299,7 @@ function EmAlta() {
       <Estado>O ranking {no} não veio hoje.</Estado>
     ) : (
       <CarrosselDeAlbuns
+        key={recorte}
         anterior="Álbuns anteriores"
         proximo="Mais álbuns em alta"
         itens={pais.albuns.slice(0, POR_LISTA).map((a) => ({
@@ -308,7 +314,7 @@ function EmAlta() {
   return (
     <Secao titulo="Em alta" texto={fonte}>
       <Recortes
-        rotulo="Em alta onde"
+        rotulo="Recorte do Em alta"
         opcoes={RECORTES_DO_EM_ALTA}
         atual={recorte}
         aoEscolher={setRecorte}
@@ -387,6 +393,7 @@ function ListaDoRecorte({
     porVir,
   )
   const no = PAISES_DOS_LANCAMENTOS.find((p) => p.codigo === recorte)?.no ?? ''
+  const rotulo = porVir ? 'Recorte do Por vir' : 'Recorte dos lançamentos'
   const vazio = porVir
     ? recorte === 'seus'
       ? 'Nenhum álbum anunciado dos seus artistas por enquanto.'
@@ -397,7 +404,7 @@ function ListaDoRecorte({
   return (
     <Secao titulo={titulo} texto={texto(recorte, no)}>
       <Recortes
-        rotulo={`${titulo} de quem`}
+        rotulo={rotulo}
         opcoes={RECORTES}
         atual={recorte}
         aoEscolher={setRecorte}
@@ -415,6 +422,7 @@ function ListaDoRecorte({
         <Estado>{vazio}</Estado>
       ) : (
         <CarrosselDeAlbuns
+          key={recorte}
           anterior="Álbuns anteriores"
           proximo="Mais álbuns"
           itens={daBusca(consulta.data)}
@@ -506,6 +514,8 @@ function SaiaDaCaixa({ comEscuta }: { comEscuta: ReadonlySet<string> }) {
 
 // ------------------------------------------------------- Quem você segue
 
+const TITULO_DOS_SEGUIDOS = 'novidades-seguidos'
+
 function QuemVoceSegue({
   seguidos,
   sugeridos,
@@ -518,20 +528,23 @@ function QuemVoceSegue({
   function alternar(artistaId: string, nome: string) {
     registro
       .alternarSeguir(artistaId, nome)
-      .then(({ seguindo, desfazer }) =>
+      .then(({ seguindo, desfazer }) => {
+        // A linha ou o botão tocado some da lista: o foco vai ao título.
+        document.getElementById(TITULO_DOS_SEGUIDOS)?.focus()
         avisar({
           texto: seguindo
             ? `Você segue ${nome}.`
             : `Você deixou de seguir ${nome}.`,
           desfazer,
           muda: [`seguir:${artistaId}`],
-        }),
-      )
+        })
+      })
       .catch(() => avisar({ texto: 'Não deu para guardar. Tente de novo.' }))
   }
   return (
     <Secao
       titulo="Artistas que você segue"
+      idDoTitulo={TITULO_DOS_SEGUIDOS}
       texto="Os lançamentos e o Por vir deles vêm primeiro. Siga um artista pelo botão Seguir na página dele."
     >
       {seguidos.length === 0 ? (
