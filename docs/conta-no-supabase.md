@@ -5,7 +5,7 @@ Passo a passo para pôr no ar o servidor da Fase 8 ([fase-8.md](fase-8.md), [003
 ## 1. O projeto
 
 1. Crie uma conta em https://supabase.com (pode ser com o GitHub).
-2. **New project:** nome `discoteca`, uma senha forte para o banco (guarde-a; o app não precisa dela) e a região **South America (São Paulo)**.
+2. **New project:** nome `discoteca`, uma senha forte (Senha: O3h9zTXPzSHJuHDo) para o banco (guarde-a; o app não precisa dela) e a região **South America (São Paulo)**.
 3. Espere o projeto ficar pronto.
 
 ## 2. O banco
