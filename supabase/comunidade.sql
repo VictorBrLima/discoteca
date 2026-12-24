@@ -494,6 +494,11 @@ create policy "dono cancela" on public.inscricoes_push
 revoke all on public.inscricoes_push, public.push_enviados from anon;
 revoke insert, update on public.inscricoes_push from authenticated;
 grant select, delete on public.inscricoes_push to authenticated;
+-- A Edge Function entra como service_role: passa pelo RLS, mas precisa dos
+-- direitos na tabela, que os projetos novos do Supabase não dão sozinhos.
+grant select, delete on public.inscricoes_push to service_role;
+grant select, insert, update on public.push_enviados to service_role;
+grant select on public.registros to service_role;
 
 -- Guarda a inscrição deste aparelho para quem está dentro; no máximo 10
 -- aparelhos por pessoa (os mais antigos saem).
