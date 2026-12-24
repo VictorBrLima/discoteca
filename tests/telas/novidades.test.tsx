@@ -1,0 +1,208 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw/http'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { App } from '../../src/App'
+import { ambienteDoModo } from '../../src/ambiente'
+import { Cache } from '../../src/api/cache'
+import { criarCliente } from '../../src/api/cliente'
+import { Fila } from '../../src/api/fila'
+import { criarIndice } from '../../src/api/indice'
+import { criarListenBrainz } from '../../src/api/listenbrainz'
+import { criarMusicBrainz } from '../../src/api/musicbrainz'
+import { criarWikidata } from '../../src/api/wikidata'
+import { criarWikipedia } from '../../src/api/wikipedia'
+import { BancoDoUsuario } from '../../src/dados/banco'
+import { criarRegistro, type Registro } from '../../src/dados/registro'
+import { criarRoteador } from '../../src/rotas'
+import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
+import indiceTeste from '../fixtures/indice-de-teste.json'
+import { servidor } from '../msw/servidor'
+
+let cache: Cache
+let banco: BancoDoUsuario
+let registro: Registro
+
+beforeEach(() => {
+  cache = new Cache('teste-novidades-tela')
+  banco = new BancoDoUsuario(`teste-novidades-${crypto.randomUUID()}`)
+  registro = criarRegistro(banco, { persistir: undefined })
+  servidor.use(
+    http.get(new URL('/indice-de-teste.json', location.href).href, () =>
+      HttpResponse.json(indiceTeste),
+    ),
+    http.get('https://musicbrainz.org/ws/2/release', ({ request }) =>
+      HttpResponse.json(
+        new URL(request.url).searchParams.get('query')?.startsWith('country:BR')
+          ? { releases: [EDICAO_BR, { ...EDICAO_BR, id: 'r2' }, AO_VIVO] }
+          : { releases: [] },
+      ),
+    ),
+    http.get('https://musicbrainz.org/ws/2/release-group', () =>
+      HttpResponse.json({ 'release-groups': [] }),
+    ),
+    http.get(EM_ALTA_POR_PAIS, () => HttpResponse.json(ARQUIVO)),
+    http.get(
+      'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
+      () => HttpResponse.json(emAltaAlbuns),
+    ),
+    http.get('https://query.wikidata.org/sparql', () =>
+      HttpResponse.json({ results: { bindings: [] } }),
+    ),
+    http.get('https://api.listenbrainz.org/*', () => HttpResponse.json([])),
+    http.get('https://labs.api.listenbrainz.org/*', () =>
+      HttpResponse.json([]),
+    ),
+  )
+})
+afterEach(async () => {
+  await cache.apagarTudo()
+  await banco.delete()
+})
+
+function abrir(hash: string) {
+  window.location.hash = hash
+  const cliente = criarCliente({
+    cache,
+    filas: { MusicBrainz: new Fila(0) },
+    esperaBaseMs: 0,
+  })
+  render(
+    <App
+      ambiente={ambienteDoModo('production')}
+      roteador={criarRoteador()}
+      banco={banco}
+      busca={{
+        indice: criarIndice({
+          cliente,
+          cache,
+          arquivo: 'indice-de-teste.json',
+          base: '/',
+        }),
+        musicbrainz: criarMusicBrainz(cliente),
+        wikidata: criarWikidata(cliente),
+        wikipedia: criarWikipedia(cliente),
+        listenbrainz: criarListenBrainz(cliente),
+      }}
+    />,
+  )
+  return userEvent.setup()
+}
+
+const EM_ALTA_POR_PAIS = new URL('/dados/em-alta.json', location.href).href
+const ARQUIVO = {
+  geradoEm: '2026-12-22T09:00:00.000Z',
+  paises: [
+    {
+      codigo: 'br',
+      nome: 'Brasil',
+      albuns: [
+        {
+          posicao: 1,
+          albumId: 'g-br-1',
+          titulo: 'Disco Brasileiro',
+          artista: 'Artista BR',
+          artistaId: 'art-br',
+        },
+      ],
+    },
+  ],
+}
+const EDICAO_BR = {
+  id: 'r1',
+  score: 100,
+  date: '2026-12-10',
+  'artist-credit': [{ name: 'Cantora Nova' }],
+  'release-group': {
+    id: 'g-lancado',
+    title: 'Álbum de Dezembro',
+    'primary-type': 'Album',
+  },
+}
+const AO_VIVO = {
+  ...EDICAO_BR,
+  id: 'r3',
+  'release-group': {
+    id: 'g-ao-vivo',
+    title: 'Ao Vivo em Algum Lugar',
+    'primary-type': 'Album',
+    'secondary-types': ['Live'],
+  },
+}
+
+const secao = async (nome: string) =>
+  within(await screen.findByRole('region', { name: nome }))
+
+describe('Novidades (Fase 6)', () => {
+  it('Em alta: o mundo pelo ListenBrainz e cada país pelo arquivo do dia', async () => {
+    const usuario = abrir('#/novidades')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Novidades' }),
+    ).toBeInTheDocument()
+    const emAlta = await secao('Em alta')
+    expect(await emAlta.findAllByRole('listitem')).not.toHaveLength(0)
+    await usuario.click(emAlta.getByRole('button', { name: 'Brasil' }))
+    expect(
+      await emAlta.findByRole('link', { name: 'Disco Brasileiro' }),
+    ).toHaveAttribute('href', '#/album/g-br-1')
+    expect(emAlta.getByText(/Atualizado em 22 de dezembro/)).toBeInTheDocument()
+    await usuario.click(emAlta.getByRole('button', { name: 'Portugal' }))
+    expect(
+      await emAlta.findByText('O ranking em Portugal não veio hoje.'),
+    ).toBeInTheDocument()
+  })
+
+  it('sem o arquivo do dia, o Em alta do país avisa', async () => {
+    servidor.use(
+      http.get(EM_ALTA_POR_PAIS, () => new HttpResponse(null, { status: 404 })),
+    )
+    const usuario = abrir('#/novidades')
+    const emAlta = await secao('Em alta')
+    await usuario.click(emAlta.getByRole('button', { name: 'Brasil' }))
+    expect(
+      await emAlta.findByText(
+        /ranking por país de hoje ainda não está disponível/,
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('Lançamentos: sem artistas, explica; no Brasil, só álbuns de estúdio, sem repetir', async () => {
+    const usuario = abrir('#/novidades')
+    const lancamentos = await secao('Lançamentos')
+    expect(lancamentos.getByText(/Siga um artista/)).toBeInTheDocument()
+    await usuario.click(lancamentos.getByRole('button', { name: 'Brasil' }))
+    expect(
+      await lancamentos.findByRole('link', { name: 'Álbum de Dezembro' }),
+    ).toHaveAttribute('href', '#/album/g-lancado')
+    expect(lancamentos.getAllByRole('listitem')).toHaveLength(1)
+    expect(lancamentos.queryByText('Ao Vivo em Algum Lugar')).toBeNull()
+  })
+
+  it('Saia da caixa traz seis discos das trilhas', async () => {
+    abrir('#/novidades')
+    const caixa = await secao('Saia da caixa')
+    expect(caixa.getAllByText(/^Da trilha /)).toHaveLength(6)
+    expect(
+      caixa.getByRole('link', { name: 'Ver as trilhas de gênero' }),
+    ).toHaveAttribute('href', '#/trilhas')
+  })
+
+  it('Artistas que você segue: deixar de seguir tem Desfazer', async () => {
+    await registro.alternarSeguir('art-1', 'Gal Costa')
+    const usuario = abrir('#/novidades')
+    const seguidos = await secao('Artistas que você segue')
+    expect(
+      await seguidos.findByRole('link', { name: 'Gal Costa' }),
+    ).toHaveAttribute('href', '#/artista/art-1')
+    await usuario.click(
+      seguidos.getByRole('button', { name: 'Deixar de seguir Gal Costa' }),
+    )
+    expect(
+      await seguidos.findByText('Você ainda não segue nenhum artista.'),
+    ).toBeInTheDocument()
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    expect(
+      await seguidos.findByRole('link', { name: 'Gal Costa' }),
+    ).toBeInTheDocument()
+  })
+})

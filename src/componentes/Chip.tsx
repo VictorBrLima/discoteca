@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 import { IconeVisto } from './icones'
 
-/** Chip de filtro (DESIGN.md, Chips): o nome, a contagem e, marcado, o visto. */
+/** Chip de filtro (DESIGN.md, Chips): o nome, a contagem (se houver) e, marcado, o visto. */
 export function Chip({
   nome,
   quantos,
@@ -10,7 +10,7 @@ export function Chip({
   ref,
 }: {
   nome: string
-  quantos: number
+  quantos?: number
   marcado: boolean
   aoTocar: () => void
   ref?: Ref<HTMLButtonElement>
@@ -20,7 +20,7 @@ export function Chip({
       ref={ref}
       type="button"
       aria-pressed={marcado}
-      aria-label={`${nome}, ${quantos}`}
+      aria-label={quantos === undefined ? undefined : `${nome}, ${quantos}`}
       onClick={aoTocar}
       className={`inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors ${
         marcado
@@ -30,7 +30,9 @@ export function Chip({
     >
       {marcado && <IconeVisto className="size-[15px]" />}
       {nome}
-      <span className="text-xs tabular-nums opacity-75">{quantos}</span>
+      {quantos !== undefined && (
+        <span className="text-xs tabular-nums opacity-75">{quantos}</span>
+      )}
     </button>
   )
 }

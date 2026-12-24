@@ -7,13 +7,14 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { FotoComoLP } from '../../componentes/FotoComoLP'
-import { IconeVisto } from '../../componentes/icones'
+import { IconeMais, IconeVisto } from '../../componentes/icones'
 import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { metaDoArtista } from '../../componentes/metaDoArtista'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Voltar } from '../../componentes/Voltar'
 import { useJornada } from '../../dados/consultasDaJornada'
 import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
+import { useSegue } from '../../dados/consultasDosSeguidos'
 import { useRegistro } from '../../dados/contextoBanco'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { NaoEncontrada } from '../NaoEncontrada'
@@ -224,7 +225,8 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
   const registro = useRegistro()
   const avisar = useAvisar()
   const idDaMedia = useId()
-  if (!doUsuario) return null
+  const segue = useSegue(mbid)
+  if (!doUsuario || segue === undefined) return null
   const { media, queroOuvir } = doUsuario
 
   function alternar() {
@@ -233,6 +235,21 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
       .catch(() =>
         avisar({ texto: 'Não deu para guardar o Quero ouvir. Tente de novo.' }),
       )
+  }
+
+  function seguir() {
+    registro
+      .alternarSeguir(mbid, nome)
+      .then(({ seguindo, desfazer }) =>
+        avisar({
+          texto: seguindo
+            ? `Você segue ${nome}: os lançamentos aparecem nas Novidades.`
+            : `Você deixou de seguir ${nome}.`,
+          desfazer,
+          muda: [`seguir:${mbid}`],
+        }),
+      )
+      .catch(() => avisar({ texto: 'Não deu para guardar. Tente de novo.' }))
   }
 
   return (
@@ -277,6 +294,23 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
         <span>
           Quero ouvir<span className="max-[760px]:hidden"> este artista</span>
         </span>
+      </button>
+      <button
+        type="button"
+        aria-pressed={segue}
+        onClick={seguir}
+        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
+          segue
+            ? 'border-tinta bg-tinta text-cobalto'
+            : 'border-contorno text-tinta hover:bg-superficie'
+        }`}
+      >
+        {segue ? (
+          <IconeVisto className="size-[18px]" />
+        ) : (
+          <IconeMais className="size-[18px]" />
+        )}
+        <span>Seguir</span>
       </button>
     </div>
   )

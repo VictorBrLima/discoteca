@@ -14,6 +14,7 @@ import { Perfil } from './telas/perfil/Perfil'
 import { Numeros } from './telas/numeros/Numeros'
 import { Retrospectiva } from './telas/numeros/Retrospectiva'
 import { NaoEncontrada } from './telas/NaoEncontrada'
+import { Novidades } from './telas/novidades/Novidades'
 import { Trilha } from './telas/trilhas/Trilha'
 import { Trilhas } from './telas/trilhas/Trilhas'
 
@@ -66,6 +67,7 @@ export function criarRoteador() {
           Component: Trilha,
           handle: { larguraTotal: true } satisfies ManejoDaRota,
         },
+        { path: 'novidades', Component: Novidades },
         { path: 'configuracoes', Component: Configuracoes },
         { path: '*', Component: NaoEncontrada },
       ],

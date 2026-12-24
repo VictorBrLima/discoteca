@@ -4,6 +4,7 @@
 
 import type { Cache } from './cache'
 import type { Musica } from '../dominio/musicas'
+import type { EmAltaPorPais } from '../dominio/novidades'
 import type { Cliente } from './cliente'
 
 export interface ArtistaDoIndice {
@@ -67,6 +68,11 @@ export interface Indice {
    * Nunca lança.
    */
   obter(): Promise<IndiceDeBusca | null>
+  /**
+   * O Em alta por país do dia (Fase 6, decisão 0035), outro arquivo do app,
+   * gerado pelo job diário. Fora do ar ou ainda não gerado, lança.
+   */
+  emAltaPorPais(opcoes?: { signal?: AbortSignal }): Promise<EmAltaPorPais>
 }
 
 export function criarIndice({
@@ -102,6 +108,15 @@ export function criarIndice({
     obter() {
       carregando ??= carregar()
       return carregando
+    },
+    async emAltaPorPais(opcoes = {}) {
+      const { dado } = await cliente.obter<EmAltaPorPais>({
+        ...opcoes,
+        fonte: 'Discoteca',
+        url: new URL(`${base}dados/em-alta.json`, document.baseURI).href,
+        tipo: 'novidades',
+      })
+      return dado
     },
   }
 }
