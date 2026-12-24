@@ -11,6 +11,10 @@ export interface Spotify {
   conectar(): Promise<void>
   /** Esquece os tokens deste navegador; nada muda no Spotify. */
   desconectar(): void
+  /** Muda a cada conta da Discoteca e a cada conexão: entra nas chaves das consultas. */
+  sessao: string
+  /** false depois de sair da conta: uma rodada em curso para de gravar. */
+  ativo(): boolean
 }
 
 const SEM_SPOTIFY: Spotify = {
@@ -19,6 +23,8 @@ const SEM_SPOTIFY: Spotify = {
   api: null,
   conectar: async () => undefined,
   desconectar: () => undefined,
+  sessao: '',
+  ativo: () => false,
 }
 
 export const ContextoDoSpotify = createContext<Spotify>(SEM_SPOTIFY)

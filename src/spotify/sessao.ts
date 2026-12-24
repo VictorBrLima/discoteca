@@ -279,6 +279,12 @@ export function tokenDeAcesso(
         renovacao: dado.refresh_token ?? tokens.renovacao,
         venceEm: agora() + (dado.expires_in ?? 3600) * 1000,
       }
+      // Enquanto o pedido ia, a pessoa pode ter saído da conta ou
+      // desconectado (tokens apagados), ou outra aba renovado: não ressuscita
+      // a conexão nem pisa no token da outra aba.
+      const atuais = lerTokens(config)
+      if (!atuais) throw new ErroDoSpotify('sem-sessao')
+      if (atuais.renovacao !== tokens.renovacao) return atuais.acesso
       guardarTokens(config, novos)
       return novos.acesso
     } finally {

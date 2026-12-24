@@ -20,10 +20,10 @@ const ESPERA_MS = 3000
 export function useDependenciasDoSpotify(): DependenciasDoSpotify | null {
   const banco = useBanco()
   const { musicbrainz } = useFontesDaBusca()
-  const { api } = useSpotify()
+  const { api, ativo } = useSpotify()
   return useMemo(
-    () => (api ? { banco, musicbrainz, api } : null),
-    [api, banco, musicbrainz],
+    () => (api ? { banco, musicbrainz, api, ativo } : null),
+    [api, ativo, banco, musicbrainz],
   )
 }
 

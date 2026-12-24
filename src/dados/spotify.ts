@@ -33,6 +33,13 @@ export interface DependenciasDoSpotify {
   musicbrainz: MusicBrainz
   api: ApiDoSpotify
   agora?: () => Date
+  /** false depois de sair da conta ou desconectar: para antes de gravar. */
+  ativo?: () => boolean
+}
+
+/** Uma rodada que sobreviveu a sair da conta não grava no banco limpo. */
+function seguirSeAtivo(deps: DependenciasDoSpotify): void {
+  if (deps.ativo && !deps.ativo()) throw new ErroDoSpotify('sem-sessao')
 }
 
 /** Guardado em `configuracoes.spotifyCurtidas`: é deste aparelho. */
@@ -186,6 +193,7 @@ export async function acharFaixas(
           if (uri) break
         }
       }
+      seguirSeAtivo(deps)
       achadas.set(faixa.gravacaoId, uri)
       await banco.faixasSpotify.put({
         gravacaoId: faixa.gravacaoId,
@@ -266,6 +274,7 @@ export async function sincronizarCurtidas(
     enviadas[f.gravacaoId] = { uri, nossa: !jaCurtidas.has(uri) }
   }
 
+  seguirSeAtivo(deps)
   await guardarEstadoDasCurtidas(banco, { ...estado, enviadas, conta })
   return {
     postas,
@@ -323,6 +332,7 @@ async function atualizarPlaylist(
   if (forcar || assinaturas[listaId] !== assinatura) {
     await api.renomearPlaylist(playlistId, lista.nome)
     await api.trocarFaixas(playlistId, uris)
+    seguirSeAtivo(deps)
     await banco.configuracoes.put({
       chave: 'spotifyListas',
       // Com faixas pendentes, a próxima rodada refaz.
@@ -354,6 +364,7 @@ export async function levarListaAoSpotify(
     lista.nome,
     'Lista da Discoteca, atualizada pelo app.',
   )
+  seguirSeAtivo(deps)
   await guardarPlaylists(banco, {
     ...(await lerPlaylists(banco)),
     [listaId]: { playlist, dono },
@@ -383,6 +394,7 @@ export async function sincronizarListas(
   const { id: conta } = await deps.api.eu()
   for (const [listaId, { playlist, dono }] of Object.entries(mapa)) {
     if (dono !== conta) continue
+    seguirSeAtivo(deps)
     try {
       const resumo = await atualizarPlaylist(deps, listaId, playlist, false)
       if (!resumo) await desligarListaDoSpotify(deps.banco, listaId)

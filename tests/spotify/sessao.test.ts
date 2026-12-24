@@ -213,3 +213,24 @@ describe('renovação em duas abas', () => {
     expect(lerTokens(config)?.renovacao).toBe('r2')
   })
 })
+
+describe('sair da conta durante a renovação', () => {
+  it('não ressuscita os tokens apagados enquanto o pedido ia', async () => {
+    localStorage.setItem(
+      config.chave,
+      JSON.stringify({ acesso: 'velho', renovacao: 'r1', venceEm: 0 }),
+    )
+    const buscar = vi.fn(async () => {
+      localStorage.removeItem(config.chave) // Saiu da conta.
+      return respostaJson(200, {
+        access_token: 'novo',
+        refresh_token: 'r2',
+        expires_in: 3600,
+      })
+    })
+    await expect(
+      tokenDeAcesso(config, { buscar: buscar as typeof fetch, agora: () => 0 }),
+    ).rejects.toMatchObject({ tipo: 'sem-sessao' })
+    expect(lerTokens(config)).toBeNull()
+  })
+})

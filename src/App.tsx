@@ -64,11 +64,11 @@ export function App({
           <ContextoBusca value={busca ?? buscaPadrao}>
             <QueryClientProvider client={consultas}>
               <ProvedorDeAvisos>
-                <ProvedorDoSpotify config={spotify} api={apiDoSpotify}>
-                  <PortaoDaConta servico={conta}>
+                <PortaoDaConta servico={conta}>
+                  <ProvedorDoSpotify config={spotify} api={apiDoSpotify}>
                     <RouterProvider router={roteador} />
-                  </PortaoDaConta>
-                </ProvedorDoSpotify>
+                  </ProvedorDoSpotify>
+                </PortaoDaConta>
                 <AvisoDeArmazenamento />
               </ProvedorDeAvisos>
             </QueryClientProvider>

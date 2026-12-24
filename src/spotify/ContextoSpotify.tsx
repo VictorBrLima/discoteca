@@ -5,10 +5,12 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 import { useAvisar } from '../componentes/avisos'
+import { useConta } from '../conta/useConta'
 import { criarApiDoSpotify, type ApiDoSpotify } from './api'
 import { ContextoDoSpotify, type Spotify } from './useSpotify'
 import {
@@ -36,9 +38,12 @@ export function ProvedorDoSpotify({
   api?: ApiDoSpotify
   children: ReactNode
 }) {
+  // Uma conexão por conta da Discoteca: sair desmonta esta e, com ela, o
+  // estado, a API e o que estava rodando.
+  const usuario = useConta()?.usuario.id ?? 'sem-conta'
   if (!config) return children
   return (
-    <ComSpotify config={config} apiDoTeste={apiDoTeste}>
+    <ComSpotify key={usuario} config={config} apiDoTeste={apiDoTeste}>
       {children}
     </ComSpotify>
   )
@@ -55,6 +60,14 @@ function ComSpotify({
 }) {
   const avisar = useAvisar()
   const [conectado, setConectado] = useState(() => lerTokens(config) !== null)
+  const [sessao, setSessao] = useState(() => crypto.randomUUID())
+  const vivo = useRef(true)
+  useEffect(() => {
+    vivo.current = true
+    return () => {
+      vivo.current = false
+    }
+  }, [])
 
   // A volta da tela do Spotify, recolhida em main.tsx.
   useEffect(() => {
@@ -72,6 +85,7 @@ function ComSpotify({
   const desconectar = useCallback(() => {
     apagarTokens(config)
     setConectado(false)
+    setSessao(crypto.randomUUID())
   }, [config])
 
   const api = useMemo(
@@ -98,8 +112,10 @@ function ComSpotify({
         )
       },
       desconectar,
+      sessao,
+      ativo: () => vivo.current && lerTokens(config) !== null,
     }),
-    [api, conectado, config, desconectar],
+    [api, conectado, config, desconectar, sessao],
   )
 
   return <ContextoDoSpotify value={valor}>{children}</ContextoDoSpotify>

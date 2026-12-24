@@ -82,7 +82,7 @@ function Conectado() {
   const spotify = useSpotify()
   const deps = useDependenciasDoSpotify()
   const conta = useQuery({
-    queryKey: ['spotify', 'eu'],
+    queryKey: ['spotify', 'eu', spotify.sessao],
     queryFn: () => spotify.api!.eu(),
     enabled: spotify.api !== null,
     staleTime: Infinity,

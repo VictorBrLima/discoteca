@@ -382,3 +382,19 @@ describe('as correções da revisão', () => {
     expect(api.playlists.get(playlistId)).toEqual([uri(1)])
   })
 })
+
+describe('depois de sair da conta', () => {
+  it('uma rodada em curso para antes de gravar no banco', async () => {
+    await ligarCurtidas(banco, true)
+    await banco.favoritas.add(favorita(1, 'Airbag', '1.1'))
+    let ativo = true
+    vi.mocked(api.naBiblioteca).mockImplementation(async (lista) => {
+      ativo = false // Saiu enquanto a rodada conferia as Curtidas.
+      return lista.map(() => false)
+    })
+    await expect(
+      sincronizarCurtidas({ ...deps, ativo: () => ativo }),
+    ).rejects.toMatchObject({ tipo: 'sem-sessao' })
+    expect((await lerEstadoDasCurtidas(banco)).enviadas).toEqual({})
+  })
+})
