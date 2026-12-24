@@ -255,6 +255,7 @@ export async function sincronizarCurtidas(
       .filter((e) => e.nossa)
       .map((e) => e.uri),
   )
+  seguirSeAtivo(deps)
   if (urisQueSaem.length > 0) await api.remover(urisQueSaem)
   for (const g of saem) delete enviadas[g]
 
@@ -266,6 +267,7 @@ export async function sincronizarCurtidas(
     const respostas = await api.naBiblioteca(paraConferir)
     paraConferir.forEach((uri, i) => respostas[i] && jaCurtidas.add(uri))
     const novasNoSpotify = paraConferir.filter((u) => !jaCurtidas.has(u))
+    seguirSeAtivo(deps)
     if (novasNoSpotify.length > 0) await api.salvar(novasNoSpotify)
     postas = novasNoSpotify.length
   }
@@ -330,6 +332,7 @@ async function atualizarPlaylist(
   const assinatura = assinaturaDaPlaylist(lista.nome, uris)
   const assinaturas = await lerAssinaturas(banco)
   if (forcar || assinaturas[listaId] !== assinatura) {
+    seguirSeAtivo(deps)
     await api.renomearPlaylist(playlistId, lista.nome)
     await api.trocarFaixas(playlistId, uris)
     seguirSeAtivo(deps)
@@ -360,6 +363,7 @@ export async function levarListaAoSpotify(
   const ligada = (await lerPlaylists(banco))[listaId]
   if (ligada?.dono === dono)
     return (await atualizarPlaylist(deps, listaId, ligada.playlist, true))!
+  seguirSeAtivo(deps)
   const playlist = await api.criarPlaylist(
     lista.nome,
     'Lista da Discoteca, atualizada pelo app.',

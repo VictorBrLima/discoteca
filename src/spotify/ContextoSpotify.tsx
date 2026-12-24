@@ -43,17 +43,24 @@ export function ProvedorDoSpotify({
   const usuario = useConta()?.usuario.id ?? 'sem-conta'
   if (!config) return children
   return (
-    <ComSpotify key={usuario} config={config} apiDoTeste={apiDoTeste}>
+    <ComSpotify
+      key={usuario}
+      usuario={usuario}
+      config={config}
+      apiDoTeste={apiDoTeste}
+    >
       {children}
     </ComSpotify>
   )
 }
 
 function ComSpotify({
+  usuario,
   config,
   apiDoTeste,
   children,
 }: {
+  usuario: string
   config: ConfiguracaoDoSpotify
   apiDoTeste?: ApiDoSpotify
   children: ReactNode
@@ -72,15 +79,17 @@ function ComSpotify({
   // A volta da tela do Spotify, recolhida em main.tsx.
   useEffect(() => {
     let ligado = true
-    void concluirConexao(config).then((resultado) => {
-      if (!ligado || !resultado) return
-      if (resultado === 'conectado') setConectado(true)
-      avisar({ texto: AVISOS_DA_VOLTA[resultado] })
-    })
+    void concluirConexao(config, undefined, undefined, usuario).then(
+      (resultado) => {
+        if (!ligado || !resultado) return
+        if (resultado === 'conectado') setConectado(true)
+        avisar({ texto: AVISOS_DA_VOLTA[resultado] })
+      },
+    )
     return () => {
       ligado = false
     }
-  }, [config, avisar])
+  }, [config, avisar, usuario])
 
   const desconectar = useCallback(() => {
     apagarTokens(config)
@@ -101,22 +110,30 @@ function ComSpotify({
     [apiDoTeste, config],
   )
 
-  const valor = useMemo<Spotify>(
-    () => ({
+  const valor = useMemo<Spotify>(() => {
+    // A conexão desta montagem: outra (ou nenhuma) faz a rodada parar.
+    const conexao = conectado ? lerTokens(config)?.conexao : undefined
+    return {
       disponivel: true,
       conectado,
       api: conectado ? api : null,
       async conectar() {
         location.assign(
-          await enderecoDeConexao(config, location.hash || '#/configuracoes'),
+          await enderecoDeConexao(
+            config,
+            location.hash || '#/configuracoes',
+            usuario,
+          ),
         )
       },
       desconectar,
       sessao,
-      ativo: () => vivo.current && lerTokens(config) !== null,
-    }),
-    [api, conectado, config, desconectar, sessao],
-  )
+      ativo: () => {
+        const tokens = lerTokens(config)
+        return vivo.current && tokens !== null && tokens.conexao === conexao
+      },
+    }
+  }, [api, conectado, config, desconectar, sessao, usuario])
 
   return <ContextoDoSpotify value={valor}>{children}</ContextoDoSpotify>
 }

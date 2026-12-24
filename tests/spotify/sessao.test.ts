@@ -7,6 +7,7 @@ import {
   configuracaoDoSpotify,
   desafioDe,
   enderecoDeConexao,
+  esquecerSpotify,
   lerTokens,
   recolherRetorno,
   tokenDeAcesso,
@@ -99,7 +100,7 @@ describe('a conexão (PKCE)', () => {
     expect(await concluirConexao(config, buscar as typeof fetch, () => 0)).toBe(
       'conectado',
     )
-    expect(lerTokens(config)).toEqual({
+    expect(lerTokens(config)).toMatchObject({
       acesso: 'acesso',
       renovacao: 'renovacao',
       venceEm: 3_600_000,
@@ -232,5 +233,30 @@ describe('sair da conta durante a renovação', () => {
       tokenDeAcesso(config, { buscar: buscar as typeof fetch, agora: () => 0 }),
     ).rejects.toMatchObject({ tipo: 'sem-sessao' })
     expect(lerTokens(config)).toBeNull()
+  })
+})
+
+describe('a conexão presa à conta da Discoteca', () => {
+  it('uma volta pedida por outra conta da Discoteca não vale', async () => {
+    const url = new URL(
+      await enderecoDeConexao(config, '#/configuracoes', 'u-ana'),
+    )
+    await voltarDoSpotify({ code: 'c', state: url.searchParams.get('state')! })
+    const buscar = vi.fn()
+    expect(
+      await concluirConexao(config, buscar as typeof fetch, undefined, 'u-bia'),
+    ).toBe('erro')
+    expect(buscar).not.toHaveBeenCalled()
+  })
+
+  it('sair esquece os tokens e a conexão pela metade', async () => {
+    await enderecoDeConexao(config, '#/configuracoes', 'u-ana')
+    localStorage.setItem(
+      config.chave,
+      JSON.stringify({ acesso: 'a', renovacao: 'r', venceEm: 9e12 }),
+    )
+    esquecerSpotify('discoteca-qa')
+    expect(lerTokens(config)).toBeNull()
+    expect(sessionStorage.getItem(`${config.chave}-pendente`)).toBeNull()
   })
 })

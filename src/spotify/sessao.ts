@@ -32,6 +32,8 @@ export interface Tokens {
   renovacao: string
   /** Em milissegundos desde 1970. */
   venceEm: number
+  /** Muda a cada conexão: uma rodada da conexão anterior para. */
+  conexao?: string
 }
 
 interface Pendente {
@@ -39,6 +41,8 @@ interface Pendente {
   estado: string
   /** A rota de onde a conexão saiu (`#/configuracoes`). */
   volta: string
+  /** A conta da Discoteca que pediu: a volta só vale para ela. */
+  usuario: string
 }
 
 interface Retorno {
@@ -52,6 +56,14 @@ interface Retorno {
  * ele, a conexão (limparDadosDoNavegador).
  */
 export const chaveDosTokens = (nomeDoBanco: string) => `${nomeDoBanco}-spotify`
+
+/** Apaga a conexão e qualquer conexão pela metade (sair da conta). */
+export function esquecerSpotify(nomeDoBanco: string): void {
+  const chave = chaveDosTokens(nomeDoBanco)
+  localStorage.removeItem(chave)
+  sessionStorage.removeItem(`${chave}-pendente`)
+  sessionStorage.removeItem(`${chave}-retorno`)
+}
 
 /** Sem o Client ID no build, a Fase 10 fica escondida. */
 export function configuracaoDoSpotify(
@@ -91,11 +103,13 @@ export async function desafioDe(verificador: string): Promise<string> {
 export async function enderecoDeConexao(
   config: ConfiguracaoDoSpotify,
   volta: string,
+  usuario = '',
 ): Promise<string> {
   const pendente: Pendente = {
     verificador: aleatorio(48),
     estado: PREFIXO_DO_ESTADO + aleatorio(16),
     volta,
+    usuario,
   }
   sessionStorage.setItem(chaveDoPendente(config), JSON.stringify(pendente))
   const busca = new URLSearchParams({
@@ -198,6 +212,7 @@ export async function concluirConexao(
   config: ConfiguracaoDoSpotify,
   buscar: typeof fetch = fetch,
   agora: () => number = Date.now,
+  usuario = '',
 ): Promise<ResultadoDaConexao | null> {
   const retorno = lerJson<Retorno>(
     sessionStorage.getItem(chaveDoRetorno(config)),
@@ -212,6 +227,8 @@ export async function concluirConexao(
   // O state confere que a volta é a desta conexão, e não um link de outro.
   if (!retorno.code || !pendente || pendente.estado !== retorno.state)
     return 'erro'
+  // Outra conta entrou na Discoteca entre a ida e a volta.
+  if (pendente.usuario !== usuario) return 'erro'
   try {
     const { status, dado } = await pedirToken(
       {
@@ -229,6 +246,7 @@ export async function concluirConexao(
       acesso: dado.access_token,
       renovacao: dado.refresh_token,
       venceEm: agora() + (dado.expires_in ?? 3600) * 1000,
+      conexao: aleatorio(12),
     })
     return 'conectado'
   } catch {
@@ -278,6 +296,7 @@ export function tokenDeAcesso(
         acesso: dado.access_token,
         renovacao: dado.refresh_token ?? tokens.renovacao,
         venceEm: agora() + (dado.expires_in ?? 3600) * 1000,
+        conexao: tokens.conexao,
       }
       // Enquanto o pedido ia, a pessoa pode ter saído da conta ou
       // desconectado (tokens apagados), ou outra aba renovado: não ressuscita
