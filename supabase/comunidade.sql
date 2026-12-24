@@ -97,12 +97,12 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.bloqueios x
     where (x.quem = a and x.bloqueado = b) or (x.quem = b and x.bloqueado = a)
   );
-$;
+$$;
 
 -- Só se curte o que se vê: a publicação existe e ninguém bloqueou ninguém.
 create or replace function privado.pode_curtir(p_publicacao uuid)
@@ -111,14 +111,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1 from public.publicacoes p
     where p.id = p_publicacao
       and p.user_id <> auth.uid()
       and not privado.ha_bloqueio(p.user_id, auth.uid())
   );
-$;
+$$;
 
 revoke all on function privado.ha_bloqueio(uuid, uuid),
   privado.pode_curtir(uuid) from public, anon;
@@ -327,13 +327,13 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select
     (select count(*) from public.seguindo
       where seguido = p_pessoa and ambiente = p_ambiente)::int,
     (select count(*) from public.seguindo
       where seguidor = p_pessoa and ambiente = p_ambiente)::int;
-$;
+$$;
 
 revoke execute on function public.numeros_da_pessoa(uuid, text)
   from public, anon;
@@ -402,7 +402,7 @@ begin
       on r.user_id = p.user_id and r.ambiente = p.ambiente
       and r.tabela = 'escutas' and r.chave = p.origem_id and not r.excluido
     where p.tipo = 'resenha'
-      and jsonb_typeof(r.dados -> 'albumId') = 'string'
+      and r.dados ->> 'albumId' ~* '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$'
     group by 1, 2, 3
   ) por_pessoa
   group by 1, 2;
@@ -424,7 +424,7 @@ begin
       where r.tabela = 'escutas'
         and not r.excluido
         and r.dados ->> 'data' >= to_char(current_date - 7, 'YYYY-MM-DD')
-        and jsonb_typeof(r.dados -> 'albumId') = 'string'
+        and r.dados ->> 'albumId' ~* '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$'
         -- O retrato vai para a tela de todos: só um objeto com título e
         -- artista em texto.
         and jsonb_typeof(r.dados -> 'retrato') = 'object'
@@ -504,7 +504,7 @@ returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   uid uuid := auth.uid();
 begin
@@ -529,7 +529,7 @@ begin
       where user_id = uid order by criado_em desc limit 10
     );
 end;
-$;
+$$;
 
 revoke execute on function public.inscrever_push(text, text, text, text)
   from public, anon;

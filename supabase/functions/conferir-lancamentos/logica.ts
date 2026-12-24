@@ -30,7 +30,8 @@ export interface Inscricao {
 export interface LinhaDeSeguido {
   user_id: string
   ambiente: string
-  dados: { artistaId?: unknown; seguidoEm?: unknown }
+  /** Vem do navegador: pode faltar ou não ser um objeto. */
+  dados: { artistaId?: unknown; seguidoEm?: unknown } | null
 }
 
 export interface AlbumMB {
@@ -63,13 +64,13 @@ export function artistasPorPessoa(
 ): Map<string, string[]> {
   const grupos = new Map<string, { id: string; em: string }[]>()
   for (const { user_id, ambiente, dados } of linhas) {
-    if (typeof dados.artistaId !== 'string' || !MBID.test(dados.artistaId))
-      continue
+    const artistaId = dados?.artistaId
+    if (typeof artistaId !== 'string' || !MBID.test(artistaId)) continue
     const chave = chaveDaPessoa(user_id, ambiente)
     const lista = grupos.get(chave) ?? []
     lista.push({
-      id: dados.artistaId,
-      em: typeof dados.seguidoEm === 'string' ? dados.seguidoEm : '',
+      id: artistaId,
+      em: typeof dados?.seguidoEm === 'string' ? dados.seguidoEm : '',
     })
     grupos.set(chave, lista)
   }

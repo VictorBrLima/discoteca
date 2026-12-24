@@ -96,6 +96,7 @@ describe('conferir-lancamentos (Edge Function, Fase 9)', () => {
       })),
       { user_id: 'u1', ambiente: 'qa', dados: { artistaId: mbid('c1') } },
       { user_id: 'u2', ambiente: 'prd', dados: { semArtista: true } },
+      { user_id: 'u4', ambiente: 'prd', dados: null },
       // Fora do formato do MusicBrainz: entraria na busca como texto.
       { user_id: 'u3', ambiente: 'prd', dados: { artistaId: 'x) OR (y' } },
     ]
