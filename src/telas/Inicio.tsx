@@ -165,7 +165,7 @@ export function Inicio() {
  * Sem jornada: o que é a Discoteca e por onde começar. O que a pessoa já
  * guardou (children) vem antes dos passos.
  */
-function DiscoPorDisco({ children }: { children: ReactNode }) {
+export function DiscoPorDisco({ children }: { children: ReactNode }) {
   return (
     <section aria-labelledby="inicio-titulo">
       <div className="grid items-center gap-x-12 md:grid-cols-[auto_minmax(0,40rem)] md:justify-start">

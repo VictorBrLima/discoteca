@@ -13,6 +13,7 @@ import { formatarData } from '../dominio/datas'
 import { hojeLocal } from '../dominio/registro'
 import { useTituloDaPagina } from '../tituloDaPagina'
 import { AppEAvisos } from './AppEAvisos'
+import { SuaConta } from './conta/SuaConta'
 import { ImportarBackup } from './ImportarBackup'
 
 export function Configuracoes() {
@@ -63,6 +64,8 @@ export function Configuracoes() {
       >
         Configurações
       </h1>
+
+      <SuaConta />
 
       {estado?.recusada && (
         <section

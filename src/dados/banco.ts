@@ -158,6 +158,9 @@ export interface Configuracao {
     // Fase 7: os avisos de lançamento e a notificação do sistema.
     | 'lancamentosAvisados'
     | 'notificarLancamentos'
+    // Fase 8: o estado da sincronização deste navegador e as boas-vindas.
+    | 'sincronizacao'
+    | 'boasVindas'
   valor: unknown
 }
 
@@ -183,6 +186,17 @@ export interface ArtistaSeguido {
   artistaId: string
   nome: string
   seguidoEm: string
+}
+
+/**
+ * O que este navegador sabe que o servidor tem (Fase 8, decisão 0037): a
+ * marca de cada registro na última vez que subiu ou desceu. Fica fora do
+ * backup e da sincronização.
+ */
+export interface EspelhoDoRegistro {
+  /** `tabela/chave`. */
+  id: string
+  marca: string
 }
 
 /**
@@ -223,6 +237,7 @@ export class BancoDoUsuario extends Dexie {
   rankings!: EntityTable<Ranking, 'artistaId'>
   trilhas!: EntityTable<TrilhaGuardada, 'trilhaId'>
   seguidos!: EntityTable<ArtistaSeguido, 'artistaId'>
+  espelho!: EntityTable<EspelhoDoRegistro, 'id'>
 
   constructor(nome: string) {
     super(nome)
@@ -247,5 +262,7 @@ export class BancoDoUsuario extends Dexie {
     this.version(3).stores({ trilhas: 'trilhaId' })
     // Fase 6: os artistas seguidos (decisão 0035).
     this.version(4).stores({ seguidos: 'artistaId' })
+    // Fase 8: o espelho da sincronização com a conta (decisão 0037).
+    this.version(5).stores({ espelho: 'id' })
   }
 }

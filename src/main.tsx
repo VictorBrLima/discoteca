@@ -3,17 +3,24 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './App.tsx'
 import { ambienteDoModo } from './ambiente.ts'
+import {
+  configuracaoDoAmbiente,
+  criarServicoDeConta,
+} from './conta/supabase.ts'
 import { registrarApp } from './pwa/registrar.ts'
 import { criarRoteador } from './rotas.tsx'
 
 const ambiente = ambienteDoModo(import.meta.env.MODE)
 const roteador = criarRoteador()
+// A conta é obrigatória onde há servidor configurado (Fase 8, decisão 0037).
+const configuracao = configuracaoDoAmbiente()
+const conta = configuracao && criarServicoDeConta(ambiente, configuracao)
 registrarApp()
 
 function desenhar() {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App ambiente={ambiente} roteador={roteador} />
+      <App ambiente={ambiente} roteador={roteador} conta={conta} />
     </StrictMode>,
   )
 }
