@@ -7,8 +7,11 @@ import {
 } from '../../src/dados/banco'
 import {
   acharFaixas,
+  desligarListaDoSpotify,
   levarListaAoSpotify,
   ligarCurtidas,
+  ligarTodasAsListas,
+  lerTodasAsListas,
   lerEstadoDasCurtidas,
   lerPlaylists,
   sincronizarCurtidas,
@@ -269,6 +272,66 @@ describe('as listas como playlists', () => {
     expect(await lerPlaylists(banco)).toEqual({})
     expect(api.playlists.has(segunda.playlistId)).toBe(true)
   })
+
+  it('com todas as listas ligado, leva as que têm faixas e deixa de fora as desligadas', async () => {
+    await criarLista()
+    await banco.listas.bulkAdd([
+      { id: 'l2', nome: 'Vazia', criadoEm: AGORA, alteradoEm: AGORA },
+      { id: 'l3', nome: 'Domingo', criadoEm: AGORA, alteradoEm: AGORA },
+    ])
+    await banco.itensLista.add({
+      ...favorita(3, 'Lucky', '1.3'),
+      id: 'i3',
+      listaId: 'l3',
+    })
+
+    await sincronizarListas(deps)
+    expect(api.criarPlaylist).not.toHaveBeenCalled()
+
+    await ligarTodasAsListas(banco, true)
+    await sincronizarListas(deps)
+    expect(Object.keys(await lerPlaylists(banco)).sort()).toEqual(['l1', 'l3'])
+
+    await desligarListaDoSpotify(banco, 'l3')
+    await sincronizarListas(deps)
+    expect(Object.keys(await lerPlaylists(banco))).toEqual(['l1'])
+    expect(api.criarPlaylist).toHaveBeenCalledTimes(2)
+
+    await levarListaAoSpotify(deps, 'l3')
+    expect((await lerTodasAsListas(banco)).menos).toEqual([])
+  })
+
+  it('duas rodadas ao mesmo tempo criam uma playlist só', async () => {
+    await criarLista()
+    // Como a rede: o pedido demora, e as rodadas se cruzam.
+    const criar = vi.mocked(api.criarPlaylist).getMockImplementation()!
+    vi.mocked(api.criarPlaylist).mockImplementation(async (...args) => {
+      await new Promise((r) => setTimeout(r, 30))
+      return criar(...args)
+    })
+    await ligarTodasAsListas(banco, true)
+    await Promise.all([
+      sincronizarListas(deps),
+      sincronizarListas(deps),
+      levarListaAoSpotify(deps, 'l1'),
+    ])
+    expect(api.criarPlaylist).toHaveBeenCalledTimes(1)
+    expect(api.playlists.size).toBe(1)
+  })
+
+  it('com todas as listas ligado, a playlist apagada no Spotify não volta', async () => {
+    await criarLista()
+    await ligarTodasAsListas(banco, true)
+    await sincronizarListas(deps)
+    const { l1 } = await lerPlaylists(banco)
+    api.playlists.delete(l1!.playlist)
+    await banco.itensLista.delete('i1')
+
+    await sincronizarListas(deps)
+    await sincronizarListas(deps)
+    expect(await lerPlaylists(banco)).toEqual({})
+    expect(api.criarPlaylist).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('o backup com o Spotify', () => {
@@ -285,7 +348,10 @@ describe('o backup com o Spotify', () => {
       alteradoEm: AGORA,
     })
     await levarListaAoSpotify(deps, 'l1')
+    await ligarTodasAsListas(banco, true)
+    await desligarListaDoSpotify(banco, 'l1')
     const arquivo = await exportarBackup(banco)
+    expect(arquivo.conteudo).toContain('spotifyTodasAsListas')
     expect(() => lerBackup(arquivo.conteudo)).not.toThrow()
   })
 })

@@ -1,6 +1,6 @@
 // Configurações › Spotify (Fase 10, docs/fase-10.md): conectar a conta e
-// ligar o envio das faixas ♥ às Músicas Curtidas. As listas viram playlists
-// na tela de cada lista.
+// ligar o envio das favoritas às Músicas Curtidas e o de todas as listas
+// como playlists. Cada lista também se leva ou se desliga na tela dela.
 
 import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -9,8 +9,11 @@ import { BOTAO_SECUNDARIO } from '../componentes/estilos'
 import { useBanco } from '../dados/contextoBanco'
 import {
   ligarCurtidas,
+  ligarTodasAsListas,
   lerEstadoDasCurtidas,
+  lerTodasAsListas,
   sincronizarCurtidas,
+  sincronizarListas,
   type ResumoDasCurtidas,
 } from '../dados/spotify'
 import { useDependenciasDoSpotify } from '../dados/useSpotifyAoAbrir'
@@ -95,6 +98,40 @@ function Conectado() {
   const [mensagem, setMensagem] = useState('')
   const [semFaixa, setSemFaixa] = useState<ResumoDasCurtidas['semFaixa']>([])
   const [enviando, setEnviando] = useState(false)
+  const todas = useLiveQuery(
+    async () => (await lerTodasAsListas(banco)).ligado,
+    [banco],
+  )
+  const [mensagemDasListas, setMensagemDasListas] = useState('')
+  const [levandoListas, setLevandoListas] = useState(false)
+
+  async function mudarListas(ligar: boolean) {
+    setMensagemDasListas('')
+    try {
+      await ligarTodasAsListas(banco, ligar)
+      if (!ligar) {
+        setMensagemDasListas(
+          'Desligado. As playlists que já existem continuam lá e seguem a lista.',
+        )
+        return
+      }
+      if (!deps) return
+      setLevandoListas(true)
+      setMensagemDasListas(
+        'Levando as listas ao Spotify. Na primeira vez, com muitas faixas, leva alguns minutos.',
+      )
+      await sincronizarListas(deps)
+      setMensagemDasListas('As listas estão no Spotify.')
+    } catch (erro) {
+      setMensagemDasListas(
+        erro instanceof ErroDoSpotify
+          ? erro.message
+          : 'Não deu para levar as listas ao Spotify. Tente de novo.',
+      )
+    } finally {
+      setLevandoListas(false)
+    }
+  }
 
   async function mudar(ligar: boolean) {
     setMensagem('')
@@ -146,9 +183,9 @@ function Conectado() {
         </span>
       </label>
       <p id="spotify-curtidas-texto" className="text-tinta-suave">
-        Ao marcar uma faixa como favorita, ela vai para as Curtidas; ao
-        desmarcar, sai de lá, a não ser que já estivesse curtida antes. As
-        listas viram playlists na página de cada lista.
+        Ao marcar uma faixa como favorita, ela vai sozinha para as Curtidas, em
+        poucos segundos; ao desmarcar, sai de lá, a não ser que já estivesse
+        curtida antes.
       </p>
       <p role="status" className="mt-3 min-h-6 text-tinta-suave">
         {mensagem}
@@ -169,11 +206,34 @@ function Conectado() {
         </details>
       )}
 
+      <label className="mt-6 flex min-h-11 cursor-pointer items-start gap-3">
+        <input
+          type="checkbox"
+          checked={todas ?? false}
+          disabled={todas === undefined || levandoListas}
+          aria-describedby="spotify-listas-texto"
+          onChange={(e) => void mudarListas(e.target.checked)}
+          className="mt-0.5 size-5 flex-none accent-destaque"
+        />
+        <span className="font-semibold">
+          Levar todas as listas como playlists
+        </span>
+      </label>
+      <p id="spotify-listas-texto" className="text-tinta-suave">
+        Cada lista com faixas vira uma playlist privada, e as novas vão também.
+        A playlist acompanha a lista enquanto o app está aberto. Uma lista
+        desligada na página dela fica de fora.
+      </p>
+      <p role="status" className="mt-3 min-h-6 text-tinta-suave">
+        {mensagemDasListas}
+      </p>
+
       <button
         type="button"
         onClick={() => {
           spotify.desconectar()
           setMensagem('')
+          setMensagemDasListas('')
         }}
         className={`mt-3 ${BOTAO_SECUNDARIO}`}
       >

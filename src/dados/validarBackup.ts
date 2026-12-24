@@ -216,6 +216,10 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
     conta: opcional(texto),
   }),
   spotifyListas: mapa(texto),
+  spotifyTodasAsListas: objeto({
+    ligado: (v) => typeof v === 'boolean',
+    menos: lista(id),
+  }),
 }
 
 const CHAVES: Partial<Record<NomeDaTabela, string>> = {

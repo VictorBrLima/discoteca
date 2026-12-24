@@ -348,6 +348,71 @@ async function atualizarPlaylist(
   return { playlistId, semFaixa }
 }
 
+/** Guardado em `configuracoes.spotifyTodasAsListas`: é deste aparelho. */
+export interface TodasAsListas {
+  ligado: boolean
+  /** As listas desligadas à mão (ou cuja playlist foi apagada): ficam de fora. */
+  menos: string[]
+}
+
+export async function lerTodasAsListas(
+  banco: BancoDoUsuario,
+): Promise<TodasAsListas> {
+  return ((await banco.configuracoes.get('spotifyTodasAsListas'))?.valor ?? {
+    ligado: false,
+    menos: [],
+  }) as TodasAsListas
+}
+
+async function guardarTodasAsListas(
+  banco: BancoDoUsuario,
+  valor: TodasAsListas,
+) {
+  await banco.configuracoes.put({ chave: 'spotifyTodasAsListas', valor })
+}
+
+/** Liga ou desliga levar todas as listas. Desligar não desfaz as playlists. */
+export async function ligarTodasAsListas(
+  banco: BancoDoUsuario,
+  ligado: boolean,
+): Promise<void> {
+  await guardarTodasAsListas(banco, {
+    ...(await lerTodasAsListas(banco)),
+    ligado,
+  })
+}
+
+async function lembrarDeFora(
+  banco: BancoDoUsuario,
+  listaId: string,
+  deFora: boolean,
+) {
+  const todas = await lerTodasAsListas(banco)
+  if (todas.menos.includes(listaId) === deFora) return
+  const menos = todas.menos.filter((id) => id !== listaId)
+  await guardarTodasAsListas(banco, {
+    ...todas,
+    menos: deFora ? [...menos, listaId] : menos,
+  })
+}
+
+const filas = new Map<string, Promise<unknown>>()
+
+/**
+ * Faz uma coisa por vez com este nome: entre as abas, pelo Web Locks; sem
+ * ele, nesta aba. Assim, duas rodadas ao mesmo tempo (a do botão e a
+ * automática, ou duas abas) não criam duas playlists para a mesma lista.
+ */
+function umaPorVez<T>(nome: string, fazer: () => Promise<T>): Promise<T> {
+  if (typeof navigator !== 'undefined' && navigator.locks)
+    return navigator.locks.request(nome, fazer)
+  const vez = (filas.get(nome) ?? Promise.resolve())
+    .catch(() => undefined)
+    .then(fazer)
+  filas.set(nome, vez)
+  return vez
+}
+
 /**
  * Cria a playlist da lista (privada) e põe as faixas. Se outra aba ou outro
  * aparelho já a ligou a uma playlist desta conta, usa aquela.
@@ -359,30 +424,39 @@ export async function levarListaAoSpotify(
   const { banco, api } = deps
   const lista = await banco.listas.get(listaId)
   if (!lista) throw new Error('A lista não existe mais.')
+  // Levada à mão, volta a entrar em "todas as listas".
+  await lembrarDeFora(banco, listaId, false)
   const { id: dono } = await api.eu()
-  const ligada = (await lerPlaylists(banco))[listaId]
-  if (ligada?.dono === dono)
-    return (await atualizarPlaylist(deps, listaId, ligada.playlist, true))!
-  seguirSeAtivo(deps)
-  const playlist = await api.criarPlaylist(
-    lista.nome,
-    'Lista da Discoteca, atualizada pelo app.',
-  )
-  seguirSeAtivo(deps)
-  await guardarPlaylists(banco, {
-    ...(await lerPlaylists(banco)),
-    [listaId]: { playlist, dono },
+  const playlist = await umaPorVez(`${banco.name}-playlists`, async () => {
+    const ligada = (await lerPlaylists(banco))[listaId]
+    if (ligada?.dono === dono) return ligada.playlist
+    seguirSeAtivo(deps)
+    const nova = await api.criarPlaylist(
+      lista.nome,
+      'Lista da Discoteca, atualizada pelo app.',
+    )
+    seguirSeAtivo(deps)
+    await guardarPlaylists(banco, {
+      ...(await lerPlaylists(banco)),
+      [listaId]: { playlist: nova, dono },
+    })
+    return nova
   })
   return (await atualizarPlaylist(deps, listaId, playlist, true))!
 }
 
-/** Desliga a lista da playlist; a playlist fica no Spotify como está. */
+/**
+ * Desliga a lista da playlist; a playlist fica no Spotify como está. Com
+ * `deFora`, a opção de levar todas as listas não a leva de novo.
+ */
 export async function desligarListaDoSpotify(
   banco: BancoDoUsuario,
   listaId: string,
+  deFora = true,
 ): Promise<void> {
   const { [listaId]: _, ...resto } = await lerPlaylists(banco)
   await guardarPlaylists(banco, resto)
+  await lembrarDeFora(banco, listaId, deFora)
 }
 
 /**
@@ -393,6 +467,8 @@ export async function desligarListaDoSpotify(
 export async function sincronizarListas(
   deps: DependenciasDoSpotify,
 ): Promise<void> {
+  const todas = await lerTodasAsListas(deps.banco)
+  if (todas.ligado) await levarAsQueFaltam(deps, todas.menos)
   const mapa = await lerPlaylists(deps.banco)
   if (Object.keys(mapa).length === 0) return
   const { id: conta } = await deps.api.eu()
@@ -401,7 +477,7 @@ export async function sincronizarListas(
     seguirSeAtivo(deps)
     try {
       const resumo = await atualizarPlaylist(deps, listaId, playlist, false)
-      if (!resumo) await desligarListaDoSpotify(deps.banco, listaId)
+      if (!resumo) await desligarListaDoSpotify(deps.banco, listaId, false)
     } catch (erro) {
       if (erro instanceof ErroDoSpotify && erro.tipo === 'sumiu') {
         await desligarListaDoSpotify(deps.banco, listaId)
@@ -409,5 +485,27 @@ export async function sincronizarListas(
       }
       throw erro
     }
+  }
+}
+
+/**
+ * Com "todas as listas" ligado, leva as listas com faixas que ainda não têm
+ * playlist. Uma lista ligada a outra conta do Spotify (outro aparelho) fica
+ * como está, para os dois aparelhos não disputarem a mesma lista.
+ */
+async function levarAsQueFaltam(
+  deps: DependenciasDoSpotify,
+  menos: readonly string[],
+): Promise<void> {
+  const mapa = await lerPlaylists(deps.banco)
+  const comFaixas = new Set(
+    (await deps.banco.itensLista.toArray()).map((i) => i.listaId),
+  )
+  const listas = await deps.banco.listas.toArray()
+  for (const lista of listas) {
+    if (mapa[lista.id] || menos.includes(lista.id)) continue
+    if (!comFaixas.has(lista.id)) continue
+    seguirSeAtivo(deps)
+    await levarListaAoSpotify(deps, lista.id)
   }
 }
