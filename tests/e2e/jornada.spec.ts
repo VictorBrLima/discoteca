@@ -69,3 +69,25 @@ test('a aba Carreira mostra prêmios, participações e o estudo trancado', asyn
   ).toBeVisible()
   expect(semResposta).toEqual([])
 })
+
+// Fase 5: as trilhas de gênero aparecem no Início, mesmo sem nada registrado.
+test('do Início a uma trilha de gênero, começando-a', async ({ page }) => {
+  const semResposta = await trocarRede(page)
+  await page.goto('/')
+
+  const trilhas = page.getByRole('region', { name: 'Trilhas de gênero' })
+  await trilhas.getByRole('link', { name: /^Rock alternativo/ }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Rock alternativo' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Disco da vez' }).getByRole('heading', {
+      name: 'Murmur',
+    }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Começar a trilha' }).click()
+  await expect(page.getByText('Trilha começada')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Trilha começada')).toBeVisible()
+  expect(semResposta).toEqual([])
+})

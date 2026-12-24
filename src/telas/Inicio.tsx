@@ -19,6 +19,7 @@ import { QueroOuvir } from './QueroOuvir'
 import { ColunaDoInicio } from './ColunaDoInicio'
 import { Recomendados } from './Recomendados'
 import { BotaoRegistrarUmaEscuta, RegistrarUmDisco } from './RegistrarUmDisco'
+import { TrilhasNoInicio } from './TrilhasNoInicio'
 import { UltimasResenhas } from './UltimasResenhas'
 
 // Início: com jornada em andamento, "Continue sua jornada" (história 80), a
@@ -97,7 +98,12 @@ export function Inicio() {
     return (
       <>
         {lembrete}
-        <DiscoPorDisco>{fileira('mt-12')}</DiscoPorDisco>
+        <DiscoPorDisco>
+          {fileira('mt-12')}
+          <div className="mt-12">
+            <TrilhasNoInicio />
+          </div>
+        </DiscoPorDisco>
       </>
     )
   const conhecidos = new Set([
@@ -127,6 +133,7 @@ export function Inicio() {
           {fileira('')}
           <UltimasResenhas escutas={escutas} />
           <Recomendados escutas={escutas} conhecidos={conhecidos} />
+          <TrilhasNoInicio />
           {emAndamento.length > 0 && completas.length > 0 && (
             <JornadasCompletas jornadas={completas} />
           )}

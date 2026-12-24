@@ -1,0 +1,226 @@
+{
+  "id": "mpb",
+  "nome": "MPB",
+  "descricao": "Da bossa nova à canção de hoje, passando pela Tropicália, pelo Clube da Esquina e pelo manguebeat.",
+  "fontes": [
+    {
+      "nome": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)",
+      "url": "https://pt.wikipedia.org/wiki/Lista_dos_100_maiores_discos_da_m%C3%BAsica_brasileira_pela_Rolling_Stone_Brasil"
+    },
+    {
+      "nome": "Wikipedia: Música popular brasileira",
+      "url": "https://pt.wikipedia.org/wiki/M%C3%BAsica_popular_brasileira"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "9e4072b4-11c3-3fe6-be4f-4a607bbb94f9",
+      "titulo": "Chega de saudade",
+      "artista": "João Gilberto",
+      "artistaId": "286ec4c2-b5ca-4f85-b331-280a6d73dd14",
+      "data": "1959",
+      "decada": 1950,
+      "subgenero": "Bossa nova",
+      "porque": "A batida de violão de João Gilberto inaugura a bossa nova e muda o jeito de cantar no Brasil.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "f3578417-4c90-3891-a2cf-d1eab06cc084",
+      "titulo": "Os Mutantes",
+      "artista": "Os Mutantes",
+      "artistaId": "a3212186-5da5-4e84-a935-6952b3e14921",
+      "data": "1968-06",
+      "decada": 1960,
+      "subgenero": "Tropicália",
+      "porque": "Rock psicodélico com humor e experimentação: o lado mais livre da Tropicália.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "77547678-06fb-367e-b4f7-07cc201680bc",
+      "titulo": "Caetano Veloso",
+      "artista": "Caetano Veloso",
+      "artistaId": "f07dbc2f-317b-470f-bad4-5f1b0eb6faf1",
+      "data": "1968",
+      "decada": 1960,
+      "subgenero": "Tropicália",
+      "porque": "O disco de \"Tropicália\" e \"Alegria, Alegria\", com arranjos da vanguarda paulista: o manifesto do movimento em canções.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "2df16c69-a343-3c95-a9a9-c9a7c9db2bb7",
+      "titulo": "Gal Costa",
+      "artista": "Gal Costa",
+      "artistaId": "fc63a914-272d-4b95-9221-61adcce6f793",
+      "data": "1969",
+      "decada": 1960,
+      "subgenero": "Tropicália",
+      "porque": "A estreia solo de Gal junta a delicadeza da bossa nova às guitarras da Tropicália.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "5da13507-7e60-3dec-b2e7-0e75dba03997",
+      "titulo": "Construção",
+      "artista": "Chico Buarque",
+      "artistaId": "3a5d1cc7-627e-48ea-aba3-fdd20d782c33",
+      "data": "1971",
+      "decada": 1970,
+      "subgenero": "MPB",
+      "porque": "Letras que driblam a censura e o arranjo de Rogério Duprat na faixa-título, uma das maiores canções brasileiras.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "fbd4a178-0c4a-3979-b626-8f2f3e3e335d",
+      "titulo": "Transa",
+      "artista": "Caetano Veloso",
+      "artistaId": "f07dbc2f-317b-470f-bad4-5f1b0eb6faf1",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "MPB",
+      "porque": "Gravado no exílio em Londres, mistura inglês e português, samba e reggae.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "b29e94e7-0b0b-3a66-ab06-e02f8fa5054f",
+      "titulo": "Clube da Esquina",
+      "artista": "Milton Nascimento",
+      "artistaId": "1bfa27e3-0376-4206-a772-4586e25a64f5",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "Clube da Esquina",
+      "porque": "Milton, Lô Borges e os mineiros criam um som próprio de harmonias abertas e canções coletivas.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "65790705-6d7b-3596-a427-fe5b8ab6481d",
+      "titulo": "Acabou chorare",
+      "artista": "Novos Baianos",
+      "artistaId": "7b543eba-995a-4c30-a37e-f8cac424f167",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "Samba-rock",
+      "porque": "Samba, choro e guitarras elétricas, sob a influência de João Gilberto: o primeiro da lista da Rolling Stone Brasil.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "917bcbb3-77c2-3e0c-9bba-03bde7e3ef50",
+      "titulo": "Secos & Molhados",
+      "artista": "Secos & Molhados",
+      "artistaId": "6840dcbe-3aca-4057-8d16-4799c3730e3a",
+      "data": "1973",
+      "decada": 1970,
+      "subgenero": "MPB",
+      "porque": "Ney Matogrosso, maquiagem e poesia musicada: um fenômeno de vendas em plena ditadura.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "a29259f6-8623-34b8-b7d0-fa6461f31f6b",
+      "titulo": "A Tábua de Esmeralda",
+      "artista": "Jorge Ben",
+      "artistaId": "19499124-36d4-4ccc-b28d-04dde3d2076f",
+      "data": "1974",
+      "decada": 1970,
+      "subgenero": "Samba-rock",
+      "porque": "Alquimia, violão suingado e o samba-rock de Jorge Ben no auge.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "f9520003-6075-310e-b650-bbaa8aaeab4d",
+      "titulo": "Elis & Tom",
+      "artista": "Elis Regina",
+      "artistaId": "e9e85a54-074c-4d29-a886-bcaaa9d44f9f",
+      "data": "1974",
+      "decada": 1970,
+      "subgenero": "Bossa nova",
+      "porque": "O encontro de Elis com Tom Jobim, com \"Águas de Março\" e a bossa nova madura.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "4a58c393-a455-3aa9-8bc1-6641f9873dd9",
+      "titulo": "Cartola",
+      "artista": "Cartola",
+      "artistaId": "7c743881-aed4-47d4-93d5-9fdd6e2904bb",
+      "data": "1974",
+      "decada": 1970,
+      "subgenero": "Samba",
+      "porque": "A estreia em disco, já passados os 60 anos, de um dos maiores compositores do samba.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "b93dc0cd-bbc3-41ef-8c7a-830c18f9d073",
+      "titulo": "Alucinação",
+      "artista": "Belchior",
+      "artistaId": "d51c2d7f-921e-4f24-9fe7-92efc5189708",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "MPB",
+      "porque": "O nordestino na cidade grande, com \"Como Nossos Pais\" e \"Apenas um Rapaz Latino-Americano\".",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "ea6bd901-d661-324d-9fa4-5399e2b61d3c",
+      "titulo": "MM",
+      "artista": "Marisa Monte",
+      "artistaId": "f81f19b9-c76e-43ac-8656-bb56071785fb",
+      "data": "1989",
+      "decada": 1980,
+      "subgenero": "MPB",
+      "porque": "A estreia ao vivo de Marisa, com repertório de samba, rock e MPB, que anuncia uma nova geração.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b09ea0ac-051f-3d7d-b54b-432d1ad5cde6",
+      "titulo": "Da lama ao caos",
+      "artista": "Chico Science & Nação Zumbi",
+      "artistaId": "e3954b21-0d05-45ea-a057-e8cc4c9b1ab5",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Manguebeat",
+      "porque": "Maracatu, rock e hip-hop no Recife: o disco que lança o manguebeat.",
+      "fonte": "Rolling Stone Brasil, 100 maiores discos da música brasileira (2007)"
+    },
+    {
+      "albumId": "df5d92a1-89db-3611-af05-15c9f69bef9c",
+      "titulo": "Tribalistas",
+      "artista": "Tribalistas",
+      "artistaId": "a27207ee-a79e-4887-aa65-e644d2702f5e",
+      "data": "2002-12-17",
+      "decada": 2000,
+      "subgenero": "MPB",
+      "porque": "Marisa Monte, Arnaldo Antunes e Carlinhos Brown num dos discos mais vendidos da década.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "01a74c45-f95f-4104-9d28-aa4075cbfb32",
+      "titulo": "Nó na orelha",
+      "artista": "Criolo",
+      "artistaId": "51af0b6a-083a-4da7-99ee-3a94843269c2",
+      "data": "2011-04-25",
+      "decada": 2010,
+      "subgenero": "Rap e MPB",
+      "porque": "Rap, samba e afrobeat: aproximou o rap da MPB e chegou a um público novo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "03aab5cc-3015-47bf-a7c5-3c37c0265f2b",
+      "titulo": "A mulher do fim do mundo",
+      "artista": "Elza Soares",
+      "artistaId": "a619471e-ee2f-430f-b57b-262f94457559",
+      "data": "2015-10-02",
+      "decada": 2010,
+      "subgenero": "MPB",
+      "porque": "Elza com a vanguarda paulistana, num samba sujo e ruidoso; Grammy Latino de melhor disco de MPB.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6dde86e3-e8f1-4236-b3d8-0845c07dd063",
+      "titulo": "Recomeçar",
+      "artista": "Tim Bernardes",
+      "artistaId": "2afe142b-93af-49f8-a23f-373c02de1ae0",
+      "data": "2017-09-04",
+      "decada": 2010,
+      "subgenero": "MPB",
+      "porque": "A estreia solo do vocalista d’O Terno, de canções íntimas e arranjos orquestrais.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}
