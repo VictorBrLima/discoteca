@@ -98,6 +98,14 @@ export function criarCliente({
       if (guardado && !guardado.vencido)
         return { dado: guardado.dado, vencido: false }
 
+      // Sem internet (Fase 7), não adianta tentar: serve o que estiver
+      // guardado, mesmo vencido, ou falha na hora com o aviso de sem rede.
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const erro = new ErroApi('sem-rede', fonte)
+        if (guardado) return { dado: guardado.dado, vencido: true, erro }
+        throw erro
+      }
+
       const fila = filas[fonte]
       const endereco = identificar(fonte, url)
       const buscar = async () => {

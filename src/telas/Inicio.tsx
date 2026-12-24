@@ -1,7 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
-import { LINK } from '../componentes/estilos'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useBanco } from '../dados/contextoBanco'
@@ -22,6 +20,7 @@ import { QueroOuvir } from './QueroOuvir'
 import { ColunaDoInicio } from './ColunaDoInicio'
 import { Recomendados } from './Recomendados'
 import { BotaoRegistrarUmaEscuta, RegistrarUmDisco } from './RegistrarUmDisco'
+import { LinkDasNovidades } from './novidades/LinkDasNovidades'
 import { TrilhasNoInicio } from './TrilhasNoInicio'
 import { UltimasResenhas } from './UltimasResenhas'
 
@@ -109,10 +108,7 @@ export function Inicio() {
             <TrilhasNoInicio />
           </div>
           <p className="mt-10 text-tinta-suave">
-            O que está em alta e o que acabou de sair:{' '}
-            <Link to="/novidades" className={LINK}>
-              Ver as novidades
-            </Link>
+            O que está em alta e o que acabou de sair: <LinkDasNovidades />
           </p>
         </DiscoPorDisco>
       </>

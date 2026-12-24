@@ -10,7 +10,7 @@ import { formatarData } from '../dominio/datas'
 import { inicioDosLancamentos } from '../dominio/inicio'
 import { artistasDasNovidades } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
-import { LINK } from '../componentes/estilos'
+import { LinkDasNovidades } from './novidades/LinkDasNovidades'
 import { BotaoRegistrarUmaEscuta } from './RegistrarUmDisco'
 
 /** Quantos lançamentos a coluna mostra. */
@@ -51,9 +51,7 @@ export function ColunaDoInicio({
         artistas={seguidos && artistasDasNovidades(seguidos, escutas, jornadas)}
       />
       <p>
-        <Link to="/novidades" className={LINK}>
-          Ver as novidades
-        </Link>
+        <LinkDasNovidades />
       </p>
     </aside>
   )

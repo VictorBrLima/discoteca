@@ -289,7 +289,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   - Os hooks usam `src/api` (dados remotos) e `src/db` (dados do usuário). As leituras do banco usam `useLiveQuery`, do `dexie-react-hooks`.
   - As regras puras ficam em `src/dominio`.
   - As rotas usam `createHashRouter`, do React Router.
-  - O `vite-plugin-pwa`, já instalado, fica desligado até a Fase 7.
+  - O `vite-plugin-pwa`, já instalado, fica desligado até a Fase 7 (ligado na [0036](decisoes/0036-app-instalavel-e-avisos-locais.md)).
 - **Cliente das APIs (F1-2).** Toda chamada externa passa por ele.
   - **Fila do MusicBrainz:**
     - fila única de 1 req/s para todas as chamadas ao MusicBrainz;

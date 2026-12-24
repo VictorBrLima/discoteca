@@ -217,3 +217,22 @@ export function IconeAlerta({ className }: { className?: string }) {
     </Icone>
   )
 }
+
+/** Sem internet: a nuvem cortada por um traço. */
+export function IconeSemRede({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M7 18h10.5a4 4 0 0 0 .9-7.9A6 6 0 0 0 7.2 8.6 4.8 4.8 0 0 0 7 18z" />
+      <path d="M4 4l16 16" />
+    </Icone>
+  )
+}
+
+/** Atualizar ou instalar: a seta para baixo sobre a linha. */
+export function IconeBaixar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14" />
+    </Icone>
+  )
+}

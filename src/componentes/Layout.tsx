@@ -8,6 +8,7 @@ import {
   type Params,
 } from 'react-router'
 import { useAmbiente } from '../contextoAmbiente'
+import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
 import { Busca } from './busca/Busca'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
 import {
@@ -17,6 +18,7 @@ import {
   IconeMusica,
   IconePessoa,
 } from './icones'
+import { FaixasDoApp } from './FaixasDoApp'
 import { Logotipo } from './Logotipo'
 
 // Topo fixo do DESIGN.md, com a busca (F1-5), a Biblioteca (F1-10), Minhas
@@ -42,6 +44,7 @@ export function Layout() {
   const caminho = useCaminhoPercorrido()
   const conteudo = useRef<HTMLElement>(null)
   const primeiraTela = useRef(true)
+  useConferenciaAoAbrir()
 
   // Ao trocar de tela, o foco vai para o título dela: quem usa leitor de tela
   // ouve onde chegou, e o Tab recomeça do conteúdo novo. Na primeira tela o
@@ -87,6 +90,7 @@ export function Layout() {
             </p>
           </div>
         )}
+        <FaixasDoApp />
         <header className="sticky top-0 z-50 border-b border-linha bg-fundo">
           <div className="conteudo flex min-h-[68px] items-center gap-x-4 max-[760px]:flex-wrap gap-y-3 py-3.5">
             <Link

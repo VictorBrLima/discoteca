@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './App.tsx'
 import { ambienteDoModo } from './ambiente.ts'
+import { registrarApp } from './pwa/registrar.ts'
 import { criarRoteador } from './rotas.tsx'
 
 const ambiente = ambienteDoModo(import.meta.env.MODE)
 const roteador = criarRoteador()
+registrarApp()
 
 function desenhar() {
   createRoot(document.getElementById('root')!).render(

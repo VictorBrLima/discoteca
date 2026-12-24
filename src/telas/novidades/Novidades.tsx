@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { AlbumDaBuscaMB } from '../../api/musicbrainz'
 import { useAvisar } from '../../componentes/avisos'
@@ -13,11 +13,17 @@ import { Capa } from '../../componentes/Capa'
 import { Carrossel } from '../../componentes/Carrossel'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { marcarAvisosVistos, useLancamentosAvisados } from '../../dados/avisos'
 import { useJornadas } from '../../dados/consultasDaJornada'
 import { useQueroOuvir } from '../../dados/consultasDaBiblioteca'
 import { useSeguidos } from '../../dados/consultasDosSeguidos'
 import { useBanco, useRegistro } from '../../dados/contextoBanco'
 import { TRILHAS } from '../../dados/trilhas/catalogo'
+import {
+  avisosNaoVistos,
+  textoDosNovos,
+  type AvisoDeLancamento,
+} from '../../dominio/avisos'
 import { formatarData } from '../../dominio/datas'
 import { DIAS_DE_LANCAMENTO } from '../../dominio/inicio'
 import {
@@ -93,6 +99,7 @@ export function Novidades() {
       </p>
       {!lendo && (
         <div className="mt-12 flex flex-col gap-16 max-[760px]:mt-8 max-[760px]:gap-12">
+          <DesdeSuaVisita />
           <EmAlta />
           <Lancamentos artistas={artistas} hoje={hoje} />
           <PorVir artistas={artistas} hoje={hoje} />
@@ -229,6 +236,42 @@ const daBusca = (albuns: readonly AlbumDaBuscaMB[]): AlbumDaLista[] =>
       ? formatarData(a['first-release-date'])
       : undefined,
   }))
+
+// --------------------------------------------- Saiu desde sua última visita
+
+/**
+ * Os discos novos dos artistas seguidos que a pessoa ainda não viu (Fase 7).
+ * A lista fica fixa enquanto a tela está aberta e é marcada como vista.
+ */
+function DesdeSuaVisita() {
+  const banco = useBanco()
+  const avisados = useLancamentosAvisados()
+  const [mostrar, setMostrar] = useState<AvisoDeLancamento[]>()
+  if (avisados !== undefined && mostrar === undefined)
+    setMostrar(avisosNaoVistos(avisados ?? undefined))
+  const quantos = mostrar?.length ?? 0
+  useEffect(() => {
+    if (quantos > 0) void marcarAvisosVistos(banco).catch(() => undefined)
+  }, [banco, quantos])
+  if (!mostrar || quantos === 0) return null
+  return (
+    <Secao
+      titulo="Saiu desde sua última visita"
+      texto={`${textoDosNovos(quantos)} de quem você segue.`}
+    >
+      <CarrosselDeAlbuns
+        anterior="Discos anteriores"
+        proximo="Mais discos"
+        itens={mostrar.map((a) => ({
+          id: a.albumId,
+          titulo: a.titulo,
+          artista: a.artista,
+          meta: formatarData(a.data),
+        }))}
+      />
+    </Secao>
+  )
+}
 
 // --------------------------------------------------------------- Em alta
 
