@@ -104,7 +104,9 @@ $$;
 revoke execute on function public.enviar_registros(text, jsonb) from public, anon;
 grant execute on function public.enviar_registros(text, jsonb) to authenticated;
 
--- Apagar a conta (a versão completa, com a comunidade, está em comunidade.sql).
+-- Apagar a conta. ATENÇÃO: comunidade.sql (Fase 9) troca esta função pela
+-- versão que também apaga a comunidade; se rodar este arquivo de novo, rode
+-- comunidade.sql logo depois.
 -- No PRD, apaga tudo e a conta; no QA e no Dev, só os dados
 -- daquele ambiente, e a conta continua.
 create or replace function public.apagar_conta(p_ambiente text)

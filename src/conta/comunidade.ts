@@ -28,6 +28,20 @@ export function sugerirArroba(base: string): string {
   return limpo.length >= 3 ? limpo : `${limpo}_disco`.slice(0, 20)
 }
 
+/**
+ * A foto vale só se é a do Google (a mesma regra do servidor): um endereço de
+ * outro lugar serviria para rastrear quem abre a página.
+ */
+export function fotoPermitida(
+  foto: string | null | undefined,
+): string | undefined {
+  return foto &&
+    foto.length <= 500 &&
+    /^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(foto)
+    ? foto
+    : undefined
+}
+
 interface BaseDaPublicacao {
   id: string
   autor: Perfil

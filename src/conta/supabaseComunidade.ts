@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Ambiente } from '../ambiente'
 import type { ItemDeLista, RetratoDeAlbum } from '../dados/banco'
 import {
+  fotoPermitida,
   ErroDaComunidade,
   POR_PAGINA_DO_FEED,
   type Perfil,
@@ -128,11 +129,13 @@ export function criarComunidade(
       return data ? perfilDe(data as LinhaDoPerfil) : null
     },
 
-    async criarPerfil({ arroba, nome, foto }) {
+    async criarPerfil({ arroba, nome, foto: original }) {
       const { s, eu } = await cliente()
+      const foto = fotoPermitida(original)
+      // null, e não undefined: o upsert apaga o valor antigo.
       const { error } = await s
         .from('perfis')
-        .upsert({ user_id: eu, arroba, nome, foto })
+        .upsert({ user_id: eu, arroba, nome: nome ?? null, foto: foto ?? null })
       if (error) {
         if (error.code === '23505') throw new ErroDaComunidade('arroba-em-uso')
         falha(error)
@@ -243,42 +246,40 @@ export function criarComunidade(
       if (error) falha(error)
       if (!data) return null
       const perfil = perfilDe(data as LinhaDoPerfil)
-      const contar = (coluna: 'seguidor' | 'seguido') =>
+      // Quem segue quem só os dois veem: os números vêm de uma função.
+      const [numeros, sigo, bloqueio, publicadas] = await Promise.all([
+        s
+          .rpc('numeros_da_pessoa', {
+            p_pessoa: perfil.id,
+            p_ambiente: ambiente,
+          })
+          .maybeSingle(),
         s
           .from('seguindo')
-          .select('*', { count: 'exact', head: true })
-          .eq(coluna, perfil.id)
+          .select('seguido')
+          .eq('seguidor', eu)
+          .eq('seguido', perfil.id)
           .eq('ambiente', ambiente)
-      const [seguidores, seguindo, sigo, bloqueio, publicadas] =
-        await Promise.all([
-          contar('seguido'),
-          contar('seguidor'),
-          s
-            .from('seguindo')
-            .select('seguido')
-            .eq('seguidor', eu)
-            .eq('seguido', perfil.id)
-            .eq('ambiente', ambiente)
-            .maybeSingle(),
-          s
-            .from('bloqueios')
-            .select('bloqueado')
-            .eq('quem', eu)
-            .eq('bloqueado', perfil.id)
-            .maybeSingle(),
-          publicacoes((q) =>
-            q
-              .eq('autor_id', perfil.id)
-              .order('publicado_em', { ascending: false })
-              .limit(50),
-          ),
-        ])
-      for (const r of [seguidores, seguindo, sigo, bloqueio])
-        if (r.error) falha(r.error)
+          .maybeSingle(),
+        s
+          .from('bloqueios')
+          .select('bloqueado')
+          .eq('quem', eu)
+          .eq('bloqueado', perfil.id)
+          .maybeSingle(),
+        publicacoes((q) =>
+          q
+            .eq('autor_id', perfil.id)
+            .order('publicado_em', { ascending: false })
+            .limit(50),
+        ),
+      ])
+      for (const r of [numeros, sigo, bloqueio]) if (r.error) falha(r.error)
+      const n = numeros.data as { seguidores: number; seguindo: number } | null
       return {
         perfil,
-        seguidores: seguidores.count ?? 0,
-        seguindo: seguindo.count ?? 0,
+        seguidores: n?.seguidores ?? 0,
+        seguindo: n?.seguindo ?? 0,
         euSigo: sigo.data !== null,
         bloqueei: bloqueio.data !== null,
         publicacoes: publicadas,
@@ -440,11 +441,12 @@ export function criarComunidade(
       const { s } = await cliente()
       if (!endpoint || !keys?.p256dh || !keys.auth)
         throw new ErroDaComunidade('outro', 'inscrição incompleta')
-      const { error } = await s.from('inscricoes_push').upsert({
-        endpoint,
-        ambiente,
-        p256dh: keys.p256dh,
-        auth: keys.auth,
+      // A função passa para esta conta um aparelho usado antes por outra.
+      const { error } = await s.rpc('inscrever_push', {
+        p_endpoint: endpoint,
+        p_ambiente: ambiente,
+        p_p256dh: keys.p256dh,
+        p_auth: keys.auth,
       })
       if (error) falha(error)
     },

@@ -12,10 +12,13 @@ Data: 24/12/2026. Fase 9 ([fase-9.md](../fase-9.md)). Completa a [0018](0018-con
 - **Push pelo servidor.** Uma Edge Function (`conferir-lancamentos`, Deno) chamada pelo pg_cron via pg_net, de hora em hora, com um segredo no cabeçalho, confere os lançamentos no MusicBrainz (1 consulta por segundo, até 25 artistas por consulta, a mesma identificação do app) e envia com Web Push (VAPID). A chave pública vai no build (`VAPID_PUBLICA`, variável do repositório); a privada e o segredo da tarefa ficam só nos segredos do Supabase e no Vault. Sem a chave no build, o push fica de fora, e a conferência da Fase 7 continua.
 - **A lógica da função fica à parte.** `logica.ts` não importa nada do Deno nem de `src/`, porque a função é publicada sozinha pelo painel; o Vitest do app a testa.
 - **A entrada pela coluna do Início e pelo Perfil.** O topo já tem cinco ícones no celular de 320px; um sexto não cabe. O título do bloco Comunidade no Início leva à página, como a [0032](0032-inicio-em-duas-colunas.md) previa.
+- **O que cada um vê.** Quem segue quem e quem curtiu o quê só aparecem para os envolvidos; as contagens vêm pelas views e por `numeros_da_pessoa()`. As checagens que precisam enxergar os bloqueios do outro lado (seguir, curtir) ficam em funções `security definer` no esquema `privado`, que a API não publica. Bloquear desfaz os seguimentos e as curtidas entre os dois.
+- **Nada do navegador entra cru no servidor.** A foto do perfil só vale se é a do Google; a inscrição do push, só nos serviços de push dos navegadores (no banco e de novo na função, que usa a chave de serviço); os ids de artista, só no formato do MusicBrainz; as notas, só de 0 a 5, uma por pessoa e disco.
 - **Moderação mínima.** Denunciar grava a denúncia; bloquear tira a pessoa da sua vista e desfaz os seguimentos. A revisão das denúncias é feita no painel do Supabase.
 
 ## Limites aceitos
 
 - O Vitest não roda o SQL: as políticas, a view e o pg_cron são validados no QA, depois de rodar `comunidade.sql`.
 - O push depende do navegador: no iPhone, só com o app instalado na tela de início (iOS 16.4 ou mais novo).
-- A busca de pessoas e o feed leem no máximo o que o Supabase devolve por consulta (1.000 linhas); paginar a busca fica para quando houver gente para isso.
+- A função lê o banco de mil em mil linhas e faz no máximo 60 consultas ao MusicBrainz por rodada; com mais artistas que isso, as rodadas se revezam, e um aviso pode atrasar algumas horas. Um lote que falha fica para a hora seguinte.
+- A busca de pessoas traz as 20 primeiras; paginar fica para quando houver gente para isso.

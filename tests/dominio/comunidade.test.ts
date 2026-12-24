@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { FORMATO_DO_ARROBA, sugerirArroba } from '../../src/conta/comunidade'
+import {
+  FORMATO_DO_ARROBA,
+  fotoPermitida,
+  sugerirArroba,
+} from '../../src/conta/comunidade'
 import { bytesDaChave } from '../../src/pwa/push'
 import {
   ARTISTAS_POR_PESSOA,
+  CONSULTAS_POR_RODADA,
   artistasPorPessoa,
+  endpointPermitido,
+  iguaisEmTempoConstante,
+  janelaDeLotes,
   chaveDaPessoa,
   discosDaResposta,
   enderecoDoLote,
@@ -33,11 +41,31 @@ describe('sugerirArroba (Fase 9)', () => {
   })
 })
 
+describe('fotoPermitida (Fase 9)', () => {
+  it('só a foto do Google', () => {
+    const google = 'https://lh3.googleusercontent.com/a/abc=s96-c'
+    expect(fotoPermitida(google)).toBe(google)
+    expect(fotoPermitida('https://rastreio.exemplo.com/a.png')).toBeUndefined()
+    expect(fotoPermitida('http://lh3.googleusercontent.com/a')).toBeUndefined()
+    expect(
+      fotoPermitida('https://lh3.googleusercontent.com.exemplo.com/a'),
+    ).toBeUndefined()
+    expect(fotoPermitida(null)).toBeUndefined()
+  })
+})
+
 describe('bytesDaChave (push)', () => {
   it('lê base64url sem preenchimento', () => {
     expect([...bytesDaChave('AQID_-8')]).toEqual([1, 2, 3, 255, 239])
   })
 })
+
+/** Um id no formato do MusicBrainz a partir de um nome curto. */
+const mbid = (nome: string) =>
+  `${nome.padEnd(8, '0').slice(0, 8)}-0000-4000-8000-000000000000`.replace(
+    /[^0-9a-f-]/g,
+    'a',
+  )
 
 const album = (
   id: string,
@@ -62,19 +90,22 @@ describe('conferir-lancamentos (Edge Function, Fase 9)', () => {
         user_id: 'u1',
         ambiente: 'prd',
         dados: {
-          artistaId: `a${i}`,
+          artistaId: mbid(`${i}`),
           seguidoEm: `2026-01-${String(i + 1).padStart(2, '0')}`,
         },
       })),
-      { user_id: 'u1', ambiente: 'qa', dados: { artistaId: 'q1' } },
+      { user_id: 'u1', ambiente: 'qa', dados: { artistaId: mbid('c1') } },
       { user_id: 'u2', ambiente: 'prd', dados: { semArtista: true } },
+      // Fora do formato do MusicBrainz: entraria na busca como texto.
+      { user_id: 'u3', ambiente: 'prd', dados: { artistaId: 'x) OR (y' } },
     ]
     const grupos = artistasPorPessoa(linhas)
     const prd = grupos.get(chaveDaPessoa('u1', 'prd'))!
     expect(prd).toHaveLength(ARTISTAS_POR_PESSOA)
-    expect(prd[0]).toBe(`a${ARTISTAS_POR_PESSOA + 1}`)
-    expect(grupos.get(chaveDaPessoa('u1', 'qa'))).toEqual(['q1'])
+    expect(prd[0]).toBe(mbid(`${ARTISTAS_POR_PESSOA + 1}`))
+    expect(grupos.get(chaveDaPessoa('u1', 'qa'))).toEqual([mbid('c1')])
     expect(grupos.has(chaveDaPessoa('u2', 'prd'))).toBe(false)
+    expect(grupos.has(chaveDaPessoa('u3', 'prd'))).toBe(false)
   })
 
   it('lotes, dias e a busca do MusicBrainz', () => {
@@ -139,5 +170,50 @@ describe('conferir-lancamentos (Edge Function, Fase 9)', () => {
     expect(inscricaoVencida(404)).toBe(true)
     expect(inscricaoVencida(500)).toBe(false)
     expect(inscricaoVencida(undefined)).toBe(false)
+  })
+
+  it('uma rodada grande anda em janelas, hora a hora', () => {
+    const muitos = Array.from(
+      { length: CONSULTAS_POR_RODADA * 2 + 5 },
+      (_, i) => i,
+    )
+    expect(janelaDeLotes([1, 2, 3], 7)).toEqual([1, 2, 3])
+    expect(janelaDeLotes(muitos, 0)[0]).toBe(0)
+    expect(janelaDeLotes(muitos, 1)[0]).toBe(CONSULTAS_POR_RODADA)
+    expect(janelaDeLotes(muitos, 2)).toEqual([
+      CONSULTAS_POR_RODADA * 2,
+      CONSULTAS_POR_RODADA * 2 + 1,
+      CONSULTAS_POR_RODADA * 2 + 2,
+      CONSULTAS_POR_RODADA * 2 + 3,
+      CONSULTAS_POR_RODADA * 2 + 4,
+    ])
+    expect(janelaDeLotes(muitos, 3)[0]).toBe(0)
+  })
+
+  it('só envia aos serviços de push dos navegadores', () => {
+    expect(endpointPermitido('https://fcm.googleapis.com/fcm/send/abc')).toBe(
+      true,
+    )
+    expect(
+      endpointPermitido('https://updates.push.services.mozilla.com/wpush/v2/x'),
+    ).toBe(true)
+    expect(endpointPermitido('https://web.push.apple.com/QAB')).toBe(true)
+    expect(
+      endpointPermitido('https://wns2-par02p.notify.windows.com/w/?token=x'),
+    ).toBe(true)
+    expect(endpointPermitido('http://fcm.googleapis.com/x')).toBe(false)
+    expect(endpointPermitido('https://fcm.googleapis.com:8443/x')).toBe(false)
+    expect(endpointPermitido('https://169.254.169.254/latest')).toBe(false)
+    expect(endpointPermitido('https://fcm.googleapis.com.exemplo.com/x')).toBe(
+      false,
+    )
+    expect(endpointPermitido('não é endereço')).toBe(false)
+  })
+
+  it('compara o segredo inteiro', () => {
+    expect(iguaisEmTempoConstante('abc', 'abc')).toBe(true)
+    expect(iguaisEmTempoConstante('abc', 'abd')).toBe(false)
+    expect(iguaisEmTempoConstante('abc', 'abcd')).toBe(false)
+    expect(iguaisEmTempoConstante('', 'a')).toBe(false)
   })
 })

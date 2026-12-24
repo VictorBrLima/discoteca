@@ -9,6 +9,14 @@ export const DIAS_DE_AVISO = 14
 export const ARTISTAS_POR_PESSOA = 25
 /** Quantos artistas cabem numa consulta ao MusicBrainz. */
 export const ARTISTAS_POR_CONSULTA = 25
+/**
+ * Quantas consultas cabem numa rodada (uma por segundo, abaixo do tempo da
+ * função); além disso, as rodadas seguintes conferem o resto, em rodízio.
+ */
+export const CONSULTAS_POR_RODADA = 60
+
+/** O id de artista do MusicBrainz: os seguidos vêm do navegador, sem outra checagem. */
+const MBID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i
 
 export interface Inscricao {
   endpoint: string
@@ -55,7 +63,8 @@ export function artistasPorPessoa(
 ): Map<string, string[]> {
   const grupos = new Map<string, { id: string; em: string }[]>()
   for (const { user_id, ambiente, dados } of linhas) {
-    if (typeof dados.artistaId !== 'string') continue
+    if (typeof dados.artistaId !== 'string' || !MBID.test(dados.artistaId))
+      continue
     const chave = chaveDaPessoa(user_id, ambiente)
     const lista = grupos.get(chave) ?? []
     lista.push({
@@ -168,3 +177,47 @@ export function textoDoPush(novos: readonly Disco[]): {
 /** O serviço de push respondeu que a inscrição não vale mais. */
 export const inscricaoVencida = (status: number | undefined) =>
   status === 404 || status === 410
+
+/**
+ * As consultas desta rodada: todas, se cabem; se não, uma janela que anda a
+ * cada hora, para todo mundo ser conferido em algumas horas.
+ */
+export function janelaDeLotes<T>(todos: readonly T[], hora: number): T[] {
+  if (todos.length <= CONSULTAS_POR_RODADA) return [...todos]
+  const voltas = Math.ceil(todos.length / CONSULTAS_POR_RODADA)
+  const inicio = (hora % voltas) * CONSULTAS_POR_RODADA
+  return todos.slice(inicio, inicio + CONSULTAS_POR_RODADA)
+}
+
+const SERVICOS_DE_PUSH = [
+  /^fcm\.googleapis\.com$/,
+  /^updates\.push\.services\.mozilla\.com$/,
+  /^([a-z0-9-]+\.)*push\.apple\.com$/,
+  /^([a-z0-9-]+\.)*notify\.windows\.com$/,
+]
+
+/** Só os serviços de push dos navegadores (a mesma regra do banco). */
+export function endpointPermitido(endpoint: string): boolean {
+  try {
+    const u = new URL(endpoint)
+    return (
+      u.protocol === 'https:' &&
+      u.port === '' &&
+      !u.username &&
+      !u.password &&
+      SERVICOS_DE_PUSH.some((h) => h.test(u.hostname))
+    )
+  } catch {
+    return false
+  }
+}
+
+/** Compara o segredo sem dizer, pelo tempo, quanto dele acertou. */
+export function iguaisEmTempoConstante(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a)
+  const y = new TextEncoder().encode(b)
+  let diferenca = x.length ^ y.length
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    diferenca |= (x[i] ?? 0) ^ (y[i] ?? 0)
+  return diferenca === 0
+}
