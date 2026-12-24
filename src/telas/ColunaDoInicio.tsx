@@ -5,9 +5,12 @@ import { Capa } from '../componentes/Capa'
 import { Iniciais } from '../componentes/Iniciais'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
 import type { Escuta } from '../dados/banco'
+import { useSeguidos } from '../dados/consultasDosSeguidos'
 import { formatarData } from '../dominio/datas'
-import { artistasDosLancamentos, inicioDosLancamentos } from '../dominio/inicio'
+import { inicioDosLancamentos } from '../dominio/inicio'
+import { artistasDasNovidades } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
+import { LINK } from '../componentes/estilos'
 import { BotaoRegistrarUmaEscuta } from './RegistrarUmDisco'
 
 /** Quantos lançamentos a coluna mostra. */
@@ -32,6 +35,7 @@ export function ColunaDoInicio({
   aoRegistrar: () => void
 }) {
   const coluna = useColunaFixa()
+  const seguidos = useSeguidos()
   return (
     <aside
       ref={coluna}
@@ -43,7 +47,14 @@ export function ColunaDoInicio({
         <BotaoRegistrarUmaEscuta aoTocar={aoRegistrar} />
       </div>
       <EmAlta />
-      <Lancamentos artistas={artistasDosLancamentos(escutas, jornadas)} />
+      <Lancamentos
+        artistas={seguidos && artistasDasNovidades(seguidos, escutas, jornadas)}
+      />
+      <p>
+        <Link to="/novidades" className={LINK}>
+          Ver as novidades
+        </Link>
+      </p>
     </aside>
   )
 }
@@ -167,7 +178,8 @@ function EmAlta() {
   )
 }
 
-function Lancamentos({ artistas }: { artistas: readonly string[] }) {
+/** `artistas` fica indefinido enquanto os seguidos são lidos. */
+function Lancamentos({ artistas }: { artistas?: readonly string[] }) {
   const { musicbrainz } = useFontesDaBusca()
   // O dia fica fixo enquanto a tela está aberta: a chave da consulta não muda.
   const [hoje] = useState(() => hojeLocal(new Date()))
@@ -175,25 +187,27 @@ function Lancamentos({ artistas }: { artistas: readonly string[] }) {
   const consulta = useQuery({
     queryKey: ['lancamentos', artistas, desde],
     queryFn: ({ signal }) =>
-      musicbrainz.lancamentosDosArtistas(artistas, desde, hoje, { signal }),
-    enabled: artistas.length > 0,
+      musicbrainz.lancamentosDosArtistas(artistas ?? [], desde, hoje, {
+        signal,
+      }),
+    enabled: !!artistas?.length,
     staleTime: Infinity,
   })
   const albuns = consulta.data?.dado.slice(0, LANCAMENTOS)
   return (
     <Bloco
       titulo="Lançamentos dos seus artistas"
-      nota="Álbuns dos últimos quatro meses de quem você ouviu ou segue numa jornada."
+      nota="Álbuns dos últimos quatro meses de quem você segue, ouviu ou acompanha numa jornada."
     >
-      {artistas.length === 0 ? (
+      {artistas?.length === 0 ? (
         <p className="mt-3 text-sm text-tinta-suave">
-          Ouça um disco e os álbuns novos do artista aparecem aqui.
+          Siga um artista ou ouça um disco e os álbuns novos aparecem aqui.
         </p>
       ) : consulta.isError ? (
         <p className="mt-3 text-sm text-tinta-suave">
           Não deu para ver os lançamentos agora.
         </p>
-      ) : !albuns ? (
+      ) : !artistas || !albuns ? (
         <p className="mt-3 text-sm text-tinta-suave">Carregando…</p>
       ) : albuns.length === 0 ? (
         <p className="mt-3 text-sm text-tinta-suave">

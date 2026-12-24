@@ -2,12 +2,16 @@
 # /discoteca/qa/, juntos, no GitHub Pages (decisão 0001).
 # Um push em qualquer um dos dois branches gera os dois builds de novo,
 # porque o GitHub Pages publica o site inteiro de uma vez.
+# Todo dia, às 6h de Brasília, publica de novo com o Em alta por país do dia
+# (decisão 0035).
 name: Publicar
 
 on:
   push:
     branches: [main, qa]
   workflow_dispatch:
+  schedule:
+    - cron: '0 9 * * *'
 
 permissions:
   contents: read
@@ -60,6 +64,23 @@ jobs:
           mkdir -p site/qa
           cp -r prd/dist/. site/
           cp -r qa/dist/. site/qa/
+
+      # O arquivo publicado antes fica como reserva: um push ou uma geração
+      # que falha não apagam o Em alta por país do site.
+      - name: Guardar o Em alta por país publicado
+        run: |
+          mkdir -p site/dados site/qa/dados
+          curl -fsSL https://victorbrlima.github.io/discoteca/dados/em-alta.json -o site/dados/em-alta.json || rm -f site/dados/em-alta.json
+          cp site/dados/em-alta.json site/qa/dados/em-alta.json 2>/dev/null || true
+
+      # Só no horário diário e no disparo manual: lê o ranking da Apple Music
+      # e acha os álbuns no MusicBrainz. O script só grava no fim, então uma
+      # falha deixa o arquivo de reserva.
+      - name: Gerar o Em alta por país
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 25
+        run: node qa/scripts/gerar-em-alta.mjs site/dados/em-alta.json site/qa/dados/em-alta.json
 
       - uses: actions/configure-pages@v6
 

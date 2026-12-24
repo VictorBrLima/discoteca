@@ -154,6 +154,7 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
   },
   configuracoes: { chave: texto },
   rankings: { artistaId: id, ordem: lista(id), alteradoEm: instante },
+  seguidos: { artistaId: id, nome: texto, seguidoEm: instante },
   trilhas: {
     trilhaId: id,
     escondidos: lista(id),
@@ -181,10 +182,11 @@ const CHAVES: Partial<Record<NomeDaTabela, string>> = {
   configuracoes: 'chave',
   rankings: 'artistaId',
   trilhas: 'trilhaId',
+  seguidos: 'artistaId',
 }
 
 /** As tabelas que um backup mais antigo pode não ter. */
-const OPCIONAIS: readonly NomeDaTabela[] = ['rankings', 'trilhas']
+const OPCIONAIS: readonly NomeDaTabela[] = ['rankings', 'trilhas', 'seguidos']
 
 const NAO_E_BACKUP =
   'Este arquivo não é um backup da Discoteca. Escolha um arquivo .json exportado por aqui.'
@@ -240,8 +242,8 @@ export function lerBackup(conteudo: string): Backup {
     throw new BackupInvalido(
       'O backup tem dados que este app não conhece. Seus dados não mudaram.',
     )
-  // Um backup de antes das Fases 4 e 5 não tem os rankings nem as trilhas:
-  // valem como vazios.
+  // Um backup de antes das Fases 4 a 6 não tem os rankings, as trilhas nem
+  // os seguidos: valem como vazios.
   for (const nome of OPCIONAIS) dados[nome] ??= []
   for (const nome of TABELAS) conferirTabela(nome, dados[nome])
   return lido as unknown as Backup

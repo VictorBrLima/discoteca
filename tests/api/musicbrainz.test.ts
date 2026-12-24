@@ -293,6 +293,57 @@ describe('busca no MusicBrainz (F1-5)', () => {
     expect(dado.map((a) => a.id)).toEqual(['novo', 'antigo'])
   })
 
+  it('os lançamentos de um país juntam as páginas antes de ordenar (Fase 6)', async () => {
+    const pedidos: URL[] = []
+    const edicao = (id: string, date: string, secundario = false) => ({
+      id: `r-${id}`,
+      score: 100,
+      date,
+      'release-group': {
+        id,
+        title: id,
+        'primary-type': 'Album',
+        'secondary-types': secundario ? ['Live'] : [],
+      },
+    })
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', ({ request }) => {
+        const url = new URL(request.url)
+        pedidos.push(url)
+        return HttpResponse.json(
+          url.searchParams.get('offset') === '0'
+            ? {
+                count: 150,
+                releases: [
+                  edicao('meio', '2026-12-10'),
+                  edicao('vivo', '2026-12-20', true),
+                ],
+              }
+            : {
+                count: 150,
+                releases: [
+                  edicao('novo', '2026-12-21'),
+                  edicao('meio', '2026-12-10'),
+                ],
+              },
+        )
+      }),
+    )
+    const { dado } = await mb.lancamentosNoPais(
+      'BR',
+      '2026-11-23',
+      '2026-12-23',
+    )
+    expect(pedidos.map((p) => p.searchParams.get('offset'))).toEqual([
+      '0',
+      '100',
+    ])
+    expect(pedidos[0].searchParams.get('query')).toBe(
+      'country:BR AND date:[2026-11-23 TO 2026-12-23] AND primarytype:album AND status:official',
+    )
+    expect(dado.map((a) => a.id)).toEqual(['novo', 'meio'])
+  })
+
   it('a busca de álbuns também escapa a sintaxe', async () => {
     const pedidos = servirBusca('release-group', { 'release-groups': [] })
 

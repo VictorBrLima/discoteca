@@ -175,6 +175,13 @@ export interface TrilhaGuardada {
   alteradoEm: string
 }
 
+/** Um artista seguido (Fase 6): os lançamentos dele aparecem nas Novidades. */
+export interface ArtistaSeguido {
+  artistaId: string
+  nome: string
+  seguidoEm: string
+}
+
 /**
  * As tabelas, na ordem da fase-1.md, mais as das fases seguintes (rankings,
  * versão 2); o backup exporta todas.
@@ -193,6 +200,7 @@ export const TABELAS = [
   'configuracoes',
   'rankings',
   'trilhas',
+  'seguidos',
 ] as const
 
 export type NomeDaTabela = (typeof TABELAS)[number]
@@ -211,6 +219,7 @@ export class BancoDoUsuario extends Dexie {
   configuracoes!: EntityTable<Configuracao, 'chave'>
   rankings!: EntityTable<Ranking, 'artistaId'>
   trilhas!: EntityTable<TrilhaGuardada, 'trilhaId'>
+  seguidos!: EntityTable<ArtistaSeguido, 'artistaId'>
 
   constructor(nome: string) {
     super(nome)
@@ -233,5 +242,7 @@ export class BancoDoUsuario extends Dexie {
     this.version(2).stores({ rankings: 'artistaId' })
     // Fase 5: as trilhas de gênero começadas (decisão 0034).
     this.version(3).stores({ trilhas: 'trilhaId' })
+    // Fase 6: os artistas seguidos (decisão 0035).
+    this.version(4).stores({ seguidos: 'artistaId' })
   }
 }

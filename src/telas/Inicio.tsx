@@ -1,11 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { LINK } from '../componentes/estilos'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useBanco } from '../dados/contextoBanco'
 import { useLembreteDeBackup } from '../dados/useLembreteDeBackup'
 import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
 import { useJornadas } from '../dados/consultasDaJornada'
+import { useSeguidos } from '../dados/consultasDosSeguidos'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
 import { BuscarUmArtista } from './BuscarUmArtista'
@@ -48,6 +51,7 @@ export function Inicio() {
   useTituloDaPagina()
   const jornadas = useJornadas()
   const queroOuvir = useQueroOuvir()
+  const seguidos = useSeguidos()
   const lembrar = useLembreteDeBackup()
   const banco = useBanco()
   const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
@@ -58,6 +62,7 @@ export function Inicio() {
     jornadas === undefined ||
     queroOuvir === undefined ||
     lembrar === undefined ||
+    seguidos === undefined ||
     escutas === undefined
 
   // O Layout leva o foco ao título quando a tela abre. Se o banco ainda estava
@@ -103,12 +108,19 @@ export function Inicio() {
           <div className="mt-12">
             <TrilhasNoInicio />
           </div>
+          <p className="mt-10 text-tinta-suave">
+            O que está em alta e o que acabou de sair:{' '}
+            <Link to="/novidades" className={LINK}>
+              Ver as novidades
+            </Link>
+          </p>
         </DiscoPorDisco>
       </>
     )
   const conhecidos = new Set([
     ...escutas.map((e) => e.retrato.artistaId),
     ...jornadas.map((j) => j.artistaId),
+    ...seguidos.map((s) => s.artistaId),
     ...queroOuvir.map((item) =>
       item.tipo === 'disco' ? item.retrato.artistaId : item.artistaId,
     ),

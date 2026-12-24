@@ -52,6 +52,8 @@ function resposta({ hostname, pathname, searchParams }: URL) {
           : '{"release-group-count":588,"release-groups":[]}'
       return PAGINAS.get(searchParams.get('offset') ?? '0')
     case 'release':
+      // Os lançamentos de cada país (Fase 6) buscam por texto.
+      if (searchParams.has('query')) return '{"count":0,"releases":[]}'
       return gravada('musicbrainz/edicoes-ok-computer.json')
     case 'artist/a74b1b7f-71a5-4011-9441-d0b5e4122711':
       return gravada('musicbrainz/artista-radiohead.json')

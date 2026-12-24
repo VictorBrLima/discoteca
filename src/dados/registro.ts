@@ -152,6 +152,11 @@ export interface Registro {
     nome: string,
     faixas: readonly FaixaParaGuardar[],
   ): Promise<{ lista: Lista; desfazer: Desfazer }>
+  /** Segue ou deixa de seguir o artista (Fase 6). */
+  alternarSeguir(
+    artistaId: string,
+    nome: string,
+  ): Promise<{ seguindo: boolean; desfazer: Desfazer }>
   /** Começa a trilha de gênero; uma que já existe fica como está. */
   comecarTrilha(trilhaId: string): Promise<void>
   /** Apaga só a trilha; escutas, notas e ♥ ficam. */
@@ -760,6 +765,28 @@ export function criarRegistro(
           await itensLista.bulkDelete([...ids])
         })
       return { lista, desfazer }
+    },
+
+    async alternarSeguir(artistaId, nome) {
+      const { seguidos } = banco
+      const antes = await banco.transaction('rw', seguidos, async () => {
+        const atual = await seguidos.get(artistaId)
+        if (atual) await seguidos.delete(artistaId)
+        else
+          await seguidos.add({
+            artistaId,
+            nome,
+            seguidoEm: agora().toISOString(),
+          })
+        return atual
+      })
+      garantirPersistencia()
+      const desfazer = () =>
+        banco.transaction('rw', seguidos, async () => {
+          if (antes) await seguidos.put(antes)
+          else await seguidos.delete(artistaId)
+        })
+      return { seguindo: !antes, desfazer }
     },
 
     async comecarTrilha(trilhaId) {

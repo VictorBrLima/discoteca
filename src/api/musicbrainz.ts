@@ -168,6 +168,22 @@ export interface AlbumDaBuscaMB {
   }>
 }
 
+/** Uma edição da busca por país e data (`release?query=country:…`). */
+interface PaginaDeEdicoesDaBusca {
+  count?: number
+  releases?: Array<{
+    score: number
+    date?: string
+    'artist-credit'?: AlbumDaBuscaMB['artist-credit']
+    'release-group'?: {
+      id: string
+      title: string
+      'primary-type'?: string | null
+      'secondary-types'?: string[]
+    }
+  }>
+}
+
 /** Um álbum pelo MBID (`release-group/<id>?inc=artist-credits`). */
 export type AlbumMB = Omit<AlbumDaBuscaMB, 'score'> & {
   disambiguation?: string
@@ -215,6 +231,8 @@ const LIMITE_DA_BUSCA = 25
 const LIMITE_DE_GRAVACOES = 100
 /** O máximo da busca do MusicBrainz: os lançamentos filtram depois (F1-16). */
 const LIMITE_DOS_LANCAMENTOS = 100
+/** Quantas páginas de edições os lançamentos de um país juntam. */
+const PAGINAS_DO_PAIS = 3
 /** Sem isto, as gravações piratas ao vivo tomam todas as vagas. */
 const SO_OFICIAIS = '+status:official -comment:live'
 /**
@@ -401,6 +419,78 @@ export function criarMusicBrainz(cliente: Cliente) {
               ),
             ),
       })
+    },
+
+    /**
+     * Os álbuns com edição no país entre `desde` e `ate` (Fase 6), um por
+     * release group, sem ao vivo, coletâneas e remixes, na ordem das datas:
+     * o mais novo primeiro, ou o mais próximo primeiro no Por vir.
+     */
+    async lancamentosNoPais(
+      pais: string,
+      desde: string,
+      ate: string,
+      opcoes: Opcoes & { porVir?: boolean } = {},
+    ): Promise<Resultado<AlbumDaBuscaMB[]>> {
+      const { porVir = false, ...resto } = opcoes
+      // A busca devolve até 100 edições por vez, na ordem da relevância, e
+      // não pela data: junta algumas páginas antes de ordenar.
+      const paginas: Resultado<{ total: number; albuns: AlbumDaBuscaMB[] }>[] =
+        []
+      for (
+        let offset = 0;
+        paginas.length < PAGINAS_DO_PAIS &&
+        (paginas.length === 0 || offset < paginas[0].dado.total);
+        offset += LIMITE_DOS_LANCAMENTOS
+      )
+        paginas.push(
+          await cliente.obter({
+            ...resto,
+            fonte: 'MusicBrainz',
+            tipo: 'novidades',
+            url: endereco('release', {
+              query: `country:${pais} AND date:[${desde} TO ${ate}] AND primarytype:album AND status:official`,
+              limit: String(LIMITE_DOS_LANCAMENTOS),
+              offset: String(offset),
+            }),
+            resumir: (resposta) => {
+              const pagina = resposta as PaginaDeEdicoesDaBusca
+              return {
+                total: pagina.count ?? 0,
+                albuns: (pagina.releases ?? []).flatMap((r) => {
+                  const g = r['release-group']
+                  return !g || g['secondary-types']?.length
+                    ? []
+                    : [
+                        {
+                          id: g.id,
+                          title: g.title,
+                          score: r.score,
+                          'primary-type': g['primary-type'],
+                          'first-release-date': r.date,
+                          'artist-credit': r['artist-credit'],
+                        },
+                      ]
+                }),
+              }
+            },
+          }),
+        )
+      const vistos = new Set<string>()
+      const albuns = paginas
+        .flatMap((p) => p.dado.albuns)
+        .filter((a) => !vistos.has(a.id) && vistos.add(a.id))
+        .sort((a, b) => {
+          const ordem = (a['first-release-date'] ?? '').localeCompare(
+            b['first-release-date'] ?? '',
+          )
+          return porVir ? ordem : -ordem
+        })
+      return {
+        dado: albuns,
+        vencido: paginas.some((p) => p.vencido),
+        erro: paginas.find((p) => p.erro)?.erro,
+      }
     },
 
     /**

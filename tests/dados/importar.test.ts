@@ -80,6 +80,11 @@ async function encher() {
     ordem: ['d1', 'd2'],
     alteradoEm: '2026-12-01T12:00:00.000Z',
   })
+  await banco.seguidos.put({
+    artistaId: 'a1',
+    nome: 'Radiohead',
+    seguidoEm: '2026-12-01T12:00:00.000Z',
+  })
   await banco.trilhas.put({
     trilhaId: 'mpb',
     escondidos: ['d3'],
@@ -149,6 +154,15 @@ describe('importarBackup (histórias 85 e 86)', () => {
     delete antigo.dados.trilhas
     const lido = lerBackup(JSON.stringify(antigo))
     expect(lido.dados.trilhas).toEqual([])
+  })
+
+  it('um backup de antes da Fase 6, sem seguidos, continua válido', async () => {
+    await encher()
+    const { conteudo } = await exportarBackup(banco)
+    const antigo = JSON.parse(conteudo)
+    delete antigo.dados.seguidos
+    const lido = lerBackup(JSON.stringify(antigo))
+    expect(lido.dados.seguidos).toEqual([])
   })
 
   it('exportar e importar, ida e volta: tudo igual', async () => {
