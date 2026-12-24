@@ -10,6 +10,8 @@ import {
 import { AvisoDeArmazenamento } from './componentes/AvisoDeArmazenamento'
 import { ProvedorDeAvisos } from './componentes/ProvedorDeAvisos'
 import { criarClienteDeConsultas } from './consultas'
+import { PortaoDaConta } from './conta/ContextoConta'
+import type { ServicoDeConta } from './conta/tipos'
 import { BancoDoUsuario } from './dados/banco'
 import { ContextoBanco, ContextoRegistro } from './dados/contextoBanco'
 import { criarRegistro } from './dados/registro'
@@ -23,9 +25,14 @@ interface Props {
   busca?: FontesDaBusca
   /** O banco do usuário; os testes passam um com nome próprio. */
   banco?: BancoDoUsuario
+  /**
+   * A conta (Fase 8): sem ela, o app fica só com o navegador, como nos
+   * testes e no Dev sem servidor configurado.
+   */
+  conta?: ServicoDeConta | null
 }
 
-export function App({ ambiente, roteador, busca, banco }: Props) {
+export function App({ ambiente, roteador, busca, banco, conta }: Props) {
   // Um cliente por app montado; nos testes, cada render começa do zero.
   const [consultas] = useState(criarClienteDeConsultas)
   const buscaPadrao = useFontesDaBusca()
@@ -42,7 +49,9 @@ export function App({ ambiente, roteador, busca, banco }: Props) {
           <ContextoBusca value={busca ?? buscaPadrao}>
             <QueryClientProvider client={consultas}>
               <ProvedorDeAvisos>
-                <RouterProvider router={roteador} />
+                <PortaoDaConta servico={conta}>
+                  <RouterProvider router={roteador} />
+                </PortaoDaConta>
                 <AvisoDeArmazenamento />
               </ProvedorDeAvisos>
             </QueryClientProvider>

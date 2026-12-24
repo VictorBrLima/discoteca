@@ -6,6 +6,7 @@ import { Artista } from './telas/artista/Artista'
 import { Diario } from './telas/diario/Diario'
 import { Biblioteca } from './telas/biblioteca/Biblioteca'
 import { Configuracoes } from './telas/Configuracoes'
+import { BoasVindas } from './telas/conta/BoasVindas'
 import { Inicio } from './telas/Inicio'
 import { Lista } from './telas/musicas/Lista'
 import { MinhasMusicas } from './telas/musicas/MinhasMusicas'
@@ -69,6 +70,7 @@ export function criarRoteador() {
         },
         { path: 'novidades', Component: Novidades },
         { path: 'configuracoes', Component: Configuracoes },
+        { path: 'boas-vindas', Component: BoasVindas },
         { path: '*', Component: NaoEncontrada },
       ],
     },

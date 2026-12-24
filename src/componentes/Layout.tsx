@@ -9,6 +9,7 @@ import {
 } from 'react-router'
 import { useAmbiente } from '../contextoAmbiente'
 import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
+import { useBoasVindasDepoisDoCadastro } from '../telas/conta/useBoasVindas'
 import { Busca } from './busca/Busca'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
 import {
@@ -18,6 +19,7 @@ import {
   IconeMusica,
   IconePessoa,
 } from './icones'
+import { FaixaQA } from './FaixaQA'
 import { FaixasDoApp } from './FaixasDoApp'
 import { Logotipo } from './Logotipo'
 
@@ -45,6 +47,7 @@ export function Layout() {
   const conteudo = useRef<HTMLElement>(null)
   const primeiraTela = useRef(true)
   useConferenciaAoAbrir()
+  useBoasVindasDepoisDoCadastro()
 
   // Ao trocar de tela, o foco vai para o título dela: quem usa leitor de tela
   // ouve onde chegou, e o Tab recomeça do conteúdo novo. Na primeira tela o
@@ -71,25 +74,7 @@ export function Layout() {
         >
           Pular para o conteúdo
         </a>
-        {faixaQA && (
-          <div className="border-b border-cobalto bg-faixa-qa">
-            <p className="conteudo flex items-center gap-3 py-2.5 tipo-pequeno">
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
-                className="size-5 flex-none fill-none stroke-destaque"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M9 3h6M10 3v6l-5 9.5A1.6 1.6 0 0 0 6.4 21h11.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3M7.5 15h9" />
-              </svg>
-              QA: ambiente de testes. Os dados daqui não se misturam com os
-              reais.
-            </p>
-          </div>
-        )}
+        <FaixaQA />
         <FaixasDoApp />
         <header className="sticky top-0 z-50 border-b border-linha bg-fundo">
           <div className="conteudo flex min-h-[68px] items-center gap-x-4 max-[760px]:flex-wrap gap-y-3 py-3.5">

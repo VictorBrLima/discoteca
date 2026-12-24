@@ -5,6 +5,8 @@
 // separa os dados de cada um (decisões 0001 e 0011).
 
 export interface Ambiente {
+  /** Separa os dados de cada ambiente no servidor da conta (decisão 0037). */
+  nome: 'dev' | 'qa' | 'prd'
   /** Caminho em que o site é publicado. */
   base: string
   /** Nome do banco Dexie com os dados do usuário. */
@@ -17,18 +19,21 @@ export interface Ambiente {
 
 const ambientes: Record<string, Ambiente> = {
   development: {
+    nome: 'dev',
     base: '/',
     bancoUsuario: 'discoteca-dev',
     bancoCache: 'discoteca-dev-cache',
     faixaQA: false,
   },
   qa: {
+    nome: 'qa',
     base: '/discoteca/qa/',
     bancoUsuario: 'discoteca-qa',
     bancoCache: 'discoteca-qa-cache',
     faixaQA: true,
   },
   production: {
+    nome: 'prd',
     base: '/discoteca/',
     bancoUsuario: 'discoteca',
     bancoCache: 'discoteca-cache',

@@ -6,6 +6,7 @@ import { Capa } from '../../componentes/Capa'
 import { Iniciais } from '../../componentes/Iniciais'
 import { Vazio } from '../../componentes/Vazio'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { useConta } from '../../conta/useConta'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import type { Escuta, RetratoDeAlbum } from '../../dados/banco'
 import { useBiblioteca, useQueroOuvir } from '../../dados/consultasDaBiblioteca'
@@ -73,6 +74,7 @@ export function Perfil() {
       >
         Seu perfil
       </h1>
+      <QuemE />
       {dados &&
         biblioteca &&
         jornadas &&
@@ -505,5 +507,31 @@ function OQueQuerOuvir({
         </>
       )}
     </Secao>
+  )
+}
+
+/** O nome e a foto da conta (Fase 8); sem conta, nada. */
+function QuemE() {
+  const conta = useConta()
+  if (!conta) return null
+  const { nome, email, foto } = conta.usuario
+  return (
+    <p className="mt-4 flex items-center gap-3 tipo-rotulo">
+      {foto ? (
+        <img
+          src={foto}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="size-10 flex-none rounded-full bg-superficie object-cover"
+        />
+      ) : (
+        <Iniciais
+          texto={nome ?? email ?? '?'}
+          redondo
+          className="size-10 flex-none"
+        />
+      )}
+      <span className="min-w-0 break-words">{nome ?? email}</span>
+    </p>
   )
 }

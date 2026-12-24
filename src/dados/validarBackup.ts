@@ -187,6 +187,8 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
     ),
   }),
   notificarLancamentos: (v) => typeof v === 'boolean',
+  sincronizacao: objeto({ conta: id, recebidoAte: opcional(texto) }),
+  boasVindas: (v) => v === true,
 }
 
 const CHAVES: Partial<Record<NomeDaTabela, string>> = {
