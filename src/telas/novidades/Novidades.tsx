@@ -7,6 +7,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { AlbumDaBuscaMB } from '../../api/musicbrainz'
+import { Esqueleto } from '../../componentes/Esqueleto'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
@@ -183,6 +184,26 @@ function Estado({ children }: { children: ReactNode }) {
   return <p className="text-tinta-suave">{children}</p>
 }
 
+/** São três na tela: capas, e não três discos girando ao mesmo tempo. */
+function EsqueletoDoCarrossel() {
+  return (
+    <>
+      <p role="status" className="sr-only">
+        Carregando os discos…
+      </p>
+      <ul aria-hidden="true" className="flex gap-5 overflow-hidden">
+        {Array.from({ length: 8 }, (_, i) => (
+          <li key={i} className="w-36 flex-none">
+            <Esqueleto className="aspect-square" />
+            <Esqueleto className="mt-3 h-4 w-3/4" />
+            <Esqueleto className="mt-2 h-3.5 w-1/2" />
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
 function CarrosselDeAlbuns({
   itens,
   anterior,
@@ -356,7 +377,7 @@ function EmAlta() {
     conteudo = mundo.isError ? (
       <Estado>Não deu para ver o que está em alta agora.</Estado>
     ) : !albuns ? (
-      <Estado>Carregando…</Estado>
+      <EsqueletoDoCarrossel />
     ) : albuns.length === 0 ? (
       <Estado>A lista da semana ainda não saiu.</Estado>
     ) : (
@@ -381,7 +402,7 @@ function EmAlta() {
         O ranking por país de hoje ainda não está disponível. Tente mais tarde.
       </Estado>
     ) : !paises.data ? (
-      <Estado>Carregando…</Estado>
+      <EsqueletoDoCarrossel />
     ) : !pais || pais.albuns.length === 0 ? (
       <Estado>O ranking {no} não veio hoje.</Estado>
     ) : (
@@ -504,7 +525,7 @@ function ListaDoRecorte({
       ) : consulta.isError ? (
         <Estado>Não deu para buscar no MusicBrainz agora.</Estado>
       ) : !consulta.data ? (
-        <Estado>Carregando…</Estado>
+        <EsqueletoDoCarrossel />
       ) : consulta.data.length === 0 ? (
         <Estado>{vazio}</Estado>
       ) : (

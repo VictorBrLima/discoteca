@@ -16,17 +16,28 @@ import { useFontesDaBusca } from './busca/fontes'
 export function useEdicaoDoAlbum(
   disco: { id: string; data?: string | null },
   pedida?: string | null,
+  /** Falso segura o pedido, para outro passar na frente na fila. */
+  ativa = true,
 ) {
   const { musicbrainz } = useFontesDaBusca()
   const consulta = useQuery({
     queryKey: ['edicoes', disco.id],
     queryFn: ({ signal }) => musicbrainz.edicoes(disco.id, { signal }),
+    enabled: ativa,
   })
   const escolhas = useEscolhasDoAlbum(disco.id)
   if (!consulta.data || !escolhas) return { consulta, lido: undefined }
 
   const id = pedida ?? escolhas.edicaoPreferida
-  const album = edicoesDoAlbum(consulta.data.dado, disco.data, id)
+  // O disco pode ter aberto só com o ano (decisão 0055): as edições trazem a
+  // data inteira, e a original não muda quando ele chega.
+  const daResposta =
+    consulta.data.dado[0]?.['release-group']?.['first-release-date']
+  const data =
+    (daResposta?.length ?? 0) > (disco.data?.length ?? 0)
+      ? daResposta
+      : disco.data
+  const album = edicoesDoAlbum(consulta.data.dado, data, id)
   const exibida = edicaoExibida(album, id)
   const escolherPara = (opcao: OpcaoDeEdicao) =>
     escolherLinkDoBotao({

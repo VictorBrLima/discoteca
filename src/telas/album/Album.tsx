@@ -7,18 +7,23 @@ import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
 import { ComPontos } from '../../componentes/ComPontos'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { Esqueleto } from '../../componentes/Esqueleto'
 import { IconeCoracao, IconeReticencias } from '../../componentes/icones'
 import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
 import type { EscutaAberta } from '../../componentes/RegistrarEscuta'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
+import {
+  consultaDoAlbum,
+  useAlbumConhecido,
+} from '../../componentes/useConhecido'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import { TelaSemResposta } from '../../componentes/TelaSemResposta'
 import { Voltar } from '../../componentes/Voltar'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { useJornada } from '../../dados/consultasDaJornada'
-import { useRetratoGuardado } from '../../dados/consultasDoNome'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
@@ -44,11 +49,16 @@ export function Album() {
 
 function PaginaDoAlbum({ id }: { id: string }) {
   const { musicbrainz } = useFontesDaBusca()
+  // O que a Discoteca já sabe abre a página na hora (decisão 0055), e o disco
+  // do MusicBrainz só completa: as edições e as faixas passam na frente dele.
+  const conhecido = useAlbumConhecido(id)
+  const pronto = conhecido !== undefined
   const consulta = useQuery({
-    queryKey: ['album', id],
-    queryFn: ({ signal }) => musicbrainz.album(id, { signal }),
+    ...consultaDoAlbum(musicbrainz, id, conhecido ? 'baixa' : 'alta'),
+    enabled: pronto,
   })
-  const album = consulta.data?.dado
+  const lido = consulta.data?.dado
+  const album = lido ?? conhecido ?? undefined
   const naoExiste =
     consulta.error instanceof ErroApi && consulta.error.status === 404
   useTituloDaPagina(naoExiste ? 'Álbum não encontrado' : album?.title)
@@ -60,9 +70,9 @@ function PaginaDoAlbum({ id }: { id: string }) {
   // disco de vários artistas, ele pode ter vindo da página de outro deles, e
   // só abrir o disco não pode mudar em qual média a nota entra.
   useEffect(() => {
-    if (album?.['artist-credit']?.length !== 1) return
-    registro.atualizarRetratos([retratoDoAlbum(id, album)]).catch(() => {})
-  }, [registro, id, album])
+    if (lido?.['artist-credit']?.length !== 1) return
+    registro.atualizarRetratos([retratoDoAlbum(id, lido)]).catch(() => {})
+  }, [registro, id, lido])
 
   if (naoExiste)
     return (
@@ -74,10 +84,11 @@ function PaginaDoAlbum({ id }: { id: string }) {
       </div>
     )
 
-  if (consulta.error instanceof ErroApi)
+  // Com o disco já na tela, a falha fica com as faixas, que dizem o que houve
+  // e tentam de novo; trocar a página perderia uma resenha pela metade.
+  if (consulta.error instanceof ErroApi && !album)
     return (
-      <AlbumSemResposta
-        id={id}
+      <TelaSemResposta
         erro={consulta.error}
         aoTentarDeNovo={() => void consulta.refetch()}
       />
@@ -85,7 +96,13 @@ function PaginaDoAlbum({ id }: { id: string }) {
 
   return (
     <>
-      <CabecalhoDoAlbum id={id} album={album} aoAbrirEscuta={setAberta} />
+      <CabecalhoDoAlbum
+        id={id}
+        album={album}
+        pronto={pronto}
+        aoAbrirEscuta={setAberta}
+      />
+      {!album && <EsqueletoDoRegistro />}
       {album && (
         <RegistroDoAlbum
           retrato={retratoDoAlbum(id, album)}
@@ -98,30 +115,22 @@ function PaginaDoAlbum({ id }: { id: string }) {
   )
 }
 
-/** Sem o MusicBrainz: o Voltar e o título que a Discoteca já guardou. */
-function AlbumSemResposta({
-  id,
-  erro,
-  aoTentarDeNovo,
-}: {
-  id: string
-  erro: ErroApi
-  aoTentarDeNovo: () => void
-}) {
-  const retrato = useRetratoGuardado(id)
-  useTituloDaPagina(retrato?.titulo)
+/** Sua escuta e as faixas, enquanto nem o título se sabe. */
+function EsqueletoDoRegistro() {
   return (
-    <TelaSemResposta
-      titulo={retrato?.titulo}
-      detalhe={retrato?.artista}
-      acima={
-        retrato
-          ? { para: `/artista/${retrato.artistaId}`, nome: retrato.artista }
-          : undefined
-      }
-      erro={erro}
-      aoTentarDeNovo={aoTentarDeNovo}
-    />
+    <div className="conteudo grid grid-cols-[minmax(0,1fr)_minmax(320px,400px)] gap-x-10 gap-y-12 pt-8 max-[1180px]:grid-cols-[minmax(0,1fr)] max-[760px]:pt-6">
+      <div aria-hidden="true" className="grid content-start gap-4">
+        <Esqueleto className="mb-4 h-5 w-48" />
+        <Esqueleto className="h-5 w-24" />
+        <Esqueleto className="h-9 w-60" />
+        <Esqueleto className="h-3.5 w-4/5 max-w-[26rem]" />
+        <Esqueleto className="h-11 w-44" />
+      </div>
+      <EscolhendoODisco
+        texto="Carregando o disco…"
+        className="content-start pt-6"
+      />
+    </div>
   )
 }
 
@@ -130,7 +139,8 @@ function resumoDoAlbum(album: AlbumMB, exibida?: OpcaoDeEdicao | null) {
   const data = album['first-release-date']
   const faixas = exibida ? contarFaixas(exibida.edicao) : null
   return [
-    nomeDoTipo(tipoDeLancamento(album)),
+    // Sem o MusicBrainz, nem sempre se sabe o tipo.
+    album['primary-type'] !== undefined && nomeDoTipo(tipoDeLancamento(album)),
     // Só com o ano, o número grande ao lado já diz tudo.
     data && data.length > 4 && `lançado em ${formatarData(data)}`,
     faixas !== null && (faixas === 1 ? '1 faixa' : `${faixas} faixas`),
@@ -146,10 +156,13 @@ const TITULO_LONGO = 24
 function CabecalhoDoAlbum({
   id,
   album,
+  pronto,
   aoAbrirEscuta,
 }: {
   id: string
   album?: AlbumMB
+  /** Já se leu o que a Discoteca sabe do disco. */
+  pronto: boolean
   aoAbrirEscuta: (escuta: EscutaAberta) => void
 }) {
   const creditos = album?.['artist-credit'] ?? []
@@ -163,7 +176,7 @@ function CabecalhoDoAlbum({
     data: album['first-release-date'],
   }
   const ano = anoDe(disco?.data)
-  const { lido } = useEdicaoDoAlbum({ id, data: disco?.data }, pedida)
+  const { lido } = useEdicaoDoAlbum({ id, data: disco?.data }, pedida, pronto)
   // No celular, a edição e o link ficam atrás do "···" (decisão 0052). Já
   // vêm abertos quando importam: outra edição na tela, ou nenhum link.
   const [mostrar, setMostrar] = useState<boolean>()
@@ -187,7 +200,7 @@ function CabecalhoDoAlbum({
       }
     >
       <div
-        className={`conteudo grid grid-rows-[auto_auto_1fr] items-start gap-x-12 gap-y-5 pt-4 pb-9 ${jornada ? 'grid-cols-[300px_minmax(0,1fr)_260px]' : 'grid-cols-[300px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[240px_minmax(0,1fr)] max-[760px]:grid-rows-none max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:pb-6 max-[340px]:grid-cols-[96px_minmax(0,1fr)]`}
+        className={`conteudo grid grid-rows-[auto_auto_1fr] items-start gap-x-12 gap-y-5 pt-4 pb-9 ${jornada ? 'grid-cols-[300px_minmax(0,1fr)_260px]' : 'grid-cols-[300px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[240px_minmax(0,1fr)] max-[760px]:grid-rows-none max-[760px]:grid-cols-[clamp(120px,34vw,160px)_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:pb-6 max-[340px]:grid-cols-[96px_minmax(0,1fr)]`}
       >
         <div className="min-w-0 max-[760px]:col-span-full max-[760px]:flex max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-3">
           <Voltar
@@ -224,7 +237,7 @@ function CabecalhoDoAlbum({
             />
           )}
           {!album && (
-            <div className="aspect-square w-full rounded-[2px] bg-superficie" />
+            <Esqueleto className="aspect-square w-full rounded-[2px]" />
           )}
         </div>
         <div className="col-start-2 row-start-2 min-w-0">
@@ -233,8 +246,20 @@ function CabecalhoDoAlbum({
             tabIndex={-1}
             className={`${!album || album.title.length > TITULO_LONGO ? 'tipo-display-compacto' : 'tipo-display'} -mt-[0.03em] -ml-[0.03em] break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
           >
-            {album?.title ?? 'Carregando…'}
+            {album?.title ?? (
+              <>
+                <span className="sr-only">Carregando…</span>
+                <Esqueleto className="h-[0.9em] w-4/5 max-w-[7em]" />
+              </>
+            )}
           </h1>
+          {!album && (
+            <>
+              <Esqueleto className="mt-4 h-5 w-32" />
+              <Esqueleto className="mt-4 h-9 w-20" />
+              <Esqueleto className="mt-3 h-4 w-3/5 max-w-64" />
+            </>
+          )}
           {album && (
             <p className="mt-3 tipo-titulo">
               {/* Cada artista do crédito leva à página dele. */}

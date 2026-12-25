@@ -1,5 +1,6 @@
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { Artigo } from '../../componentes/Artigo'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { idDaAba } from './abas'
@@ -34,9 +35,7 @@ export function Biografia({ mbid, artista }: Props) {
     )
   else if (consulta.data === undefined)
     conteudo = (
-      <p role="status" className="text-tinta-suave">
-        Carregando a biografia…
-      </p>
+      <EscolhendoODisco texto="Carregando a biografia…" className="py-10" />
     )
   else if (consulta.data === null)
     conteudo = (

@@ -1,8 +1,12 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Capa } from '../../componentes/Capa'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { Esqueleto } from '../../componentes/Esqueleto'
+import { useAdiantarDiscos } from '../../componentes/useAdiantarDiscos'
 import { SituacaoComNota } from '../../componentes/SituacaoComNota'
 import { useJornada } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
@@ -14,7 +18,11 @@ import { useDiscografia } from './useDiscografia'
 
 interface Props {
   mbid: string
+  /** O nome chega antes do resto (decisão 0055). */
+  nome?: string
   artista?: ArtistaMB
+  /** No lugar da Ficha, quando o MusicBrainz não a respondeu. */
+  aviso?: ReactNode
 }
 
 /**
@@ -23,14 +31,33 @@ interface Props {
  * originais em grade de capas; à direita, a Ficha e os links. Até 1180px, a
  * Ficha desce.
  */
-export function VisaoGeral({ mbid, artista }: Props) {
+export function VisaoGeral({ mbid, nome, artista, aviso }: Props) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-12 max-[1180px]:grid-cols-1">
       <div className="flex min-w-0 flex-col gap-12">
-        <JornadaNaVisaoGeral mbid={mbid} nome={artista?.name} />
-        <DiscosDeEstudio mbid={mbid} nome={artista?.name} />
+        <JornadaNaVisaoGeral mbid={mbid} nome={nome} />
+        <DiscosDeEstudio mbid={mbid} nome={nome} />
       </div>
-      {artista && <FichaDoArtista artista={artista} />}
+      {artista ? (
+        <FichaDoArtista artista={artista} />
+      ) : (
+        aviso || <EsqueletoDaFicha />
+      )}
+    </div>
+  )
+}
+
+/** Do tamanho da Ficha, para ela não empurrar nada ao chegar. */
+function EsqueletoDaFicha() {
+  return (
+    <div aria-hidden="true" className="grid gap-5 rounded-md bg-superficie p-6">
+      <Esqueleto className="h-5 w-20" />
+      {[0, 1, 2, 3].map((i) => (
+        <span key={i} className="flex justify-between gap-6">
+          <Esqueleto className="h-4 w-20" />
+          <Esqueleto className="h-4 w-28" />
+        </span>
+      ))}
     </div>
   )
 }
@@ -42,7 +69,15 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
   const consulta = useDiscografia(mbid)
   const estudio = consulta.data?.discos.filter((d) => d.tipo === 'estudio')
   const doUsuario = useRegistroDosDiscos(estudio?.map((d) => d.id) ?? [])
-  const daVez = useJornada(mbid)?.proximo?.id
+  const proximo = useJornada(mbid)?.proximo
+  const daVez = proximo?.id
+  // O próximo da jornada primeiro, e os outros na ordem da grade.
+  useAdiantarDiscos(
+    estudio && [
+      ...(proximo ? [proximo] : []),
+      ...estudio.filter((d) => d.id !== daVez),
+    ],
+  )
 
   return (
     <section aria-labelledby="discos-de-estudio" className="min-w-0">
@@ -57,19 +92,21 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
           aoTentarDeNovo={() => void consulta.refetch()}
         />
       ) : !estudio ? (
-        <>
-          <p role="status" className="sr-only">
-            Carregando os discos…
-          </p>
+        <div className="relative">
           <ul aria-hidden="true" className={GRADE}>
             {Array.from({ length: 6 }, (_, i) => (
-              <li key={i}>
-                <div className="aspect-square rounded-[2px] bg-superficie" />
-                <div className="mt-2.5 h-4 w-3/4 rounded-sm bg-superficie" />
+              <li key={i} className={i > 3 ? 'max-[760px]:hidden' : ''}>
+                <Esqueleto className="aspect-square rounded-[2px]" />
+                <Esqueleto className="mt-3 h-4 w-3/4" />
+                <Esqueleto className="mt-2 h-3.5 w-1/3" />
               </li>
             ))}
           </ul>
-        </>
+          <EscolhendoODisco
+            texto="Carregando os discos…"
+            className="absolute inset-x-0 top-0 mx-auto w-fit rounded-md bg-fundo px-6 py-5"
+          />
+        </div>
       ) : estudio.length === 0 ? (
         <div className="max-w-[60ch]">
           <p>

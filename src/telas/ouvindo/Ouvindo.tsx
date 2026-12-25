@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
@@ -56,11 +57,7 @@ export function Ouvindo() {
       />
     )
   if (!album)
-    return (
-      <p role="status" className="text-tinta-suave">
-        Carregando o disco…
-      </p>
-    )
+    return <EscolhendoODisco texto="Carregando o disco…" className="py-16" />
   return <Disco key={id} id={id} album={album} />
 }
 

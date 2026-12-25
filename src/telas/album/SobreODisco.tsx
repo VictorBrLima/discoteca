@@ -3,6 +3,7 @@
 
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
+import { EsqueletoDeTexto } from '../../componentes/Esqueleto'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { LINK } from '../../componentes/estilos'
 import { comecoDaParte } from '../../dominio/estudo'
@@ -20,11 +21,7 @@ export function SobreODisco({ disco }: { disco: DiscoDoEstudo }) {
       />
     )
   else if (consulta.data === undefined)
-    conteudo = (
-      <p role="status" className="text-tinta-suave">
-        Buscando o estudo…
-      </p>
-    )
+    conteudo = <EsqueletoDeTexto texto="Buscando o estudo…" />
   else if (consulta.data === null)
     conteudo = (
       <p className="text-tinta-suave">
