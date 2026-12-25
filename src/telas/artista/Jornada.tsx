@@ -143,26 +143,30 @@ export function Jornada({ mbid, nome }: Props) {
   if (jornada === undefined) return null
   if (jornada !== null)
     return (
-      <div className="flex max-w-[64rem] flex-col gap-12">
-        {jornada.proximo ? (
-          <DiscoDaVez
+      // O modo fica ao lado, com o topo na linha do disco da vez (decisão
+      // 0050); até 1180px, desce para o fim.
+      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-12 max-[1180px]:grid-cols-1">
+        <div className="flex min-w-0 flex-col gap-12">
+          {jornada.proximo ? (
+            <DiscoDaVez
+              jornada={jornada}
+              disco={jornada.proximo}
+              titulo={titulo}
+            />
+          ) : (
+            <JornadaCompleta jornada={jornada} titulo={titulo} />
+          )}
+          {/* Servem para provar o estilo; no fim da jornada, já foi provado. */}
+          {jornada.proximo && <PrimeirasImpressoes mbid={mbid} />}
+          <LinhaDoTempo
             jornada={jornada}
-            disco={jornada.proximo}
-            titulo={titulo}
+            aoPular={() => tituloDoModo.current?.focus()}
           />
-        ) : (
-          <JornadaCompleta jornada={jornada} titulo={titulo} />
-        )}
-        {/* Servem para provar o estilo; no fim da jornada, já foi provado. */}
-        {jornada.proximo && <PrimeirasImpressoes mbid={mbid} />}
-        <LinhaDoTempo
-          jornada={jornada}
-          aoPular={() => tituloDoModo.current?.focus()}
-        />
+          {!jornada.proximo && jornada.ouvidos > 0 && (
+            <VoceCompletou jornada={jornada} />
+          )}
+        </div>
         <ModoDaJornada jornada={jornada} titulo={tituloDoModo} />
-        {!jornada.proximo && jornada.ouvidos > 0 && (
-          <VoceCompletou jornada={jornada} />
-        )}
       </div>
     )
   return (
