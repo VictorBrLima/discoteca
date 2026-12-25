@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { Barras, CartaoDoGrafico, type Dado } from '../../componentes/Graficos'
 import { LINK } from '../../componentes/estilos'
 import type { Escuta } from '../../dados/banco'
+import { nomeDoGenero } from '../../dominio/generos'
 import {
   contar,
   decadas,
@@ -44,7 +45,7 @@ export function Generos({ escutas }: { escutas: Escuta[] }) {
   const { generos, lidos } = useGenerosDosArtistas(artistas)
   const dados: Dado[] = generosFavoritos(artistas, generos).map((g) => ({
     chave: g.nome,
-    rotulo: g.nome,
+    rotulo: nomeDoGenero(g.nome),
     valor: Math.round(g.peso * 10) / 10,
     valorEmTexto: `peso ${g.peso.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`,
   }))
@@ -86,7 +87,7 @@ export function TempoOuvido({ escutas }: { escutas: Escuta[] }) {
       </p>
       <p role="status" className="mt-3 min-h-6 text-sm text-tinta-suave">
         {faltam > 0
-          ? `Calculando: faltam ${contar(faltam, 'disco', 'discos')} de ${discos.length}.`
+          ? `${discos.length - faltam} de ${contar(discos.length, 'disco', 'discos')}.`
           : [
               semDuracao > 0 &&
                 `${contar(semDuracao, 'disco ficou', 'discos ficaram')} de fora: o MusicBrainz não tem a duração.`,

@@ -45,15 +45,17 @@ export function useDiscosLiberados(
   }, [banco, chave])
 }
 
-export async function revelarCritica(
+/** Guarda a revelação; o Desfazer tranca de novo. */
+async function revelar(
   banco: BancoDoUsuario,
-  albumId: string,
-): Promise<void> {
-  await banco.revelacoes.put({
-    alvo: alvoDoDisco(albumId),
-    criadoEm: new Date().toISOString(),
-  })
+  alvo: string,
+): Promise<() => Promise<void>> {
+  await banco.revelacoes.put({ alvo, criadoEm: new Date().toISOString() })
+  return () => banco.revelacoes.delete(alvo)
 }
+
+export const revelarCritica = (banco: BancoDoUsuario, albumId: string) =>
+  revelar(banco, alvoDoDisco(albumId))
 
 export async function guardarSempreMostrar(
   banco: BancoDoUsuario,
@@ -73,12 +75,5 @@ export function useEstudoRevelado(mbid: string): boolean | undefined {
   )
 }
 
-export async function revelarEstudo(
-  banco: BancoDoUsuario,
-  mbid: string,
-): Promise<void> {
-  await banco.revelacoes.put({
-    alvo: alvoDoEstudo(mbid),
-    criadoEm: new Date().toISOString(),
-  })
-}
+export const revelarEstudo = (banco: BancoDoUsuario, mbid: string) =>
+  revelar(banco, alvoDoEstudo(mbid))

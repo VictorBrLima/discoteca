@@ -90,7 +90,7 @@ export function Novidades() {
       ])
 
   return (
-    <div className="conteudo pt-12 max-[760px]:pt-8">
+    <div>
       <h1
         id="novidades-titulo"
         tabIndex={-1}

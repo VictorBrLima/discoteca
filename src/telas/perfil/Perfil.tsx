@@ -13,6 +13,7 @@ import { useBiblioteca, useQueroOuvir } from '../../dados/consultasDaBiblioteca'
 import { useJornadas, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useBanco } from '../../dados/contextoBanco'
 import { formatarData } from '../../dominio/datas'
+import { nomeDoGenero } from '../../dominio/generos'
 import { contar } from '../../dominio/numeros'
 import {
   artistasFavoritos,
@@ -26,7 +27,7 @@ import {
   type ArtistaFavorito,
   type ArtistaOuvido,
 } from '../../dominio/perfil'
-import { comData, textoDaNota } from '../../dominio/registro'
+import { comData, textoDaMedia } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
@@ -305,8 +306,8 @@ function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
                   {f.nome}
                 </Link>
                 <span className="block text-sm text-tinta-suave">
-                  Média {textoDaNota(Math.round(f.media * 2) / 2)} ·{' '}
-                  {f.discosOuvidos} discos ouvidos
+                  Média {textoDaMedia(f.media)} · {f.discosOuvidos} discos
+                  ouvidos
                 </span>
               </span>
             </li>
@@ -360,7 +361,7 @@ function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
               className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-center gap-4 max-[480px]:grid-cols-[minmax(0,1fr)] max-[480px]:gap-1.5"
             >
               <span className="font-semibold break-words first-letter:uppercase">
-                {g.nome}
+                {nomeDoGenero(g.nome)}
                 <span className="sr-only">
                   : {Math.round(g.relativo * 100)}% do primeiro
                 </span>

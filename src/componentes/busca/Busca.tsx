@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -91,6 +92,27 @@ export function Busca() {
     aba,
     usada,
   )
+
+  // A barra leva à busca de qualquer tela, menos enquanto se escreve ou com um
+  // diálogo aberto.
+  useEffect(() => {
+    function teclar(evento: globalThis.KeyboardEvent) {
+      if (evento.key !== '/' || evento.defaultPrevented) return
+      if (evento.ctrlKey || evento.metaKey || evento.altKey) return
+      if (document.querySelector('dialog[open]')) return
+      const alvo = evento.target
+      if (
+        alvo instanceof HTMLElement &&
+        (alvo.isContentEditable || alvo.closest('input, textarea, select'))
+      )
+        return
+      evento.preventDefault()
+      campo.current?.focus()
+      campo.current?.select()
+    }
+    document.addEventListener('keydown', teclar)
+    return () => document.removeEventListener('keydown', teclar)
+  }, [])
 
   const idDaLinha = (i: number) => `${id}-linha-${i}`
   const temTexto = texto.trim() !== ''
@@ -206,6 +228,7 @@ export function Busca() {
         aria-activedescendant={
           mostrarLista && ativa >= 0 ? idDaLinha(ativa) : undefined
         }
+        aria-keyshortcuts="/"
         placeholder="Buscar artistas, álbuns e músicas"
         autoComplete="off"
         spellCheck={false}
@@ -221,8 +244,16 @@ export function Busca() {
           setAberto(true)
         }}
         onKeyDown={aoTeclarNoCampo}
-        className="h-10 w-full rounded-md border border-contorno bg-superficie pr-3.5 pl-10 text-tinta placeholder:text-tinta-suave focus:border-destaque [&::-webkit-search-cancel-button]:hidden"
+        className="peer h-10 w-full rounded-md border border-contorno bg-superficie pr-3.5 pl-10 text-tinta placeholder:text-tinta-suave focus:border-destaque [&::-webkit-search-cancel-button]:hidden"
       />
+
+      {/* O atalho, só com o campo vazio e onde há teclado. */}
+      <kbd
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded-sm border border-contorno/60 px-1.5 font-sans text-xs leading-5 text-tinta-suave min-[1181px]:pointer-fine:peer-placeholder-shown:block peer-focus:hidden!"
+      >
+        /
+      </kbd>
 
       {aberto && (
         <div className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[1100px]:left-0 max-[1100px]:right-auto max-[760px]:right-0 max-[760px]:w-auto">

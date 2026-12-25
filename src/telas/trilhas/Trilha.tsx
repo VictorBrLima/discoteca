@@ -366,7 +366,7 @@ function DiscoDaVez({
         <p className="mt-3 max-w-[60ch] max-[760px]:hidden">{disco.porque}</p>
       </div>
       <div className="flex flex-col gap-4 max-[760px]:col-span-full">
-        <p className="max-w-[60ch] min-[761px]:hidden">{disco.porque}</p>
+        <p className="max-w-[60ch] min-[760px]:hidden">{disco.porque}</p>
         <div className="flex flex-wrap items-start gap-3">
           <OuvirNoSpotify
             disco={{

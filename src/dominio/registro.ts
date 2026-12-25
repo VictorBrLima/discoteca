@@ -157,6 +157,14 @@ export function textoDaNota(nota: number): string {
   return nota.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
 }
 
+/** Uma média, sempre com uma casa: "4,0". */
+export function textoDaMedia(media: number): string {
+  return media.toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+}
+
 /** "3,5 de 5 estrelas", "0 de 5 estrelas" ou "Sem nota": o nome das estrelas. */
 export function textoDasEstrelas(nota: Nota | undefined): string {
   return nota === undefined ? 'Sem nota' : `${textoDaNota(nota)} de 5 estrelas`

@@ -6,16 +6,23 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <meta
-      name="theme-color"
-      content="#16130f"
-      media="(prefers-color-scheme: dark)"
-    />
-    <meta
-      name="theme-color"
-      content="#f2efe8"
-      media="(prefers-color-scheme: light)"
-    />
+    <meta name="theme-color" content="#16130f" />
+    <script>
+      // O tema antes da primeira pintura; src/tema.ts cuida do resto.
+      ;(function () {
+        var tema = null
+        try {
+          tema = localStorage.getItem('discoteca-tema')
+        } catch (e) {}
+        if (tema !== 'claro' && tema !== 'escuro')
+          tema = matchMedia('(prefers-color-scheme: light)').matches
+            ? 'claro'
+            : 'escuro'
+        document.documentElement.dataset.tema = tema
+        if (tema === 'claro')
+          document.querySelector('meta[name="theme-color"]').content = '#f2efe8'
+      })()
+    </script>
     <title>Discoteca</title>
   </head>
   <body>

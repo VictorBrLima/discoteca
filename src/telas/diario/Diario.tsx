@@ -23,7 +23,7 @@ import {
   mesesDoDiario,
   type EscutaDoDiario,
 } from '../../dominio/diario'
-import { comData, textoDaNota } from '../../dominio/registro'
+import { comData, textoDaMedia, textoDaNota } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { SemData } from '../SemData'
 import { BuscarUmArtista } from '../BuscarUmArtista'
@@ -238,7 +238,7 @@ function SuasNotas({
         {[
           media === null
             ? 'Nenhuma escuta com nota'
-            : `Média ${media.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}`,
+            : `Média ${textoDaMedia(media)}`,
           media !== null && semNota > 0 && `${semNota} sem nota`,
         ]
           .filter(Boolean)

@@ -3,7 +3,6 @@ import { Fragment, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
-import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
@@ -15,9 +14,11 @@ import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
 import type { EscutaAberta } from '../../componentes/RegistrarEscuta'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
+import { TelaSemResposta } from '../../componentes/TelaSemResposta'
 import { Voltar } from '../../componentes/Voltar'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { useJornada } from '../../dados/consultasDaJornada'
+import { useRetratoGuardado } from '../../dados/consultasDoNome'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
@@ -75,13 +76,11 @@ function PaginaDoAlbum({ id }: { id: string }) {
 
   if (consulta.error instanceof ErroApi)
     return (
-      <div className="conteudo pt-12 max-[760px]:pt-8">
-        <AvisoErro
-          erro={consulta.error}
-          temDado={false}
-          aoTentarDeNovo={() => void consulta.refetch()}
-        />
-      </div>
+      <AlbumSemResposta
+        id={id}
+        erro={consulta.error}
+        aoTentarDeNovo={() => void consulta.refetch()}
+      />
     )
 
   return (
@@ -96,6 +95,33 @@ function PaginaDoAlbum({ id }: { id: string }) {
         />
       )}
     </>
+  )
+}
+
+/** Sem o MusicBrainz: o Voltar e o título que a Discoteca já guardou. */
+function AlbumSemResposta({
+  id,
+  erro,
+  aoTentarDeNovo,
+}: {
+  id: string
+  erro: ErroApi
+  aoTentarDeNovo: () => void
+}) {
+  const retrato = useRetratoGuardado(id)
+  useTituloDaPagina(retrato?.titulo)
+  return (
+    <TelaSemResposta
+      titulo={retrato?.titulo}
+      detalhe={retrato?.artista}
+      acima={
+        retrato
+          ? { para: `/artista/${retrato.artistaId}`, nome: retrato.artista }
+          : undefined
+      }
+      erro={erro}
+      aoTentarDeNovo={aoTentarDeNovo}
+    />
   )
 }
 
@@ -181,7 +207,7 @@ function CabecalhoDoAlbum({
               aria-controls="album-edicao album-link"
               aria-label="Edição e link do Spotify"
               onClick={() => setMostrar(!mostrarEdicao)}
-              className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[761px]:hidden ${mostrarEdicao ? 'bg-superficie' : ''}`}
+              className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[760px]:hidden ${mostrarEdicao ? 'bg-superficie' : ''}`}
             >
               <IconeReticencias />
             </button>
@@ -205,7 +231,7 @@ function CabecalhoDoAlbum({
           <h1
             id="album-titulo"
             tabIndex={-1}
-            className={`${(album?.title.length ?? 0) > TITULO_LONGO ? 'tipo-display-compacto' : 'tipo-display'} -mt-[0.03em] -ml-[0.03em] break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
+            className={`${!album || album.title.length > TITULO_LONGO ? 'tipo-display-compacto' : 'tipo-display'} -mt-[0.03em] -ml-[0.03em] break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
           >
             {album?.title ?? 'Carregando…'}
           </h1>

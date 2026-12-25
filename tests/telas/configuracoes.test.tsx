@@ -75,6 +75,20 @@ describe('Configurações (F1-7, história 84)', () => {
     ).toBeInTheDocument()
   })
 
+  it('o tema segue o aparelho até a pessoa escolher outro (decisão 0053)', async () => {
+    const usuario = abrirApp()
+    const opcao = (name: string) => screen.findByRole('radio', { name })
+    expect(await opcao('Do aparelho')).toBeChecked()
+
+    await usuario.click(await opcao('Claro'))
+    expect(await opcao('Claro')).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-tema', 'claro')
+    expect(localStorage.getItem('discoteca-tema')).toBe('claro')
+
+    await usuario.click(await opcao('Do aparelho'))
+    expect(localStorage.getItem('discoteca-tema')).toBeNull()
+  })
+
   it('o topo leva às Configurações', async () => {
     const usuario = abrirApp('#/')
 

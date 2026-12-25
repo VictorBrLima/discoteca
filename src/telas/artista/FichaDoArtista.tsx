@@ -8,6 +8,7 @@ import {
   type LinkDoArtista,
 } from '../../dominio/artista'
 import { formatarData } from '../../dominio/datas'
+import { nomeDoGenero } from '../../dominio/generos'
 
 /** Pessoas nascem e morrem; bandas, orquestras e coros se formam e acabam. */
 const ehPessoa = (tipo?: string | null) =>
@@ -26,12 +27,12 @@ function ListaDeArtistas({
   artistas: ReadonlyArray<{ id: string; nome: string; texto?: string }>
 }) {
   return (
-    <ul className="grid gap-1">
+    <ul className="grid gap-1 max-[760px]:gap-0">
       {artistas.map(({ id, nome, texto }) => (
         <li key={id}>
           <Link
             to={`/artista/${id}`}
-            className="inline-flex min-h-6 items-center underline decoration-destaque decoration-1 hover:text-destaque"
+            className="inline-flex min-h-6 items-center underline max-[760px]:min-h-11 decoration-destaque decoration-1 hover:text-destaque"
           >
             {nome}
           </Link>
@@ -109,7 +110,12 @@ export function FichaDoArtista({ artista }: { artista: ArtistaMB }) {
       <ListaDeArtistas key="grupos" artistas={ficha.grupos} />,
     ])
   if (ficha.generos.length > 0)
-    linhas.push(['Gêneros', ficha.generos.join(', ')])
+    linhas.push([
+      'Gêneros',
+      <span key="generos" className="inline-block first-letter:uppercase">
+        {ficha.generos.map(nomeDoGenero).join(', ')}
+      </span>,
+    ])
 
   return (
     <aside
@@ -172,7 +178,7 @@ function GrupoDeLinks({
       <h2 id={id} className="mb-2 tipo-titulo">
         {titulo}
       </h2>
-      <ul className="grid gap-1">
+      <ul className="grid gap-1 max-[760px]:gap-0">
         {links.map(({ nome, url }) => (
           <li key={nome}>
             <a
@@ -180,7 +186,7 @@ function GrupoDeLinks({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${nome} (abre em outra aba)`}
-              className="inline-flex min-h-8 items-center gap-1.5 underline decoration-destaque decoration-1 hover:text-destaque"
+              className="inline-flex min-h-8 items-center gap-1.5 max-[760px]:min-h-11 underline decoration-destaque decoration-1 hover:text-destaque"
             >
               {nome}
               <SetaParaFora />

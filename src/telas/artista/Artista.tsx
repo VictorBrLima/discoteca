@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
-import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { FotoComoLP } from '../../componentes/FotoComoLP'
@@ -11,8 +10,10 @@ import { IconeAbrir, IconeMais, IconeVisto } from '../../componentes/icones'
 import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { metaDoArtista } from '../../componentes/metaDoArtista'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
+import { TelaSemResposta } from '../../componentes/TelaSemResposta'
 import { Voltar } from '../../componentes/Voltar'
 import { useJornada } from '../../dados/consultasDaJornada'
+import { useNomeDoArtista } from '../../dados/consultasDoNome'
 import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { useSegue } from '../../dados/consultasDosSeguidos'
 import { useRegistro } from '../../dados/contextoBanco'
@@ -74,13 +75,11 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
 
   if (consulta.error instanceof ErroApi)
     return (
-      <div className="conteudo pt-12 max-[760px]:pt-8">
-        <AvisoErro
-          erro={consulta.error}
-          temDado={false}
-          aoTentarDeNovo={() => void consulta.refetch()}
-        />
-      </div>
+      <ArtistaSemResposta
+        mbid={mbid}
+        erro={consulta.error}
+        aoTentarDeNovo={() => void consulta.refetch()}
+      />
     )
 
   return (
@@ -116,6 +115,27 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
         ))}
       </div>
     </>
+  )
+}
+
+/** Sem o MusicBrainz: o Voltar e o nome que a Discoteca já guardou. */
+function ArtistaSemResposta({
+  mbid,
+  erro,
+  aoTentarDeNovo,
+}: {
+  mbid: string
+  erro: ErroApi
+  aoTentarDeNovo: () => void
+}) {
+  const nome = useNomeDoArtista(mbid)
+  useTituloDaPagina(nome ?? undefined)
+  return (
+    <TelaSemResposta
+      titulo={nome}
+      erro={erro}
+      aoTentarDeNovo={aoTentarDeNovo}
+    />
   )
 }
 
@@ -186,7 +206,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
             aria-expanded={estendida}
             aria-label="Mais informações do artista"
             onClick={() => setEstendida((e) => !e)}
-            className={`absolute right-4 inline-flex size-10 items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[761px]:hidden ${curta ? 'top-5 max-[340px]:top-4' : 'top-4 bg-superficie'}`}
+            className={`absolute right-4 inline-flex size-10 items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[760px]:hidden ${curta ? 'top-5 max-[340px]:top-4' : 'top-4 bg-superficie'}`}
           >
             <IconeAbrir
               className={`size-5 transition-transform motion-reduce:transition-none ${estendida ? 'rotate-180' : ''}`}
@@ -208,7 +228,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           <h1
             id="artista-titulo"
             tabIndex={-1}
-            className={`tipo-display -mt-[0.03em] -ml-[0.03em] break-words outline-none ${curta ? 'max-[760px]:m-0 max-[760px]:text-[2.1rem]' : ''} ${artista ? '' : 'text-tinta-suave'}`}
+            className={`${artista ? 'tipo-display' : 'tipo-display-compacto'} -mt-[0.03em] -ml-[0.03em] break-words outline-none ${curta ? 'max-[760px]:m-0 max-[760px]:text-[2.1rem]' : ''} ${artista ? '' : 'text-tinta-suave'}`}
           >
             {artista?.name ?? 'Carregando…'}
           </h1>
@@ -225,7 +245,12 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           )}
         </div>
         {artista && (
-          <SeuRegistro mbid={mbid} nome={artista.name} className={some} />
+          <SeuRegistro
+            mbid={mbid}
+            nome={artista.name}
+            comJornada={!!jornada}
+            className={some}
+          />
         )}
         {jornada && (
           <SuaJornada
@@ -252,18 +277,25 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
 function SeuRegistro({
   mbid,
   nome,
+  comJornada,
   className,
 }: {
   mbid: string
   nome: string
+  comJornada: boolean
   className: string
 }) {
   const doUsuario = useRegistroDoArtista(mbid)
   const registro = useRegistro()
   const avisar = useAvisar()
   const segue = useSegue(mbid)
+  // Quem está na jornada já conhece o artista (decisão 0053). Se já estava
+  // marcado, o botão fica até sair da página: dá para desmarcar e voltar atrás.
+  const [estavaMarcado, setEstavaMarcado] = useState(false)
+  if (doUsuario?.queroOuvir && !estavaMarcado) setEstavaMarcado(true)
   if (!doUsuario || segue === undefined) return null
   const { queroOuvir } = doUsuario
+  const podeQuerer = estavaMarcado || !comJornada
 
   function alternar() {
     registro
@@ -292,8 +324,9 @@ function SeuRegistro({
     >
       <NotasDoArtista registro={doUsuario} />
       <div
-        // Os dois botões têm a mesma largura e, juntos, a altura das notas.
-        className={`flex flex-col gap-2 *:flex-1 ${doUsuario.comparaveis.length > 0 ? 'max-[1000px]:flex-row max-[1000px]:flex-wrap max-[1000px]:*:flex-none' : ''}`}
+        // Os dois botões têm a mesma largura e, juntos, a altura das notas;
+        // um só fica do tamanho normal, na base delas.
+        className={`flex gap-2 ${doUsuario.media === null || !podeQuerer ? 'flex-wrap self-end' : `flex-col *:flex-1 ${doUsuario.comparaveis.length > 0 ? 'max-[1000px]:flex-row max-[1000px]:flex-wrap max-[1000px]:*:flex-none' : ''}`}`}
       >
         {/* O nome já diz o estado: sem aria-pressed, que o diria de novo. */}
         <button
@@ -308,22 +341,24 @@ function SeuRegistro({
           )}
           {segue ? 'Seguindo' : 'Seguir'}
         </button>
-        <button
-          type="button"
-          aria-pressed={queroOuvir}
-          // Põe o artista na fileira Quero conhecer do Início. "Conhecer",
-          // para não confundir com a situação Quero ouvir dos discos.
-          aria-label="Quero conhecer este artista"
-          onClick={alternar}
-          className={`${BOTAO_DA_FAIXA} ${queroOuvir ? MARCADO : DESMARCADO}`}
-        >
-          {queroOuvir ? (
-            <IconeVisto className="size-[18px]" />
-          ) : (
-            <MarcaDaSituacao situacao="quero-ouvir" />
-          )}
-          Quero conhecer
-        </button>
+        {podeQuerer && (
+          <button
+            type="button"
+            aria-pressed={queroOuvir}
+            // Põe o artista na fileira Quero conhecer do Início. "Conhecer",
+            // para não confundir com a situação Quero ouvir dos discos.
+            aria-label="Quero conhecer este artista"
+            onClick={alternar}
+            className={`${BOTAO_DA_FAIXA} ${queroOuvir ? MARCADO : DESMARCADO}`}
+          >
+            {queroOuvir ? (
+              <IconeVisto className="size-[18px]" />
+            ) : (
+              <MarcaDaSituacao situacao="quero-ouvir" />
+            )}
+            Quero conhecer
+          </button>
+        )}
       </div>
     </div>
   )

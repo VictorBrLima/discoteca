@@ -184,6 +184,25 @@ describe('página do álbum', () => {
       'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
     )
   })
+
+  it('com o MusicBrainz fora, um disco já registrado mantém o nome e o Voltar', async () => {
+    servidor.use(
+      http.get(
+        'https://musicbrainz.org/ws/2/release-group/:id',
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+    )
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Radiohead' }),
+    ).toBeInTheDocument()
+  })
 })
 
 const ORIGINAL = '1834eae1-741b-3c03-9ca5-0df3decb43ea'
@@ -823,7 +842,7 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
         name: 'Já conhecia, não sei o dia',
       }),
     )
-    expect(screen.getByLabelText('Quando você ouviu')).toBeDisabled()
+    expect(screen.getByText('Dia não marcado')).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
     const historico = await regiao('Suas escutas')
     await waitFor(() => expect(historico).toHaveTextContent('Sem data'))
@@ -957,7 +976,7 @@ describe('jornada lateral', () => {
   it('sem jornada, não há a lista', async () => {
     abrirApp(`#/album/${OK_COMPUTER}`)
     await screen.findByRole('region', { name: 'Suas escutas' })
-    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(screen.queryByRole('navigation', { name: /^Jornada de/ })).toBeNull()
   })
 })
 
@@ -1388,7 +1407,7 @@ describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
       await screen.findByRole('button', { name: 'Salvar escuta' }),
     )
     expect(await linha('Média da crítica')).toHaveTextContent(
-      'Média da crítica2 fontes5 de 5 estrelas',
+      'Média da crítica2 fontes5,0 de 5 estrelas',
     )
     expect(await linha('Você')).toHaveTextContent('Sem nota')
     expect(await linha('Público')).toHaveTextContent(
@@ -1431,6 +1450,13 @@ describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
     ])
     // Revelar não marca o disco como ouvido.
     expect(await banco.escutas.count()).toBe(0)
+
+    // O Desfazer tranca de novo (decisão 0053).
+    await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
+    expect(
+      await screen.findByText('A crítica abre depois da sua escuta'),
+    ).toBeInTheDocument()
+    expect(await banco.revelacoes.count()).toBe(0)
   })
 
   it('"Sempre mostrar a crítica" abre sem escuta e sem confirmação', async () => {

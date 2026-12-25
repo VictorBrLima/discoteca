@@ -385,7 +385,12 @@ function EstudoTrancado({ mbid, nome }: { mbid: string; nome?: string }) {
           cancelar="Ouvir antes"
           aoConfirmar={async () => {
             try {
-              await revelarEstudo(banco, mbid)
+              const desfazer = await revelarEstudo(banco, mbid)
+              avisar({
+                texto: `Estudo de ${nome ?? 'este artista'} revelado.`,
+                desfazer,
+                muda: [`estudo:${mbid}`],
+              })
             } catch {
               avisar({
                 texto: 'Não deu para guardar a revelação. Tente de novo.',
@@ -395,7 +400,7 @@ function EstudoTrancado({ mbid, nome }: { mbid: string; nome?: string }) {
           aoFechar={() => setConfirmando(false)}
         >
           As fases, as influências e o legado vão aparecer antes de você ouvir a
-          obra. Não dá para esconder de novo.
+          obra.
         </Confirmar>
       )}
     </div>

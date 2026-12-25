@@ -6,15 +6,13 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import { SetasDoTrilho, useTrilho } from '../../componentes/Carrossel'
-import { CAMINHO_DA_ESTRELA } from '../../componentes/icones'
-import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
+import { SituacaoComNota } from '../../componentes/SituacaoComNota'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
 import {
   useRegistroDosDiscos,
   type RegistroDoDisco,
 } from '../../dados/consultasDoRegistro'
 import type { DiscoDaDiscografia, ItemDaLinha } from '../../dominio/jornada'
-import { NOMES_DAS_SITUACOES, textoDaNota } from '../../dominio/registro'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
 
 export function JornadaLateral({
@@ -150,15 +148,16 @@ function Disco({
   doUsuario?: RegistroDoDisco
 }) {
   const aceso = destacado || estado === 'ouvido'
-  let embaixo: ReactNode = doUsuario && <Marca {...doUsuario} />
+  let embaixo: ReactNode = doUsuario && <SituacaoComNota {...doUsuario} />
   if (estado === 'nao-lancado') embaixo = 'Ainda não lançado'
   if (daVez) embaixo = 'Próximo da jornada'
-  if (destacado) embaixo = 'Você está aqui'
+  if (destacado)
+    embaixo = daVez ? 'Você está aqui: é o próximo' : 'Você está aqui'
   return (
     <Link
       to={`/album/${disco.id}`}
       aria-current={destacado ? 'page' : undefined}
-      className={`group grid grid-cols-[40px_40px_minmax(0,1fr)] items-center gap-3 rounded-md border-2 p-2 no-underline transition-colors hover:bg-superficie max-[1000px]:h-full ${destacado ? 'border-sulco-atual bg-superficie' : 'border-transparent'}`}
+      className={`group grid grid-cols-[40px_40px_minmax(0,1fr)] items-center gap-3 rounded-md border-2 p-2 no-underline transition-colors hover:bg-superficie max-[1000px]:h-full ${destacado ? 'bg-superficie' : ''} ${daVez ? 'border-sulco-atual' : destacado ? 'border-contorno' : 'border-transparent'}`}
     >
       <span
         className={`font-cartaz text-lg leading-none font-bold tabular-nums ${aceso ? 'text-tinta' : 'text-tinta-suave'}`}
@@ -187,33 +186,5 @@ function Disco({
         </span>
       </span>
     </Link>
-  )
-}
-
-/** A situação do disco; no Ouvido com nota, a estrela e a nota. */
-function Marca({ situacao, nota }: RegistroDoDisco) {
-  if (!situacao) return 'Ainda não ouvido'
-  if (situacao !== 'ouvido' || nota === undefined)
-    return (
-      <>
-        <MarcaDaSituacao situacao={situacao} />
-        {NOMES_DAS_SITUACOES[situacao]}
-      </>
-    )
-  return (
-    <>
-      <MarcaDaSituacao situacao="ouvido" />
-      <span className="sr-only">Ouvido, nota </span>
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        focusable="false"
-        className="ml-1 size-3.5 fill-estrela stroke-estrela-contorno"
-        strokeWidth="1.4"
-      >
-        <path d={CAMINHO_DA_ESTRELA} />
-      </svg>
-      {textoDaNota(nota)}
-    </>
   )
 }

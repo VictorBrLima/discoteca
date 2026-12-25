@@ -201,10 +201,11 @@ function ListaDeFaixas({
   })
 
   return (
-    // No Álbum, dez linhas e meia à vista: a cortada mostra que há mais. Em
+    // No Álbum, dez linhas e meia à vista: a cortada mostra que há mais. No
+    // celular, todas: uma lista que rola dentro da página prende o dedo. Em
     // Ouvindo agora, a altura que sobrar.
     <div
-      className={`relative border-y border-linha ${grande ? 'tela-fixa:min-h-0 tela-fixa:overflow-y-auto' : 'max-h-[510px] overflow-y-auto'}`}
+      className={`relative border-y border-linha ${grande ? 'tela-fixa:min-h-0 tela-fixa:overflow-y-auto' : 'min-[760px]:max-h-[510px] min-[760px]:overflow-y-auto'}`}
     >
       {discos.map((disco) => {
         const id = `${rotuladaPor}-${disco.disco}`
@@ -213,7 +214,7 @@ function ListaDeFaixas({
             {discos.length > 1 && (
               <h3
                 id={id}
-                className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? 'tela-fixa:sticky tela-fixa:top-0 tela-fixa:z-10 tela-fixa:bg-fundo' : 'sticky top-0 z-10 bg-fundo'}`}
+                className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? 'tela-fixa:sticky tela-fixa:top-0 tela-fixa:z-10 tela-fixa:bg-fundo' : 'z-10 bg-fundo min-[760px]:sticky min-[760px]:top-0'}`}
               >
                 Disco {disco.disco}
               </h3>

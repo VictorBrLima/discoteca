@@ -240,11 +240,23 @@ describe('cabeçalho do artista (F1-6)', () => {
         () => new HttpResponse(null, { status: 503 }),
       ),
     )
+    await banco.seguidos.put({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      seguidoEm: '2026-12-10T12:00:00.000Z',
+    })
     abrirApp(`#/artista/${RADIOHEAD}`)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
     )
+    // O nome guardado e a saída (decisão 0053).
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Radiohead' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Início' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Tentar de novo' }),
     ).toBeInTheDocument()
@@ -444,7 +456,7 @@ describe('Visão geral (decisão 0017)', () => {
       within(ficha).getByText(rotulo, { selector: 'dt' }).nextElementSibling
     expect(valor('Origem')).toHaveTextContent('Abingdon-on-Thames')
     expect(valor('Formação')).toHaveTextContent('1991')
-    expect(valor('Gêneros')).toHaveTextContent(/alternative rock/)
+    expect(valor('Gêneros')).toHaveTextContent(/rock alternativo/)
     expect(
       within(ficha).getByRole('link', { name: 'Thom Yorke' }),
     ).toHaveAttribute('href', `#/artista/${THOM_YORKE}`)
@@ -1075,10 +1087,11 @@ describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
   const queroOuvir = () =>
     screen.findByRole('button', { name: 'Quero conhecer este artista' })
 
-  it('sem nenhuma nota, a média diz isso', async () => {
+  it('sem nenhuma nota, a média não aparece', async () => {
     abrirApp(`#/artista/${RADIOHEAD}`)
 
-    expect(await media()).toHaveTextContent('Nenhum disco com nota')
+    await queroOuvir()
+    expect(screen.queryByRole('group', { name: 'Sua média' })).toBeNull()
   })
 
   it('a média é a de Sua nota nos discos do artista', async () => {

@@ -3,6 +3,10 @@ import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Capa } from '../../componentes/Capa'
+import { SituacaoComNota } from '../../componentes/SituacaoComNota'
+import { useJornada } from '../../dados/consultasDaJornada'
+import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
+import { NOMES_DAS_SITUACOES, textoDaNota } from '../../dominio/registro'
 import { enderecoDaAba } from './abas'
 import { FichaDoArtista } from './FichaDoArtista'
 import { JornadaNaVisaoGeral } from './Jornada'
@@ -14,8 +18,10 @@ interface Props {
 }
 
 /**
- * Visão geral (decisão 0017): à esquerda, o disco da vez, ou o convite para
- * começar a jornada, e os discos de estúdio originais em grade de capas; à direita, a Ficha e os links. Até 1180px, a Ficha desce.
+ * Visão geral (decisão 0017): à esquerda, o convite para começar a jornada,
+ * que em andamento já está na faixa (decisão 0053), e os discos de estúdio
+ * originais em grade de capas; à direita, a Ficha e os links. Até 1180px, a
+ * Ficha desce.
  */
 export function VisaoGeral({ mbid, artista }: Props) {
   return (
@@ -35,6 +41,8 @@ const GRADE =
 function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
   const consulta = useDiscografia(mbid)
   const estudio = consulta.data?.discos.filter((d) => d.tipo === 'estudio')
+  const doUsuario = useRegistroDosDiscos(estudio?.map((d) => d.id) ?? [])
+  const daVez = useJornada(mbid)?.proximo?.id
 
   return (
     <section aria-labelledby="discos-de-estudio" className="min-w-0">
@@ -78,30 +86,58 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
         </div>
       ) : (
         <ul className={GRADE}>
-          {estudio.map((disco, i) => (
-            <li key={disco.id}>
-              <Link
-                to={`/album/${disco.id}`}
-                aria-label={[disco.titulo, `disco ${i + 1}`, disco.ano]
-                  .filter((parte) => parte !== null)
-                  .join(', ')}
-                className="group flex flex-col gap-1 no-underline"
-              >
-                <Capa
-                  titulo={disco.titulo}
-                  releaseGroup={disco.id}
-                  className="mb-1.5 w-full transition-opacity group-hover:opacity-85"
-                />
-                <span className="leading-tight font-semibold group-hover:underline">
-                  {disco.titulo}
-                </span>
-                {/* O número da carreira, o mesmo Nº da Discografia (F4). */}
-                <span className="text-sm text-tinta-suave tabular-nums">
-                  {disco.ano !== null ? `${i + 1} · ${disco.ano}` : i + 1}
-                </span>
-              </Link>
-            </li>
-          ))}
+          {estudio.map((disco, i) => {
+            const { situacao, nota } = doUsuario?.get(disco.id) ?? {}
+            const proximo = disco.id === daVez
+            return (
+              <li key={disco.id}>
+                <Link
+                  to={`/album/${disco.id}`}
+                  aria-label={[
+                    disco.titulo,
+                    `disco ${i + 1}`,
+                    disco.ano,
+                    proximo && 'próximo da jornada',
+                    situacao && NOMES_DAS_SITUACOES[situacao],
+                    nota !== undefined && `nota ${textoDaNota(nota)}`,
+                  ]
+                    .filter(
+                      (parte) =>
+                        parte !== null &&
+                        parte !== undefined &&
+                        parte !== false,
+                    )
+                    .join(', ')}
+                  // O anel passa da capa sem mexer na grade.
+                  className={`group -m-2 flex flex-col gap-1 rounded-md border-2 p-1.5 no-underline ${proximo ? 'border-sulco-atual' : 'border-transparent'}`}
+                >
+                  <Capa
+                    titulo={disco.titulo}
+                    releaseGroup={disco.id}
+                    className="mb-1.5 w-full transition-opacity group-hover:opacity-85"
+                  />
+                  <span className="leading-tight font-semibold group-hover:underline">
+                    {disco.titulo}
+                  </span>
+                  {/* O número da carreira, o mesmo Nº da Discografia (F4). */}
+                  <span className="text-sm text-tinta-suave tabular-nums">
+                    {disco.ano !== null ? `${i + 1} · ${disco.ano}` : i + 1}
+                  </span>
+                  {proximo ? (
+                    <span className="text-sm font-semibold">
+                      Próximo da jornada
+                    </span>
+                  ) : (
+                    situacao && (
+                      <span className="flex flex-wrap items-center gap-x-1 text-sm">
+                        <SituacaoComNota situacao={situacao} nota={nota} />
+                      </span>
+                    )
+                  )}
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>

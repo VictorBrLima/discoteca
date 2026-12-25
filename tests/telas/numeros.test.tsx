@@ -152,7 +152,9 @@ describe('Seus números (F3-1, docs/fase-3.md)', () => {
     await escutas()
     abrir('#/numeros?ano=2026')
     const notas = await screen.findByRole('region', { name: 'Suas notas' })
-    expect(within(notas).getByText('Média 4,5.')).toBeInTheDocument()
+    expect(
+      within(notas).getByText('Média 4,5 das escutas de 2026.'),
+    ).toBeInTheDocument()
     const decadas = screen.getByRole('region', { name: 'Décadas' })
     expect(
       within(decadas).getByRole('rowheader', {

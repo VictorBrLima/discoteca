@@ -136,7 +136,7 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
         </div>
         <Faixas disco={disco} retrato={retrato} grande />
         {/* À mão, no pé da tela, enquanto as faixas rolam. */}
-        <div className="sticky bottom-0 col-start-2 -mt-8 tela-fixa:mt-0 tela-fixa:border-t-0 max-w-[40rem] border-t border-linha bg-fundo py-3 flex items-center gap-5 max-[760px]:col-start-1 max-[760px]:-mx-4 max-[760px]:max-w-none max-[760px]:px-4">
+        <div className="sticky bottom-(--barra) col-start-2 -mt-8 tela-fixa:mt-0 tela-fixa:border-t-0 max-w-[40rem] border-t border-linha bg-fundo py-3 flex items-center gap-5 max-[760px]:col-start-1 max-[760px]:-mx-4 max-[760px]:max-w-none max-[760px]:px-4">
           {/* Só quando já dá para usar: o banco diz se é reescuta. */}
           {doUsuario && (
             <button
