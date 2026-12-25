@@ -182,6 +182,7 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
       disco('amnesiac', 'Amnesiac', 2001),
       'quero-ouvir',
     )
+    await registro.alternarArtistaQueroOuvir('id-Björk', 'Björk')
     abrir()
     const ouviu = await screen.findByRole('region', {
       name: 'O que você ouviu',
@@ -191,7 +192,9 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
     ).toHaveAttribute('href', '#/diario')
     const quer = screen.getByRole('region', { name: 'O que você quer ouvir' })
     expect(
-      await within(quer).findByText('1 disco no Quero ouvir.'),
+      await within(quer).findByText(
+        '1 disco no Quero ouvir e 1 artista no Quero conhecer.',
+      ),
     ).toBeInTheDocument()
     expect(
       within(quer).getByRole('link', { name: 'Ver na Biblioteca' }),

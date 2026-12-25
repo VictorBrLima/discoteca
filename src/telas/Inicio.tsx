@@ -25,7 +25,7 @@ import { TrilhasNoInicio } from './TrilhasNoInicio'
 import { UltimasResenhas } from './UltimasResenhas'
 
 // Início: com jornada em andamento, "Continue sua jornada" (história 80), a
-// fileira Quero ouvir (história 79) e as completas, em duas colunas com as
+// fileiras Quero ouvir e Quero conhecer (história 79) e as completas, em duas colunas com as
 // resenhas, as recomendações e as novidades (F1-16, decisão 0032). Sem nada
 // registrado, explica o ritual.
 const SEM_JORNADA = Array<EstadoNaJornada>(12).fill('falta')
@@ -91,10 +91,9 @@ export function Inicio() {
     (j): j is JornadaEmAndamento => j.proximo !== null,
   )
   const completas = jornadas.filter((j) => j.proximo === null)
-  const fileira = (className: string) =>
-    queroOuvir.length > 0 && (
-      <QueroOuvir itens={queroOuvir} className={className} />
-    )
+  const fileiras = (className: string) => (
+    <QueroOuvir itens={queroOuvir} className={className} />
+  )
   const lembrete = lembrar && <LembreteDeBackup />
   // Sem nada registrado, o ritual explicado; na Fase 8, a última página das
   // boas-vindas depois do cadastro (decisão 0032).
@@ -103,7 +102,7 @@ export function Inicio() {
       <>
         {lembrete}
         <DiscoPorDisco>
-          {fileira('mt-12')}
+          {fileiras('mt-12')}
           <div className="mt-12">
             <TrilhasNoInicio />
           </div>
@@ -138,7 +137,7 @@ export function Inicio() {
           <div className="min-[1000px]:hidden">
             <BotaoRegistrarUmaEscuta aoTocar={() => setBuscando(true)} />
           </div>
-          {fileira('')}
+          {fileiras('')}
           <UltimasResenhas escutas={escutas} />
           <Recomendados escutas={escutas} conhecidos={conhecidos} />
           <TrilhasNoInicio />
