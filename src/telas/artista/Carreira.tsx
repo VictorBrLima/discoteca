@@ -18,11 +18,16 @@ import { IconeCadeado } from '../../componentes/icones'
 import { useJornada, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useBanco } from '../../dados/contextoBanco'
-import { revelarEstudo, useEstudoRevelado } from '../../dados/opiniao'
+import {
+  revelarEstudo,
+  useDiscosLiberados,
+  useEstudoRevelado,
+} from '../../dados/opiniao'
 import {
   estudoDoArtista,
   participacoesDoArtista,
   premiosOrdenados,
+  separarPremios,
   viradas,
   type Virada,
 } from '../../dominio/carreira'
@@ -36,6 +41,7 @@ import type { TipoDeLancamento } from '../../dominio/tipos'
 import { enderecoDaAba } from './abas'
 import { nomeDoTipo, TIPOS_NOS_CHIPS } from './nomesDosTipos'
 import { useBiografia } from './useBiografia'
+import { useDiscografia } from './useDiscografia'
 
 interface Props {
   mbid: string
@@ -93,6 +99,10 @@ function PremiosDaCarreira({ mbid }: { mbid: string }) {
     queryKey: ['premios-artista', mbid],
     queryFn: ({ signal }) => wikidata.premiosDoArtista(mbid, { signal }),
   })
+  // Para saber de que disco é cada prêmio, e se ele já foi ouvido.
+  const discografia = useDiscografia(mbid)
+  const discos = discografia.data?.discos ?? []
+  const liberados = useDiscosLiberados(discos.map((d) => d.id))
   const [todos, setTodos] = useState(false)
 
   let conteudo
@@ -104,19 +114,33 @@ function PremiosDaCarreira({ mbid }: { mbid: string }) {
         aoTentarDeNovo={() => void consulta.refetch()}
       />
     )
-  else if (!consulta.data)
+  else if (discografia.error instanceof ErroApi)
+    conteudo = (
+      <AvisoErro
+        erro={discografia.error}
+        temDado={false}
+        aoTentarDeNovo={() => void discografia.refetch()}
+      />
+    )
+  else if (!consulta.data || !discografia.data || !liberados)
     conteudo = <Carregando texto="Carregando os prêmios…" />
   else {
-    const premios = premiosOrdenados(consulta.data.dado)
+    const todosOsPremios = premiosOrdenados(consulta.data.dado)
+    const { abertos: premios, trancados } = separarPremios(
+      todosOsPremios,
+      discos,
+      liberados,
+    )
     const vistos = todos ? premios : premios.slice(0, PREMIOS_DE_INICIO)
     conteudo =
-      premios.length === 0 ? (
+      todosOsPremios.length === 0 ? (
         <p className="text-tinta-suave">
           O Wikidata não tem prêmios registrados para este artista.
         </p>
       ) : (
         <>
-          <ul className="border-t border-linha">
+          {trancados > 0 && <PremiosTrancados quantos={trancados} />}
+          <ul className="border-linha not-empty:border-t">
             {vistos.map((p, i) => (
               <li key={i} className={LINHA}>
                 <span className="min-w-0 break-words">
@@ -153,6 +177,25 @@ function PremiosDaCarreira({ mbid }: { mbid: string }) {
     <Secao id="carreira-premios" titulo="Prêmios da carreira">
       {conteudo}
     </Secao>
+  )
+}
+
+/** Os de discos que o usuário ainda não ouviu (DESIGN.md, Bloco trancado). */
+function PremiosTrancados({ quantos }: { quantos: number }) {
+  return (
+    <p className="mb-5 flex items-start gap-3 rounded-md border border-dashed border-contorno px-4 py-3">
+      <IconeCadeado className="mt-0.5 size-5 flex-none text-destaque" />
+      <span className="min-w-0">
+        <span className="font-semibold">
+          {quantos === 1
+            ? '1 prêmio ou indicação de um disco que você ainda não ouviu.'
+            : `${quantos} prêmios e indicações de discos que você ainda não ouviu.`}
+        </span>{' '}
+        <span className="text-tinta-suave">
+          Sua opinião vem primeiro: cada um aparece depois da sua escuta.
+        </span>
+      </span>
+    </p>
   )
 }
 

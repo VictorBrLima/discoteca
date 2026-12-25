@@ -12,6 +12,7 @@ import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
 import { usePushAoAbrir } from '../pwa/usePushAoAbrir'
 import { useSpotifyAoAbrir } from '../dados/useSpotifyAoAbrir'
 import { useBoasVindasDepoisDoCadastro } from '../telas/conta/useBoasVindas'
+import { AvisoDeArmazenamento } from './AvisoDeArmazenamento'
 import { Busca } from './busca/Busca'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
 import {
@@ -178,6 +179,7 @@ export function Layout() {
           }`}
         >
           <Outlet />
+          <AvisoDeArmazenamento />
         </main>
       </div>
     </ContextoCaminho>

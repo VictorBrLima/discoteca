@@ -17,12 +17,15 @@ export function BotaoPublicar({
   tipo,
   origemId,
   sobre,
+  soTirar = false,
   className = '',
 }: {
   tipo: TipoDaPublicacao
   origemId: string
   /** Para o nome acessível: "a escuta de 3 dez", "a lista Viagem". */
   sobre: string
+  /** Não oferece publicar, só tirar o que já está lá. */
+  soTirar?: boolean
   className?: string
 }) {
   const acoes = useAcoesDaComunidade()
@@ -36,6 +39,8 @@ export function BotaoPublicar({
   const publicada = minhas.some(
     (p) => p.tipo === tipo && p.origemId === origemId,
   )
+
+  if (soTirar && !publicada) return null
 
   async function executar(publicar: boolean) {
     setOcupado(true)

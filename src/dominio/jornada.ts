@@ -55,6 +55,17 @@ interface EntradaDaJornada<T> {
   abandonados: ReadonlySet<string>
 }
 
+/** Os discos do modo já lançados, em ordem de lançamento. */
+export function discosDoModo<T extends DiscoDaDiscografia>(
+  discos: readonly T[],
+  modo: Modo,
+  hoje: string,
+): T[] {
+  return ordenarPorData(
+    discos.filter((d) => estaNoModo(d.tipo, modo) && foiLancado(d.data, hoje)),
+  )
+}
+
 /**
  * Os discos do modo já lançados, em ordem de lançamento; o progresso
  * (com escuta ÷ total) e o próximo disco: o mais antigo sem escuta e fora
@@ -65,11 +76,7 @@ export function jornada<T extends DiscoDaDiscografia>(
 ): ProgressoDaJornada<T> {
   const { modo, hoje, comEscuta, abandonados } = entrada
 
-  const contados = ordenarPorData(
-    entrada.discos.filter(
-      (d) => estaNoModo(d.tipo, modo) && foiLancado(d.data, hoje),
-    ),
-  )
+  const contados = discosDoModo(entrada.discos, modo, hoje)
 
   const semEscuta = contados.filter((d) => !comEscuta.has(d.id))
   const [proximo = null, seguinte = null] = semEscuta.filter(

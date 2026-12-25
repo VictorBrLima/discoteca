@@ -119,6 +119,19 @@ describe('importarBackup (histórias 85 e 86)', () => {
     },
   )
 
+  it('aceita uma escuta sem data e o estudo do artista revelado', async () => {
+    await encher()
+    await banco.escutas.toCollection().modify((e) => {
+      delete e.data
+    })
+    await banco.revelacoes.add({
+      alvo: `estudo-artista:${RETRATO.artistaId}`,
+      criadoEm: '2026-12-01T12:00:00.000Z',
+    })
+    const { conteudo } = await exportarBackup(banco)
+    expect(() => lerBackup(conteudo)).not.toThrow()
+  })
+
   it('uma revelação ou preferência já é algo que a importação apagaria', async () => {
     await banco.configuracoes.put({ chave: 'persistencia', valor: 'recusada' })
     await adiarLembrete(banco)

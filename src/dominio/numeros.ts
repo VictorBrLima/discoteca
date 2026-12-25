@@ -2,6 +2,7 @@
 // escutas do usuário. Nada da crítica entra aqui.
 
 import type { Escuta } from '../dados/banco'
+import { comData, type EscutaComData } from './registro'
 import { compararNomes } from './texto'
 
 /** "1 disco", "3 discos". */
@@ -14,19 +15,19 @@ export type Duracao = number | null | 'erro'
 
 /** Os anos com escuta, do mais recente ao mais antigo. */
 export function anosComEscuta(escutas: readonly Escuta[]): number[] {
-  return [...new Set(escutas.map((e) => Number(e.data.slice(0, 4))))].sort(
-    (a, b) => b - a,
-  )
+  return [
+    ...new Set(comData(escutas).map((e) => Number(e.data.slice(0, 4)))),
+  ].sort((a, b) => b - a)
 }
 
-/** As escutas de um ano; sem ano, todas. */
+/** As escutas de um ano; sem ano, todas as que têm dia. */
 export function doAno(
   escutas: readonly Escuta[],
   ano: number | null,
-): Escuta[] {
+): EscutaComData[] {
   return ano === null
-    ? [...escutas]
-    : escutas.filter((e) => e.data.startsWith(`${ano}-`))
+    ? comData(escutas)
+    : comData(escutas).filter((e) => e.data.startsWith(`${ano}-`))
 }
 
 export interface Barra {
@@ -37,9 +38,9 @@ export interface Barra {
 }
 
 function agrupar(
-  escutas: readonly Escuta[],
+  escutas: readonly EscutaComData[],
   chaves: readonly string[],
-  chaveDe: (e: Escuta) => string,
+  chaveDe: (e: EscutaComData) => string,
 ): Barra[] {
   return chaves.map((chave) => {
     const doGrupo = escutas.filter((e) => chaveDe(e) === chave)
@@ -67,7 +68,7 @@ export function discosPorAno(escutas: readonly Escuta[]): Barra[] {
   const todos = Array.from({ length: anos[0] - anos.at(-1)! + 1 }, (_, i) =>
     String(anos.at(-1)! + i),
   )
-  return agrupar(escutas, todos, (e) => e.data.slice(0, 4))
+  return agrupar(comData(escutas), todos, (e) => e.data.slice(0, 4))
 }
 
 export interface Decada {
@@ -175,9 +176,10 @@ export function retrospectiva(
     (a, b) =>
       a.data.localeCompare(b.data) || a.criadoEm.localeCompare(b.criadoEm),
   )
+  // Um disco já conhecido, sem data, também é de antes.
   const antes = new Set(
     todas
-      .filter((e) => e.data < `${ano}-01-01`)
+      .filter((e) => (e.data ?? '') < `${ano}-01-01`)
       .map((e) => e.retrato.artistaId),
   )
 

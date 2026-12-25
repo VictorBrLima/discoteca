@@ -687,17 +687,140 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
         screen.getByRole('complementary', { name: 'Sua jornada' }),
       ).toHaveTextContent('Disco 3 de 9 · 1 ouvido'),
     )
-    // A primeira escuta abre a crítica; o registro fica na aba ao lado.
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      ),
-    )
-    await usuario.click(screen.getByRole('tab', { name: 'Sua escuta' }))
+    // A vez é do próximo disco da jornada, e a crítica espera (decisão 0051).
+    const proximo = await screen.findByRole('region', {
+      name: 'Agora vem Pablo Honey',
+    })
+    expect(proximo).toHaveTextContent('OK Computer ouvido.')
+    expect(proximo).toHaveTextContent('1993 · Disco 1 de 9')
     expect(
-      await screen.findByRole('button', { name: 'Registrar reescuta' }),
+      within(proximo).getByRole('heading', { name: 'Agora vem Pablo Honey' }),
+    ).toHaveFocus()
+    expect(
+      within(proximo).getByRole('link', { name: 'Abrir disco' }),
+    ).toHaveAttribute('href', expect.stringMatching(/^#\/album\//))
+    expect(screen.getByRole('tab', { name: 'Sua escuta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    // Cancelar outro diálogo devolve o foco a quem o abriu, não ao bloco.
+    const reescuta = screen.getByRole('button', { name: 'Registrar reescuta' })
+    await usuario.click(reescuta)
+    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    expect(proximo).toBeInTheDocument()
+    expect(
+      within(proximo).getByRole('heading', { name: 'Agora vem Pablo Honey' }),
+    ).not.toHaveFocus()
+    await usuario.click(
+      within(proximo).getByRole('button', { name: 'Ver a crítica' }),
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveFocus(),
+    )
+  })
+
+  it('a escuta do último disco diz que a jornada está completa', async () => {
+    const discos = discosDaDiscografia(gruposDaRadiohead)
+    await registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos,
+    })
+    await registro.registrarConhecidos(
+      discos
+        .filter((d) => d.tipo === 'estudio' && d.id !== OK_COMPUTER)
+        .map((d) => ({
+          retrato: { ...RETRATO, albumId: d.id, titulo: d.titulo },
+        })),
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    const fim = await screen.findByRole('region', { name: 'Jornada completa' })
+    expect(
+      within(fim).getByRole('link', { name: 'Ver a jornada completa' }),
+    ).toHaveAttribute('href', `#/artista/${RADIOHEAD}/jornada`)
+  })
+
+  it('fora do modo da jornada, a primeira escuta abre a crítica', async () => {
+    await registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos: discosDaDiscografia(gruposDaRadiohead).filter(
+        (d) => d.id !== OK_COMPUTER,
+      ),
+    })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveFocus(),
+    )
+    expect(screen.queryByText(/^Agora vem/)).not.toBeInTheDocument()
+  })
+
+  it('uma reescuta não pode perder a data', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    await registro.registrarEscuta(RETRATO, { data: '2026-02-10' })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const historico = await regiao('Suas escutas')
+    const [reescuta, primeira] = await within(historico).findAllByRole(
+      'button',
+      { name: /^Editar a escuta/ },
+    )
+    await usuario.click(reescuta)
+    await screen.findByRole('dialog')
+    expect(
+      screen.queryByRole('checkbox', { name: /^Já conhecia/ }),
+    ).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await usuario.click(primeira)
+    expect(
+      await screen.findByRole('checkbox', { name: /^Já conhecia/ }),
     ).toBeInTheDocument()
+  })
+
+  it('um disco já conhecido fica ouvido sem data, e editar dá o dia', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('checkbox', {
+        name: 'Já conhecia, não sei o dia',
+      }),
+    )
+    expect(screen.getByLabelText('Quando você ouviu')).toBeDisabled()
+    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    const historico = await regiao('Suas escutas')
+    await waitFor(() => expect(historico).toHaveTextContent('Sem data'))
+    expect(historico).toHaveTextContent('Já conhecia')
+    expect((await banco.escutas.toArray())[0]).not.toHaveProperty('data')
+
+    await usuario.click(
+      within(historico).getByRole('button', {
+        name: 'Editar a escuta sem data',
+      }),
+    )
+    await usuario.click(
+      await screen.findByRole('checkbox', {
+        name: 'Já conhecia, não sei o dia',
+      }),
+    )
+    await usuario.click(
+      screen.getByRole('button', { name: 'Salvar alterações' }),
+    )
+    await waitFor(() => expect(historico).toHaveTextContent('Primeira escuta'))
   })
 
   it('o histórico mostra a mais recente primeiro, com a nota e a resenha de cada dia', async () => {

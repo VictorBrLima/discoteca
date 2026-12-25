@@ -39,8 +39,11 @@ export type Nota = number
 export interface Escuta {
   id: string
   albumId: string
-  /** O dia da escuta, AAAA-MM-DD, nunca no futuro. */
-  data: string
+  /**
+   * O dia da escuta, AAAA-MM-DD, nunca no futuro. Ausente quando o usuário já
+   * conhecia o disco e não sabe o dia (decisão 0051).
+   */
+  data?: string
   nota?: Nota
   /** Até 280 caracteres. */
   resenha?: string

@@ -1,7 +1,7 @@
 // A linha do tempo da jornada (DESIGN.md, Linha do tempo): os discos do modo
 // em ordem de lançamento, numa fileira que rola por dentro.
 
-import { useEffect, useRef, type Ref } from 'react'
+import { useEffect, useRef, type ReactNode, type Ref } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import { SetasDoTrilho, useTrilho } from '../../componentes/Carrossel'
@@ -13,8 +13,11 @@ import { textoDaPosicao } from './textosDaJornada'
 export function LinhaDoTempo({
   jornada,
   aoPular,
+  acao,
 }: {
   jornada: JornadaLida
+  /** À direita do título. */
+  acao?: ReactNode
   /** Leva o foco ao que vem depois: a lista pode ter centenas de links. */
   aoPular: () => void
 }) {
@@ -64,10 +67,11 @@ export function LinhaDoTempo({
       >
         Pular a linha do tempo
       </button>
-      <div className="mb-5 flex min-h-11 items-center justify-between gap-4">
+      <div className="mb-5 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id="linha-titulo" className="tipo-headline">
           Linha do tempo
         </h2>
+        {acao}
       </div>
       <div className="relative">
         <ol

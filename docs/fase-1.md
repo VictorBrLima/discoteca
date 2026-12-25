@@ -463,7 +463,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 | Tabela | Chave | Campos |
 | --- | --- | --- |
-| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0,5 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje; ausente num disco já conhecido, [0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)), `nota` (0,5 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `jornadas` | `artistaId` | `nome` (do artista), `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `discos` (a lista do artista: id, título, data e tipo), `criadoEm`, `alteradoEm` |
 | `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0,5 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |
@@ -501,7 +501,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - Sua nota é a opinião de agora, guardada no álbum (`biblioteca.nota`), e muda no toque das estrelas. Cada escuta tem a nota daquele dia.
 - Salvar a escuta mais recente com nota também põe essa nota em Sua nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
 - A nota média do artista é a média de Sua nota nos discos dele que têm nota.
-- A data de uma escuta é um dia e não pode ser no futuro.
+- A data de uma escuta é um dia e não pode ser no futuro. Um disco que a pessoa já conhecia pode ficar sem data: conta como Ouvido, vem antes de qualquer escuta com data e fica fora do Diário e dos Números ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)).
 - Registrar de novo um disco Ouvido cria uma reescuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 
 **Situação e ♥ do álbum** (ver [0013](decisoes/0013-regras-que-mudaram-no-mockup.md) e [0019](decisoes/0019-registro-na-f1-7.md), que substituem a [0009](decisoes/0009-status-e-marcadores.md))

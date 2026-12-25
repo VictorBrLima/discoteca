@@ -3,10 +3,15 @@
 
 import type { Escuta, Nota } from '../dados/banco'
 import { nomeDoMes } from './datas'
-import { escutasEmOrdem, notaMedia } from './registro'
+import {
+  comData,
+  escutasEmOrdem,
+  notaMedia,
+  type EscutaComData,
+} from './registro'
 
 export interface EscutaDoDiario {
-  escuta: Escuta
+  escuta: EscutaComData
   /** A primeira escuta do disco; as outras são reescutas. */
   primeira: boolean
 }
@@ -24,14 +29,17 @@ export function anosDoDiario(
   escutas: readonly Escuta[],
 ): { ano: string; quantas: number }[] {
   const contagem = new Map<string, number>()
-  for (const { data } of escutasEmOrdem(escutas)) {
+  for (const { data } of comData(escutasEmOrdem(escutas))) {
     const ano = data.slice(0, 4)
     contagem.set(ano, (contagem.get(ano) ?? 0) + 1)
   }
   return [...contagem].map(([ano, quantas]) => ({ ano, quantas }))
 }
 
-/** Os meses com escuta; `ano` filtra, mas a primeira escuta vale para tudo. */
+/**
+ * Os meses com escuta; `ano` filtra, mas a primeira escuta vale para tudo: num
+ * disco já conhecido, sem data, a de um dia certo é uma reescuta.
+ */
 export function mesesDoDiario(
   escutas: readonly Escuta[],
   ano?: string,
@@ -39,7 +47,7 @@ export function mesesDoDiario(
   const emOrdem = escutasEmOrdem(escutas)
   const primeiras = new Map(emOrdem.map((e) => [e.albumId, e.id]))
   const meses = new Map<string, EscutaDoDiario[]>()
-  for (const escuta of emOrdem) {
+  for (const escuta of comData(emOrdem)) {
     if (ano && !escuta.data.startsWith(ano)) continue
     const mes = escuta.data.slice(0, 7)
     const item = {

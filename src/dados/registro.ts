@@ -56,8 +56,8 @@ export const textoDaFalha = (falha: unknown, padrao: string): string =>
 
 /** O que o diálogo de escuta envia. */
 export interface DadosDaEscuta {
-  /** AAAA-MM-DD, até hoje. */
-  data: string
+  /** AAAA-MM-DD, até hoje; ausente num disco já conhecido (decisão 0051). */
+  data?: string
   nota?: Nota
   resenha?: string
 }
@@ -66,6 +66,12 @@ export interface EscutaSalva {
   desfazer: Desfazer
   /** A nova Sua nota, só quando salvar a escuta a mudou (decisão 0019). */
   suaNota?: Nota
+}
+
+/** Um disco já conhecido, com a nota de agora, se houver. */
+export interface DiscoConhecido {
+  retrato: RetratoDeAlbum
+  nota?: Nota
 }
 
 /** Como ficou o pedido de armazenamento persistente (configuração `persistencia`). */
@@ -98,6 +104,13 @@ export interface Registro {
     retrato: RetratoDeAlbum,
     dados: DadosDaEscuta,
   ): Promise<{ escuta: Escuta } & EscutaSalva>
+  /**
+   * Os discos que o usuário já conhecia, de uma vez, cada um com uma escuta sem
+   * data (decisão 0051). Um disco que já tem escuta fica como está.
+   */
+  registrarConhecidos(
+    discos: readonly DiscoConhecido[],
+  ): Promise<{ quantos: number; desfazer: Desfazer }>
   editarEscuta(id: string, dados: DadosDaEscuta): Promise<EscutaSalva>
   apagarEscuta(id: string): Promise<Desfazer>
   /** undefined tira a situação. */
@@ -409,9 +422,10 @@ export function criarRegistro(
 
   /** `antes` é a escuta em edição: o 0 antigo dela pode ficar (0045). */
   function validar(dados: DadosDaEscuta, antes?: Escuta) {
-    if (!diaValido(dados.data, '9999-12-31'))
+    const { data } = dados
+    if (data !== undefined && !diaValido(data, '9999-12-31'))
       throw new RecusaDoRegistro('A data da escuta precisa ser um dia válido.')
-    if (!diaValido(dados.data, hojeLocal(agora())))
+    if (data !== undefined && !diaValido(data, hojeLocal(agora())))
       throw new RecusaDoRegistro('A data da escuta não pode ser no futuro.')
     const mantida = antes !== undefined && dados.nota === antes.nota
     if (dados.nota !== undefined && !mantida && !notaValida(dados.nota))
@@ -420,11 +434,11 @@ export function criarRegistro(
       throw new RecusaDoRegistro('A resenha tem no máximo 280 caracteres.')
   }
 
-  /** Só os campos preenchidos: sem nota e sem resenha, o campo não existe. */
+  /** Só os campos preenchidos: sem data, nota ou resenha, o campo não existe. */
   function camposDaEscuta(dados: DadosDaEscuta) {
     const resenha = dados.resenha?.trim()
     return {
-      data: dados.data,
+      ...(dados.data === undefined ? {} : { data: dados.data }),
       ...(dados.nota === undefined ? {} : { nota: dados.nota }),
       ...(resenha ? { resenha } : {}),
     }
@@ -464,6 +478,37 @@ export function criarRegistro(
       return { ...resultado, desfazer }
     },
 
+    async registrarConhecidos(discos) {
+      for (const { nota } of discos) validar({ nota })
+      const novas = discos.map((disco) => ({ ...disco, id: novoId() }))
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          let quantos = 0
+          for (const { id, retrato, nota } of novas) {
+            const { albumId } = retrato
+            if (await escutas.where('albumId').equals(albumId).count()) continue
+            const escuta: Escuta = {
+              id,
+              albumId,
+              ...camposDaEscuta({ nota }),
+              retrato,
+              criadoEm: instante,
+              alteradoEm: instante,
+            }
+            await escutas.add(escuta)
+            await seguirSuaNota(escuta, instante)
+            quantos++
+          }
+          return quantos
+        },
+        {
+          escutas: novas.map((n) => n.id),
+          biblioteca: novas.map((n) => n.retrato.albumId),
+        },
+      )
+      return { quantos: resultado, desfazer }
+    },
+
     async editarEscuta(id, dados) {
       // Aqui, só para validar e saber o disco, que nunca muda; o resto é lido
       // na transação, porque outra aba pode ter mexido na escuta.
@@ -475,7 +520,12 @@ export function criarRegistro(
         async (instante) => {
           const atual = await escutas.get(id)
           if (!atual) throw new RecusaDoRegistro(ESCUTA_SUMIU)
-          const { nota: _nota, resenha: _resenha, ...resto } = atual
+          const {
+            data: _data,
+            nota: _nota,
+            resenha: _resenha,
+            ...resto
+          } = atual
           const editada: Escuta = {
             ...resto,
             ...camposDaEscuta(dados),

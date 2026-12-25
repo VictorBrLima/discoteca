@@ -26,7 +26,7 @@ import {
   type ArtistaFavorito,
   type ArtistaOuvido,
 } from '../../dominio/perfil'
-import { textoDaNota } from '../../dominio/registro'
+import { comData, textoDaNota } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
@@ -159,7 +159,7 @@ function Conteudo({
 
 function ultimasDatas(escutas: readonly Escuta[]): ReadonlyMap<string, string> {
   const datas = new Map<string, string>()
-  for (const { albumId, data } of escutas)
+  for (const { albumId, data } of comData(escutas))
     if ((datas.get(albumId) ?? '') < data) datas.set(albumId, data)
   return datas
 }
@@ -415,7 +415,10 @@ function OQueOuviu({
                 {d.titulo}
               </Link>
               <span className="block text-sm break-words text-tinta-suave">
-                {d.artista} · {formatarData(datas.get(d.albumId) ?? null)}
+                {d.artista} ·{' '}
+                {datas.has(d.albumId)
+                  ? formatarData(datas.get(d.albumId))
+                  : 'já conhecia'}
               </span>
             </span>
           </li>
