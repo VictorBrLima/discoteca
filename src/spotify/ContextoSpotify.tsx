@@ -11,6 +11,8 @@ import {
 } from 'react'
 import { useAvisar } from '../componentes/avisos'
 import { useConta } from '../conta/useConta'
+import { useAmbiente } from '../contextoAmbiente'
+import { rotaDoEndereco } from '../enderecos'
 import { criarApiDoSpotify, type ApiDoSpotify } from './api'
 import { ContextoDoSpotify, type Spotify } from './useSpotify'
 import {
@@ -66,6 +68,7 @@ function ComSpotify({
   children: ReactNode
 }) {
   const avisar = useAvisar()
+  const ambiente = useAmbiente()
   const [conectado, setConectado] = useState(() => {
     // Tokens de outra conta da Discoteca não valem aqui: são esquecidos.
     const tokens = lerTokens(config)
@@ -129,7 +132,7 @@ function ComSpotify({
         location.assign(
           await enderecoDeConexao(
             config,
-            location.hash || '#/configuracoes',
+            rotaDoEndereco(ambiente, location),
             usuario,
           ),
         )
@@ -146,7 +149,7 @@ function ComSpotify({
         )
       },
     }
-  }, [api, conectado, conexao, config, desconectar, sessao, usuario])
+  }, [ambiente, api, conectado, conexao, config, desconectar, sessao, usuario])
 
   return <ContextoDoSpotify value={valor}>{children}</ContextoDoSpotify>
 }

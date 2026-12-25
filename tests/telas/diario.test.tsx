@@ -8,6 +8,7 @@ import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
 import { inicioSemNovidades } from '../msw/inicio'
 import { servidor } from '../msw/servidor'
+import { irPara, rotaAtual } from '../endereco'
 
 const disco = (albumId: string, titulo: string, ano: number) => ({
   albumId,
@@ -29,8 +30,8 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrirApp(hash = '#/diario') {
-  window.location.hash = hash
+function abrirApp(hash = '/diario') {
+  irPara(hash)
   render(
     <App
       ambiente={ambienteDoModo('production')}
@@ -87,14 +88,14 @@ describe('Diário (histórias 81 a 83, decisão 0030)', () => {
     expect(within(novembro).getByText('Sem nota')).toBeInTheDocument()
     expect(
       within(dezembro).getByRole('link', { name: 'OK Computer' }),
-    ).toHaveAttribute('href', '#/album/ok')
+    ).toHaveAttribute('href', '/album/ok')
   })
 
   it('o ano filtra a lista e as notas, e fica no endereço', async () => {
     await tresEscutas()
     const usuario = abrirApp()
     await usuario.click(await screen.findByRole('button', { name: '2025, 1' }))
-    expect(window.location.hash).toBe('#/diario?ano=2025')
+    expect(rotaAtual()).toBe('/diario?ano=2025')
     expect(titulos()).toEqual(['OK Computer'])
     const notas = await mes('Suas notas em 2025')
     expect(notas).toHaveTextContent('Média 4,0')
@@ -105,7 +106,7 @@ describe('Diário (histórias 81 a 83, decisão 0030)', () => {
 
   it('um ano sem escuta no endereço mostra todas', async () => {
     await tresEscutas()
-    abrirApp('#/diario?ano=1999')
+    abrirApp('/diario?ano=1999')
     expect(
       await screen.findByRole('button', { name: 'Todos, 3' }),
     ).toHaveAttribute('aria-pressed', 'true')
@@ -149,7 +150,7 @@ describe('Lembrete de backup no Início (história 84)', () => {
   })
 
   it('Depois adia, e a faixa some', async () => {
-    const usuario = abrirApp('#/')
+    const usuario = abrirApp('/')
     await usuario.click(
       within(await lembrete()).getByRole('button', { name: 'Depois' }),
     )

@@ -34,6 +34,7 @@ import linksRadiohead from '../fixtures/wikidata/links-radiohead.json'
 import bioEn from '../fixtures/wikipedia/bio-radiohead-en.json'
 import bioPt from '../fixtures/wikipedia/bio-radiohead-pt.json'
 import { servidor } from '../msw/servidor'
+import { irPara, rotaAtual } from '../endereco'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const BEYONCE = '859d0860-d480-4efd-970c-c05d5f1776b8'
@@ -119,7 +120,7 @@ afterEach(async () => {
 })
 
 function abrirApp(hash: string) {
-  window.location.hash = hash
+  irPara(hash)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -156,8 +157,8 @@ const abas = () =>
 const aba = (nome: string) => screen.getByRole('tab', { name: nome })
 
 describe('cabeçalho do artista (F1-6)', () => {
-  it('#/artista/<mbid> mostra o nome, o país e o tipo, e o título da aba do navegador', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+  it('/artista/<mbid> mostra o nome, o país e o tipo, e o título da aba do navegador', async () => {
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     expect(await titulo()).toBeInTheDocument()
     expect(screen.getByText('Reino Unido • Banda')).toBeInTheDocument()
@@ -165,7 +166,7 @@ describe('cabeçalho do artista (F1-6)', () => {
   })
 
   it('a foto do Wikidata aparece como LP', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     const foto = await screen.findByRole('img', { name: 'Foto de Radiohead' })
     expect(foto).toHaveAttribute(
@@ -190,12 +191,12 @@ describe('cabeçalho do artista (F1-6)', () => {
         }),
       ),
     )
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
     fireEvent.error(
       await screen.findByRole('img', { name: 'Foto de Radiohead' }),
     )
 
-    window.location.hash = `#/artista/${BEYONCE}`
+    irPara(`/artista/${BEYONCE}`)
 
     expect(
       await screen.findByRole('img', { name: 'Foto de Beyoncé' }),
@@ -206,7 +207,7 @@ describe('cabeçalho do artista (F1-6)', () => {
   })
 
   it('chega pela busca: Enter no artista abre a página dele', async () => {
-    const usuario = abrirApp('#/')
+    const usuario = abrirApp('/')
     await usuario.type(
       screen.getByRole('combobox', {
         name: 'Buscar artistas, álbuns e músicas',
@@ -220,7 +221,7 @@ describe('cabeçalho do artista (F1-6)', () => {
   })
 
   it('MBID que o MusicBrainz não conhece: artista não encontrado', async () => {
-    abrirApp('#/artista/nao-existe')
+    abrirApp('/artista/nao-existe')
 
     expect(
       await screen.findByRole('heading', {
@@ -245,7 +246,7 @@ describe('cabeçalho do artista (F1-6)', () => {
       nome: 'Radiohead',
       seguidoEm: '2026-12-10T12:00:00.000Z',
     })
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
@@ -265,7 +266,7 @@ describe('cabeçalho do artista (F1-6)', () => {
 
 describe('Seguir (Fase 6)', () => {
   it('o botão segue e deixa de seguir, e o Desfazer volta atrás', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}`)
     const botao = await screen.findByRole('button', {
       name: 'Seguir',
     })
@@ -283,7 +284,7 @@ describe('Seguir (Fase 6)', () => {
 
 describe('abas do artista (decisão 0017)', () => {
   it('abre na Visão geral, com as cinco abas', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
     await titulo()
 
     expect(abas().map((a) => a.textContent)).toEqual([
@@ -300,7 +301,7 @@ describe('abas do artista (decisão 0017)', () => {
   })
 
   it('cada aba tem endereço: #/artista/<mbid>/discografia abre a Discografia', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    abrirApp(`/artista/${RADIOHEAD}/discografia`)
     await titulo()
 
     expect(aba('Discografia')).toHaveAttribute('aria-selected', 'true')
@@ -310,16 +311,16 @@ describe('abas do artista (decisão 0017)', () => {
     ).toBeInTheDocument()
   })
 
-  it('#/artista/<mbid>/jornada abre a Jornada', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}/jornada`)
+  it('/artista/<mbid>/jornada abre a Jornada', async () => {
+    abrirApp(`/artista/${RADIOHEAD}/jornada`)
     await titulo()
 
     expect(aba('Jornada')).toHaveAttribute('aria-selected', 'true')
-    expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}/jornada`)
+    expect(rotaAtual()).toBe(`/artista/${RADIOHEAD}/jornada`)
   })
 
   it('uma aba que não existe mostra a página não encontrada', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}/discos`)
+    abrirApp(`/artista/${RADIOHEAD}/discos`)
 
     expect(
       await screen.findByRole('heading', { name: 'Página não encontrada' }),
@@ -327,13 +328,13 @@ describe('abas do artista (decisão 0017)', () => {
   })
 
   it('o clique troca a aba e o endereço, e o foco fica na aba', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}`)
     await titulo()
 
     await usuario.click(aba('Biografia'))
 
     expect(aba('Biografia')).toHaveAttribute('aria-selected', 'true')
-    expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}/biografia`)
+    expect(rotaAtual()).toBe(`/artista/${RADIOHEAD}/biografia`)
     expect(
       screen.getByRole('tabpanel', { name: 'Biografia' }),
     ).toBeInTheDocument()
@@ -341,7 +342,7 @@ describe('abas do artista (decisão 0017)', () => {
   })
 
   it('setas, Home e End andam entre as abas; só a selecionada entra no Tab', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}`)
     await titulo()
     expect(abas().map((a) => a.tabIndex)).toEqual([0, -1, -1, -1, -1])
 
@@ -359,13 +360,13 @@ describe('abas do artista (decisão 0017)', () => {
     expect(aba('Biografia')).toHaveFocus()
     await usuario.keyboard('{Home}')
     expect(aba('Visão geral')).toHaveFocus()
-    expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}`)
+    expect(rotaAtual()).toBe(`/artista/${RADIOHEAD}`)
   })
 })
 
 describe('Voltar (DESIGN.md, Navigation)', () => {
   it('quem entra direto volta ao Início', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}`)
     await titulo()
 
     await usuario.click(
@@ -378,7 +379,7 @@ describe('Voltar (DESIGN.md, Navigation)', () => {
   })
 
   it('quem veio do álbum volta ao álbum, com o nome dele no botão', async () => {
-    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
     await usuario.click(await screen.findByRole('link', { name: 'Radiohead' }))
     await titulo()
 
@@ -394,7 +395,7 @@ describe('Voltar (DESIGN.md, Navigation)', () => {
   })
 
   it('trocar de aba não entra no caminho: Voltar continua levando ao álbum', async () => {
-    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
     await usuario.click(await screen.findByRole('link', { name: 'Radiohead' }))
     await titulo()
 
@@ -414,7 +415,7 @@ describe('Visão geral (decisão 0017)', () => {
   const painel = () => screen.getByRole('tabpanel', { name: 'Visão geral' })
 
   it('os discos de estúdio originais em ordem de lançamento, cada um levando ao álbum', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     const secao = await screen.findByRole('region', {
       name: 'Discos de estúdio',
@@ -434,11 +435,11 @@ describe('Visão geral (decisão 0017)', () => {
       'A Moon Shaped Pool, disco 9, 2016',
     ])
     expect(discos[6]).toHaveTextContent('In Rainbows7 · 2007')
-    expect(discos[2]).toHaveAttribute('href', `#/album/${OK_COMPUTER}`)
+    expect(discos[2]).toHaveAttribute('href', `/album/${OK_COMPUTER}`)
   })
 
   it('a faixa resume os discos de estúdio, embaixo do país e do tipo (F1)', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     const faixa = await screen.findByRole('region', { name: 'Radiohead' })
     expect(
@@ -447,7 +448,7 @@ describe('Visão geral (decisão 0017)', () => {
   })
 
   it('a Ficha de uma banda: origem, formação, integrantes com link e gêneros', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     const ficha = await screen.findByRole('complementary', {
       name: 'Ficha do artista',
@@ -459,12 +460,12 @@ describe('Visão geral (decisão 0017)', () => {
     expect(valor('Gêneros')).toHaveTextContent(/rock alternativo/)
     expect(
       within(ficha).getByRole('link', { name: 'Thom Yorke' }),
-    ).toHaveAttribute('href', `#/artista/${THOM_YORKE}`)
+    ).toHaveAttribute('href', `/artista/${THOM_YORKE}`)
     expect(within(ficha).queryByText('Nascimento')).not.toBeInTheDocument()
   })
 
   it('a Ficha de uma pessoa diz Nascimento, com a data por extenso', async () => {
-    abrirApp(`#/artista/${BEYONCE}`)
+    abrirApp(`/artista/${BEYONCE}`)
 
     const ficha = await screen.findByRole('complementary', {
       name: 'Ficha do artista',
@@ -478,7 +479,7 @@ describe('Visão geral (decisão 0017)', () => {
   })
 
   it('os links ficam em Ouvir e Redes (F2)', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     const ficha = await screen.findByRole('complementary', {
       name: 'Ficha do artista',
@@ -498,7 +499,7 @@ describe('Visão geral (decisão 0017)', () => {
   })
 
   it('os links do artista abrem em outra aba, e dizem isso', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     const ficha = await screen.findByRole('complementary', {
       name: 'Ficha do artista',
@@ -512,7 +513,7 @@ describe('Visão geral (decisão 0017)', () => {
   })
 
   it('sem discos de estúdio, diz isso e leva à Discografia', async () => {
-    const usuario = abrirApp(`#/artista/${BEYONCE}`)
+    const usuario = abrirApp(`/artista/${BEYONCE}`)
 
     expect(
       await within(painel()).findByText(
@@ -534,7 +535,7 @@ describe('Visão geral (decisão 0017)', () => {
         () => new HttpResponse(null, { status: 503 }),
       ),
     )
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     expect(await within(painel()).findByRole('alert')).toHaveTextContent(
       'MusicBrainz não respondeu.',
@@ -562,7 +563,7 @@ describe('Discografia (histórias 21 a 25)', () => {
   const chip = (nome: RegExp) => screen.getByRole('button', { name: nome })
 
   it('por padrão, só os discos de estúdio originais, numerados na ordem', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     const t = await tabela()
     expect(
@@ -583,7 +584,7 @@ describe('Discografia (histórias 21 a 25)', () => {
     ])
     expect(
       within(t).getByRole('link', { name: 'OK Computer' }),
-    ).toHaveAttribute('href', `#/album/${OK_COMPUTER}`)
+    ).toHaveAttribute('href', `/album/${OK_COMPUTER}`)
     expect(chip(/^Álbuns de estúdio/)).toHaveAttribute('aria-pressed', 'true')
     expect(chip(/^Álbuns de estúdio/)).toHaveAccessibleName(
       'Álbuns de estúdio, 9',
@@ -597,7 +598,7 @@ describe('Discografia (histórias 21 a 25)', () => {
   })
 
   it('um chip por tipo, com a contagem; as contagens somam os 108 lançamentos', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    abrirApp(`/artista/${RADIOHEAD}/discografia`)
     await tabela()
 
     const filtro = screen.getByRole('group', { name: 'Mostrar' })
@@ -618,7 +619,7 @@ describe('Discografia (histórias 21 a 25)', () => {
   })
 
   it('os tipos ligados se somam, na ordem de lançamento, com o tipo escrito e sem número', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/discografia`)
     const t = await tabela()
 
     await usuario.click(chip(/^EPs/))
@@ -636,7 +637,7 @@ describe('Discografia (histórias 21 a 25)', () => {
   })
 
   it('Voltar ao padrão aparece fora do padrão e devolve só os de estúdio', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/discografia`)
     const t = await tabela()
     await usuario.click(chip(/^EPs/))
     await usuario.click(chip(/^Álbuns de estúdio/))
@@ -653,7 +654,7 @@ describe('Discografia (histórias 21 a 25)', () => {
   })
 
   it('sem nenhum tipo marcado, a tabela dá lugar a um aviso', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/discografia`)
     await tabela()
     await usuario.click(chip(/^Álbuns de estúdio/))
 
@@ -666,7 +667,7 @@ describe('Discografia (histórias 21 a 25)', () => {
   })
 
   it('sem nenhum lançamento no MusicBrainz, diz isso sem mostrar filtro', async () => {
-    abrirApp(`#/artista/${BEYONCE}/discografia`)
+    abrirApp(`/artista/${BEYONCE}/discografia`)
 
     expect(
       await screen.findByText(
@@ -696,7 +697,7 @@ describe('Discografia (histórias 21 a 25)', () => {
         })
       }),
     )
-    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     expect(
       await screen.findByText(
@@ -718,7 +719,7 @@ describe('Biografia (decisão 0017)', () => {
         }),
       ),
     )
-    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    abrirApp(`/artista/${RADIOHEAD}/biografia`)
 
     expect(
       await within(painel()).findByText(/^Radiohead are an English rock band/),
@@ -726,7 +727,7 @@ describe('Biografia (decisão 0017)', () => {
   })
 
   it('o artigo da Wikipedia em português, com as seções e sem referências', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    abrirApp(`/artista/${RADIOHEAD}/biografia`)
 
     expect(
       await within(painel()).findByText(/^Radiohead é uma banda britânica/),
@@ -750,7 +751,7 @@ describe('Biografia (decisão 0017)', () => {
   })
 
   it('credita a Wikipedia e a licença, com link para o artigo', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    abrirApp(`/artista/${RADIOHEAD}/biografia`)
     await within(painel()).findByText(/^Radiohead é uma banda britânica/)
 
     expect(
@@ -780,7 +781,7 @@ describe('Biografia (decisão 0017)', () => {
         }),
       ),
     )
-    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    abrirApp(`/artista/${RADIOHEAD}/biografia`)
 
     expect(
       await within(painel()).findByText(/^Radiohead are an English rock band/),
@@ -798,7 +799,7 @@ describe('Biografia (decisão 0017)', () => {
         HttpResponse.json({ entities: { Q44190: { sitelinks: {} } } }),
       ),
     )
-    abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    abrirApp(`/artista/${RADIOHEAD}/biografia`)
 
     expect(
       await within(painel()).findByText(
@@ -808,7 +809,7 @@ describe('Biografia (decisão 0017)', () => {
   })
 
   it('o índice "Nesta página" leva o foco ao título da seção (F6)', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/biografia`)
     await within(painel()).findByText(/^Radiohead é uma banda britânica/)
 
     const indice = within(painel()).getByRole('navigation', {
@@ -832,7 +833,7 @@ describe('Biografia (decisão 0017)', () => {
   })
 
   it('Voltar ao topo, no fim do artigo, leva o foco de volta às abas (F6)', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/biografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/biografia`)
     await within(painel()).findByText(/^Radiohead é uma banda britânica/)
 
     await usuario.click(
@@ -842,7 +843,7 @@ describe('Biografia (decisão 0017)', () => {
   })
 
   it('a bio só é buscada quando a aba abre', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}`)
     await screen.findByRole('complementary', { name: 'Ficha do artista' })
     expect(pedidosAWikipedia).toHaveLength(0)
 
@@ -888,7 +889,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
   const item = () => banco.biblioteca.get(OK_COMPUTER)
 
   it('cada linha tem a Situação, Sua nota e o ♥, vazios no começo', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     const t = await screen.findByRole('table')
     expect(
@@ -906,7 +907,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
   })
 
   it('a situação escolhida no menu fica no banco, com o retrato do disco', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     await usuario.click(await situacao())
     await usuario.click(screen.getByRole('menuitemradio', { name: 'Ouvindo' }))
@@ -925,7 +926,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
   })
 
   it('Ouvido abre o diálogo; salvar registra a escuta, a nota vira Sua nota e o Desfazer volta tudo', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     await usuario.click(await situacao())
     await usuario.click(
@@ -990,7 +991,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
         alteradoEm: QUANDO,
       },
     ])
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     expect(await situacao()).toHaveAccessibleName(
       'Situação de OK Computer: Ouvido',
@@ -1021,7 +1022,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
   })
 
   it('o ♥ do álbum fica no banco e tem Desfazer', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     await usuario.click(await coracao())
 
@@ -1041,7 +1042,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
   })
 
   it('Sua nota pela célula salva no toque, sem marcar o disco como ouvido', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     await usuario.click(await suaNota())
     const painel = screen.getByRole('dialog', {
@@ -1070,7 +1071,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
         { situacao: 'quero-ouvir' },
       ),
     )
-    abrirApp(`#/artista/${RADIOHEAD}/discografia`)
+    abrirApp(`/artista/${RADIOHEAD}/discografia`)
 
     await waitFor(async () =>
       // O registro de antes da F1-9b também ganha a data (decisão 0025).
@@ -1088,7 +1089,7 @@ describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
     screen.findByRole('button', { name: 'Quero conhecer este artista' })
 
   it('sem nenhuma nota, a média não aparece', async () => {
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     await queroOuvir()
     expect(screen.queryByRole('group', { name: 'Sua média' })).toBeNull()
@@ -1108,7 +1109,7 @@ describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
         { nota: 2.5, situacao: 'abandonado' },
       ),
     ])
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     await waitFor(async () => expect(await media()).toHaveTextContent('3,3'))
     expect(await media()).toHaveTextContent('2 discos com nota')
@@ -1133,7 +1134,7 @@ describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
         { nota: 1 },
       ),
     ])
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     await waitFor(async () => expect(await media()).toHaveTextContent('3,0'))
     expect(await media()).toHaveTextContent('2 discos com nota')
@@ -1176,7 +1177,7 @@ describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
       criadoEm: '2026-12-10T10:00:00.000Z',
       alteradoEm: '2026-12-10T10:00:00.000Z',
     })
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
 
     const lista = await screen.findByRole('list', {
       name: 'Sua média, a da crítica e a do público',
@@ -1209,14 +1210,14 @@ describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
         }),
       ),
     )
-    abrirApp(`#/artista/${RADIOHEAD}`)
+    abrirApp(`/artista/${RADIOHEAD}`)
     expect(
       await screen.findByText('Banda britânica de rock'),
     ).toBeInTheDocument()
   })
 
   it('Quero ouvir marca o artista no banco e desmarca no segundo toque', async () => {
-    const usuario = abrirApp(`#/artista/${RADIOHEAD}`)
+    const usuario = abrirApp(`/artista/${RADIOHEAD}`)
     await titulo()
 
     await usuario.click(await queroOuvir())

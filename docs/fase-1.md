@@ -197,7 +197,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 | Decisão | Alternativa descartada | Motivo | Registro |
 | --- | --- | --- | --- |
 | Site estático no GitHub Pages, repositório público | GitHub Pro para Pages privado; serviço externo de previews | Custo; mais uma conta para manter | [0001](decisoes/0001-ambientes-e-github-pages.md) |
-| Rotas com `#` | `404.html` que redireciona para o app | Mais frágil | [0002](decisoes/0002-rotas-com-hash.md) |
+| Rotas com `#` (trocada pela [0061](decisoes/0061-enderecos-sem-hash-e-previa.md)) | `404.html` que redireciona para o app | Mais frágil | [0002](decisoes/0002-rotas-com-hash.md) |
 | Dados só no navegador até a Fase 8 | Servidor próprio desde a Fase 1 | O app continua estático e gratuito; o primeiro servidor só se justifica com conta e sincronização | Roteiro; [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md); [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md) |
 | Cada escuta é um registro próprio | Campos ouvido, nota e resenha por álbum, como no protótipo | Não sustenta diário por data, data retroativa nem re-escutas sem migração | [0003](decisoes/0003-escutas-e-ids-do-musicbrainz.md) |
 | Cache das APIs persistente no IndexedDB | Cache só em memória, como no protótipo | Com 1 req/s, cada recarga refaria todas as consultas | [0004](decisoes/0004-cache-persistente.md) |
@@ -263,22 +263,22 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   - a faixa “QA” no topo.
 - **Workflow:** um único workflow do GitHub Actions dispara em push para `main` ou `qa`. Ele faz checkout dos dois branches, gera os dois builds, põe o do QA na subpasta `qa/` e publica tudo junto no GitHub Pages.
 - **Fluxo de trabalho:** o pull request de cada issue vai para `qa`. Depois do merge, o dono do app testa no QA. A promoção `qa → main` é decisão dele.
-- **Rotas com `#`:** o GitHub Pages não serve rotas de aplicação de página única ([0002](decisoes/0002-rotas-com-hash.md)). As rotas:
+- **Rotas sem `#`** desde a [0061](decisoes/0061-enderecos-sem-hash-e-previa.md), que substituiu a [0002](decisoes/0002-rotas-com-hash.md). As rotas:
 
   | Rota | Tela |
   | --- | --- |
-  | `#/` | Início |
-  | `#/artista/<mbid>` | Artista, na aba escolhida pelas histórias 18 e 19 |
-  | `#/artista/<mbid>/<aba>` | Artista na aba `jornada`, `discografia` ou `visao-geral` |
-  | `#/album/<release-group>` | Álbum, na edição preferida ou na original |
-  | `#/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
-  | `#/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
-  | `#/ouvindo/<release-group>` | Ouvindo agora |
-  | `#/biblioteca` | Biblioteca |
-  | `#/minhas-musicas` | Minhas Músicas |
-  | `#/listas` e `#/listas/<id>` | Listas |
-  | `#/diario?ano=<ano>` | Diário |
-  | `#/configuracoes` | Configurações |
+  | `/` | Início |
+  | `/artista/<mbid>` | Artista, na aba escolhida pelas histórias 18 e 19 |
+  | `/artista/<mbid>/<aba>` | Artista na aba `jornada`, `discografia` ou `visao-geral` |
+  | `/album/<release-group>` | Álbum, na edição preferida ou na original |
+  | `/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
+  | `/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
+  | `/ouvindo/<release-group>` | Ouvindo agora |
+  | `/biblioteca` | Biblioteca |
+  | `/minhas-musicas` | Minhas Músicas |
+  | `/listas` e `/listas/<id>` | Listas |
+  | `/diario?ano=<ano>` | Diário |
+  | `/configuracoes` | Configurações |
 
 - **Sem protótipos HTML por tela:** a aprovação visual acontece no QA.
 

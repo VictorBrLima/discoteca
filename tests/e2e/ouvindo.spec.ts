@@ -5,7 +5,7 @@ import { trocarRede } from './rede.ts'
 test('a página fica parada e só a lista de faixas rola', async ({ page }) => {
   const semResposta = await trocarRede(page)
   await page.setViewportSize({ width: 1366, height: 700 })
-  await page.goto('/#/ouvindo/b1392450-e666-3926-a536-22c65f834433')
+  await page.goto('/ouvindo/b1392450-e666-3926-a536-22c65f834433')
   const faixas = page.getByRole('region', { name: 'Faixas' })
   const ultima = faixas.getByRole('listitem').last()
   await expect(ultima).not.toBeInViewport()

@@ -13,6 +13,7 @@ import {
   lerTokens,
   type ConfiguracaoDoSpotify,
 } from '../../src/spotify/sessao'
+import { irPara } from '../endereco'
 
 const AMBIENTE = ambienteDoModo('production')
 const ALBUM = 'a0000000-0000-0000-0000-000000000001'
@@ -94,7 +95,7 @@ function abrirApp(
   comSpotify = true,
   gravacoesDoIsrc?: () => Promise<unknown>,
 ) {
-  window.location.hash = hash
+  irPara(hash)
   const busca = {
     musicbrainz: {
       edicoes: vi.fn(async () => ({ dado: [edicao], vencido: false })),
@@ -117,7 +118,7 @@ function abrirApp(
 
 describe('Configurações › Spotify', () => {
   it('sem o Client ID no build, o Spotify não aparece', async () => {
-    abrirApp('#/configuracoes', false)
+    abrirApp('/configuracoes', false)
     await screen.findByRole('heading', { name: 'App e avisos' })
     expect(
       screen.queryByRole('heading', { name: 'Spotify' }),
@@ -125,7 +126,7 @@ describe('Configurações › Spotify', () => {
   })
 
   it('desconectado, oferece a conexão e explica o limite do modo pessoal', async () => {
-    abrirApp('#/configuracoes')
+    abrirApp('/configuracoes')
     expect(
       await screen.findByRole('button', { name: 'Conectar ao Spotify' }),
     ).toBeInTheDocument()
@@ -135,7 +136,7 @@ describe('Configurações › Spotify', () => {
   it('conectado, leva as favoritas às Curtidas e desconecta só aqui', async () => {
     conectar()
     await banco.favoritas.add({ ...faixa, id: 'f1', criadoEm: AGORA })
-    const usuario = abrirApp('#/configuracoes')
+    const usuario = abrirApp('/configuracoes')
     expect(await screen.findByText('Conectado como Ana.')).toBeInTheDocument()
 
     await usuario.click(
@@ -169,7 +170,7 @@ describe('Configurações › Spotify', () => {
       listaId: 'l1',
       criadoEm: AGORA,
     })
-    const usuario = abrirApp('#/configuracoes')
+    const usuario = abrirApp('/configuracoes')
     await usuario.click(
       await screen.findByRole('checkbox', {
         name: 'Levar todas as listas como playlists',
@@ -199,7 +200,7 @@ describe('Configurações › Trazer as Curtidas', () => {
         adicionadaEm: AGORA,
       },
     ])
-    const usuario = abrirApp('#/configuracoes')
+    const usuario = abrirApp('/configuracoes')
     await usuario.click(
       await screen.findByRole('button', { name: 'Trazer as Curtidas' }),
     )
@@ -232,7 +233,7 @@ describe('Configurações › Trazer as Curtidas, saindo da tela', () => {
     ])
     let responder = () => {}
     const espera = new Promise<void>((r) => (responder = r))
-    const usuario = abrirApp('#/configuracoes', true, async () => {
+    const usuario = abrirApp('/configuracoes', true, async () => {
       await espera
       return { dado: [], vencido: false }
     })
@@ -245,11 +246,11 @@ describe('Configurações › Trazer as Curtidas, saindo da tela', () => {
       'status',
     )
 
-    window.location.hash = '#/listas'
+    irPara('/listas')
     await waitFor(() =>
       expect(screen.queryByText('1 de 2')).not.toBeInTheDocument(),
     )
-    window.location.hash = '#/configuracoes'
+    irPara('/configuracoes')
     expect(await screen.findByText('1 de 2')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Trazer as Curtidas' }),
@@ -282,7 +283,7 @@ describe('Lista › Levar ao Spotify', () => {
   })
 
   it('desconectado, a lista não mostra o botão', async () => {
-    abrirApp('#/listas/l1')
+    abrirApp('/listas/l1')
     await screen.findByRole('button', { name: 'Renomear' })
     expect(
       screen.queryByRole('button', { name: 'Levar ao Spotify' }),
@@ -291,7 +292,7 @@ describe('Lista › Levar ao Spotify', () => {
 
   it('conectado, cria a playlist e passa a abrir no Spotify', async () => {
     conectar()
-    const usuario = abrirApp('#/listas/l1')
+    const usuario = abrirApp('/listas/l1')
     await usuario.click(
       await screen.findByRole('button', { name: 'Levar ao Spotify' }),
     )
@@ -326,7 +327,7 @@ describe('tokens de outra conta da Discoteca', () => {
         usuario: 'outra-conta',
       }),
     )
-    abrirApp('#/configuracoes')
+    abrirApp('/configuracoes')
     expect(
       await screen.findByRole('button', { name: 'Conectar ao Spotify' }),
     ).toBeInTheDocument()

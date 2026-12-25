@@ -17,6 +17,10 @@ Os PRs #78 a #92 já estão em produção. O PR das decisões [0058](decisoes/00
 
 - #4, #5, #6, #13 e #23 são antigas (Fase 1, Wikidata, npm audit do vite-plugin-pwa). Pergunte ao usuário antes de fechar ou mexer.
 
+### Endereços e imagem para compartilhar
+
+As decisões [0061](decisoes/0061-enderecos-sem-hash-e-previa.md) (endereços sem `#`, com prévia) e [0062](decisoes/0062-imagem-para-compartilhar.md) (imagem para compartilhar um disco) são a entrega 3 do plano. As páginas com prévia só existem na build (`scripts/previa/`); o `npm run dev` abre qualquer endereço sem elas.
+
 ## O que foi feito nesta sessão
 
 1. **Fase 9 promovida** (PR #76) e o push com o app fechado funcionando no Supabase. Os `grant ... to service_role` em `supabase/comunidade.sql` foram a correção (fbe3eff).

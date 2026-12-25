@@ -17,7 +17,7 @@ export interface Aviso {
    */
   muda?: readonly string[]
   /** Para onde ir a partir do aviso; o aviso com link não sai para dar lugar. */
-  link?: { texto: string; href: string }
+  link?: { texto: string; href: string; aoAbrir: () => void }
   /** Milissegundos na tela; sem ela, DURACAO_DO_AVISO. */
   duracao?: number
 }

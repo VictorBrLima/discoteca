@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { trocarRede } from './rede.ts'
 
-const ALBUM = '/#/album/b1392450-e666-3926-a536-22c65f834433'
+const ALBUM = '/album/b1392450-e666-3926-a536-22c65f834433'
 
 test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
   page,

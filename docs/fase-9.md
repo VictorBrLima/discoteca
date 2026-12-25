@@ -9,8 +9,8 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 ## Solução
 
 - **Publicar uma a uma:** tudo continua privado. Cada escuta com nota ou resenha, e cada lista, ganha um botão Publicar. Na primeira publicação, a pessoa escolhe o seu @.
-- **Pessoas:** a página pública de cada pessoa (`#/pessoa/:arroba`), com Seguir, o número de seguidores e o que ela publicou.
-- **Feed:** a página Comunidade (`#/comunidade`) traz as publicações de quem você segue, a busca de pessoas e quem curtiu o que você publicou. No Início, a coluna da direita mostra as três mais novas.
+- **Pessoas:** a página pública de cada pessoa (`/pessoa/:arroba`), com Seguir, o número de seguidores e o que ela publicou.
+- **Feed:** a página Comunidade (`/comunidade`) traz as publicações de quem você segue, a busca de pessoas e quem curtiu o que você publicou. No Início, a coluna da direita mostra as três mais novas.
 - **No Álbum:** a aba Comunidade, trancada até a primeira escuta como a Crítica, com as resenhas publicadas e os números da Discoteca (quantas resenhas, a média).
 - **Números do site:** "Em alta na Discoteca" nas Novidades, os discos que mais gente registrou nos últimos 7 dias.
 - **Curtir, denunciar e bloquear:** curtir resenhas e listas; denunciar uma publicação; bloquear uma pessoa.
@@ -20,7 +20,7 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 
 | Entrega | Conteúdo |
 | --- | --- |
-| F9-1 Publicar e pessoas | O servidor (`supabase/comunidade.sql`), o @, Publicar nas escutas e nas listas, a página da pessoa, Seguir, a publicação aberta (`#/comunidade/:id`) |
+| F9-1 Publicar e pessoas | O servidor (`supabase/comunidade.sql`), o @, Publicar nas escutas e nas listas, a página da pessoa, Seguir, a publicação aberta (`/comunidade/:id`) |
 | F9-2 Feed e Álbum | A página Comunidade, o bloco do Início, a aba Comunidade do Álbum com os números, Em alta na Discoteca |
 | F9-3 Curtir, denunciar e bloquear | As curtidas (com as recebidas), a denúncia, o bloqueio e as pessoas bloqueadas em Configurações › Sua conta |
 | F9-4 Push | A inscrição do aparelho, o service worker, a Edge Function `conferir-lancamentos` e o agendamento (`supabase/push.sql`) |
@@ -56,9 +56,9 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 
 ## Telas
 
-- **Comunidade (`#/comunidade`):** De quem você segue (o feed), Encontrar pessoas e Curtiram o que você publicou. A entrada fica no Início (o título do bloco) e no Perfil; o topo já não tem espaço no celular.
-- **Pessoa (`#/pessoa/:arroba`):** a foto, o nome, o @, os seguidores, Seguir e Bloquear, e as publicações.
-- **Publicação (`#/comunidade/:id`):** a lista com as faixas, ou a resenha com o disco.
+- **Comunidade (`/comunidade`):** De quem você segue (o feed), Encontrar pessoas e Curtiram o que você publicou. A entrada fica no Início (o título do bloco) e no Perfil; o topo já não tem espaço no celular.
+- **Pessoa (`/pessoa/:arroba`):** a foto, o nome, o @, os seguidores, Seguir e Bloquear, e as publicações.
+- **Publicação (`/comunidade/:id`):** a lista com as faixas, ou a resenha com o disco.
 - **Álbum:** a terceira aba, Comunidade, só com conta.
 - **Início:** o bloco Comunidade na coluna da direita, logo abaixo do botão de registrar ([0032](decisoes/0032-inicio-em-duas-colunas.md)).
 - **Novidades:** Em alta na Discoteca, depois de Em alta.

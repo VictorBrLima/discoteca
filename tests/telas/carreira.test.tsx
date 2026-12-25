@@ -26,6 +26,7 @@ import participacoes from '../fixtures/musicbrainz/participacoes-radiohead.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import premios from '../fixtures/wikidata/premios-radiohead.json'
 import { servidor } from '../msw/servidor'
+import { irPara } from '../endereco'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const THOM = artistaThom.id
@@ -90,7 +91,7 @@ afterEach(async () => {
 })
 
 function abrir(aba = '/carreira') {
-  window.location.hash = `#/artista/${RADIOHEAD}${aba}`
+  irPara(`/artista/${RADIOHEAD}${aba}`)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -224,7 +225,7 @@ describe('aba Carreira (F4-1)', () => {
     ).toBeInTheDocument()
     expect(
       secao.getByRole('link', { name: 'Creep (Very 2021 rmx)' }),
-    ).toHaveAttribute('href', expect.stringContaining('#/album/'))
+    ).toHaveAttribute('href', expect.stringContaining('/album/'))
   })
 })
 
@@ -346,7 +347,7 @@ describe('Você completou (F4-3)', () => {
     const abrirLista = await bloco.findByRole('link', { name: 'Abrir a lista' })
     const [lista] = await banco.listas.toArray()
     expect(lista.nome).toBe('Melhores de Radiohead')
-    expect(abrirLista).toHaveAttribute('href', `#/listas/${lista.id}`)
+    expect(abrirLista).toHaveAttribute('href', `/listas/${lista.id}`)
     const itens = await banco.itensLista
       .where('listaId')
       .equals(lista.id)
@@ -366,7 +367,7 @@ describe('Você completou (F4-3)', () => {
       await bloco.findByRole('link', {
         name: /The Smile.*Grupo de Thom Yorke/,
       }),
-    ).toHaveAttribute('href', expect.stringContaining('#/artista/'))
+    ).toHaveAttribute('href', expect.stringContaining('/artista/'))
     expect(
       bloco.getByRole('link', { name: /^Thom Yorke\s*Integrante$/ }),
     ).toBeInTheDocument()

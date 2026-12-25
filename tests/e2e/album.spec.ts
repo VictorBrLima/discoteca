@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { trocarRede } from './rede.ts'
 
-const ALBUM = '/#/album/b1392450-e666-3926-a536-22c65f834433'
+const ALBUM = '/album/b1392450-e666-3926-a536-22c65f834433'
 const LINK_2016 = 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE'
 const LINK_OKNOTOK = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
 const LIFT = 'd48778df-68a1-43ed-a4e0-b82f09bccf86'

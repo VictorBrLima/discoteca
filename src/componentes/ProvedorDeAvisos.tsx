@@ -164,10 +164,16 @@ function AvisoComTempo({
     >
       <p className="min-w-0 py-2 break-words">{texto}</p>
       {link && (
-        // Fora do roteador: o endereço com # basta para trocar de tela.
+        // Fora do roteador: quem avisa troca de tela; o href serve para abrir
+        // em outra aba.
         <a
           href={link.href}
-          onClick={() => aoAcabar(numero)}
+          onClick={(evento) => {
+            aoAcabar(numero)
+            if (evento.ctrlKey || evento.metaKey || evento.shiftKey) return
+            evento.preventDefault()
+            link.aoAbrir()
+          }}
           className={`ml-auto ${ESTILO_DA_ACAO}`}
         >
           {link.texto}

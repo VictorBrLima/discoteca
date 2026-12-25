@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { trocarRede } from './rede.ts'
 
-const ALBUM = '/#/album/b1392450-e666-3926-a536-22c65f834433'
+const ALBUM = '/album/b1392450-e666-3926-a536-22c65f834433'
 
 test('Quero ouvir aparece no Início e na Biblioteca, e o filtro sobrevive ao Voltar', async ({
   page,
@@ -30,7 +30,7 @@ test('Quero ouvir aparece no Início e na Biblioteca, e o filtro sobrevive ao Vo
     .getByRole('link', { name: /^OK Computer/ })
     .click()
   await page.getByRole('button', { name: 'Voltar para Biblioteca' }).click()
-  await expect(page).toHaveURL(/#\/biblioteca\?situacao=quero-ouvir$/)
+  await expect(page).toHaveURL(/\/biblioteca\?situacao=quero-ouvir$/)
   await expect(
     page.getByRole('button', { name: 'Quero ouvir, 1' }),
   ).toHaveAttribute('aria-pressed', 'true')

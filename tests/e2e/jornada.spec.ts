@@ -53,7 +53,7 @@ test('a aba Carreira mostra prêmios, participações e o estudo trancado', asyn
   page,
 }) => {
   const semResposta = await trocarRede(page)
-  await page.goto('/#/artista/a74b1b7f-71a5-4011-9441-d0b5e4122711/carreira')
+  await page.goto('/artista/a74b1b7f-71a5-4011-9441-d0b5e4122711/carreira')
 
   const premios = page.getByRole('region', { name: 'Prêmios da carreira' })
   await expect(premios.getByText('Rock and Roll Hall of Fame')).toBeVisible()

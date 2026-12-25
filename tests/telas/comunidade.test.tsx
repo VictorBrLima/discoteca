@@ -16,6 +16,7 @@ import { criarRegistro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
 import { ANA, contaFalsa } from './contaFalsa'
+import { irPara } from '../endereco'
 
 const BIA = { id: 'conta-bia', arroba: 'bia', nome: 'Bia Lima' }
 const CAIO = { id: 'conta-caio', arroba: 'caio_som' }
@@ -80,7 +81,7 @@ afterEach(async () => {
 })
 
 function abrir(hash: string, conta: ServicoDeConta | undefined = undefined) {
-  window.location.hash = hash
+  irPara(hash)
   render(
     <App
       ambiente={ambienteDoModo('production')}
@@ -97,7 +98,7 @@ const comConta = (hash: string) =>
 
 describe('Comunidade (Fase 9)', () => {
   it('sem conta, explica que a comunidade precisa dela', async () => {
-    abrir('#/comunidade')
+    abrir('/comunidade')
     expect(
       await screen.findByText('A comunidade precisa da conta'),
     ).toBeInTheDocument()
@@ -105,7 +106,7 @@ describe('Comunidade (Fase 9)', () => {
 
   it('o feed traz só quem você segue, e a busca leva à pessoa', async () => {
     comunidade.sigo.add(BIA.id)
-    const usuario = comConta('#/comunidade')
+    const usuario = comConta('/comunidade')
     expect(
       await screen.findByText('Cada faixa abre uma janela.'),
     ).toBeInTheDocument()
@@ -120,7 +121,7 @@ describe('Comunidade (Fase 9)', () => {
   })
 
   it('sem ninguém seguido, o feed explica como começar', async () => {
-    comConta('#/comunidade')
+    comConta('/comunidade')
     expect(await screen.findByText('Nada por aqui ainda')).toBeInTheDocument()
   })
 
@@ -134,7 +135,7 @@ describe('Comunidade (Fase 9)', () => {
         em: '2026-12-22T10:00:00.000Z',
       },
     ]
-    comConta('#/comunidade')
+    comConta('/comunidade')
     const secao = await screen.findByRole('region', {
       name: 'Curtiram o que você publicou',
     })
@@ -151,7 +152,7 @@ describe('Comunidade (Fase 9)', () => {
 
 describe('Pessoa (Fase 9)', () => {
   it('seguir e deixar de seguir', async () => {
-    const usuario = comConta('#/pessoa/bia')
+    const usuario = comConta('/pessoa/bia')
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Bia Lima' }),
     ).toBeInTheDocument()
@@ -171,14 +172,14 @@ describe('Pessoa (Fase 9)', () => {
   })
 
   it('bloquear esconde as publicações; desbloquear nas Configurações', async () => {
-    const usuario = comConta('#/pessoa/bia')
+    const usuario = comConta('/pessoa/bia')
     await screen.findByText('Cada faixa abre uma janela.')
     await usuario.click(screen.getByRole('button', { name: 'Bloquear' }))
     expect(await screen.findByText(/Você bloqueou @bia/)).toBeInTheDocument()
     expect(screen.queryByText('Cada faixa abre uma janela.')).toBeNull()
 
     cleanup()
-    const outra = comConta('#/configuracoes')
+    const outra = comConta('/configuracoes')
     const secao = await screen.findByRole('region', { name: 'Comunidade' })
     await outra.click(
       await within(secao).findByRole('button', { name: 'Desbloquear @bia' }),
@@ -190,7 +191,7 @@ describe('Pessoa (Fase 9)', () => {
   })
 
   it('um @ que ninguém usa', async () => {
-    comConta('#/pessoa/ninguem')
+    comConta('/pessoa/ninguem')
     expect(
       await screen.findByRole('heading', { name: 'Pessoa não encontrada' }),
     ).toBeInTheDocument()
@@ -199,18 +200,18 @@ describe('Pessoa (Fase 9)', () => {
 
 describe('Publicação aberta e denúncia (Fase 9)', () => {
   it('a lista publicada mostra as faixas, cada uma levando ao álbum', async () => {
-    comConta('#/comunidade/p-caio')
+    comConta('/comunidade/p-caio')
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Para a estrada' }),
     ).toBeInTheDocument()
     const faixas = screen.getByRole('list', { name: 'Faixas da lista' })
     expect(
       within(faixas).getByRole('link', { name: /Tudo que você podia ser/ }),
-    ).toHaveAttribute('href', '#/album/g-clube?edicao=ed-1&faixa=gr-1')
+    ).toHaveAttribute('href', '/album/g-clube?edicao=ed-1&faixa=gr-1')
   })
 
   it('denunciar pede o motivo e envia', async () => {
-    const usuario = comConta('#/comunidade/p-caio')
+    const usuario = comConta('/comunidade/p-caio')
     await screen.findByRole('heading', { level: 1, name: 'Para a estrada' })
     await usuario.click(screen.getByRole('button', { name: 'Mais' }))
     await usuario.click(screen.getByRole('button', { name: 'Denunciar' }))
@@ -232,7 +233,7 @@ describe('Publicação aberta e denúncia (Fase 9)', () => {
   })
 
   it('uma publicação que saiu da comunidade', async () => {
-    comConta('#/comunidade/nao-existe')
+    comConta('/comunidade/nao-existe')
     expect(
       await screen.findByRole('heading', { name: 'Publicação não encontrada' }),
     ).toBeInTheDocument()
@@ -244,7 +245,7 @@ describe('Publicar uma lista (Fase 9)', () => {
     comunidade.perfis.push({ id: ANA.id, arroba: 'ana' })
     const registro = criarRegistro(banco, { persistir: undefined })
     const { lista } = await registro.criarLista('Domingo', listaDoCaio.itens[0])
-    const usuario = comConta(`#/listas/${lista.id}`)
+    const usuario = comConta(`/listas/${lista.id}`)
     const botao = await screen.findByRole('button', {
       name: 'Publicar a lista Domingo na comunidade',
     })
