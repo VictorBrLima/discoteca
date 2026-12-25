@@ -35,6 +35,7 @@ export function Privacidade() {
           itens: [
             'A conta e os dados ficam no Supabase, e o site é publicado no GitHub Pages. O login com o Google passa por ele, e o e-mail com o código sai por um serviço de e-mail.',
             'As informações e as imagens dos discos vêm do MusicBrainz, do Cover Art Archive, do ListenBrainz, do Wikidata, do Wikimedia Commons e da Wikipedia. O seu navegador as pede direto a eles, que recebem o endereço de internet, como em qualquer site. As suas notas e resenhas não vão nesses pedidos.',
+            'Ao trazer as notas de outro site, o arquivo é lido no seu navegador e não é enviado. Só o título e o artista de cada disco vão ao MusicBrainz, para achar o disco certo.',
             'Se você conecta o Spotify, a Discoteca leva para lá o que você pediu, como as favoritas e as listas.',
           ],
         },

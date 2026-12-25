@@ -2,7 +2,7 @@
 // registrou, com filtros, contagens e ordem. Mostra e abre; não edita.
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
@@ -53,7 +53,12 @@ export function Biblioteca() {
               titulo="Nenhum disco ainda"
               texto="Dê a um disco uma situação, uma nota ou o ♥, ou registre uma escuta, e ele aparece aqui."
             >
-              <BuscarUmArtista />
+              <div className="flex flex-wrap gap-3">
+                <BuscarUmArtista />
+                <Link to="/importar" className={BOTAO_SECUNDARIO}>
+                  Trazer de outro site
+                </Link>
+              </div>
             </Vazio>
           ) : (
             <Colecao {...biblioteca} />

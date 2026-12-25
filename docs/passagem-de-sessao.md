@@ -33,6 +33,10 @@ A entrega 5 do plano está na [0064](decisoes/0064-pagina-do-album-completa.md):
 
 A entrega 6 do plano está na [0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md). Precisa do `supabase/perfil-e-listas.sql` rodado no painel ([passo a passo](conta-no-supabase.md#quem-vê-cada-publicação-e-os-cinco-discos)); sem ele, só dá para publicar para todos, e os cinco discos não aparecem para os outros.
 
+### Trazer as notas de outros sites
+
+A entrega 7 do plano está na [0066](decisoes/0066-trazer-as-notas-de-outros-sites.md): `/importar`, com `src/dominio/importacao.ts`, `src/dados/trazerNotas.ts` e `src/telas/importar/`. Não precisa de SQL. Falta conferir com um arquivo de verdade do Rate Your Music.
+
 ## O que foi feito nesta sessão
 
 1. **Fase 9 promovida** (PR #76) e o push com o app fechado funcionando no Supabase. Os `grant ... to service_role` em `supabase/comunidade.sql` foram a correção (fbe3eff).

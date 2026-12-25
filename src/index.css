@@ -408,3 +408,22 @@
     transition: none !important;
   }
 }
+
+/* A barra de quem espera uma procura longa (decisão 0066), nas cores do tema. */
+.barra-de-progresso {
+  appearance: none;
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--superficie-elevada);
+}
+.barra-de-progresso::-webkit-progress-bar {
+  background: var(--superficie-elevada);
+}
+.barra-de-progresso::-webkit-progress-value {
+  background: var(--sulco-atual);
+}
+.barra-de-progresso::-moz-progress-bar {
+  background: var(--sulco-atual);
+}

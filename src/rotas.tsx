@@ -6,6 +6,7 @@ import { Artista } from './telas/artista/Artista'
 import { Diario } from './telas/diario/Diario'
 import { Biblioteca } from './telas/biblioteca/Biblioteca'
 import { Configuracoes } from './telas/Configuracoes'
+import { Importar } from './telas/importar/Importar'
 import { Comunidade } from './telas/comunidade/Comunidade'
 import { Pessoa } from './telas/comunidade/Pessoa'
 import { Publicada } from './telas/comunidade/Publicada'
@@ -101,6 +102,7 @@ export function criarRoteador(base = '/') {
                 handle: { tela: () => 'correcoes' } satisfies ManejoDaRota,
               },
               { path: 'configuracoes', Component: Configuracoes },
+              { path: 'importar', Component: Importar },
               { path: 'boas-vindas', Component: BoasVindas },
             ],
           },

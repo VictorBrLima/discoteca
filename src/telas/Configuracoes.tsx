@@ -4,8 +4,10 @@
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useAvisar } from '../componentes/avisos'
 import { baixarBackup, textoDoBackup } from '../componentes/baixarBackup'
+import { BOTAO_SECUNDARIO } from '../componentes/estilos'
 import { IconeAlerta } from '../componentes/icones'
 import { useConta } from '../conta/useConta'
 import { useBanco } from '../dados/contextoBanco'
@@ -163,6 +165,22 @@ export function Configuracoes() {
 
       <AppEAvisos />
       <SpotifyNasConfiguracoes />
+
+      <section
+        aria-labelledby="outros-sites-titulo"
+        className="mt-12 max-w-[60ch] max-[760px]:mt-10"
+      >
+        <h2 id="outros-sites-titulo" className="tipo-headline">
+          Outros sites
+        </h2>
+        <p className="mt-4">
+          Já tem notas no Rate Your Music ou um histórico no Last.fm? Traga os
+          discos pelo arquivo que eles exportam.
+        </p>
+        <Link to="/importar" className={`mt-4 ${BOTAO_SECUNDARIO}`}>
+          Trazer as suas notas
+        </Link>
+      </section>
 
       <section
         aria-labelledby="backup-titulo"
