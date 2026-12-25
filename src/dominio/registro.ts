@@ -90,6 +90,13 @@ export function resenhaValida(resenha: string): boolean {
   return [...resenha].length <= LIMITE_DA_RESENHA
 }
 
+/** Limite da anotação de cada faixa, em caracteres (decisão 0047). */
+export const LIMITE_DA_ANOTACAO = 2000
+
+export function anotacaoValida(texto: string): boolean {
+  return [...texto].length <= LIMITE_DA_ANOTACAO
+}
+
 /** O dia e a criação: comparam como texto na mesma ordem do tempo. */
 export const momentoDaEscuta = (e: Escuta): string => `${e.data} ${e.criadoEm}`
 

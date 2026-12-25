@@ -10,6 +10,7 @@ test('a escuta entra no Diário, sai no backup e volta na importação', async (
   await page.goto('/#/ouvindo/b1392450-e666-3926-a536-22c65f834433')
   await page.getByRole('button', { name: 'Registrar escuta' }).click()
   await page.getByRole('button', { name: 'Salvar escuta' }).click()
+  await page.getByRole('link', { name: 'Ver a crítica' }).click()
   await expect(
     page.getByRole('heading', { name: 'Você × crítica' }),
   ).toBeVisible()

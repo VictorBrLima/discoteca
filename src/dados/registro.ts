@@ -12,6 +12,8 @@ import {
   diaValido,
   escutaAtualizaSuaNota,
   hojeLocal,
+  LIMITE_DA_ANOTACAO,
+  anotacaoValida,
   notaValida,
   resenhaValida,
 } from '../dominio/registro'
@@ -19,6 +21,7 @@ import { normalizarLinkSpotify } from '../dominio/spotify'
 import type {
   BancoDoUsuario,
   BuscaAberta,
+  AnotacaoDaFaixa,
   Escuta,
   Favorita,
   ItemDaBiblioteca,
@@ -81,6 +84,8 @@ export type FaixaParaGuardar = Pick<
   'gravacaoId' | 'albumId' | 'edicaoId' | 'retrato'
 >
 
+export type DadosDaAnotacao = Pick<AnotacaoDaFaixa, 'nota' | 'texto'>
+
 /** A edição do link colado e as que o seletor junta com ela. */
 export interface EdicaoDoLink {
   albumId: string
@@ -109,6 +114,16 @@ export interface Registro {
   favoritarFaixa(faixa: FaixaParaGuardar): Promise<Desfazer>
   /** Tira os ♥ pelos ids: dois podem cair na mesma faixa. */
   desfavoritarFaixa(ids: readonly string[]): Promise<Desfazer>
+  /**
+   * Guarda a nota e a anotação da faixa, por cima das que ela tinha; vazias,
+   * é o mesmo que apagar.
+   */
+  anotarFaixa(
+    faixa: FaixaParaGuardar,
+    dados: DadosDaAnotacao,
+  ): Promise<Desfazer>
+  /** Apaga pelas gravações: duas podem cair na mesma faixa. */
+  apagarAnotacao(gravacoes: readonly string[]): Promise<Desfazer>
   /** A edição que o álbum passa a abrir; undefined volta à original. */
   preferirEdicao(
     retrato: RetratoDeAlbum,
@@ -340,6 +355,35 @@ export function criarRegistro(
     return escuta.nota
   }
 
+  /** Grava nas anotações; o desfazer pula a que outra operação já mudou. */
+  async function mudarAnotacoes(
+    gravacoes: readonly string[],
+    mudar: () => Promise<unknown>,
+  ): Promise<Desfazer> {
+    const { anotacoes } = banco
+    const ler = () => anotacoes.bulkGet([...gravacoes])
+    const [antes, depois] = await banco.transaction(
+      'rw',
+      anotacoes,
+      async () => {
+        const antes = await ler()
+        await mudar()
+        return [antes, await ler()]
+      },
+    )
+    garantirPersistencia()
+    return () =>
+      banco.transaction('rw', anotacoes, async () => {
+        const atuais = await ler()
+        await restaurar(
+          anotacoes,
+          gravacoes,
+          antes,
+          (i) => atuais[i]?.alteradoEm === depois[i]?.alteradoEm,
+        )
+      })
+  }
+
   const temCoracao = async (gravacaoId: string) =>
     (await banco.favoritas.where('gravacaoId').equals(gravacaoId).count()) > 0
 
@@ -523,6 +567,35 @@ export function criarRegistro(
               await favoritas.put(favorita)
         })
     },
+
+    async anotarFaixa(faixa, { nota, texto = '' }) {
+      if (nota !== undefined && !notaValida(nota))
+        throw new RecusaDoRegistro(NOTA_INVALIDA)
+      if (!anotacaoValida(texto))
+        throw new RecusaDoRegistro(
+          `A anotação tem no máximo ${LIMITE_DA_ANOTACAO.toLocaleString('pt-BR')} caracteres.`,
+        )
+      const { anotacoes } = banco
+      const { gravacaoId } = faixa
+      const limpo = texto.trim()
+      return mudarAnotacoes([gravacaoId], async () => {
+        if (nota === undefined && !limpo) return anotacoes.delete(gravacaoId)
+        const instante = agora().toISOString()
+        const criadoEm = (await anotacoes.get(gravacaoId))?.criadoEm ?? instante
+        return anotacoes.put({
+          ...camposDaFaixa(faixa),
+          ...(nota === undefined ? {} : { nota }),
+          ...(limpo ? { texto: limpo } : {}),
+          criadoEm,
+          alteradoEm: instante,
+        })
+      })
+    },
+
+    apagarAnotacao: (gravacoes) =>
+      mudarAnotacoes(gravacoes, () =>
+        banco.anotacoes.bulkDelete([...gravacoes]),
+      ),
 
     async preferirEdicao(retrato, edicaoId) {
       await gravar(
@@ -871,8 +944,8 @@ export function criarRegistro(
     },
 
     async atualizarRetratos(retratos) {
-      const { favoritas } = banco
-      const tabelas = [escutas, biblioteca, favoritas, itensLista]
+      const { favoritas, anotacoes } = banco
+      const tabelas = [escutas, biblioteca, favoritas, anotacoes, itensLista]
       const porAlbum = new Map(retratos.map((r) => [r.albumId, r]))
       await banco.transaction('rw', tabelas, async () => {
         for (const retrato of retratos) {
@@ -882,6 +955,10 @@ export function criarRegistro(
             .modify({ retrato })
           await biblioteca.update(retrato.albumId, { retrato })
           await favoritas
+            .where('albumId')
+            .equals(retrato.albumId)
+            .modify({ 'retrato.album': retrato })
+          await anotacoes
             .where('albumId')
             .equals(retrato.albumId)
             .modify({ 'retrato.album': retrato })

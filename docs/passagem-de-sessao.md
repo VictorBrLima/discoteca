@@ -1,4 +1,4 @@
-# Passagem de sessão (24/12/2026)
+# Passagem de sessão (25/12/2026)
 
 Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histórico do chat anterior. Vale o que está aqui e no [CLAUDE.md](../CLAUDE.md); onde divergirem, vale o CLAUDE.md.
 
@@ -9,14 +9,12 @@ Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histó
 | Produção, https://victorbrlima.github.io/discoteca/ | `main` | Fases 1 a 9. A última promoção foi o PR #76 (Fase 9). |
 | QA, https://victorbrlima.github.io/discoteca/qa/ | `qa` | Tudo da `main`, mais a Fase 10 (PR #78) e "Levar todas as listas" com a conferência a cada 15 minutos (PR #79). |
 
-**Trazer as Curtidas:** começou no branch `f10-trazer-curtidas` (saiu do `qa` depois do #79) e continua em `claude/project-thread-yvj69w`, de onde sai o PR para o `qa`.
+### PRs para o `qa`
 
-### PRs abertos para o `qa`, com o CI verde, esperando o "junte ao qa" do usuário
+Os PRs #80 a #83 já estão no `qa` (commit cfcde81). Esperam o "junte ao qa" do usuário:
 
-- **#80 `jornada-novos-modos`:** Essencial = álbuns de estúdio; Completo = estúdio, EPs e singles; Arqueólogo = estúdio, EPs, singles, ao vivo, remixes e demos. Coletâneas, trilhas e "outros" não entram em nenhum modo. Decisão [0040](decisoes/0040-modos-da-jornada.md).
-- **#81 `artista-cabecalho`:** botões do artista em coluna ao lado de "Sua média" (Seguir em cima, "Quero conhecer este artista" embaixo); a faixa do artista e a dos discos dele ficam mostarda quando a jornada está completa; as abas não se sobrepõem mais em 320px. Decisão [0041](decisoes/0041-cabecalho-do-artista-e-jornada-completa.md).
-
-Os dois mexem em arquivos diferentes e podem entrar em qualquer ordem.
+- **#84:** menor nota de 0,5 ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)) e os cabeçalhos e termos de Artista e Álbum ([0046](decisoes/0046-cabecalhos-e-termos-do-mockup.md)).
+- **Nota e anotação por faixa** em Ouvindo agora ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)), que sai depois do #84.
 
 ### Issues
 
@@ -46,13 +44,10 @@ Os dois mexem em arquivos diferentes e podem entrar em qualquer ordem.
 
 ## O que falta
 
-1. **Trazer as Curtidas.** Capturas, critique e revisão feitas na sessão da nuvem; o PR para o `qa` sai do branch `claude/project-thread-yvj69w`, que contém o `f10-trazer-curtidas`. Falta:
-   - o usuário pedir para juntar ao `qa`;
-   - o teste no QA com a conta real do Spotify. Em especial: quantas ficaram de fora, e se as Curtidas de coletânea caíram no disco certo.
-2. **Juntar os PRs #80 e #81** quando o usuário pedir.
-3. **Promover `qa → main`** só quando o usuário pedir, juntando tudo num PR só ("Closes #77").
-4. A lista "Quero ouvir" ainda tem esse nome na tela dela, embora o botão do artista agora diga "Quero conhecer". Pergunte ao usuário se quer renomear também.
-5. A página da trilha de gênero continua cobalto quando a trilha termina (a 0041 tratou só do artista). Pergunte se deve ficar mostarda também.
+1. **Juntar ao `qa`** os PRs acima, quando o usuário pedir.
+2. **O teste no QA com o Spotify real:** quantas Curtidas ficaram de fora, e se as de coletânea caíram no disco certo.
+3. **Conferir a descrição do artista em português:** a consulta ao Wikidata ainda não foi testada contra o serviço real, que a nuvem não acessa.
+4. **Promover `qa → main`** só quando o usuário pedir, juntando tudo num PR só ("Closes #77").
 
 ## Regras de trabalho combinadas com o usuário
 

@@ -644,3 +644,46 @@ describe('atualizarRetratos nas faixas com ♥', () => {
     })
   })
 })
+
+describe('A nota e a anotação da faixa (decisão 0047)', () => {
+  const RETRATO_DO_DISCO: RetratoDeAlbum = {
+    albumId: 'rg-1',
+    titulo: 'OK Computer',
+    artista: 'Radiohead',
+    artistaId: 'a-1',
+    ano: 1997,
+  }
+  const LUCKY = {
+    gravacaoId: 'lucky',
+    albumId: 'rg-1',
+    edicaoId: 'ed-1',
+    retrato: { titulo: 'Lucky', posicao: '1.11', album: RETRATO_DO_DISCO },
+  }
+
+  it('recusa nota fora da escala e texto longo demais', async () => {
+    await expect(registro.anotarFaixa(LUCKY, { nota: 0 })).rejects.toThrow(
+      'A nota vai de 0,5 a 5',
+    )
+    await expect(
+      registro.anotarFaixa(LUCKY, { texto: 'a'.repeat(2001) }),
+    ).rejects.toThrow('A anotação tem no máximo 2.000 caracteres.')
+    expect(await banco.anotacoes.count()).toBe(0)
+  })
+
+  it('vazia, some; o Desfazer volta a anterior', async () => {
+    await registro.anotarFaixa(LUCKY, { nota: 4, texto: 'Boa' })
+    const desfazer = await registro.anotarFaixa(LUCKY, { texto: '  ' })
+    expect(await banco.anotacoes.count()).toBe(0)
+    await desfazer()
+    expect(await banco.anotacoes.get('lucky')).toMatchObject({
+      nota: 4,
+      texto: 'Boa',
+    })
+  })
+
+  it('o retrato do disco se atualiza junto', async () => {
+    await registro.anotarFaixa(LUCKY, { nota: 4 })
+    await registro.atualizarRetratos([{ ...RETRATO_DO_DISCO, ano: 1998 }])
+    expect((await banco.anotacoes.get('lucky'))?.retrato.album.ano).toBe(1998)
+  })
+})

@@ -12,4 +12,4 @@
 
 **Descartado:** marcar o disco como Ouvindo ao abrir a tela, porque nada é marcado sozinho.
 
-*(O botão "Terminei" passou a se chamar "Registrar escuta" na [0046](0046-cabecalhos-e-termos-do-mockup.md).)*
+*(O botão "Terminei" passou a se chamar "Registrar escuta" na [0046](0046-cabecalhos-e-termos-do-mockup.md). Pela [0047](0047-nota-e-anotacao-da-faixa.md), cada faixa tem também nota e anotação, com as listas, e salvar a escuta deixa a pessoa na tela.)*

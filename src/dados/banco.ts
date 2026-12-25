@@ -90,6 +90,22 @@ export interface Favorita {
   criadoEm: string
 }
 
+/**
+ * A nota e a anotação de uma faixa (decisão 0047): uma por gravação, que se
+ * muda quando se quiser. Sem nota e sem texto, o registro não existe.
+ */
+export interface AnotacaoDaFaixa {
+  gravacaoId: string
+  albumId: string
+  edicaoId: string
+  retrato: RetratoDeFaixa
+  nota?: Nota
+  /** Até LIMITE_DA_ANOTACAO caracteres. */
+  texto?: string
+  criadoEm: string
+  alteradoEm: string
+}
+
 export interface Lista {
   id: string
   nome: string
@@ -249,6 +265,7 @@ export const TABELAS = [
   'rankings',
   'trilhas',
   'seguidos',
+  'anotacoes',
 ] as const
 
 export type NomeDaTabela = (typeof TABELAS)[number]
@@ -268,6 +285,7 @@ export class BancoDoUsuario extends Dexie {
   rankings!: EntityTable<Ranking, 'artistaId'>
   trilhas!: EntityTable<TrilhaGuardada, 'trilhaId'>
   seguidos!: EntityTable<ArtistaSeguido, 'artistaId'>
+  anotacoes!: EntityTable<AnotacaoDaFaixa, 'gravacaoId'>
   espelho!: EntityTable<EspelhoDoRegistro, 'id'>
   faixasSpotify!: EntityTable<FaixaNoSpotify, 'gravacaoId'>
 
@@ -298,5 +316,19 @@ export class BancoDoUsuario extends Dexie {
     this.version(5).stores({ espelho: 'id' })
     // Fase 10: a faixa do Spotify de cada gravação (decisão 0039).
     this.version(6).stores({ faixasSpotify: 'gravacaoId' })
+    // A nota e a anotação de cada faixa (decisão 0047). A próxima rodada da
+    // sincronização recebe tudo de novo: a versão anterior do app passava por
+    // cima das anotações vindas de outro aparelho.
+    this.version(7)
+      .stores({ anotacoes: 'gravacaoId, albumId' })
+      .upgrade((tx) =>
+        tx
+          .table<Configuracao, string>('configuracoes')
+          .where('chave')
+          .equals('sincronizacao')
+          .modify((guardada) => {
+            delete (guardada.valor as { recebidoAte?: string }).recebidoAte
+          }),
+      )
   }
 }

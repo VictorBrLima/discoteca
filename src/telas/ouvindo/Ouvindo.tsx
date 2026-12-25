@@ -3,21 +3,23 @@
 // muda a situação nem registra nada; só "Registrar escuta", com a confirmação.
 
 import { useQuery } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
-import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
+import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
+import { NotaDeAgora } from '../../componentes/NotaDeAgora'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
 import {
   RegistrarEscuta,
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
 import { Voltar } from '../../componentes/Voltar'
+import { useRegistro } from '../../dados/contextoBanco'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Faixas } from '../album/Faixas'
@@ -73,18 +75,9 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
   const pedida = parametros.get('edicao')
   const doUsuario = useRegistroDosDiscos([id])?.get(id)
   const [aberta, setAberta] = useState<EscutaAberta>()
-  const registrou = useRef<EscutaAberta['modo']>(undefined)
-  const navegar = useNavigate()
+  const registro = useRegistro()
   const acesa = useTelaAcesa()
-
-  function fechar() {
-    setAberta(undefined)
-    if (!registrou.current) return
-    // Registrada, a escuta acabou: a primeira segue para a crítica. Substitui
-    // o endereço, para o Voltar não trazer de volta um disco já terminado.
-    const aba = registrou.current === 'registrar' ? '?aba=critica' : ''
-    void navegar(`/album/${id}${aba}`, { replace: true })
-  }
+  const jaOuviu = !!doUsuario && doUsuario.escutas.length > 0
 
   return (
     <>
@@ -101,7 +94,8 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
             releaseGroup={id}
             rotulo={`Capa de ${album.title}`}
             grande
-            className="w-full"
+            // Numa janela baixa a capa encolhe: Sua nota fica sempre à vista.
+            className="w-full min-[761px]:max-w-[max(140px,calc(100svh-520px))]"
           />
           <div className="mt-5 min-w-0 max-[760px]:mt-0">
             <h1
@@ -122,36 +116,53 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
               </p>
             )}
           </div>
+          {doUsuario && (
+            <div className="mt-5 max-[760px]:col-span-full">
+              <NotaDeAgora
+                cabecalho="h2"
+                entrada={{
+                  albumId: id,
+                  titulo: album.title,
+                  nota: doUsuario.nota,
+                  aoSalvar: (nota) => registro.darNota(retrato, nota),
+                }}
+              />
+            </div>
+          )}
         </div>
         <Faixas disco={disco} retrato={retrato} grande />
         {/* À mão, no pé da tela, enquanto as faixas rolam. */}
-        <div className="sticky bottom-0 col-start-2 -mt-8 max-w-[40rem] border-t border-linha bg-fundo py-3 max-[760px]:col-start-1 max-[760px]:-mx-4 max-[760px]:max-w-none max-[760px]:px-4">
+        <div className="sticky bottom-0 col-start-2 -mt-8 max-w-[40rem] border-t border-linha bg-fundo py-3 flex items-center gap-5 max-[760px]:col-start-1 max-[760px]:-mx-4 max-[760px]:max-w-none max-[760px]:px-4">
           {/* Só quando já dá para usar: o banco diz se é reescuta. */}
           {doUsuario && (
             <button
               type="button"
               onClick={() =>
                 setAberta({
-                  modo: doUsuario.escutas.length > 0 ? 'reescuta' : 'registrar',
+                  modo: jaOuviu ? 'reescuta' : 'registrar',
                   retrato,
                 })
               }
-              className={`${BOTAO_SECUNDARIO} justify-center max-[760px]:w-full`}
+              className={`${BOTAO_SECUNDARIO} justify-center max-[760px]:flex-1`}
             >
-              {doUsuario.escutas.length > 0
-                ? 'Registrar reescuta'
-                : 'Registrar escuta'}
+              {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
             </button>
+          )}
+          {/* A crítica abre depois da escuta (0027); a tela fica onde está. */}
+          {jaOuviu && (
+            <Link
+              to={`/album/${id}?aba=critica`}
+              className={`${LINK} inline-flex min-h-11 items-center font-semibold`}
+            >
+              Ver a crítica
+            </Link>
           )}
         </div>
       </div>
       {aberta && (
         <RegistrarEscuta
           aberto={aberta}
-          aoRegistrar={() => {
-            registrou.current = aberta.modo
-          }}
-          aoFechar={fechar}
+          aoFechar={() => setAberta(undefined)}
         />
       )}
     </>

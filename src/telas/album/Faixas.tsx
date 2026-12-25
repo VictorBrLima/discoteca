@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
+import { AnotacaoDaFaixa } from '../../componentes/AnotacaoDaFaixa'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
@@ -20,13 +21,17 @@ import { MenuDeListas } from '../../componentes/MenuDeListas'
 import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import type {
+  AnotacaoDaFaixa as Anotacao,
   Favorita,
   ItemDeLista,
   Lista,
   RetratoDeAlbum,
 } from '../../dados/banco'
 import { useListasDoUsuario } from '../../dados/consultasDasListas'
-import { useFavoritasDasFaixas } from '../../dados/consultasDoAlbum'
+import {
+  useAnotacoesDasFaixas,
+  useFavoritasDasFaixas,
+} from '../../dados/consultasDoAlbum'
 import type { FaixaParaGuardar } from '../../dados/registro'
 import {
   duracaoDaEdicao,
@@ -45,7 +50,7 @@ export function Faixas({
 }: {
   disco: { id: string; data?: string | null }
   retrato: RetratoDeAlbum
-  /** Em Ouvindo agora: linhas grandes, só com o ♥, sem rolagem própria. */
+  /** Em Ouvindo agora: linhas grandes, com a anotação no lugar do +. */
   grande?: boolean
 }) {
   const id = useId()
@@ -63,10 +68,8 @@ export function Faixas({
   })
   const discos = consulta.data
   const todas = discos?.flatMap((d) => d.faixas) ?? []
-  const guardadas = useFavoritasDasFaixas(
-    retrato.albumId,
-    todas.map((f) => f.gravacaoId),
-  )
+  const gravacoes = todas.map((f) => f.gravacaoId)
+  const guardadas = useFavoritasDasFaixas(retrato.albumId, gravacoes)
   const favoritas = favoritasNaEdicao(retrato.albumId, todas, guardadas ?? [])
   const colecoes = useListasDoUsuario()
   // A regra do ♥ vale para as listas (decisão 0025).
@@ -75,6 +78,8 @@ export function Faixas({
     todas,
     colecoes?.itens ?? [],
   )
+  const anotacoes = useAnotacoesDasFaixas(retrato.albumId, gravacoes)
+  const anotadas = favoritasNaEdicao(retrato.albumId, todas, anotacoes ?? [])
   const total = discos && duracaoDaEdicao(discos)
 
   // Sem as edições não se sabe qual mostrar: o erro de uma ou de outra.
@@ -122,12 +127,13 @@ export function Faixas({
         <p className="text-tinta-suave">
           O MusicBrainz não tem as faixas desta edição.
         </p>
-      ) : discos && guardadas && colecoes ? (
+      ) : discos && guardadas && colecoes && anotacoes ? (
         <ListaDeFaixas
           discos={discos}
           favoritas={favoritas}
           listas={colecoes.listas}
           nasListas={nasListas}
+          anotadas={anotadas}
           pedida={parametros.get('faixa')}
           retrato={retrato}
           edicaoId={edicaoId}
@@ -148,6 +154,7 @@ function ListaDeFaixas({
   favoritas,
   listas,
   nasListas,
+  anotadas,
   pedida,
   retrato,
   edicaoId,
@@ -159,6 +166,8 @@ function ListaDeFaixas({
   listas: readonly Lista[]
   /** Os itens de lista de cada faixa, pelo id da faixa. */
   nasListas: ReadonlyMap<string, readonly ItemDeLista[]>
+  /** A nota e a anotação de cada faixa, pelo id da faixa. */
+  anotadas: ReadonlyMap<string, readonly Anotacao[]>
   /** A gravação do endereço (`?faixa=`). */
   pedida: string | null
   retrato: RetratoDeAlbum
@@ -226,7 +235,19 @@ function ListaDeFaixas({
                       )
                     }
                   >
-                    {!grande && (
+                    {grande ? (
+                      <AnotacaoDaFaixa
+                        faixa={paraGuardar(disco.disco, faixa)}
+                        onde={
+                          discos.length > 1
+                            ? `Disco ${disco.disco}, faixa ${faixa.numero}`
+                            : `Faixa ${faixa.numero}`
+                        }
+                        guardadas={anotadas.get(faixa.faixaId) ?? []}
+                        listas={listas}
+                        itens={nasListas.get(faixa.faixaId) ?? []}
+                      />
+                    ) : (
                       <MenuDeListas
                         faixa={paraGuardar(disco.disco, faixa)}
                         listas={listas}
@@ -271,7 +292,7 @@ function LinhaDaFaixa({
   grande: boolean
   favorita: boolean
   aoAlternar: () => void
-  /** O + das listas. */
+  /** O + das listas ou a anotação. */
   children: ReactNode
 }) {
   return (
@@ -284,7 +305,7 @@ function LinhaDaFaixa({
         {faixa.numero}
       </span>{' '}
       <span
-        className={`py-2 leading-snug break-words ${grande ? 'text-xl' : ''}`}
+        className={`py-2 leading-snug break-words ${grande ? 'text-xl max-[340px]:text-lg' : ''}`}
       >
         {faixa.titulo}
       </span>{' '}

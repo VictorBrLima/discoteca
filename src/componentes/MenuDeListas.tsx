@@ -71,7 +71,16 @@ export function MenuDeListas(props: Props) {
   )
 }
 
-function ListasDoMenu({ faixa, listas, itens }: Props) {
+/** As listas da faixa, para marcar e desmarcar, e "Nova lista" no fim. */
+export function ListasDoMenu({
+  faixa,
+  listas,
+  itens,
+  aoFalhar,
+}: Props & {
+  /** Num diálogo modal, que cobriria o aviso, a recusa aparece nele. */
+  aoFalhar?: (mensagem: string) => void
+}) {
   const registro = useRegistro()
   const avisar = useAvisar()
   const { titulo } = faixa.retrato
@@ -109,12 +118,12 @@ function ListasDoMenu({ faixa, listas, itens }: Props) {
         muda: MUDA,
       })
     } catch (falha) {
-      avisar({
-        texto: textoDaFalha(
-          falha,
-          'Não deu para mudar a lista. Tente de novo.',
-        ),
-      })
+      const texto = textoDaFalha(
+        falha,
+        'Não deu para mudar a lista. Tente de novo.',
+      )
+      if (aoFalhar) aoFalhar(texto)
+      else avisar({ texto })
     }
   }
 
