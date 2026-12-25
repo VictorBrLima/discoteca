@@ -25,6 +25,10 @@ As decisões [0061](decisoes/0061-enderecos-sem-hash-e-previa.md) (endereços se
 
 A entrega 4 do plano está em [correcoes.md](correcoes.md) e na [0063](decisoes/0063-correcoes-da-comunidade.md). Precisa do `supabase/correcoes.sql` rodado no painel; sem ele, o app funciona como antes, só sem as correções.
 
+### Página do álbum completa
+
+A entrega 5 do plano está na [0064](decisoes/0064-pagina-do-album-completa.md): a ficha, os outros streamings, o link das críticas e a regra nova do Spotify. Não precisa de SQL.
+
 ## O que foi feito nesta sessão
 
 1. **Fase 9 promovida** (PR #76) e o push com o app fechado funcionando no Supabase. Os `grant ... to service_role` em `supabase/comunidade.sql` foram a correção (fbe3eff).

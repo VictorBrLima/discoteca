@@ -1,6 +1,7 @@
 // A aba Crítica do álbum (histórias 52, 53 e 57 a 60; decisão 0027). Trancada,
 // ela não consulta nada: o conteúdo só monta quando está liberado.
 
+import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { ErroApi } from '../../api'
 import { EsqueletoDeTexto } from '../../componentes/Esqueleto'
@@ -8,12 +9,14 @@ import { useAvisar } from '../../componentes/avisos'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Confirmar } from '../../componentes/Confirmar'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { IconeCadeado } from '../../componentes/icones'
+import { consultaDoAlbum } from '../../componentes/useConhecido'
 import type { Nota } from '../../dados/banco'
 import { useRevelar } from '../../dados/opiniao'
 import { useCorrecoesDoDisco } from '../../conta/useCorrecoes'
 import { comCriticasDaComunidade } from '../../dominio/correcoes'
-import type { CriticaDoDisco } from '../../dominio/critica'
+import { comResenhas, type CriticaDoDisco } from '../../dominio/critica'
 import { textoDaMedia, textoDaNota } from '../../dominio/registro'
 import { useCritica, useNotaDoPublico } from './useCritica'
 
@@ -29,6 +32,9 @@ export function Critica({
   const publico = useNotaDoPublico(albumId)
 
   const { criticas } = useCorrecoesDoDisco(albumId)
+  // A página já pediu o disco; daqui saem os links das resenhas.
+  const { musicbrainz } = useFontesDaBusca()
+  const album = useQuery(consultaDoAlbum(musicbrainz, albumId))
 
   if (critica.error instanceof ErroApi)
     return (
@@ -43,9 +49,11 @@ export function Critica({
     return <EsqueletoDeTexto texto="Buscando a crítica…" />
 
   const { media, quantasNaMedia, fontes, premios } = comCriticasDaComunidade(
-    critica.data,
+    comResenhas(critica.data, album.data?.dado.relations),
     criticas,
   )
+  const comNota = fontes.filter((f) => f.nota)
+  const soParaLer = fontes.filter((f) => !f.nota)
   return (
     <>
       <h3 className="tipo-titulo">Você × crítica</h3>
@@ -75,14 +83,13 @@ export function Critica({
           />
         )}
       </ul>
-      {fontes.length > 0 && <Fontes fontes={fontes} />}
+      {comNota.length > 0 && <Fontes titulo="Fontes" fontes={comNota} />}
+      {soParaLer.length > 0 && <Fontes titulo="Para ler" fontes={soParaLer} />}
       {premios.length > 0 && <Premios premios={premios} />}
       <p className="mt-6 text-sm text-tinta-suave">
         {criticas.length > 0
-          ? 'Crítica e prêmios do Wikidata e da comunidade'
-          : publico.data
-            ? 'Crítica e prêmios do Wikidata'
-            : 'Dados do Wikidata'}
+          ? 'Crítica e prêmios do Wikidata, do MusicBrainz e da comunidade'
+          : 'Crítica e prêmios do Wikidata e do MusicBrainz'}
         {publico.data && '; público do MusicBrainz'}.
       </p>
     </>
@@ -140,10 +147,13 @@ function Comparada({
 
 const LINHA = 'flex justify-between gap-4 border-b border-linha/60 py-2.5'
 
-function Fontes({ fontes }: Pick<CriticaDoDisco, 'fontes'>) {
+function Fontes({
+  titulo,
+  fontes,
+}: Pick<CriticaDoDisco, 'fontes'> & { titulo: string }) {
   return (
     <>
-      <h3 className="mt-7 tipo-titulo">Fontes</h3>
+      <h3 className="mt-7 tipo-titulo">{titulo}</h3>
       <ul className="mt-1.5">
         {fontes.map(({ fonte, nota, url }, i) => (
           <li key={i} className={LINHA}>

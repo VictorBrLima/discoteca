@@ -21,3 +21,7 @@ export const DIALOGO =
 /** Campo de texto do DESIGN.md. */
 export const CAMPO =
   'h-11 w-full rounded-md border border-contorno bg-fundo px-3 focus:border-destaque aria-invalid:border-2 aria-invalid:border-erro'
+
+/** Ação de texto na faixa do cabeçalho, com a área de toque maior. */
+export const ACAO_NA_FAIXA =
+  'relative min-h-6 font-semibold text-tinta underline decoration-contorno/60 decoration-1 hover:decoration-destaque after:absolute after:-inset-x-1 after:-inset-y-2.5'

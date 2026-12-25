@@ -304,6 +304,7 @@ describe('edicoesDoAlbum: edição original', () => {
       original: null,
       seletor: [],
       maisAntigaComLink: null,
+      emOrdem: [],
     })
   })
 })

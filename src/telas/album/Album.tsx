@@ -9,6 +9,7 @@ import { Capa } from '../../componentes/Capa'
 import { ComPontos } from '../../componentes/ComPontos'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { Esqueleto } from '../../componentes/Esqueleto'
+import { ACAO_NA_FAIXA } from '../../componentes/estilos'
 import {
   IconeCompartilhar,
   IconeCoracao,
@@ -42,6 +43,7 @@ import { nomeDoTipo } from '../artista/nomesDosTipos'
 import { CompartilharDisco } from './CompartilharDisco'
 import { EdicaoExibida } from './EdicaoExibida'
 import { JornadaDoAlbum } from './JornadaDoAlbum'
+import { irParaOndeOuvir } from './irParaOndeOuvir'
 import { LinkDoSpotify } from './LinkDoSpotify'
 import { RegistroDoAlbum } from './RegistroDoAlbum'
 import { retratoDoAlbum } from './retratoDoAlbum'
@@ -476,19 +478,33 @@ function EdicaoEOuvir({
         />
       </div>
       {exibida && (
-        <div id="album-link" className={noCelular}>
-          <LinkDoSpotify
-            // Outra edição, outro link: o campo aberto fecha.
-            key={exibida.edicao.id}
-            titulo={disco.titulo}
-            edicao={{
-              albumId: disco.id,
-              edicaoId: exibida.edicao.id,
-              equivalentes: exibida.equivalentes,
-            }}
-            temLink={Boolean(lido.escolha)}
-            colado={Boolean(lido.colado)}
-          />
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3">
+          <div id="album-link" className={`min-w-0 ${noCelular}`}>
+            <LinkDoSpotify
+              // Outra edição, outro link: o campo aberto fecha.
+              key={exibida.edicao.id}
+              titulo={disco.titulo}
+              edicao={{
+                albumId: disco.id,
+                edicaoId: exibida.edicao.id,
+                equivalentes: exibida.equivalentes,
+              }}
+              temLink={Boolean(lido.escolha)}
+              colado={Boolean(lido.colado)}
+            />
+          </div>
+          {/* Longe do botão do Spotify, que tem a linha dele (decisão 0064). */}
+          {lido.outrosLugares.length > 0 && (
+            <p className="text-sm">
+              <button
+                type="button"
+                onClick={irParaOndeOuvir}
+                className={ACAO_NA_FAIXA}
+              >
+                Outros lugares para ouvir
+              </button>
+            </p>
+          )}
         </div>
       )}
     </div>

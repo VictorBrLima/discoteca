@@ -61,6 +61,9 @@ export interface EdicaoComFaixasMB {
     /** Ausente quando o MusicBrainz não lista as faixas (um DVD, por exemplo). */
     tracks?: FaixaMB[]
   }>
+  /** Os selos da edição e os créditos dela, para a ficha (decisão 0064). */
+  'label-info'?: Array<{ label?: { id: string; name: string } | null }>
+  relations?: RelacaoDoArtistaMB[]
 }
 
 /** Um artista da busca (`artist?query=`), com os campos da linha de resultado. */
@@ -184,9 +187,13 @@ interface PaginaDeEdicoesDaBusca {
   }>
 }
 
-/** Um álbum pelo MBID (`release-group/<id>?inc=artist-credits`). */
+/** Um álbum pelo MBID, com o que a ficha e a crítica usam (decisão 0064). */
 export type AlbumMB = Omit<AlbumDaBuscaMB, 'score'> & {
   disambiguation?: string
+  genres?: ContagemMB[]
+  tags?: ContagemMB[]
+  /** Os links do álbum: as resenhas, entre eles. */
+  relations?: RelacaoMB[]
 }
 
 /** Uma gravação da busca (`recording?query=`), com as edições em que saiu. */
@@ -629,14 +636,16 @@ export function criarMusicBrainz(cliente: Cliente) {
       return erro ? { dado, vencido, erro } : { dado, vencido }
     },
 
-    /** O álbum (release group) pelo MBID, com o crédito dos artistas. */
+    /** O álbum (release group) pelo MBID: crédito, gêneros, tags e links. */
     album(id: string, opcoes: Opcoes = {}): Promise<Resultado<AlbumMB>> {
       return cliente.obter<AlbumMB>({
         ...opcoes,
         fonte: 'MusicBrainz',
         // Dado do álbum, como as edições: 30 dias (fase-1.md, cache).
         tipo: 'edicoes',
-        url: endereco(`release-group/${id}`, { inc: 'artist-credits' }),
+        url: endereco(`release-group/${id}`, {
+          inc: 'artist-credits genres tags url-rels',
+        }),
       })
     },
 
@@ -700,7 +709,10 @@ export function criarMusicBrainz(cliente: Cliente) {
       return erro ? { dado, vencido, erro } : { dado, vencido }
     },
 
-    /** As faixas de uma edição; só da edição exibida, nunca de todas. */
+    /**
+     * As faixas de uma edição, com os selos e os créditos dela; só da edição
+     * exibida, nunca de todas.
+     */
     faixas(
       edicao: string,
       opcoes: Opcoes = {},
@@ -709,7 +721,9 @@ export function criarMusicBrainz(cliente: Cliente) {
         ...opcoes,
         fonte: 'MusicBrainz',
         tipo: 'faixas',
-        url: endereco(`release/${edicao}`, { inc: 'recordings' }),
+        url: endereco(`release/${edicao}`, {
+          inc: 'recordings labels artist-rels',
+        }),
       })
     },
 
