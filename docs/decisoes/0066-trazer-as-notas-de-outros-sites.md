@@ -13,7 +13,7 @@ Quem já dá nota em outro site não recomeça do zero num diário novo. O Rate 
 - **Cada disco vira uma escuta sem data** ([0051](0051-proximo-disco-e-discos-ja-conhecidos.md)): conta na Biblioteca e nas jornadas e fica fora do Diário e dos Números. As resenhas chegam só para a pessoa.
 - **O que já está aqui não muda.** Um disco com escuta fica como está; Sua nota, se já existe, continua; uma situação não é trocada.
 - **Sempre o disco original.** "In Rainbows (Deluxe Edition)" vira o In Rainbows. Entre os de mesmo nome e artista, do mesmo ano (com um de tolerância), ganha o álbum de estúdio e, depois, o ano mais perto. Sem um vencedor claro, o disco vai para "Confira estes", desmarcado, com o que o arquivo dizia.
-- **O arquivo não sai do navegador.** Ao MusicBrainz vão o título e o artista: primeiro o índice do app, que não usa a rede; depois, oito discos por pedido, com o ano junto quando o arquivo o traz, e com prioridade baixa. São uns dois minutos para mil discos. A procura segue com a pessoa em outra tela.
+- **O arquivo não sai do navegador.** Ao MusicBrainz vão só o título, o artista e o ano: primeiro o índice do app, que não usa a rede; depois, oito discos por pedido, com prioridade baixa. São uns dois minutos para mil discos. A procura segue com a pessoa em outra tela.
 
 ## O que não foi conferido
 

@@ -138,8 +138,9 @@ function EscolherArquivo({
         </p>
       )}
       <p className="mt-3 text-sm text-tinta-suave">
-        O arquivo é lido no seu navegador e não é enviado. Só o título e o
-        artista de cada disco vão ao MusicBrainz, para achar o disco certo.
+        O arquivo é lido no seu navegador e não é enviado. Só o título, o
+        artista e o ano de cada disco vão ao MusicBrainz, para achar o disco
+        certo.
       </p>
 
       <h2 className="mt-12 tipo-headline max-[760px]:mt-10">Rate Your Music</h2>
