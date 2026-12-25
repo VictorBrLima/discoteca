@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
+import { delay } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
@@ -1019,6 +1020,95 @@ describe('jornada lateral', () => {
     abrirApp(`#/album/${OK_COMPUTER}`)
     await screen.findByRole('region', { name: 'Suas escutas' })
     expect(screen.queryByRole('navigation', { name: /^Jornada de/ })).toBeNull()
+  })
+})
+
+describe('jornada num disco de vários artistas (decisão 0056)', () => {
+  const OUTRO = 'outro'
+  const nav = (nome: string) =>
+    screen.findByRole('navigation', { name: `Jornada de ${nome}` })
+  const comecar = (artistaId: string, nome: string, comODisco = true) =>
+    registro.comecarJornada({
+      artistaId,
+      nome,
+      modo: 'essencial',
+      discos: discosDaDiscografia(gruposDaRadiohead).filter(
+        (d) => comODisco || d.id !== OK_COMPUTER,
+      ),
+    })
+
+  beforeEach(() => {
+    const [credito] = albumOkComputer['artist-credit']
+    servidor.use(
+      http.get(
+        `https://musicbrainz.org/ws/2/release-group/${OK_COMPUTER}`,
+        () =>
+          HttpResponse.json({
+            ...albumOkComputer,
+            'artist-credit': [
+              {
+                ...credito,
+                name: 'Outro',
+                joinphrase: ' & ',
+                artist: { ...credito.artist, id: OUTRO, name: 'Outro' },
+              },
+              credito,
+            ],
+          }),
+      ),
+    )
+  })
+
+  it('acompanha a jornada de quem não é o primeiro do crédito', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    // O crédito inteiro já chegou do MusicBrainz.
+    await screen.findByRole('link', { name: 'Outro' })
+    expect(
+      (await nav('Radiohead')).querySelectorAll('[aria-current="page"]'),
+    ).toHaveLength(1)
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Radiohead' }),
+    ).toHaveAttribute('href', `#/artista/${RADIOHEAD}`)
+  })
+
+  it('com só o primeiro artista conhecido, já abre com a jornada certa', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    await registro.darNota(
+      { ...RETRATO, artista: 'Outro', artistaId: OUTRO },
+      4,
+    )
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', () =>
+        delay('infinite'),
+      ),
+    )
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await nav('Radiohead')
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Radiohead' }),
+    ).toBeVisible()
+  })
+
+  it('vale a jornada que tem o disco, não a do primeiro do crédito', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    await comecar(OUTRO, 'Outro', false)
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await nav('Radiohead')
+  })
+
+  it('com o disco em duas jornadas, vale a do artista de onde a pessoa veio', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    // No mesmo milissegundo, não haveria uma mexida por último.
+    await delay(5)
+    await comecar(OUTRO, 'Outro')
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    // Sem caminho, a mexida por último.
+    await nav('Outro')
+    await usuario.click(screen.getByRole('link', { name: 'Radiohead' }))
+    await screen.findByRole('heading', { level: 1, name: 'Radiohead' })
+    window.location.hash = `#/album/${OK_COMPUTER}`
+    await nav('Radiohead')
   })
 })
 

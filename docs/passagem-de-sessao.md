@@ -25,7 +25,7 @@ Correções da [crítica de design](https://claude.ai/artifact/AzGwp1KpzmkZsZFr1
 2. **A organização** (F2, F3 e F4): cabeçalho no celular, Álbum sem repetição e a ordem da aba Jornada ([0052](decisoes/0052-artista-album-e-jornada-sem-repeticao.md)). No `qa` (PR #89).
 3. **O restante** (F7 a F27) ([0053](decisoes/0053-ajustes-finais-da-critica-de-design.md)). No `qa` (PR #90).
 
-Depois, dos testes do usuário no QA: o LP do artista em janelas médias e o respiro das notas ([0054](decisoes/0054-lp-e-respiro-do-cabecalho-do-artista.md)); abrir na hora, adiantar os discos e as telas de carregamento ([0055](decisoes/0055-abrir-na-hora-e-carregamento.md)). Espera "junte ao qa".
+Depois, dos testes do usuário no QA: o LP do artista em janelas médias e o respiro das notas ([0054](decisoes/0054-lp-e-respiro-do-cabecalho-do-artista.md)); abrir na hora, adiantar os discos e as telas de carregamento ([0055](decisoes/0055-abrir-na-hora-e-carregamento.md)). Os dois já no `qa` (PR #91). Depois, a jornada certa em disco de vários artistas ([0056](decisoes/0056-jornada-em-disco-de-varios-artistas.md)) e a nota dele na média de cada um ([0057](decisoes/0057-disco-de-varios-na-media-de-cada-um.md)), que esperam "junte ao qa".
 
 ### Issues
 

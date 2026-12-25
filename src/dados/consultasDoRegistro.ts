@@ -8,6 +8,7 @@ import {
   situacaoDoAlbum,
   type Situacao,
 } from '../dominio/registro'
+import { estaNoModo, type TipoDeLancamento } from '../dominio/tipos'
 import type { Escuta, Nota } from './banco'
 import { useBanco } from './contextoBanco'
 
@@ -67,15 +68,41 @@ export interface RegistroDoArtista {
   queroOuvir: boolean
 }
 
+type DiscoComTipo = { id: string; tipo: TipoDeLancamento }
+
+/** Os que aparecem na jornada, ao menos no modo com mais discos. */
+const daJornada = (discos: readonly DiscoComTipo[]) =>
+  discos.filter((d) => estaNoModo(d.tipo, 'arqueologo')).map((d) => d.id)
+
+/**
+ * O registro do artista. Um disco de vários conta na média de cada um em cuja
+ * jornada ele aparece ou apareceria, em algum modo (decisão 0057), mesmo
+ * com o retrato no nome de outro. A lista guardada na jornada vale enquanto a
+ * `discografia` não chega.
+ */
 export function useRegistroDoArtista(
   artistaId: string,
+  discografia: readonly DiscoComTipo[] = [],
 ): RegistroDoArtista | undefined {
   const banco = useBanco()
+  // Uma chave de texto, como em useRegistroDosDiscos.
+  const chave = daJornada(discografia).join(' ')
   return useLiveQuery(async () => {
-    const [itens, marcado] = await Promise.all([
+    const [noNomeDele, marcado, jornada] = await Promise.all([
       banco.biblioteca.where('retrato.artistaId').equals(artistaId).toArray(),
       banco.artistasQueroOuvir.get(artistaId),
+      banco.jornadas.get(artistaId),
     ])
+    const ids = new Set([
+      ...(chave ? chave.split(' ') : []),
+      ...daJornada(jornada?.discos ?? []),
+    ])
+    for (const item of noNomeDele) ids.delete(item.albumId)
+    const deVarios = await banco.biblioteca.bulkGet([...ids])
+    const itens = [
+      ...noNomeDele,
+      ...deVarios.filter((item) => item !== undefined),
+    ]
     const comNota = itens.filter((item) => item.nota !== undefined)
     const notas = comNota.map((item) => item.nota!)
     const ouvidos = new Set(
@@ -92,5 +119,5 @@ export function useRegistroDoArtista(
         .filter((id) => ouvidos.has(id)),
       queroOuvir: marcado !== undefined,
     }
-  }, [banco, artistaId])
+  }, [banco, artistaId, chave])
 }
