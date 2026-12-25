@@ -6,7 +6,7 @@ import {
 } from '../../componentes/RegistrarEscuta'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { useAdiantarDiscos } from '../../componentes/useAdiantarDiscos'
-import { useJornada } from '../../dados/consultasDaJornada'
+import type { JornadaLida } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { useCriticaRevelada } from '../../dados/opiniao'
@@ -24,18 +24,20 @@ import { Historico } from './SuaEscuta'
 export function RegistroDoAlbum({
   retrato,
   data,
+  jornada,
   aberta,
   setAberta,
 }: {
   retrato: RetratoDeAlbum
   /** O primeiro lançamento do álbum, que escolhe a edição original. */
   data?: string | null
+  /** undefined enquanto se lê; null sem jornada. */
+  jornada: JornadaLida | null | undefined
   /** O diálogo de escuta, que a situação da faixa também abre. */
   aberta: EscutaAberta | undefined
   setAberta: (escuta: EscutaAberta | undefined) => void
 }) {
   const { albumId, titulo, artistaId } = retrato
-  const jornada = useJornada(artistaId)
   const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
   const jaOuviu = (doUsuario?.escutas.length ?? 0) > 0
   const revelada = useCriticaRevelada(albumId)

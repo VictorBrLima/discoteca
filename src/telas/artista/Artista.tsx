@@ -20,6 +20,7 @@ import { useNomeDoArtista } from '../../dados/consultasDoNome'
 import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { useSegue } from '../../dados/consultasDosSeguidos'
 import { useRegistro } from '../../dados/contextoBanco'
+import { useCaminho } from '../../componentes/caminho'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { NaoEncontrada } from '../NaoEncontrada'
 import { ABAS, abaDoEndereco, idDaAba, idDoPainel, type Aba } from './abas'
@@ -56,6 +57,11 @@ export function Artista() {
 }
 
 function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
+  // Num disco de vários artistas, decide qual jornada o acompanha (0056).
+  const { ultimoArtista } = useCaminho()
+  useEffect(() => {
+    ultimoArtista.current = mbid
+  }, [ultimoArtista, mbid])
   const { musicbrainz } = useFontesDaBusca()
   const consulta = useQuery({
     queryKey: ['artista', mbid],

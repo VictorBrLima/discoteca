@@ -4,6 +4,8 @@
 // desfazer, abandonar ou trocar de modo.
 
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect } from 'react'
+import { useCaminho } from '../componentes/caminho'
 import {
   jornada,
   linhaDoTempo,
@@ -83,6 +85,73 @@ export async function lerJornadas(
     guardadas.map((j) => calcular(banco, j, hoje)),
   )
   return lidas.sort((a, b) => b.mexidaEm.localeCompare(a.mexidaEm))
+}
+
+/**
+ * A jornada que acompanha um disco (decisão 0056). Num disco de vários
+ * artistas, vale a de quem o tem na lista do modo; com mais de uma, a do
+ * artista de onde o usuário veio e, sem isso, a mexida por último. Fora de
+ * todas as listas, a do primeiro do crédito que tenha jornada.
+ */
+export async function lerJornadaDoDisco(
+  banco: BancoDoUsuario,
+  albumId: string,
+  artistas: readonly string[],
+  hoje: string,
+  deOndeVeio?: string,
+): Promise<JornadaLida | null> {
+  // A lista guardada basta para achar o disco: o crédito que já se conhece ao
+  // abrir pode ter só um dos artistas (decisão 0055).
+  const [doCredito, comODiscoGuardado] = await Promise.all([
+    banco.jornadas.bulkGet([...artistas]),
+    banco.jornadas
+      .filter((j) => j.discos.some((d) => d.id === albumId))
+      .toArray(),
+  ])
+  const guardadas = new Map(
+    [...doCredito, ...comODiscoGuardado].flatMap((j) =>
+      j ? [[j.artistaId, j]] : [],
+    ),
+  )
+  const lidas = await Promise.all(
+    [...guardadas.values()].map((j) => calcular(banco, j, hoje)),
+  )
+  const comODisco = lidas
+    .filter((j) => j.linha.some((item) => item.disco.id === albumId))
+    .sort((a, b) => b.mexidaEm.localeCompare(a.mexidaEm))
+  const possiveis = comODisco.length > 0 ? comODisco : lidas
+  return (
+    possiveis.find((j) => j.artistaId === deOndeVeio) ?? possiveis[0] ?? null
+  )
+}
+
+/**
+ * Ao vivo: undefined enquanto o banco lê ou sem o crédito, que ainda não
+ * chegou; null sem jornada. A escolhida segue valendo de um disco dela para outro.
+ */
+export function useJornadaDoDisco(
+  albumId: string,
+  artistas: readonly string[] | undefined,
+): JornadaLida | null | undefined {
+  const banco = useBanco()
+  const { ultimoArtista } = useCaminho()
+  const jornada = useLiveQuery(
+    async () =>
+      artistas &&
+      lerJornadaDoDisco(
+        banco,
+        albumId,
+        artistas,
+        hojeLocal(new Date()),
+        ultimoArtista.current,
+      ),
+    [banco, albumId, artistas?.join()],
+  )
+  const escolhida = jornada?.artistaId
+  useEffect(() => {
+    if (escolhida) ultimoArtista.current = escolhida
+  }, [escolhida, ultimoArtista])
+  return jornada
 }
 
 /** Ao vivo: undefined enquanto o banco lê, null sem jornada. */

@@ -23,7 +23,10 @@ import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import { TelaSemResposta } from '../../componentes/TelaSemResposta'
 import { Voltar } from '../../componentes/Voltar'
 import type { RetratoDeAlbum } from '../../dados/banco'
-import { useJornada } from '../../dados/consultasDaJornada'
+import {
+  useJornadaDoDisco,
+  type JornadaLida,
+} from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
@@ -62,6 +65,10 @@ function PaginaDoAlbum({ id }: { id: string }) {
   const naoExiste =
     consulta.error instanceof ErroApi && consulta.error.status === 404
   useTituloDaPagina(naoExiste ? 'Álbum não encontrado' : album?.title)
+  const jornada = useJornadaDoDisco(
+    id,
+    album && (album['artist-credit'] ?? []).map((c) => c.artist.id),
+  )
   const registro = useRegistro()
   // O diálogo de escuta abre pela situação da faixa e pelo registro abaixo.
   const [aberta, setAberta] = useState<EscutaAberta>()
@@ -99,6 +106,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
       <CabecalhoDoAlbum
         id={id}
         album={album}
+        jornada={jornada}
         pronto={pronto}
         aoAbrirEscuta={setAberta}
       />
@@ -107,6 +115,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
         <RegistroDoAlbum
           retrato={retratoDoAlbum(id, album)}
           data={album['first-release-date']}
+          jornada={jornada}
           aberta={aberta}
           setAberta={setAberta}
         />
@@ -156,18 +165,22 @@ const TITULO_LONGO = 24
 function CabecalhoDoAlbum({
   id,
   album,
+  jornada,
   pronto,
   aoAbrirEscuta,
 }: {
   id: string
   album?: AlbumMB
+  jornada: JornadaLida | null | undefined
   /** Já se leu o que a Discoteca sabe do disco. */
   pronto: boolean
   aoAbrirEscuta: (escuta: EscutaAberta) => void
 }) {
   const creditos = album?.['artist-credit'] ?? []
-  const artista = creditos[0]?.artist
-  const jornada = useJornada(artista?.id ?? '')
+  // A tela de cima é a do artista da jornada à vista (decisão 0056).
+  const artista = jornada
+    ? { id: jornada.artistaId, name: jornada.nome }
+    : creditos[0]?.artist
   const [parametros] = useSearchParams()
   const pedida = parametros.get('edicao')
   const disco = album && {
@@ -205,7 +218,7 @@ function CabecalhoDoAlbum({
         <div className="min-w-0 max-[760px]:col-span-full max-[760px]:flex max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-3">
           <Voltar
             acima={
-              album
+              album && jornada !== undefined
                 ? artista && {
                     para: `/artista/${artista.id}`,
                     nome: artista.name,

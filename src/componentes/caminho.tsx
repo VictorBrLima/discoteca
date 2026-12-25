@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
@@ -53,10 +54,13 @@ interface ContextoDoCaminho {
   /** A tela de onde o usuário veio; sem ela, ele entrou direto. */
   anterior?: TelaAnterior
   registrarTitulo: (chave: string, titulo: string) => void
+  /** O artista por onde o usuário passou por último (decisão 0056). */
+  ultimoArtista: { current: string | undefined }
 }
 
 export const ContextoCaminho = createContext<ContextoDoCaminho>({
   registrarTitulo: () => {},
+  ultimoArtista: { current: undefined },
 })
 
 /** O caminho do app, para o Layout pôr no ContextoCaminho. */
@@ -87,6 +91,8 @@ export function useCaminhoPercorrido(): ContextoDoCaminho {
     )
   }, [])
 
+  const ultimoArtista = useRef<string>(undefined)
+
   const chaveAnterior =
     caminho.posicao > 0 ? caminho.chaves[caminho.posicao - 1] : undefined
 
@@ -97,6 +103,7 @@ export function useCaminhoPercorrido(): ContextoDoCaminho {
           ? undefined
           : { titulo: titulos.get(chaveAnterior) },
       registrarTitulo,
+      ultimoArtista,
     }),
     [chaveAnterior, titulos, registrarTitulo],
   )

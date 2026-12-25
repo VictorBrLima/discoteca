@@ -11,6 +11,9 @@ test('a página fica parada e só a lista de faixas rola', async ({ page }) => {
   await expect(ultima).not.toBeInViewport()
 
   const titulo = page.getByRole('heading', { level: 1 })
+  // Sua nota entra depois das faixas numa máquina lenta e encolhe a capa: só
+  // com ela na tela a posição do título é a final.
+  await expect(page.getByRole('slider', { name: 'Sua nota' })).toBeVisible()
   const antes = await titulo.boundingBox()
   await ultima.scrollIntoViewIfNeeded()
   await expect(ultima).toBeInViewport({ ratio: 0.99 })
