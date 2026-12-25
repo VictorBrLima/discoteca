@@ -13,10 +13,13 @@ import {
   BOTAO_SECUNDARIO,
   CAMPO,
   DIALOGO,
+  LINK,
 } from '../../componentes/estilos'
 import { IconeAlerta, IconeCadeado } from '../../componentes/icones'
 import type { ErroDaConta, ServicoDeConta } from '../../conta/tipos'
 import { useBanco } from '../../dados/contextoBanco'
+import { useAmbiente } from '../../contextoAmbiente'
+import { enderecoDaRota } from '../../enderecos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 
 function mensagemDo(erro: unknown): string {
@@ -217,12 +220,25 @@ function FormularioDeEntrar({
 /** O que a conta guarda e de quem são os dados. */
 function SobreAConta() {
   const temDados = useTemDadosLocais()
+  const ambiente = useAmbiente()
   return (
     <>
       <p className="mt-4 flex items-start gap-3 text-tinta-suave">
         <IconeCadeado className="mt-0.5 size-5 flex-none text-destaque" />
-        Os dados são seus: exportar o backup e apagar a conta ficam sempre nas
-        Configurações.
+        <span>
+          Os dados são seus: exportar o backup e apagar a conta ficam sempre nas
+          Configurações. Veja a{' '}
+          {/* O diálogo fica fora do roteador; noutra aba, nada se perde. */}
+          <a
+            href={enderecoDaRota(ambiente, 'privacidade')}
+            target="_blank"
+            rel="noreferrer"
+            className={LINK}
+          >
+            privacidade
+          </a>
+          .
+        </span>
       </p>
       {temDados && (
         <p className="mt-4 text-tinta-suave">

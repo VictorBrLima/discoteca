@@ -13,6 +13,7 @@ import {
   BOTAO_PRIMARIO,
   BOTAO_SECUNDARIO,
   DIALOGO,
+  LINK,
 } from '../../componentes/estilos'
 import { IconeCoracao } from '../../componentes/icones'
 import type { MotivoDaDenuncia, Publicacao } from '../../conta/comunidade'
@@ -320,6 +321,13 @@ function DialogoDeDenuncia({
               </label>
             ))}
           </fieldset>
+          <p className="mt-2 text-sm text-tinta-suave">
+            Quem publicou não sabe quem denunciou. Veja as{' '}
+            <Link to="/regras" className={LINK}>
+              regras da comunidade
+            </Link>
+            .
+          </p>
           <label htmlFor={`${id}-detalhe`} className="mt-4 block tipo-rotulo">
             Detalhes (opcional)
           </label>

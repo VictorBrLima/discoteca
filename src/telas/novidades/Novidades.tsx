@@ -16,6 +16,7 @@ import { Carrossel } from '../../componentes/Carrossel'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { marcarAvisosVistos, useLancamentosAvisados } from '../../dados/avisos'
+import { useTrilhasCorrigidas } from '../../conta/useCorrecoes'
 import { useJornadas } from '../../dados/consultasDaJornada'
 import { useQueroOuvir } from '../../dados/consultasDaBiblioteca'
 import { useSeguidos } from '../../dados/consultasDosSeguidos'
@@ -600,7 +601,7 @@ function PorVir({
 // ---------------------------------------------------------- Saia da caixa
 
 function SaiaDaCaixa({ comEscuta }: { comEscuta: ReadonlySet<string> }) {
-  const discos = saiaDaCaixa(TRILHAS, comEscuta)
+  const discos = saiaDaCaixa(useTrilhasCorrigidas(TRILHAS), comEscuta)
   if (discos.length === 0) return null
   return (
     <Secao

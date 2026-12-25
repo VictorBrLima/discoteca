@@ -19,10 +19,13 @@ import { useConta } from '../../conta/useConta'
 
 export function DialogoDoPerfil({
   criar,
+  confirmar = 'Guardar e publicar',
   aoCriar,
   aoFechar,
 }: {
   criar: (dados: Omit<Perfil, 'id'>) => Promise<Perfil>
+  /** O botão diz o que vem depois do @. */
+  confirmar?: string
   aoCriar: (perfil: Perfil) => void
   aoFechar: () => void
 }) {
@@ -119,7 +122,7 @@ export function DialogoDoPerfil({
         )}
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="submit" disabled={ocupado} className={BOTAO_PRIMARIO}>
-            Guardar e publicar
+            {confirmar}
           </button>
           <button
             type="button"

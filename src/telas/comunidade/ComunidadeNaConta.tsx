@@ -51,6 +51,21 @@ export function ComunidadeNaConta() {
           'Nada seu está na comunidade. O seu @ é escolhido na primeira vez que você publicar uma resenha ou uma lista.'
         )}
       </p>
+      <p className="mt-3 flex flex-wrap gap-x-6">
+        {[
+          { para: '/correcoes', nome: 'Suas correções' },
+          { para: '/regras', nome: 'Regras da comunidade' },
+          { para: '/privacidade', nome: 'Privacidade' },
+        ].map(({ para, nome }) => (
+          <Link
+            key={para}
+            to={para}
+            className={`inline-flex min-h-11 items-center ${LINK}`}
+          >
+            {nome}
+          </Link>
+        ))}
+      </p>
       {bloqueados && bloqueados.length > 0 && (
         <>
           <h4 className="mt-5 tipo-rotulo">Pessoas bloqueadas</h4>

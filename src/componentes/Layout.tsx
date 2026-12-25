@@ -146,7 +146,7 @@ export function Layout() {
                 nome="Explorar"
                 ativo={(visitante
                   ? /^\/explorar$/
-                  : /^\/(explorar|trilhas|novidades|comunidade)(\/|$)/
+                  : /^\/(explorar|trilhas|novidades|comunidade|correcoes)(\/|$)/
                 ).test(pathname)}
                 icone={<IconeExplorar />}
               />

@@ -2157,3 +2157,128 @@ describe('Álbum sem conta (decisão 0060)', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('Correções no Álbum (decisão 0063)', () => {
+  const NOVO = 'https://open.spotify.com/album/1234567890123456789012'
+  const sugerir = { name: 'Sugerir correção' }
+  beforeEach(async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+  })
+
+  it('sem o @, escolhe um; depois sugere, com os erros no campo', async () => {
+    const { servico, correcoes, comunidade } = contaFalsa(ANA)
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`, servico)
+    const botao = await screen.findByRole('button', sugerir)
+    await waitFor(() => expect(botao).toBeEnabled())
+    await usuario.click(botao)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Guardar e continuar' }),
+    )
+    expect(comunidade.perfis).toHaveLength(1)
+
+    await usuario.type(
+      await screen.findByLabelText('Gênero principal'),
+      'rock alternativo',
+    )
+    await usuario.type(
+      screen.getByLabelText('Link que prova'),
+      'javascript:alert(1)',
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Enviar sugestão' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('https://')
+    expect(screen.getByLabelText('Link que prova')).toHaveFocus()
+    expect(correcoes.todas).toEqual([])
+
+    await usuario.clear(screen.getByLabelText('Link que prova'))
+    await usuario.type(
+      screen.getByLabelText('Link que prova'),
+      'https://exemplo.com/a',
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Enviar sugestão' }))
+    expect(await screen.findByText(/Sugestão enviada/)).toBeInTheDocument()
+    expect(correcoes.todas).toEqual([
+      expect.objectContaining({
+        albumId: OK_COMPUTER,
+        campo: 'genero',
+        valor: { nome: 'rock alternativo' },
+        prova: 'https://exemplo.com/a',
+        retrato: { titulo: 'OK Computer', artista: 'Radiohead' },
+      }),
+    ])
+  })
+
+  it('sem o servidor das correções, a página fica como antes', async () => {
+    const { servico, correcoes } = contaFalsa(ANA)
+    correcoes.aceitas = async () => {
+      throw new Error('sem a tabela')
+    }
+    abrirApp(`/album/${OK_COMPUTER}`, servico)
+    expect(
+      await screen.findByRole('link', {
+        name: 'Ouvir no Spotify: OK Computer',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Informações do disco')).toBeNull()
+  })
+
+  it('o que é do MusicBrainz leva à página de lá', async () => {
+    const { servico, comunidade } = contaFalsa(ANA)
+    comunidade.perfis.push({ id: ANA.id, arroba: 'ana' })
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`, servico)
+    const botao = await screen.findByRole('button', sugerir)
+    await waitFor(() => expect(botao).toBeEnabled())
+    await usuario.click(botao)
+    await usuario.click(await screen.findByLabelText(/^Nome, data, faixas/))
+    expect(screen.getByRole('link', { name: 'Nome do disco' })).toHaveAttribute(
+      'href',
+      `https://musicbrainz.org/release-group/${OK_COMPUTER}/edit`,
+    )
+    expect(screen.queryByRole('button', { name: 'Enviar sugestão' })).toBeNull()
+  })
+
+  it('a aceita vale até sem conta: gênero, link e crítica sem a nota', async () => {
+    const { servico, correcoes } = contaFalsa()
+    const base = {
+      albumId: OK_COMPUTER,
+      retrato: { titulo: 'OK Computer', artista: 'Radiohead' },
+      prova: 'https://exemplo.com/a',
+      estado: 'aceita' as const,
+      criadaEm: '2026-12-20T10:00:00.000Z',
+      minha: false,
+    }
+    const original = [...edicoesOkComputer.releases]
+      .filter((e) => e.date === '1997-05-21')
+      .map((e) => e.id)[0]!
+    correcoes.todas = [
+      { ...base, id: '1', campo: 'genero', valor: { nome: 'art rock' } },
+      {
+        ...base,
+        id: '2',
+        campo: 'spotify',
+        valor: { edicaoId: original, edicao: 'Original', url: NOVO },
+      },
+      {
+        ...base,
+        id: '3',
+        campo: 'critica',
+        valor: { fonte: 'Revista', url: 'https://r.com/ok', nota: '9/10' },
+      },
+    ]
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`, servico)
+    expect(await screen.findByText('art rock')).toBeInTheDocument()
+    expect(screen.getByText('Crítica de Revista')).toBeInTheDocument()
+    expect(screen.queryByText('9/10')).toBeNull()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+      ).toHaveAttribute('href', NOVO),
+    )
+
+    await usuario.click(screen.getByRole('button', sugerir))
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'Crie a conta para sugerir correções',
+      }),
+    ).toBeInTheDocument()
+  })
+})

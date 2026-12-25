@@ -11,6 +11,9 @@ import { Pessoa } from './telas/comunidade/Pessoa'
 import { Publicada } from './telas/comunidade/Publicada'
 import { BoasVindas } from './telas/conta/BoasVindas'
 import { SoComConta } from './telas/conta/SoComConta'
+import { Correcoes } from './telas/correcoes/Correcoes'
+import { Privacidade } from './telas/sobre/Privacidade'
+import { Regras } from './telas/sobre/Regras'
 import { Explorar } from './telas/Explorar'
 import { Inicio } from './telas/Inicio'
 import { Lista } from './telas/musicas/Lista'
@@ -60,6 +63,8 @@ export function criarRoteador(base = '/') {
             handle: { larguraTotal: true } satisfies ManejoDaRota,
           },
           { path: 'novidades', Component: Novidades },
+          { path: 'regras', Component: Regras },
+          { path: 'privacidade', Component: Privacidade },
           {
             // O que é da pessoa e a Comunidade; o resto abre para todos.
             Component: SoComConta,
@@ -90,6 +95,11 @@ export function criarRoteador(base = '/') {
               { path: 'comunidade', Component: Comunidade },
               { path: 'comunidade/:id', Component: Publicada },
               { path: 'pessoa/:arroba', Component: Pessoa },
+              {
+                path: 'correcoes/:aba?',
+                Component: Correcoes,
+                handle: { tela: () => 'correcoes' } satisfies ManejoDaRota,
+              },
               { path: 'configuracoes', Component: Configuracoes },
               { path: 'boas-vindas', Component: BoasVindas },
             ],

@@ -7,10 +7,12 @@ import { EsqueletoDeTexto } from '../../componentes/Esqueleto'
 import { useAvisar } from '../../componentes/avisos'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Confirmar } from '../../componentes/Confirmar'
-import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
+import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { IconeCadeado } from '../../componentes/icones'
 import type { Nota } from '../../dados/banco'
 import { useRevelar } from '../../dados/opiniao'
+import { useCorrecoesDoDisco } from '../../conta/useCorrecoes'
+import { comCriticasDaComunidade } from '../../dominio/correcoes'
 import type { CriticaDoDisco } from '../../dominio/critica'
 import { textoDaMedia, textoDaNota } from '../../dominio/registro'
 import { useCritica, useNotaDoPublico } from './useCritica'
@@ -26,6 +28,8 @@ export function Critica({
   const critica = useCritica(albumId)
   const publico = useNotaDoPublico(albumId)
 
+  const { criticas } = useCorrecoesDoDisco(albumId)
+
   if (critica.error instanceof ErroApi)
     return (
       <AvisoErro
@@ -38,7 +42,10 @@ export function Critica({
   if (!critica.data || publico.isPending)
     return <EsqueletoDeTexto texto="Buscando a crítica…" />
 
-  const { media, quantasNaMedia, fontes, premios } = critica.data
+  const { media, quantasNaMedia, fontes, premios } = comCriticasDaComunidade(
+    critica.data,
+    criticas,
+  )
   return (
     <>
       <h3 className="tipo-titulo">Você × crítica</h3>
@@ -71,9 +78,12 @@ export function Critica({
       {fontes.length > 0 && <Fontes fontes={fontes} />}
       {premios.length > 0 && <Premios premios={premios} />}
       <p className="mt-6 text-sm text-tinta-suave">
-        {publico.data
-          ? 'Crítica e prêmios do Wikidata; público do MusicBrainz.'
-          : 'Dados do Wikidata.'}
+        {criticas.length > 0
+          ? 'Crítica e prêmios do Wikidata e da comunidade'
+          : publico.data
+            ? 'Crítica e prêmios do Wikidata'
+            : 'Dados do Wikidata'}
+        {publico.data && '; público do MusicBrainz'}.
       </p>
     </>
   )
@@ -135,9 +145,21 @@ function Fontes({ fontes }: Pick<CriticaDoDisco, 'fontes'>) {
     <>
       <h3 className="mt-7 tipo-titulo">Fontes</h3>
       <ul className="mt-1.5">
-        {fontes.map(({ fonte, nota }, i) => (
+        {fontes.map(({ fonte, nota, url }, i) => (
           <li key={i} className={LINHA}>
-            <span className="min-w-0 break-words">{fonte}</span>
+            {url ? (
+              <a
+                href={url}
+                target="_blank"
+                rel="noreferrer nofollow ugc"
+                aria-label={`Ler a crítica de ${fonte}`}
+                className={`min-w-0 break-words ${LINK}`}
+              >
+                {fonte}
+              </a>
+            ) : (
+              <span className="min-w-0 break-words">{fonte}</span>
+            )}
             <span className="flex-none text-tinta-suave">{nota}</span>
           </li>
         ))}

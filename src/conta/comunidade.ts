@@ -112,7 +112,8 @@ export interface DiscoEmAltaNaDiscoteca {
 export type MotivoDaDenuncia = 'spam' | 'ofensivo' | 'outro'
 
 export class ErroDaComunidade extends Error {
-  readonly motivo: 'arroba-em-uso' | 'outro'
+  /** 'retirada': saiu do ar por uma denúncia; a mensagem é o porquê. */
+  readonly motivo: 'arroba-em-uso' | 'retirada' | 'outro'
   constructor(motivo: ErroDaComunidade['motivo'], mensagem?: string) {
     super(mensagem ?? motivo)
     this.motivo = motivo

@@ -1,7 +1,8 @@
 -- A comunidade (Fase 9, docs/fase-9.md, decisão 0038).
 -- Rode depois de esquema.sql, tudo de uma vez, no SQL Editor. Pode rodar de
 -- novo: cada comando substitui o anterior. Rodou esquema.sql de novo? Rode
--- este também, depois: ele troca a função apagar_conta.
+-- este também, depois: ele troca a função apagar_conta. E, depois deste,
+-- correcoes.sql, que a troca de novo e responde às denúncias.
 --
 -- Publicar é guardar um ponteiro (publicacoes): o conteúdo vem do registro
 -- sincronizado (registros), por uma view que só mostra o que foi publicado.
@@ -66,7 +67,7 @@ create table if not exists public.bloqueios (
   check (quem <> bloqueado)
 );
 
--- As denúncias só são lidas no painel do Supabase (Table Editor).
+-- Quem denuncia só grava; a pessoa dona responde (correcoes.sql).
 create table if not exists public.denuncias (
   id uuid primary key default gen_random_uuid(),
   quem uuid not null default auth.uid()
