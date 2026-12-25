@@ -9,7 +9,7 @@ Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histó
 | Produção, https://victorbrlima.github.io/discoteca/ | `main` | Fases 1 a 9. A última promoção foi o PR #76 (Fase 9). |
 | QA, https://victorbrlima.github.io/discoteca/qa/ | `qa` | Tudo da `main`, mais a Fase 10 (PR #78) e "Levar todas as listas" com a conferência a cada 15 minutos (PR #79). |
 
-**Branch desta sessão: `f10-trazer-curtidas`** (enviado ao GitHub, saiu do `qa` depois do #79). O PR para o `qa` ainda não foi aberto.
+**Trazer as Curtidas:** começou no branch `f10-trazer-curtidas` (saiu do `qa` depois do #79) e continua em `claude/project-thread-yvj69w`, de onde sai o PR para o `qa`.
 
 ### PRs abertos para o `qa`, com o CI verde, esperando o "junte ao qa" do usuário
 
@@ -46,12 +46,9 @@ Os dois mexem em arquivos diferentes e podem entrar em qualquer ordem.
 
 ## O que falta
 
-1. **Trazer as Curtidas.** O código está pronto, e o check e o e2e passaram no commit desta nota. Falta o ritual de entrega:
-   - capturas da seção do Spotify em 320/390/780/1440, claro e escuro, com o andamento e o resumo à vista;
-   - `/impeccable critique` da seção;
-   - uma revisão por sub-agente Sonnet (o padrão de cada entrega);
-   - abrir o PR para o `qa` com "Refs #77" e esperar o usuário pedir para juntar;
-   - pedir ao usuário um teste no QA com a conta real do Spotify. Em especial: quantas ficaram de fora, e se as Curtidas de coletânea caíram no disco certo.
+1. **Trazer as Curtidas.** Capturas, critique e revisão feitas na sessão da nuvem; o PR para o `qa` sai do branch `claude/project-thread-yvj69w`, que contém o `f10-trazer-curtidas`. Falta:
+   - o usuário pedir para juntar ao `qa`;
+   - o teste no QA com a conta real do Spotify. Em especial: quantas ficaram de fora, e se as Curtidas de coletânea caíram no disco certo.
 2. **Juntar os PRs #80 e #81** quando o usuário pedir.
 3. **Promover `qa → main`** só quando o usuário pedir, juntando tudo num PR só ("Closes #77").
 4. A lista "Quero ouvir" ainda tem esse nome na tela dela, embora o botão do artista agora diga "Quero conhecer". Pergunte ao usuário se quer renomear também.

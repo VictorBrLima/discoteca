@@ -14,11 +14,15 @@ import {
   lerTodasAsListas,
   sincronizarCurtidas,
   sincronizarListas,
-  trazerCurtidas,
   type ResumoDaVinda,
   type ResumoDasCurtidas,
 } from '../dados/spotify'
 import { useDependenciasDoSpotify } from '../dados/useSpotifyAoAbrir'
+import {
+  emCurso,
+  useVindaDasCurtidas,
+  type EstadoDaVinda,
+} from '../dados/vindaDasCurtidas'
 import { useSpotify } from '../spotify/useSpotify'
 import { ErroDoSpotify } from '../spotify/erros'
 
@@ -107,57 +111,60 @@ function textoDaVinda({ novas, jaEram, deFora, falharam }: ResumoDaVinda) {
   return partes.join(' ')
 }
 
+function mensagemDaVinda(estado: EstadoDaVinda): string {
+  switch (estado.fase) {
+    case 'parada':
+      return ''
+    case 'lendo':
+      return 'Lendo as suas Curtidas no Spotify…'
+    case 'conferindo':
+      return 'Conferindo as Curtidas:'
+    case 'pronta':
+      return textoDaVinda(estado.resumo)
+    case 'erro':
+      return estado.erro instanceof ErroDoSpotify
+        ? estado.erro.message
+        : 'Não deu para trazer as Curtidas. Tente de novo.'
+  }
+}
+
 /**
  * Trazer as Curtidas (decisão 0042): um botão, nunca sozinho. Cada Curtida
  * pede uma consulta ao MusicBrainz (1 por segundo), então a tela mostra o
- * andamento.
+ * andamento, que continua se a pessoa sair das Configurações e voltar.
  */
 function TrazerAsCurtidas() {
   const deps = useDependenciasDoSpotify()
-  const [mensagem, setMensagem] = useState('')
-  const [deFora, setDeFora] = useState<ResumoDaVinda['deFora']>([])
-  const [trazendo, setTrazendo] = useState(false)
-
-  async function trazer() {
-    if (!deps) return
-    setTrazendo(true)
-    setDeFora([])
-    setMensagem('Lendo as suas Curtidas no Spotify…')
-    try {
-      const resumo = await trazerCurtidas(deps, (feitas, total) =>
-        setMensagem(`Conferindo as Curtidas: ${feitas} de ${total}.`),
-      )
-      setMensagem(textoDaVinda(resumo))
-      setDeFora(resumo.deFora)
-    } catch (erro) {
-      setMensagem(
-        erro instanceof ErroDoSpotify
-          ? erro.message
-          : 'Não deu para trazer as Curtidas. Tente de novo.',
-      )
-    } finally {
-      setTrazendo(false)
-    }
-  }
+  const { estado, trazer } = useVindaDasCurtidas(deps)
+  const deFora = estado.fase === 'pronta' ? estado.resumo.deFora : []
 
   return (
     <>
       <button
         type="button"
-        disabled={trazendo || !deps}
+        disabled={emCurso(estado) || !deps}
         aria-describedby="spotify-trazer-texto"
-        onClick={() => void trazer()}
-        className={`mt-6 ${BOTAO_SECUNDARIO}`}
+        onClick={trazer}
+        className={`mt-6 ${BOTAO_SECUNDARIO} disabled:cursor-wait disabled:opacity-60`}
       >
         Trazer as Curtidas
       </button>
       <p id="spotify-trazer-texto" className="mt-2 text-tinta-suave">
         As suas Músicas Curtidas viram favoritas aqui, no disco original de cada
         uma. Só entram as que a Discoteca reconhece com certeza. Na primeira
-        vez, cada faixa leva cerca de um segundo.
+        vez, cada faixa leva cerca de um segundo: dá para usar o app enquanto
+        isso, só não o feche.
       </p>
-      <p role="status" className="mt-3 min-h-6 text-tinta-suave tabular-nums">
-        {mensagem}
+      {/* A contagem fica fora do role="status": o leitor de tela a leria a
+          cada segundo. */}
+      <p className="mt-3 min-h-6 text-tinta-suave">
+        <span role="status">{mensagemDaVinda(estado)}</span>
+        {estado.fase === 'conferindo' && (
+          <span>
+            {' '}
+            {estado.feitas} de {estado.total}
+          </span>
+        )}
       </p>
       {deFora.length > 0 && (
         <details className="mt-1">

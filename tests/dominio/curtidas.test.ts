@@ -36,7 +36,7 @@ const gravacao = (id: string, releases: Edicao[]): GravacaoDaBuscaMB => ({
 
 describe('faixaDaCurtida', () => {
   it('a Curtida da coletânea vira favorita no disco original, na posição certa', () => {
-    const faixa = faixaDaCurtida(gravacoes)
+    const faixa = faixaDaCurtida(gravacoes, 'Karma Police - Remastered')
     expect(faixa).toMatchObject({
       gravacaoId: '9e2ad5bc-c6f9-40d2-a36f-3122ee2072a3',
       albumId: OK_COMPUTER,
@@ -59,7 +59,7 @@ describe('faixaDaCurtida', () => {
   })
 
   it('só ao vivo, ou sem gravação, não vira favorita', () => {
-    expect(faixaDaCurtida([])).toBeNull()
+    expect(faixaDaCurtida([], 'Faixa')).toBeNull()
     const aoVivo = edicao('e1', 'g1', '2001', {
       'release-group': {
         id: 'g1',
@@ -67,23 +67,29 @@ describe('faixaDaCurtida', () => {
         'secondary-types': ['Live'],
       },
     })
-    expect(faixaDaCurtida([gravacao('r1', [aoVivo])])).toBeNull()
+    expect(faixaDaCurtida([gravacao('r1', [aoVivo])], 'Faixa')).toBeNull()
   })
 
   it('duas gravações empatadas em discos diferentes: fica de fora', () => {
     expect(
-      faixaDaCurtida([
-        gravacao('r1', [edicao('e1', 'g1', '2001-01-01')]),
-        gravacao('r2', [edicao('e2', 'g2', '2001-01-01')]),
-      ]),
+      faixaDaCurtida(
+        [
+          gravacao('r1', [edicao('e1', 'g1', '2001-01-01')]),
+          gravacao('r2', [edicao('e2', 'g2', '2001-01-01')]),
+        ],
+        'Faixa',
+      ),
     ).toBeNull()
   })
 
   it('duas gravações: fica a do disco de estúdio mais antigo', () => {
-    const faixa = faixaDaCurtida([
-      gravacao('r2', [edicao('e2', 'g2', '2005')]),
-      gravacao('r1', [edicao('e1', 'g1', '2001-03-01')]),
-    ])
+    const faixa = faixaDaCurtida(
+      [
+        gravacao('r2', [edicao('e2', 'g2', '2005')]),
+        gravacao('r1', [edicao('e1', 'g1', '2001-03-01')]),
+      ],
+      'Faixa',
+    )
     expect(faixa).toMatchObject({
       gravacaoId: 'r1',
       albumId: 'g1',
@@ -94,9 +100,41 @@ describe('faixaDaCurtida', () => {
 
   it('a edição sem o disco da faixa não diz a posição: fica de fora', () => {
     expect(
-      faixaDaCurtida([
-        gravacao('r1', [edicao('e1', 'g1', '2001', { media: [] })]),
-      ]),
+      faixaDaCurtida(
+        [gravacao('r1', [edicao('e1', 'g1', '2001', { media: [] })])],
+        'Faixa',
+      ),
+    ).toBeNull()
+  })
+
+  it('o ISRC trocado, de outra música, fica de fora', () => {
+    const certa = [gravacao('r1', [edicao('e1', 'g1', '2001')])]
+    expect(faixaDaCurtida(certa, 'Outra música')).toBeNull()
+    expect(faixaDaCurtida(certa, 'Faixa - Remastered 2011')).not.toBeNull()
+  })
+
+  it('só em coletânea de vários artistas fica de fora', () => {
+    const now = edicao('e1', 'g1', '2001', {
+      'artist-credit': [
+        {
+          name: 'Various Artists',
+          artist: { id: '89ad4ac3-39f7-470e-963a-56509c546377' },
+        },
+      ],
+    })
+    expect(faixaDaCurtida([gravacao('r1', [now])], 'Faixa')).toBeNull()
+  })
+
+  it('o empate vale também depois de duas gravações do mesmo disco', () => {
+    expect(
+      faixaDaCurtida(
+        [
+          gravacao('r1', [edicao('e1', 'g1', '2001-01-01')]),
+          gravacao('r2', [edicao('e2', 'g1', '2001-01-01')]),
+          gravacao('r3', [edicao('e3', 'g2', '2001-01-01')]),
+        ],
+        'Faixa',
+      ),
     ).toBeNull()
   })
 })

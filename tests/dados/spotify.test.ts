@@ -358,8 +358,13 @@ describe('o backup com o Spotify', () => {
     await levarListaAoSpotify(deps, 'l1')
     await ligarTodasAsListas(banco, true)
     await desligarListaDoSpotify(banco, 'l1')
+    vi.mocked(api.musicasCurtidas).mockResolvedValue([
+      curtida(20, 'GBAYE9700002'),
+    ])
+    await trazerCurtidas(deps)
     const arquivo = await exportarBackup(banco)
     expect(arquivo.conteudo).toContain('spotifyTodasAsListas')
+    expect(arquivo.conteudo).toContain('spotifyTrazidas')
     expect(() => lerBackup(arquivo.conteudo)).not.toThrow()
   })
 })
@@ -530,7 +535,7 @@ const GRAVACOES_DO_ISRC: Record<string, GravacaoDaBuscaMB[]> = {
 const curtida = (n: number, isrc: string | null): CurtidaDoSpotify => ({
   uri: uri(n),
   isrc,
-  nome: `Faixa ${n}`,
+  nome: 'Paranoid Android - Remastered',
   artista: 'Radiohead',
   album: 'The Best Of',
   adicionadaEm: '2026-11-01T10:00:00Z',
@@ -554,8 +559,6 @@ describe('trazer as Curtidas (decisão 0042)', () => {
       criadoEm: '2026-11-01T10:00:00.000Z',
       retrato: { titulo: 'Paranoid Android', posicao: '1.2' },
     })
-    // A faixa curtida fica no cache: levar às Curtidas não põe outra versão.
-    expect((await banco.faixasSpotify.get('g2'))?.uri).toBe(uri(20))
   })
 
   it('a Curtida trazida não volta depois de perder o ♥', async () => {
@@ -577,6 +580,71 @@ describe('trazer as Curtidas (decisão 0042)', () => {
     const resumo = await trazerCurtidas(deps)
     expect(resumo).toMatchObject({ novas: 0, jaEram: 1 })
     expect(await banco.favoritas.count()).toBe(1)
+  })
+
+  it('levar às Curtidas não põe outra versão da trazida, nem em outro aparelho', async () => {
+    vi.mocked(api.musicasCurtidas).mockResolvedValue([
+      curtida(20, 'GBAYE9700002'),
+    ])
+    api.curtidas.add(uri(20))
+    await trazerCurtidas(deps)
+    // O outro aparelho recebe as favoritas e as configurações, não o cache.
+    await banco.faixasSpotify.clear()
+    await ligarCurtidas(banco, true)
+    expect(await sincronizarCurtidas(deps)).toMatchObject({ postas: 0 })
+    expect([...api.curtidas]).toEqual([uri(20)])
+    // A Curtida era da pessoa: perder o ♥ aqui não a tira de lá.
+    await banco.favoritas.clear()
+    await sincronizarCurtidas(deps)
+    expect([...api.curtidas]).toEqual([uri(20)])
+  })
+
+  it('a que a Discoteca pôs nas Curtidas não volta como outro ♥', async () => {
+    await banco.favoritas.add(favorita(1, 'Airbag', '1.1'))
+    await ligarCurtidas(banco, true)
+    await sincronizarCurtidas(deps)
+    expect([...api.curtidas]).toEqual([uri(1)])
+    vi.mocked(api.musicasCurtidas).mockResolvedValue([
+      curtida(1, 'GBAYE9700002'),
+    ])
+    expect(await trazerCurtidas(deps)).toMatchObject({ novas: 0, jaEram: 1 })
+    expect(musicbrainz.gravacoesDoIsrc).not.toHaveBeenCalled()
+    expect(await banco.favoritas.count()).toBe(1)
+  })
+
+  it('a mesma faixa com ♥ em outra edição do disco não ganha outro', async () => {
+    await banco.favoritas.add({
+      ...favorita(7, 'Paranoid Android (Remastered)', '1.2'),
+      edicaoId: 'remaster',
+    })
+    vi.mocked(api.musicasCurtidas).mockResolvedValue([
+      curtida(20, 'GBAYE9700002'),
+    ])
+    expect(await trazerCurtidas(deps)).toMatchObject({ novas: 0, jaEram: 1 })
+    expect(await banco.favoritas.count()).toBe(1)
+  })
+
+  it('desconectar no meio para a vinda, sem gravar', async () => {
+    let ativo = true
+    vi.mocked(api.musicasCurtidas).mockResolvedValue([
+      curtida(20, 'GBAYE9700002'),
+      curtida(21, 'GBAYE9700002'),
+    ])
+    const vinda = trazerCurtidas({ ...deps, ativo: () => ativo }, () => {
+      ativo = false
+    })
+    await expect(vinda).rejects.toMatchObject({ tipo: 'sem-sessao' })
+    expect(await banco.favoritas.count()).toBe(0)
+    expect(musicbrainz.gravacoesDoIsrc).toHaveBeenCalledTimes(1)
+  })
+
+  it('depois de três falhas seguidas, não insiste com as outras', async () => {
+    vi.mocked(api.musicasCurtidas).mockResolvedValue(
+      [20, 21, 22, 23, 24].map((n) => curtida(n, 'GBAYE9700002')),
+    )
+    vi.mocked(musicbrainz.gravacoesDoIsrc).mockRejectedValue(new Error('fora'))
+    expect(await trazerCurtidas(deps)).toMatchObject({ novas: 0, falharam: 5 })
+    expect(musicbrainz.gravacoesDoIsrc).toHaveBeenCalledTimes(3)
   })
 
   it('com o MusicBrainz fora, a Curtida vem na próxima vez', async () => {

@@ -101,6 +101,10 @@ const SEM_ORIGINAL: readonly TipoDeLancamento[] = ['ao-vivo', 'remix', 'demo']
 /** Artista especial dos discos de vários artistas: tributos e coletâneas. */
 const VARIOS_ARTISTAS = '89ad4ac3-39f7-470e-963a-56509c546377'
 
+export const ehDeVariosArtistas = (edicao: EdicaoDaBusca): boolean =>
+  edicao['artist-credit']?.some((c) => c.artist?.id === VARIOS_ARTISTAS) ??
+  false
+
 export interface Origem {
   edicao: EdicaoDaBusca
   estudio: boolean
@@ -132,10 +136,9 @@ export function origemDaGravacao(
     if (!grupo || (edicao.status && edicao.status !== 'Official')) return []
     const tipo = tipoDeLancamento(grupo)
     if (SEM_ORIGINAL.includes(tipo)) return []
-    const deVarios = edicao['artist-credit']?.some(
-      (c) => c.artist?.id === VARIOS_ARTISTAS,
-    )
-    return [{ edicao, estudio: tipo === 'estudio' && !deVarios }]
+    return [
+      { edicao, estudio: tipo === 'estudio' && !ehDeVariosArtistas(edicao) },
+    ]
   })
   return origens.sort(compararOrigens)[0] ?? null
 }
