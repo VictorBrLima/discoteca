@@ -69,6 +69,7 @@ beforeEach(() => {
     criarPlaylist: vi.fn(async () => 'p0000000000000000000001'.slice(0, 22)),
     renomearPlaylist: vi.fn(async () => undefined),
     trocarFaixas: vi.fn(async () => undefined),
+    musicasCurtidas: vi.fn(async () => []),
   }
 })
 afterEach(async () => {
@@ -177,6 +178,35 @@ describe('Configurações › Spotify', () => {
       expect.anything(),
     )
     expect(api.trocarFaixas).toHaveBeenCalledWith(expect.any(String), [URI])
+  })
+})
+
+describe('Configurações › Trazer as Curtidas', () => {
+  it('traz as Curtidas e diz o que ficou de fora', async () => {
+    conectar()
+    vi.mocked(api.musicasCurtidas).mockResolvedValue([
+      {
+        uri: URI,
+        isrc: null,
+        nome: 'Faixa sem código',
+        artista: 'Alguém',
+        album: 'Um disco',
+        adicionadaEm: AGORA,
+      },
+    ])
+    const usuario = abrirApp('#/configuracoes')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Trazer as Curtidas' }),
+    )
+    expect(
+      await screen.findByText(
+        'Nenhuma Curtida nova virou favorita. 1 ficou de fora.',
+      ),
+    ).toBeInTheDocument()
+    await usuario.click(screen.getByText('Ver as que ficaram de fora'))
+    expect(
+      screen.getByText('Faixa sem código, de Alguém (Um disco)'),
+    ).toBeInTheDocument()
   })
 })
 

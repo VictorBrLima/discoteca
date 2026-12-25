@@ -14,7 +14,8 @@ import {
   semRepetir,
   type FaixaDoSpotify,
 } from '../dominio/spotifyFaixas'
-import type { ApiDoSpotify } from '../spotify/api'
+import { faixaDaCurtida } from '../dominio/curtidas'
+import type { ApiDoSpotify, CurtidaDoSpotify } from '../spotify/api'
 import { ErroDoSpotify } from '../spotify/erros'
 import type { BancoDoUsuario, RetratoDeFaixa } from './banco'
 
@@ -508,4 +509,120 @@ async function levarAsQueFaltam(
     seguirSeAtivo(deps)
     await levarListaAoSpotify(deps, lista.id)
   }
+}
+
+export interface ResumoDaVinda {
+  /** Quantas Curtidas viraram favoritas agora. */
+  novas: number
+  /** As que já eram favoritas, ou já tinham sido trazidas antes. */
+  jaEram: number
+  /** As que a Discoteca não reconheceu com certeza: ficam de fora. */
+  deFora: CurtidaDoSpotify[]
+  /** As que o MusicBrainz não respondeu: vêm na próxima vez. */
+  falharam: number
+}
+
+async function lerTrazidas(banco: BancoDoUsuario): Promise<Set<string>> {
+  const valor = (await banco.configuracoes.get('spotifyTrazidas'))?.valor
+  return new Set(Array.isArray(valor) ? (valor as string[]) : [])
+}
+
+/** De quantas em quantas Curtidas a lista das trazidas é guardada. */
+const GUARDAR_A_CADA = 20
+
+/**
+ * Traz as Músicas Curtidas do Spotify como favoritas (decisão 0042), só
+ * quando a pessoa pede. Cada Curtida vai ao álbum de origem pelo ISRC; a que
+ * não dá para reconhecer com certeza fica de fora. Uma Curtida já trazida
+ * não volta, mesmo que a pessoa tire o ♥ depois. A faixa curtida fica no
+ * cache das faixas, para levar as favoritas às Curtidas não pôr no Spotify
+ * uma segunda versão dela.
+ */
+export async function trazerCurtidas(
+  deps: DependenciasDoSpotify,
+  aoAvancar?: (feitas: number, total: number) => void,
+): Promise<ResumoDaVinda> {
+  const { banco, api, musicbrainz } = deps
+  return umaPorVez(`${banco.name}-trazer`, async () => {
+    seguirSeAtivo(deps)
+    const curtidas = await api.musicasCurtidas()
+    const trazidas = await lerTrazidas(banco)
+    const resumo: ResumoDaVinda = {
+      novas: 0,
+      jaEram: 0,
+      deFora: [],
+      falharam: 0,
+    }
+    let semGuardar = 0
+    const guardar = async () => {
+      seguirSeAtivo(deps)
+      await banco.configuracoes.put({
+        chave: 'spotifyTrazidas',
+        valor: [...trazidas],
+      })
+      semGuardar = 0
+    }
+
+    for (const [i, curtida] of curtidas.entries()) {
+      aoAvancar?.(i, curtidas.length)
+      if (trazidas.has(curtida.uri)) {
+        resumo.jaEram++
+        continue
+      }
+      if (!curtida.isrc) {
+        resumo.deFora.push(curtida)
+        continue
+      }
+      const gravacoes = await musicbrainz
+        .gravacoesDoIsrc(curtida.isrc, { prioridade: 'baixa' })
+        .then((r) => r.dado)
+        .catch(() => null)
+      if (gravacoes === null) {
+        resumo.falharam++
+        continue
+      }
+      const faixa = faixaDaCurtida(gravacoes)
+      if (!faixa) {
+        resumo.deFora.push(curtida)
+        continue
+      }
+      seguirSeAtivo(deps)
+      const agora = (deps.agora?.() ?? new Date()).toISOString()
+      const criadoEm = Number.isNaN(Date.parse(curtida.adicionadaEm))
+        ? agora
+        : new Date(curtida.adicionadaEm).toISOString()
+      const nova = await banco.transaction(
+        'rw',
+        banco.favoritas,
+        banco.faixasSpotify,
+        async () => {
+          if (!(await banco.faixasSpotify.get(faixa.gravacaoId)))
+            await banco.faixasSpotify.put({
+              gravacaoId: faixa.gravacaoId,
+              edicaoId: faixa.edicaoId,
+              uri: curtida.uri,
+              procuradaEm: agora,
+            })
+          const ja = await banco.favoritas
+            .where('gravacaoId')
+            .equals(faixa.gravacaoId)
+            .count()
+          if (ja > 0) return false
+          await banco.favoritas.add({
+            id: crypto.randomUUID(),
+            ...faixa,
+            criadoEm,
+          })
+          return true
+        },
+      )
+      if (nova) resumo.novas++
+      else resumo.jaEram++
+      trazidas.add(curtida.uri)
+      if (++semGuardar >= GUARDAR_A_CADA) await guardar()
+    }
+    if (semGuardar > 0) await guardar()
+    aoAvancar?.(curtidas.length, curtidas.length)
+    return resumo
+  })
 }

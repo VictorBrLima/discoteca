@@ -200,19 +200,77 @@ export interface GravacaoDaBuscaMB {
     joinphrase?: string
     artist: { id: string; name: string }
   }>
+  /** Só na busca por ISRC (Fase 10). */
+  isrcs?: string[]
   releases?: Array<{
     id: string
     title: string
     date?: string
     status?: string | null
-    'artist-credit'?: Array<{ name: string; artist?: { id: string } }>
+    'artist-credit'?: Array<{
+      name: string
+      joinphrase?: string
+      artist?: { id: string }
+    }>
     'release-group'?: {
       id: string
       title?: string
       'primary-type'?: string | null
       'secondary-types'?: string[]
     }
+    /** O disco da edição com a faixa desta gravação (a busca manda só ela). */
+    media?: Array<{
+      position: number
+      'track-offset'?: number
+      track?: Array<{ title: string }>
+    }>
   }>
+}
+
+/** Um ISRC válido: país, dono, ano e número (ISO 3901). */
+export const ISRC = /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/
+
+/** Só o que `gravacoesDoIsrc` guarda: a resposta inteira passa de 100 KB. */
+function resumirGravacoesDoIsrc(
+  resposta: unknown,
+  isrc: string,
+): GravacaoDaBuscaMB[] {
+  const gravacoes =
+    (resposta as { recordings?: GravacaoDaBuscaMB[] }).recordings ?? []
+  return gravacoes
+    .filter((g) => g.isrcs?.includes(isrc))
+    .map((g) => ({
+      id: g.id,
+      title: g.title,
+      ...(g.disambiguation && { disambiguation: g.disambiguation }),
+      ...(g.video && { video: g.video }),
+      'artist-credit': g['artist-credit'],
+      isrcs: [isrc],
+      releases: (g.releases ?? []).map((r) => ({
+        id: r.id,
+        title: r.title,
+        ...(r.date && { date: r.date }),
+        status: r.status ?? null,
+        'artist-credit': r['artist-credit']?.map((c) => ({
+          name: c.name,
+          ...(c.joinphrase && { joinphrase: c.joinphrase }),
+          ...(c.artist && { artist: { id: c.artist.id } }),
+        })),
+        ...(r['release-group'] && {
+          'release-group': {
+            id: r['release-group'].id,
+            title: r['release-group'].title,
+            'primary-type': r['release-group']['primary-type'] ?? null,
+            'secondary-types': r['release-group']['secondary-types'] ?? [],
+          },
+        }),
+        media: (r.media ?? []).map((m) => ({
+          position: m.position,
+          'track-offset': m['track-offset'] ?? 0,
+          track: (m.track ?? []).slice(0, 1).map((t) => ({ title: t.title })),
+        })),
+      })),
+    }))
 }
 
 interface PaginaDeAlbuns {
@@ -670,9 +728,27 @@ export function criarMusicBrainz(cliente: Cliente) {
         url: endereco(`recording/${gravacao}`, { inc: 'isrcs' }),
         resumir: (resposta) =>
           ((resposta as { isrcs?: unknown[] }).isrcs ?? []).filter(
-            (i): i is string =>
-              typeof i === 'string' && /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test(i),
+            (i): i is string => typeof i === 'string' && ISRC.test(i),
           ),
+      })
+    },
+
+    /**
+     * As gravações com este ISRC, com as edições em que saíram e a posição
+     * da faixa em cada uma (Fase 10, Trazer as Curtidas). A busca, e não o
+     * `isrc/<código>`, porque só ela traz o disco de cada edição.
+     */
+    async gravacoesDoIsrc(
+      isrc: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<GravacaoDaBuscaMB[]>> {
+      if (!ISRC.test(isrc)) return { dado: [], vencido: false }
+      return cliente.obter<GravacaoDaBuscaMB[]>({
+        ...opcoes,
+        fonte: 'MusicBrainz',
+        tipo: 'faixas',
+        url: endereco('recording', { query: `isrc:${isrc}`, limit: '25' }),
+        resumir: (resposta) => resumirGravacoesDoIsrc(resposta, isrc),
       })
     },
   }

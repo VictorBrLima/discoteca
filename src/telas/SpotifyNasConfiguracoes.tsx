@@ -1,6 +1,6 @@
 // Configurações › Spotify (Fase 10, docs/fase-10.md): conectar a conta e
 // ligar o envio das favoritas às Músicas Curtidas e o de todas as listas
-// como playlists. Cada lista também se leva ou se desliga na tela dela.
+// como playlists, e trazer as Curtidas como favoritas (decisão 0042). Cada lista também se leva ou se desliga na tela dela.
 
 import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -14,6 +14,8 @@ import {
   lerTodasAsListas,
   sincronizarCurtidas,
   sincronizarListas,
+  trazerCurtidas,
+  type ResumoDaVinda,
   type ResumoDasCurtidas,
 } from '../dados/spotify'
 import { useDependenciasDoSpotify } from '../dados/useSpotifyAoAbrir'
@@ -44,7 +46,7 @@ function Desconectado() {
     <>
       <p className="mt-4">
         Conecte sua conta para levar as suas favoritas às Músicas Curtidas e as
-        listas como playlists. Nada volta do Spotify para a Discoteca.
+        listas como playlists, e para trazer as suas Curtidas como favoritas.
       </p>
       <button
         type="button"
@@ -78,6 +80,102 @@ function textoDoResumo({ postas, semFaixa }: ResumoDasCurtidas): string {
       ? '1 não está no Spotify.'
       : `${semFaixa.length} não estão no Spotify.`
   }`
+}
+
+function textoDaVinda({ novas, jaEram, deFora, falharam }: ResumoDaVinda) {
+  const partes = [
+    novas === 0
+      ? 'Nenhuma Curtida nova virou favorita.'
+      : novas === 1
+        ? '1 Curtida virou favorita.'
+        : `${novas} Curtidas viraram favoritas.`,
+  ]
+  if (jaEram > 0)
+    partes.push(
+      jaEram === 1 ? '1 já estava aqui.' : `${jaEram} já estavam aqui.`,
+    )
+  if (deFora.length > 0)
+    partes.push(
+      deFora.length === 1
+        ? '1 ficou de fora.'
+        : `${deFora.length} ficaram de fora.`,
+    )
+  if (falharam > 0)
+    partes.push(
+      `${falharam === 1 ? '1 não pôde ser conferida' : `${falharam} não puderam ser conferidas`} agora; tente de novo mais tarde.`,
+    )
+  return partes.join(' ')
+}
+
+/**
+ * Trazer as Curtidas (decisão 0042): um botão, nunca sozinho. Cada Curtida
+ * pede uma consulta ao MusicBrainz (1 por segundo), então a tela mostra o
+ * andamento.
+ */
+function TrazerAsCurtidas() {
+  const deps = useDependenciasDoSpotify()
+  const [mensagem, setMensagem] = useState('')
+  const [deFora, setDeFora] = useState<ResumoDaVinda['deFora']>([])
+  const [trazendo, setTrazendo] = useState(false)
+
+  async function trazer() {
+    if (!deps) return
+    setTrazendo(true)
+    setDeFora([])
+    setMensagem('Lendo as suas Curtidas no Spotify…')
+    try {
+      const resumo = await trazerCurtidas(deps, (feitas, total) =>
+        setMensagem(`Conferindo as Curtidas: ${feitas} de ${total}.`),
+      )
+      setMensagem(textoDaVinda(resumo))
+      setDeFora(resumo.deFora)
+    } catch (erro) {
+      setMensagem(
+        erro instanceof ErroDoSpotify
+          ? erro.message
+          : 'Não deu para trazer as Curtidas. Tente de novo.',
+      )
+    } finally {
+      setTrazendo(false)
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={trazendo || !deps}
+        aria-describedby="spotify-trazer-texto"
+        onClick={() => void trazer()}
+        className={`mt-6 ${BOTAO_SECUNDARIO}`}
+      >
+        Trazer as Curtidas
+      </button>
+      <p id="spotify-trazer-texto" className="mt-2 text-tinta-suave">
+        As suas Músicas Curtidas viram favoritas aqui, no disco original de cada
+        uma. Só entram as que a Discoteca reconhece com certeza. Na primeira
+        vez, cada faixa leva cerca de um segundo.
+      </p>
+      <p role="status" className="mt-3 min-h-6 text-tinta-suave tabular-nums">
+        {mensagem}
+      </p>
+      {deFora.length > 0 && (
+        <details className="mt-1">
+          <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">
+            Ver as que ficaram de fora
+          </summary>
+          <ul className="mt-1 space-y-1 text-tinta-suave">
+            {deFora.map((c) => (
+              <li key={c.uri}>
+                {c.nome}, de {c.artista}
+                {c.album && ` (${c.album})`}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  )
 }
 
 function Conectado() {
@@ -205,6 +303,8 @@ function Conectado() {
           </ul>
         </details>
       )}
+
+      <TrazerAsCurtidas />
 
       <label className="mt-6 flex min-h-11 cursor-pointer items-start gap-3">
         <input
