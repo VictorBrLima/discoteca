@@ -1,6 +1,11 @@
-// As listas de faixas no banco (histórias 40, 41 e 78; decisão 0025).
+// As listas de faixas (histórias 40, 41 e 78; decisão 0025) e de discos
+// (decisão 0065) no banco.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { BancoDoUsuario, type RetratoDeAlbum } from '../../src/dados/banco'
+import { importarBackup } from '../../src/dados/backup'
+import { lerBackup } from '../../src/dados/validarBackup'
+import { TABELAS } from '../../src/dados/banco'
+import { LIMITE_DE_DISCOS_NA_LISTA } from '../../src/dominio/colecoes'
 import {
   criarRegistro,
   type FaixaParaGuardar,
@@ -240,5 +245,102 @@ describe('atualizarRetratos nas listas', () => {
       { titulo: 'idioteque', posicao: '1.8', album: kidA },
       { titulo: 'lucky', posicao: '1.5', album: comData },
     ])
+  })
+})
+
+describe('as listas de discos (decisão 0065)', () => {
+  const disco = (albumId: string): RetratoDeAlbum => ({
+    ...OK_COMPUTER,
+    albumId,
+    titulo: albumId,
+  })
+  const ids = async (listaId: string) =>
+    (await banco.listas.get(listaId))?.discos?.map((d) => d.albumId)
+  const criarCom = async (...discos: string[]) => {
+    const { lista } = await registro.criarListaDeDiscos('Da vida')
+    await registro.porDiscosNaLista(lista.id, discos.map(disco))
+    return lista.id
+  }
+
+  it('um disco repetido fica onde está; desfazer volta o de antes', async () => {
+    const id = await criarCom('a', 'b')
+    const desfazer = await registro.porDiscosNaLista(id, [
+      disco('a'),
+      disco('c'),
+    ])
+    expect(await ids(id)).toEqual(['a', 'b', 'c'])
+    await desfazer()
+    expect(await ids(id)).toEqual(['a', 'b'])
+  })
+
+  it('o Desfazer volta só o que ele mudou, mesmo com outra mudança depois', async () => {
+    const id = await criarCom('a', 'b')
+    const desfazer = await registro.tirarDiscoDaLista(id, 'a')
+    await registro.porDiscosNaLista(id, [disco('c')])
+    await desfazer()
+    expect(await ids(id)).toEqual(['a', 'b', 'c'])
+    const nome = await registro.renomearLista(id, 'Outra')
+    await registro.moverDiscoNaLista(id, 'c', -1)
+    await nome()
+    expect(await nomes()).toEqual(['Da vida'])
+    expect(await ids(id)).toEqual(['a', 'c', 'b'])
+  })
+
+  it('move com o vizinho e fica parado na ponta', async () => {
+    const id = await criarCom('a', 'b', 'c')
+    await registro.moverDiscoNaLista(id, 'c', -1)
+    expect(await ids(id)).toEqual(['a', 'c', 'b'])
+    await registro.moverDiscoNaLista(id, 'a', -1)
+    expect(await ids(id)).toEqual(['a', 'c', 'b'])
+  })
+
+  it('recusa acima do limite e numa lista de faixas', async () => {
+    const id = await criarCom(
+      ...Array.from({ length: LIMITE_DE_DISCOS_NA_LISTA }, (_, i) => `d${i}`),
+    )
+    await expect(
+      registro.porDiscosNaLista(id, [disco('mais')]),
+    ).rejects.toThrow('Uma lista tem até 300 discos.')
+    await expect(
+      registro.porDiscosNaLista(await criar('Faixas'), [disco('a')]),
+    ).rejects.toThrow('Esta lista não existe mais.')
+  })
+
+  it('os retratos novos do MusicBrainz chegam à lista', async () => {
+    const id = await criarCom('a', 'b')
+    await registro.atualizarRetratos([{ ...disco('b'), titulo: 'Novo' }])
+    expect((await banco.listas.get(id))?.discos?.map((d) => d.titulo)).toEqual([
+      'a',
+      'Novo',
+    ])
+  })
+
+  it('vão e voltam no backup; um disco repetido é recusado', async () => {
+    const id = await criarCom('a', 'b')
+    const lista = (await banco.listas.get(id))!
+    const arquivo = (listas: unknown[]) =>
+      JSON.stringify({
+        formato: 'discoteca-backup',
+        versao: 1,
+        exportadoEm: '2026-12-20T12:00:00.000Z',
+        dados: {
+          ...Object.fromEntries(TABELAS.map((t) => [t, []])),
+          listas,
+          configuracoes: [{ chave: 'vitrinePublica', valor: 'seguidos' }],
+        },
+      })
+    const backup = lerBackup(arquivo([lista]))
+    await banco.configuracoes.put({ chave: 'vitrinePublica', valor: 'ninguem' })
+    await importarBackup(banco, backup)
+    expect(await banco.listas.toArray()).toEqual([lista])
+    // Importar não volta a mostrar os cinco discos.
+    expect((await banco.configuracoes.get('vitrinePublica'))?.valor).toBe(
+      'ninguem',
+    )
+    expect(() =>
+      lerBackup(
+        arquivo([{ ...lista, discos: [lista.discos![0], lista.discos![0]] }]),
+      ),
+    ).toThrow(/tabela listas, registro 1, campo discos/)
   })
 })

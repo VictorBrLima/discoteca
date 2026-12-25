@@ -29,6 +29,10 @@ A entrega 4 do plano está em [correcoes.md](correcoes.md) e na [0063](decisoes/
 
 A entrega 5 do plano está na [0064](decisoes/0064-pagina-do-album-completa.md): a ficha, os outros streamings, o link das críticas e a regra nova do Spotify. Não precisa de SQL.
 
+### Perfil público, listas de discos e quem vê
+
+A entrega 6 do plano está na [0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md). Precisa do `supabase/perfil-e-listas.sql` rodado no painel ([passo a passo](conta-no-supabase.md#quem-vê-cada-publicação-e-os-cinco-discos)); sem ele, só dá para publicar para todos, e os cinco discos não aparecem para os outros.
+
 ## O que foi feito nesta sessão
 
 1. **Fase 9 promovida** (PR #76) e o push com o app fechado funcionando no Supabase. Os `grant ... to service_role` em `supabase/comunidade.sql` foram a correção (fbe3eff).

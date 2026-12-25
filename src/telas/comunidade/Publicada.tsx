@@ -1,14 +1,16 @@
 // Uma publicação aberta (Fase 9, docs/fase-9.md, #/comunidade/:id): a lista
-// com as faixas, cada uma levando ao álbum, ou a resenha com o disco.
+// com as faixas ou os discos, cada um levando ao álbum, ou a resenha com o
+// disco.
 
 import { useParams } from 'react-router'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Vazio } from '../../componentes/Vazio'
 import { Voltar } from '../../componentes/Voltar'
-import { contarAsFaixas } from '../../dominio/colecoes'
+import { tamanhoDaLista } from '../../dominio/colecoes'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { LinhaDaColecao } from '../musicas/LinhaDaColecao'
+import { LinhaDoDisco } from '../musicas/LinhaDoDisco'
 import { CartaoDaPublicacao } from './CartaoDaPublicacao'
 import { useAcoesDaComunidade, usePublicacao } from './useComunidade'
 
@@ -65,13 +67,18 @@ export function Publicada() {
           : `Resenha de ${data.retrato.titulo}`}
       </h1>
       {data.tipo === 'lista' && (
-        <p className="mt-3 text-tinta-suave">
-          {contarAsFaixas(data.itens.length)}
-        </p>
+        <p className="mt-3 text-tinta-suave">{tamanhoDaLista(data)}</p>
       )}
       <div className="mt-6">
         <CartaoDaPublicacao publicacao={data} />
       </div>
+      {data.tipo === 'lista' && data.discos && data.discos.length > 0 && (
+        <ol aria-label="Discos da lista" className="mt-4 border-y border-linha">
+          {data.discos.map((disco, i) => (
+            <LinhaDoDisco key={disco.albumId} disco={disco} lugar={i + 1} />
+          ))}
+        </ol>
+      )}
       {data.tipo === 'lista' && data.itens.length > 0 && (
         <ol aria-label="Faixas da lista" className="mt-4 border-y border-linha">
           {data.itens.map((item) => (

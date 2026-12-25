@@ -64,6 +64,9 @@ export interface ResenhaPublica extends BaseDaPublicacao {
 export interface ListaPublica extends BaseDaPublicacao {
   tipo: 'lista'
   nome: string
+  /** Só numa lista de discos (decisão 0065), na ordem de quem a fez. */
+  discos?: RetratoDeAlbum[]
+  /** As faixas; vazia numa lista de discos. */
   itens: Pick<ItemDeLista, 'gravacaoId' | 'albumId' | 'edicaoId' | 'retrato'>[]
 }
 
@@ -71,11 +74,18 @@ export type Publicacao = ResenhaPublica | ListaPublica
 
 export type TipoDaPublicacao = Publicacao['tipo']
 
+/**
+ * Quem vê o que saiu do privado (decisão 0065): todos os que têm conta, ou só
+ * quem a pessoa segue. Não são os seguidores: qualquer um pode seguir.
+ */
+export type QuemVe = 'todos' | 'seguidos'
+
 /** O que esta conta publicou: o tipo e o id da escuta ou da lista. */
 export interface MinhaPublicacao {
   id: string
   tipo: TipoDaPublicacao
   origemId: string
+  quemVe: QuemVe
 }
 
 export interface PaginaDaPessoa {
@@ -84,6 +94,8 @@ export interface PaginaDaPessoa {
   seguindo: number
   euSigo: boolean
   bloqueei: boolean
+  /** Os cinco discos, se a pessoa os mostra a quem está vendo. */
+  cincoDiscos: RetratoDeAlbum[]
   publicacoes: Publicacao[]
 }
 
@@ -112,8 +124,11 @@ export interface DiscoEmAltaNaDiscoteca {
 export type MotivoDaDenuncia = 'spam' | 'ofensivo' | 'outro'
 
 export class ErroDaComunidade extends Error {
-  /** 'retirada': saiu do ar por uma denúncia; a mensagem é o porquê. */
-  readonly motivo: 'arroba-em-uso' | 'retirada' | 'outro'
+  /**
+   * 'retirada': saiu do ar por uma denúncia; a mensagem é o porquê.
+   * 'servidor-antigo': falta rodar supabase/perfil-e-listas.sql.
+   */
+  readonly motivo: 'arroba-em-uso' | 'retirada' | 'servidor-antigo' | 'outro'
   constructor(motivo: ErroDaComunidade['motivo'], mensagem?: string) {
     super(mensagem ?? motivo)
     this.motivo = motivo
@@ -128,7 +143,12 @@ export interface ServicoDaComunidade {
   /** Lança ErroDaComunidade('arroba-em-uso') se o @ já é de alguém. */
   criarPerfil(dados: Omit<Perfil, 'id'>): Promise<Perfil>
   minhasPublicacoes(): Promise<MinhaPublicacao[]>
-  publicar(tipo: TipoDaPublicacao, origemId: string): Promise<void>
+  /** Publica ou, se já está lá, muda quem vê. */
+  publicar(
+    tipo: TipoDaPublicacao,
+    origemId: string,
+    quemVe: QuemVe,
+  ): Promise<void>
   tirar(tipo: TipoDaPublicacao, origemId: string): Promise<void>
   /** De quem eu sigo e as minhas, da mais nova; `antesDe` pagina. */
   feed(antesDe?: string): Promise<Publicacao[]>
@@ -137,6 +157,8 @@ export interface ServicoDaComunidade {
     resenhas: ResenhaPublica[]
   }>
   daPessoa(arroba: string): Promise<PaginaDaPessoa | null>
+  /** O servidor já sabe mostrar os cinco discos (perfil-e-listas.sql)? */
+  mostraCincoDiscos(): Promise<boolean>
   publicacao(id: string): Promise<Publicacao | null>
   buscarPessoas(texto: string): Promise<Perfil[]>
   seguir(id: string): Promise<void>

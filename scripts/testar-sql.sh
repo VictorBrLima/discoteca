@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Roda os scripts do Supabase num Postgres temporário e confere as regras das
-# correções. Precisa do Postgres instalado; não toca no servidor de verdade.
+# correções, de quem vê cada publicação e dos cinco discos. Precisa do Postgres instalado; não toca no servidor de verdade.
 #   bash scripts/testar-sql.sh
 set -euo pipefail
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
@@ -30,6 +30,11 @@ for vez in 1 2; do
   sed '/create extension if not exists pg_cron/d' "$raiz/supabase/comunidade.sql" |
     rodar -o /dev/null 2>"$pasta/avisos" || { cat "$pasta/avisos"; exit 1; }
   rodar -o /dev/null -f "$raiz/supabase/correcoes.sql" 2>"$pasta/avisos" || { cat "$pasta/avisos"; exit 1; }
+  # Na segunda vez, sem ele por último: o comunidade.sql não pode desfazê-lo.
+  [ "$vez" = 2 ] || rodar -o /dev/null -f "$raiz/supabase/perfil-e-listas.sql" 2>"$pasta/avisos" || { cat "$pasta/avisos"; exit 1; }
 done
 rodar -o /dev/null -f "$raiz/supabase/testes/correcoes.sql"
+rodar -o /dev/null -f "$raiz/supabase/testes/perfil-e-listas.sql"
+rodar -o /dev/null -f "$raiz/supabase/perfil-e-listas.sql"
+rodar -o /dev/null -f "$raiz/supabase/testes/perfil-e-listas.sql"
 echo "SQL: tudo certo"

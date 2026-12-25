@@ -2085,9 +2085,10 @@ describe('Comunidade no álbum (Fase 9)', () => {
     const usuario = abrirComConta(`/album/${OK_COMPUTER}`)
     await usuario.click(
       await screen.findByRole('button', {
-        name: /^Publicar a escuta de .* na comunidade$/,
+        name: /^Publicar a escuta de /,
       }),
     )
+    await usuario.click(screen.getByRole('button', { name: /^Todos/ }))
     expect(
       await screen.findByRole('heading', { name: 'Escolha o seu @' }),
     ).toBeInTheDocument()
@@ -2110,11 +2111,47 @@ describe('Comunidade no álbum (Fase 9)', () => {
       await screen.findByText('Publicada na comunidade.'),
     ).toBeInTheDocument()
     expect(comunidade.minhas).toEqual([
-      expect.objectContaining({ tipo: 'resenha', origemId: escuta.id }),
+      expect.objectContaining({
+        tipo: 'resenha',
+        origemId: escuta.id,
+        quemVe: 'todos',
+      }),
     ])
     expect(
-      await screen.findByRole('button', { name: /^Publicar a escuta de/ }),
-    ).toHaveAttribute('aria-pressed', 'true')
+      await screen.findByRole('button', {
+        name: /^Todos: quem vê a escuta de/,
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('o + do cabeçalho põe o disco numa lista de discos', async () => {
+    const usuario = abrirComConta(`/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', {
+        name: 'Listas de OK Computer: nenhuma',
+      }),
+    )
+    await usuario.type(
+      screen.getByRole('textbox', { name: 'Nome da lista' }),
+      'Discos da vida{Enter}',
+    )
+    expect(
+      await screen.findByRole('button', {
+        name: 'Listas de OK Computer: 1 lista',
+      }),
+    ).toBeInTheDocument()
+    const [lista] = await banco.listas.toArray()
+    expect(lista).toMatchObject({
+      nome: 'Discos da vida',
+      discos: [{ albumId: OK_COMPUTER, titulo: 'OK Computer' }],
+    })
+    // Uma lista de discos não entra no + das faixas.
+    await usuario.click(
+      (await screen.findAllByRole('button', { name: /^Listas de Airbag/ }))[0]!,
+    )
+    expect(
+      screen.queryByRole('checkbox', { name: 'Discos da vida' }),
+    ).toBeNull()
   })
 })
 

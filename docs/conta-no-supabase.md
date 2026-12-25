@@ -116,7 +116,17 @@ Feito uma vez, depois dos passos da Fase 9 ([correcoes.md](correcoes.md), [0063]
 select privado.definir_dono('o_seu_arroba');
 ```
 
-Rodou `esquema.sql` ou `comunidade.sql` de novo? Rode `correcoes.sql` depois. Para devolver uma publicação tirada do ar, apague a linha dela em `publicacoes_retiradas`, no Table Editor.
+Rodou `esquema.sql` ou `comunidade.sql` de novo? Rode `correcoes.sql` e `perfil-e-listas.sql` depois, nesta ordem. Para devolver uma publicação tirada do ar, apague a linha dela em `publicacoes_retiradas`, no Table Editor.
+
+## Quem vê cada publicação e os cinco discos
+
+Feito uma vez, depois das correções ([0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md)).
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/perfil-e-listas.sql`](../supabase/perfil-e-listas.sql) e clique em **Run**.
+2. O painel avisa que a consulta tem uma operação destrutiva: é a troca da view das publicações, que não guarda dados. Confirme.
+3. No fim aparece "Pronto: quem vê cada publicação e os cinco discos no perfil".
+
+Vale para o QA e a produção, que dividem o servidor. Nada do que já está publicado muda: continua de todos. Pode rodar de novo.
 
 ## Se algo der errado
 

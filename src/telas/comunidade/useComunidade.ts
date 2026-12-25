@@ -12,6 +12,7 @@ import {
   POR_PAGINA_DO_FEED,
   type MotivoDaDenuncia,
   type Perfil,
+  type QuemVe,
   type ServicoDaComunidade,
   type TipoDaPublicacao,
 } from '../../conta/comunidade'
@@ -46,6 +47,9 @@ export const useMinhasPublicacoes = () =>
 
 export const useDoDisco = (albumId: string) =>
   useConsulta(['disco', albumId], (c) => c.doDisco(albumId))
+
+export const useMostraCincoDiscos = () =>
+  useConsulta(['mostra-cinco'], (c) => c.mostraCincoDiscos())
 
 export const useDaPessoa = (arroba: string) =>
   useConsulta(['pessoa', arroba], (c) => c.daPessoa(arroba))
@@ -111,6 +115,7 @@ export function useMarcarCurtidasVistas() {
 export function useAcoesDaComunidade() {
   const comunidade = useServicoDaComunidade()
   const conta = useConta()
+  const banco = useBanco()
   const consultas = useQueryClient()
 
   return useMemo(() => {
@@ -130,10 +135,29 @@ export function useAcoesDaComunidade() {
         return perfil
       },
       /** Sobe o registro antes: a publicação aponta para ele no servidor. */
-      publicar: depois(async (tipo: TipoDaPublicacao, origemId: string) => {
-        await conta?.sincronizador.agora()
-        await c.publicar(tipo, origemId)
-      }),
+      publicar: depois(
+        async (tipo: TipoDaPublicacao, origemId: string, quemVe: QuemVe) => {
+          await conta?.sincronizador.rodadaNova()
+          await c.publicar(tipo, origemId, quemVe)
+        },
+      ),
+      /**
+       * Os cinco discos do Perfil (decisão 0065): a escolha fica nos registros
+       * da pessoa, sobe já e vale para o servidor. Devolve se subiu.
+       */
+      mostrarCincoDiscos: async (quemVe: QuemVe | undefined) => {
+        // Nunca apaga: numa disputa com outro aparelho, um valor novo vence o
+        // antigo, e um registro apagado pode voltar.
+        await banco.configuracoes.put({
+          chave: 'vitrinePublica',
+          valor: quemVe ?? 'ninguem',
+          // Uma escolha antiga, de um aparelho sem conexão, não vence a nova.
+          alteradoEm: new Date().toISOString(),
+        })
+        const subiu = (await conta?.sincronizador.rodadaNova()) ?? false
+        await recarregar()
+        return subiu
+      },
       tirar: depois((tipo: TipoDaPublicacao, origemId: string) =>
         c.tirar(tipo, origemId),
       ),
@@ -146,5 +170,5 @@ export function useAcoesDaComunidade() {
       denunciar: (id: string, motivo: MotivoDaDenuncia, detalhe?: string) =>
         c.denunciar(id, motivo, detalhe),
     }
-  }, [comunidade, conta, consultas])
+  }, [comunidade, conta, consultas, banco])
 }

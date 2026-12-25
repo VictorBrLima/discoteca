@@ -63,7 +63,9 @@ test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
   await page.goBack()
 
   await page.getByRole('button', { name: 'Apagar lista' }).click()
-  await expect(page.getByText('Nenhuma lista ainda')).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Nova lista de músicas' }),
+  ).toBeVisible()
   await page.keyboard.press('Control+z')
   await expect(page.getByRole('link', { name: /^Calmas/ })).toContainText(
     '2 faixas',

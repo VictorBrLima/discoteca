@@ -1,6 +1,6 @@
 # 0038 — Comunidade: publicar uma a uma, ponteiros e push pelo servidor
 
-Data: 24/12/2026. Fase 9 ([fase-9.md](../fase-9.md)). Completa a [0018](0018-conta-obrigatoria-na-fase-8.md) (a comunidade é opcional) e a [0037](0037-conta-no-supabase.md) (o servidor).
+Data: 24/12/2026. Fase 9 ([fase-9.md](../fase-9.md)). A [0065](0065-perfil-publico-listas-de-discos-e-quem-ve.md) acrescenta quem vê cada publicação e os cinco discos no perfil público. Completa a [0018](0018-conta-obrigatoria-na-fase-8.md) (a comunidade é opcional) e a [0037](0037-conta-no-supabase.md) (o servidor).
 
 ## Decisões
 

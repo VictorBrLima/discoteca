@@ -256,15 +256,20 @@ describe('aba Listas', () => {
 
   it('sem listas, diz como criar a primeira', async () => {
     abrirApp('/listas')
-    expect(await screen.findByText('Nenhuma lista ainda')).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Nova lista' }),
+      await screen.findByText(
+        /^Crie uma aqui ou toque no \+ ao lado de uma faixa/,
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Nova lista de músicas' }),
     ).toBeInTheDocument()
   })
 
   it('Nova lista cria uma lista vazia, devolve o foco, e Desfazer a tira', async () => {
     const usuario = abrirApp('/listas')
-    const nova = () => screen.findByRole('button', { name: 'Nova lista' })
+    const nova = () =>
+      screen.findByRole('button', { name: 'Nova lista de músicas' })
     await usuario.click(await nova())
     const campo = screen.getByRole('textbox', { name: 'Nome da lista' })
     await waitFor(() => expect(campo).toHaveFocus())
@@ -283,12 +288,15 @@ describe('aba Listas', () => {
 
     await screen.findByText('Lista Calmas criada.')
     await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
-    await screen.findByText('Nenhuma lista ainda')
+    await screen.findByText(
+      /^Crie uma aqui ou toque no \+ ao lado de uma faixa/,
+    )
   })
 
   it('Cancelar e Esc fecham o campo sem criar', async () => {
     const usuario = abrirApp('/listas')
-    const nova = () => screen.findByRole('button', { name: 'Nova lista' })
+    const nova = () =>
+      screen.findByRole('button', { name: 'Nova lista de músicas' })
     for (const sair of ['Cancelar', 'Esc']) {
       await usuario.click(await nova())
       await usuario.type(
@@ -300,6 +308,95 @@ describe('aba Listas', () => {
       await waitFor(async () => expect(await nova()).toHaveFocus())
     }
     expect(await banco.listas.count()).toBe(0)
+  })
+})
+
+describe('uma lista de discos (decisão 0065)', () => {
+  const discos = [LUCKY, IDIOTEQUE, HYPERBALLAD].map((f) => f.retrato.album)
+  const titulos = async () =>
+    within(await screen.findByRole('list', { name: 'Discos da lista' }))
+      .getAllByRole('link')
+      .map((l) => l.getAttribute('href'))
+  const enderecos = (...ordem: number[]) =>
+    ordem.map((i) => `/album/${discos[i]!.albumId}`)
+
+  it('muda a ordem, tira com Desfazer e copia', async () => {
+    const { lista } = await registro.criarListaDeDiscos('Da vida')
+    await registro.porDiscosNaLista(lista.id, discos)
+    const usuario = abrirApp(`/listas/${lista.id}`)
+    expect(await titulos()).toEqual(enderecos(0, 1, 2))
+    expect(screen.getByText('3 discos')).toBeInTheDocument()
+
+    const ultimo = discos[2]!.titulo
+    const subir = screen.getByRole('button', { name: `Subir ${ultimo}` })
+    await usuario.click(subir)
+    await waitFor(async () =>
+      expect(await titulos()).toEqual(enderecos(0, 2, 1)),
+    )
+    expect(screen.getByText(`${ultimo} agora é o 2º de 3.`)).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: `Subir ${ultimo}` }))
+    await waitFor(async () =>
+      expect(await titulos()).toEqual(enderecos(2, 0, 1)),
+    )
+    // Na ponta, o botão fica e não faz nada.
+    await usuario.click(screen.getByRole('button', { name: `Subir ${ultimo}` }))
+    expect(await titulos()).toEqual(enderecos(2, 0, 1))
+
+    await usuario.click(
+      screen.getByRole('button', { name: `Tirar ${ultimo} da lista` }),
+    )
+    await waitFor(async () => expect(await titulos()).toEqual(enderecos(0, 1)))
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () =>
+      expect(await titulos()).toEqual(enderecos(2, 0, 1)),
+    )
+
+    await usuario.click(screen.getByRole('button', { name: 'Copiar' }))
+    await screen.findByText('3 discos copiados.')
+    expect(await navigator.clipboard.readText()).toBe(
+      [2, 0, 1]
+        .map((i) => `${discos[i]!.artista} — ${discos[i]!.titulo}`)
+        .join('\n'),
+    )
+  })
+
+  it('Pôr discos traz os da Biblioteca, com filtro', async () => {
+    await registro.alternarFavorito(discos[0]!)
+    await registro.alternarFavorito(discos[2]!)
+    const { lista } = await registro.criarListaDeDiscos('Da vida')
+    const usuario = abrirApp(`/listas/${lista.id}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Pôr discos' }),
+    )
+    const dialogo = await screen.findByRole('dialog', {
+      name: 'Pôr discos em Da vida',
+    })
+    await waitFor(() =>
+      expect(within(dialogo).getAllByRole('checkbox')).toHaveLength(2),
+    )
+    await usuario.type(
+      within(dialogo).getByLabelText('Discos da sua Biblioteca'),
+      discos[2]!.artista,
+    )
+    await usuario.click(within(dialogo).getByRole('checkbox'))
+    await waitFor(async () =>
+      expect((await banco.listas.get(lista.id))?.discos).toEqual([discos[2]]),
+    )
+  })
+
+  it('aparece no grupo De discos', async () => {
+    const usuario = abrirApp('/listas')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Nova lista de discos' }),
+    )
+    await usuario.type(
+      screen.getByRole('textbox', { name: 'Nome da lista' }),
+      'Da vida{Enter}',
+    )
+    const grupo = await screen.findByRole('list', { name: 'De discos' })
+    expect(
+      within(grupo).getByRole('link', { name: /^Da vida/ }),
+    ).toHaveTextContent('Nenhum disco')
   })
 })
 
@@ -397,7 +494,9 @@ describe('a tela de uma lista (história 78)', () => {
     await usuario.click(
       await screen.findByRole('button', { name: 'Apagar lista' }),
     )
-    await screen.findByText('Nenhuma lista ainda')
+    await screen.findByText(
+      /^Crie uma aqui ou toque no \+ ao lado de uma faixa/,
+    )
     expect(rotaAtual()).toBe('/listas')
     expect(await banco.itensLista.count()).toBe(0)
     await screen.findByText('Lista Calmas apagada.')

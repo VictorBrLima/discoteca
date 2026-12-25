@@ -22,8 +22,9 @@ export function Privacidade() {
         {
           nome: 'O que as outras pessoas veem',
           itens: [
-            'Das suas escutas, notas, resenhas e listas, só o que você publicar. Você publica uma de cada vez, e ela pode sair da comunidade quando você quiser.',
+            'Das suas escutas, notas, resenhas e listas, só o que você publicar. Você publica uma de cada vez, escolhe se todos veem ou só quem você segue, e pode tirar da comunidade quando quiser.',
             'Ao publicar ou sugerir uma correção pela primeira vez, você escolhe um @. A partir daí, quem tem conta pode achar o seu @, o nome e a foto na busca de pessoas.',
+            'Os cinco discos do seu perfil só aparecem para os outros se você escolher mostrar.',
             'As suas sugestões de correção, com o link e o comentário, são lidas pelos adms de informações. As aceitas mostram o seu @ para quem tem conta.',
             'Os discos em alta somam as escutas de todas as contas, até as que ninguém publicou, sem dizer de quem são.',
             'Quem é responsável pela Discoteca tem acesso ao banco de dados, para manter o serviço e cuidar das denúncias.',
