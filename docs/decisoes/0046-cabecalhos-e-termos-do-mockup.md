@@ -19,3 +19,5 @@ Data: 25/12/2026. Vem dos apontamentos do usuário no artefato "Mockup e Ideias"
 ## Consequências
 
 - O público do artista custa um pedido por disco ao MusicBrainz. Eles usam o cache da aba Crítica e a prioridade baixa da fila; até chegarem, a linha diz "Buscando…".
+
+*(O LP passou a 320px, alinhado ao texto, na [0049](0049-cabecalho-do-artista-alinhado.md).)*
