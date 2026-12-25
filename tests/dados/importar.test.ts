@@ -317,8 +317,8 @@ describe('lerBackup (história 85)', () => {
       /campo data/,
     ],
     [
-      'resenha longa',
-      (d) => (d.escutas[0].resenha = 'a'.repeat(281)),
+      'resenha que não é texto',
+      (d) => (d.escutas[0].resenha = 281),
       /campo resenha/,
     ],
     [

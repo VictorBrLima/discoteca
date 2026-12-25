@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useBanco } from '../dados/contextoBanco'
@@ -42,7 +43,7 @@ const PASSOS = [
   },
   {
     titulo: 'Registre sua escuta',
-    texto: 'Sua nota, uma resenha curta e as faixas que marcaram.',
+    texto: 'Sua nota, uma resenha e as faixas que marcaram.',
   },
 ]
 
@@ -190,7 +191,9 @@ export function DiscoPorDisco({ children }: { children: ReactNode }) {
           <p className="mt-5 tipo-rotulo">
             Percorra a obra de um artista na ordem em que os discos saíram.
           </p>
-          <BuscarUmArtista className="mt-6" />
+          <p className="mt-6">Qual artista você quer conhecer melhor?</p>
+          <BuscarUmArtista className="mt-3" />
+          <ComecePorAqui />
           <p className="mt-6 flex items-start gap-3 text-tinta-suave">
             <IconeCadeado className="mt-0.5 size-5 text-destaque" />
             Sua opinião vem primeiro: a crítica e os prêmios de cada disco só
@@ -216,6 +219,41 @@ export function DiscoPorDisco({ children }: { children: ReactNode }) {
         ))}
       </ol>
     </section>
+  )
+}
+
+/** Um primeiro passo sem precisar pensar num nome (decisão 0058). */
+const PARA_COMECAR = [
+  { id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711', nome: 'Radiohead' },
+  { id: '1bfa27e3-0376-4206-a772-4586e25a64f5', nome: 'Milton Nascimento' },
+  { id: '7b543eba-995a-4c30-a37e-f8cac424f167', nome: 'Novos Baianos' },
+  { id: '5b11f4ce-a62d-471e-81fc-a69a8278c7da', nome: 'Nirvana' },
+  { id: 'fc63a914-272d-4b95-9221-61adcce6f793', nome: 'Gal Costa' },
+  { id: '63aa26c3-d59b-4da4-84ac-716b54f1ef4d', nome: 'Tame Impala' },
+]
+
+function ComecePorAqui() {
+  return (
+    <div className="mt-5">
+      <h2 id="comece-por-aqui" className="text-tinta-suave">
+        Ou comece por um destes:
+      </h2>
+      <ul
+        aria-labelledby="comece-por-aqui"
+        className="mt-2 flex flex-wrap gap-2"
+      >
+        {PARA_COMECAR.map(({ id, nome }) => (
+          <li key={id}>
+            <Link
+              to={`/artista/${id}/jornada`}
+              className="inline-flex min-h-11 items-center rounded-md border border-contorno px-3.5 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie"
+            >
+              {nome}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

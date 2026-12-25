@@ -21,7 +21,7 @@ test('da busca ao próximo disco, e de volta pelo Início', async ({ page }) => 
   await page.getByRole('button', { name: 'Começar jornada' }).click()
   await page.getByRole('tab', { name: 'Jornada', exact: true }).click()
   const daVez = page.getByRole('region', { name: 'Pablo Honey' })
-  await daVez.getByRole('button', { name: 'Marcar como ouvido' }).click()
+  await daVez.getByRole('button', { name: 'Registrar escuta' }).click()
   await page.getByRole('button', { name: 'Salvar escuta' }).click()
 
   await expect(page.getByRole('region', { name: 'The Bends' })).toBeVisible()

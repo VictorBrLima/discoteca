@@ -15,7 +15,6 @@ import {
   LIMITE_DA_ANOTACAO,
   anotacaoValida,
   notaValida,
-  resenhaValida,
 } from '../dominio/registro'
 import { normalizarLinkSpotify } from '../dominio/spotify'
 import type {
@@ -430,8 +429,6 @@ export function criarRegistro(
     const mantida = antes !== undefined && dados.nota === antes.nota
     if (dados.nota !== undefined && !mantida && !notaValida(dados.nota))
       throw new RecusaDoRegistro(NOTA_INVALIDA)
-    if (dados.resenha !== undefined && !resenhaValida(dados.resenha))
-      throw new RecusaDoRegistro('A resenha tem no máximo 280 caracteres.')
   }
 
   /** Só os campos preenchidos: sem data, nota ou resenha, o campo não existe. */

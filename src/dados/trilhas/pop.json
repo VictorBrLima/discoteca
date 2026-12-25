@@ -1,0 +1,211 @@
+{
+  "id": "pop",
+  "nome": "Pop",
+  "descricao": "Do estúdio como instrumento, nos anos 60, ao pop confessional de hoje, com os discos que mudaram o jeito de fazer sucesso.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Pop music (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Pop_music"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "fdd96703-7b21-365e-bdea-38029fbeb84e",
+      "titulo": "Pet Sounds",
+      "artista": "The Beach Boys",
+      "artistaId": "ebfc1398-8d96-47e3-82c3-f782abcdb13d",
+      "data": "1966",
+      "decada": 1960,
+      "subgenero": "Pop de estúdio",
+      "porque": "Brian Wilson trata o estúdio como instrumento e mostra que um disco pop pode ser uma obra inteira.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e464e167-83ab-3b59-88bd-262cf552056e",
+      "titulo": "Arrival",
+      "artista": "ABBA",
+      "artistaId": "d87e52c5-bb8d-4da8-b941-9f4928627dc8",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "Europop",
+      "porque": "Dancing Queen está aqui: melodia, camadas de voz e um pop feito fora do eixo inglês que o mundo inteiro cantou.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+      "titulo": "Rumours",
+      "artista": "Fleetwood Mac",
+      "artistaId": "bd13909f-1c29-4c27-a874-d4aaf27c5b1a",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Pop rock",
+      "porque": "Os fins de namoro da própria banda viram canções diretas e uma das produções mais limpas da década.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f32fab67-77dd-3937-addc-9062e28e4c37",
+      "titulo": "Thriller",
+      "artista": "Michael Jackson",
+      "artistaId": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
+      "data": "1982",
+      "decada": 1980,
+      "subgenero": "Dance-pop",
+      "porque": "Junta pop, funk e rock, transforma o videoclipe em evento e vira o disco mais vendido da história.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "46d415e9-39b7-3978-9e3d-d9d8a32c6751",
+      "titulo": "She’s So Unusual",
+      "artista": "Cyndi Lauper",
+      "artistaId": "7bd9e20e-74b9-446a-a2ed-a223f82a36e7",
+      "data": "1983",
+      "decada": 1980,
+      "subgenero": "New wave",
+      "porque": "Voz e personalidade fora do padrão, com quatro músicas entre as cinco mais tocadas dos Estados Unidos.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0e319e00-ac06-34ed-b4fa-f6d206d4a4e6",
+      "titulo": "Make It Big",
+      "artista": "Wham!",
+      "artistaId": "d570bb31-b9ca-45a4-a2d9-11b186d9c159",
+      "data": "1984",
+      "decada": 1980,
+      "subgenero": "Pop dançante",
+      "porque": "George Michael mostra o compositor por trás do ídolo, de Wake Me Up Before You Go-Go a Careless Whisper.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "cb93e87f-5d21-3447-a6e8-22d44f9b0d7a",
+      "titulo": "Ray of Light",
+      "artista": "Madonna",
+      "artistaId": "79239441-bfd5-4981-a70c-55c3f15c1287",
+      "data": "1998",
+      "decada": 1990,
+      "subgenero": "Pop eletrônico",
+      "porque": "Com William Orbit, Madonna leva a eletrônica dos clubes ao centro do pop e se reinventa mais uma vez.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0b8e14e1-d44d-3770-8617-5c6137a444a8",
+      "titulo": "Blackout",
+      "artista": "Britney Spears",
+      "artistaId": "45a663b5-b1cb-4a91-bff6-2bef7bbfdd76",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "Electropop",
+      "porque": "Um som sintético e escuro que muita gente ignorou na época e que o pop dos anos seguintes copiou.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e5495719-b3ad-3eea-a533-fb70af43c23d",
+      "titulo": "The Fame",
+      "artista": "Lady Gaga",
+      "artistaId": "650e7db6-b795-4eb5-a702-5ea2fc46c848",
+      "data": "2008",
+      "decada": 2000,
+      "subgenero": "Electropop",
+      "porque": "Traz a pista de dança de volta ao topo das paradas e faz da fama o próprio assunto.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e6f683c9-fc85-412c-a352-d6e411fc2603",
+      "titulo": "Teenage Dream",
+      "artista": "Katy Perry",
+      "artistaId": "122d63fc-8671-43e4-9752-34e846d62a9c",
+      "data": "2010",
+      "decada": 2010,
+      "subgenero": "Pop",
+      "porque": "Cinco músicas em primeiro lugar nos Estados Unidos: o auge do pop feito para o rádio.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e4174758-d333-4a8e-a31f-dd0edd51518e",
+      "titulo": "21",
+      "artista": "Adele",
+      "artistaId": "cc2c9c3c-b7bc-4b8b-84d8-4fbd8779e493",
+      "data": "2011",
+      "decada": 2010,
+      "subgenero": "Pop soul",
+      "porque": "Uma voz, um piano e um coração partido vencem a era da eletrônica e vendem milhões.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8e8a1db7-1d43-44d3-9796-fd69f12730cb",
+      "titulo": "Pure Heroine",
+      "artista": "Lorde",
+      "artistaId": "8e494408-8620-4c6a-82c2-c2ca4a1e4f12",
+      "data": "2013",
+      "decada": 2010,
+      "subgenero": "Art pop",
+      "porque": "Pouca batida, muita voz e um olhar de adolescente sobre a riqueza que o pop costumava vender.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "4d9ec1c2-58ec-48a4-aa0a-916718adead0",
+      "titulo": "1989",
+      "artista": "Taylor Swift",
+      "artistaId": "20244d07-534f-4eff-b4d4-930878889970",
+      "data": "2014",
+      "decada": 2010,
+      "subgenero": "Synth-pop",
+      "porque": "Taylor deixa o country e assina um disco inteiro de sintetizadores, sem perder a escrita de diário.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9ff8a8fe-6aa7-473a-ae93-8488051e3f2d",
+      "titulo": "E•MO•TION",
+      "artista": "Carly Rae Jepsen",
+      "artistaId": "09887aa7-226e-4ecc-9a0c-02d2ae5777e1",
+      "data": "2015",
+      "decada": 2010,
+      "subgenero": "Synth-pop",
+      "porque": "Vendeu pouco e virou referência: o disco que muitos fãs apontam como o pop bem-feito da década.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "72375978-a9a1-4254-b957-85565c716b7e",
+      "titulo": "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
+      "artista": "Billie Eilish",
+      "artistaId": "f4abc0b5-3f7a-4eff-8f78-ac078dbce533",
+      "data": "2019",
+      "decada": 2010,
+      "subgenero": "Pop alternativo",
+      "porque": "Gravado em casa com o irmão, sussurra onde o pop gritava e muda o volume das paradas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "aa366795-92d7-4d67-91fa-6741f82a4858",
+      "titulo": "Future Nostalgia",
+      "artista": "Dua Lipa",
+      "artistaId": "6f1a58bf-9b1b-49cf-a44a-6cefad7ae04f",
+      "data": "2020",
+      "decada": 2020,
+      "subgenero": "Disco-pop",
+      "porque": "A disco music volta a ser o som do presente, no ano em que as pistas estavam fechadas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "2ae2e504-7116-4b4f-b632-9748bb18ccd2",
+      "titulo": "SOUR",
+      "artista": "Olivia Rodrigo",
+      "artistaId": "6925db17-f35e-42f3-a4eb-84ee6bf5d4b0",
+      "data": "2021",
+      "decada": 2020,
+      "subgenero": "Pop rock",
+      "porque": "Uma estreia que junta balada de piano e guitarra pop punk para falar com uma geração nova.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e0fdb431-0109-420d-8a37-f99eaeb4d671",
+      "titulo": "BRAT",
+      "artista": "Charli xcx",
+      "artistaId": "260b6184-8828-48eb-945c-bc4cb6fc34ca",
+      "data": "2024",
+      "decada": 2020,
+      "subgenero": "Hyperpop",
+      "porque": "A festa e a insegurança no mesmo disco, com o som de clube no centro do pop de 2024.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

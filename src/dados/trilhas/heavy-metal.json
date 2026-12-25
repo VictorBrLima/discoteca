@@ -1,0 +1,211 @@
+{
+  "id": "heavy-metal",
+  "nome": "Heavy metal",
+  "descricao": "Do primeiro acorde do Black Sabbath às bandas que hoje misturam peso com tudo.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Heavy metal (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Heavy_metal_music"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "826c9743-a3f0-3479-bf06-8df2e140ef1d",
+      "titulo": "Black Sabbath",
+      "artista": "Black Sabbath",
+      "artistaId": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+      "data": "1970",
+      "decada": 1970,
+      "subgenero": "Heavy metal",
+      "porque": "Chuva, sino e um riff arrastado: para muita gente, o metal começa aqui.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "cc053745-c447-3566-8f27-bed5438c9133",
+      "titulo": "Paranoid",
+      "artista": "Black Sabbath",
+      "artistaId": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+      "data": "1970",
+      "decada": 1970,
+      "subgenero": "Heavy metal",
+      "porque": "War Pigs, Iron Man e a faixa-título fixam os temas e o peso do gênero.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "5bd56af7-2bd6-392e-a815-b39354e3780d",
+      "titulo": "British Steel",
+      "artista": "Judas Priest",
+      "artistaId": "6b335658-22c8-485d-93de-0bc29a1d0349",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "Heavy metal",
+      "porque": "Riffs enxutos, refrões fortes e couro preto: o som e a roupa do metal dos anos 80.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "51d51de2-0312-4798-8529-bed2ae2581c6",
+      "titulo": "Ace of Spades",
+      "artista": "Motörhead",
+      "artistaId": "57961a97-3796-4bf7-9f02-a985a8979ae9",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "Speed metal",
+      "porque": "A velocidade do punk com o peso do metal: o caminho para o thrash passa por aqui.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "1c318024-66cc-32f5-8e06-b06dc511b42c",
+      "titulo": "Blizzard of Ozz",
+      "artista": "Ozzy Osbourne",
+      "artistaId": "8aa5b65a-5b3c-4029-92bf-47a544356934",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "Heavy metal",
+      "porque": "Ozzy recomeça fora do Sabbath com a guitarra clássica de Randy Rhoads.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "4ebfe175-e7ed-34cd-8e91-67c7e4a53579",
+      "titulo": "The Number of the Beast",
+      "artista": "Iron Maiden",
+      "artistaId": "ca891d65-d9b0-4258-89f7-e6ba29d83767",
+      "data": "1982",
+      "decada": 1980,
+      "subgenero": "NWOBHM",
+      "porque": "Bruce Dickinson estreia, e o metal britânico ganha a sua voz mais conhecida.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "4e7b34de-0d87-356a-a3da-b21f769b7d4d",
+      "titulo": "Holy Diver",
+      "artista": "Dio",
+      "artistaId": "c55193fb-f5d2-4839-a263-4c044fca1456",
+      "data": "1983",
+      "decada": 1980,
+      "subgenero": "Heavy metal",
+      "porque": "Fantasia, melodia e uma das maiores vozes do metal na primeira banda com o seu nome.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "3d00fb45-f8ab-3436-a8e1-b4bfc4d66913",
+      "titulo": "Master of Puppets",
+      "artista": "Metallica",
+      "artistaId": "65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab",
+      "data": "1986",
+      "decada": 1980,
+      "subgenero": "Thrash metal",
+      "porque": "Músicas longas e complexas, sem apoio do rádio, provam que o thrash podia ser enorme.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "dbf1b3c0-1efb-4e5f-9fe1-4c42b144aa24",
+      "titulo": "Reign in Blood",
+      "artista": "Slayer",
+      "artistaId": "bdacc37b-8633-4bf8-9dd5-4662ee651aec",
+      "data": "1986",
+      "decada": 1980,
+      "subgenero": "Thrash metal",
+      "porque": "Menos de meia hora de velocidade máxima, que abriu caminho para o metal extremo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "19e7c9f3-7c4c-3a56-ba50-4156b39f76ca",
+      "titulo": "Rust in Peace",
+      "artista": "Megadeth",
+      "artistaId": "a9044915-8be3-4c7e-b11f-9e2d2ea0a91e",
+      "data": "1990",
+      "decada": 1990,
+      "subgenero": "Thrash metal",
+      "porque": "Técnica no limite: a formação clássica da banda no seu disco mais admirado.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e8f70201-8899-3f0c-9e07-5d6495bc8046",
+      "titulo": "Metallica",
+      "artista": "Metallica",
+      "artistaId": "65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab",
+      "data": "1991",
+      "decada": 1990,
+      "subgenero": "Heavy metal",
+      "porque": "O álbum preto simplifica os riffs e leva o metal a um público que nunca o tinha ouvido.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "814e0b20-6884-31c5-9d99-d215f048cfd6",
+      "titulo": "Vulgar Display of Power",
+      "artista": "Pantera",
+      "artistaId": "541f16f5-ad7a-428e-af89-9fa1b16d3c9c",
+      "data": "1992",
+      "decada": 1990,
+      "subgenero": "Groove metal",
+      "porque": "Troca velocidade por balanço e define o peso dos anos 90.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "1f4a9f6f-9621-3e46-977d-8503e8386768",
+      "titulo": "Blackwater Park",
+      "artista": "Opeth",
+      "artistaId": "c14b4180-dc87-481e-b17a-64e4150f90f6",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "Metal progressivo",
+      "porque": "Vocal gutural e violão na mesma música: o metal extremo aprende a respirar.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f50fbcb4-bfcd-3784-b4c9-44f4793e66b2",
+      "titulo": "Toxicity",
+      "artista": "System of a Down",
+      "artistaId": "cc0b7089-c08d-4c10-b6b0-873582c17fd6",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "Metal alternativo",
+      "porque": "Política, humor e melodia armênia num dos discos mais estranhos a chegar ao topo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "082c68eb-d993-36cf-9b32-6663cba2d052",
+      "titulo": "Iowa",
+      "artista": "Slipknot",
+      "artistaId": "a466c2a2-6517-42fb-a160-1087c3bafd9f",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "Nu metal",
+      "porque": "Nove mascarados e nenhum refrão fácil: o lado mais violento do nu metal.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "c64e38e7-ea8d-3cda-ba62-1f4b9f899419",
+      "titulo": "From Mars to Sirius",
+      "artista": "Gojira",
+      "artistaId": "1c5efd53-d6b6-4d63-9d22-a15025cf5f07",
+      "data": "2005",
+      "decada": 2000,
+      "subgenero": "Death metal progressivo",
+      "porque": "Uma banda francesa fala de ecologia com um peso que o metal ainda não conhecia.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "02be3272-739c-46a4-9668-1d7dab9cc17e",
+      "titulo": "Meliora",
+      "artista": "Ghost",
+      "artistaId": "2bcf2e02-5bc3-4c76-bf76-41126cb11444",
+      "data": "2015",
+      "decada": 2010,
+      "subgenero": "Metal melódico",
+      "porque": "Melodia pop, teatro e tema sombrio: o metal volta a ter refrão para cantar junto.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "cffd54b1-1ce7-4a99-a0a9-3947a08137df",
+      "titulo": "Take Me Back to Eden",
+      "artista": "Sleep Token",
+      "artistaId": "775ad383-ac2d-479a-af9d-b561442cb749",
+      "data": "2023",
+      "decada": 2020,
+      "subgenero": "Metal alternativo",
+      "porque": "Metal, R&B e pop na mesma faixa, por uma banda sem nome nem rosto.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

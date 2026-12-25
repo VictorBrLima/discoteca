@@ -9,7 +9,6 @@ import {
   notaMedia,
   notaGuardadaValida,
   notaValida,
-  resenhaValida,
   situacaoDoAlbum,
   textoDaNota,
   retratoDoDisco,
@@ -129,19 +128,6 @@ describe('diaValido', () => {
       '',
     ])
       expect(diaValido(dia, hoje)).toBe(false)
-  })
-})
-
-describe('resenhaValida', () => {
-  it('aceita até 280 caracteres, contando cada emoji como um', () => {
-    expect(resenhaValida('a'.repeat(280))).toBe(true)
-    expect(resenhaValida('🎸'.repeat(280))).toBe(true)
-    expect(resenhaValida('')).toBe(true)
-  })
-
-  it('recusa a partir de 281', () => {
-    expect(resenhaValida('a'.repeat(281))).toBe(false)
-    expect(resenhaValida('🎸'.repeat(281))).toBe(false)
   })
 })
 

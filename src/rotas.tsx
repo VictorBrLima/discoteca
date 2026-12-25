@@ -10,6 +10,7 @@ import { Comunidade } from './telas/comunidade/Comunidade'
 import { Pessoa } from './telas/comunidade/Pessoa'
 import { Publicada } from './telas/comunidade/Publicada'
 import { BoasVindas } from './telas/conta/BoasVindas'
+import { Explorar } from './telas/Explorar'
 import { Inicio } from './telas/Inicio'
 import { Lista } from './telas/musicas/Lista'
 import { MinhasMusicas } from './telas/musicas/MinhasMusicas'
@@ -69,6 +70,7 @@ export function criarRoteador() {
         { path: 'perfil', Component: Perfil },
         { path: 'numeros', Component: Numeros },
         { path: 'retrospectiva/:ano', Component: Retrospectiva },
+        { path: 'explorar', Component: Explorar },
         { path: 'trilhas', Component: Trilhas },
         {
           path: 'trilhas/:id',

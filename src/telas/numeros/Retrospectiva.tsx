@@ -1,3 +1,4 @@
+import { TextoDaResenha } from '../../componentes/TextoDaResenha'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useId, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
@@ -140,7 +141,7 @@ function DoAno({
             <ul className="flex flex-col gap-5">
               {r.resenhas.map((e) => (
                 <li key={e.id}>
-                  <p className="break-words">“{e.resenha?.trim()}”</p>
+                  <TextoDaResenha texto={`“${e.resenha?.trim()}”`} />
                   <p className="mt-1 text-sm text-tinta-suave">
                     <Link to={`/album/${e.albumId}`} className={LINK}>
                       {e.retrato.titulo}

@@ -45,20 +45,20 @@ describe('artistasDasNovidades', () => {
 })
 
 describe('saiaDaCaixa', () => {
-  it('seis discos não ouvidos, das duas trilhas e de décadas diferentes', () => {
+  it('seis discos não ouvidos, sem repetir, cada um de uma trilha', () => {
     const discos = saiaDaCaixa(TRILHAS, new Set())
     expect(discos).toHaveLength(6)
-    expect(new Set(discos.map((d) => d.trilha.id)).size).toBe(2)
-    const decadasDaPrimeira = discos
-      .filter((d) => d.trilha.id === discos[0].trilha.id)
-      .map((d) => d.disco.decada)
-    expect(new Set(decadasDaPrimeira).size).toBe(decadasDaPrimeira.length)
+    expect(new Set(discos.map((d) => d.trilha.id)).size).toBe(6)
+    expect(new Set(discos.map((d) => d.disco.albumId)).size).toBe(6)
+    expect(
+      new Set(discos.map((d) => d.disco.decada)).size,
+    ).toBeGreaterThanOrEqual(3)
   })
 
   it('pula os ouvidos e começa pela trilha menos ouvida', () => {
-    const [mais, menos] = TRILHAS
+    const [mais, menos] = TRILHAS.slice(0, 2)
     const ouvidos = new Set(mais.discos.slice(0, 3).map((d) => d.albumId))
-    const discos = saiaDaCaixa(TRILHAS, ouvidos)
+    const discos = saiaDaCaixa([mais, menos], ouvidos)
     expect(discos[0].trilha.id).toBe(menos.id)
     expect(discos.some((d) => ouvidos.has(d.disco.albumId))).toBe(false)
   })

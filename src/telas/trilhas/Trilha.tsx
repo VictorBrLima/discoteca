@@ -380,7 +380,7 @@ function DiscoDaVez({
             onClick={() => aoRegistrar(disco)}
             className={BOTAO_SECUNDARIO}
           >
-            Marcar como ouvido
+            Registrar escuta
           </button>
           <Link
             to={`/artista/${disco.artistaId}/jornada`}
@@ -445,10 +445,10 @@ function DiscoNaTrilha({
             <button
               type="button"
               onClick={aoRegistrar}
-              aria-label={`Marcar como ouvido, ${disco.titulo}`}
+              aria-label={`Registrar escuta, ${disco.titulo}`}
               className={BOTAO_SECUNDARIO}
             >
-              Marcar como ouvido
+              Registrar escuta
             </button>
           )}
           <Link

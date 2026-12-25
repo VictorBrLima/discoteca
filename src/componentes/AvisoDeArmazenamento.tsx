@@ -6,6 +6,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
+import { useConta } from '../conta/useConta'
 import { useBanco } from '../dados/contextoBanco'
 import { useAvisar } from './avisos'
 
@@ -15,6 +16,8 @@ const DURACAO = 15000
 export function AvisoDeArmazenamento() {
   const banco = useBanco()
   const avisar = useAvisar()
+  // Com conta, o servidor guarda tudo: não há o que perder.
+  const temConta = useConta() !== null
   const { pathname } = useLocation()
   const antes = useRef<boolean>(undefined)
   const telaDoRegistro = useRef<string>(undefined)
@@ -28,7 +31,7 @@ export function AvisoDeArmazenamento() {
     // Recusada com o app aberto: foi o registro feito nesta tela.
     if (antes.current === false && recusada) telaDoRegistro.current = pathname
     antes.current = recusada
-    if (!recusada || telaDoRegistro.current === pathname) return
+    if (temConta || !recusada || telaDoRegistro.current === pathname) return
     const { configuracoes } = banco
     // Numa transação, para duas abas (ou dois efeitos) não avisarem juntas.
     banco
@@ -48,7 +51,7 @@ export function AvisoDeArmazenamento() {
       })
       // Sem conseguir marcar, não insiste: o alerta continua em Configurações.
       .catch(() => {})
-  }, [recusada, pathname, banco, avisar])
+  }, [recusada, temConta, pathname, banco, avisar])
 
   return null
 }

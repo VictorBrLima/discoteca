@@ -6,30 +6,15 @@ Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histó
 
 | Ambiente | Branch | O que tem |
 | --- | --- | --- |
-| Produção, https://victorbrlima.github.io/discoteca/ | `main` | Fases 1 a 9. A última promoção foi o PR #76 (Fase 9). |
-| QA, https://victorbrlima.github.io/discoteca/qa/ | `qa` | Tudo da `main`, mais a Fase 10 (PR #78) e "Levar todas as listas" com a conferência a cada 15 minutos (PR #79). |
+| Produção, https://victorbrlima.github.io/discoteca/ | `main` | Fases 1 a 10 e a crítica de design. A última promoção foi o PR #93. |
+| QA, https://victorbrlima.github.io/discoteca/qa/ | `qa` | O mesmo código da `main`. |
 
 ### PRs para o `qa`
 
-Os PRs #80 a #87 já estão no `qa` (o #84: menor nota de 0,5 ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)) e os cabeçalhos e termos de Artista e Álbum ([0046](decisoes/0046-cabecalhos-e-termos-do-mockup.md))).
-
-O #85 traz a nota e a anotação por faixa, em Ouvindo agora e no Álbum ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)).
-
-O #86 traz Ouvindo agora em tela fixa ([0048](decisoes/0048-ouvindo-agora-em-tela-fixa.md)) e o cabeçalho do artista alinhado ([0049](decisoes/0049-cabecalho-do-artista-alinhado.md)).
-
-O #87 traz o Modo da jornada em segunda coluna, na aba Jornada ([0050](decisoes/0050-modo-da-jornada-em-segunda-coluna.md)).
-
-Correções da [crítica de design](https://claude.ai/artifact/AzGwp1KpzmkZsZFr1CwMnW) (27 achados), em três PRs, na ordem que o usuário escolheu:
-
-1. **O ritual** (F1, F5 e F6): próximo disco depois da escuta, prêmios trancados na Carreira e discos já conhecidos ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)). No `qa` (PR #88).
-2. **A organização** (F2, F3 e F4): cabeçalho no celular, Álbum sem repetição e a ordem da aba Jornada ([0052](decisoes/0052-artista-album-e-jornada-sem-repeticao.md)). No `qa` (PR #89).
-3. **O restante** (F7 a F27) ([0053](decisoes/0053-ajustes-finais-da-critica-de-design.md)). No `qa` (PR #90).
-
-Depois, dos testes do usuário no QA: o LP do artista em janelas médias e o respiro das notas ([0054](decisoes/0054-lp-e-respiro-do-cabecalho-do-artista.md)); abrir na hora, adiantar os discos e as telas de carregamento ([0055](decisoes/0055-abrir-na-hora-e-carregamento.md)). Os dois já no `qa` (PR #91). Depois, a jornada certa em disco de vários artistas ([0056](decisoes/0056-jornada-em-disco-de-varios-artistas.md)) e a nota dele na média de cada um ([0057](decisoes/0057-disco-de-varios-na-media-de-cada-um.md)), que esperam "junte ao qa".
+Os PRs #78 a #92 já estão em produção. O PR das decisões [0058](decisoes/0058-resenha-sem-limite-explorar-e-volta-do-login.md) (resenha sem limite, Explorar e a volta do login) e [0059](decisoes/0059-vinte-trilhas-novas.md) (trilhas novas) espera "junte ao qa".
 
 ### Issues
 
-- **#77 Fase 10** fica aberta até a promoção `qa → main`; o PR da promoção diz "Closes #77".
 - #4, #5, #6, #13 e #23 são antigas (Fase 1, Wikidata, npm audit do vite-plugin-pwa). Pergunte ao usuário antes de fechar ou mexer.
 
 ## O que foi feito nesta sessão
@@ -55,10 +40,9 @@ Depois, dos testes do usuário no QA: o LP do artista em janelas médias e o res
 
 ## O que falta
 
-1. **Juntar ao `qa`** o PR acima, quando o usuário pedir.
-2. **O teste no QA com o Spotify real:** quantas Curtidas ficaram de fora, e se as de coletânea caíram no disco certo.
-3. **Conferir a descrição do artista em português:** a consulta ao Wikidata ainda não foi testada contra o serviço real, que a nuvem não acessa.
-4. **Promover `qa → main`** só quando o usuário pedir, juntando tudo num PR só ("Closes #77").
+1. **Trilhas nacionais:** rodar `node scripts/resolver-trilhas.mjs` numa sessão com acesso a musicbrainz.org e www.wikidata.org, conferir o relatório e pôr cada trilha em `src/dados/trilhas/catalogo.ts`, no grupo "Do Brasil".
+2. **As entregas seguintes** (catálogo aberto sem conta, correções de dados, compartilhar, listas de álbuns, importar notas): na ordem que o usuário aprovar.
+3. **Promover `qa → main`** só quando o usuário pedir.
 
 ## Regras de trabalho combinadas com o usuário
 

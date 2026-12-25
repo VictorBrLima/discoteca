@@ -1,0 +1,1365 @@
+[
+  {
+    "id": "samba",
+    "nome": "Samba",
+    "descricao": "Do morro ao estúdio: os compositores, as vozes e os discos que contam a história do samba.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Samba",
+        "url": "https://pt.wikipedia.org/wiki/Samba"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Elizeth Cardoso",
+        "titulo": "Elizeth sobe o morro",
+        "ano": 1965,
+        "subgenero": "Samba de raiz",
+        "porque": "A voz elegante da época do rádio grava os compositores do morro, de Cartola a Nelson Cavaquinho."
+      },
+      {
+        "artista": "Baden Powell",
+        "titulo": "Os Afro-Sambas de Baden e Vinicius",
+        "ano": 1966,
+        "subgenero": "Afro-samba",
+        "porque": "Violão, candomblé e poesia num disco que abriu outra porta para o samba."
+      },
+      {
+        "artista": "Paulinho da Viola",
+        "titulo": "Foi um Rio Que Passou em Minha Vida",
+        "ano": 1970,
+        "subgenero": "Samba de raiz",
+        "porque": "A declaração de amor à Portela que apresentou Paulinho ao grande público."
+      },
+      {
+        "artista": "Martinho da Vila",
+        "titulo": "Martinho da Vila",
+        "ano": 1969,
+        "subgenero": "Partido-alto",
+        "porque": "Martinho leva o partido-alto do quintal para o rádio, com jeito de conversa."
+      },
+      {
+        "artista": "Paulinho da Viola",
+        "titulo": "A Dança da Solidão",
+        "ano": 1972,
+        "subgenero": "Samba-canção",
+        "porque": "Tradição e invenção sem pressa, com o samba triste no centro."
+      },
+      {
+        "artista": "Nelson Cavaquinho",
+        "titulo": "Nelson Cavaquinho",
+        "ano": 1973,
+        "subgenero": "Samba de raiz",
+        "porque": "Voz rouca, violão tocado com dois dedos e a morte como tema constante."
+      },
+      {
+        "artista": "Clara Nunes",
+        "titulo": "Alvorecer",
+        "ano": 1974,
+        "subgenero": "Samba",
+        "porque": "O disco que mudou o mercado: uma cantora de samba vendendo como poucas antes."
+      },
+      {
+        "artista": "Cartola",
+        "titulo": "Cartola",
+        "ano": 1976,
+        "subgenero": "Samba de raiz",
+        "porque": "O segundo disco de Cartola, com As Rosas Não Falam e O Mundo É um Moinho."
+      },
+      {
+        "artista": "Candeia",
+        "titulo": "Axé! Gente Amiga do Samba",
+        "ano": 1978,
+        "subgenero": "Samba de raiz",
+        "porque": "O último disco de Candeia, uma defesa da cultura negra e das escolas de samba."
+      },
+      {
+        "artista": "Beth Carvalho",
+        "titulo": "De Pé no Chão",
+        "ano": 1978,
+        "subgenero": "Samba de roda",
+        "porque": "Beth leva a turma do Cacique de Ramos ao estúdio e muda o som do samba."
+      },
+      {
+        "artista": "Adoniran Barbosa",
+        "titulo": "Adoniran Barbosa",
+        "ano": 1974,
+        "subgenero": "Samba paulista",
+        "porque": "O samba de São Paulo, com sotaque italiano, despejo e humor."
+      },
+      {
+        "artista": "João Nogueira",
+        "titulo": "Vida Boêmia",
+        "ano": 1978,
+        "subgenero": "Samba carioca",
+        "porque": "O balanço e a malandragem de um dos grandes cantores do gênero."
+      },
+      {
+        "artista": "Clara Nunes",
+        "titulo": "Nação",
+        "ano": 1982,
+        "subgenero": "Samba",
+        "porque": "O último disco de Clara, com a força das religiões de matriz africana."
+      },
+      {
+        "artista": "Dona Ivone Lara",
+        "titulo": "Sorriso Negro",
+        "ano": 1981,
+        "subgenero": "Samba de raiz",
+        "porque": "A primeira grande compositora das escolas de samba, no comando do próprio disco."
+      },
+      {
+        "artista": "Bezerra da Silva",
+        "titulo": "Eu Não Sou Santo",
+        "ano": 1990,
+        "subgenero": "Sambandido",
+        "porque": "Crônicas do morro feitas por compositores que o rádio não tocava."
+      },
+      {
+        "artista": "Zeca Pagodinho",
+        "titulo": "Samba pras Moças",
+        "ano": 1995,
+        "subgenero": "Samba",
+        "porque": "Zeca volta às paradas e abre a fase mais popular da carreira."
+      },
+      {
+        "artista": "Marisa Monte",
+        "titulo": "Universo ao Meu Redor",
+        "ano": 2006,
+        "subgenero": "Samba",
+        "porque": "Marisa procura sambas antigos e guardados e os traz para o presente."
+      }
+    ]
+  },
+  {
+    "id": "bossa-nova",
+    "nome": "Bossa nova",
+    "descricao": "Violão, voz baixa e harmonia moderna, de Copacabana ao mundo.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Bossa nova",
+        "url": "https://pt.wikipedia.org/wiki/Bossa_nova"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Elizeth Cardoso",
+        "titulo": "Canção do Amor Demais",
+        "ano": 1958,
+        "subgenero": "Pré-bossa",
+        "porque": "Elizeth canta Tom e Vinicius, e o violão de João Gilberto aparece ao fundo."
+      },
+      {
+        "artista": "João Gilberto",
+        "titulo": "Chega de saudade",
+        "ano": 1959,
+        "subgenero": "Bossa nova",
+        "porque": "A batida de violão e a voz sem esforço que deram início a tudo."
+      },
+      {
+        "artista": "João Gilberto",
+        "titulo": "O Amor, o Sorriso e a Flor",
+        "ano": 1960,
+        "subgenero": "Bossa nova",
+        "porque": "O segundo passo de João, com Samba de Uma Nota Só e Corcovado."
+      },
+      {
+        "artista": "Sylvia Telles",
+        "titulo": "Amor de Gente Moça",
+        "ano": 1959,
+        "subgenero": "Bossa nova",
+        "porque": "Uma das primeiras vozes da bossa grava só composições de Tom Jobim."
+      },
+      {
+        "artista": "Carlos Lyra",
+        "titulo": "Bossa Nova",
+        "ano": 1959,
+        "subgenero": "Bossa nova",
+        "porque": "O melodista da turma mostra o lado mais lírico do movimento."
+      },
+      {
+        "artista": "João Gilberto",
+        "titulo": "João Gilberto",
+        "ano": 1961,
+        "subgenero": "Bossa nova",
+        "porque": "Fecha a trilogia que serviu de escola para quem veio depois."
+      },
+      {
+        "artista": "Tamba Trio",
+        "titulo": "Tamba Trio",
+        "ano": 1962,
+        "subgenero": "Samba-jazz",
+        "porque": "Piano, baixo e bateria levam a bossa para perto do jazz."
+      },
+      {
+        "artista": "Antônio Carlos Jobim",
+        "titulo": "The Composer of Desafinado, Plays",
+        "ano": 1963,
+        "subgenero": "Bossa nova",
+        "porque": "A estreia de Tom como solista, com o piano de poucas notas que o mundo reconhece."
+      },
+      {
+        "artista": "Stan Getz & João Gilberto",
+        "titulo": "Getz/Gilberto",
+        "ano": 1964,
+        "subgenero": "Bossa nova",
+        "porque": "Garota de Ipanema vira padrão mundial, e o disco ganha o Grammy de álbum do ano."
+      },
+      {
+        "artista": "Nara Leão",
+        "titulo": "Nara",
+        "ano": 1964,
+        "subgenero": "Bossa nova",
+        "porque": "A musa da bossa estreia cantando samba de morro e já aponta para outro caminho."
+      },
+      {
+        "artista": "Astrud Gilberto",
+        "titulo": "The Astrud Gilberto Album",
+        "ano": 1965,
+        "subgenero": "Bossa nova",
+        "porque": "A voz de Garota de Ipanema no primeiro disco próprio, com violão e cordas."
+      },
+      {
+        "artista": "Marcos Valle",
+        "titulo": "Samba \"Demais\"",
+        "ano": 1964,
+        "subgenero": "Bossa nova",
+        "porque": "A segunda geração da bossa chega com praia e balanço."
+      },
+      {
+        "artista": "Sérgio Mendes & Brasil '66",
+        "titulo": "Herb Alpert Presents Sergio Mendes & Brasil '66",
+        "ano": 1966,
+        "subgenero": "Bossa pop",
+        "porque": "Mas Que Nada invade as rádios dos Estados Unidos com arranjo pop."
+      },
+      {
+        "artista": "Antônio Carlos Jobim",
+        "titulo": "Wave",
+        "ano": 1967,
+        "subgenero": "Bossa nova",
+        "porque": "Tom em clima orquestral, com um dos temas mais regravados da obra dele."
+      },
+      {
+        "artista": "Frank Sinatra & Antônio Carlos Jobim",
+        "titulo": "Francis Albert Sinatra & Antônio Carlos Jobim",
+        "ano": 1967,
+        "subgenero": "Bossa nova",
+        "porque": "Sinatra canta baixo como nunca para entrar no mundo de Tom."
+      },
+      {
+        "artista": "Edu Lobo",
+        "titulo": "A Música de Edu Lobo por Edu Lobo",
+        "ano": 1965,
+        "subgenero": "MPB",
+        "porque": "O ponto em que a bossa encontra o Nordeste e começa a virar MPB."
+      },
+      {
+        "artista": "João Gilberto",
+        "titulo": "Amoroso",
+        "ano": 1977,
+        "subgenero": "Bossa nova",
+        "porque": "João canta em quatro línguas sobre as cordas de Claus Ogerman."
+      }
+    ]
+  },
+  {
+    "id": "soul-e-funk-brasileiro",
+    "nome": "Soul e funk brasileiro",
+    "descricao": "Do baile black dos anos 70 ao groove de hoje.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Música soul no Brasil",
+        "url": "https://pt.wikipedia.org/wiki/Soul"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Tim Maia",
+        "titulo": "Tim Maia",
+        "ano": 1970,
+        "subgenero": "Soul",
+        "porque": "Tim volta dos Estados Unidos com o soul na bagagem e faz dele música brasileira."
+      },
+      {
+        "artista": "Tim Maia",
+        "titulo": "Tim Maia",
+        "ano": 1971,
+        "subgenero": "Soul",
+        "porque": "Não Quero Dinheiro e Não Vou Ficar: o balanço de Tim em plena forma."
+      },
+      {
+        "artista": "Toni Tornado",
+        "titulo": "Toni Tornado",
+        "ano": 1971,
+        "subgenero": "Soul",
+        "porque": "A postura e o grito de James Brown no Brasil da ditadura."
+      },
+      {
+        "artista": "Cassiano",
+        "titulo": "Apresentamos Nosso Cassiano",
+        "ano": 1973,
+        "subgenero": "Soul",
+        "porque": "O compositor por trás de tantos sucessos do soul, no próprio nome."
+      },
+      {
+        "artista": "Tim Maia",
+        "titulo": "Racional",
+        "ano": 1975,
+        "subgenero": "Funk",
+        "porque": "Na fase da Cultura Racional, Tim grava os grooves mais cobiçados da discografia."
+      },
+      {
+        "artista": "Jorge Ben",
+        "titulo": "África Brasil",
+        "ano": 1976,
+        "subgenero": "Samba-funk",
+        "porque": "Jorge troca o violão pela guitarra e grava Ponta de Lança Africano e a nova Taj Mahal."
+      },
+      {
+        "artista": "Cassiano",
+        "titulo": "Cuban Soul: 18 Kilates",
+        "ano": 1976,
+        "subgenero": "Soul",
+        "porque": "O disco de A Lua e Eu, referência da balada soul brasileira."
+      },
+      {
+        "artista": "Hyldon",
+        "titulo": "Na Rua, na Chuva, na Fazenda",
+        "ano": 1975,
+        "subgenero": "Soul",
+        "porque": "Uma estreia de soul rural cuja faixa-título nunca saiu do rádio."
+      },
+      {
+        "artista": "Banda Black Rio",
+        "titulo": "Maria Fumaça",
+        "ano": 1977,
+        "subgenero": "Samba-funk",
+        "porque": "Gafieira, samba e funk instrumental, tocados por músicos de primeira."
+      },
+      {
+        "artista": "Gerson King Combo",
+        "titulo": "Gerson King Combo",
+        "ano": 1977,
+        "subgenero": "Funk",
+        "porque": "O discurso dos bailes black do Rio em forma de disco."
+      },
+      {
+        "artista": "Tim Maia",
+        "titulo": "Tim Maia Disco Club",
+        "ano": 1978,
+        "subgenero": "Disco",
+        "porque": "Sossego e a pista de dança: Tim encontra a disco music."
+      },
+      {
+        "artista": "Sandra Sá",
+        "titulo": "Sandra Sá",
+        "ano": 1982,
+        "subgenero": "Soul",
+        "porque": "A nova voz do soul carioca, com Olhos Coloridos no repertório."
+      },
+      {
+        "artista": "Lincoln Olivetti & Robson Jorge",
+        "titulo": "Robson Jorge & Lincoln Olivetti",
+        "ano": 1982,
+        "subgenero": "Boogie",
+        "porque": "Os arranjadores do pop brasileiro assinam um disco próprio que virou raridade procurada."
+      },
+      {
+        "artista": "Ed Motta",
+        "titulo": "Manual Prático para Festas, Bailes e Afins, Vol. 1",
+        "ano": 1997,
+        "subgenero": "Soul",
+        "porque": "O sobrinho de Tim Maia atualiza o baile com arranjos ricos."
+      },
+      {
+        "artista": "Fernanda Abreu",
+        "titulo": "SLA Radical Dance Disco Club",
+        "ano": 1990,
+        "subgenero": "Dance",
+        "porque": "Funk, samplers e Rio de Janeiro: a dança eletrônica em português."
+      },
+      {
+        "artista": "Seu Jorge",
+        "titulo": "Samba Esporte Fino",
+        "ano": 2001,
+        "subgenero": "Samba-soul",
+        "porque": "Carolina e o samba-soul carioca de volta ao centro."
+      },
+      {
+        "artista": "Liniker e os Caramelows",
+        "titulo": "Remonta",
+        "ano": 2016,
+        "subgenero": "Soul",
+        "porque": "Uma voz nova traz a tradição do soul brasileiro para a década de 2010."
+      },
+      {
+        "artista": "Liniker",
+        "titulo": "Indigo Borboleta Anil",
+        "ano": 2021,
+        "subgenero": "Soul",
+        "porque": "Soul, samba e orquestra num disco sobre afeto e memória."
+      }
+    ]
+  },
+  {
+    "id": "rock-brasileiro",
+    "nome": "Rock brasileiro",
+    "descricao": "Da Jovem Guarda ao indie, com o estouro dos anos 80 no meio.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Rock brasileiro",
+        "url": "https://pt.wikipedia.org/wiki/Rock_brasileiro"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Roberto Carlos",
+        "titulo": "Jovem Guarda",
+        "ano": 1965,
+        "subgenero": "Jovem Guarda",
+        "porque": "Quero Que Vá Tudo pro Inferno faz do iê-iê-iê uma febre nacional."
+      },
+      {
+        "artista": "Os Mutantes",
+        "titulo": "Mutantes",
+        "ano": 1969,
+        "subgenero": "Rock psicodélico",
+        "porque": "O segundo disco dos paulistanos é ainda mais livre e mais engraçado."
+      },
+      {
+        "artista": "Raul Seixas",
+        "titulo": "Krig-ha, Bandolo!",
+        "ano": 1973,
+        "subgenero": "Rock",
+        "porque": "Ouro de Tolo e Metamorfose Ambulante: rock, baião e desobediência."
+      },
+      {
+        "artista": "Rita Lee & Tutti Frutti",
+        "titulo": "Fruto Proibido",
+        "ano": 1975,
+        "subgenero": "Rock",
+        "porque": "Rita assume a guitarra e a história, com Agora Só Falta Você e Ovelha Negra."
+      },
+      {
+        "artista": "Raul Seixas",
+        "titulo": "Gita",
+        "ano": 1974,
+        "subgenero": "Rock",
+        "porque": "O disco mais popular de Raul, entre o misticismo e a sociedade alternativa."
+      },
+      {
+        "artista": "Blitz",
+        "titulo": "As Aventuras da Blitz",
+        "ano": 1982,
+        "subgenero": "New wave",
+        "porque": "Teatro, praia e humor abrem a porta do rádio para o rock dos anos 80."
+      },
+      {
+        "artista": "Barão Vermelho",
+        "titulo": "Maior Abandonado",
+        "ano": 1984,
+        "subgenero": "Rock",
+        "porque": "Cazuza e Frejat no ponto alto da primeira fase da banda."
+      },
+      {
+        "artista": "Ultraje a Rigor",
+        "titulo": "Nós Vamos Invadir Sua Praia",
+        "ano": 1985,
+        "subgenero": "Rock",
+        "porque": "Quase todas as faixas viraram sucesso, com o deboche como arma."
+      },
+      {
+        "artista": "RPM",
+        "titulo": "Revoluções por Minuto",
+        "ano": 1985,
+        "subgenero": "New wave",
+        "porque": "Sintetizadores e política no disco que fez do RPM um fenômeno."
+      },
+      {
+        "artista": "Legião Urbana",
+        "titulo": "Dois",
+        "ano": 1986,
+        "subgenero": "Pós-punk",
+        "porque": "Renato Russo passa da raiva às histórias, com Tempo Perdido e Eduardo e Mônica."
+      },
+      {
+        "artista": "Titãs",
+        "titulo": "Cabeça Dinossauro",
+        "ano": 1986,
+        "subgenero": "Punk rock",
+        "porque": "Igreja, polícia, família: um ataque por faixa e o disco mais pesado do rock dos 80."
+      },
+      {
+        "artista": "Os Paralamas do Sucesso",
+        "titulo": "Selvagem?",
+        "ano": 1986,
+        "subgenero": "Rock",
+        "porque": "Reggae, dub e Nordeste entram no rock brasileiro, com Alagados."
+      },
+      {
+        "artista": "Legião Urbana",
+        "titulo": "As Quatro Estações",
+        "ano": 1989,
+        "subgenero": "Rock",
+        "porque": "Fé, amor e perda em Pais e Filhos e Há Tempos."
+      },
+      {
+        "artista": "Raimundos",
+        "titulo": "Raimundos",
+        "ano": 1994,
+        "subgenero": "Forrócore",
+        "porque": "Hardcore com forró e palavrão, vindo de Brasília."
+      },
+      {
+        "artista": "Charlie Brown Jr.",
+        "titulo": "Transpiração Contínua Prolongada",
+        "ano": 1997,
+        "subgenero": "Rock",
+        "porque": "Skate, rap e punk de Santos falando direto com os adolescentes."
+      },
+      {
+        "artista": "Los Hermanos",
+        "titulo": "Bloco do Eu Sozinho",
+        "ano": 2001,
+        "subgenero": "Rock alternativo",
+        "porque": "Depois de Anna Júlia, a banda recusa a fórmula e muda o rumo do rock independente."
+      },
+      {
+        "artista": "Los Hermanos",
+        "titulo": "Ventura",
+        "ano": 2003,
+        "subgenero": "Rock alternativo",
+        "porque": "Samba, metais e melancolia no disco mais querido da banda."
+      },
+      {
+        "artista": "Pitty",
+        "titulo": "Admirável Chip Novo",
+        "ano": 2003,
+        "subgenero": "Rock",
+        "porque": "Uma baiana leva o rock pesado de volta às paradas."
+      }
+    ]
+  },
+  {
+    "id": "rap-nacional",
+    "nome": "Rap nacional",
+    "descricao": "Da São Bento às paradas: três décadas de rima em português.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Hip hop do Brasil",
+        "url": "https://pt.wikipedia.org/wiki/Hip_hop_do_Brasil"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Thaíde & DJ Hum",
+        "titulo": "Pergunte a Quem Conhece",
+        "ano": 1989,
+        "subgenero": "Rap",
+        "porque": "Uma das duplas pioneiras registra o som das rodas da estação São Bento."
+      },
+      {
+        "artista": "Racionais MC's",
+        "titulo": "Raio X do Brasil",
+        "ano": 1993,
+        "subgenero": "Gangsta rap",
+        "porque": "Homem na Estrada e Fim de Semana no Parque levam a periferia ao rádio."
+      },
+      {
+        "artista": "Gabriel o Pensador",
+        "titulo": "Gabriel o Pensador",
+        "ano": 1993,
+        "subgenero": "Pop rap",
+        "porque": "Sátira e crítica social em linguagem direta, para um público que não ouvia rap."
+      },
+      {
+        "artista": "Planet Hemp",
+        "titulo": "Usuário",
+        "ano": 1995,
+        "subgenero": "Rap rock",
+        "porque": "Rap, rock e a defesa da maconha: a banda que revelou Marcelo D2 e BNegão."
+      },
+      {
+        "artista": "Racionais MC's",
+        "titulo": "Sobrevivendo no Inferno",
+        "ano": 1997,
+        "subgenero": "Rap",
+        "porque": "O disco mais importante do rap brasileiro, hoje leitura de vestibular."
+      },
+      {
+        "artista": "Marcelo D2",
+        "titulo": "Eu Tiro É Onda",
+        "ano": 1998,
+        "subgenero": "Samba-rap",
+        "porque": "O começo da busca de D2 pela batida perfeita entre o rap e o samba."
+      },
+      {
+        "artista": "Sabotage",
+        "titulo": "Rap É Compromisso!",
+        "ano": 2000,
+        "subgenero": "Rap",
+        "porque": "O único disco que Sabotage lançou em vida, com um jeito de rimar que fez escola."
+      },
+      {
+        "artista": "MV Bill",
+        "titulo": "Traficando Informação",
+        "ano": 1999,
+        "subgenero": "Rap",
+        "porque": "A Cidade de Deus contada por quem mora nela."
+      },
+      {
+        "artista": "Racionais MC's",
+        "titulo": "Nada como um Dia após o Outro Dia",
+        "ano": 2002,
+        "subgenero": "Rap",
+        "porque": "Um álbum duplo que mostra o dia e a noite, com Negro Drama e Vida Loka."
+      },
+      {
+        "artista": "Marcelo D2",
+        "titulo": "À Procura da Batida Perfeita",
+        "ano": 2003,
+        "subgenero": "Samba-rap",
+        "porque": "Samba e rap enfim no mesmo passo."
+      },
+      {
+        "artista": "Black Alien",
+        "titulo": "Babylon by Gus, Vol. 1: O Ano do Macaco",
+        "ano": 2004,
+        "subgenero": "Rap",
+        "porque": "Um clássico cult que mistura rima rápida, ragga e autobiografia."
+      },
+      {
+        "artista": "Emicida",
+        "titulo": "O Glorioso Retorno de Quem Nunca Esteve Aqui",
+        "ano": 2013,
+        "subgenero": "Rap",
+        "porque": "O primeiro disco de estúdio do rapper que cresceu nas batalhas."
+      },
+      {
+        "artista": "Criolo",
+        "titulo": "Convoque Seu Buda",
+        "ano": 2014,
+        "subgenero": "Rap",
+        "porque": "Criolo volta ao rap com dub, samba e a cidade em crise."
+      },
+      {
+        "artista": "Racionais MC's",
+        "titulo": "Cores & Valores",
+        "ano": 2014,
+        "subgenero": "Rap",
+        "porque": "O grupo volta depois de doze anos com faixas curtas e som de agora."
+      },
+      {
+        "artista": "Baco Exu do Blues",
+        "titulo": "Esú",
+        "ano": 2017,
+        "subgenero": "Rap",
+        "porque": "Salvador, orixás e ego num disco que tirou o rap do eixo Rio-São Paulo."
+      },
+      {
+        "artista": "Djonga",
+        "titulo": "Heresia",
+        "ano": 2017,
+        "subgenero": "Rap",
+        "porque": "Belo Horizonte entra no mapa com uma estreia urgente."
+      },
+      {
+        "artista": "Emicida",
+        "titulo": "AmarElo",
+        "ano": 2019,
+        "subgenero": "Rap",
+        "porque": "Afeto como política, com samples e parcerias que vão de Belchior a Zeca Pagodinho."
+      },
+      {
+        "artista": "Don L",
+        "titulo": "Roteiro pra Aïnouz, Vol. 2",
+        "ano": 2021,
+        "subgenero": "Rap",
+        "porque": "Um rapper de Fortaleza reescreve a história do Brasil em rima."
+      }
+    ]
+  },
+  {
+    "id": "sertanejo",
+    "nome": "Sertanejo",
+    "descricao": "Da viola caipira às vozes femininas, o gênero mais ouvido do país.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Música sertaneja",
+        "url": "https://pt.wikipedia.org/wiki/M%C3%BAsica_sertaneja"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Tião Carreiro & Pardinho",
+        "titulo": "Rei do Gado",
+        "ano": 1961,
+        "subgenero": "Moda de viola",
+        "porque": "O inventor do pagode de viola numa das duplas centrais da música caipira."
+      },
+      {
+        "artista": "Tonico & Tinoco",
+        "titulo": "Na Beira da Tuia",
+        "ano": 1959,
+        "subgenero": "Moda de viola",
+        "porque": "A dupla Coração do Brasil registra a vida na roça."
+      },
+      {
+        "artista": "Sérgio Reis",
+        "titulo": "O Menino da Porteira",
+        "ano": 1973,
+        "subgenero": "Sertanejo",
+        "porque": "Um cantor da Jovem Guarda adota o campo e leva a moda ao público da cidade."
+      },
+      {
+        "artista": "Milionário & José Rico",
+        "titulo": "Estrada da Vida",
+        "ano": 1977,
+        "subgenero": "Sertanejo",
+        "porque": "Influência mexicana e o hino das Gargantas de Ouro."
+      },
+      {
+        "artista": "Renato Teixeira",
+        "titulo": "Romaria",
+        "ano": 1978,
+        "subgenero": "Caipira",
+        "porque": "O compositor de Romaria mostra a poesia caipira na própria voz."
+      },
+      {
+        "artista": "Chitãozinho & Xororó",
+        "titulo": "Somos Apaixonados",
+        "ano": 1982,
+        "subgenero": "Sertanejo romântico",
+        "porque": "Fio de Cabelo abre o rádio FM para o sertanejo."
+      },
+      {
+        "artista": "Almir Sater",
+        "titulo": "Instrumental",
+        "ano": 1985,
+        "subgenero": "Viola instrumental",
+        "porque": "A viola de dez cordas como instrumento solista."
+      },
+      {
+        "artista": "Pena Branca & Xavantinho",
+        "titulo": "Cio da Terra",
+        "ano": 1987,
+        "subgenero": "Caipira",
+        "porque": "Dois irmãos ligam a tradição caipira à MPB de Milton Nascimento."
+      },
+      {
+        "artista": "Leandro & Leonardo",
+        "titulo": "Leandro & Leonardo, Vol. 4",
+        "ano": 1990,
+        "subgenero": "Sertanejo romântico",
+        "porque": "Pense em Mim torna o sertanejo a música do país inteiro."
+      },
+      {
+        "artista": "Zezé Di Camargo & Luciano",
+        "titulo": "Zezé Di Camargo & Luciano",
+        "ano": 1991,
+        "subgenero": "Sertanejo romântico",
+        "porque": "É o Amor apresenta a dupla que dominaria a década."
+      },
+      {
+        "artista": "Chitãozinho & Xororó",
+        "titulo": "Tudo por Amor",
+        "ano": 1993,
+        "subgenero": "Sertanejo romântico",
+        "porque": "A dupla no auge, com produção de grande pop."
+      },
+      {
+        "artista": "Roberta Miranda",
+        "titulo": "Sol da Minha Vida",
+        "ano": 1992,
+        "subgenero": "Sertanejo",
+        "porque": "Uma mulher compõe e canta num meio quase só de duplas masculinas."
+      },
+      {
+        "artista": "Bruno & Marrone",
+        "titulo": "Acústico ao Vivo",
+        "ano": 2001,
+        "subgenero": "Sertanejo",
+        "porque": "Dormi na Praça e o formato ao vivo que o gênero adotaria.",
+        "aoVivo": true
+      },
+      {
+        "artista": "Victor & Leo",
+        "titulo": "Ao Vivo em Uberlândia",
+        "ano": 2007,
+        "subgenero": "Sertanejo universitário",
+        "porque": "Violão e jeito de folk na onda universitária.",
+        "aoVivo": true
+      },
+      {
+        "artista": "Luan Santana",
+        "titulo": "Ao Vivo",
+        "ano": 2009,
+        "subgenero": "Sertanejo universitário",
+        "porque": "Meteoro e um ídolo adolescente no sertanejo.",
+        "aoVivo": true
+      },
+      {
+        "artista": "Marília Mendonça",
+        "titulo": "Marília Mendonça: Ao Vivo",
+        "ano": 2016,
+        "subgenero": "Feminejo",
+        "porque": "A sofrência do ponto de vista das mulheres muda o gênero.",
+        "aoVivo": true
+      },
+      {
+        "artista": "Marília Mendonça",
+        "titulo": "Todos os Cantos, Vol. 1",
+        "ano": 2019,
+        "subgenero": "Feminejo",
+        "porque": "Gravado em praças pelo país, sem aviso, ganhou o Grammy Latino.",
+        "aoVivo": true
+      }
+    ]
+  },
+  {
+    "id": "forro-e-baiao",
+    "nome": "Forró e baião",
+    "descricao": "Sanfona, zabumba e triângulo, de Gonzagão ao forró de hoje.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Forró",
+        "url": "https://pt.wikipedia.org/wiki/Forr%C3%B3"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Luiz Gonzaga",
+        "titulo": "Luiz Gonzaga canta seus sucessos com Zé Dantas",
+        "ano": 1959,
+        "subgenero": "Baião",
+        "porque": "O Rei do Baião reúne em LP parte do repertório que levou o Nordeste ao rádio."
+      },
+      {
+        "artista": "Jackson do Pandeiro",
+        "titulo": "Jackson do Pandeiro",
+        "ano": 1959,
+        "subgenero": "Coco",
+        "porque": "Ritmo, humor e uma divisão que cantor nenhum conseguiu copiar."
+      },
+      {
+        "artista": "Marinês e Sua Gente",
+        "titulo": "Vamos Xaxar",
+        "ano": 1957,
+        "subgenero": "Xaxado",
+        "porque": "A Rainha do Xaxado, uma das primeiras mulheres à frente de um grupo de forró."
+      },
+      {
+        "artista": "Luiz Gonzaga",
+        "titulo": "O Canto Jovem de Luiz Gonzaga",
+        "ano": 1971,
+        "subgenero": "Baião",
+        "porque": "Gonzagão grava a geração que ele próprio formou."
+      },
+      {
+        "artista": "Trio Nordestino",
+        "titulo": "Corte o Bolo",
+        "ano": 1970,
+        "subgenero": "Forró pé de serra",
+        "porque": "Sanfona, zabumba e triângulo na formação clássica."
+      },
+      {
+        "artista": "Quinteto Violado",
+        "titulo": "Quinteto Violado",
+        "ano": 1972,
+        "subgenero": "Regional",
+        "porque": "Asa Branca com arranjo de câmara: a tradição como música de concerto."
+      },
+      {
+        "artista": "Alceu Valença",
+        "titulo": "Vivo!",
+        "ano": 1976,
+        "subgenero": "Rock nordestino",
+        "porque": "Alceu junta repente, coco e guitarra num palco em chamas.",
+        "aoVivo": true
+      },
+      {
+        "artista": "Zé Ramalho",
+        "titulo": "Zé Ramalho",
+        "ano": 1978,
+        "subgenero": "Folk nordestino",
+        "porque": "Avôhai: cordel, viola e profecia."
+      },
+      {
+        "artista": "Elba Ramalho",
+        "titulo": "Ave de Prata",
+        "ano": 1979,
+        "subgenero": "Forró",
+        "porque": "A estreia de uma voz que levaria o forró a todo o país."
+      },
+      {
+        "artista": "Dominguinhos",
+        "titulo": "Oi, Lá Vou Eu",
+        "ano": 1977,
+        "subgenero": "Forró",
+        "porque": "O herdeiro de Gonzaga, com sanfona de mestre e melodia de MPB."
+      },
+      {
+        "artista": "Alceu Valença",
+        "titulo": "Cavalo de Pau",
+        "ano": 1982,
+        "subgenero": "Forró",
+        "porque": "Tropicana e Como Dois Animais: o Nordeste no topo das paradas."
+      },
+      {
+        "artista": "Sivuca",
+        "titulo": "Sivuca",
+        "ano": 1973,
+        "subgenero": "Forró instrumental",
+        "porque": "A sanfona paraibana em conversa com o jazz."
+      },
+      {
+        "artista": "Genival Lacerda",
+        "titulo": "Aqui Tem Catimberê",
+        "ano": 1975,
+        "subgenero": "Forró",
+        "porque": "O duplo sentido que virou marca do forró de festa."
+      },
+      {
+        "artista": "Mastruz com Leite",
+        "titulo": "Só pra Xamegar",
+        "ano": 1994,
+        "subgenero": "Forró eletrônico",
+        "porque": "Teclado, metais e bailarinas: o forró vira espetáculo."
+      },
+      {
+        "artista": "Falamansa",
+        "titulo": "Deixa Entrar...",
+        "ano": 2000,
+        "subgenero": "Forró universitário",
+        "porque": "Xote dos Milagres leva o pé de serra às cidades do Sudeste."
+      },
+      {
+        "artista": "Cordel do Fogo Encantado",
+        "titulo": "Cordel do Fogo Encantado",
+        "ano": 2001,
+        "subgenero": "Regional",
+        "porque": "Poesia do sertão de Pernambuco com percussão e teatro."
+      },
+      {
+        "artista": "Lucy Alves",
+        "titulo": "Lucy Alves & Clã Brasil",
+        "ano": 2014,
+        "subgenero": "Forró",
+        "porque": "A sanfona passa às mãos de uma nova geração da Paraíba."
+      }
+    ]
+  },
+  {
+    "id": "pagode",
+    "nome": "Pagode",
+    "descricao": "Do fundo de quintal do Cacique de Ramos ao romântico das paradas.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Pagode",
+        "url": "https://pt.wikipedia.org/wiki/Pagode"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Grupo Fundo de Quintal",
+        "titulo": "Samba É no Fundo do Quintal",
+        "ano": 1980,
+        "subgenero": "Pagode de raiz",
+        "porque": "Tantã, repique de mão e banjo: o grupo cria os instrumentos do pagode."
+      },
+      {
+        "artista": "Almir Guineto",
+        "titulo": "O Suburbano",
+        "ano": 1981,
+        "subgenero": "Pagode de raiz",
+        "porque": "O dono do banjo no samba em carreira solo."
+      },
+      {
+        "artista": "Zeca Pagodinho",
+        "titulo": "Zeca Pagodinho",
+        "ano": 1986,
+        "subgenero": "Pagode de raiz",
+        "porque": "A estreia de Zeca, uma das vozes que fizeram o pagode estourar."
+      },
+      {
+        "artista": "Jovelina Pérola Negra",
+        "titulo": "Pérola Negra",
+        "ano": 1986,
+        "subgenero": "Pagode de raiz",
+        "porque": "A força do partido-alto na voz de uma das grandes damas do pagode."
+      },
+      {
+        "artista": "Almir Guineto",
+        "titulo": "Almir Guineto",
+        "ano": 1986,
+        "subgenero": "Pagode de raiz",
+        "porque": "Mel na Boca e Caxambu no ano em que o pagode tomou o rádio."
+      },
+      {
+        "artista": "Grupo Fundo de Quintal",
+        "titulo": "O Mapa da Mina",
+        "ano": 1986,
+        "subgenero": "Pagode de raiz",
+        "porque": "O grupo no auge do movimento que criou."
+      },
+      {
+        "artista": "Jorge Aragão",
+        "titulo": "Coisa de Pele",
+        "ano": 1986,
+        "subgenero": "Pagode de raiz",
+        "porque": "O compositor de tantos sucessos alheios assume o microfone."
+      },
+      {
+        "artista": "Leci Brandão",
+        "titulo": "Leci Brandão",
+        "ano": 1985,
+        "subgenero": "Samba",
+        "porque": "Samba com assunto social, de uma pioneira."
+      },
+      {
+        "artista": "Raça Negra",
+        "titulo": "Raça Negra",
+        "ano": 1991,
+        "subgenero": "Pagode romântico",
+        "porque": "Teclado e saxofone no lugar do banjo: nasce o pagode romântico."
+      },
+      {
+        "artista": "Só Pra Contrariar",
+        "titulo": "Só Pra Contrariar",
+        "ano": 1993,
+        "subgenero": "Pagode romântico",
+        "porque": "Que Se Chama Amor abre caminho para Alexandre Pires."
+      },
+      {
+        "artista": "Exaltasamba",
+        "titulo": "Encanto",
+        "ano": 1994,
+        "subgenero": "Pagode romântico",
+        "porque": "O começo de um dos grupos mais longevos do gênero."
+      },
+      {
+        "artista": "Art Popular",
+        "titulo": "Temporal",
+        "ano": 1996,
+        "subgenero": "Pagode",
+        "porque": "Pagode com sotaque paulista e refrão pop."
+      },
+      {
+        "artista": "Só Pra Contrariar",
+        "titulo": "Só Pra Contrariar",
+        "ano": 1997,
+        "subgenero": "Pagode romântico",
+        "porque": "Depois do Prazer, num dos discos mais vendidos da história do país."
+      },
+      {
+        "artista": "Katinguelê",
+        "titulo": "Mundo dos Sonhos",
+        "ano": 1997,
+        "subgenero": "Pagode romântico",
+        "porque": "A melodia do pagode dos anos 90 em estado puro."
+      },
+      {
+        "artista": "Os Travessos",
+        "titulo": "Os Travessos",
+        "ano": 1997,
+        "subgenero": "Pagode romântico",
+        "porque": "Pagode com coreografia e público adolescente."
+      },
+      {
+        "artista": "Exaltasamba",
+        "titulo": "Alegrando a Massa",
+        "ano": 2003,
+        "subgenero": "Pagode",
+        "porque": "O grupo atravessa a década com Péricles e Thiaguinho no horizonte."
+      },
+      {
+        "artista": "Ferrugem",
+        "titulo": "Climatizar",
+        "ano": 2015,
+        "subgenero": "Pagode",
+        "porque": "Uma voz nova recoloca o pagode no centro das paradas."
+      }
+    ]
+  },
+  {
+    "id": "axe-e-musica-baiana",
+    "nome": "Axé e música baiana",
+    "descricao": "Blocos afro, trio elétrico e a Salvador que inventa ritmos.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Axé",
+        "url": "https://pt.wikipedia.org/wiki/Ax%C3%A9_(g%C3%AAnero_musical)"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Luiz Caldas",
+        "titulo": "Magia",
+        "ano": 1985,
+        "subgenero": "Axé",
+        "porque": "Fricote é o marco de nascimento do que se chamaria axé."
+      },
+      {
+        "artista": "Banda Reflexu's",
+        "titulo": "Da Mãe África",
+        "ano": 1987,
+        "subgenero": "Samba-reggae",
+        "porque": "O repertório dos blocos afro chega às rádios de todo o país."
+      },
+      {
+        "artista": "Olodum",
+        "titulo": "Egito Madagáscar",
+        "ano": 1987,
+        "subgenero": "Samba-reggae",
+        "porque": "Os tambores do Pelourinho registram Faraó e a história africana."
+      },
+      {
+        "artista": "Chiclete com Banana",
+        "titulo": "Gritos de Guerra",
+        "ano": 1986,
+        "subgenero": "Axé",
+        "porque": "O trio elétrico em disco, com guitarra e refrão de multidão."
+      },
+      {
+        "artista": "Margareth Menezes",
+        "titulo": "Elegibô",
+        "ano": 1990,
+        "subgenero": "Samba-reggae",
+        "porque": "A Bahia negra ganha palco no mundo inteiro."
+      },
+      {
+        "artista": "Ilê Aiyê",
+        "titulo": "Canto Negro",
+        "ano": 1989,
+        "subgenero": "Afoxé",
+        "porque": "O primeiro bloco afro do Brasil registra o seu canto de afirmação."
+      },
+      {
+        "artista": "Daniela Mercury",
+        "titulo": "Daniela Mercury",
+        "ano": 1991,
+        "subgenero": "Axé",
+        "porque": "Swing da Cor prepara o país para o que viria."
+      },
+      {
+        "artista": "Daniela Mercury",
+        "titulo": "O Canto da Cidade",
+        "ano": 1992,
+        "subgenero": "Axé",
+        "porque": "O disco que levou o axé ao Brasil inteiro."
+      },
+      {
+        "artista": "Timbalada",
+        "titulo": "Timbalada",
+        "ano": 1993,
+        "subgenero": "Samba-reggae",
+        "porque": "Carlinhos Brown põe os timbaus do Candeal na frente do palco."
+      },
+      {
+        "artista": "Olodum",
+        "titulo": "A Música do Olodum",
+        "ano": 1992,
+        "subgenero": "Samba-reggae",
+        "porque": "O bloco no auge, entre o Pelourinho e o mundo."
+      },
+      {
+        "artista": "Daniela Mercury",
+        "titulo": "Feijão com Arroz",
+        "ano": 1996,
+        "subgenero": "Axé",
+        "porque": "Nobre Vagabundo e Rapunzel: o axé mais refinado da década."
+      },
+      {
+        "artista": "Carlinhos Brown",
+        "titulo": "Alfagamabetizado",
+        "ano": 1996,
+        "subgenero": "Afropop",
+        "porque": "Percussão, MPB e experimentação de um dos arquitetos da música baiana."
+      },
+      {
+        "artista": "Banda Eva",
+        "titulo": "Banda Eva ao Vivo",
+        "ano": 1997,
+        "subgenero": "Axé",
+        "porque": "Ivete Sangalo se despede do anonimato num fenômeno de vendas.",
+        "aoVivo": true
+      },
+      {
+        "artista": "Ivete Sangalo",
+        "titulo": "Ivete Sangalo",
+        "ano": 1999,
+        "subgenero": "Axé",
+        "porque": "A estreia solo da maior estrela do Carnaval."
+      },
+      {
+        "artista": "Ivete Sangalo",
+        "titulo": "Festa",
+        "ano": 2001,
+        "subgenero": "Axé",
+        "porque": "A faixa-título vira hino de qualquer comemoração."
+      },
+      {
+        "artista": "BaianaSystem",
+        "titulo": "Duas Cidades",
+        "ano": 2016,
+        "subgenero": "Samba-reggae",
+        "porque": "Guitarra baiana, dub e política numa Salvador dividida."
+      },
+      {
+        "artista": "BaianaSystem",
+        "titulo": "O Futuro Não Demora",
+        "ano": 2019,
+        "subgenero": "Samba-reggae",
+        "porque": "O disco que confirma a banda como a nova força do som da Bahia."
+      }
+    ]
+  },
+  {
+    "id": "nova-mpb",
+    "nome": "Nova MPB",
+    "descricao": "A canção brasileira depois dos anos 90, do independente ao grande público.",
+    "fontes": [
+      {
+        "nome": "Wikipedia: Música popular brasileira",
+        "url": "https://pt.wikipedia.org/wiki/M%C3%BAsica_popular_brasileira"
+      }
+    ],
+    "discos": [
+      {
+        "artista": "Lenine",
+        "titulo": "O Dia em Que Faremos Contato",
+        "ano": 1997,
+        "subgenero": "MPB",
+        "porque": "Violão percussivo e Pernambuco em primeiro plano, com ficção científica."
+      },
+      {
+        "artista": "Chico César",
+        "titulo": "Aos Vivos",
+        "ano": 1995,
+        "subgenero": "MPB",
+        "porque": "Mama África e À Primeira Vista apresentam um poeta da Paraíba.",
+        "aoVivo": true
+      },
+      {
+        "artista": "Zeca Baleiro",
+        "titulo": "Por Onde Andará Stephen Fry?",
+        "ano": 1997,
+        "subgenero": "MPB",
+        "porque": "Humor, reggae e toada maranhense numa estreia cheia de referências."
+      },
+      {
+        "artista": "Cássia Eller",
+        "titulo": "Com Você... Meu Mundo Ficaria Completo",
+        "ano": 1999,
+        "subgenero": "MPB",
+        "porque": "O Segundo Sol e o disco em que Cássia equilibra força e delicadeza."
+      },
+      {
+        "artista": "Bebel Gilberto",
+        "titulo": "Tanto Tempo",
+        "ano": 2000,
+        "subgenero": "Bossa eletrônica",
+        "porque": "A bossa encontra a eletrônica e volta a rodar o mundo."
+      },
+      {
+        "artista": "Maria Rita",
+        "titulo": "Maria Rita",
+        "ano": 2003,
+        "subgenero": "MPB",
+        "porque": "Uma estreia aguardada, com Milton e Marcelo Camelo no repertório."
+      },
+      {
+        "artista": "Vanessa da Mata",
+        "titulo": "Essa Boneca Tem Manual",
+        "ano": 2004,
+        "subgenero": "MPB pop",
+        "porque": "Ai, Ai, Ai... e uma compositora de Mato Grosso no topo."
+      },
+      {
+        "artista": "Céu",
+        "titulo": "CéU",
+        "ano": 2005,
+        "subgenero": "Nova MPB",
+        "porque": "Dub, jazz e samba na voz que anunciou uma nova cena paulistana."
+      },
+      {
+        "artista": "Mallu Magalhães",
+        "titulo": "Pitanga",
+        "ano": 2011,
+        "subgenero": "Indie folk",
+        "porque": "Mallu deixa a adolescência e faz um disco de voz própria."
+      },
+      {
+        "artista": "Tulipa Ruiz",
+        "titulo": "Efêmera",
+        "ano": 2010,
+        "subgenero": "Nova MPB",
+        "porque": "Pop florestal: leveza e invenção numa das estreias da década."
+      },
+      {
+        "artista": "Marcelo Jeneci",
+        "titulo": "Feito pra Acabar",
+        "ano": 2010,
+        "subgenero": "Nova MPB",
+        "porque": "Sanfona, piano e melodias que parecem sempre ter existido."
+      },
+      {
+        "artista": "Metá Metá",
+        "titulo": "MetaL MetaL",
+        "ano": 2012,
+        "subgenero": "Afro-punk",
+        "porque": "Orixás, saxofone e distorção: a vanguarda de São Paulo."
+      },
+      {
+        "artista": "Silva",
+        "titulo": "Claridão",
+        "ano": 2012,
+        "subgenero": "Synth-pop",
+        "porque": "Sintetizador e quarto de dormir em Vitória."
+      },
+      {
+        "artista": "O Terno",
+        "titulo": "O Terno",
+        "ano": 2014,
+        "subgenero": "Rock alternativo",
+        "porque": "Tim Bernardes e a ironia de uma geração."
+      },
+      {
+        "artista": "Rubel",
+        "titulo": "Pearl",
+        "ano": 2013,
+        "subgenero": "Indie folk",
+        "porque": "Um disco caseiro que cresceu de ouvido em ouvido."
+      },
+      {
+        "artista": "ANAVITÓRIA",
+        "titulo": "ANAVITÓRIA",
+        "ano": 2016,
+        "subgenero": "Pop rural",
+        "porque": "Duas vozes de Tocantins levam o violão às paradas."
+      },
+      {
+        "artista": "Luedji Luna",
+        "titulo": "Um Corpo no Mundo",
+        "ano": 2017,
+        "subgenero": "Nova MPB",
+        "porque": "Uma baiana em São Paulo canta migração e ancestralidade."
+      },
+      {
+        "artista": "Marina Sena",
+        "titulo": "De Primeira",
+        "ano": 2021,
+        "subgenero": "Pop",
+        "porque": "Por Supuesto leva o indie mineiro ao topo."
+      },
+      {
+        "artista": "Jão",
+        "titulo": "Pirata",
+        "ano": 2021,
+        "subgenero": "Pop",
+        "porque": "O pop brasileiro com escrita confessional."
+      }
+    ]
+  }
+]

@@ -1,6 +1,7 @@
 // Sua escuta (DESIGN.md, Escutas; decisão 0019): Sua nota, a opinião de
 // agora, salva no toque; e o histórico, em que cada escuta passa pelo diálogo.
 
+import { TextoDaResenha } from '../../componentes/TextoDaResenha'
 import { useId, useRef } from 'react'
 import { EstrelasDeLeitura } from '../../componentes/Estrelas'
 import { IconeMais, IconeNovamente } from '../../componentes/icones'
@@ -165,9 +166,7 @@ function LinhaDaEscuta({
         </p>
       )}
       {escuta.resenha && (
-        <p className="mt-1.5 max-w-[62ch] break-words whitespace-pre-line">
-          {escuta.resenha}
-        </p>
+        <TextoDaResenha texto={escuta.resenha} className="mt-1.5" />
       )}
     </li>
   )

@@ -119,7 +119,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 45. Como ouvinte, quero dar nota de 0,5 a 5 estrelas em meias estrelas ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)): Sua nota, a opinião de agora, e uma nota a cada escuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 46. Como ouvinte, quero que 0 estrelas seja uma nota válida, diferente de “sem nota”, para registrar que detestei.
 47. Como ouvinte, quero poder registrar uma escuta sem nota, para avaliar depois.
-48. Como ouvinte, quero escrever uma resenha curta do disco, de até 280 caracteres, em cada escuta.
+48. Como ouvinte, quero escrever uma resenha do disco, sem limite de tamanho, em cada escuta ([0058](decisoes/0058-resenha-sem-limite-explorar-e-volta-do-login.md)).
 49. Como ouvinte, quero ver um aviso com “Desfazer” por alguns segundos depois de marcar ouvido, dar ♥ ou nota, para corrigir um toque errado.
 50. Como ouvinte, quero que, ao registrar uma escuta, o álbum apareça como Ouvido no lugar de Quero ouvir, Ouvindo ou Abandonado, e que a situação anterior volte se eu apagar a última escuta.
 51. Como ouvinte, quero que nenhuma escuta, nota ou ♥ seja registrada sem uma ação minha, e que dar nota ou ♥ não marque o disco como ouvido, para que o registro reflita só o que eu fiz.
@@ -463,7 +463,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 | Tabela | Chave | Campos |
 | --- | --- | --- |
-| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje; ausente num disco já conhecido, [0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)), `nota` (0,5 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje; ausente num disco já conhecido, [0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)), `nota` (0,5 a 5 em passos de 0,5, ou ausente), `resenha` (texto, sem limite), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `jornadas` | `artistaId` | `nome` (do artista), `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `discos` (a lista do artista: id, título, data e tipo), `criadoEm`, `alteradoEm` |
 | `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0,5 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |

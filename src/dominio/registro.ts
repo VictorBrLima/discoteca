@@ -35,9 +35,6 @@ export function lancamentoDe({ data, ano }: RetratoDeAlbum): string | null {
 /** A situação mostrada: a guardada, ou Ouvido quando há escuta. */
 export type Situacao = SituacaoGuardada | 'ouvido'
 
-/** Limite da resenha de cada escuta, em caracteres. */
-export const LIMITE_DA_RESENHA = 280
-
 /**
  * Ouvido vence a situação guardada quando o álbum tem escuta; sem escuta,
  * volta a guardada (história 50). undefined é "sem situação".
@@ -83,11 +80,6 @@ export function diaValido(dia: string, hoje: string): boolean {
     data.getUTCDate() === dd
   // AAAA-MM-DD compara como texto na mesma ordem das datas.
   return existe && dia <= hoje
-}
-
-/** Até 280 caracteres, contando cada emoji como um. */
-export function resenhaValida(resenha: string): boolean {
-  return [...resenha].length <= LIMITE_DA_RESENHA
 }
 
 /** Limite da anotação de cada faixa, em caracteres (decisão 0047). */

@@ -122,8 +122,8 @@ describe('Conta (Fase 8)', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('3 de 3')).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: 'Ir para o Início' }),
-    ).toHaveAttribute('href', '#/')
+      screen.getByRole('link', { name: 'Voltar para onde você estava' }),
+    ).toHaveAttribute('href', '#/configuracoes')
     // A marca sobe: o outro aparelho não mostra as boas-vindas de novo.
     await waitFor(() =>
       expect(servidor.linhas.get('configuracoes/boasVindas')?.dados).toEqual({

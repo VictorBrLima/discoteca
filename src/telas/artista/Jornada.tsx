@@ -366,7 +366,7 @@ function DiscoDaVez({
           }
           className={SECUNDARIO}
         >
-          Marcar como ouvido
+          Registrar escuta
         </button>
         <Link
           to={`/album/${disco.id}`}

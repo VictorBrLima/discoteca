@@ -21,6 +21,7 @@ import {
   IconeBiblioteca,
   IconeDiario,
   IconeEngrenagem,
+  IconeExplorar,
   IconeInicio,
   IconeMusica,
   IconePessoa,
@@ -135,6 +136,15 @@ export function Layout() {
                 icone={<IconeInicio />}
                 className="min-[760px]:max-[1000px]:hidden"
               />
+              {/* As trilhas, as Novidades e a Comunidade (decisão 0058). */}
+              <LinkDoTopo
+                para="/explorar"
+                nome="Explorar"
+                ativo={/^\/(explorar|trilhas|novidades|comunidade)(\/|$)/.test(
+                  pathname,
+                )}
+                icone={<IconeExplorar />}
+              />
               <LinkDoTopo
                 para="/biblioteca"
                 nome="Biblioteca"
@@ -158,27 +168,24 @@ export function Layout() {
                 }
                 icone={<IconeMusica />}
               />
-              {/* No topo, o Perfil (Fase 2) é só o ícone, como as Configurações,
-                para não apertar os links de texto (decisão 0033). */}
-              <LinkDoTopo
+            </nav>
+            {/* O Perfil (Fase 2) e as Configurações são só o ícone, para não
+                apertar os links de texto (decisões 0033 e 0058). */}
+            <div
+              data-no-topo
+              className="-ml-3 flex flex-none max-[760px]:-mr-2.5 max-[760px]:ml-auto"
+            >
+              <AtalhoDoTopo
                 para="/perfil"
                 nome="Perfil"
-                ativo={pathname === '/perfil'}
                 icone={<IconePessoa />}
-                soIcone
               />
-            </nav>
-            <NavLink
-              to="/configuracoes"
-              aria-label="Configurações"
-              title="Configurações"
-              data-no-topo
-              className={({ isActive }) =>
-                `relative -ml-3 inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:-mr-2.5 max-[760px]:ml-auto ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
-              }
-            >
-              <IconeEngrenagem />
-            </NavLink>
+              <AtalhoDoTopo
+                para="/configuracoes"
+                nome="Configurações"
+                icone={<IconeEngrenagem />}
+              />
+            </div>
           </div>
         </header>
         {/* No celular, o espaço no fim deixa a última linha subir acima de
@@ -201,6 +208,30 @@ export function Layout() {
   )
 }
 
+/** O Perfil e as Configurações: só o ícone, no canto do topo. */
+function AtalhoDoTopo({
+  para,
+  nome,
+  icone,
+}: {
+  para: string
+  nome: string
+  icone: ReactNode
+}) {
+  return (
+    <NavLink
+      to={para}
+      aria-label={nome}
+      title={nome}
+      className={({ isActive }) =>
+        `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
+      }
+    >
+      {icone}
+    </NavLink>
+  )
+}
+
 /** Uma tela principal: no topo, o nome; na barra do celular, ícone e nome. */
 function LinkDoTopo({
   para,
@@ -208,15 +239,12 @@ function LinkDoTopo({
   curto = nome,
   ativo,
   icone,
-  soIcone = false,
   className = '',
 }: {
   para: string
   nome: string
-  /** O nome que cabe na barra do celular. */
+  /** O nome que cabe na barra do celular e no topo estreito. */
   curto?: string
-  /** No topo, só o ícone; na barra, igual aos outros. */
-  soIcone?: boolean
   ativo: boolean
   icone: ReactNode
   className?: string
@@ -225,13 +253,14 @@ function LinkDoTopo({
     <Link
       to={para}
       aria-label={nome}
-      title={soIcone ? nome : undefined}
       aria-current={ativo ? 'page' : undefined}
-      className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:min-w-0 max-[760px]:flex-col max-[760px]:gap-1 ${soIcone ? 'min-[760px]:w-11' : 'min-[760px]:px-3'} ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque max-[760px]:after:top-0 max-[760px]:after:bottom-auto' : 'text-tinta-suave'} ${className}`}
+      className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:min-w-0 max-[760px]:flex-col max-[760px]:gap-1 min-[760px]:px-3 ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque max-[760px]:after:top-0 max-[760px]:after:bottom-auto' : 'text-tinta-suave'} ${className}`}
     >
-      <span className={soIcone ? '' : 'min-[760px]:hidden'}>{icone}</span>
-      {!soIcone && <span className="max-[760px]:hidden">{nome}</span>}
-      <span className="text-xs leading-none min-[760px]:hidden">{curto}</span>
+      <span className="min-[760px]:hidden">{icone}</span>
+      <span className="max-[1000px]:hidden">{nome}</span>
+      <span className="min-[1000px]:hidden max-[760px]:text-xs max-[760px]:leading-none">
+        {curto}
+      </span>
     </Link>
   )
 }

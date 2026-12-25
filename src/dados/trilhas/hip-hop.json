@@ -1,0 +1,200 @@
+{
+  "id": "hip-hop",
+  "nome": "Hip-hop",
+  "descricao": "Da colagem de samples do começo dos anos 90 ao rap que hoje domina as paradas.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Hip-hop (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Hip-hop"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "c3733436-fcba-3c08-b082-d548df5c5139",
+      "titulo": "The Low End Theory",
+      "artista": "A Tribe Called Quest",
+      "artistaId": "9689aa5a-4471-4fb4-9721-07cecda0fa9f",
+      "data": "1991",
+      "decada": 1990,
+      "subgenero": "Jazz rap",
+      "porque": "O contrabaixo do jazz encontra a rima calma: o rap mostra que também sabe conversar.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "610fb60f-900a-3c42-ac7d-f6b6aa8035f9",
+      "titulo": "Enter the Wu‐Tang (36 Chambers)",
+      "artista": "Wu‐Tang Clan",
+      "artistaId": "0febdcf7-4e1f-4661-9493-b40427de2c13",
+      "data": "1993",
+      "decada": 1990,
+      "subgenero": "Boom bap",
+      "porque": "Nove vozes, filmes de kung fu e batidas cruas devolvem Nova York ao centro do rap.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "28298e2c-4d70-3eed-a0f5-a3280c662b3d",
+      "titulo": "Illmatic",
+      "artista": "Nas",
+      "artistaId": "cfbc0924-0035-4d6c-8197-f024653af823",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Boom bap",
+      "porque": "Aos 20 anos, Nas descreve o seu bairro com detalhe de escritor, em menos de 40 minutos.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "5afcfeac-118a-35e6-af0d-35ec9003354d",
+      "titulo": "Ready to Die",
+      "artista": "The Notorious B.I.G.",
+      "artistaId": "d5d97b2b-b83b-4976-814a-056d9076c8c3",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Rap de Nova York",
+      "porque": "Biggie conta a rua com humor, medo e uma facilidade rara para rimar.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8691d12c-abd8-385c-b1eb-d841190124f7",
+      "titulo": "The Miseducation of Lauryn Hill",
+      "artista": "Lauryn Hill",
+      "artistaId": "e8414012-4a1c-4ad4-be5e-fc55294e28cc",
+      "data": "1998",
+      "decada": 1990,
+      "subgenero": "Neo soul",
+      "porque": "Rap e canto no mesmo nível, e o primeiro disco de hip-hop a ganhar o Grammy de álbum do ano.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f28e065d-fd56-3929-b0a4-6aa1b4c78bdb",
+      "titulo": "2001",
+      "artista": "Dr. Dre",
+      "artistaId": "5f6ab597-f57a-40da-be9e-adad48708203",
+      "data": "1999",
+      "decada": 1990,
+      "subgenero": "G-funk",
+      "porque": "Dre refina o som da Costa Oeste e define como soaria a produção de rap dos anos seguintes.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b0fa91c8-0996-38f1-ab84-797f58d7c4eb",
+      "titulo": "The Marshall Mathers LP",
+      "artista": "Eminem",
+      "artistaId": "b95ce3ff-3d05-4e87-9e01-c97b66af13d4",
+      "data": "2000",
+      "decada": 2000,
+      "subgenero": "Rap de Detroit",
+      "porque": "Técnica, provocação e a fama como pesadelo, num dos discos de rap de venda mais rápida da história.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "00d2cd53-21c9-3738-b683-56847b7b0040",
+      "titulo": "Stankonia",
+      "artista": "OutKast",
+      "artistaId": "73fdb566-a9b1-494c-9f32-51768ec9fd27",
+      "data": "2000",
+      "decada": 2000,
+      "subgenero": "Rap do sul",
+      "porque": "Atlanta mistura funk, rock e música eletrônica, e o sul passa a ditar o rumo do rap.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8a01217e-6947-3927-a39b-6691104694f1",
+      "titulo": "The College Dropout",
+      "artista": "Kanye West",
+      "artistaId": "164f0d73-1234-4e2c-8743-d77bf2191051",
+      "data": "2004",
+      "decada": 2000,
+      "subgenero": "Rap de Chicago",
+      "porque": "Samples de soul acelerados e um rapper que fala de faculdade, fé e insegurança.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ab570ccb-b06b-3746-8147-4903163ba895",
+      "titulo": "Madvillainy",
+      "artista": "Madvillain",
+      "artistaId": "4e024037-14b7-4aea-99ad-c6ace63b9620",
+      "data": "2004",
+      "decada": 2000,
+      "subgenero": "Rap alternativo",
+      "porque": "MF DOOM e Madlib fazem um quebra-cabeça de faixas curtas, sem refrão, que virou culto.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6b78c33a-64c4-3472-99e9-be45a392acb4",
+      "titulo": "Donuts",
+      "artista": "J Dilla",
+      "artistaId": "cbcbb22c-3a8d-46af-b4ba-09c98f0d7931",
+      "data": "2006",
+      "decada": 2000,
+      "subgenero": "Hip-hop instrumental",
+      "porque": "Batidas que tropeçam de propósito, lançadas três dias antes da morte de Dilla; uma escola de produção.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "5d6e21e1-deb5-428e-bb42-c2a567f3619b",
+      "titulo": "My Beautiful Dark Twisted Fantasy",
+      "artista": "Kanye West",
+      "artistaId": "164f0d73-1234-4e2c-8743-d77bf2191051",
+      "data": "2010",
+      "decada": 2010,
+      "subgenero": "Rap maximalista",
+      "porque": "Tudo em excesso, de corais a guitarras, para falar de ego e de queda.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "499c19c8-0dab-4824-884b-6191d145e95b",
+      "titulo": "good kid, m.A.A.d city",
+      "artista": "Kendrick Lamar",
+      "artistaId": "381086ea-f511-4aba-bdf9-71c753dc5077",
+      "data": "2012",
+      "decada": 2010,
+      "subgenero": "Rap de Compton",
+      "porque": "Um dia na vida de um adolescente de Compton, contado como um filme.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "581d7ac8-8f1d-4d4a-a224-de9c9cd76b39",
+      "titulo": "Run the Jewels 2",
+      "artista": "Run the Jewels",
+      "artistaId": "a80c5dc5-b12e-4667-9f5a-b568961f3839",
+      "data": "2014",
+      "decada": 2010,
+      "subgenero": "Rap alternativo",
+      "porque": "Dois veteranos no auge, com raiva política e humor sobre batidas pesadas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "d9103c72-3807-4378-9ce7-b6f3e8fdd547",
+      "titulo": "To Pimp a Butterfly",
+      "artista": "Kendrick Lamar",
+      "artistaId": "381086ea-f511-4aba-bdf9-71c753dc5077",
+      "data": "2015",
+      "decada": 2010,
+      "subgenero": "Jazz rap",
+      "porque": "Jazz, funk e a história negra dos Estados Unidos num disco que virou trilha de protesto.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "c0704c7d-dc5b-43cd-b372-8056a3bf7bb2",
+      "titulo": "ASTROWORLD",
+      "artista": "Travis Scott",
+      "artistaId": "e4a51f17-a57b-47b1-b37b-f552d0f8e9e6",
+      "data": "2018",
+      "decada": 2010,
+      "subgenero": "Trap",
+      "porque": "O trap como parque de diversões: músicas que mudam de forma no meio do caminho.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0f1b9e07-b38b-4bba-9794-55e0924d7177",
+      "titulo": "IGOR",
+      "artista": "Tyler, The Creator",
+      "artistaId": "f6beac20-5dfe-4d1f-ae02-0b0a740aafd6",
+      "data": "2019",
+      "decada": 2010,
+      "subgenero": "Rap alternativo",
+      "porque": "Um triângulo amoroso cantado, com sintetizadores distorcidos: rap que quase não precisa rimar.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}
