@@ -348,7 +348,7 @@ describe('trocar de modo e parar (história 27, decisão 0021)', () => {
     const usuario = abrir('/jornada')
     await usuario.click(await screen.findByRole('radio', { name: /^Completo/ }))
     expect(
-      await screen.findByText('Modo Completo: a jornada tem 39 discos.'),
+      await screen.findByText('Modo Completo: a jornada tem 56 discos.'),
     ).toBeInTheDocument()
 
     await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))

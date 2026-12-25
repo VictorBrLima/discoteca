@@ -42,6 +42,7 @@ describe('jornada: discos do modo', () => {
     disco('ep', '1996', 'ep'),
     disco('single', '1994', 'single'),
     disco('estudio-1', '1993'),
+    disco('coletanea', '1998', 'coletanea'),
   ]
 
   it('ficam só os tipos do modo, em ordem de lançamento (história 26)', () => {
@@ -55,7 +56,7 @@ describe('jornada: discos do modo', () => {
       }).contados.map((d) => d.id)
 
     expect(ids('essencial')).toEqual(['estudio-1', 'estudio-2'])
-    expect(ids('completo')).toEqual(['estudio-1', 'ao-vivo', 'ep', 'estudio-2'])
+    expect(ids('completo')).toEqual(['estudio-1', 'single', 'ep', 'estudio-2'])
     expect(ids('arqueologo')).toEqual([
       'estudio-1',
       'single',
