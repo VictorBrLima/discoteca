@@ -18,9 +18,8 @@ import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { IconeCadeado } from '../../componentes/icones'
 import { useJornada, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
-import { useBanco } from '../../dados/contextoBanco'
 import {
-  revelarEstudo,
+  useRevelar,
   useDiscosLiberados,
   useEstudoRevelado,
 } from '../../dados/opiniao'
@@ -353,7 +352,7 @@ function EstudoDoArtista({ mbid, artista }: Props) {
 
 function EstudoTrancado({ mbid, nome }: { mbid: string; nome?: string }) {
   const [confirmando, setConfirmando] = useState(false)
-  const banco = useBanco()
+  const revelar = useRevelar()
   const avisar = useAvisar()
   const botao = useRef<HTMLButtonElement>(null)
   return (
@@ -390,7 +389,7 @@ function EstudoTrancado({ mbid, nome }: { mbid: string; nome?: string }) {
           cancelar="Ouvir antes"
           aoConfirmar={async () => {
             try {
-              const desfazer = await revelarEstudo(banco, mbid)
+              const desfazer = await revelar.estudo(mbid)
               avisar({
                 texto: `Estudo de ${nome ?? 'este artista'} revelado.`,
                 desfazer,

@@ -2,6 +2,7 @@
 // país, os lançamentos e o Por vir dos seus artistas e de cada país, as
 // recomendações e os artistas que você segue.
 
+import { useVisitante } from '../../conta/useVisitante'
 import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useId, useState, type ReactNode } from 'react'
@@ -64,6 +65,7 @@ interface AlbumDaLista {
 export function Novidades() {
   useTituloDaPagina('Novidades')
   const banco = useBanco()
+  const visitante = useVisitante()
   const seguidos = useSeguidos()
   const jornadas = useJornadas()
   const queroOuvir = useQueroOuvir()
@@ -100,8 +102,8 @@ export function Novidades() {
         Novidades
       </h1>
       <p className="mt-3 max-w-[60ch] text-tinta-suave">
-        O que está em alta, o que acabou de sair e o que vem por aí, dos seus
-        artistas e de cada país.
+        O que está em alta, o que acabou de sair e o que vem por aí
+        {visitante ? ' em cada país.' : ', dos seus artistas e de cada país.'}
       </p>
       {!lendo && (
         <div className="mt-12 flex flex-col gap-16 max-[760px]:mt-8 max-[760px]:gap-12">
@@ -118,12 +120,16 @@ export function Novidades() {
             referenciasMax={5}
           />
           <SaiaDaCaixa comEscuta={new Set(escutas.map((e) => e.albumId))} />
-          <QuemVoceSegue
-            seguidos={seguidos}
-            sugeridos={jornadas
-              .filter((j) => !seguidos.some((s) => s.artistaId === j.artistaId))
-              .slice(0, 6)}
-          />
+          {!visitante && (
+            <QuemVoceSegue
+              seguidos={seguidos}
+              sugeridos={jornadas
+                .filter(
+                  (j) => !seguidos.some((s) => s.artistaId === j.artistaId),
+                )
+                .slice(0, 6)}
+            />
+          )}
         </div>
       )}
     </div>

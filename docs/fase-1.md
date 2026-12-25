@@ -20,7 +20,7 @@ A Discoteca é o hub de quem gosta de música: um lugar para percorrer a obra de
 - **Biblioteca:** a situação de cada disco (Quero ouvir, Ouvindo, Ouvido, Abandonado) e o ♥ do álbum, em capas ou em lista, com filtros.
 - **Perfil e analytics:** artistas, discos e gêneros favoritos, e sua história em números.
 - **Novidades:** Em alta, Lançamentos e Por vir, globais, por país e dos artistas que você segue, com avisos.
-- **Comunidade interna:** compartilhar resenhas e listas com outras pessoas dentro da Discoteca. A partir da Fase 8 a conta é obrigatória, e quem já usava leva os dados locais junto; publicar na comunidade continua opcional ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)).
+- **Comunidade interna:** compartilhar resenhas e listas com outras pessoas dentro da Discoteca. A partir da Fase 8 a conta é obrigatória para guardar ([0060](decisoes/0060-catalogo-aberto-sem-conta.md)), e quem já usava leva os dados locais junto; publicar na comunidade continua opcional ([0018](decisoes/0018-conta-obrigatoria-na-fase-8.md)).
 - **Spotify:** um toque abre o disco certo, desde a Fase 1. Playlists sincronizadas só na Fase 10, se o Spotify liberar o uso amplo.
 
 ## Roteiro

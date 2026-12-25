@@ -8,7 +8,7 @@ Os dados ficam presos ao navegador em que foram registrados. O celular e o compu
 
 ## Solução
 
-- **Conta obrigatória:** entrar com o Google ou com o e-mail, que traz um link e um código.
+- **Conta obrigatória** (desde a [0060](decisoes/0060-catalogo-aberto-sem-conta.md), só para guardar e para as telas pessoais; o catálogo abre sem ela): entrar com o Google ou com o e-mail, que traz um link e um código.
 - **Sincronização:** o que está no navegador sobe para a conta sem perda, e cada aparelho recebe o que o outro registrou. O app continua funcionando sem internet e sincroniza quando a conexão volta.
 - **Boas-vindas:** três páginas depois do primeiro login, com "Disco por disco" por último.
 - **Os dados continuam da pessoa:** exportar o backup e apagar a conta ficam nas Configurações desde o primeiro dia.
@@ -34,7 +34,7 @@ Os dados ficam presos ao navegador em que foram registrados. O celular e o compu
 
 ## Regras
 
-- **Conta obrigatória:** com o servidor configurado (QA e PRD; no Dev, com o `.env.local`), nada abre sem login. Sem servidor (os testes e o Dev sem `.env.local`), o app fica só com o navegador, como antes. A build do QA e a do PRD falham sem o endereço e a chave do servidor.
+- **Conta obrigatória:** com o servidor configurado (QA e PRD; no Dev, com o `.env.local`), só o catálogo abre sem login ([0060](decisoes/0060-catalogo-aberto-sem-conta.md)). Sem servidor (os testes e o Dev sem `.env.local`), o app fica só com o navegador, como antes. A build do QA e a do PRD falham sem o endereço e a chave do servidor.
 - **Entrar:**
   - Google: sai para o login do Google e volta para a Discoteca.
   - E-mail: o mesmo e-mail traz o link e um código de 6 dígitos; o código aceita espaços.
@@ -55,7 +55,7 @@ Os dados ficam presos ao navegador em que foram registrados. O celular e o compu
 
 ## Telas
 
-- **Entrar** (fora do topo do app, com a faixa do QA):
+- **Entrar** (no lugar de uma tela pessoal, com o topo do app; ou num diálogo sobre o catálogo, [0060](decisoes/0060-catalogo-aberto-sem-conta.md)):
   - o título "Entrar", a frase da conta e a regra dos dados com o cadeado;
   - com registros neste navegador, o aviso de que eles sobem ao entrar;
   - um cartão com "Entrar com o Google", "ou com o e-mail", o campo E-mail e "Receber o código";

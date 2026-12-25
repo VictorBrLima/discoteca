@@ -18,6 +18,7 @@ import {
 import { Sulcos } from '../../componentes/Sulcos'
 import { Voltar } from '../../componentes/Voltar'
 import { useTrilhaLida, type TrilhaLida } from '../../dados/consultasDasTrilhas'
+import { useExigirConta } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { trilhaPeloId } from '../../dados/trilhas/catalogo'
 import { anoDe } from '../../dominio/datas'
@@ -58,9 +59,13 @@ export function Trilha() {
 function useAcoesDaTrilha(trilha: TrilhaDeGenero) {
   const registro = useRegistro()
   const avisar = useAvisar()
+  const exigirConta = useExigirConta()
   const falhou = () => avisar({ texto: 'Não deu para guardar. Tente de novo.' })
   return {
-    comecar: () => void registro.comecarTrilha(trilha.id).catch(falhou),
+    comecar: () => {
+      if (exigirConta('começar a trilha')) return
+      void registro.comecarTrilha(trilha.id).catch(falhou)
+    },
     parar: () =>
       void registro
         .pararTrilha(trilha.id)
@@ -68,13 +73,15 @@ function useAcoesDaTrilha(trilha: TrilhaDeGenero) {
           avisar({ texto: `Trilha ${trilha.nome} parada.`, desfazer }),
         )
         .catch(falhou),
-    esconder: (disco: DiscoDaTrilha) =>
+    esconder: (disco: DiscoDaTrilha) => {
+      if (exigirConta('ajustar a trilha')) return
       void registro
         .esconderDaTrilha(trilha.id, disco.albumId)
         .then((desfazer) =>
           avisar({ texto: `${disco.titulo} saiu da trilha.`, desfazer }),
         )
-        .catch(falhou),
+        .catch(falhou)
+    },
     restaurar: (disco: DiscoDaTrilha) =>
       void registro
         .restaurarNaTrilha(trilha.id, disco.albumId)

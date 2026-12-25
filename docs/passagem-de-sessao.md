@@ -11,7 +11,7 @@ Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histó
 
 ### PRs para o `qa`
 
-Os PRs #78 a #92 já estão em produção. O PR das decisões [0058](decisoes/0058-resenha-sem-limite-explorar-e-volta-do-login.md) (resenha sem limite, Explorar e a volta do login) e [0059](decisoes/0059-vinte-trilhas-novas.md) (trilhas novas) espera "junte ao qa".
+Os PRs #78 a #92 já estão em produção. O PR das decisões [0058](decisoes/0058-resenha-sem-limite-explorar-e-volta-do-login.md) (resenha sem limite, Explorar e a volta do login) e [0059](decisoes/0059-vinte-trilhas-novas.md) (trilhas novas), com a [0060](decisoes/0060-catalogo-aberto-sem-conta.md) (catálogo aberto sem conta), espera "junte ao qa".
 
 ### Issues
 
@@ -41,7 +41,7 @@ Os PRs #78 a #92 já estão em produção. O PR das decisões [0058](decisoes/00
 ## O que falta
 
 1. **Trilhas nacionais:** rodar `node scripts/resolver-trilhas.mjs` numa sessão com acesso a musicbrainz.org e www.wikidata.org, conferir o relatório e pôr cada trilha em `src/dados/trilhas/catalogo.ts`, no grupo "Do Brasil".
-2. **As entregas seguintes** (catálogo aberto sem conta, correções de dados, compartilhar, listas de álbuns, importar notas): na ordem que o usuário aprovar.
+2. **As entregas seguintes** (compartilhar e endereços com prévia, correções de dados, listas de álbuns, importar notas): na ordem que o usuário aprovar.
 3. **Promover `qa → main`** só quando o usuário pedir.
 
 ## Regras de trabalho combinadas com o usuário

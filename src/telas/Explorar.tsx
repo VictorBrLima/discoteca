@@ -5,6 +5,7 @@
 import { Link } from 'react-router'
 import { LINK } from '../componentes/estilos'
 import { IconeSeta } from '../componentes/icones'
+import { useVisitante } from '../conta/useVisitante'
 import { useTrilhasLidas } from '../dados/consultasDasTrilhas'
 import { TRILHAS } from '../dados/trilhas/catalogo'
 import { useTituloDaPagina } from '../tituloDaPagina'
@@ -18,6 +19,7 @@ export function Explorar() {
   useTituloDaPagina('Explorar')
   const lidas = useTrilhasLidas(TRILHAS)
   const comunidade = useServicoDaComunidade()
+  const visitante = useVisitante()
   return (
     <div>
       <h1
@@ -36,7 +38,11 @@ export function Explorar() {
         <Porta
           para="/novidades"
           nome="Novidades"
-          texto="O que está em alta, os lançamentos dos seus artistas e o que vem por aí."
+          texto={
+            visitante
+              ? 'O que está em alta, os lançamentos de cada país e o que vem por aí.'
+              : 'O que está em alta, os lançamentos dos seus artistas e o que vem por aí.'
+          }
         />
         {comunidade !== null && (
           <Porta

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
+import { useVisitante } from '../conta/useVisitante'
 import { useBanco } from '../dados/contextoBanco'
 import { useLembreteDeBackup } from '../dados/useLembreteDeBackup'
 import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
@@ -54,6 +55,7 @@ export function Inicio() {
   const seguidos = useSeguidos()
   const lembrar = useLembreteDeBackup()
   const banco = useBanco()
+  const visitante = useVisitante()
   const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
   const focoNoProvisorio = useRef(false)
   const [buscando, setBuscando] = useState(false)
@@ -98,6 +100,18 @@ export function Inicio() {
   const lembrete = lembrar && <LembreteDeBackup />
   // Sem nada registrado, o ritual explicado; na Fase 8, a última página das
   // boas-vindas depois do cadastro (decisão 0032).
+  // Sem conta, a mesma apresentação (decisão 0060).
+  if (visitante)
+    return (
+      <DiscoPorDisco>
+        <div className="mt-12">
+          <TrilhasNoInicio />
+        </div>
+        <p className="mt-10 text-tinta-suave">
+          O que está em alta e o que acabou de sair: <LinkDasNovidades />
+        </p>
+      </DiscoPorDisco>
+    )
   if (escutas.length === 0 && jornadas.length === 0)
     return (
       <>

@@ -19,6 +19,7 @@ import type { ArtistaConhecido } from '../../dados/conhecidos'
 import { useNomeDoArtista } from '../../dados/consultasDoNome'
 import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { useSegue } from '../../dados/consultasDosSeguidos'
+import { useExigirConta } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { useCaminho } from '../../componentes/caminho'
 import type { DiscoDaDiscografia } from '../../dominio/jornada'
@@ -350,6 +351,7 @@ function SeuRegistro({
   const registro = useRegistro()
   const avisar = useAvisar()
   const segue = useSegue(mbid)
+  const exigirConta = useExigirConta()
   // Quem está na jornada já conhece o artista (decisão 0053). Se já estava
   // marcado, o botão fica até sair da página: dá para desmarcar e voltar atrás.
   const [estavaMarcado, setEstavaMarcado] = useState(false)
@@ -359,12 +361,14 @@ function SeuRegistro({
   const podeQuerer = estavaMarcado || !comJornada
 
   function alternar() {
+    if (exigirConta('guardar quem você quer conhecer')) return
     registro
       .alternarArtistaQueroOuvir(mbid, nome)
       .catch(() => avisar({ texto: 'Não deu para guardar. Tente de novo.' }))
   }
 
   function seguir() {
+    if (exigirConta(`seguir ${nome}`)) return
     registro
       .alternarSeguir(mbid, nome)
       .then(({ seguindo, desfazer }) =>

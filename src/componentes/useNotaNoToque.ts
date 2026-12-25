@@ -4,6 +4,7 @@
 // desfeito, a tela volta ao que o banco tem, e não a um valor lembrado.
 
 import { useEffect, useRef, useState } from 'react'
+import { useExigirConta } from '../conta/useVisitante'
 import type { Nota } from '../dados/banco'
 import type { Desfazer } from '../dados/registro'
 import { textoDaNota } from '../dominio/registro'
@@ -24,6 +25,7 @@ export function useNotaNoToque({
   aoSalvar,
 }: EntradaDaNota) {
   const avisar = useAvisar()
+  const exigirConta = useExigirConta()
   // O valor muda no toque, antes de o banco responder.
   const [valor, setValor] = useState(nota)
   const [gravando, setGravando] = useState(0)
@@ -57,6 +59,7 @@ export function useNotaNoToque({
   }
 
   async function mudar(nova: Nota | undefined) {
+    if (exigirConta('guardar sua nota')) return
     const daVez = desfazeres.current
     setValor(nova)
     setGravando((n) => n + 1)

@@ -2107,3 +2107,56 @@ describe('Comunidade no álbum (Fase 9)', () => {
     ).toHaveAttribute('aria-pressed', 'true')
   })
 })
+
+describe('Álbum sem conta (decisão 0060)', () => {
+  const vazias = async () =>
+    (await Promise.all(banco.tables.map((t) => t.count()))).every(
+      (quantos) => quantos === 0,
+    )
+
+  it('mostra o disco; ♥, situação, nota e listas pedem a conta', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`, contaFalsa().servico)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
+    ).toBeInTheDocument()
+
+    const pede = async (botao: RegExp | string, para: string) => {
+      const [alvo] = await screen.findAllByRole('button', { name: botao })
+      await usuario.click(alvo!)
+      expect(
+        await screen.findByRole('dialog', {
+          name: `Crie a conta para ${para}`,
+        }),
+      ).toBeInTheDocument()
+      await usuario.click(screen.getByRole('button', { name: 'Agora não' }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+    }
+    await pede('Favoritar o álbum OK Computer', 'guardar seus favoritos')
+    await pede('Registrar escuta', 'registrar sua escuta')
+    await pede(/^Nota e anotação de Airbag/, 'anotar suas faixas')
+    await pede(/^Listas de Airbag/, 'montar suas listas')
+    expect(await vazias()).toBe(true)
+  })
+
+  it('Revelar agora vale na visita, sem guardar no navegador', async () => {
+    const usuario = abrirApp(
+      `#/album/${OK_COMPUTER}?aba=critica`,
+      contaFalsa().servico,
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Revelar agora' }),
+    )
+    await usuario.click(await screen.findByRole('button', { name: 'Revelar' }))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Revelar agora' }),
+      ).toBeNull(),
+    )
+    expect(await vazias()).toBe(true)
+    // O Desfazer tranca de novo.
+    await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
+    expect(
+      await screen.findByRole('button', { name: 'Revelar agora' }),
+    ).toBeInTheDocument()
+  })
+})

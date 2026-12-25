@@ -15,6 +15,7 @@ import {
 } from '../../componentes/RegistrarEscuta'
 import { useJornada, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
+import { useExigirConta } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe } from '../../dominio/datas'
 import type { DiscoDoArtista } from '../../dominio/discografia'
@@ -235,6 +236,7 @@ function ComecarJornada({
   const doModo = modo ? discosDoModo(discos, modo, hoje) : []
   const doUsuario = useRegistroDosDiscos(doModo.map((d) => d.id))
   const [marcando, setMarcando] = useState(false)
+  const exigirConta = useExigirConta()
   if (!modo) return null
   const naoOuvidos = doModo.filter(
     (d) => doUsuario?.get(d.id)?.situacao !== 'ouvido',
@@ -268,7 +270,9 @@ function ComecarJornada({
       <div className="mt-5 flex flex-wrap gap-3">
         <button
           type="button"
-          onClick={() => void comecar(modo)}
+          onClick={() => {
+            if (!exigirConta('começar a jornada')) void comecar(modo)
+          }}
           className={PRIMARIO}
         >
           Começar jornada
@@ -276,7 +280,9 @@ function ComecarJornada({
         {doUsuario && naoOuvidos.length > 0 && (
           <button
             type="button"
-            onClick={() => setMarcando(true)}
+            onClick={() => {
+              if (!exigirConta('marcar o que você já ouviu')) setMarcando(true)
+            }}
             className={SECUNDARIO}
           >
             Já conheço alguns
