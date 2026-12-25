@@ -147,6 +147,68 @@
   }
 }
 
+/* A espera (decisão 0055): entra depois de meio segundo. */
+@theme {
+  --animate-chegada: chegada 0.35s var(--ease-saida) 0.5s backwards;
+
+  @keyframes chegada {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* O LP vai de uma capa à outra, para no meio e gira o caminho todo. */
+.lp-viaja {
+  animation: lp-viaja 3.4s ease-in-out infinite alternate;
+  /* Parado, para quem pede menos movimento. */
+  transform: translate(116px, 38px);
+}
+.lp-gira {
+  animation: lp-gira 3.4s linear infinite;
+}
+@keyframes lp-viaja {
+  0%,
+  8% {
+    transform: translate(38px, 38px);
+  }
+  38%,
+  62% {
+    transform: translate(116px, 38px);
+  }
+  92%,
+  100% {
+    transform: translate(194px, 38px);
+  }
+}
+@keyframes lp-gira {
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+/* O campo que ainda está chegando: um degradê passa da esquerda à direita. */
+@utility esqueleto {
+  animation: esqueleto 1.5s linear infinite;
+  background: linear-gradient(
+      100deg,
+      transparent 35%,
+      color-mix(in oklab, var(--tinta) 16%, transparent) 50%,
+      transparent 65%
+    )
+    var(--superficie-elevada);
+  background-size: 250% 100%;
+  border-radius: 3px;
+}
+@keyframes esqueleto {
+  from {
+    background-position-x: 125%;
+  }
+  to {
+    background-position-x: -25%;
+  }
+}
+
 /* Contêiner do app: 1440px, com margem lateral que cresce com a tela. */
 @utility conteudo {
   margin-inline: auto;

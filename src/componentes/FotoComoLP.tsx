@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { enderecoDaFoto } from './busca/resultados'
+import { Esqueleto } from './Esqueleto'
 import { Iniciais } from './Iniciais'
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
   foto?: string
   /** Largura do maior tamanho em que o LP aparece, para pedir a foto certa. */
   largura: number
+  /** Ainda não se sabe a foto: o degradê no lugar dela. */
+  carregando?: boolean
 }
 
 /**
@@ -15,7 +18,7 @@ interface Props {
  * os sulcos só na borda e a foto no resto, sem furo, que cairia no rosto
  * (decisão 0046).
  */
-export function FotoComoLP({ nome, foto, largura }: Props) {
+export function FotoComoLP({ nome, foto, largura, carregando }: Props) {
   const [falhou, setFalhou] = useState(false)
 
   return (
@@ -26,7 +29,9 @@ export function FotoComoLP({ nome, foto, largura }: Props) {
           'repeating-radial-gradient(circle at center, #100e0b 0 1.5px, #29241d 1.5px 2.6px)',
       }}
     >
-      {foto && !falhou ? (
+      {carregando ? (
+        <Esqueleto className="size-full rounded-full" />
+      ) : foto && !falhou ? (
         <img
           src={enderecoDaFoto(foto, largura * 2)}
           alt={`Foto de ${nome}`}

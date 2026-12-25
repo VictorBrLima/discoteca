@@ -191,6 +191,10 @@ describe('página do álbum', () => {
         'https://musicbrainz.org/ws/2/release-group/:id',
         () => new HttpResponse(null, { status: 503 }),
       ),
+      http.get(
+        'https://musicbrainz.org/ws/2/release',
+        () => new HttpResponse(null, { status: 503 }),
+      ),
     )
     await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
     abrirApp(`#/album/${OK_COMPUTER}`)
@@ -265,6 +269,44 @@ describe('cabeçalho do álbum (história 33)', () => {
     expect(
       await screen.findByRole('link', { name: 'Voltar para Radiohead' }),
     ).toBeInTheDocument()
+  })
+
+  it('um disco já conhecido abre sem esperar o MusicBrainz (0055)', async () => {
+    await banco.jornadas.put({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      inicio: '2026-12-01',
+      discos: [
+        {
+          id: OK_COMPUTER,
+          titulo: 'OK Computer',
+          data: '1997-05-21',
+          tipo: 'estudio',
+        },
+      ],
+      criadoEm: '2026-12-01T10:00:00.000Z',
+      alteradoEm: '2026-12-01T10:00:00.000Z',
+    })
+    // O disco nunca responde; as edições e as faixas, sim.
+    servidor.use(
+      http.get(
+        'https://musicbrainz.org/ws/2/release-group/:id',
+        () => new Promise<never>(() => {}),
+      ),
+    )
+    abrirApp(`#/album/${OK_COMPUTER}`)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText('Sua opinião de agora', { exact: false }),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('Paranoid Android')).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'OK Computer' }),
+    ).toHaveTextContent('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas')
   })
 
   it('quem entra direto volta ao artista, a tela de cima', async () => {

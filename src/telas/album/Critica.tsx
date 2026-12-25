@@ -3,6 +3,7 @@
 
 import { useRef, useState } from 'react'
 import { ErroApi } from '../../api'
+import { EsqueletoDeTexto } from '../../componentes/Esqueleto'
 import { useAvisar } from '../../componentes/avisos'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Confirmar } from '../../componentes/Confirmar'
@@ -36,11 +37,7 @@ export function Critica({
     )
   // As duas juntas: a linha do público não entra depois, empurrando o resto.
   if (!critica.data || publico.isPending)
-    return (
-      <p role="status" className="text-tinta-suave">
-        Buscando a crítica…
-      </p>
-    )
+    return <EsqueletoDeTexto texto="Buscando a crítica…" />
 
   const { media, quantasNaMedia, fontes, premios } = critica.data
   return (

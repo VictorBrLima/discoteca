@@ -4,6 +4,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { BOTAO_SECUNDARIO, CAMPO } from '../../componentes/estilos'
 import { Vazio } from '../../componentes/Vazio'
 import { useTituloDaPagina } from '../../tituloDaPagina'
@@ -67,7 +68,7 @@ function Timeline() {
         De quem você segue
       </h2>
       {feed.isPending ? (
-        <p className="mt-4 text-tinta-suave">Carregando…</p>
+        <EscolhendoODisco texto="Carregando…" className="py-8" />
       ) : feed.isError ? (
         <p className="mt-4 text-tinta-suave">
           Não deu para carregar a comunidade. Confira a conexão e volte aqui.

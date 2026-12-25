@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
@@ -174,9 +175,7 @@ function SemJornada({ mbid, nome, titulo }: Props & { titulo: RefDoTitulo }) {
     return (
       <section aria-labelledby="jornada-titulo">
         <TituloDaJornada titulo={titulo}>Comece a jornada</TituloDaJornada>
-        <p role="status" className="mt-2 text-tinta-suave">
-          Carregando os discos…
-        </p>
+        <EscolhendoODisco texto="Carregando os discos…" className="py-10" />
       </section>
     )
   if (consulta.data.discos.length === 0)

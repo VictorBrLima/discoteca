@@ -5,6 +5,7 @@ import {
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
 import type { RetratoDeAlbum } from '../../dados/banco'
+import { useAdiantarDiscos } from '../../componentes/useAdiantarDiscos'
 import { useJornada } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
@@ -64,6 +65,12 @@ export function RegistroDoAlbum({
     acabouDeOuvir.current = false
     abrirCritica()
   }, [aberta, jaOuviu, abrirCritica])
+
+  // Os próximos da jornada abrem na hora (decisão 0055).
+  const { proximo, seguinte } = jornada ?? {}
+  useAdiantarDiscos(
+    [proximo, seguinte].flatMap((d) => (d && d.id !== albumId ? [d] : [])),
+  )
 
   // Sem as duas leituras, a coluna entraria depois e empurraria o resto.
   if (jornada === undefined || !doUsuario) return null
@@ -133,7 +140,9 @@ export function RegistroDoAlbum({
       </div>
       {aberta && (
         <RegistrarEscuta
-          aberto={aberta}
+          // O retrato de agora: o diálogo pode ter aberto antes de o disco
+          // chegar do MusicBrainz.
+          aberto={{ ...aberta, retrato }}
           aoRegistrar={() => {
             if (aberta.modo !== 'registrar') return
             // Num disco da jornada, a vez é do próximo disco (decisão 0051).

@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
 import { Carrossel } from '../componentes/Carrossel'
 import { IconeSeta } from '../componentes/icones'
+import { useAdiantarDiscos } from '../componentes/useAdiantarDiscos'
 import { OuvirNoSpotify } from '../componentes/OuvirNoSpotify'
 import type { JornadaLida } from '../dados/consultasDaJornada'
 import { anoDe } from '../dominio/datas'
@@ -22,6 +23,8 @@ export function ContinueSuaJornada({
 }: {
   jornadas: readonly JornadaEmAndamento[]
 }) {
+  // O próximo de cada jornada abre na hora (decisão 0055).
+  useAdiantarDiscos(jornadas.map((j) => j.proximo))
   return (
     <section aria-labelledby="inicio-titulo" className="@container">
       <h1

@@ -2,6 +2,7 @@
 // com as faixas, cada uma levando ao álbum, ou a resenha com o disco.
 
 import { useParams } from 'react-router'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Vazio } from '../../componentes/Vazio'
 import { Voltar } from '../../componentes/Voltar'
@@ -34,7 +35,8 @@ export function Publicada() {
         texto="Entre com a sua conta para ver o que as pessoas publicam."
       />
     )
-  if (isPending) return <p className="text-tinta-suave">Carregando…</p>
+  if (isPending)
+    return <EscolhendoODisco texto="Carregando…" className="py-8" />
   if (isError)
     return (
       <p className="text-tinta-suave">

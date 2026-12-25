@@ -23,7 +23,9 @@ Correções da [crítica de design](https://claude.ai/artifact/AzGwp1KpzmkZsZFr1
 
 1. **O ritual** (F1, F5 e F6): próximo disco depois da escuta, prêmios trancados na Carreira e discos já conhecidos ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)). No `qa` (PR #88).
 2. **A organização** (F2, F3 e F4): cabeçalho no celular, Álbum sem repetição e a ordem da aba Jornada ([0052](decisoes/0052-artista-album-e-jornada-sem-repeticao.md)). No `qa` (PR #89).
-3. **O restante** (F7 a F27) ([0053](decisoes/0053-ajustes-finais-da-critica-de-design.md)). O usuário já pediu para juntar ao `qa`, com o CI verde.
+3. **O restante** (F7 a F27) ([0053](decisoes/0053-ajustes-finais-da-critica-de-design.md)). No `qa` (PR #90).
+
+Depois, dos testes do usuário no QA: o LP do artista em janelas médias e o respiro das notas ([0054](decisoes/0054-lp-e-respiro-do-cabecalho-do-artista.md)); abrir na hora, adiantar os discos e as telas de carregamento ([0055](decisoes/0055-abrir-na-hora-e-carregamento.md)). Espera "junte ao qa".
 
 ### Issues
 

@@ -7,6 +7,7 @@ import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
+import { EsqueletoDeLinhas } from '../../componentes/Esqueleto'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
@@ -83,11 +84,15 @@ function Secao({
   )
 }
 
+/** São três na aba: linhas, e não três discos girando ao mesmo tempo. */
 function Carregando({ texto }: { texto: string }) {
   return (
-    <p role="status" className="text-tinta-suave">
-      {texto}
-    </p>
+    <>
+      <p role="status" className="sr-only">
+        {texto}
+      </p>
+      <EsqueletoDeLinhas quantas={3} />
+    </>
   )
 }
 

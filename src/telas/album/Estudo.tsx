@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
 import { ErroApi } from '../../api'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { Artigo, type SecaoDoArtigo } from '../../componentes/Artigo'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
@@ -90,11 +91,7 @@ function Conteudo({ id, titulo }: { id: string; titulo: string }) {
       />
     )
   if (consulta.data === undefined)
-    return (
-      <p role="status" className="text-tinta-suave">
-        Buscando o estudo…
-      </p>
-    )
+    return <EscolhendoODisco texto="Buscando o estudo…" className="py-8" />
   if (consulta.data === null)
     return (
       <p className="text-tinta-suave">

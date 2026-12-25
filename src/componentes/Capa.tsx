@@ -47,6 +47,15 @@ export function Capa({
       fetchPriority={grande ? 'high' : undefined}
       decoding="async"
       onError={() => setFalhou(true)}
+      // A pequena, que a tela de antes já baixou, fica atrás até a grande vir.
+      style={
+        grande
+          ? {
+              backgroundImage: `url("${enderecoDaCapa(releaseGroup, 250)}")`,
+              backgroundSize: 'cover',
+            }
+          : undefined
+      }
       className={`aspect-square flex-none rounded-[2px] bg-superficie-elevada object-cover ${className}`}
     />
   )

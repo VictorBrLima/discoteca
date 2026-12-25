@@ -15,6 +15,8 @@ import { ErroApi } from '../../api'
 import { AnotacaoDaFaixa } from '../../componentes/AnotacaoDaFaixa'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { EsqueletoDeFaixas } from '../../componentes/Esqueleto'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
 import { LINK } from '../../componentes/estilos'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
@@ -33,6 +35,7 @@ import {
   useFavoritasDasFaixas,
 } from '../../dados/consultasDoAlbum'
 import type { FaixaParaGuardar } from '../../dados/registro'
+import { contarFaixas } from '../../dominio/edicoes'
 import {
   duracaoDaEdicao,
   faixasDaEdicao,
@@ -141,9 +144,20 @@ export function Faixas({
           grande={grande}
         />
       ) : (
-        <p role="status" className="text-tinta-suave">
-          Carregando as faixas…
-        </p>
+        <div className="relative border-y border-linha">
+          <EsqueletoDeFaixas
+            // Pelo menos cinco: a cena da espera cabe em cima delas.
+            quantas={Math.max(
+              5,
+              Math.min((exibida && contarFaixas(exibida.edicao)) || 10, 10),
+            )}
+            grande={grande}
+          />
+          <EscolhendoODisco
+            texto="Carregando as faixas…"
+            className="absolute inset-x-0 top-14 mx-auto w-fit rounded-md bg-fundo px-6 py-5"
+          />
+        </div>
       )}
     </section>
   )

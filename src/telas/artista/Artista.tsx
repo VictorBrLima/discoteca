@@ -2,17 +2,20 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { ErroApi } from '../../api'
-import type { ArtistaMB } from '../../api/musicbrainz'
+import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { Esqueleto } from '../../componentes/Esqueleto'
 import { FotoComoLP } from '../../componentes/FotoComoLP'
 import { IconeAbrir, IconeMais, IconeVisto } from '../../componentes/icones'
 import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { metaDoArtista } from '../../componentes/metaDoArtista'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { TelaSemResposta } from '../../componentes/TelaSemResposta'
+import { useArtistaConhecido } from '../../componentes/useConhecido'
 import { Voltar } from '../../componentes/Voltar'
 import { useJornada } from '../../dados/consultasDaJornada'
+import type { ArtistaConhecido } from '../../dados/conhecidos'
 import { useNomeDoArtista } from '../../dados/consultasDoNome'
 import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { useSegue } from '../../dados/consultasDosSeguidos'
@@ -32,7 +35,7 @@ import { useDiscografia } from './useDiscografia'
 import { VisaoGeral } from './VisaoGeral'
 
 /** Maior tamanho do LP no cabeçalho (DESIGN.md, Cabeçalho em faixa). */
-const LARGURA_DO_LP = 320
+const LARGURA_DO_LP = 356
 
 // Página do artista (F1-6, decisão 0017): cabeçalho na faixa cobalto, com
 // Voltar, o LP, o nome e as abas; abaixo, o painel da aba aberta.
@@ -58,7 +61,10 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
     queryKey: ['artista', mbid],
     queryFn: ({ signal }) => musicbrainz.artista(mbid, { signal }),
   })
-  const artista = consulta.data?.dado
+  const lido = consulta.data?.dado
+  // O nome que a Discoteca já sabe abre a página na hora (decisão 0055).
+  const conhecido = useArtistaConhecido(mbid)
+  const artista = lido ?? conhecido ?? undefined
   const naoExiste =
     consulta.error instanceof ErroApi && consulta.error.status === 404
   useTituloDaPagina(naoExiste ? 'Artista não encontrado' : artista?.name)
@@ -73,7 +79,7 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
       </div>
     )
 
-  if (consulta.error instanceof ErroApi)
+  if (consulta.error instanceof ErroApi && !artista)
     return (
       <ArtistaSemResposta
         mbid={mbid}
@@ -82,9 +88,23 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
       />
     )
 
+  // Com o nome já na tela, a falha fica no lugar do que veio a faltar.
+  const aviso = consulta.error instanceof ErroApi && !lido && (
+    <AvisoErro
+      erro={consulta.error}
+      temDado={false}
+      aoTentarDeNovo={() => void consulta.refetch()}
+    />
+  )
+
   return (
     <>
-      <CabecalhoDoArtista mbid={mbid} artista={artista} aba={aba} />
+      <CabecalhoDoArtista
+        mbid={mbid}
+        artista={artista}
+        completo={!consulta.isPending}
+        aba={aba}
+      />
       <div className="conteudo pt-10 max-[760px]:pt-6">
         {ABAS.map(({ id }) => (
           <div
@@ -97,7 +117,12 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
             className="outline-offset-4"
           >
             {id === aba && id === 'visao-geral' && (
-              <VisaoGeral mbid={mbid} artista={artista} />
+              <VisaoGeral
+                mbid={mbid}
+                nome={artista?.name}
+                artista={lido}
+                aviso={aviso}
+              />
             )}
             {id === aba && id === 'discografia' && (
               <Discografia mbid={mbid} nome={artista?.name} />
@@ -105,12 +130,12 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
             {id === aba && id === 'jornada' && (
               <Jornada mbid={mbid} nome={artista?.name} />
             )}
-            {id === aba && id === 'carreira' && (
-              <Carreira mbid={mbid} artista={artista} />
-            )}
-            {id === aba && id === 'biografia' && (
-              <Biografia mbid={mbid} artista={artista} />
-            )}
+            {id === aba &&
+              id === 'carreira' &&
+              (aviso || <Carreira mbid={mbid} artista={lido} />)}
+            {id === aba &&
+              id === 'biografia' &&
+              (aviso || <Biografia mbid={mbid} artista={lido} />)}
           </div>
         ))}
       </div>
@@ -141,12 +166,19 @@ function ArtistaSemResposta({
 
 interface PropsDoCabecalho {
   mbid: string
-  artista?: ArtistaMB
+  artista?: ArtistaConhecido
+  /** O MusicBrainz já respondeu: o que falta não vem mais. */
+  completo: boolean
   aba: Aba
 }
 
 /** Cabeçalho em faixa do DESIGN.md: Voltar, o LP, o nome e as abas. */
-function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
+function CabecalhoDoArtista({
+  mbid,
+  artista,
+  completo,
+  aba,
+}: PropsDoCabecalho) {
   const { wikidata } = useFontesDaBusca()
   const fotos = useQuery({
     queryKey: ['foto-do-artista', mbid],
@@ -156,14 +188,16 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
   })
   const foto = fotos.data?.dado.get(mbid)
   // A do MusicBrainz vem em inglês; sem uma em português, a linha some.
-  const descricao = useQuery({
+  const lida = useQuery({
     queryKey: ['descricao-do-artista', mbid],
     queryFn: ({ signal }) => wikidata.descricaoDoArtista(mbid, { signal }),
     retry: false,
-  }).data?.dado
+  })
+  const descricao = lida.data?.dado
   const meta = artista ? metaDoArtista(artista.country, artista.type) : ''
   // A mesma consulta da Visão geral e da Discografia: nenhum pedido a mais.
-  const discos = useDiscografia(mbid).data?.discos
+  const discografia = useDiscografia(mbid)
+  const discos = discografia.data?.discos
   const estudio = discos?.filter((d) => d.tipo === 'estudio')
   const jornada = useJornada(mbid)
   const registro = useRegistro()
@@ -191,7 +225,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
       }
     >
       <div
-        className={`relative conteudo grid items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'min-[1181px]:grid-rows-[auto_auto_auto_1fr] grid-cols-[320px_minmax(0,1fr)_260px] max-[1340px]:grid-cols-[320px_minmax(0,1fr)_240px] max-[1340px]:gap-x-8 max-[1180px]:grid-cols-[320px_minmax(0,1fr)]' : 'grid-cols-[320px_minmax(0,1fr)]'} max-[1000px]:grid-cols-[200px_minmax(0,1fr)] ${curta ? 'max-[760px]:grid-cols-[40px_48px_minmax(0,1fr)_40px] max-[760px]:items-center max-[760px]:gap-x-3 max-[760px]:gap-y-1 max-[340px]:grid-cols-[40px_minmax(0,1fr)_40px]' : 'max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]'}`}
+        className={`relative conteudo grid items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'min-[1181px]:grid-rows-[auto_auto_auto_1fr] grid-cols-[336px_minmax(0,1fr)_260px] max-[1340px]:grid-cols-[326px_minmax(0,1fr)_240px] max-[1340px]:gap-x-8 max-[1180px]:grid-cols-[336px_minmax(0,1fr)]' : 'grid-cols-[336px_minmax(0,1fr)]'} max-[1000px]:grid-cols-[320px_minmax(0,1fr)] max-[1000px]:gap-x-8 min-[760px]:max-[880px]:has-[[data-duas-linhas]]:grid-cols-[356px_minmax(0,1fr)] ${curta ? 'max-[760px]:grid-cols-[40px_48px_minmax(0,1fr)_40px] max-[760px]:items-center max-[760px]:gap-x-3 max-[760px]:gap-y-1 max-[340px]:grid-cols-[40px_minmax(0,1fr)_40px]' : 'max-[760px]:gap-x-5 max-[760px]:grid-cols-[298px_minmax(0,1fr)] min-[690px]:max-[760px]:has-[[data-duas-linhas]]:grid-cols-[324px_minmax(0,1fr)] max-[690px]:gap-x-4 max-[690px]:gap-y-5 max-[690px]:grid-cols-[clamp(120px,34vw,156px)_minmax(0,1fr)] max-[340px]:grid-cols-[80px_minmax(0,1fr)]'}`}
       >
         <div
           className={`col-span-full ${curta ? 'max-[760px]:col-span-1' : ''}`}
@@ -213,15 +247,17 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
             />
           </button>
         )}
-        {/* No computador, o LP vai do topo do nome à base das notas (decisão
-            0049); no celular, o registro desce para uma linha própria. */}
+        {/* O LP vai do topo do nome à base das notas (decisões 0049 e 0054);
+            até 690px, o registro desce para uma linha própria, e ele acompanha
+            só o texto. */}
         <div
-          className={`row-span-2 max-[760px]:row-span-1 ${curta ? 'max-[340px]:hidden' : ''}`}
+          className={`row-span-2 ${curta ? 'max-[760px]:row-span-1 max-[340px]:hidden' : 'max-[690px]:row-span-1'}`}
         >
           <FotoComoLP
             nome={artista?.name ?? ''}
             foto={foto}
             largura={LARGURA_DO_LP}
+            carregando={!artista || fotos.isPending}
           />
         </div>
         <div className="min-w-0">
@@ -230,16 +266,30 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
             tabIndex={-1}
             className={`${artista ? 'tipo-display' : 'tipo-display-compacto'} -mt-[0.03em] -ml-[0.03em] break-words outline-none ${curta ? 'max-[760px]:m-0 max-[760px]:text-[2.1rem]' : ''} ${artista ? '' : 'text-tinta-suave'}`}
           >
-            {artista?.name ?? 'Carregando…'}
+            {artista?.name ?? (
+              <>
+                <span className="sr-only">Carregando…</span>
+                <Esqueleto className="h-[0.9em] w-4/5 max-w-[5em]" />
+              </>
+            )}
           </h1>
+          {lida.isPending && (
+            <Esqueleto className={`mt-4 h-5 w-4/5 max-w-60 ${some}`} />
+          )}
           {descricao && (
             <p className={`mt-3 tipo-titulo text-tinta-suave ${some}`}>
               {descricao}
             </p>
           )}
+          {!meta && !completo && (
+            <Esqueleto className={`mt-4 h-4 w-2/5 max-w-36 ${some}`} />
+          )}
           {meta && <p className={`mt-3 text-tinta-suave ${some}`}>{meta}</p>}
+          {discografia.isPending && (
+            <Esqueleto className={`mt-3 h-4 w-3/4 max-w-56 ${some}`} />
+          )}
           {estudio && estudio.length > 0 && (
-            <p className={`mt-1 text-tinta-suave ${some}`}>
+            <p className={`mt-1.5 text-tinta-suave ${some}`}>
               {resumoDosDiscos(estudio)}
             </p>
           )}
@@ -320,13 +370,16 @@ function SeuRegistro({
 
   return (
     <div
-      className={`col-start-2 mt-1 flex flex-wrap items-stretch gap-3 min-[1001px]:self-end max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0 ${className}`}
+      // Com as três barras e pouca largura, os botões vão para a linha de
+      // baixo, e o LP cresce junto.
+      data-duas-linhas={doUsuario.comparaveis.length > 0 || undefined}
+      className={`col-start-2 mt-1 flex flex-wrap items-stretch gap-3 self-end max-[760px]:mt-0 max-[690px]:col-span-full max-[690px]:self-auto ${className}`}
     >
       <NotasDoArtista registro={doUsuario} />
       <div
         // Os dois botões têm a mesma largura e, juntos, a altura das notas;
         // um só fica do tamanho normal, na base delas.
-        className={`flex gap-2 ${doUsuario.media === null || !podeQuerer ? 'flex-wrap self-end' : `flex-col *:flex-1 ${doUsuario.comparaveis.length > 0 ? 'max-[1000px]:flex-row max-[1000px]:flex-wrap max-[1000px]:*:flex-none' : ''}`}`}
+        className={`flex gap-2 ${doUsuario.media === null || !podeQuerer ? 'flex-wrap self-end' : `flex-col *:flex-1 ${doUsuario.comparaveis.length > 0 ? 'max-[880px]:flex-row max-[880px]:flex-wrap max-[880px]:*:flex-none' : ''}`}`}
       >
         {/* O nome já diz o estado: sem aria-pressed, que o diria de novo. */}
         <button

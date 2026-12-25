@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { EsqueletoDeLinhas } from '../../componentes/Esqueleto'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Capa } from '../../componentes/Capa'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
@@ -89,9 +91,10 @@ export function Discografia({ mbid, nome }: Props) {
 
   if (!consulta.data)
     return (
-      <p role="status" className="text-tinta-suave">
-        Carregando a discografia…
-      </p>
+      <div className="grid gap-10">
+        <EscolhendoODisco texto="Carregando a discografia…" />
+        <EsqueletoDeLinhas quantas={5} />
+      </div>
     )
 
   const { discos, total } = consulta.data
