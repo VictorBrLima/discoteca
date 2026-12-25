@@ -11,5 +11,5 @@ Data: 25/12/2026. Achado do usuário no QA: Língua Franca (Capicua, Emicida, Ra
 
 ## Limites
 
-- A nota de um disco de vários artistas continua na média de um só: o primeiro do crédito ou aquele em cuja página ela foi dada.
+- A nota conta na média de cada artista em cuja jornada o disco aparece: [0057](0057-disco-de-varios-na-media-de-cada-um.md).
 - “Na época” continua com a formação e o disco anterior do primeiro do crédito.

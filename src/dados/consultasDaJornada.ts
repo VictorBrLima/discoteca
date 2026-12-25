@@ -22,6 +22,8 @@ export interface JornadaLida extends ProgressoDaJornada<DiscoDaDiscografia> {
   artistaId: string
   nome: string
   modo: ModoDaJornada
+  /** A lista guardada inteira, com os discos fora do modo. */
+  guardados: readonly DiscoDaDiscografia[]
   /** Os discos do modo na linha do tempo, com os ainda não lançados. */
   linha: ItemDaLinha<DiscoDaDiscografia>[]
   /** Quantos discos cada modo tem, pela lista guardada. */
@@ -55,6 +57,7 @@ async function calcular(
     artistaId,
     nome,
     modo,
+    guardados: discos,
     totais: totaisDosModos(discos, hoje),
     mexidaEm: escutas.reduce(
       (maior, e) => (e.criadoEm > maior ? e.criadoEm : maior),

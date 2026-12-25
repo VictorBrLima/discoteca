@@ -141,7 +141,7 @@ function Conteudo({
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)_minmax(0,360px)] gap-x-16 gap-y-14 max-[1000px]:grid-cols-[minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-14">
           <Vitrine discos={naVitrine} ouvidos={ouvidos} ids={dados.vitrine} />
-          <ArtistasFavoritos favoritos={artistasFavoritos(discos)} />
+          <ArtistasFavoritos favoritos={artistasFavoritos(discos, jornadas)} />
           <GenerosFavoritos artistas={artistasMaisOuvidos(dados.escutas)} />
         </div>
         <div className="flex min-w-0 flex-col gap-14">

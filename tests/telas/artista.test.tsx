@@ -1114,6 +1114,31 @@ describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
     expect(await media()).toHaveTextContent('2 discos com nota')
   })
 
+  it('um disco de vários artistas conta na média de quem o tem na discografia (0057)', async () => {
+    await banco.biblioteca.bulkPut([
+      itemDe(RETRATO_OK_COMPUTER, { nota: 4 }),
+      // A nota dada na página do disco fica no nome do primeiro do crédito.
+      itemDe(
+        {
+          ...RETRATO_OK_COMPUTER,
+          albumId: KID_A,
+          artista: 'Outro & Radiohead',
+          artistaId: 'outro',
+        },
+        { nota: 2 },
+      ),
+      // De outro artista, fora da discografia: não conta.
+      itemDe(
+        { ...RETRATO_OK_COMPUTER, albumId: 'de-outro', artistaId: 'outro' },
+        { nota: 1 },
+      ),
+    ])
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    await waitFor(async () => expect(await media()).toHaveTextContent('3,0'))
+    expect(await media()).toHaveTextContent('2 discos com nota')
+  })
+
   it('com disco ouvido e avaliado, compara com a crítica e o público dos mesmos discos', async () => {
     const pedidos: string[] = []
     servidor.use(

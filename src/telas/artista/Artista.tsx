@@ -21,6 +21,7 @@ import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { useSegue } from '../../dados/consultasDosSeguidos'
 import { useRegistro } from '../../dados/contextoBanco'
 import { useCaminho } from '../../componentes/caminho'
+import type { DiscoDaDiscografia } from '../../dominio/jornada'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { NaoEncontrada } from '../NaoEncontrada'
 import { ABAS, abaDoEndereco, idDaAba, idDoPainel, type Aba } from './abas'
@@ -304,6 +305,7 @@ function CabecalhoDoArtista({
           <SeuRegistro
             mbid={mbid}
             nome={artista.name}
+            discos={discos}
             comJornada={!!jornada}
             className={some}
           />
@@ -333,15 +335,18 @@ function CabecalhoDoArtista({
 function SeuRegistro({
   mbid,
   nome,
+  discos,
   comJornada,
   className,
 }: {
   mbid: string
   nome: string
+  /** A discografia, quando já chegou. */
+  discos: readonly DiscoDaDiscografia[] | undefined
   comJornada: boolean
   className: string
 }) {
-  const doUsuario = useRegistroDoArtista(mbid)
+  const doUsuario = useRegistroDoArtista(mbid, discos)
   const registro = useRegistro()
   const avisar = useAvisar()
   const segue = useSegue(mbid)

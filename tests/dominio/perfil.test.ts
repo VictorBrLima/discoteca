@@ -100,6 +100,33 @@ describe('Perfil: artistas favoritos', () => {
     expect(favoritos[1].discosOuvidos).toBe(4)
   })
 
+  it('um disco de vários conta também para quem o tem na jornada (0057)', () => {
+    const favoritos = artistasFavoritos(
+      [
+        disco('a', 5, '2026-01-01', 'emicida', 'Emicida'),
+        disco('b', 4, '2026-01-02', 'capicua', 'Capicua & Emicida'),
+        disco('c', 3, '2026-01-03', 'capicua', 'Capicua'),
+        disco('d', 1, '2026-01-04', 'varios', 'Vários'),
+      ],
+      [
+        {
+          artistaId: 'emicida',
+          nome: 'Emicida',
+          guardados: [
+            { id: 'a', tipo: 'estudio' },
+            { id: 'b', tipo: 'estudio' },
+            // Coletânea não entra em modo nenhum da jornada.
+            { id: 'd', tipo: 'coletanea' },
+          ],
+        },
+      ],
+    )
+    expect(favoritos.map((f) => [f.artistaId, f.media])).toEqual([
+      ['emicida', 4.5],
+      ['capicua', 3.5],
+    ])
+  })
+
   it('o bônus para em +1', () => {
     const discos = 'abcdefgh'.split('').map((id) => disco(id, 3, '2026-01-01'))
     expect(artistasFavoritos(discos)[0].pontuacao).toBe(4)
