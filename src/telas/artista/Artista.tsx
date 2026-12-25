@@ -152,7 +152,9 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
     <section
       aria-labelledby="artista-titulo"
       aria-busy={!artista}
-      className="faixa"
+      className={
+        jornada && jornada.proximo === null ? 'faixa-completa' : 'faixa'
+      }
     >
       <div
         className={`conteudo grid items-center gap-x-12 gap-y-4 pt-4 ${jornada ? 'grid-cols-[200px_minmax(0,1fr)_260px]' : 'grid-cols-[200px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[160px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:items-start max-[760px]:gap-4 max-[760px]:pt-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
@@ -232,9 +234,7 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
   function alternar() {
     registro
       .alternarArtistaQueroOuvir(mbid, nome)
-      .catch(() =>
-        avisar({ texto: 'Não deu para guardar o Quero ouvir. Tente de novo.' }),
-      )
+      .catch(() => avisar({ texto: 'Não deu para guardar. Tente de novo.' }))
   }
 
   function seguir() {
@@ -253,7 +253,7 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
   }
 
   return (
-    <div className="col-start-2 mt-1 flex flex-wrap items-center gap-x-5 gap-y-3 self-start max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0 max-[760px]:gap-x-3">
+    <div className="col-start-2 mt-1 flex flex-wrap items-stretch gap-3 self-start max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0">
       <div
         role="group"
         aria-labelledby={idDaMedia}
@@ -273,45 +273,48 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
           {discosComNota(doUsuario.discosComNota)}
         </span>
       </div>
-      <button
-        type="button"
-        aria-pressed={queroOuvir}
-        // Diz "este artista" para não confundir com a situação dos discos; no
-        // celular, só o nome acessível diz.
-        aria-label="Quero ouvir este artista"
-        onClick={alternar}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
-          queroOuvir
-            ? 'border-tinta bg-tinta text-cobalto'
-            : 'border-contorno text-tinta hover:bg-superficie'
-        }`}
-      >
-        {queroOuvir ? (
-          <IconeVisto className="size-[18px]" />
-        ) : (
-          <MarcaDaSituacao situacao="quero-ouvir" />
-        )}
-        <span>
-          Quero ouvir<span className="max-[760px]:hidden"> este artista</span>
-        </span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={segue}
-        onClick={seguir}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
-          segue
-            ? 'border-tinta bg-tinta text-cobalto'
-            : 'border-contorno text-tinta hover:bg-superficie'
-        }`}
-      >
-        {segue ? (
-          <IconeVisto className="size-[18px]" />
-        ) : (
-          <IconeMais className="size-[18px]" />
-        )}
-        <span>Seguir</span>
-      </button>
+      <div className="flex flex-col items-start justify-center gap-2">
+        <button
+          type="button"
+          aria-pressed={segue}
+          onClick={seguir}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
+            segue
+              ? 'border-tinta bg-tinta text-[var(--faixa-fundo)]'
+              : 'border-contorno text-tinta hover:bg-superficie'
+          }`}
+        >
+          {segue ? (
+            <IconeVisto className="size-[18px]" />
+          ) : (
+            <IconeMais className="size-[18px]" />
+          )}
+          <span>Seguir</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={queroOuvir}
+          // Põe o artista no Quero ouvir. "Conhecer", para não confundir com a
+          // situação dos discos; no celular, só o nome acessível diz "este artista".
+          aria-label="Quero conhecer este artista"
+          onClick={alternar}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
+            queroOuvir
+              ? 'border-tinta bg-tinta text-[var(--faixa-fundo)]'
+              : 'border-contorno text-tinta hover:bg-superficie'
+          }`}
+        >
+          {queroOuvir ? (
+            <IconeVisto className="size-[18px]" />
+          ) : (
+            <MarcaDaSituacao situacao="quero-ouvir" />
+          )}
+          <span>
+            Quero conhecer
+            <span className="max-[760px]:hidden"> este artista</span>
+          </span>
+        </button>
+      </div>
     </div>
   )
 }

@@ -128,7 +128,10 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
     <section
       aria-labelledby="album-titulo"
       aria-busy={!album}
-      className="faixa"
+      // A jornada do artista completa pinta a faixa de mostarda (decisão 0041).
+      className={
+        jornada && jornada.proximo === null ? 'faixa-completa' : 'faixa'
+      }
     >
       <div
         className={`conteudo grid items-start gap-x-12 gap-y-5 pt-4 pb-9 ${jornada ? 'grid-cols-[240px_minmax(0,1fr)_260px]' : 'grid-cols-[240px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:pb-6 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
