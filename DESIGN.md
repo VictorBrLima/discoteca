@@ -162,7 +162,7 @@ O sistema é de uso, não de vitrine. A personalidade está concentrada em pouco
 O app protege a opinião do usuário, e o visual cumpre essa regra. O que é dos outros (crítica, prêmios, Na época, Sobre o disco) aparece trancado num bloco tracejado com cadeado e uma frase dizendo quando abre. O sistema recusa o tema escuro de streaming com verde de destaque e a grade genérica de cards de catálogo.
 
 **Key Characteristics:**
-- Faixa cobalto de largura total nos cabeçalhos de Artista e Álbum, igual nos dois temas. Com a jornada do artista completa, a faixa do artista e a dos discos dele ficam mostarda, com texto em vinil, secundário em #3d3110, foco em cobalto e os sulcos em vinil (#7a5d12 para os que faltam) ([0041](docs/decisoes/0041-cabecalho-do-artista-e-jornada-completa.md)).
+- Faixa cobalto de largura total nos cabeçalhos de Artista e Álbum, igual nos dois temas. Com a jornada do artista completa, a faixa do artista e a dos discos dele ficam mostarda, com texto em vinil, secundário em #3d3110, foco em cobalto e os sulcos em vinil (#7a5d12 para os que faltam) ([0041](docs/decisoes/0041-cabecalho-do-artista-e-jornada-completa.md)). A faixa da trilha de gênero começada também fica mostarda quando todos os discos foram ouvidos ([0044](docs/decisoes/0044-faixa-da-trilha-completa.md)).
 - Títulos e números em Big Shoulders Display, em caixa alta e escala de cartaz.
 - Mostarda só para o que está ativo: disco atual, estrelas, foco e ação principal no tema escuro.
 - Progresso como sulcos de vinil; situação como marca impressa.
