@@ -20,12 +20,14 @@ type Aba = 'escuta' | 'critica' | 'comunidade'
 export function EscutaECritica({
   nota,
   jaOuviu,
+  ouvindo,
   liberada,
   disco,
   aoRegistrar,
 }: {
   nota: EntradaDaNota
   jaOuviu: boolean
+  ouvindo: boolean
   /** A crítica pode aparecer; undefined enquanto o banco lê. */
   liberada: boolean | undefined
   disco: DiscoDoEstudo
@@ -96,7 +98,12 @@ export function EscutaECritica({
         aria-labelledby="album-aba-escuta"
         hidden={atual !== 'escuta'}
       >
-        <SuaEscuta nota={nota} jaOuviu={jaOuviu} aoRegistrar={aoRegistrar} />
+        <SuaEscuta
+          nota={nota}
+          jaOuviu={jaOuviu}
+          ouvindo={ouvindo}
+          aoRegistrar={aoRegistrar}
+        />
       </div>
       <div
         role="tabpanel"

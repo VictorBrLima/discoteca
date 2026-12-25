@@ -1,6 +1,6 @@
 # 0050. Modo da jornada em segunda coluna
 
-Data: 25/12/2026. Pedido do usuário, pelo quadro "Visão Geral - Artista" do Mockup e Ideias, que mostra a aba Jornada.
+Data: 25/12/2026. Pedido do usuário, pelo quadro "Visão Geral - Artista" do Mockup e Ideias, que mostra a aba Jornada. Substituída pela [0052](0052-artista-album-e-jornada-sem-repeticao.md).
 
 ## Decisão
 

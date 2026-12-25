@@ -1,7 +1,7 @@
 // A jornada do artista (F1-8, decisão 0021): começar, o disco da vez, o fim,
 // a troca de modo e parar. A Visão geral mostra o resumo; a aba, o resto.
 
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
@@ -43,6 +43,8 @@ const PRIMARIO =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover'
 const SECUNDARIO =
   'inline-flex min-h-11 items-center justify-center rounded-md border border-contorno px-4 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie'
+const LINK_DE_ACAO =
+  'min-h-11 font-semibold underline decoration-contorno decoration-1 underline-offset-4 hover:decoration-destaque'
 
 type RefDoTitulo = RefObject<HTMLHeadingElement | null>
 
@@ -144,15 +146,14 @@ export function JornadaNaVisaoGeral({ mbid, nome }: Props) {
 export function Jornada({ mbid, nome }: Props) {
   const jornada = useJornada(mbid)
   const titulo = useFocoNaTroca(jornada)
-  const tituloDoModo = useRef<HTMLHeadingElement>(null)
 
   if (jornada === undefined) return null
   if (jornada !== null)
     return (
-      // O modo fica ao lado, com o topo na linha do disco da vez (decisão
-      // 0050); até 1180px, desce para o fim.
-      <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-12 max-[1180px]:grid-cols-1">
-        <div className="flex min-w-0 flex-col gap-12">
+      // O disco da vez, a linha do tempo e, antes da primeira escuta, as
+      // Primeiras impressões; o modo em uma linha (decisão 0052).
+      <div className="flex min-w-0 flex-col gap-12">
+        <div className="flex flex-col gap-3">
           {jornada.proximo ? (
             <DiscoDaVez
               jornada={jornada}
@@ -162,18 +163,19 @@ export function Jornada({ mbid, nome }: Props) {
           ) : (
             <JornadaCompleta jornada={jornada} titulo={titulo} />
           )}
-          {/* Servem para provar o estilo; no fim da jornada, já foi provado. */}
-          {jornada.proximo && <PrimeirasImpressoes mbid={mbid} />}
-          <LinhaDoTempo
-            jornada={jornada}
-            aoPular={() => tituloDoModo.current?.focus()}
-            acao={jornada.proximo && <JaConheco jornada={jornada} />}
-          />
-          {!jornada.proximo && jornada.ouvidos > 0 && (
-            <VoceCompletou jornada={jornada} />
-          )}
+          <ModoDaJornada jornada={jornada} />
         </div>
-        <ModoDaJornada jornada={jornada} titulo={tituloDoModo} />
+        <LinhaDoTempo
+          jornada={jornada}
+          acao={jornada.proximo && <JaConheco jornada={jornada} />}
+        />
+        {!jornada.proximo && jornada.ouvidos > 0 && (
+          <VoceCompletou jornada={jornada} />
+        )}
+        {/* Servem para provar o estilo: ouvido um disco, já foi provado. */}
+        {jornada.proximo && jornada.ouvidos === 0 && (
+          <PrimeirasImpressoes mbid={mbid} />
+        )}
       </div>
     )
   return (
@@ -460,13 +462,9 @@ function JornadaCompleta({
 }
 
 /** Trocar de modo (história 27) e parar, com Desfazer (decisão 0021). */
-function ModoDaJornada({
-  jornada,
-  titulo,
-}: {
-  jornada: JornadaLida
-  titulo: RefDoTitulo
-}) {
+function ModoDaJornada({ jornada }: { jornada: JornadaLida }) {
+  const id = useId()
+  const [aberto, setAberto] = useState(false)
   const registro = useRegistro()
   const avisar = useAvisar()
   const trocar = useTrocaDeModo(jornada)
@@ -486,28 +484,40 @@ function ModoDaJornada({
   }
 
   return (
-    <section aria-labelledby="modo-titulo" className="max-w-[40rem]">
-      <h2
-        ref={titulo}
-        id="modo-titulo"
-        tabIndex={-1}
-        className="mb-4 tipo-headline outline-none"
-      >
-        Modo da jornada
-      </h2>
-      <EscolhaDoModo
-        legenda="Trocar de modo não apaga o que você já ouviu"
-        modo={jornada.modo}
-        totais={jornada.totais}
-        aoEscolher={(modo) => void trocar(modo)}
-      />
-      <button
-        type="button"
-        onClick={() => void parar()}
-        className={`mt-5 ${SECUNDARIO}`}
-      >
-        Parar jornada
-      </button>
+    <section aria-label="Modo da jornada">
+      <div className="flex flex-wrap items-center gap-x-5">
+        <p className="text-tinta-suave">
+          {nomeDoModo(jornada.modo)}, {contarDiscos(jornada.total)}
+        </p>
+        <button
+          type="button"
+          aria-expanded={aberto}
+          aria-controls={id}
+          aria-label={aberto ? 'Fechar os modos' : 'Trocar o modo'}
+          onClick={() => setAberto((a) => !a)}
+          className={LINK_DE_ACAO}
+        >
+          {aberto ? 'Fechar' : 'Trocar'}
+        </button>
+        <button
+          type="button"
+          onClick={() => void parar()}
+          className={LINK_DE_ACAO}
+        >
+          Parar jornada
+        </button>
+      </div>
+      <div id={id} hidden={!aberto} className="mt-3 max-w-[40rem]">
+        {aberto && (
+          <EscolhaDoModo
+            legenda="Trocar de modo não apaga o que você já ouviu"
+            modo={jornada.modo}
+            totais={jornada.totais}
+            // Fica aberto: com as setas do teclado, cada opção já troca.
+            aoEscolher={(modo) => void trocar(modo)}
+          />
+        )}
+      </div>
     </section>
   )
 }

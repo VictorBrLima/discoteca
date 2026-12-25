@@ -93,7 +93,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 27. Como ouvinte, quero trocar de modo a qualquer momento sem perder o que já ouvi, para aumentar ou reduzir a jornada no meio do caminho.
 28. Como ouvinte, quero ver o progresso como “ouvidos do modo ÷ total do modo”, para saber quanto falta.
 29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os que estão na situação Abandonado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
-30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) na aba Jornada, acima da linha do tempo ([0021](decisoes/0021-jornada-na-f1-8.md)), para provar o estilo antes de encarar a discografia. Quando o ListenBrainz pede um token para as faixas, aparece só o álbum ([0022](decisoes/0022-faixas-populares-pedem-token.md)).
+30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) na aba Jornada, até o primeiro disco ouvido ([0021](decisoes/0021-jornada-na-f1-8.md), [0052](decisoes/0052-artista-album-e-jornada-sem-repeticao.md)), para provar o estilo antes de encarar a discografia. Quando o ListenBrainz pede um token para as faixas, aparece só o álbum ([0022](decisoes/0022-faixas-populares-pedem-token.md)).
 31. Como ouvinte, quero que as Primeiras impressões não apareçam quando não houver dados, sem mensagem de erro, para a tela não ficar poluída.
 32. Como ouvinte, quero que as Primeiras impressões funcionem sem eu criar conta nem colar chave em lugar nenhum.
 
@@ -572,7 +572,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - as fileiras Quero ouvir (discos) e Quero conhecer (artistas), separadas pela [0043](decisoes/0043-quero-ouvir-e-quero-conhecer.md): os mexidos por último primeiro, seis à vista e um botão que mostra o resto;
   - o lembrete de backup, quando for o caso.
 - **Artista:**
-  - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas;
+  - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas; no celular, curto fora da Visão geral, com um botão que o estende ([0052](decisoes/0052-artista-album-e-jornada-sem-repeticao.md));
   - quatro abas, nesta ordem: Visão geral, Discografia, Jornada (a partir da F1-8) e Biografia;
   - abre sempre na Visão geral ([0017](decisoes/0017-pagina-do-artista.md)).
 - **Álbum** ([0024](decisoes/0024-pagina-do-album.md)): capa, data original, tipo, seletor de edição com Ouvir no Spotify ao lado, situação, ♥, Sua nota, histórico de escutas, jornada lateral, e faixas com ♥ e + (F1-9b). A partir da F1-11 e da F1-12, depois de ouvido ou revelado: você × crítica, prêmios, “Na época” e estudo.

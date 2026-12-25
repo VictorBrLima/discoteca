@@ -11,9 +11,9 @@ test('Quero ouvir aparece no Início e na Biblioteca, e o filtro sobrevive ao Vo
   const semResposta = await trocarRede(page)
   await page.goto(ALBUM)
   await page
-    .getByRole('group', { name: 'Situação' })
-    .getByRole('button', { name: 'Quero ouvir', exact: true })
+    .getByRole('button', { name: 'Marcar situação de OK Computer' })
     .click()
+  await page.getByRole('menuitemradio', { name: 'Quero ouvir' }).click()
 
   await page.getByRole('link', { name: 'Discoteca, Início' }).click()
   await expect(
