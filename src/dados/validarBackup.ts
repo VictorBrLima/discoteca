@@ -217,6 +217,7 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   sincronizacao: objeto({ conta: id, recebidoAte: opcional(texto) }),
   boasVindas: (v) => v === true,
   curtidasVistasAte: instante,
+  correcoesVistasAte: instante,
   pushAtivo: (v) => typeof v === 'boolean',
   playlistsDoSpotify: mapa(
     objeto({

@@ -12,6 +12,8 @@ export interface NotaDaCritica {
   fonte: string
   /** A nota no formato original: "4.5/5", "92%", "A−". */
   nota: string
+  /** Onde ler, quando a comunidade achou a página (decisão 0063). */
+  url?: string
 }
 
 const LETRAS: Record<string, number> = {

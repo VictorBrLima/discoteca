@@ -186,6 +186,7 @@ export interface Configuracao {
     // Fase 9: até quando as curtidas recebidas foram vistas; e se este
     // aparelho recebe o push com o app fechado.
     | 'curtidasVistasAte'
+    | 'correcoesVistasAte'
     | 'pushAtivo'
     // Fase 10: a playlist de cada lista (vai com a pessoa); o que este
     // aparelho já levou às Curtidas e a última versão de cada playlist.

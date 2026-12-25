@@ -21,6 +21,10 @@ Os PRs #78 a #92 já estão em produção. O PR das decisões [0058](decisoes/00
 
 As decisões [0061](decisoes/0061-enderecos-sem-hash-e-previa.md) (endereços sem `#`, com prévia) e [0062](decisoes/0062-imagem-para-compartilhar.md) (imagem para compartilhar um disco) são a entrega 3 do plano. As páginas com prévia só existem na build (`scripts/previa/`); o `npm run dev` abre qualquer endereço sem elas.
 
+### Correções da comunidade
+
+A entrega 4 do plano está em [correcoes.md](correcoes.md) e na [0063](decisoes/0063-correcoes-da-comunidade.md). Precisa do `supabase/correcoes.sql` rodado no painel; sem ele, o app funciona como antes, só sem as correções.
+
 ## O que foi feito nesta sessão
 
 1. **Fase 9 promovida** (PR #76) e o push com o app fechado funcionando no Supabase. Os `grant ... to service_role` em `supabase/comunidade.sql` foram a correção (fbe3eff).

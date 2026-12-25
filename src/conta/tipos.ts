@@ -3,6 +3,7 @@
 
 import type { ServidorDeRegistros } from '../dados/sincronizacao'
 import type { ServicoDaComunidade } from './comunidade'
+import type { ServicoDeCorrecoes } from './correcoes'
 
 export interface Usuario {
   id: string
@@ -53,4 +54,6 @@ export interface ServicoDeConta {
   servidor: ServidorDeRegistros
   /** A comunidade (Fase 9), neste ambiente. */
   comunidade: ServicoDaComunidade
+  /** As correções da comunidade (decisão 0063); as aceitas, sem conta. */
+  correcoes: ServicoDeCorrecoes
 }

@@ -7,6 +7,7 @@ import {
   type Usuario,
 } from '../../src/conta/tipos'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
+import { CorrecoesFalsas } from '../dados/correcoesFalsas'
 import { ServidorFalso } from '../dados/servidorFalso'
 
 export const ANA: Usuario = {
@@ -19,6 +20,7 @@ export const ANA: Usuario = {
 export function contaFalsa(
   dentro: Usuario | null = null,
   comunidade = new ComunidadeFalsa(),
+  correcoes = new CorrecoesFalsas(),
 ) {
   let usuario = dentro
   const ouvintes = new Set<(u: Usuario | null) => void>()
@@ -44,6 +46,7 @@ export function contaFalsa(
     apagarConta: vi.fn(async () => {}),
     servidor,
     comunidade,
+    correcoes,
   } satisfies ServicoDeConta
-  return { servico, servidor, comunidade }
+  return { servico, servidor, comunidade, correcoes }
 }

@@ -1,0 +1,57 @@
+import { Link } from 'react-router'
+import { LINK } from '../../componentes/estilos'
+import { PaginaDeTexto } from './PaginaDeTexto'
+
+export function Privacidade() {
+  return (
+    <PaginaDeTexto
+      titulo="Privacidade"
+      abertura="O que você registra é seu. A Discoteca guarda o que precisa para funcionar, não vende dados, não mostra anúncios e não usa rastreadores de visita."
+      partes={[
+        {
+          nome: 'O que fica guardado',
+          itens: [
+            'Sem conta, o catálogo só é lido. O que você escolhe no aparelho, como o tema, fica no navegador.',
+            'Com conta: o seu e-mail e, se você entra com o Google, o nome e a foto que ele informa.',
+            'O que você registra: escutas, notas, resenhas, favoritas, listas e jornadas. Fica no navegador e numa cópia na conta, para abrir em outros aparelhos.',
+            'Na comunidade: o seu @, quem você segue, o que curtiu, quem bloqueou, as denúncias que fez e as correções que sugeriu, com o link e o comentário.',
+            'Com os avisos ligados, o endereço que o navegador cria para receber as notificações deste aparelho.',
+            'Com o Spotify conectado, a permissão dele fica só no aparelho e não vai para o servidor da Discoteca.',
+          ],
+        },
+        {
+          nome: 'O que as outras pessoas veem',
+          itens: [
+            'Das suas escutas, notas, resenhas e listas, só o que você publicar. Você publica uma de cada vez, e ela pode sair da comunidade quando você quiser.',
+            'Ao publicar ou sugerir uma correção pela primeira vez, você escolhe um @. A partir daí, quem tem conta pode achar o seu @, o nome e a foto na busca de pessoas.',
+            'As suas sugestões de correção, com o link e o comentário, são lidas pelos adms de informações. As aceitas mostram o seu @ para quem tem conta.',
+            'Os discos em alta somam as escutas de todas as contas, até as que ninguém publicou, sem dizer de quem são.',
+            'Quem é responsável pela Discoteca tem acesso ao banco de dados, para manter o serviço e cuidar das denúncias.',
+          ],
+        },
+        {
+          nome: 'Quem mais participa',
+          itens: [
+            'A conta e os dados ficam no Supabase, e o site é publicado no GitHub Pages. O login com o Google passa por ele, e o e-mail com o código sai por um serviço de e-mail.',
+            'As informações e as imagens dos discos vêm do MusicBrainz, do Cover Art Archive, do ListenBrainz, do Wikidata, do Wikimedia Commons e da Wikipedia. O seu navegador as pede direto a eles, que recebem o endereço de internet, como em qualquer site. As suas notas e resenhas não vão nesses pedidos.',
+            'Se você conecta o Spotify, a Discoteca leva para lá o que você pediu, como as favoritas e as listas.',
+          ],
+        },
+        {
+          nome: 'O que você pode fazer',
+          itens: [
+            <>
+              Exportar tudo o que registrou, em{' '}
+              <Link to="/configuracoes" className={LINK}>
+                Configurações
+              </Link>
+              , na parte de Backup.
+            </>,
+            'Apagar a conta, no mesmo lugar. Saem os seus registros, o que você publicou, as sugestões à espera e as recusadas. As correções aceitas ficam no disco, sem o seu nome.',
+            'Corrigir ou apagar cada registro a qualquer momento.',
+          ],
+        },
+      ]}
+    />
+  )
+}

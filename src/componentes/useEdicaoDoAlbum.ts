@@ -6,6 +6,7 @@ import {
   type OpcaoDeEdicao,
 } from '../dominio/edicoes'
 import { escolherLinkDoBotao, linkColadoDa } from '../dominio/spotify'
+import { useCorrecoesDoDisco } from '../conta/useCorrecoes'
 import { useFontesDaBusca } from './busca/fontes'
 
 /**
@@ -26,6 +27,7 @@ export function useEdicaoDoAlbum(
     enabled: ativa,
   })
   const escolhas = useEscolhasDoAlbum(disco.id)
+  const correcoes = useCorrecoesDoDisco(disco.id)
   if (!consulta.data || !escolhas) return { consulta, lido: undefined }
 
   const id = pedida ?? escolhas.edicaoPreferida
@@ -37,13 +39,14 @@ export function useEdicaoDoAlbum(
     (daResposta?.length ?? 0) > (disco.data?.length ?? 0)
       ? daResposta
       : disco.data
-  const album = edicoesDoAlbum(consulta.data.dado, data, id)
+  const album = edicoesDoAlbum(consulta.data.dado, data, id, correcoes.original)
   const exibida = edicaoExibida(album, id)
   const escolherPara = (opcao: OpcaoDeEdicao) =>
     escolherLinkDoBotao({
       ...album,
       exibida: opcao,
       colado: linkColadoDa(opcao, escolhas.linksColados),
+      corrigido: linkColadoDa(opcao, correcoes.links),
     })
   const colado = exibida && linkColadoDa(exibida, escolhas.linksColados)
   const escolha = exibida && escolherPara(exibida)

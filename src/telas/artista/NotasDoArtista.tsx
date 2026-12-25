@@ -6,6 +6,8 @@ import { useQueries } from '@tanstack/react-query'
 import { useId } from 'react'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import type { RegistroDoArtista } from '../../dados/consultasDoRegistro'
+import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
+import { comCriticasDaComunidade } from '../../dominio/correcoes'
 import { criticaDoDisco } from '../../dominio/critica'
 import { notaMedia, textoDaMedia } from '../../dominio/registro'
 
@@ -73,6 +75,7 @@ function Comparadas({
   ids: readonly string[]
 }) {
   const { musicbrainz, wikidata } = useFontesDaBusca()
+  const correcoes = useMapaDeCorrecoes()
   // As mesmas chaves da aba Crítica do álbum: o que já se leu não volta à
   // rede. A prioridade baixa deixa a página do artista passar na frente.
   const critica = useQueries({
@@ -80,7 +83,8 @@ function Comparadas({
       queryKey: ['critica', id],
       queryFn: async ({ signal }: { signal: AbortSignal }) =>
         criticaDoDisco((await wikidata.avaliacoes(id, { signal })).dado),
-      select: (dado: ReturnType<typeof criticaDoDisco>) => dado.media,
+      select: (dado: ReturnType<typeof criticaDoDisco>) =>
+        comCriticasDaComunidade(dado, correcoes.doDisco(id).criticas).media,
     })),
     combine: resumir,
   })

@@ -37,7 +37,9 @@ export function Trilhas() {
               key={nome}
               nome={nome}
               lidas={lidas.filter(
-                (l) => l.guardada === null && trilhas.includes(l.trilha),
+                (l) =>
+                  l.guardada === null &&
+                  trilhas.some((t) => t.id === l.trilha.id),
               )}
             />
           ))}

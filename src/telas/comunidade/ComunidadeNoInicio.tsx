@@ -5,6 +5,8 @@
 import { Link } from 'react-router'
 import type { Publicacao } from '../../conta/comunidade'
 import { contar } from '../../dominio/numeros'
+import { LINK } from '../../componentes/estilos'
+import { useAvisosDasCorrecoes } from '../correcoes/useAvisosDasCorrecoes'
 import { Avatar } from './Avatar'
 import {
   useCurtidasNovas,
@@ -22,6 +24,7 @@ export function ComunidadeNoInicio() {
 function Bloco() {
   const { data, isError } = useFeed()
   const novas = useCurtidasNovas()
+  const avisos = useAvisosDasCorrecoes()
   const publicacoes = data?.pages[0]?.slice(0, NO_INICIO)
   return (
     <section aria-labelledby="coluna-comunidade">
@@ -38,6 +41,13 @@ function Bloco() {
           </span>
         )}
       </h2>
+      {avisos.map((a) => (
+        <p key={a.para} className="mt-3 text-sm font-semibold">
+          <Link to={a.para} className={LINK}>
+            {a.texto}
+          </Link>
+        </p>
+      ))}
       {isError ? (
         <p className="mt-3 text-sm text-tinta-suave">
           Não deu para carregar agora.

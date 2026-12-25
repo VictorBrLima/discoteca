@@ -50,7 +50,7 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 - **Ambientes:** o QA e o PRD têm comunidades separadas, como os dados da conta. O @ é da pessoa, o mesmo nos dois.
 - **Números do site:** recalculados de hora em hora no servidor. Em alta na Discoteca conta pessoas distintas, e cada disco precisa de pelo menos 2 no PRD (1 no QA e no Dev, para testar). A média do disco usa as notas das resenhas publicadas.
 - **Curtir:** não se curte o que é seu. A curtida aparece na hora e volta atrás se o servidor recusar.
-- **Bloquear:** desfaz os seguimentos nos dois sentidos, e a pessoa bloqueada some do feed, da busca, do Álbum e da sua página para quem bloqueou. As denúncias ficam no servidor para revisão.
+- **Bloquear:** desfaz os seguimentos nos dois sentidos, e a pessoa bloqueada some do feed, da busca, do Álbum e da sua página para quem bloqueou. As denúncias são respondidas em Correções › Denúncias ([0063](decisoes/0063-correcoes-da-comunidade.md)).
 - **Push:** só com conta, a notificação ligada e a chave VAPID no build. Com o push, a conferência local da Fase 7 continua registrando os discos novos no Início e nas Novidades, mas não mostra a notificação, para não avisar duas vezes. Cada disco é avisado uma vez por pessoa. Apagar a conta apaga as inscrições.
 - **Sem conta:** os testes e o Dev sem servidor ficam como antes; a comunidade explica que precisa da conta.
 
@@ -69,7 +69,7 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 - Comentários e respostas a resenhas.
 - Mensagens entre pessoas.
 - Notificação de curtidas e de novos seguidores (ficam no Início e na Comunidade).
-- Moderação pela interface: as denúncias são lidas no painel do Supabase.
+- Moderação pela interface: veio depois, com as correções ([correcoes.md](correcoes.md)).
 - Publicar em outras redes.
 
 ## Decisões de teste

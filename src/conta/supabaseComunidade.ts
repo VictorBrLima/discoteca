@@ -16,7 +16,7 @@ import {
 } from './comunidade'
 
 /** Uma linha da view publicacoes_visiveis. */
-interface LinhaDaPublicacao {
+export interface LinhaDaPublicacao {
   id: string
   tipo: 'resenha' | 'lista'
   publicado_em: string
@@ -44,7 +44,7 @@ const perfilDe = (l: LinhaDoPerfil): Perfil => ({
   foto: l.foto ?? undefined,
 })
 
-function publicacaoDe(l: LinhaDaPublicacao): Publicacao {
+export function publicacaoDe(l: LinhaDaPublicacao): Publicacao {
   const base = {
     id: l.id,
     autor: perfilDe({ ...l, user_id: l.autor_id }),
@@ -169,6 +169,8 @@ export function criarComunidade(
           ignoreDuplicates: true,
         },
       )
+      const retirada = /^publicacao_retirada: (.*)$/s.exec(error?.message ?? '')
+      if (retirada) throw new ErroDaComunidade('retirada', retirada[1])
       if (error) falha(error)
     },
 

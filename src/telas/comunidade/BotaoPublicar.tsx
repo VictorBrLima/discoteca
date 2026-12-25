@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { useAvisar } from '../../componentes/avisos'
 import { BOTAO_FANTASMA } from '../../componentes/estilos'
-import type { TipoDaPublicacao } from '../../conta/comunidade'
+import { ErroDaComunidade, type TipoDaPublicacao } from '../../conta/comunidade'
 import { DialogoDoPerfil } from './DialogoDoPerfil'
 import {
   useAcoesDaComunidade,
@@ -52,8 +52,13 @@ export function BotaoPublicar({
         await acoes!.tirar(tipo, origemId)
         avisar({ texto: 'Tirada da comunidade.' })
       }
-    } catch {
-      avisar({ texto: 'Não deu para mudar a publicação. Tente de novo.' })
+    } catch (erro) {
+      avisar({
+        texto:
+          erro instanceof ErroDaComunidade && erro.motivo === 'retirada'
+            ? `Esta publicação saiu do ar por uma denúncia: ${erro.message}`
+            : 'Não deu para mudar a publicação. Tente de novo.',
+      })
     } finally {
       setOcupado(false)
     }

@@ -10,6 +10,7 @@ import { Vazio } from '../../componentes/Vazio'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Avatar } from './Avatar'
 import { CartaoDaPublicacao } from './CartaoDaPublicacao'
+import { CorrecoesNaComunidade } from './CorrecoesNaComunidade'
 import {
   useBuscaDePessoas,
   useCurtidasRecebidas,
@@ -48,7 +49,10 @@ export function Comunidade() {
           <div className="min-[1000px]:col-start-1 min-[1000px]:row-span-2 min-[1000px]:row-start-1">
             <Timeline />
           </div>
-          <CurtidasRecebidas className="min-[1000px]:col-start-2 min-[1000px]:row-start-2" />
+          <div className="grid gap-10 min-[1000px]:col-start-2 min-[1000px]:row-start-2">
+            <CurtidasRecebidas />
+            <CorrecoesNaComunidade />
+          </div>
         </div>
       )}
     </section>
@@ -164,7 +168,7 @@ function EncontrarPessoas() {
   )
 }
 
-function CurtidasRecebidas({ className }: { className: string }) {
+function CurtidasRecebidas() {
   const id = useId()
   const { data } = useCurtidasRecebidas()
   const marcar = useMarcarCurtidasVistas()
@@ -176,7 +180,7 @@ function CurtidasRecebidas({ className }: { className: string }) {
   if (!data || data.length === 0) return null
 
   return (
-    <section aria-labelledby={`${id}-titulo`} className={className}>
+    <section aria-labelledby={`${id}-titulo`}>
       <h2
         id={`${id}-titulo`}
         className="border-b border-linha pb-2 tipo-titulo"

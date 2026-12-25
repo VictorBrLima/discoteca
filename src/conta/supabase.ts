@@ -9,6 +9,7 @@ import type { Ambiente } from '../ambiente'
 import type { Mudanca, RegistroRemoto } from '../dominio/sincronizacao'
 import { guardarDestino, recolherDestino } from './destino'
 import { criarComunidade } from './supabaseComunidade'
+import { criarCorrecoes } from './supabaseCorrecoes'
 import { ErroDaConta, type ServicoDeConta, type Usuario } from './tipos'
 
 /** O endereço e a chave pública do projeto; sem eles, o app fica sem conta. */
@@ -208,6 +209,7 @@ export function criarServicoDeConta(
     },
 
     comunidade: criarComunidade(supabase, ambiente.nome),
+    correcoes: criarCorrecoes(supabase, ambiente.nome),
 
     servidor: {
       async enviar(mudancas: Mudanca[]) {

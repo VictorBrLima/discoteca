@@ -3,7 +3,7 @@
 // por década, cada um com a linha de por que importa e a fonte; os tirados
 // da trilha e as fontes no fim.
 
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
@@ -198,6 +198,7 @@ function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
                   </li>
                 ))}
               </ul>
+              <SaidosPorCorrecao trilha={trilha} corrigida={lida.trilha} />
               {lida.guardada && (
                 <button
                   type="button"
@@ -218,6 +219,33 @@ function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
         />
       )}
     </>
+  )
+}
+
+/** Os discos que a comunidade tirou da trilha (decisão 0063). */
+function SaidosPorCorrecao({
+  trilha,
+  corrigida,
+}: {
+  trilha: TrilhaDeGenero
+  corrigida: TrilhaDeGenero
+}) {
+  const ficaram = new Set(corrigida.discos.map((d) => d.albumId))
+  const sairam = trilha.discos.filter((d) => !ficaram.has(d.albumId))
+  if (sairam.length === 0) return null
+  return (
+    <p className="mt-4 max-w-[68ch] text-tinta-suave">
+      Fora da trilha por correção da comunidade:{' '}
+      {sairam.map((d, i) => (
+        <Fragment key={d.albumId}>
+          {i > 0 && ', '}
+          <Link to={`/album/${d.albumId}`} className={LINK}>
+            {d.titulo}
+          </Link>
+        </Fragment>
+      ))}
+      .
+    </p>
   )
 }
 
@@ -267,7 +295,9 @@ function CabecalhoDaTrilha({
             {trilha.nome}
           </h1>
           <p className="mt-3 max-w-[60ch]">{trilha.descricao}</p>
-          <p className="mt-1 text-tinta-suave">{resumoDaTrilha(trilha)}</p>
+          <p className="mt-1 text-tinta-suave">
+            {resumoDaTrilha(lida?.trilha ?? trilha)}
+          </p>
         </div>
         {lida && (
           <div className="flex items-center gap-4">
