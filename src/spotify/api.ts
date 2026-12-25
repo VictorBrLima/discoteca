@@ -10,6 +10,18 @@ const BASE = 'https://api.spotify.com/v1'
 /** A espera mais longa que um 429 consegue pedir antes de virar erro. */
 const ESPERA_MAXIMA_MS = 30_000
 
+/** Uma faixa das Músicas Curtidas (GET /me/tracks). */
+export interface CurtidaDoSpotify {
+  uri: string
+  /** Sem ISRC, a Discoteca não sabe de que gravação é. */
+  isrc: string | null
+  nome: string
+  artista: string
+  album: string
+  /** Quando foi curtida (ISO 8601). */
+  adicionadaEm: string
+}
+
 export interface ApiDoSpotify {
   /** O nome da conta conectada (o display_name). */
   eu(): Promise<{ id: string; nome: string }>
@@ -23,6 +35,8 @@ export interface ApiDoSpotify {
   renomearPlaylist(id: string, nome: string): Promise<void>
   /** Troca todas as faixas da playlist por estas, nesta ordem. */
   trocarFaixas(id: string, uris: readonly string[]): Promise<void>
+  /** Todas as Músicas Curtidas, da mais nova à mais antiga; sem as locais. */
+  musicasCurtidas(): Promise<CurtidaDoSpotify[]>
 }
 
 interface Pedido {
@@ -134,6 +148,38 @@ export function criarApiDoSpotify(
             numero: f.track_number,
           })
         if (!pagina.next || pagina.items.length === 0) return faixas
+      }
+    },
+
+    async musicasCurtidas() {
+      const curtidas: CurtidaDoSpotify[] = []
+      for (let offset = 0; ; offset += 50) {
+        const pagina = await pedir<{
+          items: {
+            added_at: string
+            track: {
+              uri?: string | null
+              name: string
+              is_local?: boolean
+              external_ids?: { isrc?: string }
+              artists?: { name: string }[]
+              album?: { name: string }
+            } | null
+          }[]
+          next: string | null
+        }>('/me/tracks', { busca: { limit: '50', offset: String(offset) } })
+        for (const { added_at, track } of pagina.items) {
+          if (!track?.uri || track.is_local) continue
+          curtidas.push({
+            uri: track.uri,
+            isrc: track.external_ids?.isrc?.toUpperCase() ?? null,
+            nome: track.name,
+            artista: (track.artists ?? []).map((a) => a.name).join(', '),
+            album: track.album?.name ?? '',
+            adicionadaEm: added_at,
+          })
+        }
+        if (!pagina.next || pagina.items.length === 0) return curtidas
       }
     },
 

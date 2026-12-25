@@ -1,6 +1,6 @@
 // A Discoteca no Spotify (Fase 10, docs/fase-10.md, decisão 0039): as faixas
 // ♥ nas Músicas Curtidas e as listas como playlists privadas. Só neste
-// sentido; nada volta do Spotify. Cada rodada compara o que a Discoteca tem
+// sentido, menos quando a pessoa pede para trazer as Curtidas (0042). Cada rodada compara o que a Discoteca tem
 // com o que este aparelho já levou, e leva só a diferença.
 
 import type { MusicBrainz } from '../api/musicbrainz'
@@ -14,7 +14,9 @@ import {
   semRepetir,
   type FaixaDoSpotify,
 } from '../dominio/spotifyFaixas'
-import type { ApiDoSpotify } from '../spotify/api'
+import { faixaDaCurtida } from '../dominio/curtidas'
+import { mesmaFaixa } from '../dominio/favoritas'
+import type { ApiDoSpotify, CurtidaDoSpotify } from '../spotify/api'
 import { ErroDoSpotify } from '../spotify/erros'
 import type { BancoDoUsuario, RetratoDeFaixa } from './banco'
 
@@ -99,7 +101,7 @@ async function lerAssinaturas(
 
 /**
  * A faixa do Spotify de cada gravação (null se não foi achada). Pela ordem:
- * o disco do botão "Ouvir no Spotify" da edição guardada (a posição, na
+ * a Curtida de onde a favorita veio (0042), em qualquer aparelho; o disco do botão "Ouvir no Spotify" da edição guardada (a posição, na
  * mesma edição; o título, noutra) e, sem disco ou sem a faixa nele, o ISRC
  * do MusicBrainz. Guarda o resultado. Uma faixa que o MusicBrainz não
  * deixou procurar fica fora do mapa (nem achada, nem não achada) e é
@@ -113,11 +115,19 @@ export async function acharFaixas(
   const agora = deps.agora?.() ?? new Date()
   const achadas = new Map<string, string | null>()
 
+  const curtidas = new Map<string, string>()
+  for (const [uri, gravacaoId] of Object.entries(await lerTrazidas(banco)))
+    if (!curtidas.has(gravacaoId)) curtidas.set(gravacaoId, uri)
   const guardadas = await banco.faixasSpotify.bulkGet(
     faixas.map((f) => f.gravacaoId),
   )
   const faltam: FaixaParaLevar[] = []
   faixas.forEach((faixa, i) => {
+    const curtida = curtidas.get(faixa.gravacaoId)
+    if (curtida) {
+      achadas.set(faixa.gravacaoId, curtida)
+      return
+    }
     const g = guardadas[i]
     const vale =
       g &&
@@ -508,4 +518,165 @@ async function levarAsQueFaltam(
     seguirSeAtivo(deps)
     await levarListaAoSpotify(deps, lista.id)
   }
+}
+
+export interface ResumoDaVinda {
+  /** Quantas Curtidas viraram favoritas agora. */
+  novas: number
+  /** As que já eram favoritas, ou já tinham sido trazidas antes. */
+  jaEram: number
+  /** As que a Discoteca não reconheceu com certeza: ficam de fora. */
+  deFora: CurtidaDoSpotify[]
+  /** As que o MusicBrainz não respondeu: vêm na próxima vez. */
+  falharam: number
+}
+
+/** As Curtidas já trazidas: a faixa do Spotify e a gravação do ♥ dela. */
+async function lerTrazidas(
+  banco: BancoDoUsuario,
+): Promise<Record<string, string>> {
+  return ((await banco.configuracoes.get('spotifyTrazidas'))?.valor ??
+    {}) as Record<string, string>
+}
+
+/** Soma às que estão guardadas agora, que podem ter vindo de outro aparelho. */
+async function lembrarTrazidas(
+  banco: BancoDoUsuario,
+  novas: Record<string, string>,
+): Promise<void> {
+  await banco.transaction('rw', banco.configuracoes, async () => {
+    await banco.configuracoes.put({
+      chave: 'spotifyTrazidas',
+      valor: { ...(await lerTrazidas(banco)), ...novas },
+    })
+  })
+}
+
+/**
+ * As faixas do Spotify que já são de uma favorita: as que a Discoteca pôs nas
+ * Curtidas ou achou para uma favorita. Trazê-las de volta criaria outro ♥.
+ */
+async function faixasDasFavoritas(
+  banco: BancoDoUsuario,
+): Promise<Map<string, string>> {
+  const { enviadas } = await lerEstadoDasCurtidas(banco)
+  const favoritas = await banco.favoritas.toArray()
+  const comCoracao = new Set(favoritas.map((f) => f.gravacaoId))
+  const faixas = new Map<string, string>()
+  for (const { gravacaoId, uri } of await banco.faixasSpotify.toArray())
+    if (uri && comCoracao.has(gravacaoId)) faixas.set(uri, gravacaoId)
+  for (const [gravacaoId, { uri }] of Object.entries(enviadas))
+    faixas.set(uri, gravacaoId)
+  return faixas
+}
+
+/** Falhas seguidas do MusicBrainz antes de desistir: cada uma leva segundos. */
+const DESISTIR_APOS = 3
+
+/**
+ * Traz as Músicas Curtidas do Spotify como favoritas (decisão 0042), só
+ * quando a pessoa pede. Cada Curtida vai ao álbum de origem pelo ISRC; a que
+ * não dá para reconhecer com certeza fica de fora. Uma Curtida já trazida
+ * não volta, mesmo que a pessoa tire o ♥ depois. A faixa curtida é guardada
+ * com a gravação, para levar as favoritas às Curtidas não pôr no Spotify uma
+ * segunda versão dela.
+ */
+export async function trazerCurtidas(
+  deps: DependenciasDoSpotify,
+  aoAvancar?: (feitas: number, total: number) => void,
+): Promise<ResumoDaVinda> {
+  const { banco, api, musicbrainz } = deps
+  return umaPorVez(`${banco.name}-trazer`, async () => {
+    seguirSeAtivo(deps)
+    const curtidas = await api.musicasCurtidas()
+    const trazidas = await lerTrazidas(banco)
+    const resumo: ResumoDaVinda = {
+      novas: 0,
+      jaEram: 0,
+      deFora: [],
+      falharam: 0,
+    }
+
+    const conhecidas = await faixasDasFavoritas(banco)
+    const jaFavoritas: Record<string, string> = {}
+    for (const { uri } of curtidas) {
+      const gravacaoId = conhecidas.get(uri)
+      if (gravacaoId && !(uri in trazidas)) jaFavoritas[uri] = gravacaoId
+    }
+    if (Object.keys(jaFavoritas).length > 0) {
+      seguirSeAtivo(deps)
+      await lembrarTrazidas(banco, jaFavoritas)
+      Object.assign(trazidas, jaFavoritas)
+    }
+
+    let falhasSeguidas = 0
+    for (const [i, curtida] of curtidas.entries()) {
+      // Desconectar ou sair da conta para a vinda aqui.
+      seguirSeAtivo(deps)
+      aoAvancar?.(i, curtidas.length)
+      if (curtida.uri in trazidas) {
+        resumo.jaEram++
+        continue
+      }
+      if (!curtida.isrc) {
+        resumo.deFora.push(curtida)
+        continue
+      }
+      if (falhasSeguidas >= DESISTIR_APOS) {
+        resumo.falharam++
+        continue
+      }
+      const gravacoes = await musicbrainz
+        .gravacoesDoIsrc(curtida.isrc, { prioridade: 'baixa' })
+        .then((r) => r.dado)
+        .catch(() => null)
+      if (gravacoes === null) {
+        falhasSeguidas++
+        resumo.falharam++
+        continue
+      }
+      falhasSeguidas = 0
+      const faixa = faixaDaCurtida(gravacoes, curtida.nome)
+      if (!faixa) {
+        resumo.deFora.push(curtida)
+        continue
+      }
+      seguirSeAtivo(deps)
+      const criadoEm = Number.isNaN(Date.parse(curtida.adicionadaEm))
+        ? (deps.agora?.() ?? new Date()).toISOString()
+        : new Date(curtida.adicionadaEm).toISOString()
+      // O ♥ e a lembrança dele juntos: parar no meio não perde nenhum.
+      const nova = await banco.transaction(
+        'rw',
+        banco.favoritas,
+        banco.configuracoes,
+        async () => {
+          const ja =
+            (await banco.favoritas
+              .where('gravacaoId')
+              .equals(faixa.gravacaoId)
+              .first()) ??
+            (await banco.favoritas
+              .where('albumId')
+              .equals(faixa.albumId)
+              .filter((f) => mesmaFaixa(f, faixa))
+              .first())
+          await lembrarTrazidas(banco, {
+            [curtida.uri]: ja?.gravacaoId ?? faixa.gravacaoId,
+          })
+          if (ja) return false
+          await banco.favoritas.add({
+            id: crypto.randomUUID(),
+            ...faixa,
+            criadoEm,
+          })
+          return true
+        },
+      )
+      if (nova) resumo.novas++
+      else resumo.jaEram++
+    }
+    aoAvancar?.(curtidas.length, curtidas.length)
+    return resumo
+  })
 }

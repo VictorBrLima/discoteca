@@ -92,6 +92,39 @@ describe('criarApiDoSpotify', () => {
     expect(chamadas[1].url.searchParams.get('offset')).toBe('50')
   })
 
+  it('lê as Curtidas página por página, sem as faixas locais', async () => {
+    const item = (n: number, extra = {}) => ({
+      added_at: '2026-11-01T10:00:00Z',
+      track: {
+        uri: `spotify:track:${n}`,
+        name: `F${n}`,
+        external_ids: { isrc: 'gbaye9700002' },
+        artists: [{ name: 'A' }, { name: 'B' }],
+        album: { name: 'Disco' },
+        ...extra,
+      },
+    })
+    const { buscar, chamadas } = spotifyFalso([
+      () =>
+        json({ items: [item(1), item(2, { is_local: true })], next: 'mais' }),
+      () => json({ items: [item(3, { external_ids: {} })], next: null }),
+    ])
+    const api = criarApiDoSpotify(async () => 't', { buscar })
+    expect(await api.musicasCurtidas()).toEqual([
+      {
+        uri: 'spotify:track:1',
+        isrc: 'GBAYE9700002',
+        nome: 'F1',
+        artista: 'A, B',
+        album: 'Disco',
+        adicionadaEm: '2026-11-01T10:00:00Z',
+      },
+      expect.objectContaining({ uri: 'spotify:track:3', isrc: null }),
+    ])
+    expect(chamadas[0].url.pathname).toBe('/v1/me/tracks')
+    expect(chamadas[1].url.searchParams.get('offset')).toBe('50')
+  })
+
   it('com 401, renova o token uma vez e repete', async () => {
     const { buscar, chamadas } = spotifyFalso([
       () => new Response(null, { status: 401 }),

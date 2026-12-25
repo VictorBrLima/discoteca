@@ -18,6 +18,8 @@ import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import edicoes from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import faixas from '../fixtures/musicbrainz/faixas-ok-computer.json'
+import isrcKarmaPolice from '../fixtures/musicbrainz/isrc-karma-police.json'
+import { faixaDaCurtida } from '../../src/dominio/curtidas'
 import { servidor } from '../msw/servidor'
 
 const OK_COMPUTER = 'b1392450-e666-3926-a536-22c65f834433'
@@ -504,5 +506,31 @@ describe('álbum no MusicBrainz (página mínima, F1-5)', () => {
     expect(r.dado['artist-credit']?.[0].artist.id).toBe(
       'a74b1b7f-71a5-4011-9441-d0b5e4122711',
     )
+  })
+})
+
+describe('as gravações de um ISRC (Trazer as Curtidas)', () => {
+  const [ISRC] = isrcKarmaPolice.recordings[0].isrcs
+
+  it('o resumo guardado basta para achar o disco original e a posição', async () => {
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/recording', ({ request }) => {
+        const query = new URL(request.url).searchParams.get('query')
+        return HttpResponse.json(
+          query === `isrc:${ISRC}`
+            ? (isrcKarmaPolice as JsonBodyType)
+            : { recordings: [] },
+        )
+      }),
+    )
+    const { dado } = await mb.gravacoesDoIsrc(ISRC)
+    expect(faixaDaCurtida(dado, 'Karma Police')).toMatchObject({
+      albumId: OK_COMPUTER,
+      retrato: { titulo: 'Karma Police', posicao: '1.6' },
+    })
+  })
+
+  it('um código inválido não vira pedido', async () => {
+    expect((await mb.gravacoesDoIsrc('x OR y')).dado).toEqual([])
   })
 })

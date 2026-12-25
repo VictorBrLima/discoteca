@@ -1,6 +1,6 @@
 # 0039 — Spotify conectado: PKCE no navegador, só da Discoteca para o Spotify
 
-Data: 24/12/2026. Fase 10 ([fase-10.md](../fase-10.md)). Realiza a última fase do Roteiro da [0008](0008-hub-roteiro-e-opiniao-primeiro.md).
+Data: 24/12/2026. Fase 10 ([fase-10.md](../fase-10.md)). Realiza a última fase do Roteiro da [0008](0008-hub-roteiro-e-opiniao-primeiro.md). O "só da Discoteca para o Spotify" ganhou uma exceção na [0042](0042-trazer-as-curtidas.md): trazer as Curtidas por um botão.
 
 ## Decisões
 

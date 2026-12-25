@@ -220,6 +220,9 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
     ligado: (v) => typeof v === 'boolean',
     menos: lista(id),
   }),
+  spotifyTrazidas: (v) =>
+    ehObjeto(v) &&
+    Object.entries(v).every(([uri, g]) => uriDeFaixa(uri) && id(g)),
 }
 
 const CHAVES: Partial<Record<NomeDaTabela, string>> = {

@@ -172,6 +172,8 @@ export interface Configuracao {
     | 'spotifyListas'
     // A opção de levar todas as listas, menos as desligadas à mão.
     | 'spotifyTodasAsListas'
+    // As Curtidas do Spotify já trazidas (vai com a pessoa, decisão 0042).
+    | 'spotifyTrazidas'
   valor: unknown
 }
 
