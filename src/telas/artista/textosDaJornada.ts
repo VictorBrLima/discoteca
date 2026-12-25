@@ -14,12 +14,12 @@ export const MODOS: ReadonlyArray<{
   {
     modo: 'completo',
     nome: 'Completo',
-    descricao: 'Álbuns de estúdio, EPs e discos ao vivo',
+    descricao: 'Álbuns de estúdio, EPs e singles',
   },
   {
     modo: 'arqueologo',
     nome: 'Arqueólogo',
-    descricao: 'Tudo: também singles, coletâneas, remixes e demos',
+    descricao: 'Também discos ao vivo, remixes e demos',
   },
 ]
 

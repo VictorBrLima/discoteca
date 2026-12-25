@@ -89,7 +89,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 
 ### Jornada
 
-26. Como ouvinte, quero escolher o modo Essencial (só estúdio), Completo (estúdio, EPs e ao vivo) ou Arqueólogo (tudo), para ajustar a jornada ao meu interesse.
+26. Como ouvinte, quero escolher o modo Essencial (só estúdio), Completo (estúdio, EPs e singles) ou Arqueólogo (também ao vivo, remixes e demos; decisão [0040](decisoes/0040-modos-da-jornada.md)), para ajustar a jornada ao meu interesse.
 27. Como ouvinte, quero trocar de modo a qualquer momento sem perder o que já ouvi, para aumentar ou reduzir a jornada no meio do caminho.
 28. Como ouvinte, quero ver o progresso como “ouvidos do modo ÷ total do modo”, para saber quanto falta.
 29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os que estão na situação Abandonado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
@@ -430,7 +430,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
   - Discos sem data ficam no fim e contam no total do modo.
   - Discos ainda não lançados não contam no total e não viram próximo disco.
   - A discografia carrega até 600 álbuns por artista (6 páginas), só os que têm edição oficial ou sem status ([0023](decisoes/0023-so-lancamentos-oficiais.md)).
-- **Modos da jornada:** Essencial = estúdio; Completo = estúdio + EP + ao vivo; Arqueólogo = todos os tipos.
+- **Modos da jornada** (decisão [0040](decisoes/0040-modos-da-jornada.md)): Essencial = estúdio; Completo = estúdio + EP + single; Arqueólogo = estúdio + EP + single + ao vivo + remix + demo. Coletâneas, trilhas e outros tipos não entram em nenhum modo.
 - **Progresso:** discos do modo com escuta ÷ total de discos do modo.
 - **Próximo disco:** o mais antigo do modo sem escuta e fora da situação Abandonado ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)). Os pulados continuam no total do modo.
 - **Link do Spotify:**

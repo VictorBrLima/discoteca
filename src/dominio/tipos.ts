@@ -44,13 +44,17 @@ export function tipoDeLancamento(grupo: GrupoComTipos): TipoDeLancamento {
   return PRIMARIOS[grupo['primary-type'] ?? ''] ?? 'outros'
 }
 
-const TIPOS_DO_MODO: Record<Modo, readonly TipoDeLancamento[] | 'todos'> = {
+/**
+ * Cada modo contém o anterior (decisão 0040). Coletâneas, trilhas sonoras e
+ * "outros" (entrevistas, mixtapes) não entram em nenhum: não são a obra do
+ * artista na ordem em que ela saiu.
+ */
+const TIPOS_DO_MODO: Record<Modo, readonly TipoDeLancamento[]> = {
   essencial: ['estudio'],
-  completo: ['estudio', 'ep', 'ao-vivo'],
-  arqueologo: 'todos',
+  completo: ['estudio', 'ep', 'single'],
+  arqueologo: ['estudio', 'ep', 'single', 'ao-vivo', 'remix', 'demo'],
 }
 
 export function estaNoModo(tipo: TipoDeLancamento, modo: Modo): boolean {
-  const tipos = TIPOS_DO_MODO[modo]
-  return tipos === 'todos' || tipos.includes(tipo)
+  return TIPOS_DO_MODO[modo].includes(tipo)
 }
