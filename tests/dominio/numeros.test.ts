@@ -40,6 +40,25 @@ const escuta = (
   alteradoEm: criadoEm,
 })
 
+describe('discos já conhecidos, sem data (decisão 0051)', () => {
+  const { data: _data, ...semData } = escuta('x', '2020-01-01', {
+    artistaId: 'pj',
+  })
+  const todas = [semData, escuta('y', '2026-02-01', { artistaId: 'pj' })]
+
+  it('ficam fora dos anos e das contas', () => {
+    expect(anosComEscuta(todas)).toEqual([2026])
+    expect(discosPorAno(todas)).toEqual([
+      { chave: '2026', discos: 1, escutas: 1 },
+    ])
+  })
+
+  it('o artista já conhecido não é novo na Retrospectiva', () => {
+    expect(retrospectiva(todas, 2026).artistasNovos).toEqual([])
+    expect(retrospectiva(todas, 2026).escutas).toBe(1)
+  })
+})
+
 describe('Seus números (F3-1)', () => {
   const escutas = [
     escuta('a', '2024-05-01'),

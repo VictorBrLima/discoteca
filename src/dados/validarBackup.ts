@@ -97,8 +97,9 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
   escutas: {
     id,
     albumId: id,
-    // Sem limite de futuro: o backup pode vir de um fuso à frente deste.
-    data: (v) => typeof v === 'string' && diaValido(v, '9999-12-31'),
+    // Sem limite de futuro: o backup pode vir de um fuso à frente deste. Sem
+    // data, um disco que o usuário já conhecia (decisão 0051).
+    data: opcional((v) => typeof v === 'string' && diaValido(v, '9999-12-31')),
     nota,
     resenha: opcional((v) => typeof v === 'string' && resenhaValida(v)),
     retrato: retratoDeAlbum,
@@ -150,7 +151,9 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     ...criado,
   },
   revelacoes: {
-    alvo: (v) => typeof v === 'string' && /^(disco|artista):[\w-]+$/.test(v),
+    alvo: (v) =>
+      typeof v === 'string' &&
+      /^(disco|artista|estudo-artista):[\w-]+$/.test(v),
     ...criado,
   },
   buscasAbertas: {

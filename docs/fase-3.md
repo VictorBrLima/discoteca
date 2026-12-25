@@ -28,7 +28,7 @@ Duas telas lidas do banco local: **Seus números** (`#/numeros`), com filtro de 
 
 ## Regras
 
-- **Unidade.** Uma escuta conta uma vez no mês da sua data. "Discos" conta os álbuns distintos e "escutas" conta tudo, reescutas incluídas.
+- **Unidade.** Uma escuta conta uma vez no mês da sua data; a sem data, de um disco já conhecido, fica de fora ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)). "Discos" conta os álbuns distintos e "escutas" conta tudo, reescutas incluídas.
 - **Notas.** Usam a nota da escuta (o retrato da época), como o Diário (`distribuicaoDasNotas`). Escutas sem nota ficam fora da média e aparecem como "sem nota".
 - **Décadas.** Vêm do ano do retrato do disco; sem ano, "sem data".
 - **Gêneros.** A mesma regra dos gêneros favoritos (Fase 2), restrita às escutas do período.

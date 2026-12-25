@@ -11,13 +11,19 @@ Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histó
 
 ### PRs para o `qa`
 
-Os PRs #80 a #86 já estão no `qa` (o #84: menor nota de 0,5 ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)) e os cabeçalhos e termos de Artista e Álbum ([0046](decisoes/0046-cabecalhos-e-termos-do-mockup.md))).
+Os PRs #80 a #87 já estão no `qa` (o #84: menor nota de 0,5 ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)) e os cabeçalhos e termos de Artista e Álbum ([0046](decisoes/0046-cabecalhos-e-termos-do-mockup.md))).
 
 O #85 traz a nota e a anotação por faixa, em Ouvindo agora e no Álbum ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)).
 
 O #86 traz Ouvindo agora em tela fixa ([0048](decisoes/0048-ouvindo-agora-em-tela-fixa.md)) e o cabeçalho do artista alinhado ([0049](decisoes/0049-cabecalho-do-artista-alinhado.md)).
 
-Espera o "junte ao qa" do usuário: o **Modo da jornada em segunda coluna**, na aba Jornada ([0050](decisoes/0050-modo-da-jornada-em-segunda-coluna.md)), branch `claude/project-thread-yvj69w`.
+O #87 traz o Modo da jornada em segunda coluna, na aba Jornada ([0050](decisoes/0050-modo-da-jornada-em-segunda-coluna.md)).
+
+Correções da [crítica de design](https://claude.ai/artifact/AzGwp1KpzmkZsZFr1CwMnW) (27 achados), em três PRs, na ordem que o usuário escolheu:
+
+1. **O ritual** (F1, F5 e F6): próximo disco depois da escuta, prêmios trancados na Carreira e discos já conhecidos ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)). Espera o "junte ao qa".
+2. **A organização** (F2, F3 e F4): cabeçalho no celular, Álbum sem repetição e a ordem da aba Jornada. O usuário escolhe por imagens antes.
+3. **O restante** (F7 a F27).
 
 ### Issues
 

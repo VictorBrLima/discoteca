@@ -23,8 +23,9 @@ import {
   mesesDoDiario,
   type EscutaDoDiario,
 } from '../../dominio/diario'
-import { textoDaNota } from '../../dominio/registro'
+import { comData, textoDaNota } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { SemData } from '../SemData'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 
 export function Diario() {
@@ -47,12 +48,13 @@ export function Diario() {
       </h1>
       <div className="mt-6 max-[760px]:mt-4">
         {escutas &&
-          (escutas.length === 0 ? (
+          (comData(escutas).length === 0 ? (
             <Vazio
               titulo="Nenhuma escuta ainda"
               texto="Quando você registra um disco ouvido, a escuta entra aqui, com o dia, a nota e a resenha."
             >
               <BuscarUmArtista />
+              <SemData escutas={escutas} />
             </Vazio>
           ) : (
             <Escutas
@@ -84,7 +86,8 @@ function Escutas({
   const anos = anosDoDiario(escutas)
   // Um ano sem escuta (ou que ficou sem) vale por todos.
   const ano = anos.find((a) => a.ano === parametros.get('ano'))?.ano
-  const visiveis = ano ? escutas.filter((e) => e.data.startsWith(ano)) : escutas
+  const comDia = comData(escutas)
+  const visiveis = ano ? comDia.filter((e) => e.data.startsWith(ano)) : comDia
   // Troca o endereço sem criar um passo: o Voltar sai do Diário.
   const mudar = (novo?: string) =>
     mudarParametros(novo ? { ano: novo } : {}, { replace: true })
@@ -98,7 +101,7 @@ function Escutas({
       >
         <Chip
           nome="Todos"
-          quantos={escutas.length}
+          quantos={comDia.length}
           marcado={!ano}
           aoTocar={() => mudar()}
         />
@@ -125,6 +128,7 @@ function Escutas({
           Ver seus números
         </Link>
       </p>
+      <SemData escutas={escutas} />
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)_300px] items-start gap-x-16 gap-y-10 max-[1000px]:grid-cols-[minmax(0,1fr)]">
         <SuasNotas escutas={visiveis} ano={ano} />
         <div className="col-start-1 row-start-1 grid max-w-[46rem] gap-10 max-[1000px]:row-start-2">

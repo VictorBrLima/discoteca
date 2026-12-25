@@ -3,7 +3,7 @@
 
 import type { Escuta, RetratoDeAlbum } from '../dados/banco'
 import type { DiscoDaBiblioteca } from './biblioteca'
-import { escutasEmOrdem, momentoDaEscuta } from './registro'
+import { comData, escutasEmOrdem, momentoDaEscuta } from './registro'
 import { compararNomes } from './texto'
 
 /** Quantos discos a vitrine aceita. */
@@ -29,7 +29,8 @@ export function numerosDoPerfil(
 ): NumerosDoPerfil {
   return {
     discosOuvidos: new Set(escutas.map((e) => e.albumId)).size,
-    escutas: escutas.length,
+    // As de um dia certo, como no Diário e em Seus números.
+    escutas: comData(escutas).length,
     resenhas: escutas.filter((e) => e.resenha?.trim()).length,
     artistasCompletos: jornadasCompletas,
     faixasFavoritas,

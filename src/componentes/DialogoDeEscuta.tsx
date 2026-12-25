@@ -26,6 +26,7 @@ export function DialogoDeEscuta({
   modo,
   retrato,
   inicial,
+  podeSemDia = false,
   hoje,
   aoSalvar,
   aoExcluir,
@@ -34,7 +35,9 @@ export function DialogoDeEscuta({
   modo: ModoDoDialogo
   retrato: RetratoDeAlbum
   /** Na edição, a escuta como está. */
-  inicial?: { data: string; nota?: Nota; resenha?: string }
+  inicial?: { data?: string; nota?: Nota; resenha?: string }
+  /** Oferece "Já conhecia, não sei o dia": só a primeira escuta do disco. */
+  podeSemDia?: boolean
   /** AAAA-MM-DD; o dia padrão e o limite da data. */
   hoje: string
   /** Pode recusar com uma mensagem, que o diálogo mostra. */
@@ -47,6 +50,8 @@ export function DialogoDeEscuta({
   const dialogo = useRef<HTMLDialogElement>(null)
   const id = useId()
   const [data, setData] = useState(inicial?.data ?? hoje)
+  // Já conhecia o disco e não sabe o dia (decisão 0051).
+  const [semDia, setSemDia] = useState(!!inicial && !inicial.data)
   const [nota, setNota] = useState<Nota | undefined>(inicial?.nota)
   const [resenha, setResenha] = useState(inicial?.resenha ?? '')
   const [erro, setErro] = useState<string>()
@@ -77,8 +82,7 @@ export function DialogoDeEscuta({
 
   function salvar(evento: FormEvent) {
     evento.preventDefault()
-    if (!data) return setErro('Escolha o dia em que você ouviu.')
-    if (!diaValido(data, hoje))
+    if (!semDia && !diaValido(data, hoje))
       return setErro(
         diaValido(data, '9999-12-31')
           ? 'A data da escuta não pode ser no futuro.'
@@ -89,7 +93,7 @@ export function DialogoDeEscuta({
     const texto = resenha.trim()
     void executar(() =>
       aoSalvar({
-        data,
+        ...(semDia ? {} : { data }),
         ...(nota === undefined ? {} : { nota }),
         ...(texto ? { resenha: texto } : {}),
       }),
@@ -127,12 +131,24 @@ export function DialogoDeEscuta({
             <input
               id={`${id}-data`}
               type="date"
-              value={data}
+              value={semDia ? '' : data}
               max={hoje}
-              required
+              required={!semDia}
+              disabled={semDia}
               onChange={(e) => setData(e.target.value)}
-              className={`${CAMPO} h-10 w-fit tabular-nums`}
+              className={`${CAMPO} h-10 w-fit tabular-nums disabled:opacity-60`}
             />
+            {podeSemDia && (
+              <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={semDia}
+                  onChange={(e) => setSemDia(e.target.checked)}
+                  className="size-[18px] flex-none"
+                />
+                Já conhecia, não sei o dia
+              </label>
+            )}
           </div>
 
           <div className="grid gap-1.5">

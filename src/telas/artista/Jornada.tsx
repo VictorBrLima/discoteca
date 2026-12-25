@@ -13,13 +13,19 @@ import {
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
 import { useJornada, type JornadaLida } from '../../dados/consultasDaJornada'
+import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe } from '../../dominio/datas'
 import type { DiscoDoArtista } from '../../dominio/discografia'
-import { totaisDosModos, type DiscoDaDiscografia } from '../../dominio/jornada'
+import {
+  discosDoModo,
+  totaisDosModos,
+  type DiscoDaDiscografia,
+} from '../../dominio/jornada'
 import { hojeLocal, retratoDoDisco } from '../../dominio/registro'
 import type { Modo } from '../../dominio/tipos'
 import { enderecoDaAba } from './abas'
+import { DialogoDosConhecidos } from './DialogoDosConhecidos'
 import { EscolhaDoModo } from './EscolhaDoModo'
 import { LinhaDoTempo } from './LinhaDoTempo'
 import { PrimeirasImpressoes } from './PrimeirasImpressoes'
@@ -161,6 +167,7 @@ export function Jornada({ mbid, nome }: Props) {
           <LinhaDoTempo
             jornada={jornada}
             aoPular={() => tituloDoModo.current?.focus()}
+            acao={jornada.proximo && <JaConheco jornada={jornada} />}
           />
           {!jornada.proximo && jornada.ouvidos > 0 && (
             <VoceCompletou jornada={jornada} />
@@ -251,10 +258,16 @@ function ComecarJornada({
   const padrao = MODOS.find((m) => totais[m.modo] > 0)?.modo
   const [escolhido, setEscolhido] = useState<Modo>()
   const modo = escolhido ?? padrao
+  const doModo = modo ? discosDoModo(discos, modo, hoje) : []
+  const doUsuario = useRegistroDosDiscos(doModo.map((d) => d.id))
+  const [marcando, setMarcando] = useState(false)
   if (!modo) return null
+  const naoOuvidos = doModo.filter(
+    (d) => doUsuario?.get(d.id)?.situacao !== 'ouvido',
+  )
 
   function comecar(noModo: Modo) {
-    registro
+    return registro
       .comecarJornada({
         artistaId: mbid,
         nome,
@@ -278,14 +291,61 @@ function ComecarJornada({
         totais={totais}
         aoEscolher={setEscolhido}
       />
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={() => void comecar(modo)}
+          className={PRIMARIO}
+        >
+          Começar jornada
+        </button>
+        {doUsuario && naoOuvidos.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setMarcando(true)}
+            className={SECUNDARIO}
+          >
+            Já conheço alguns
+          </button>
+        )}
+      </div>
+      {marcando && (
+        <DialogoDosConhecidos
+          artistaId={mbid}
+          nome={nome}
+          discos={naoOuvidos}
+          confirmar="Marcar e começar"
+          aoMarcar={() => comecar(modo)}
+          aoFechar={() => setMarcando(false)}
+        />
+      )}
+    </section>
+  )
+}
+
+/** Com a jornada em curso, os discos que o usuário já conhecia. */
+function JaConheco({ jornada }: { jornada: JornadaLida }) {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <>
       <button
         type="button"
-        onClick={() => comecar(modo)}
-        className={`mt-5 ${PRIMARIO}`}
+        onClick={() => setAberto(true)}
+        className={SECUNDARIO}
       >
-        Começar jornada
+        Já conheço alguns
       </button>
-    </section>
+      {aberto && (
+        <DialogoDosConhecidos
+          artistaId={jornada.artistaId}
+          nome={jornada.nome}
+          discos={jornada.contados.filter(
+            (_, i) => jornada.estados[i] !== 'ouvido',
+          )}
+          aoFechar={() => setAberto(false)}
+        />
+      )}
+    </>
   )
 }
 

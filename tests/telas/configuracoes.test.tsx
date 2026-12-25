@@ -144,7 +144,15 @@ describe('Configurações (F1-7, história 84)', () => {
     expect(screen.queryByText(/pode apagar/)).not.toBeInTheDocument()
 
     // O que a primeira gravação deixa quando o navegador recusa.
+    await screen.findByRole('link', { name: 'Biblioteca' })
+    await new Promise((r) => setTimeout(r, 50))
     await banco.configuracoes.put({ chave: 'persistencia', valor: 'recusada' })
+    // Na tela do registro, a vez é do próximo disco (decisão 0051).
+    await new Promise((r) => setTimeout(r, 50))
+    expect(
+      screen.queryByText(/pode apagar seus registros/),
+    ).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('link', { name: 'Biblioteca' }))
 
     expect(
       await screen.findByText(

@@ -207,6 +207,55 @@ describe('começar a jornada (histórias 18 e 26)', () => {
   })
 })
 
+describe('os discos que já conhece (decisão 0051)', () => {
+  const dialogo = () =>
+    screen.findByRole('dialog', { name: 'Quais destes você já conhece?' })
+
+  it('ao começar, marca de uma vez, com a nota opcional, e começa no que falta', async () => {
+    const usuario = abrir('/jornada')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Já conheço alguns' }),
+    )
+    const dentro = within(await dialogo())
+    expect(dentro.getAllByRole('checkbox')).toHaveLength(9)
+    expect(
+      dentro.getByRole('button', { name: 'Marcar e começar' }),
+    ).toBeDisabled()
+    await usuario.click(dentro.getByRole('checkbox', { name: /^Pablo Honey/ }))
+    await usuario.click(dentro.getByRole('checkbox', { name: /^The Bends/ }))
+    dentro.getByRole('slider', { name: 'Sua nota para The Bends' }).focus()
+    await usuario.keyboard('{End}')
+    await usuario.click(
+      dentro.getByRole('button', { name: 'Marcar 2 discos e começar' }),
+    )
+
+    expect(await titulo('OK Computer')).toBeInTheDocument()
+    expect(await coluna()).toHaveTextContent('Disco 3 de 9 · 2 ouvidos')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const escutas = await banco.escutas.toArray()
+    expect(escutas.every((e) => e.data === undefined)).toBe(true)
+    expect((await banco.biblioteca.get(THE_BENDS))?.nota).toBe(5)
+  })
+
+  it('com a jornada em curso, oferece só os não ouvidos; Desfazer volta tudo', async () => {
+    await comecar()
+    await ouvir(PABLO_HONEY)
+    const usuario = abrir('/jornada')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Já conheço alguns' }),
+    )
+    const dentro = within(await dialogo())
+    expect(dentro.getAllByRole('checkbox')).toHaveLength(8)
+    await usuario.click(dentro.getByRole('button', { name: 'Marcar todos' }))
+    await usuario.click(dentro.getByRole('button', { name: 'Marcar 8 discos' }))
+    expect(await titulo('Jornada completa')).toBeInTheDocument()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    expect(await titulo('The Bends')).toBeInTheDocument()
+    expect(await banco.escutas.count()).toBe(1)
+  })
+})
+
 describe('com jornada (histórias 19 e 28)', () => {
   it('a página abre na Visão geral, com o disco da vez e o atalho para a aba', async () => {
     await comecar()
@@ -549,7 +598,11 @@ describe('linha do tempo na aba Jornada', () => {
         dentro
           .getAllByRole('button')
           .map((b) => b.getAttribute('aria-label') ?? b.textContent),
-      ).toEqual(['Pular a linha do tempo', 'Próximos discos'])
+      ).toEqual([
+        'Pular a linha do tempo',
+        'Já conheço alguns',
+        'Próximos discos',
+      ])
     })
 
     it('a da jornada completa abre no fim, no último disco ouvido', async () => {

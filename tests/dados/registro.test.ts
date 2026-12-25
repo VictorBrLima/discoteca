@@ -68,6 +68,33 @@ describe('registrarEscuta', () => {
     expect(await suaNota()).toBeUndefined()
   })
 
+  it('sem data, é um disco já conhecido: a nota de um dia certo vale mais', async () => {
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-01', nota: 4 })
+    const { escuta, suaNota: mudou } = await registro.registrarEscuta(
+      OK_COMPUTER,
+      { nota: 2 },
+    )
+    expect(await banco.escutas.get(escuta.id)).not.toHaveProperty('data')
+    expect(mudou).toBeUndefined()
+    expect(await suaNota()).toBe(4)
+  })
+
+  it('registrarConhecidos pula o que já tem escuta e desfaz de uma vez', async () => {
+    const kidA = { ...OK_COMPUTER, albumId: 'kid-a', titulo: 'Kid A' }
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-01' })
+    const { quantos, desfazer } = await registro.registrarConhecidos([
+      { retrato: OK_COMPUTER, nota: 3 },
+      { retrato: kidA, nota: 4.5 },
+    ])
+    expect(quantos).toBe(1)
+    expect((await banco.biblioteca.get('kid-a'))?.nota).toBe(4.5)
+    expect(await suaNota()).toBeUndefined()
+
+    await desfazer()
+    expect(await banco.escutas.count()).toBe(1)
+    expect(await banco.biblioteca.count()).toBe(0)
+  })
+
   it('a mais recente com nota atualiza Sua nota; desfazer volta as duas', async () => {
     await registro.darNota(OK_COMPUTER, 3)
     const { desfazer } = await registro.registrarEscuta(OK_COMPUTER, {

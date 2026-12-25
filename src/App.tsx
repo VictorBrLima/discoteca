@@ -7,7 +7,6 @@ import {
   useFontesDaBusca,
   type FontesDaBusca,
 } from './componentes/busca/fontes'
-import { AvisoDeArmazenamento } from './componentes/AvisoDeArmazenamento'
 import { ProvedorDeAvisos } from './componentes/ProvedorDeAvisos'
 import { criarClienteDeConsultas } from './consultas'
 import { PortaoDaConta } from './conta/ContextoConta'
@@ -69,7 +68,6 @@ export function App({
                     <RouterProvider router={roteador} />
                   </ProvedorDoSpotify>
                 </PortaoDaConta>
-                <AvisoDeArmazenamento />
               </ProvedorDeAvisos>
             </QueryClientProvider>
           </ContextoBusca>

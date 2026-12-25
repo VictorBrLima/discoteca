@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import {
   RegistrarEscuta,
@@ -13,6 +13,7 @@ import { useCriticaRevelada } from '../../dados/opiniao'
 import { EscutaECritica, ID_DA_ABA_CRITICA } from './EscutaECritica'
 import { Faixas } from './Faixas'
 import { JornadaLateral } from './JornadaLateral'
+import { ProximoDaJornada } from './ProximoDaJornada'
 import { SituacaoDoAlbum } from './SituacaoDoAlbum'
 import { SobreODisco } from './SobreODisco'
 import { Historico } from './SuaEscuta'
@@ -46,12 +47,9 @@ export function RegistroDoAlbum({
   const acabouDeOuvir = useRef(false)
   const tituloDaSituacao = useRef<HTMLHeadingElement>(null)
 
-  // A primeira escuta salva abre a crítica (história 52): com o diálogo já
-  // fechado e a escuta já lida do banco, a aba troca, sem passar pelo cadeado,
-  // e recebe o foco.
-  useEffect(() => {
-    if (aberta || !jaOuviu || !acabouDeOuvir.current) return
-    acabouDeOuvir.current = false
+  const [mostrarProximo, setMostrarProximo] = useState(false)
+
+  const abrirCritica = useCallback(() => {
     mudarParametros(
       (atuais) => {
         atuais.set('aba', 'critica')
@@ -60,7 +58,15 @@ export function RegistroDoAlbum({
       { replace: true },
     )
     document.getElementById(ID_DA_ABA_CRITICA)?.focus()
-  }, [aberta, jaOuviu, mudarParametros])
+  }, [mudarParametros])
+
+  // Fora da jornada, a primeira escuta salva abre a crítica (história 52): com
+  // o diálogo já fechado e a escuta já lida do banco, sem passar pelo cadeado.
+  useEffect(() => {
+    if (aberta || !jaOuviu || !acabouDeOuvir.current) return
+    acabouDeOuvir.current = false
+    abrirCritica()
+  }, [aberta, jaOuviu, abrirCritica])
 
   // Sem as duas leituras, a coluna entraria depois e empurraria o resto.
   if (jornada === undefined || !doUsuario) return null
@@ -85,6 +91,18 @@ export function RegistroDoAlbum({
         />
       )}
       <div className="min-w-0 pt-8 max-[760px]:pt-6">
+        {/* Monta quando o diálogo da primeira escuta fecha; os seguintes não o
+            desmontam, para o foco voltar a quem os abriu. */}
+        {mostrarProximo &&
+          jornada &&
+          jaOuviu &&
+          aberta?.modo !== 'registrar' && (
+            <ProximoDaJornada
+              jornada={jornada}
+              titulo={titulo}
+              aoVerCritica={abrirCritica}
+            />
+          )}
         <SituacaoDoAlbum
           situacao={doUsuario.situacao}
           aoGuardar={(situacao) => void guardarSituacao(retrato, situacao)}
@@ -121,7 +139,11 @@ export function RegistroDoAlbum({
         <RegistrarEscuta
           aberto={aberta}
           aoRegistrar={() => {
-            acabouDeOuvir.current = aberta.modo === 'registrar'
+            if (aberta.modo !== 'registrar') return
+            // Num disco da jornada, a vez é do próximo disco (decisão 0051).
+            if (jornada?.contados.some((d) => d.id === albumId))
+              setMostrarProximo(true)
+            else acabouDeOuvir.current = true
           }}
           aoFechar={() => setAberta(undefined)}
         />

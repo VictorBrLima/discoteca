@@ -1,9 +1,11 @@
 // O navegador recusou guardar os dados (decisão 0019): um aviso, uma vez só,
-// logo depois do primeiro registro, com link para o backup. O alerta completo
-// fica em Configurações.
+// com link para o backup. Ele espera a pessoa sair da tela em que registrou:
+// ali, a vez é do próximo disco (decisão 0051). O alerta completo fica em
+// Configurações.
 
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router'
 import { useBanco } from '../dados/contextoBanco'
 import { useAvisar } from './avisos'
 
@@ -13,6 +15,9 @@ const DURACAO = 15000
 export function AvisoDeArmazenamento() {
   const banco = useBanco()
   const avisar = useAvisar()
+  const { pathname } = useLocation()
+  const antes = useRef<boolean>(undefined)
+  const telaDoRegistro = useRef<string>(undefined)
   const recusada = useLiveQuery(
     async () =>
       (await banco.configuracoes.get('persistencia'))?.valor === 'recusada',
@@ -20,7 +25,10 @@ export function AvisoDeArmazenamento() {
   )
 
   useEffect(() => {
-    if (!recusada) return
+    // Recusada com o app aberto: foi o registro feito nesta tela.
+    if (antes.current === false && recusada) telaDoRegistro.current = pathname
+    antes.current = recusada
+    if (!recusada || telaDoRegistro.current === pathname) return
     const { configuracoes } = banco
     // Numa transação, para duas abas (ou dois efeitos) não avisarem juntas.
     banco
@@ -40,7 +48,7 @@ export function AvisoDeArmazenamento() {
       })
       // Sem conseguir marcar, não insiste: o alerta continua em Configurações.
       .catch(() => {})
-  }, [recusada, banco, avisar])
+  }, [recusada, pathname, banco, avisar])
 
   return null
 }

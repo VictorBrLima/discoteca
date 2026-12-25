@@ -20,6 +20,31 @@ export function useCriticaRevelada(albumId: string): boolean | undefined {
   }, [banco, albumId])
 }
 
+/**
+ * Os discos da lista cuja crítica já pode aparecer: os ouvidos e os revelados;
+ * com a configuração ligada, todos. undefined enquanto o banco lê.
+ */
+export function useDiscosLiberados(
+  albumIds: readonly string[],
+): ReadonlySet<string> | undefined {
+  const banco = useBanco()
+  const chave = albumIds.join(' ')
+  return useLiveQuery(async () => {
+    const ids = chave ? chave.split(' ') : []
+    const [ouvidos, revelacoes, sempre] = await Promise.all([
+      banco.escutas.where('albumId').anyOf(ids).uniqueKeys(),
+      banco.revelacoes.bulkGet(ids.map(alvoDoDisco)),
+      banco.configuracoes.get('sempreMostrarCritica'),
+    ])
+    const comEscuta = new Set(ouvidos)
+    return new Set(
+      sempre?.valor === true
+        ? ids
+        : ids.filter((id, i) => comEscuta.has(id) || revelacoes[i]),
+    )
+  }, [banco, chave])
+}
+
 export async function revelarCritica(
   banco: BancoDoUsuario,
   albumId: string,

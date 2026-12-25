@@ -97,8 +97,22 @@ export function anotacaoValida(texto: string): boolean {
   return [...texto].length <= LIMITE_DA_ANOTACAO
 }
 
-/** O dia e a criação: comparam como texto na mesma ordem do tempo. */
-export const momentoDaEscuta = (e: Escuta): string => `${e.data} ${e.criadoEm}`
+/** Uma escuta de um dia certo. */
+export type EscutaComData = Escuta & { data: string }
+
+/**
+ * As escutas que têm dia: as do Diário, dos números e da Retrospectiva. As
+ * sem data são de discos que o usuário já conhecia (decisão 0051).
+ */
+export const comData = (escutas: readonly Escuta[]): EscutaComData[] =>
+  escutas.filter((e): e is EscutaComData => e.data !== undefined)
+
+/**
+ * O dia e a criação: comparam como texto na mesma ordem do tempo. Sem data, a
+ * escuta fica antes de todas as que têm dia.
+ */
+export const momentoDaEscuta = (e: Escuta): string =>
+  `${e.data ?? ''} ${e.criadoEm}`
 
 /** Do mais novo ao mais antigo, para datas e instantes em texto. */
 export const maisNovoPrimeiro = (a: string, b: string): number =>

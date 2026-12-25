@@ -56,9 +56,7 @@ test('a aba Carreira mostra prêmios, participações e o estudo trancado', asyn
   await page.goto('/#/artista/a74b1b7f-71a5-4011-9441-d0b5e4122711/carreira')
 
   const premios = page.getByRole('region', { name: 'Prêmios da carreira' })
-  await expect(
-    premios.getByText('Grammy Award para álbum do ano').first(),
-  ).toBeVisible()
+  await expect(premios.getByText('Rock and Roll Hall of Fame')).toBeVisible()
   const participacoes = page.getByRole('region', { name: 'Participações' })
   await participacoes.getByRole('button', { name: /^Remixes, / }).click()
   await expect(

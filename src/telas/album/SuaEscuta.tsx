@@ -38,7 +38,8 @@ export function SuaEscuta({
       <button
         type="button"
         onClick={aoRegistrar}
-        className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-primario px-4 font-semibold text-primario-tinta transition-colors hover:bg-primario-hover max-[480px]:w-full max-[480px]:justify-center"
+        // Depois da primeira escuta, o amarelo é do próximo disco.
+        className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-semibold transition-colors max-[480px]:w-full max-[480px]:justify-center ${jaOuviu ? 'border border-contorno hover:border-tinta hover:bg-superficie' : 'bg-primario text-primario-tinta hover:bg-primario-hover'}`}
       >
         {jaOuviu ? <IconeNovamente /> : <IconeMais />}
         {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
@@ -113,30 +114,38 @@ function LinhaDaEscuta({
   primeira: boolean
   aoEditar: () => void
 }) {
-  const dia = formatarData(escuta.data)
+  const { data } = escuta
+  const dia = data && formatarData(data)
+  const nome = dia ? `a escuta de ${dia}` : 'a escuta sem data'
   return (
     <li className="border-linha py-3 not-first:border-t">
       <div className="flex min-h-9 items-center gap-3">
         <p className="flex flex-wrap items-baseline gap-x-3">
-          <time dateTime={escuta.data} className="font-semibold tabular-nums">
-            {dia}
-          </time>{' '}
+          {dia ? (
+            <time dateTime={data} className="font-semibold tabular-nums">
+              {dia}
+            </time>
+          ) : (
+            <span className="font-semibold">Sem data</span>
+          )}{' '}
           <span className="text-sm text-tinta-suave">
-            {primeira ? 'Primeira escuta' : 'Reescuta'}
+            {!dia ? 'Já conhecia' : primeira ? 'Primeira escuta' : 'Reescuta'}
           </span>
         </p>
         <span className="ml-auto flex flex-wrap justify-end">
-          {/* Só o que tem opinião vai à comunidade (Fase 9). */}
+          {/* Só o que tem opinião e dia vai à comunidade (Fase 9); o que
+              perdeu o dia depois de publicado ainda pode sair de lá. */}
           {(escuta.nota !== undefined || escuta.resenha) && (
             <BotaoPublicar
               tipo="resenha"
               origemId={escuta.id}
-              sobre={`a escuta de ${dia}`}
+              sobre={nome}
+              soTirar={!dia}
             />
           )}
           <button
             type="button"
-            aria-label={`Editar a escuta de ${dia}`}
+            aria-label={`Editar ${nome}`}
             onClick={aoEditar}
             className={TEXTO}
           >
