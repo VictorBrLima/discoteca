@@ -116,7 +116,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 
 43. Como ouvinte, quero marcar um disco como ouvido, para registrar a escuta, e registrar de novo quando ouvir outra vez (reescuta) ([0019](decisoes/0019-registro-na-f1-7.md)).
 44. Como ouvinte, quero registrar que ouvi ontem ou na semana passada, para não perder escutas que esqueci de marcar.
-45. Como ouvinte, quero dar nota de 0 a 5 estrelas em meias estrelas: Sua nota, a opinião de agora, e uma nota a cada escuta ([0019](decisoes/0019-registro-na-f1-7.md)).
+45. Como ouvinte, quero dar nota de 0,5 a 5 estrelas em meias estrelas ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)): Sua nota, a opinião de agora, e uma nota a cada escuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 46. Como ouvinte, quero que 0 estrelas seja uma nota válida, diferente de “sem nota”, para registrar que detestei.
 47. Como ouvinte, quero poder registrar uma escuta sem nota, para avaliar depois.
 48. Como ouvinte, quero escrever uma resenha curta do disco, de até 280 caracteres, em cada escuta.
@@ -143,7 +143,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 
 64. Como ouvinte, quero uma tela focada no disco atual, com capa, faixas grandes e ♥, para usar enquanto ouço.
 65. Como ouvinte, quero o link do Spotify na tela Ouvindo agora.
-66. Como ouvinte, quero um botão “Terminei” que abra a nota e a resenha, para registrar a escuta assim que o disco acabar.
+66. Como ouvinte, quero um botão “Registrar escuta” que abra a nota e a resenha, para registrar a escuta assim que o disco acabar.
 67. Como ouvinte, quero que a tela não apague enquanto o Ouvindo agora estiver aberto, quando o navegador permitir.
 
 ### Biblioteca
@@ -463,9 +463,9 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 | Tabela | Chave | Campos |
 | --- | --- | --- |
-| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0,5 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `jornadas` | `artistaId` | `nome` (do artista), `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `discos` (a lista do artista: id, título, data e tipo), `criadoEm`, `alteradoEm` |
-| `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0,5 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |
 | `listas` | `id` (UUID) | `nome`, `criadoEm`, `alteradoEm` |
 | `itensLista` | `id` (UUID) | `listaId`, `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` (define a ordem de inclusão) |
@@ -496,7 +496,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - itens de lista usam a mesma regra, e por ela uma faixa entra uma vez só em cada lista.
 
 **Nota e escutas**
-- A nota vai de 0 a 5 em meias estrelas (11 valores). Zero é nota válida; “sem nota” é a ausência de nota.
+- A nota vai de 0,5 a 5 em meias estrelas (dez valores); “sem nota” é a ausência de nota. O 0 dado antes da [0045](decisoes/0045-nota-minima-de-meia-estrela.md) continua valendo onde já está.
 - Sua nota é a opinião de agora, guardada no álbum (`biblioteca.nota`), e muda no toque das estrelas. Cada escuta tem a nota daquele dia.
 - Salvar a escuta mais recente com nota também põe essa nota em Sua nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
 - A nota média do artista é a média de Sua nota nos discos dele que têm nota.
@@ -582,7 +582,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - filtros e ordem ficam no endereço.
 - **Ouvindo agora:**
   - a entrada é um link no título de Faixas, no Álbum ([0029](decisoes/0029-ouvindo-agora.md)); mostra aquele disco e não muda nenhum status;
-  - capa, faixas grandes com ♥, link do Spotify e “Terminei”, que abre nota e resenha;
+  - capa, faixas grandes com ♥, link do Spotify e “Registrar escuta”, que abre nota e resenha;
   - a tela fica acesa via Wake Lock, quando o navegador suporta;
   - não tem tocador nem controle do Spotify.
 - **Minhas Músicas** ([0025](decisoes/0025-listas-e-minhas-musicas.md)): um link no topo, com as abas Favoritas e Listas. Em Favoritas:

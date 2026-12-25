@@ -143,6 +143,8 @@ const ouvir = async (ids: string[]) => {
 /** As seções do Início, na ordem da tela, pelo primeiro título de cada uma. */
 const nomesDasSecoes = async () => {
   await screen.findByRole('region', { name: 'Em alta na semana' })
+  // As trilhas leem o banco e podem chegar depois das outras.
+  await screen.findByRole('region', { name: 'Trilhas de gênero' })
   return screen
     .getAllByRole('region')
     .map((r) => within(r).getAllByRole('heading')[0].textContent)
@@ -419,6 +421,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Continue sua jornada',
       'Quero ouvir',
       'Recomendados para você',
+      'Trilhas de gênero',
       'Jornada completa',
       'Em alta na semana',
       'Lançamentos dos seus artistas',
@@ -449,6 +452,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Jornada completa',
       'Quero ouvir',
       'Recomendados para você',
+      'Trilhas de gênero',
       'Em alta na semana',
       'Lançamentos dos seus artistas',
     ])

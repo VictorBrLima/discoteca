@@ -49,14 +49,19 @@ export function situacaoDoAlbum(
   return quantasEscutas > 0 ? 'ouvido' : guardada
 }
 
-/** 0 a 5 em passos de 0,5: os 11 valores das meias estrelas. */
+/** 0,5 a 5 em passos de 0,5: as dez notas que se podem dar (decisão 0045). */
 export function notaValida(nota: unknown): nota is Nota {
   return (
     typeof nota === 'number' &&
-    nota >= 0 &&
+    nota >= 0.5 &&
     nota <= 5 &&
     Number.isInteger(nota * 2)
   )
+}
+
+/** A nota que pode estar guardada: as de hoje e o 0 de antes da 0045. */
+export function notaGuardadaValida(nota: unknown): nota is Nota {
+  return nota === 0 || notaValida(nota)
 }
 
 /** O dia de hoje no fuso do aparelho, AAAA-MM-DD. */

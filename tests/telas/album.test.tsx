@@ -378,7 +378,9 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
 
     await esperarLink(COLADO)
     expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
-    expect(screen.getByText(/Link colado por você/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Link do Spotify colado por você/),
+    ).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: /^Desfazer/ }))
     await esperarLink(LINK_2016)
   })
@@ -417,7 +419,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await esperarLink(COLADO)
     await usuario.click(
-      await screen.findByRole('button', { name: 'Tirar o link colado' }),
+      await screen.findByRole('button', { name: 'Remover o link colado' }),
     )
     await esperarLink(LINK_2016)
   })
@@ -622,13 +624,47 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     )
   })
 
-  it('Dar 0 e Tirar nota salvam e deixam o foco nas estrelas', async () => {
+  it('Marcar situação, na faixa, guarda a situação e registra a escuta', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    await usuario.click(await screen.findByRole('button', { name: 'Dar 0' }))
-    await waitFor(async () => expect((await guardado())?.nota).toBe(0))
-    expect(await estrelas()).toHaveFocus()
+    await usuario.click(
+      await screen.findByRole('button', {
+        name: 'Marcar situação de OK Computer',
+      }),
+    )
+    await usuario.click(
+      screen.getByRole('menuitemradio', { name: 'Quero ouvir' }),
+    )
+    const marcado = await screen.findByRole('button', {
+      name: 'Situação de OK Computer: Quero ouvir',
+    })
+    expect((await guardado())?.situacao).toBe('quero-ouvir')
+
+    await usuario.click(marcado)
+    await usuario.click(screen.getByRole('menuitem', { name: /^Ouvido/ }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    // Como pelo registro de baixo: a primeira escuta abre a crítica.
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    )
+    expect(await banco.escutas.count()).toBe(1)
+  })
+
+  it('Tirar nota só aparece com nota, salva e deixa o foco nas estrelas', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await estrelas()
+    expect(
+      screen.queryByRole('button', { name: 'Tirar nota' }),
+    ).not.toBeInTheDocument()
+    await tocar(usuario, 0.5)
+    await waitFor(async () => expect((await guardado())?.nota).toBe(0.5))
     await usuario.click(screen.getByRole('button', { name: 'Tirar nota' }))
     await waitFor(async () => expect(await guardado()).toBeUndefined())
+    expect(await estrelas()).toHaveFocus()
   })
 
   it('registrar uma escuta aqui conta na jornada do artista', async () => {
@@ -1511,9 +1547,11 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     expect(screen.queryByText(/A tela fica acesa/)).not.toBeInTheDocument()
   })
 
-  it('Terminei pede a confirmação; salva, a primeira escuta abre a crítica', async () => {
+  it('Registrar escuta pede a confirmação; salva, a primeira escuta abre a crítica', async () => {
     const usuario = abrirApp(OUVINDO)
-    const terminei = await screen.findByRole('button', { name: 'Terminei' })
+    const terminei = await screen.findByRole('button', {
+      name: 'Registrar escuta',
+    })
     await usuario.click(terminei)
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
     expect(window.location.hash).toBe(OUVINDO)
@@ -1532,7 +1570,9 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
   it('a reescuta volta ao Álbum, em Sua escuta', async () => {
     await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
     const usuario = abrirApp(OUVINDO)
-    await usuario.click(await screen.findByRole('button', { name: 'Terminei' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar reescuta' }),
+    )
     await usuario.click(
       await screen.findByRole('button', { name: 'Salvar escuta' }),
     )

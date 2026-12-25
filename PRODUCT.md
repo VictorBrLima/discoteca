@@ -24,7 +24,7 @@ A Discoteca conduz a escuta: diz qual é o próximo disco e quanto falta, na ord
 
 ## Operating Context
 
-- Ritual do disco: abrir o próximo disco da jornada, tocar no Spotify por um link direto para a edição exibida, ouvir (modo "Ouvindo agora", com a tela acesa), marcar como ouvido, dar nota de 0 a 5 em meias estrelas e escrever uma resenha curta; só então o contexto da época e o estudo do disco se revelam.
+- Ritual do disco: abrir o próximo disco da jornada, tocar no Spotify por um link direto para a edição exibida, ouvir (modo "Ouvindo agora", com a tela acesa), marcar como ouvido, dar nota de 0,5 a 5 em meias estrelas e escrever uma resenha curta; só então o contexto da época e o estudo do disco se revelam.
 - Telas da Fase 1: Início (busca, "Continue sua jornada", Quero ouvir), Artista (Jornada, Discografia, Visão geral), Álbum, Biblioteca, Ouvindo agora, Minhas Músicas, Listas, Diário, Configurações.
 - Dados de fora: MusicBrainz (discografia, capas pelo Cover Art Archive), Wikidata e Wikipedia (crítica, prêmios, estudo), Spotify só como link.
 

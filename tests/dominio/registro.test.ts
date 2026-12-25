@@ -7,6 +7,7 @@ import {
   escutasEmOrdem,
   hojeLocal,
   notaMedia,
+  notaGuardadaValida,
   notaValida,
   resenhaValida,
   situacaoDoAlbum,
@@ -75,14 +76,20 @@ describe('situacaoDoAlbum', () => {
 })
 
 describe('notaValida', () => {
-  it('aceita os 11 valores de 0 a 5 em meias estrelas, zero incluído', () => {
-    const validas = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]
+  it('aceita os dez valores de 0,5 a 5 em meias estrelas', () => {
+    const validas = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]
     expect(validas.every((n) => notaValida(n))).toBe(true)
   })
 
   it('recusa fora da escala, fora do passo de 0,5 e o que não é número', () => {
-    for (const n of [-0.5, 5.5, 3.2, 4.25, Number.NaN, Infinity, '4', null])
+    for (const n of [-0.5, 0, 5.5, 3.2, 4.25, Number.NaN, Infinity, '4', null])
       expect(notaValida(n)).toBe(false)
+  })
+
+  it('o 0 de antes vale só como nota guardada', () => {
+    expect(notaGuardadaValida(0)).toBe(true)
+    expect(notaGuardadaValida(4.5)).toBe(true)
+    expect(notaGuardadaValida(-0.5)).toBe(false)
   })
 })
 

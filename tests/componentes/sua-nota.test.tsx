@@ -107,19 +107,14 @@ describe('SuaNota', () => {
     await waitFor(() => expect(slider()).toHaveAttribute('aria-valuenow', '3'))
   })
 
-  it('Dar 0 e Tirar nota salvam e fecham o painel, com Enter também', async () => {
+  it('Tirar nota salva e fecha o painel, com Enter também', async () => {
     const { usuario, aoSalvar } = montar(3)
-    await usuario.click(gatilho())
-    await usuario.click(screen.getByRole('button', { name: 'Dar 0' }))
-    expect(aoSalvar).toHaveBeenLastCalledWith(0)
-    expect(painel()).not.toBeInTheDocument()
-    expect(gatilho()).toHaveFocus()
-
     await usuario.click(gatilho())
     screen.getByRole('button', { name: 'Tirar nota' }).focus()
     await usuario.keyboard('{Enter}')
     expect(aoSalvar).toHaveBeenLastCalledWith(undefined)
     expect(painel()).not.toBeInTheDocument()
+    expect(gatilho()).toHaveFocus()
   })
 
   it('só oferece o que muda a nota: sem nota, não há o que tirar', async () => {
@@ -130,9 +125,6 @@ describe('SuaNota', () => {
     ).not.toBeInTheDocument()
 
     await usuario.keyboard('{Home}')
-    expect(
-      screen.queryByRole('button', { name: 'Dar 0' }),
-    ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tirar nota' })).toBeVisible()
   })
 

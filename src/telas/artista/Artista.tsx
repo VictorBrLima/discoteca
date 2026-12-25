@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useId } from 'react'
+import { useEffect } from 'react'
 import { useParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
@@ -24,13 +24,14 @@ import { Biografia } from './Biografia'
 import { Carreira } from './Carreira'
 import { Discografia } from './Discografia'
 import { Jornada } from './Jornada'
+import { NotasDoArtista } from './NotasDoArtista'
 import { resumoDosDiscos } from './resumoDosDiscos'
 import { SuaJornada } from './SuaJornada'
 import { useDiscografia } from './useDiscografia'
 import { VisaoGeral } from './VisaoGeral'
 
 /** Maior tamanho do LP no cabeçalho (DESIGN.md, Cabeçalho em faixa). */
-const LARGURA_DO_LP = 200
+const LARGURA_DO_LP = 264
 
 // Página do artista (F1-6, decisão 0017): cabeçalho na faixa cobalto, com
 // Voltar, o LP, o nome e as abas; abaixo, o painel da aba aberta.
@@ -134,6 +135,12 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
     retry: false,
   })
   const foto = fotos.data?.dado.get(mbid)
+  // A do MusicBrainz vem em inglês; sem uma em português, a linha some.
+  const descricao = useQuery({
+    queryKey: ['descricao-do-artista', mbid],
+    queryFn: ({ signal }) => wikidata.descricaoDoArtista(mbid, { signal }),
+    retry: false,
+  }).data?.dado
   const meta = artista ? metaDoArtista(artista.country, artista.type) : ''
   // A mesma consulta da Visão geral e da Discografia: nenhum pedido a mais.
   const discos = useDiscografia(mbid).data?.discos
@@ -157,7 +164,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
       }
     >
       <div
-        className={`conteudo grid items-center gap-x-12 gap-y-4 pt-4 ${jornada ? 'grid-cols-[200px_minmax(0,1fr)_260px]' : 'grid-cols-[200px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[160px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:items-start max-[760px]:gap-4 max-[760px]:pt-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
+        className={`conteudo grid grid-rows-[auto_auto_1fr] items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'grid-cols-[264px_minmax(0,1fr)_260px]' : 'grid-cols-[264px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-rows-none max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
       >
         <div className="col-span-full">
           <Voltar />
@@ -171,7 +178,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
             largura={LARGURA_DO_LP}
           />
         </div>
-        <div className="min-w-0 self-end max-[760px]:self-start">
+        <div className="min-w-0">
           <h1
             id="artista-titulo"
             tabIndex={-1}
@@ -179,10 +186,8 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           >
             {artista?.name ?? 'Carregando…'}
           </h1>
-          {artista?.disambiguation && (
-            <p className="mt-3 tipo-titulo text-tinta-suave">
-              {artista.disambiguation}
-            </p>
+          {descricao && (
+            <p className="mt-3 tipo-titulo text-tinta-suave">{descricao}</p>
           )}
           {meta && <p className="mt-3 text-tinta-suave">{meta}</p>}
           {estudio && estudio.length > 0 && (
@@ -205,31 +210,17 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
   )
 }
 
-/** A média é sempre com uma casa, como no mockup: "4,0". */
-const textoDaMedia = (media: number) =>
-  media.toLocaleString('pt-BR', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })
-
-function discosComNota(n: number): string {
-  if (n === 0) return 'Nenhum disco com nota'
-  return n === 1 ? '1 disco com nota' : `${n} discos com nota`
-}
-
 /**
- * Sua média (história 16) e o Quero ouvir do artista (história 72), no
- * cabeçalho: a média de Sua nota nos discos dele, sem crítica nem público
- * até as fases que os trazem.
+ * As notas (história 16), Seguir (Fase 6) e o Quero conhecer do artista
+ * (história 72, decisão 0043), no cabeçalho.
  */
 function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
   const doUsuario = useRegistroDoArtista(mbid)
   const registro = useRegistro()
   const avisar = useAvisar()
-  const idDaMedia = useId()
   const segue = useSegue(mbid)
   if (!doUsuario || segue === undefined) return null
-  const { media, queroOuvir } = doUsuario
+  const { queroOuvir } = doUsuario
 
   function alternar() {
     registro
@@ -253,68 +244,46 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
   }
 
   return (
-    <div className="col-start-2 mt-1 flex flex-wrap items-stretch gap-3 self-start max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0">
+    <div className="col-start-2 mt-1 flex flex-wrap items-center gap-3 self-start max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0">
+      <NotasDoArtista registro={doUsuario} />
       <div
-        role="group"
-        aria-labelledby={idDaMedia}
-        className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5 max-[760px]:px-3 max-[760px]:py-2"
+        className={`flex items-start justify-center gap-2 ${doUsuario.comparaveis.length > 0 ? 'flex-col max-[1000px]:flex-row max-[1000px]:flex-wrap' : 'flex-col'}`}
       >
-        <span id={idDaMedia} className="text-[13px] text-tinta-suave">
-          Sua média
-        </span>
-        <span className="tipo-numeral max-[760px]:text-[36px]">
-          {media === null ? (
-            <span aria-hidden="true">–</span>
-          ) : (
-            textoDaMedia(media)
-          )}
-        </span>
-        <span className="text-xs text-tinta-suave">
-          {discosComNota(doUsuario.discosComNota)}
-        </span>
-      </div>
-      <div className="flex flex-col items-start justify-center gap-2">
+        {/* O nome já diz o estado: sem aria-pressed, que o diria de novo. */}
         <button
           type="button"
-          aria-pressed={segue}
           onClick={seguir}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
-            segue
-              ? 'border-tinta bg-tinta text-[var(--faixa-fundo)]'
-              : 'border-contorno text-tinta hover:bg-superficie'
-          }`}
+          className={`${BOTAO_DA_FAIXA} ${segue ? MARCADO : DESMARCADO}`}
         >
           {segue ? (
             <IconeVisto className="size-[18px]" />
           ) : (
             <IconeMais className="size-[18px]" />
           )}
-          <span>Seguir</span>
+          {segue ? 'Seguindo' : 'Seguir'}
         </button>
         <button
           type="button"
           aria-pressed={queroOuvir}
-          // Põe o artista na fileira Quero conhecer do Início. "Conhecer", para não confundir com a
-          // situação dos discos; no celular, só o nome acessível diz "este artista".
+          // Põe o artista na fileira Quero conhecer do Início. "Conhecer",
+          // para não confundir com a situação Quero ouvir dos discos.
           aria-label="Quero conhecer este artista"
           onClick={alternar}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3 ${
-            queroOuvir
-              ? 'border-tinta bg-tinta text-[var(--faixa-fundo)]'
-              : 'border-contorno text-tinta hover:bg-superficie'
-          }`}
+          className={`${BOTAO_DA_FAIXA} ${queroOuvir ? MARCADO : DESMARCADO}`}
         >
           {queroOuvir ? (
             <IconeVisto className="size-[18px]" />
           ) : (
             <MarcaDaSituacao situacao="quero-ouvir" />
           )}
-          <span>
-            Quero conhecer
-            <span className="max-[760px]:hidden"> este artista</span>
-          </span>
+          Quero conhecer
         </button>
       </div>
     </div>
   )
 }
+
+const BOTAO_DA_FAIXA =
+  'inline-flex min-h-11 items-center gap-2 rounded-md border px-4 font-semibold transition-colors max-[760px]:px-3'
+const MARCADO = 'border-tinta bg-tinta text-[var(--faixa-fundo)]'
+const DESMARCADO = 'border-contorno text-tinta hover:bg-superficie'

@@ -212,7 +212,7 @@ function LinhaDoDiario({
   )
 }
 
-/** A distribuição das 11 notas: uma coluna para cada, de 0 a 5. */
+/** A distribuição das notas: uma coluna para cada, de 0,5 a 5. */
 function SuasNotas({
   escutas,
   ano,
@@ -241,7 +241,7 @@ function SuasNotas({
           .join(' · ')}
       </p>
       {media !== null && (
-        <ul className="mt-4 grid grid-cols-11 gap-x-1">
+        <ul className="mt-4 grid auto-cols-fr grid-flow-col gap-x-1">
           {notas.map(({ nota, quantas }) => (
             <li key={nota} className="text-center text-xs tabular-nums">
               <span className="sr-only">

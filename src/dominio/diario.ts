@@ -58,7 +58,10 @@ export function mesesDoDiario(
 }
 
 export interface Distribuicao {
-  /** As 11 notas, de 0 a 5, e quantas escutas têm cada uma. */
+  /**
+   * As dez notas, de 0,5 a 5, e quantas escutas têm cada uma. O 0 só entra
+   * quando há nota antiga com ele (decisão 0045).
+   */
   notas: { nota: Nota; quantas: number }[]
   /** Com uma casa; null sem nenhuma nota. */
   media: number | null
@@ -71,7 +74,7 @@ export function distribuicaoDasNotas(escutas: readonly Escuta[]): Distribuicao {
     notas: Array.from({ length: 11 }, (_, i) => ({
       nota: i / 2,
       quantas: dadas.filter((nota) => nota === i / 2).length,
-    })),
+    })).filter(({ nota, quantas }) => nota > 0 || quantas > 0),
     media: notaMedia(dadas),
     semNota: escutas.length - dadas.length,
   }

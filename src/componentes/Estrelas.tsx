@@ -1,6 +1,7 @@
-// Estrelas em meias (DESIGN.md): 0 a 5, onze valores. Zero é nota; sem nota
-// é undefined (histórias 45 e 46). As de leitura são uma imagem; as
-// interativas são um slider, com o toque e o teclado.
+// Estrelas em meias (DESIGN.md): 0,5 a 5, dez valores; sem nota é undefined
+// (histórias 45 e 46). O 0 só aparece em nota antiga (decisão 0045). As de
+// leitura são uma imagem; as interativas são um slider, com o toque e o
+// teclado.
 
 import { useState, type KeyboardEvent } from 'react'
 import type { Nota } from '../dados/banco'
@@ -67,20 +68,19 @@ export function EstrelasDeLeitura({
 }
 
 /**
- * Um passo de meia estrela; abaixo de 0 fica sem nota, acima de 5 fica 5. De
- * sem nota, vai a 0,5: passar pelo 0 o salvaria sem a pessoa querer.
+ * Um passo de meia estrela; abaixo de 0,5 fica sem nota, acima de 5 fica 5.
+ * De sem nota, vai a 0,5.
  */
 function passo(valor: Nota | undefined, direcao: 1 | -1): Nota | undefined {
   if (valor === undefined) return direcao > 0 ? 0.5 : undefined
   const novo = valor + direcao * 0.5
-  return novo < 0 ? undefined : Math.min(5, novo)
+  return novo < 0.5 ? undefined : Math.min(5, novo)
 }
 
 /**
  * Toque: a metade esquerda dá meia estrela; tocar de novo na nota marcada a
- * tira, e a primeira meia estrela passa por ½, 0 e sem nota. Teclado: setas
- * de meia em meia (de sem nota, a primeira vai a 0,5; abaixo de 0 fica sem
- * nota), Home dá 0, End dá 5, Delete tira a nota.
+ * tira. Teclado: setas de meia em meia (abaixo de 0,5 fica sem nota), Home dá
+ * 0,5, End dá 5, Delete tira a nota.
  */
 export function EstrelasInterativas({
   valor,
@@ -98,9 +98,7 @@ export function EstrelasInterativas({
   const [previa, setPrevia] = useState<Nota | undefined>()
 
   function tocar(nota: Nota) {
-    if (nota === 0.5 && valor === 0.5) aoMudar(0)
-    else if (nota === 0.5 && valor === 0) aoMudar(undefined)
-    else aoMudar(nota === valor ? undefined : nota)
+    aoMudar(nota === valor ? undefined : nota)
   }
 
   function teclar(evento: KeyboardEvent) {
@@ -109,7 +107,7 @@ export function EstrelasInterativas({
       ArrowUp: () => passo(valor, 1),
       ArrowLeft: () => passo(valor, -1),
       ArrowDown: () => passo(valor, -1),
-      Home: () => 0,
+      Home: () => 0.5,
       End: () => 5,
       Delete: () => undefined,
       Backspace: () => undefined,
@@ -125,7 +123,7 @@ export function EstrelasInterativas({
       role="slider"
       tabIndex={0}
       aria-labelledby={rotuladoPor}
-      aria-valuemin={0}
+      aria-valuemin={valor === 0 ? 0 : 0.5}
       aria-valuemax={5}
       aria-valuenow={valor}
       aria-valuetext={textoDasEstrelas(valor)}

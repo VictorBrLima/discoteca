@@ -12,15 +12,15 @@ interface Props {
 
 /**
  * A foto do artista em forma de disco (DESIGN.md, Foto do artista como LP):
- * sulcos em volta, a foto como selo e o furo no centro, em cobalto, porque o
- * LP mora na faixa do cabeçalho.
+ * os sulcos só na borda e a foto no resto, sem furo, que cairia no rosto
+ * (decisão 0046).
  */
 export function FotoComoLP({ nome, foto, largura }: Props) {
   const [falhou, setFalhou] = useState(false)
 
   return (
     <div
-      className="relative aspect-square w-full rounded-full p-[14%] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)]"
+      className="relative aspect-square w-full rounded-full p-[6%] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.6)]"
       style={{
         background:
           'repeating-radial-gradient(circle at center, #100e0b 0 1.5px, #29241d 1.5px 2.6px)',
@@ -40,10 +40,6 @@ export function FotoComoLP({ nome, foto, largura }: Props) {
           className="size-full shadow-[0_0_0_2px_#100e0b]"
         />
       )}
-      <span
-        aria-hidden="true"
-        className="absolute top-1/2 left-1/2 aspect-square w-[6%] -translate-1/2 rounded-full bg-cobalto shadow-[inset_0_0_0_1px_rgb(0_0_0/0.5)]"
-      />
     </div>
   )
 }

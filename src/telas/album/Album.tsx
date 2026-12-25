@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Fragment, useEffect } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
@@ -9,9 +9,10 @@ import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
 import { ComPontos } from '../../componentes/ComPontos'
 import { IconeCoracao } from '../../componentes/icones'
-import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
+import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import type { EscutaAberta } from '../../componentes/RegistrarEscuta'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import { Voltar } from '../../componentes/Voltar'
@@ -21,7 +22,6 @@ import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
 import { contarFaixas, type OpcaoDeEdicao } from '../../dominio/edicoes'
-import { NOMES_DAS_SITUACOES } from '../../dominio/registro'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
@@ -52,6 +52,8 @@ function PaginaDoAlbum({ id }: { id: string }) {
     consulta.error instanceof ErroApi && consulta.error.status === 404
   useTituloDaPagina(naoExiste ? 'Álbum não encontrado' : album?.title)
   const registro = useRegistro()
+  // O diálogo de escuta abre pela situação da faixa e pelo registro abaixo.
+  const [aberta, setAberta] = useState<EscutaAberta>()
 
   // O retrato guardado com cada registro segue o MusicBrainz de agora. Num
   // disco de vários artistas, ele pode ter vindo da página de outro deles, e
@@ -84,11 +86,13 @@ function PaginaDoAlbum({ id }: { id: string }) {
 
   return (
     <>
-      <CabecalhoDoAlbum id={id} album={album} />
+      <CabecalhoDoAlbum id={id} album={album} aoAbrirEscuta={setAberta} />
       {album && (
         <RegistroDoAlbum
           retrato={retratoDoAlbum(id, album)}
           data={album['first-release-date']}
+          aberta={aberta}
+          setAberta={setAberta}
         />
       )}
     </>
@@ -109,8 +113,19 @@ function resumoDoAlbum(album: AlbumMB, exibida?: OpcaoDeEdicao | null) {
     .join(' · ')
 }
 
+/** Acima disto, o título passa ao display compacto, para caber na faixa. */
+const TITULO_LONGO = 24
+
 /** Cabeçalho em faixa do DESIGN.md: Voltar, a capa, o título e a edição. */
-function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
+function CabecalhoDoAlbum({
+  id,
+  album,
+  aoAbrirEscuta,
+}: {
+  id: string
+  album?: AlbumMB
+  aoAbrirEscuta: (escuta: EscutaAberta) => void
+}) {
   const creditos = album?.['artist-credit'] ?? []
   const artista = creditos[0]?.artist
   const jornada = useJornada(artista?.id ?? '')
@@ -134,9 +149,9 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
       }
     >
       <div
-        className={`conteudo grid items-start gap-x-12 gap-y-5 pt-4 pb-9 ${jornada ? 'grid-cols-[240px_minmax(0,1fr)_260px]' : 'grid-cols-[240px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:pb-6 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
+        className={`conteudo grid grid-rows-[auto_auto_1fr] items-start gap-x-12 gap-y-5 pt-4 pb-9 ${jornada ? 'grid-cols-[300px_minmax(0,1fr)_260px]' : 'grid-cols-[300px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[240px_minmax(0,1fr)] max-[760px]:grid-rows-none max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:pb-6 max-[340px]:grid-cols-[96px_minmax(0,1fr)]`}
       >
-        <div className="col-span-full">
+        <div className="min-w-0 max-[760px]:col-span-full">
           <Voltar
             acima={
               album
@@ -148,7 +163,7 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
             }
           />
         </div>
-        <div className="row-span-2 max-[760px]:row-span-1">
+        <div className="col-start-1 row-span-2 row-start-2 max-[760px]:row-span-1">
           {album && (
             <Capa
               titulo={album.title}
@@ -162,12 +177,11 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
             <div className="aspect-square w-full rounded-[2px] bg-superficie" />
           )}
         </div>
-        <div className="min-w-0">
-          {album && <MarcasDoAlbum retrato={retratoDoAlbum(id, album)} />}
+        <div className="col-start-2 row-start-2 min-w-0">
           <h1
             id="album-titulo"
             tabIndex={-1}
-            className={`tipo-display break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
+            className={`${(album?.title.length ?? 0) > TITULO_LONGO ? 'tipo-display-compacto' : 'tipo-display'} break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
           >
             {album?.title ?? 'Carregando…'}
           </h1>
@@ -199,6 +213,12 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
             </p>
           )}
         </div>
+        {album && (
+          <MarcasDoAlbum
+            retrato={retratoDoAlbum(id, album)}
+            aoAbrirEscuta={aoAbrirEscuta}
+          />
+        )}
         {album && disco && (
           <EdicaoEOuvir disco={disco} retrato={retratoDoAlbum(id, album)} />
         )}
@@ -208,15 +228,24 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
   )
 }
 
-/** O ♥ e a marca da situação, no alto do texto, na linha da capa. */
-function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
+/**
+ * O ♥ e a situação: na linha do Voltar; no celular, embaixo do título. Vêm
+ * depois dele no documento, que é a ordem do celular.
+ */
+function MarcasDoAlbum({
+  retrato,
+  aoAbrirEscuta,
+}: {
+  retrato: RetratoDeAlbum
+  aoAbrirEscuta: (escuta: EscutaAberta) => void
+}) {
   const { albumId, titulo } = retrato
   const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
-  const { favoritar } = useAcoesDoDisco()
-  const situacao = doUsuario?.situacao
+  const { favoritar, guardarSituacao } = useAcoesDoDisco()
+  const ultima = doUsuario?.escutas[0]
   const favorito = doUsuario?.favorito === true
   return (
-    <div className="mb-4 flex h-10 items-center gap-2 max-[760px]:mb-3">
+    <div className="col-start-2 row-start-1 flex h-10 items-center gap-2 max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:row-start-auto">
       {doUsuario && (
         <>
           <button
@@ -228,13 +257,22 @@ function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
           >
             <IconeCoracao marcado={favorito} />
           </button>
-          {/* Sem contorno: quem muda a situação são os botões abaixo da faixa. */}
-          <p
-            className={`inline-flex h-10 items-center gap-2 px-2 text-[15px] font-semibold whitespace-nowrap ${situacao ? '' : 'text-tinta-suave'}`}
-          >
-            <MarcaDaSituacao situacao={situacao} />
-            {situacao ? NOMES_DAS_SITUACOES[situacao] : 'Sem situação'}
-          </p>
+          <MenuDeSituacao
+            naFaixa
+            titulo={titulo}
+            situacao={doUsuario.situacao}
+            aoGuardar={(situacao) => void guardarSituacao(retrato, situacao)}
+            aoRegistrar={() =>
+              aoAbrirEscuta({
+                modo: ultima ? 'reescuta' : 'registrar',
+                retrato,
+              })
+            }
+            aoEditarUltima={() =>
+              ultima &&
+              aoAbrirEscuta({ modo: 'editar', retrato, escuta: ultima })
+            }
+          />
         </>
       )}
     </div>
@@ -278,7 +316,7 @@ function EdicaoEOuvir({
   }
 
   return (
-    <div className="col-start-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 max-[760px]:col-span-full max-[760px]:col-start-1">
+    <div className="col-start-2 row-start-3 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:row-start-auto">
       <div className="flex flex-wrap items-center gap-3">
         {!consulta.error && (
           <EdicaoExibida

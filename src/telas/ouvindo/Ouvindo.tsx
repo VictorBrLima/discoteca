@@ -1,6 +1,6 @@
 // Ouvindo agora (histórias 64 a 67, decisão 0029), em #/ouvindo/<id>: o disco
 // que está tocando, para deixar aberto durante a escuta. Abrir a tela não
-// muda a situação nem registra nada; só "Terminei", com a confirmação.
+// muda a situação nem registra nada; só "Registrar escuta", com a confirmação.
 
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
@@ -138,7 +138,9 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
               }
               className={`${BOTAO_SECUNDARIO} justify-center max-[760px]:w-full`}
             >
-              Terminei
+              {doUsuario.escutas.length > 0
+                ? 'Registrar reescuta'
+                : 'Registrar escuta'}
             </button>
           )}
         </div>

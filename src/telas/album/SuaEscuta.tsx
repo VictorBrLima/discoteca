@@ -65,9 +65,9 @@ function NotaDeAgora(entrada: EntradaDaNota) {
     void mudar(nova)
   }
 
-  /** O botão tocado some com a nota nova: o foco vai às estrelas. */
-  function escolher(nova: EntradaDaNota['nota']) {
-    salvar(nova)
+  /** O botão some junto com a nota: o foco vai às estrelas. */
+  function tirar() {
+    salvar(undefined)
     linha.current?.querySelector<HTMLElement>('[role="slider"]')?.focus()
   }
 
@@ -92,23 +92,11 @@ function NotaDeAgora(entrada: EntradaDaNota) {
         >
           {valor === undefined ? 'Sem nota' : textoDaNota(valor)}
         </output>
-        {/* Com o toque, o 0 e a nota vazia não têm estrela para tocar. */}
-        <span className="-ml-3 flex">
-          {valor !== 0 && (
-            <button type="button" onClick={() => escolher(0)} className={TEXTO}>
-              Dar 0
-            </button>
-          )}
-          {valor !== undefined && (
-            <button
-              type="button"
-              onClick={() => escolher(undefined)}
-              className={TEXTO}
-            >
-              Tirar nota
-            </button>
-          )}
-        </span>
+        {valor !== undefined && (
+          <button type="button" onClick={tirar} className={`-ml-3 ${TEXTO}`}>
+            Tirar nota
+          </button>
+        )}
       </div>
       <p className="mt-2 text-sm text-tinta-suave">
         Sua opinião de agora, salva no toque. A nota de cada escuta fica no

@@ -136,7 +136,7 @@ const quando = ({ ultimaEscuta }: DiscoDaBiblioteca): string =>
 
 const ORDENS: Record<OrdemDaBiblioteca, Comparador> = {
   escuta: (a, b) => maisNovoPrimeiro(quando(a), quando(b)),
-  // Sem nota fica abaixo do zero, que é nota.
+  // Sem nota fica abaixo de toda nota, até do 0 antigo (decisão 0045).
   nota: (a, b) => (b.nota ?? -1) - (a.nota ?? -1),
   artista: (a, b) =>
     compararNomes(a.retrato.artista, b.retrato.artista) ||

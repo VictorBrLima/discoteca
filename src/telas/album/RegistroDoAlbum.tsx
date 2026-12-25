@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import {
   RegistrarEscuta,
@@ -24,10 +24,15 @@ import { Historico } from './SuaEscuta'
 export function RegistroDoAlbum({
   retrato,
   data,
+  aberta,
+  setAberta,
 }: {
   retrato: RetratoDeAlbum
   /** O primeiro lançamento do álbum, que escolhe a edição original. */
   data?: string | null
+  /** O diálogo de escuta, que a situação da faixa também abre. */
+  aberta: EscutaAberta | undefined
+  setAberta: (escuta: EscutaAberta | undefined) => void
 }) {
   const { albumId, titulo, artistaId } = retrato
   const jornada = useJornada(artistaId)
@@ -37,7 +42,6 @@ export function RegistroDoAlbum({
   const liberada = jaOuviu || revelada
   const registro = useRegistro()
   const { guardarSituacao } = useAcoesDoDisco()
-  const [aberta, setAberta] = useState<EscutaAberta>()
   const [, mudarParametros] = useSearchParams()
   const acabouDeOuvir = useRef(false)
   const tituloDaSituacao = useRef<HTMLHeadingElement>(null)
