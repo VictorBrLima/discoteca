@@ -1,0 +1,200 @@
+{
+  "id": "bossa-nova",
+  "nome": "Bossa nova",
+  "descricao": "Violão, voz baixa e harmonia moderna, de Copacabana ao mundo.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Bossa nova",
+      "url": "https://pt.wikipedia.org/wiki/Bossa_nova"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "70a17cb8-5493-3ce0-94d0-9140aa050f1c",
+      "titulo": "Canção do Amor Demais",
+      "artista": "Elizeth Cardoso",
+      "artistaId": "41deaf18-1aec-46fb-baad-4b0381c3160f",
+      "data": "1958",
+      "decada": 1950,
+      "subgenero": "Pré-bossa",
+      "porque": "Elizeth canta Tom e Vinicius, e o violão de João Gilberto aparece ao fundo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9e4072b4-11c3-3fe6-be4f-4a607bbb94f9",
+      "titulo": "Chega de saudade",
+      "artista": "João Gilberto",
+      "artistaId": "286ec4c2-b5ca-4f85-b331-280a6d73dd14",
+      "data": "1959",
+      "decada": 1950,
+      "subgenero": "Bossa nova",
+      "porque": "A batida de violão e a voz sem esforço que deram início a tudo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "1fdfbfd4-16c0-41eb-9d47-9e35c2a2cd38",
+      "titulo": "Amor de gente moça (Musicas de Antonio Carlos Jobim)",
+      "artista": "Sylvia Telles",
+      "artistaId": "3808f065-7214-4a9d-a97b-16873cdd4442",
+      "data": "1959",
+      "decada": 1950,
+      "subgenero": "Bossa nova",
+      "porque": "Uma das primeiras vozes da bossa grava só composições de Tom Jobim.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "2c18a914-f9fd-33cc-973e-ac7b1bc0d1e8",
+      "titulo": "Bossa Nova",
+      "artista": "Carlos Lyra",
+      "artistaId": "2674d9a0-7647-4220-8c10-6d8d0c9677d9",
+      "data": "1959",
+      "decada": 1950,
+      "subgenero": "Bossa nova",
+      "porque": "O melodista da turma mostra o lado mais lírico do movimento.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "edd8e0ce-ee98-39ee-ae9e-d1bb1048109f",
+      "titulo": "O amor, o sorriso e a flor",
+      "artista": "João Gilberto",
+      "artistaId": "286ec4c2-b5ca-4f85-b331-280a6d73dd14",
+      "data": "1960",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "O segundo passo de João, com Samba de Uma Nota Só e Corcovado.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f2aa33a3-72b3-333f-9e5b-47082e793638",
+      "titulo": "João Gilberto",
+      "artista": "João Gilberto",
+      "artistaId": "286ec4c2-b5ca-4f85-b331-280a6d73dd14",
+      "data": "1962",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "Fecha a trilogia que serviu de escola para quem veio depois.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "19f2a3b9-51d4-317d-9466-069476fa84a3",
+      "titulo": "Tamba Trio",
+      "artista": "Tamba Trio",
+      "artistaId": "fcfd3f89-c757-4fc6-8209-9ee19e4112a7",
+      "data": "1962",
+      "decada": 1960,
+      "subgenero": "Samba-jazz",
+      "porque": "Piano, baixo e bateria levam a bossa para perto do jazz.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "ff43f179-c079-3ca8-b9e8-f9852ecff712",
+      "titulo": "The Composer of Desafinado, Plays",
+      "artista": "Antônio Carlos Jobim",
+      "artistaId": "7a8dbe84-f4c0-4457-bfa3-edced1f8cde0",
+      "data": "1963",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "A estreia de Tom como solista, com o piano de poucas notas que o mundo reconhece.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "703b582b-1a26-3adc-a8b6-72adef36567f",
+      "titulo": "Samba \"demais\"",
+      "artista": "Marcos Valle",
+      "artistaId": "1ba347eb-58e8-45d6-b7e3-09873dc2506a",
+      "data": "1963",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "A segunda geração da bossa chega com praia e balanço.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "267a14ba-8978-4e9e-a9e3-a97b535cd3d7",
+      "titulo": "Nara",
+      "artista": "Nara Leão",
+      "artistaId": "3a13549a-9578-4547-9308-4167816c51df",
+      "data": "1964",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "A musa da bossa estreia cantando samba de morro e já aponta para outro caminho.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "b248d212-aace-3c3e-a23d-e13aaac1f87a",
+      "titulo": "Getz / Gilberto",
+      "artista": "Stan Getz & João Gilberto",
+      "artistaId": "8f2422ab-0ec6-4c92-80c4-afe9622fab32",
+      "data": "1964-03",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "Garota de Ipanema vira padrão mundial, e o disco ganha o Grammy de álbum do ano.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "39dc16c3-d9a4-31cb-b2b5-095d06e98d48",
+      "titulo": "The Astrud Gilberto Album",
+      "artista": "Astrud Gilberto",
+      "artistaId": "8d08cabf-03a3-4f38-a815-8197a0984f19",
+      "data": "1965",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "A voz de Garota de Ipanema no primeiro disco próprio, com violão e cordas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "5452a8bc-23c6-33f7-940a-906b3fd4399a",
+      "titulo": "A música de Edu Lobo",
+      "artista": "Edu Lobo",
+      "artistaId": "e02d67b8-b581-478e-be33-c988627e4050",
+      "data": "1965",
+      "decada": 1960,
+      "subgenero": "MPB",
+      "porque": "O ponto em que a bossa encontra o Nordeste e começa a virar MPB.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "8a947a39-d8e0-3a09-adc1-5a127fb856f5",
+      "titulo": "Herb Alpert Presents Sergio Mendes & Brasil ’66",
+      "artista": "Sérgio Mendes & Brasil '66",
+      "artistaId": "491d8124-42e9-43f0-a828-e4a40c59e5ba",
+      "data": "1966-08-01",
+      "decada": 1960,
+      "subgenero": "Bossa pop",
+      "porque": "Mas Que Nada invade as rádios dos Estados Unidos com arranjo pop.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "935fccc4-064a-339c-ba4c-b0acee6ff5eb",
+      "titulo": "Wave",
+      "artista": "Antônio Carlos Jobim",
+      "artistaId": "7a8dbe84-f4c0-4457-bfa3-edced1f8cde0",
+      "data": "1967",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "Tom em clima orquestral, com um dos temas mais regravados da obra dele.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "943461cc-377c-3f96-9d89-4d3ff5b03d25",
+      "titulo": "Francis Albert Sinatra & Antônio Carlos Jobim",
+      "artista": "Frank Sinatra & Antônio Carlos Jobim",
+      "artistaId": "197450cd-0124-4164-b723-3c22dd16494d",
+      "data": "1967-04",
+      "decada": 1960,
+      "subgenero": "Bossa nova",
+      "porque": "Sinatra canta baixo como nunca para entrar no mundo de Tom.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "2840ef0d-f8c2-39f6-8fba-92945ab78506",
+      "titulo": "Amoroso",
+      "artista": "João Gilberto",
+      "artistaId": "286ec4c2-b5ca-4f85-b331-280a6d73dd14",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Bossa nova",
+      "porque": "João canta em quatro línguas sobre as cordas de Claus Ogerman.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

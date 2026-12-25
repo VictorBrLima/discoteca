@@ -1,0 +1,211 @@
+{
+  "id": "rock-brasileiro",
+  "nome": "Rock brasileiro",
+  "descricao": "Da Jovem Guarda ao indie, com o estouro dos anos 80 no meio.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Rock brasileiro",
+      "url": "https://pt.wikipedia.org/wiki/Rock_brasileiro"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "a319676c-921b-3952-a7fb-b996c18f4f24",
+      "titulo": "Jovem guarda",
+      "artista": "Roberto Carlos",
+      "artistaId": "e43f8c07-2d2e-47fd-8279-dc0e9880882c",
+      "data": "1965",
+      "decada": 1960,
+      "subgenero": "Jovem Guarda",
+      "porque": "Quero Que Vá Tudo pro Inferno faz do iê-iê-iê uma febre nacional.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e8ee4638-c618-3200-991b-020c97ba2902",
+      "titulo": "Mutantes",
+      "artista": "Os Mutantes",
+      "artistaId": "a3212186-5da5-4e84-a935-6952b3e14921",
+      "data": "1969-02",
+      "decada": 1960,
+      "subgenero": "Rock psicodélico",
+      "porque": "O segundo disco dos paulistanos é ainda mais livre e mais engraçado.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "4e8e62ff-02f8-3aef-a59c-40d579636952",
+      "titulo": "Krig-ha, Bandolo!",
+      "artista": "Raul Seixas",
+      "artistaId": "c4efd92a-5692-41d5-91bb-b23d4b75e735",
+      "data": "1973-07-21",
+      "decada": 1970,
+      "subgenero": "Rock",
+      "porque": "Ouro de Tolo e Metamorfose Ambulante: rock, baião e desobediência.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ce55cd6a-34c4-3e5c-a4ed-deb84f5ab0aa",
+      "titulo": "Gita",
+      "artista": "Raul Seixas",
+      "artistaId": "c4efd92a-5692-41d5-91bb-b23d4b75e735",
+      "data": "1974",
+      "decada": 1970,
+      "subgenero": "Rock",
+      "porque": "O disco mais popular de Raul, entre o misticismo e a sociedade alternativa.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "3c613368-a1d5-3933-b87a-34f6f3eadcf7",
+      "titulo": "Fruto proibido",
+      "artista": "Rita Lee & Tutti Frutti",
+      "artistaId": "3f962bf0-42a0-45a0-830f-07b66301d35f",
+      "data": "1975",
+      "decada": 1970,
+      "subgenero": "Rock",
+      "porque": "Rita assume a guitarra e a história, com Agora Só Falta Você e Ovelha Negra.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "c61f0707-2894-49a6-a94d-1aa7b6b47e44",
+      "titulo": "As aventuras da BLITZ",
+      "artista": "Blitz",
+      "artistaId": "bff62973-f210-47a9-84bf-0f2ddfb42561",
+      "data": "1982",
+      "decada": 1980,
+      "subgenero": "New wave",
+      "porque": "Teatro, praia e humor abrem a porta do rádio para o rock dos anos 80.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ff66f540-7f4d-358a-ab30-3c63b1491860",
+      "titulo": "Maior abandonado",
+      "artista": "Barão Vermelho",
+      "artistaId": "84ac395b-482b-48cb-b381-b9bc420b2dd3",
+      "data": "1984",
+      "decada": 1980,
+      "subgenero": "Rock",
+      "porque": "Cazuza e Frejat no ponto alto da primeira fase da banda.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "1d58d247-0110-4988-86ff-f6cc3cb6b1b6",
+      "titulo": "Nós vamos invadir sua praia",
+      "artista": "Ultraje a Rigor",
+      "artistaId": "05528c1e-668e-497c-b7e3-b47961b37d8e",
+      "data": "1985-04",
+      "decada": 1980,
+      "subgenero": "Rock",
+      "porque": "Quase todas as faixas viraram sucesso, com o deboche como arma.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "53c3ab5d-a539-39b5-9dfe-5f7c8e346f05",
+      "titulo": "Revoluções por minuto",
+      "artista": "RPM",
+      "artistaId": "d8530921-e972-4263-9f52-9992d1ff4b28",
+      "data": "1985-05",
+      "decada": 1980,
+      "subgenero": "New wave",
+      "porque": "Sintetizadores e política no disco que fez do RPM um fenômeno.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6a80db48-536f-37a0-874c-bc2ac3affa59",
+      "titulo": "Selvagem?",
+      "artista": "Os Paralamas do Sucesso",
+      "artistaId": "f197a8df-ac2b-4e78-9913-4abf13741f12",
+      "data": "1986",
+      "decada": 1980,
+      "subgenero": "Rock",
+      "porque": "Reggae, dub e Nordeste entram no rock brasileiro, com Alagados.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0e5b26b2-24f4-356c-b6d6-1a6d63143f22",
+      "titulo": "Cabeça dinossauro",
+      "artista": "Titãs",
+      "artistaId": "c1a669b9-30f4-4171-a2a9-a15d9461ca04",
+      "data": "1986-06",
+      "decada": 1980,
+      "subgenero": "Punk rock",
+      "porque": "Igreja, polícia, família: um ataque por faixa e o disco mais pesado do rock dos 80.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "51d5ae33-82c1-3d3c-8e25-c88a2cf2c208",
+      "titulo": "Dois",
+      "artista": "Legião Urbana",
+      "artistaId": "47685be0-926f-4be9-b1ae-e32da47a3b99",
+      "data": "1986-07",
+      "decada": 1980,
+      "subgenero": "Pós-punk",
+      "porque": "Renato Russo passa da raiva às histórias, com Tempo Perdido e Eduardo e Mônica.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b0b7c7df-fdb5-3e44-b734-74308a67bba7",
+      "titulo": "As Quatro Estações",
+      "artista": "Legião Urbana",
+      "artistaId": "47685be0-926f-4be9-b1ae-e32da47a3b99",
+      "data": "1989-10-26",
+      "decada": 1980,
+      "subgenero": "Rock",
+      "porque": "Fé, amor e perda em Pais e Filhos e Há Tempos.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0c8442d7-2c0b-3e04-ac98-c6bb7feca060",
+      "titulo": "Raimundos",
+      "artista": "Raimundos",
+      "artistaId": "1c80f885-e832-4b84-864b-5deeda6a1248",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Forrócore",
+      "porque": "Hardcore com forró e palavrão, vindo de Brasília.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b6fb9b8b-4525-310b-a916-57e6b14747fc",
+      "titulo": "Transpiração Contínua Prolongada",
+      "artista": "Charlie Brown Jr.",
+      "artistaId": "29b550f2-04a3-4733-b6f5-4e347fac7e11",
+      "data": "1997",
+      "decada": 1990,
+      "subgenero": "Rock",
+      "porque": "Skate, rap e punk de Santos falando direto com os adolescentes.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "fd29c945-a3c1-316d-836b-beca6380f634",
+      "titulo": "Bloco Do Eu Sozinho",
+      "artista": "Los Hermanos",
+      "artistaId": "557ac15e-7800-44c3-bb62-d4ab34ac1e28",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "Rock alternativo",
+      "porque": "Depois de Anna Júlia, a banda recusa a fórmula e muda o rumo do rock independente.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "48aa308a-0e8d-3e0f-8055-b7e98966856f",
+      "titulo": "Ventura",
+      "artista": "Los Hermanos",
+      "artistaId": "557ac15e-7800-44c3-bb62-d4ab34ac1e28",
+      "data": "2003",
+      "decada": 2000,
+      "subgenero": "Rock alternativo",
+      "porque": "Samba, metais e melancolia no disco mais querido da banda.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "04ef1b24-ba3f-3d92-9e79-939f642c0fbf",
+      "titulo": "Admirável chip novo",
+      "artista": "Pitty",
+      "artistaId": "ce1509b1-fc1a-4b0a-aeb3-36cbf9cc11fb",
+      "data": "2003-05-07",
+      "decada": 2000,
+      "subgenero": "Rock",
+      "porque": "Uma baiana leva o rock pesado de volta às paradas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

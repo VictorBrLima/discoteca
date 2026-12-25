@@ -1,0 +1,200 @@
+{
+  "id": "axe-e-musica-baiana",
+  "nome": "Axé e música baiana",
+  "descricao": "Blocos afro, trio elétrico e a Salvador que inventa ritmos.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Axé",
+      "url": "https://pt.wikipedia.org/wiki/Ax%C3%A9_(g%C3%AAnero_musical)"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "1113ddea-c136-4a15-b479-8417af7248ec",
+      "titulo": "Canto Negro",
+      "artista": "Ilê Aiyê",
+      "artistaId": "86be02ce-2eef-4667-8b74-9344eb191f84",
+      "data": "1984",
+      "decada": 1980,
+      "subgenero": "Afoxé",
+      "porque": "O primeiro bloco afro do Brasil registra o seu canto de afirmação.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "a191ca90-752e-4812-908f-47421be51d33",
+      "titulo": "Magía",
+      "artista": "Luiz Caldas",
+      "artistaId": "24ca9b35-f389-4472-bb62-37743dbd5d1c",
+      "data": "1985",
+      "decada": 1980,
+      "subgenero": "Axé",
+      "porque": "Fricote é o marco de nascimento do que se chamaria axé.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "cfed13af-5774-49ec-a91f-a5a9c5fb4cd9",
+      "titulo": "Gritos de Guerra",
+      "artista": "Chiclete com Banana",
+      "artistaId": "4158202e-7fa6-4056-bb83-67c66eafea03",
+      "data": "1986",
+      "decada": 1980,
+      "subgenero": "Axé",
+      "porque": "O trio elétrico em disco, com guitarra e refrão de multidão.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "53a01180-5cfd-3f26-8b04-1a82a0c5633d",
+      "titulo": "Egito Madagáscar",
+      "artista": "Olodum",
+      "artistaId": "6171965e-3875-4101-bf19-688e1317d90d",
+      "data": "1987",
+      "decada": 1980,
+      "subgenero": "Samba-reggae",
+      "porque": "Os tambores do Pelourinho registram Faraó e a história africana.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "cacdc9c4-9627-4ee0-829b-a334aaa34b5a",
+      "titulo": "Margareth Menezes",
+      "artista": "Margareth Menezes",
+      "artistaId": "ada1a988-1510-45e8-9cb2-268a36d19d5a",
+      "data": "1988",
+      "decada": 1980,
+      "subgenero": "Samba-reggae",
+      "porque": "A estreia, com Elegibô, de uma voz que levaria a Bahia negra a palcos do mundo inteiro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "acd41490-7707-3f05-a573-cb591c939b56",
+      "titulo": "Daniela Mercury",
+      "artista": "Daniela Mercury",
+      "artistaId": "2cf241c0-0d6e-472c-be49-d7691a7aec61",
+      "data": "1991",
+      "decada": 1990,
+      "subgenero": "Axé",
+      "porque": "Swing da Cor prepara o país para o que viria.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0bf8cd88-aa05-4269-96cd-bc8ac7a8457a",
+      "titulo": "A Música do Olodum",
+      "artista": "Olodum",
+      "artistaId": "6171965e-3875-4101-bf19-688e1317d90d",
+      "data": "1992",
+      "decada": 1990,
+      "subgenero": "Samba-reggae",
+      "porque": "O bloco no auge, entre o Pelourinho e o mundo.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "bc0b7f12-b281-37e7-9e23-3312b29ac552",
+      "titulo": "O Canto da Cidade",
+      "artista": "Daniela Mercury",
+      "artistaId": "2cf241c0-0d6e-472c-be49-d7691a7aec61",
+      "data": "1992-09-17",
+      "decada": 1990,
+      "subgenero": "Axé",
+      "porque": "O disco que levou o axé ao Brasil inteiro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "cbfb9fae-ab92-4d5e-a433-58460bc8d992",
+      "titulo": "Timbalada",
+      "artista": "Timbalada",
+      "artistaId": "84bde243-41d0-4a20-850b-3dc2763e817d",
+      "data": "1993",
+      "decada": 1990,
+      "subgenero": "Samba-reggae",
+      "porque": "Carlinhos Brown põe os timbaus do Candeal na frente do palco.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b05d3d98-4dfa-356f-8a69-c0f73fafa3e6",
+      "titulo": "Na cabeça e na cintura",
+      "artista": "É o Tchan",
+      "artistaId": "04611209-2171-4652-98cd-e2c5e536ac04",
+      "data": "1996",
+      "decada": 1990,
+      "subgenero": "Pagode baiano",
+      "porque": "O samba do Recôncavo vira coreografia e toma a televisão do país inteiro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "5108bc9c-04dd-3cd9-b34c-c42f9dd0134e",
+      "titulo": "Feijão Com Arroz",
+      "artista": "Daniela Mercury",
+      "artistaId": "2cf241c0-0d6e-472c-be49-d7691a7aec61",
+      "data": "1996",
+      "decada": 1990,
+      "subgenero": "Axé",
+      "porque": "Nobre Vagabundo e Rapunzel: o axé mais refinado da década.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f3b60cfa-9e05-33b2-8bd0-d90160ba8d3e",
+      "titulo": "Alfagamabetizado",
+      "artista": "Carlinhos Brown",
+      "artistaId": "4c61c6e4-b8d2-45b5-b31a-ab064f5ef9f4",
+      "data": "1996-06-26",
+      "decada": 1990,
+      "subgenero": "Afropop",
+      "porque": "Percussão, MPB e experimentação de um dos arquitetos da música baiana.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "c388b9b7-ae6e-3806-8f5a-c3cf1a775ad9",
+      "titulo": "Ao Vivo",
+      "artista": "Banda Eva",
+      "artistaId": "38e2bd6c-c8f0-4e63-ae1e-ccbd2e085772",
+      "data": "1997",
+      "decada": 1990,
+      "subgenero": "Axé",
+      "porque": "Ivete Sangalo se despede do anonimato num fenômeno de vendas.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "bf013d34-afb2-3066-af87-d879cb3d24e9",
+      "titulo": "Ivete Sangalo",
+      "artista": "Ivete Sangalo",
+      "artistaId": "d553e89c-3c2a-4f10-9ce1-9eaa74de0129",
+      "data": "1999-10-11",
+      "decada": 1990,
+      "subgenero": "Axé",
+      "porque": "A estreia solo da maior estrela do Carnaval.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8133b226-bd9b-39c1-9777-95472e88af94",
+      "titulo": "Festa",
+      "artista": "Ivete Sangalo",
+      "artistaId": "d553e89c-3c2a-4f10-9ce1-9eaa74de0129",
+      "data": "2001-12-04",
+      "decada": 2000,
+      "subgenero": "Axé",
+      "porque": "A faixa-título vira hino de qualquer comemoração.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "63d02fcb-96bb-4f28-b333-d0d7046577fc",
+      "titulo": "Duas cidades",
+      "artista": "BaianaSystem",
+      "artistaId": "15741996-1794-42a8-a2c7-1ce3e32d0d75",
+      "data": "2016-04-08",
+      "decada": 2010,
+      "subgenero": "Samba-reggae",
+      "porque": "Guitarra baiana, dub e política numa Salvador dividida.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "4ae027fd-4ebb-4c20-b948-9c1a834653b9",
+      "titulo": "O Futuro Não Demora",
+      "artista": "BaianaSystem",
+      "artistaId": "15741996-1794-42a8-a2c7-1ce3e32d0d75",
+      "data": "2019-02-15",
+      "decada": 2010,
+      "subgenero": "Samba-reggae",
+      "porque": "O disco que confirma a banda como a nova força do som da Bahia.",
+      "fonte": "Artigo do artista na Wikipedia"
+    }
+  ]
+}
