@@ -93,7 +93,9 @@ describe('MusicBrainz', () => {
     expect(r.dado.media[0].tracks).toHaveLength(12)
     expect(r.dado.media[0].tracks?.[0].title).toBe('Airbag')
     expect(pedidos).toHaveLength(1)
-    expect(pedidos[0].searchParams.get('inc')).toBe('recordings')
+    expect(pedidos[0].searchParams.get('inc')).toBe(
+      'recordings labels artist-rels',
+    )
   })
 
   it('edições já carregadas abrem do cache, sem ir à rede', async () => {
@@ -497,7 +499,9 @@ describe('álbum no MusicBrainz (página mínima, F1-5)', () => {
 
     const r = await mb.album(OK_COMPUTER)
 
-    expect(pedidos[0].searchParams.get('inc')).toBe('artist-credits')
+    expect(pedidos[0].searchParams.get('inc')).toBe(
+      'artist-credits genres tags url-rels',
+    )
     expect(r.dado).toMatchObject({
       id: OK_COMPUTER,
       title: 'OK Computer',

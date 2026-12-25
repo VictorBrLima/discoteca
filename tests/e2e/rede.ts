@@ -17,10 +17,11 @@ const PAGINAS = new Map(
 /** O corpo gravado para o endereço; undefined quando não há. */
 function resposta({ hostname, pathname, searchParams }: URL) {
   if (hostname === 'query.wikidata.org')
-    return searchParams.get('query')?.includes('P1411')
-      ? gravada('wikidata/premios-radiohead.json')
-      : searchParams.get('query')?.includes('P444')
-        ? gravada('wikidata/avaliacoes-ok-computer.json')
+    // A da crítica do disco também pede os prêmios (P1411): vem antes.
+    return searchParams.get('query')?.includes('P444')
+      ? gravada('wikidata/avaliacoes-ok-computer.json')
+      : searchParams.get('query')?.includes('P1411')
+        ? gravada('wikidata/premios-radiohead.json')
         : searchParams.get('query')?.includes('schema:about')
           ? gravada('wikidata/artigos-ok-computer.json')
           : '{"results":{"bindings":[]}}'

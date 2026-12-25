@@ -14,7 +14,7 @@ Entrega 4 do plano. Decisões na [0063](decisoes/0063-correcoes-da-comunidade.md
 
 | Campo | Onde aparece |
 | --- | --- |
-| Gênero e tags | Informações do disco |
+| Gênero e tags | Ficha, em Informações do disco |
 | Link do Spotify | O botão Ouvir no Spotify, na edição corrigida |
 | Edição original | A edição exibida por padrão |
 | Crítica com link | A aba Crítica: a fonte leva à página, e a nota com escala entra na média |

@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { avaliacoesDaResposta } from '../../src/api/wikidata'
 import {
+  comResenhas,
   criticaDoDisco,
   criticaEmEstrelas,
   estrelas,
   notaDe0a100,
   type AvaliacaoDoDisco,
 } from '../../src/dominio/critica'
+import album from '../fixtures/musicbrainz/album-ok-computer.json'
 import okComputer from '../fixtures/wikidata/avaliacoes-ok-computer.json'
 import wastingLight from '../fixtures/wikidata/avaliacoes-wasting-light.json'
 
@@ -119,8 +121,21 @@ describe('criticaDoDisco (histórias 57 a 60, decisão 0027)', () => {
       media: 5,
       quantasNaMedia: 2,
       fontes: [
-        { fonte: 'AllMusic', nota: '5/5' },
-        { fonte: 'Album of the Year', nota: '94/100' },
+        {
+          fonte: 'AllMusic',
+          nota: '5/5',
+          url: 'https://www.allmusic.com/album/mw0000024289',
+        },
+        {
+          fonte: 'Album of the Year',
+          nota: '94/100',
+          url: 'https://www.albumoftheyear.org/album/362',
+        },
+        {
+          fonte: 'Metacritic',
+          nota: '',
+          url: 'https://www.metacritic.com/music/ok-computer-oknotok-1997-2017/radiohead',
+        },
       ],
       premios: [],
     })
@@ -194,5 +209,91 @@ describe('criticaDoDisco (histórias 57 a 60, decisão 0027)', () => {
       { fonte: 'Fonte não informada', nota: '53/100' },
     ])
     expect(critica.premios).toEqual([])
+  })
+})
+
+describe('onde ler a crítica (decisão 0064)', () => {
+  const semNada = criticaDoDisco([])
+
+  it('OK Computer: as resenhas do MusicBrainz, sem repetir o AllMusic', () => {
+    const { fontes, media } = comResenhas(
+      criticaDoDisco(avaliacoesDaResposta(okComputer)),
+      album.relations,
+    )
+    expect(media).toBe(5)
+    expect(fontes.filter((f) => f.fonte === 'AllMusic')).toHaveLength(1)
+    expect(fontes.map((f) => f.fonte)).toEqual([
+      'AllMusic',
+      'Album of the Year',
+      'Metacritic',
+      'Chicago Tribune',
+      'Time',
+      'BBC',
+      // O endereço é o de uma cópia do Internet Archive.
+      'Pitchfork',
+      'Entertainment Weekly',
+      'inmusicwetrust.com',
+    ])
+    expect(fontes.every((f) => /^https?:/.test(f.url ?? ''))).toBe(true)
+  })
+
+  it('só entram resenhas, com endereço da web e no ar', () => {
+    const link = (type: string, resource: string, ended = false) => ({
+      type,
+      url: { resource },
+      ended,
+    })
+    expect(
+      comResenhas(semNada, [
+        link('review', 'javascript:alert(1)'),
+        link('discogs', 'https://www.discogs.com/master/1'),
+        link('review', 'https://www.nme.com/a', true),
+        link('review', 'https://exemplo.com.br/a'),
+      ]).fontes,
+    ).toEqual([
+      { fonte: 'exemplo.com.br', nota: '', url: 'https://exemplo.com.br/a' },
+    ])
+    expect(comResenhas(semNada).fontes).toEqual([])
+  })
+
+  const linha = (tipo: string, nota: string, url?: string) => ({
+    tipo: { value: tipo },
+    item: { value: 'http://www.wikidata.org/entity/Q31181' },
+    itemLabel: { value: 'AllMusic' },
+    nota: { value: nota },
+    ...(url ? { url: { value: url } } : {}),
+  })
+  const fontes = (...bindings: ReturnType<typeof linha>[]) =>
+    criticaDoDisco(avaliacoesDaResposta({ results: { bindings } })).fontes
+
+  it('a página da fonte vale mais que a referência da nota', () => {
+    expect(
+      fontes(linha('nota', '4', 'https://a.com/x'), linha('pagina', 'mw1')),
+    ).toEqual([
+      {
+        fonte: 'AllMusic',
+        nota: '4/5',
+        url: 'https://www.allmusic.com/album/mw1',
+      },
+    ])
+    expect(fontes(linha('nota', '4', 'https://a.com/x'))).toEqual([
+      { fonte: 'AllMusic', nota: '4/5', url: 'https://a.com/x' },
+    ])
+  })
+
+  it('código ou endereço estranho não vira link', () => {
+    expect(
+      fontes(linha('nota', '4', 'data:text/html,x'), linha('pagina', 'a b"')),
+    ).toEqual([{ fonte: 'AllMusic', nota: '4/5' }])
+  })
+
+  it('de duas páginas, a do formato completo e a do disco original', () => {
+    expect(
+      fontes(
+        linha('pagina', 'x/ok-computer-oknotok/radiohead'),
+        linha('pagina', 'x/ok-computer/radiohead'),
+        linha('pagina', 'x/ok'),
+      )[0].url,
+    ).toBe('https://www.allmusic.com/album/x/ok-computer/radiohead')
   })
 })

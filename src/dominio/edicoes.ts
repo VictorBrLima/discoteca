@@ -100,7 +100,7 @@ export interface OpcaoDeEdicao extends EdicaoDoAlbum {
 }
 
 /** O formato do primeiro disco, sem as variações ("12\" Vinyl", "SHM-CD"). */
-function formatoDa(edicao: EdicaoComTitulo): string | null {
+export function formatoDa(edicao: EdicaoComTitulo): string | null {
   const formato = edicao.media?.[0]?.format
   if (!formato) return null
   if (/vinyl/i.test(formato)) return 'vinil'
@@ -174,6 +174,8 @@ export function edicoesDoAlbum(
    * disco; sem nenhuma, a mais antiga com link.
    */
   maisAntigaComLink: EdicaoDoAlbum | null
+  /** Todas as consideradas, em ordem de data. */
+  emOrdem: EdicaoDoAlbum[]
 } {
   const oficiais = edicoes.filter((e) => e.status === 'Official')
   const consideradas = oficiais.length > 0 ? oficiais : edicoes
@@ -240,6 +242,7 @@ export function edicoesDoAlbum(
     seletor,
     maisAntigaComLink:
       comLink.find((e) => e.marca === null) ?? comLink[0] ?? null,
+    emOrdem,
   }
 }
 

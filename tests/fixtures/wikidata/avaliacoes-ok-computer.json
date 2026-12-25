@@ -1,9 +1,13 @@
 {
   "head" : {
-    "vars" : [ "tipo", "item", "itemLabel", "nota", "quando" ]
+    "vars" : [ "tipo", "item", "itemLabel", "nota", "quando", "url" ]
   },
   "results" : {
     "bindings" : [ {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q31181"
+      },
       "nota" : {
         "type" : "literal",
         "value" : "5"
@@ -12,16 +16,16 @@
         "type" : "literal",
         "value" : "nota"
       },
-      "item" : {
-        "type" : "uri",
-        "value" : "http://www.wikidata.org/entity/Q31181"
-      },
       "itemLabel" : {
         "xml:lang" : "en",
         "type" : "literal",
         "value" : "AllMusic"
       }
     }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q48989591"
+      },
       "nota" : {
         "type" : "literal",
         "value" : "94"
@@ -30,14 +34,80 @@
         "type" : "literal",
         "value" : "nota"
       },
+      "itemLabel" : {
+        "xml:lang" : "pt-br",
+        "type" : "literal",
+        "value" : "Album of the Year"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q31181"
+      },
+      "nota" : {
+        "type" : "literal",
+        "value" : "mw0000024289"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "pagina"
+      },
+      "itemLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "AllMusic"
+      }
+    }, {
       "item" : {
         "type" : "uri",
         "value" : "http://www.wikidata.org/entity/Q48989591"
+      },
+      "nota" : {
+        "type" : "literal",
+        "value" : "362"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "pagina"
       },
       "itemLabel" : {
         "xml:lang" : "pt-br",
         "type" : "literal",
         "value" : "Album of the Year"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q150248"
+      },
+      "nota" : {
+        "type" : "literal",
+        "value" : "music/ok-computer-oknotok-1997-2017"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "pagina"
+      },
+      "itemLabel" : {
+        "type" : "literal",
+        "value" : "Q150248"
+      }
+    }, {
+      "item" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q150248"
+      },
+      "nota" : {
+        "type" : "literal",
+        "value" : "music/ok-computer-oknotok-1997-2017/radiohead"
+      },
+      "tipo" : {
+        "type" : "literal",
+        "value" : "pagina"
+      },
+      "itemLabel" : {
+        "type" : "literal",
+        "value" : "Q150248"
       }
     } ]
   }

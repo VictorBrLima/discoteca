@@ -1551,6 +1551,19 @@ describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
     await waitFor(async () => expect(await aba('Crítica')).toHaveFocus())
   })
 
+  it('cada fonte leva à página dela, e as resenhas sem nota ficam em Para ler (decisão 0064)', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    abrirCritica()
+    expect(
+      await screen.findByRole('link', {
+        name: 'Ler a crítica de Album of the Year',
+      }),
+    ).toHaveAttribute('href', 'https://www.albumoftheyear.org/album/362')
+    const paraLer = (await screen.findByText('Para ler')).nextElementSibling!
+    expect(paraLer).toHaveTextContent('Pitchfork')
+    expect(paraLer).not.toHaveTextContent('AllMusic')
+  })
+
   it('a reescuta não troca de aba', async () => {
     await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
@@ -2218,7 +2231,10 @@ describe('Correções no Álbum (decisão 0063)', () => {
         name: 'Ouvir no Spotify: OK Computer',
       }),
     ).toBeInTheDocument()
-    expect(screen.queryByText('Informações do disco')).toBeNull()
+    expect(
+      await screen.findByRole('heading', { name: 'Informações do disco' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', sugerir)).toBeNull()
   })
 
   it('o que é do MusicBrainz leva à página de lá', async () => {
@@ -2280,5 +2296,107 @@ describe('Correções no Álbum (decisão 0063)', () => {
         name: 'Crie a conta para sugerir correções',
       }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Ficha e onde ouvir no Álbum (decisão 0064)', () => {
+  const ficha = () => screen.findByRole('region', { name: 'Ficha' })
+
+  it('a ficha traz gêneros, tags, a edição, a gravadora e os créditos', async () => {
+    abrirApp(`/album/${OK_COMPUTER}`)
+    const bloco = within(await ficha())
+    expect(await bloco.findByText('EMI')).toBeInTheDocument()
+    expect(
+      bloco.getByText('rock alternativo, art rock, rock, post-britpop'),
+    ).toBeInTheDocument()
+    expect(bloco.getByText(/^atmosférico, frio/)).toBeInTheDocument()
+    expect(bloco.getByText('CD, Japão, 21 mai 1997')).toBeInTheDocument()
+    expect(bloco.getByRole('link', { name: 'Nigel Godrich' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/artista\/[0-9a-f-]{36}$/),
+    )
+  })
+
+  it('o gênero da comunidade vale no lugar dos do MusicBrainz', async () => {
+    const { servico, correcoes } = contaFalsa()
+    correcoes.todas = [
+      {
+        id: '1',
+        albumId: OK_COMPUTER,
+        retrato: { titulo: 'OK Computer', artista: 'Radiohead' },
+        prova: 'https://exemplo.com/a',
+        estado: 'aceita',
+        criadaEm: '2026-12-20T10:00:00.000Z',
+        minha: false,
+        campo: 'genero',
+        valor: { nome: 'space rock' },
+      },
+    ]
+    abrirApp(`/album/${OK_COMPUTER}`, servico)
+    const bloco = within(await ficha())
+    expect(await bloco.findByText('space rock')).toBeInTheDocument()
+    expect(await bloco.findByText('EMI')).toBeInTheDocument()
+    expect(bloco.queryByText(/post-britpop/)).toBeNull()
+  })
+
+  it('sem dados no MusicBrainz, a ficha diz isso', async () => {
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', () =>
+        HttpResponse.json({
+          ...albumOkComputer,
+          genres: [],
+          tags: [],
+          relations: [],
+        }),
+      ),
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        HttpResponse.json({ 'release-count': 0, releases: [] }),
+      ),
+    )
+    abrirApp(`/album/${OK_COMPUTER}`)
+    expect(
+      await within(await ficha()).findByText(
+        'O MusicBrainz não tem a ficha deste disco.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Outros lugares para ouvir')).toBeNull()
+  })
+
+  it('sem resposta, a ficha não diz que o MusicBrainz não tem', async () => {
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        HttpResponse.json({}, { status: 400 }),
+      ),
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', () =>
+        HttpResponse.json({ ...albumOkComputer, genres: [], tags: [] }),
+      ),
+    )
+    abrirApp(`/album/${OK_COMPUTER}`)
+    expect(
+      await within(await ficha()).findByText(
+        'Não deu para buscar a ficha agora.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('do cabeçalho aos outros streamings, com o link direto e sem o Spotify', async () => {
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
+    const titulo = await screen.findByRole('heading', {
+      name: 'Outros lugares para ouvir',
+    })
+    await usuario.click(
+      screen.getByRole('button', { name: 'Outros lugares para ouvir' }),
+    )
+    expect(titulo).toHaveFocus()
+    const lista = within(
+      screen.getByRole('region', { name: 'Outros lugares para ouvir' }),
+    )
+    expect(
+      lista.getByRole('link', { name: 'Ouvir OK Computer no Deezer' }),
+    ).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^https:\/\/www\.deezer\.com\/album\/\d+$/),
+    )
+    expect(lista.queryByRole('link', { name: /Spotify/ })).toBeNull()
   })
 })
