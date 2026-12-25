@@ -237,8 +237,16 @@ function CabecalhoDaTrilha({
   const progresso = lida
     ? `${lida.progresso.ouvidos} de ${lida.progresso.total} ouvidos`
     : ''
+  // Como na jornada do artista (decisões 0041 e 0044).
+  const completa =
+    !!lida?.guardada &&
+    lida.progresso.total > 0 &&
+    lida.progresso.proximo === null
   return (
-    <section aria-labelledby="trilha-titulo" className="faixa">
+    <section
+      aria-labelledby="trilha-titulo"
+      className={completa ? 'faixa-completa' : 'faixa'}
+    >
       <div className="conteudo grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-12 gap-y-4 pt-4 pb-2 max-[760px]:grid-cols-[minmax(0,1fr)]">
         <div className="col-span-full">
           <Voltar />
@@ -260,7 +268,9 @@ function CabecalhoDaTrilha({
             <div>
               <p className="font-semibold tabular-nums">{progresso}</p>
               {lida.guardada ? (
-                <p className="text-sm text-tinta-suave">Trilha começada</p>
+                <p className="text-sm text-tinta-suave">
+                  {completa ? 'Trilha completa' : 'Trilha começada'}
+                </p>
               ) : (
                 <button
                   type="button"
@@ -273,14 +283,20 @@ function CabecalhoDaTrilha({
             </div>
           </div>
         )}
-        {lida && <LinhaDasDecadas lida={lida} />}
+        {lida && <LinhaDasDecadas lida={lida} trilhaCompleta={completa} />}
       </div>
     </section>
   )
 }
 
 /** As décadas em linha: cada uma leva ao seu trecho da trilha. */
-function LinhaDasDecadas({ lida }: { lida: TrilhaLida }) {
+function LinhaDasDecadas({
+  lida,
+  trilhaCompleta,
+}: {
+  lida: TrilhaLida
+  trilhaCompleta: boolean
+}) {
   function ir(decada: number) {
     const titulo = document.getElementById(idDaDecada(decada))
     titulo?.scrollIntoView({ block: 'start' })
@@ -296,7 +312,12 @@ function LinhaDasDecadas({ lida }: { lida: TrilhaLida }) {
               <button
                 type="button"
                 onClick={() => ir(d.decada)}
-                className="flex min-h-11 flex-col items-start rounded-md border border-contorno/45 px-3 py-1.5 text-left transition-colors hover:border-contorno"
+                className={`flex min-h-11 flex-col items-start rounded-md border px-3 py-1.5 text-left transition-colors ${
+                  // Na mostarda, o contorno a 45% ficaria abaixo de 3:1.
+                  trilhaCompleta
+                    ? 'border-contorno hover:border-tinta'
+                    : 'border-contorno/45 hover:border-contorno'
+                }`}
               >
                 <span className="flex items-center gap-1.5 font-semibold">
                   {completa && <IconeVisto className="size-4" />}

@@ -294,7 +294,7 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
         <button
           type="button"
           aria-pressed={queroOuvir}
-          // Põe o artista no Quero ouvir. "Conhecer", para não confundir com a
+          // Põe o artista na fileira Quero conhecer do Início. "Conhecer", para não confundir com a
           // situação dos discos; no celular, só o nome acessível diz "este artista".
           aria-label="Quero conhecer este artista"
           onClick={alternar}

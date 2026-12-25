@@ -15,4 +15,4 @@ O usuário pediu três mudanças no cabeçalho do artista. Os botões ficavam so
 ## Consequências
 
 - A mostarda, até aqui reservada ao que está ativo, ao ♥ e às notas, vira também o sinal de jornada completa nessa faixa.
-- A página da trilha de gênero continua cobalto quando a trilha termina.
+- A página da trilha de gênero ficou de fora aqui; a [0044](0044-faixa-da-trilha-completa.md) a trouxe depois.

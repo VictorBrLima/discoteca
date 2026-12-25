@@ -568,7 +568,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 - **Início:**
   - a busca, com o menu de resultados em abas;
   - “Continue sua jornada”: o próximo disco de cada jornada em andamento; as completas ficam numa lista abaixo ([0021](decisoes/0021-jornada-na-f1-8.md));
-  - a fileira Quero ouvir: discos e artistas juntos, os mexidos por último primeiro, seis à vista e um botão que mostra o resto;
+  - as fileiras Quero ouvir (discos) e Quero conhecer (artistas), separadas pela [0043](decisoes/0043-quero-ouvir-e-quero-conhecer.md): os mexidos por último primeiro, seis à vista e um botão que mostra o resto;
   - o lembrete de backup, quando for o caso.
 - **Artista:**
   - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas;

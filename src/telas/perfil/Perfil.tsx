@@ -462,12 +462,21 @@ function OQueQuerOuvir({
 }) {
   const discos = itens.flatMap((i) => (i.tipo === 'disco' ? [i.retrato] : []))
   const artistas = itens.length - discos.length
+  // Cada um com o nome do botão que o marcou (decisão 0043).
+  const resumo = [
+    discos.length > 0 &&
+      `${contar(discos.length, 'disco', 'discos')} no Quero ouvir`,
+    artistas > 0 &&
+      `${contar(artistas, 'artista', 'artistas')} no Quero conhecer`,
+  ]
+    .filter(Boolean)
+    .join(' e ')
   return (
     <Secao
       id="quer-ouvir-titulo"
       titulo="O que você quer ouvir"
       acao={
-        itens.length > 0 ? (
+        discos.length > 0 ? (
           <Link
             to="/biblioteca?situacao=quero-ouvir"
             className={`tipo-rotulo ${LINK}`}
@@ -479,15 +488,12 @@ function OQueQuerOuvir({
     >
       {itens.length === 0 ? (
         <p className="text-tinta-suave">
-          Marque discos e artistas como Quero ouvir e eles aparecem aqui.
+          Marque um disco como Quero ouvir ou um artista como Quero conhecer, e
+          ele aparece aqui.
         </p>
       ) : (
         <>
-          <p className="text-tinta-suave">
-            {contar(discos.length, 'disco', 'discos')}
-            {artistas > 0 && ` e ${contar(artistas, 'artista', 'artistas')}`} no
-            Quero ouvir.
-          </p>
+          <p className="text-tinta-suave">{resumo}.</p>
           {discos.length > 0 && (
             <ul className="mt-4 grid grid-cols-3 gap-3">
               {discos.slice(0, NO_RESUMO).map((d) => (
