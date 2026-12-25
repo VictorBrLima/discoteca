@@ -9,7 +9,7 @@ import {
 } from '../../src/componentes/Estrelas'
 
 describe('EstrelasDeLeitura', () => {
-  it('diz a nota com vírgula, o zero como nota e a falta de nota', () => {
+  it('diz a nota com vírgula, o 0 antigo e a falta de nota', () => {
     const { rerender } = render(<EstrelasDeLeitura nota={3.5} />)
     expect(
       screen.getByRole('img', { name: '3,5 de 5 estrelas' }),
@@ -45,7 +45,7 @@ const metade = (valor: number) =>
   document.querySelector<HTMLElement>(`[data-valor="${valor}"]`)!
 
 describe('EstrelasInterativas pelo teclado', () => {
-  it('as setas sobem e descem de meia em meia; a primeira vai a 0,5, e abaixo de 0 fica sem nota', async () => {
+  it('as setas sobem e descem de meia em meia; a primeira vai a 0,5, e abaixo dela fica sem nota', async () => {
     const usuario = userEvent.setup()
     render(<Nota />)
     expect(slider()).toHaveAttribute('aria-valuetext', 'Sem nota')
@@ -57,12 +57,12 @@ describe('EstrelasInterativas pelo teclado', () => {
     expect(slider()).toHaveAttribute('aria-valuetext', '1 de 5 estrelas')
     expect(slider()).toHaveAttribute('aria-valuenow', '1')
 
-    await usuario.keyboard('{ArrowLeft}{ArrowDown}{ArrowLeft}')
+    await usuario.keyboard('{ArrowLeft}{ArrowDown}')
     expect(slider()).toHaveAttribute('aria-valuetext', 'Sem nota')
     expect(slider()).not.toHaveAttribute('aria-valuenow')
   })
 
-  it('Home dá 0, End dá 5 e Delete tira a nota', async () => {
+  it('Home dá 0,5, End dá 5 e Delete tira a nota', async () => {
     const usuario = userEvent.setup()
     render(<Nota inicial={3} />)
 
@@ -72,7 +72,7 @@ describe('EstrelasInterativas pelo teclado', () => {
     await usuario.keyboard('{ArrowRight}')
     expect(slider()).toHaveAttribute('aria-valuetext', '5 de 5 estrelas')
     await usuario.keyboard('{Home}')
-    expect(slider()).toHaveAttribute('aria-valuetext', '0 de 5 estrelas')
+    expect(slider()).toHaveAttribute('aria-valuetext', '0,5 de 5 estrelas')
     await usuario.keyboard('{Delete}')
     expect(slider()).toHaveAttribute('aria-valuetext', 'Sem nota')
   })
@@ -97,15 +97,24 @@ describe('EstrelasInterativas pelo toque', () => {
     expect(slider()).toHaveAttribute('aria-valuetext', 'Sem nota')
   })
 
-  it('a primeira meia estrela passa por ½, 0 e sem nota', async () => {
+  it('a primeira meia estrela, tocada de novo, tira a nota, sem passar pelo 0', async () => {
     const usuario = userEvent.setup()
     render(<Nota />)
 
     await usuario.click(metade(0.5))
     expect(slider()).toHaveAttribute('aria-valuetext', '0,5 de 5 estrelas')
     await usuario.click(metade(0.5))
-    expect(slider()).toHaveAttribute('aria-valuetext', '0 de 5 estrelas')
-    await usuario.click(metade(0.5))
     expect(slider()).toHaveAttribute('aria-valuetext', 'Sem nota')
+  })
+
+  it('do 0 antigo, sai por uma estrela ou pela seta', async () => {
+    const usuario = userEvent.setup()
+    render(<Nota inicial={0} />)
+    expect(slider()).toHaveAttribute('aria-valuemin', '0')
+
+    slider().focus()
+    await usuario.keyboard('{ArrowRight}')
+    expect(slider()).toHaveAttribute('aria-valuetext', '0,5 de 5 estrelas')
+    expect(slider()).toHaveAttribute('aria-valuemin', '0.5')
   })
 })

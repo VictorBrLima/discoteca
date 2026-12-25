@@ -363,12 +363,14 @@ export function criarRegistro(
     criadoEm,
   })
 
-  function validar(dados: DadosDaEscuta) {
+  /** `antes` é a escuta em edição: o 0 antigo dela pode ficar (0045). */
+  function validar(dados: DadosDaEscuta, antes?: Escuta) {
     if (!diaValido(dados.data, '9999-12-31'))
       throw new RecusaDoRegistro('A data da escuta precisa ser um dia válido.')
     if (!diaValido(dados.data, hojeLocal(agora())))
       throw new RecusaDoRegistro('A data da escuta não pode ser no futuro.')
-    if (dados.nota !== undefined && !notaValida(dados.nota))
+    const mantida = antes !== undefined && dados.nota === antes.nota
+    if (dados.nota !== undefined && !mantida && !notaValida(dados.nota))
       throw new RecusaDoRegistro(NOTA_INVALIDA)
     if (dados.resenha !== undefined && !resenhaValida(dados.resenha))
       throw new RecusaDoRegistro('A resenha tem no máximo 280 caracteres.')
@@ -419,11 +421,12 @@ export function criarRegistro(
     },
 
     async editarEscuta(id, dados) {
-      validar(dados)
-      // Aqui, só para saber o disco, que nunca muda; o resto é lido na
-      // transação, porque outra aba pode ter mexido na escuta.
-      const albumId = (await escutas.get(id))?.albumId
-      if (!albumId) throw new RecusaDoRegistro(ESCUTA_SUMIU)
+      // Aqui, só para validar e saber o disco, que nunca muda; o resto é lido
+      // na transação, porque outra aba pode ter mexido na escuta.
+      const antes = await escutas.get(id)
+      validar(dados, antes)
+      if (!antes) throw new RecusaDoRegistro(ESCUTA_SUMIU)
+      const { albumId } = antes
       const { resultado, desfazer } = await gravar(
         async (instante) => {
           const atual = await escutas.get(id)
@@ -917,7 +920,7 @@ const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
 const LISTA_SUMIU = 'Esta lista não existe mais.'
 const LINK_INVALIDO =
   'Cole o link de um álbum do Spotify, como https://open.spotify.com/album/…'
-const NOTA_INVALIDA = 'A nota vai de 0 a 5, em meias estrelas.'
+const NOTA_INVALIDA = 'A nota vai de 0,5 a 5, em meias estrelas.'
 
 /** O nome conferido pela regra; a recusa vira a mensagem da tela. */
 function nomeParaGuardar(texto: string): string {

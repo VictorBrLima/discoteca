@@ -10,4 +10,4 @@ Os dados do usuário usam os IDs do MusicBrainz como chave:
 
 Cada escuta é um registro próprio (álbum, data possivelmente retroativa, nota opcional, resenha opcional), em vez de campos `ouvido/nota/resenha` por álbum como no protótipo. A nota atual é a da escuta mais recente. Isso sustenta o diário por data, a data retroativa e, no futuro, re-escutas sem migração.
 
-Escala de nota: 0 a 5 em meias estrelas, 11 valores. Zero é nota válida; “sem nota” é ausência.
+Escala de nota: 0 a 5 em meias estrelas, 11 valores. Zero é nota válida; “sem nota” é ausência. *(A menor nota passou a 0,5 na [0045](0045-nota-minima-de-meia-estrela.md).)*

@@ -86,7 +86,7 @@ describe('Diário (histórias 81 a 83, decisão 0030)', () => {
     expect(titulos()).toEqual(['OK Computer'])
     const notas = await mes('Suas notas em 2025')
     expect(notas).toHaveTextContent('Média 4,0')
-    expect(within(notas).getAllByRole('listitem')).toHaveLength(11)
+    expect(within(notas).getAllByRole('listitem')).toHaveLength(10)
     expect(notas).toHaveTextContent('4 de 5 estrelas: 1 escuta')
     expect(notas).toHaveTextContent('4,5 de 5 estrelas: 0 escutas')
   })

@@ -1,7 +1,11 @@
 // A leitura de um backup (fase-1.md, Backup; histórias 85 e 86): o arquivo
 // inteiro é conferido antes de qualquer mudança. Uma falha diz onde está.
 
-import { diaValido, notaValida, resenhaValida } from '../dominio/registro'
+import {
+  diaValido,
+  notaGuardadaValida,
+  resenhaValida,
+} from '../dominio/registro'
 import { vitrineValida } from '../dominio/perfil'
 import { normalizarLinkSpotify } from '../dominio/spotify'
 import { TABELAS, type NomeDaTabela } from './banco'
@@ -76,7 +80,7 @@ const retratoDeFaixa = objeto({
   posicao: texto,
   album: retratoDeAlbum,
 })
-const nota = opcional(notaValida)
+const nota = opcional(notaGuardadaValida)
 const criado = { criadoEm: instante }
 const alterado = { ...criado, alteradoEm: instante }
 const faixa = {

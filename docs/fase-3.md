@@ -21,7 +21,7 @@ Duas telas lidas do banco local: **Seus números** (`#/numeros`), com filtro de 
 
 1. No Perfil, "Ver seus números" abre Seus números com o ano atual (ou o mais recente com escutas); posso escolher outro ano ou "Todos".
 2. Vejo os discos ouvidos por mês (12 barras no ano; no "Todos", por ano), com o total em cada barra.
-3. Vejo a distribuição das minhas notas de 0 a 5, em meias, e a média.
+3. Vejo a distribuição das minhas notas de 0,5 a 5, em meias, e a média.
 4. Vejo de que décadas são os discos que ouvi e quais gêneros dominam.
 5. Vejo quanto tempo passei ouvindo, somando a duração de cada escuta.
 6. Abro a Retrospectiva de um ano: total de discos, escutas, horas, artistas novos, o disco mais bem avaliado, o artista do ano, o mês mais ativo, a primeira e a última escuta, as resenhas mais longas e gêneros e décadas do ano. Passo para o ano anterior ou o seguinte.

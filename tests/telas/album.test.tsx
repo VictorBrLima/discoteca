@@ -622,13 +622,17 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     )
   })
 
-  it('Dar 0 e Tirar nota salvam e deixam o foco nas estrelas', async () => {
+  it('Tirar nota só aparece com nota, salva e deixa o foco nas estrelas', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    await usuario.click(await screen.findByRole('button', { name: 'Dar 0' }))
-    await waitFor(async () => expect((await guardado())?.nota).toBe(0))
-    expect(await estrelas()).toHaveFocus()
+    await estrelas()
+    expect(
+      screen.queryByRole('button', { name: 'Tirar nota' }),
+    ).not.toBeInTheDocument()
+    await tocar(usuario, 0.5)
+    await waitFor(async () => expect((await guardado())?.nota).toBe(0.5))
     await usuario.click(screen.getByRole('button', { name: 'Tirar nota' }))
     await waitFor(async () => expect(await guardado()).toBeUndefined())
+    expect(await estrelas()).toHaveFocus()
   })
 
   it('registrar uma escuta aqui conta na jornada do artista', async () => {

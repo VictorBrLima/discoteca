@@ -4,7 +4,6 @@
 // Desfazer; o Desfazer volta a nota de quando o painel abriu.
 
 import { useEffect, useId, type KeyboardEvent, type MouseEvent } from 'react'
-import type { Nota } from '../dados/banco'
 import { textoDaNota, textoDasEstrelas } from '../dominio/registro'
 import { EstrelasDeLeitura, EstrelasInterativas } from './Estrelas'
 import { usePainelFlutuante } from './posicaoFlutuante'
@@ -41,9 +40,9 @@ export function SuaNota(entrada: EntradaDaNota) {
     if ((evento.target as Element).closest('[data-valor]')) fechar()
   }
 
-  /** Dar 0 e Tirar nota: salvam e fecham, como o toque numa estrela. */
-  function escolher(nova: Nota | undefined) {
-    void mudar(nova)
+  /** Salva e fecha, como o toque numa estrela. */
+  function tirar() {
+    void mudar(undefined)
     fechar()
   }
 
@@ -95,27 +94,13 @@ export function SuaNota(entrada: EntradaDaNota) {
               {valor === undefined ? 'Sem nota' : textoDaNota(valor)}
             </output>
           </div>
-          {/* Com o toque, o 0 e a nota vazia não têm estrela para tocar. */}
-          <div className="-mx-2 -mb-1 flex gap-1 border-t border-linha pt-2">
-            {valor !== 0 && (
-              <button
-                type="button"
-                onClick={() => escolher(0)}
-                className={ESTILO_DO_BOTAO}
-              >
-                Dar 0
-              </button>
-            )}
-            {valor !== undefined && (
-              <button
-                type="button"
-                onClick={() => escolher(undefined)}
-                className={ESTILO_DO_BOTAO}
-              >
+          {valor !== undefined && (
+            <div className="-mx-2 -mb-1 flex border-t border-linha pt-2">
+              <button type="button" onClick={tirar} className={ESTILO_DO_BOTAO}>
                 Tirar nota
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>

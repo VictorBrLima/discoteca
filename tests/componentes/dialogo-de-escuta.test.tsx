@@ -84,14 +84,14 @@ describe('DialogoDeEscuta, registrar', () => {
     })
   })
 
-  it('zero estrelas vai como nota 0', async () => {
+  it('a menor nota do teclado é 0,5', async () => {
     const { usuario, aoSalvar } = abrir()
 
     estrelas().focus()
     await usuario.keyboard('{Home}')
     await usuario.click(botao('Salvar escuta'))
 
-    expect(aoSalvar).toHaveBeenCalledWith({ data: HOJE, nota: 0 })
+    expect(aoSalvar).toHaveBeenCalledWith({ data: HOJE, nota: 0.5 })
   })
 
   it('dia no futuro não salva e diz por quê', async () => {

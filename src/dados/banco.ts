@@ -30,7 +30,10 @@ export interface RetratoDeFaixa {
   album: RetratoDeAlbum
 }
 
-/** 0 a 5 em passos de 0,5. Zero é nota; "sem nota" é a ausência do campo. */
+/**
+ * 0,5 a 5 em passos de 0,5; "sem nota" é a ausência do campo. O 0 só existe em
+ * nota de antes da decisão 0045.
+ */
 export type Nota = number
 
 export interface Escuta {

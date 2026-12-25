@@ -72,24 +72,24 @@ describe('registrarEscuta', () => {
     await registro.darNota(OK_COMPUTER, 3)
     const { desfazer } = await registro.registrarEscuta(OK_COMPUTER, {
       data: '2026-12-17',
-      nota: 0,
+      nota: 0.5,
     })
 
-    expect(await suaNota()).toBe(0)
+    expect(await suaNota()).toBe(0.5)
     await desfazer()
     expect(await suaNota()).toBe(3)
     expect(await banco.escutas.count()).toBe(0)
   })
 
   it('diz a nova Sua nota só quando a escuta a mudou', async () => {
-    const registrar = async (data: string, nota?: 0 | 3 | 4) =>
+    const registrar = async (data: string, nota?: 0.5 | 3 | 4) =>
       (await registro.registrarEscuta(OK_COMPUTER, { data, nota })).suaNota
 
     expect(await registrar('2026-12-10', 3)).toBe(3)
     expect(await registrar('2026-12-11', 3)).toBeUndefined()
     expect(await registrar('2026-12-12')).toBeUndefined()
     expect(await registrar('2026-12-01', 4)).toBeUndefined()
-    expect(await registrar('2026-12-13', 0)).toBe(0)
+    expect(await registrar('2026-12-13', 0.5)).toBe(0.5)
   })
 
   it('uma escuta antiga registrada agora não muda Sua nota', async () => {
@@ -111,7 +111,7 @@ describe('registrarEscuta', () => {
     ).rejects.toThrow('A data da escuta não pode ser no futuro.')
     await expect(
       registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-17', nota: 3.2 }),
-    ).rejects.toThrow('A nota vai de 0 a 5, em meias estrelas.')
+    ).rejects.toThrow('A nota vai de 0,5 a 5, em meias estrelas.')
     await expect(
       registro.registrarEscuta(OK_COMPUTER, {
         data: '2026-12-17',
@@ -146,6 +146,21 @@ describe('editarEscuta e apagarEscuta', () => {
     await desfazer()
     expect(await banco.escutas.get(escuta.id)).toEqual(escuta)
     expect(await suaNota()).toBe(3)
+  })
+
+  it('a escuta com o 0 antigo se edita sem perder a nota; outra não vira 0', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-15',
+      nota: 3,
+    })
+    const comZero = { data: '2026-12-15', nota: 0, resenha: 'Frio.' }
+    await expect(registro.editarEscuta(escuta.id, comZero)).rejects.toThrow(
+      'A nota vai de 0,5 a 5, em meias estrelas.',
+    )
+
+    await banco.escutas.update(escuta.id, { nota: 0 })
+    await registro.editarEscuta(escuta.id, comZero)
+    expect(await banco.escutas.get(escuta.id)).toMatchObject(comZero)
   })
 
   it('editar uma escuta apagada no meio do caminho não a traz de volta', async () => {
@@ -225,11 +240,11 @@ describe('alternarFavorito', () => {
 })
 
 describe('darNota', () => {
-  it('guarda Sua nota, zero incluído, sem marcar como ouvido; desfazer volta', async () => {
+  it('guarda Sua nota sem marcar como ouvido; desfazer volta', async () => {
     await registro.darNota(OK_COMPUTER, 4)
-    const desfazer = await registro.darNota(OK_COMPUTER, 0)
+    const desfazer = await registro.darNota(OK_COMPUTER, 0.5)
 
-    expect(await suaNota()).toBe(0)
+    expect(await suaNota()).toBe(0.5)
     expect(await banco.escutas.count()).toBe(0)
     await desfazer()
     expect(await suaNota()).toBe(4)
@@ -245,7 +260,7 @@ describe('darNota', () => {
 
   it('recusa nota fora das meias estrelas', async () => {
     await expect(registro.darNota(OK_COMPUTER, 6)).rejects.toThrow(
-      'A nota vai de 0 a 5, em meias estrelas.',
+      'A nota vai de 0,5 a 5, em meias estrelas.',
     )
   })
 })
