@@ -34,15 +34,13 @@ function SuaMedia({ media, quantos }: { media: number; quantos: number }) {
     <div
       role="group"
       aria-labelledby={id}
-      className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5 max-[760px]:px-3 max-[760px]:py-2"
+      className="flex min-w-32 flex-col gap-1.5 rounded-md border border-contorno/45 px-5 py-3 max-[760px]:px-3.5"
     >
-      <span id={id} className="text-xs text-tinta-suave">
+      <span id={id} className="text-sm text-tinta-suave">
         Sua média
       </span>
-      <span className="tipo-numeral max-[760px]:text-[36px]">
-        {textoDaMedia(media)}
-      </span>
-      <span className="text-xs text-tinta-suave">{discosComNota(quantos)}</span>
+      <span className="tipo-numeral">{textoDaMedia(media)}</span>
+      <span className="text-sm text-tinta-suave">{discosComNota(quantos)}</span>
     </div>
   )
 }
@@ -104,7 +102,7 @@ function Comparadas({
   return (
     <ul
       aria-label="Sua média, a da crítica e a do público"
-      className="grid max-w-[380px] min-w-[272px] flex-1 content-center gap-1 rounded-md border border-contorno/45 px-4 py-2.5 max-[760px]:max-w-none max-[760px]:basis-full"
+      className="grid max-w-[380px] min-w-[272px] flex-1 content-center gap-[11px] rounded-md border border-contorno/45 px-4 py-3 max-[760px]:max-w-none max-[760px]:basis-full"
     >
       <Linha
         nome="Você"

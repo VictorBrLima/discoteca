@@ -32,7 +32,7 @@ import { useDiscografia } from './useDiscografia'
 import { VisaoGeral } from './VisaoGeral'
 
 /** Maior tamanho do LP no cabeçalho (DESIGN.md, Cabeçalho em faixa). */
-const LARGURA_DO_LP = 320
+const LARGURA_DO_LP = 356
 
 // Página do artista (F1-6, decisão 0017): cabeçalho na faixa cobalto, com
 // Voltar, o LP, o nome e as abas; abaixo, o painel da aba aberta.
@@ -191,7 +191,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
       }
     >
       <div
-        className={`relative conteudo grid items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'min-[1181px]:grid-rows-[auto_auto_auto_1fr] grid-cols-[320px_minmax(0,1fr)_260px] max-[1340px]:grid-cols-[320px_minmax(0,1fr)_240px] max-[1340px]:gap-x-8 max-[1180px]:grid-cols-[320px_minmax(0,1fr)]' : 'grid-cols-[320px_minmax(0,1fr)]'} max-[1000px]:grid-cols-[200px_minmax(0,1fr)] ${curta ? 'max-[760px]:grid-cols-[40px_48px_minmax(0,1fr)_40px] max-[760px]:items-center max-[760px]:gap-x-3 max-[760px]:gap-y-1 max-[340px]:grid-cols-[40px_minmax(0,1fr)_40px]' : 'max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]'}`}
+        className={`relative conteudo grid items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'min-[1181px]:grid-rows-[auto_auto_auto_1fr] grid-cols-[336px_minmax(0,1fr)_260px] max-[1340px]:grid-cols-[326px_minmax(0,1fr)_240px] max-[1340px]:gap-x-8 max-[1180px]:grid-cols-[336px_minmax(0,1fr)]' : 'grid-cols-[336px_minmax(0,1fr)]'} max-[1000px]:grid-cols-[320px_minmax(0,1fr)] max-[1000px]:gap-x-8 min-[760px]:max-[880px]:has-[[data-duas-linhas]]:grid-cols-[356px_minmax(0,1fr)] ${curta ? 'max-[760px]:grid-cols-[40px_48px_minmax(0,1fr)_40px] max-[760px]:items-center max-[760px]:gap-x-3 max-[760px]:gap-y-1 max-[340px]:grid-cols-[40px_minmax(0,1fr)_40px]' : 'max-[760px]:gap-x-5 max-[760px]:grid-cols-[298px_minmax(0,1fr)] min-[690px]:max-[760px]:has-[[data-duas-linhas]]:grid-cols-[324px_minmax(0,1fr)] max-[690px]:gap-x-4 max-[690px]:gap-y-5 max-[690px]:grid-cols-[clamp(120px,34vw,156px)_minmax(0,1fr)] max-[340px]:grid-cols-[80px_minmax(0,1fr)]'}`}
       >
         <div
           className={`col-span-full ${curta ? 'max-[760px]:col-span-1' : ''}`}
@@ -213,10 +213,11 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
             />
           </button>
         )}
-        {/* No computador, o LP vai do topo do nome à base das notas (decisão
-            0049); no celular, o registro desce para uma linha própria. */}
+        {/* O LP vai do topo do nome à base das notas (decisões 0049 e 0054);
+            até 690px, o registro desce para uma linha própria, e ele acompanha
+            só o texto. */}
         <div
-          className={`row-span-2 max-[760px]:row-span-1 ${curta ? 'max-[340px]:hidden' : ''}`}
+          className={`row-span-2 ${curta ? 'max-[760px]:row-span-1 max-[340px]:hidden' : 'max-[690px]:row-span-1'}`}
         >
           <FotoComoLP
             nome={artista?.name ?? ''}
@@ -239,7 +240,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           )}
           {meta && <p className={`mt-3 text-tinta-suave ${some}`}>{meta}</p>}
           {estudio && estudio.length > 0 && (
-            <p className={`mt-1 text-tinta-suave ${some}`}>
+            <p className={`mt-1.5 text-tinta-suave ${some}`}>
               {resumoDosDiscos(estudio)}
             </p>
           )}
@@ -320,13 +321,16 @@ function SeuRegistro({
 
   return (
     <div
-      className={`col-start-2 mt-1 flex flex-wrap items-stretch gap-3 min-[1001px]:self-end max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0 ${className}`}
+      // Com as três barras e pouca largura, os botões vão para a linha de
+      // baixo, e o LP cresce junto.
+      data-duas-linhas={doUsuario.comparaveis.length > 0 || undefined}
+      className={`col-start-2 mt-1 flex flex-wrap items-stretch gap-3 self-end max-[760px]:mt-0 max-[690px]:col-span-full max-[690px]:self-auto ${className}`}
     >
       <NotasDoArtista registro={doUsuario} />
       <div
         // Os dois botões têm a mesma largura e, juntos, a altura das notas;
         // um só fica do tamanho normal, na base delas.
-        className={`flex gap-2 ${doUsuario.media === null || !podeQuerer ? 'flex-wrap self-end' : `flex-col *:flex-1 ${doUsuario.comparaveis.length > 0 ? 'max-[1000px]:flex-row max-[1000px]:flex-wrap max-[1000px]:*:flex-none' : ''}`}`}
+        className={`flex gap-2 ${doUsuario.media === null || !podeQuerer ? 'flex-wrap self-end' : `flex-col *:flex-1 ${doUsuario.comparaveis.length > 0 ? 'max-[880px]:flex-row max-[880px]:flex-wrap max-[880px]:*:flex-none' : ''}`}`}
       >
         {/* O nome já diz o estado: sem aria-pressed, que o diria de novo. */}
         <button

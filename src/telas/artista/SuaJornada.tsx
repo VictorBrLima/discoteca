@@ -30,7 +30,7 @@ export function SuaJornada({
     <ColunaDaJornada
       estados={estados}
       // O fio termina na base do LP, e o que passar dela fica na linha que sobra.
-      className={`min-[1181px]:row-end-5 min-[1181px]:mb-4 ${className}`}
+      className={`min-[1181px]:row-end-5 min-[1181px]:mb-4 max-[1180px]:mt-2 max-[1180px]:[&>p:not([role])]:col-[2/-1] ${className}`}
       rotulo={rotuloDosSulcos(jornada)}
       acao={
         proximo &&
@@ -53,7 +53,7 @@ export function SuaJornada({
           Jornada completa
         </Link>
       )}
-      <p className="text-sm text-tinta-suave tabular-nums">
+      <p className="mt-1 text-sm text-tinta-suave tabular-nums">
         <ComPontos texto={textoDoProgresso(jornada)} />
       </p>
     </ColunaDaJornada>
