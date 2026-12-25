@@ -434,7 +434,9 @@ describe('a tela de uma lista (história 78)', () => {
     await waitFor(async () => expect(await titulo('Calmas')).toHaveFocus())
     // Como se outra aba do navegador a apagasse.
     await registro.apagarLista(id)
-    expect(await titulo('Lista não encontrada')).toHaveFocus()
+    await waitFor(async () =>
+      expect(await titulo('Lista não encontrada')).toHaveFocus(),
+    )
   })
 
   it('de uma lista para outra, o campo de renomear não fica aberto', async () => {
