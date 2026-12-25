@@ -52,7 +52,7 @@ A Fase 1 entrega a base do hub em 16 entregas, de F1-1 a F1-16 (lista em [Decis�
 
 Ficam para as fases do Roteiro: Perfil (Fase 2); Analytics e retrospectiva anual (Fase 3); abas Participações, Prêmios da carreira e Estudo do artista, ranking da discografia, playlist “Melhores de” e ramificações ao completar um artista (Fase 4); trilhas de gênero (Fase 5); seguir artistas, Por vir, Em alta e Lançamentos por país, Talvez você goste e Saia da caixa (Fase 6; Em alta na semana, os lançamentos dos seus artistas e uma versão simples das recomendações entram na F1-16); app instalável (PWA), funcionamento offline completo e avisos (Fase 7); conta e sincronização entre aparelhos (Fase 8); comunidade, feed e compartilhamento de resenhas e listas (Fase 9); login do Spotify, curtir no Spotify, criar e atualizar playlists (Fase 10).
 
-Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; nota por faixa e aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY; busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
+Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY; busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
 
 ## Histórias de usuário
 
@@ -141,7 +141,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 
 ### Ouvindo agora
 
-64. Como ouvinte, quero uma tela focada no disco atual, com capa, faixas grandes e ♥, para usar enquanto ouço.
+64. Como ouvinte, quero uma tela focada no disco atual, com capa, faixas grandes e ♥, para usar enquanto ouço. (Pela [0047](decisoes/0047-nota-e-anotacao-da-faixa.md), com Sua nota e, em cada faixa, nota e anotação.)
 65. Como ouvinte, quero o link do Spotify na tela Ouvindo agora.
 66. Como ouvinte, quero um botão “Registrar escuta” que abra a nota e a resenha, para registrar a escuta assim que o disco acabar.
 67. Como ouvinte, quero que a tela não apague enquanto o Ouvindo agora estiver aberto, quando o navegador permitir.
@@ -469,6 +469,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |
 | `listas` | `id` (UUID) | `nome`, `criadoEm`, `alteradoEm` |
 | `itensLista` | `id` (UUID) | `listaId`, `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` (define a ordem de inclusão) |
+| `anotacoes` | `gravacaoId` | `albumId`, `edicaoId`, `retrato` (faixa), `nota?`, `texto?`, `criadoEm`, `alteradoEm` ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)) |
 | `artistasQueroOuvir` | `artistaId` | `retrato` (nome do artista), `criadoEm` |
 | `linksSpotify` | `edicaoId` | `albumId`, `url`, `criadoEm` |
 | `revelacoes` | `alvo` (`disco:<id>` ou `artista:<id>`) | `criadoEm` |
@@ -582,7 +583,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - filtros e ordem ficam no endereço.
 - **Ouvindo agora:**
   - a entrada é um link no título de Faixas, no Álbum ([0029](decisoes/0029-ouvindo-agora.md)); mostra aquele disco e não muda nenhum status;
-  - capa, faixas grandes com ♥, link do Spotify e “Registrar escuta”, que abre nota e resenha;
+  - capa, Sua nota, faixas grandes com ♥, nota e anotação ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)), link do Spotify e “Registrar escuta”, que abre nota e resenha e, salva, fica na tela;
   - a tela fica acesa via Wake Lock, quando o navegador suporta;
   - não tem tocador nem controle do Spotify.
 - **Minhas Músicas** ([0025](decisoes/0025-listas-e-minhas-musicas.md)): um link no topo, com as abas Favoritas e Listas. Em Favoritas:

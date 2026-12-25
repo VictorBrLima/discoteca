@@ -115,6 +115,7 @@ const REGISTROS = [
   'rankings',
   'trilhas',
   'seguidos',
+  'anotacoes',
 ] as const satisfies readonly NomeDaTabela[]
 
 const DIA = 24 * 60 * 60 * 1000

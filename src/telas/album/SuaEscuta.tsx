@@ -2,17 +2,11 @@
 // agora, salva no toque; e o histórico, em que cada escuta passa pelo diálogo.
 
 import { useId, useRef } from 'react'
-import { DURACAO_DO_AVISO } from '../../componentes/avisos'
-import {
-  EstrelasDeLeitura,
-  EstrelasInterativas,
-} from '../../componentes/Estrelas'
+import { EstrelasDeLeitura } from '../../componentes/Estrelas'
 import { IconeMais, IconeNovamente } from '../../componentes/icones'
+import { NotaDeAgora } from '../../componentes/NotaDeAgora'
 import { useFocoAoEncurtar } from '../../componentes/useFocoAoEncurtar'
-import {
-  useNotaNoToque,
-  type EntradaDaNota,
-} from '../../componentes/useNotaNoToque'
+import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
 import type { Escuta } from '../../dados/banco'
 import { formatarData } from '../../dominio/datas'
 import { textoDaNota } from '../../dominio/registro'
@@ -37,7 +31,10 @@ export function SuaEscuta({
       <h2 id={`${id}-titulo`} className="sr-only">
         Sua escuta
       </h2>
-      <NotaDeAgora {...nota} />
+      <NotaDeAgora
+        entrada={nota}
+        explicacao="Sua opinião de agora, salva no toque. A nota de cada escuta fica no histórico."
+      />
       <button
         type="button"
         onClick={aoRegistrar}
@@ -47,62 +44,6 @@ export function SuaEscuta({
         {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
       </button>
     </section>
-  )
-}
-
-function NotaDeAgora(entrada: EntradaDaNota) {
-  const { valor, mudar, recomecar } = useNotaNoToque(entrada)
-  const id = useId()
-  const linha = useRef<HTMLDivElement>(null)
-  const ultima = useRef(0)
-
-  // Os passos das setas formam uma série só enquanto o aviso deles está na
-  // tela; depois disso, o Desfazer volta só o que vier.
-  function salvar(nova: EntradaDaNota['nota']) {
-    const agora = Date.now()
-    if (agora - ultima.current > DURACAO_DO_AVISO) recomecar()
-    ultima.current = agora
-    void mudar(nova)
-  }
-
-  /** O botão some junto com a nota: o foco vai às estrelas. */
-  function tirar() {
-    salvar(undefined)
-    linha.current?.querySelector<HTMLElement>('[role="slider"]')?.focus()
-  }
-
-  return (
-    <div>
-      <h3 id={id} className="tipo-titulo">
-        Sua nota
-      </h3>
-      <div
-        ref={linha}
-        className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2"
-      >
-        <EstrelasInterativas valor={valor} aoMudar={salvar} rotuladoPor={id} />
-        {/* O slider já diz o valor; o texto é para quem vê. */}
-        <output
-          aria-hidden="true"
-          className={
-            valor === undefined
-              ? 'text-tinta-suave'
-              : 'min-w-[2.5ch] font-cartaz text-[28px] leading-none font-bold'
-          }
-        >
-          {valor === undefined ? 'Sem nota' : textoDaNota(valor)}
-        </output>
-        {valor !== undefined && (
-          <button type="button" onClick={tirar} className={`-ml-3 ${TEXTO}`}>
-            Tirar nota
-          </button>
-        )}
-      </div>
-      <p className="mt-2 text-sm text-tinta-suave">
-        Sua opinião de agora, salva no toque. A nota de cada escuta fica no
-        histórico.
-      </p>
-    </div>
   )
 }
 

@@ -2,6 +2,7 @@
 // inteiro é conferido antes de qualquer mudança. Uma falha diz onde está.
 
 import {
+  anotacaoValida,
   diaValido,
   notaGuardadaValida,
   resenhaValida,
@@ -170,6 +171,15 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
   configuracoes: { chave: texto },
   rankings: { artistaId: id, ordem: lista(id), alteradoEm: instante },
   seguidos: { artistaId: id, nome: texto, seguidoEm: instante },
+  anotacoes: {
+    gravacaoId: id,
+    albumId: id,
+    edicaoId: id,
+    retrato: retratoDeFaixa,
+    nota,
+    texto: opcional((v) => typeof v === 'string' && anotacaoValida(v)),
+    ...alterado,
+  },
   trilhas: {
     trilhaId: id,
     escondidos: lista(id),
@@ -239,10 +249,16 @@ const CHAVES: Partial<Record<NomeDaTabela, string>> = {
   rankings: 'artistaId',
   trilhas: 'trilhaId',
   seguidos: 'artistaId',
+  anotacoes: 'gravacaoId',
 }
 
 /** As tabelas que um backup mais antigo pode não ter. */
-const OPCIONAIS: readonly NomeDaTabela[] = ['rankings', 'trilhas', 'seguidos']
+const OPCIONAIS: readonly NomeDaTabela[] = [
+  'rankings',
+  'trilhas',
+  'seguidos',
+  'anotacoes',
+]
 
 const NAO_E_BACKUP =
   'Este arquivo não é um backup da Discoteca. Escolha um arquivo .json exportado por aqui.'

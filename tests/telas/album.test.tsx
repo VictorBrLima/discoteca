@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -1547,37 +1547,133 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     expect(screen.queryByText(/A tela fica acesa/)).not.toBeInTheDocument()
   })
 
-  it('Registrar escuta pede a confirmação; salva, a primeira escuta abre a crítica', async () => {
+  it('Registrar escuta pede a confirmação; salva, fica na tela, com a crítica à mão', async () => {
     const usuario = abrirApp(OUVINDO)
-    const terminei = await screen.findByRole('button', {
+    const registrar = await screen.findByRole('button', {
       name: 'Registrar escuta',
     })
-    await usuario.click(terminei)
+    await usuario.click(registrar)
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
-    expect(window.location.hash).toBe(OUVINDO)
     expect(await banco.escutas.count()).toBe(0)
+    expect(screen.queryByRole('link', { name: 'Ver a crítica' })).toBeNull()
 
-    await usuario.click(terminei)
+    await usuario.click(registrar)
     await usuario.click(
       await screen.findByRole('button', { name: 'Salvar escuta' }),
     )
-    await waitFor(() =>
-      expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}?aba=critica`),
-    )
+    const critica = await screen.findByRole('link', { name: 'Ver a crítica' })
+    expect(window.location.hash).toBe(OUVINDO)
     expect(await banco.escutas.count()).toBe(1)
+    expect(
+      screen.getByRole('button', { name: 'Registrar reescuta' }),
+    ).toBeInTheDocument()
+    await usuario.click(critica)
+    expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}?aba=critica`)
   })
 
-  it('a reescuta volta ao Álbum, em Sua escuta', async () => {
-    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+  it('Sua nota se dá a qualquer momento, sem registrar escuta', async () => {
+    const usuario = abrirApp(OUVINDO)
+    const estrelas = await screen.findByRole('slider', { name: 'Sua nota' })
+    act(() => estrelas.focus())
+    await usuario.keyboard('{End}')
+    await waitFor(async () => expect((await guardado())?.nota).toBe(5))
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  const botaoDe = (faixa: string, estado: string) =>
+    screen.findByRole('button', {
+      name: `Nota e anotação de ${faixa}: ${estado}`,
+    })
+  const janela = async () => within(await screen.findByRole('dialog'))
+
+  it('a faixa guarda nota e anotação, que se mudam, se apagam e se desfazem', async () => {
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    let dentro = await janela()
+    expect(dentro.getByText(/^Faixa 11 · \d+ \w{3} \d{4}$/)).toBeInTheDocument()
+    expect(dentro.queryByRole('button', { name: 'Apagar' })).toBeNull()
+    act(() => dentro.getByRole('slider', { name: 'Nota da faixa' }).focus())
+    await usuario.keyboard('{End}{ArrowLeft}')
+    await usuario.type(dentro.getByLabelText('Anotação'), '  A guitarra.  ')
+    await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
+
+    const comNota = await botaoDe('Lucky', '4,5 de 5 estrelas, com anotação')
+    expect(comNota).toHaveTextContent('4,5')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(await banco.anotacoes.toArray()).toMatchObject([
+      { albumId: OK_COMPUTER, nota: 4.5, texto: 'A guitarra.' },
+    ])
+
+    await usuario.click(comNota)
+    dentro = await janela()
+    expect(dentro.getByLabelText('Anotação')).toHaveValue('A guitarra.')
+    await usuario.click(dentro.getByRole('button', { name: 'Apagar' }))
+    await botaoDe('Lucky', 'vazias')
+    expect(await banco.anotacoes.count()).toBe(0)
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await botaoDe('Lucky', '4,5 de 5 estrelas, com anotação')
+  })
+
+  it('fechar com algo por salvar avisa antes', async () => {
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    const dentro = await janela()
+    await usuario.type(dentro.getByLabelText('Anotação'), 'Quase')
+    await usuario.click(dentro.getByRole('button', { name: 'Fechar' }))
+    expect(dentro.getByRole('alert')).toHaveTextContent(
+      'Você ainda não salvou o que mudou.',
+    )
+    await usuario.click(
+      dentro.getByRole('button', { name: 'Fechar sem salvar' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(await banco.anotacoes.count()).toBe(0)
+  })
+
+  it('a anotação de outra edição aparece pelo título e se muda no lugar', async () => {
+    await registro.anotarFaixa(
+      {
+        gravacaoId: 'outra-gravacao',
+        albumId: OK_COMPUTER,
+        edicaoId: 'outra-edicao',
+        retrato: { titulo: 'Lucky', posicao: '1.11', album: RETRATO },
+      },
+      { texto: 'Do remaster.' },
+    )
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(await botaoDe('Lucky', 'Sem nota, com anotação'))
+    const dentro = await janela()
+    act(() => dentro.getByRole('slider').focus())
+    await usuario.keyboard('{End}')
+    await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
+    await botaoDe('Lucky', '5 de 5 estrelas, com anotação')
+    expect(await banco.anotacoes.toArray()).toMatchObject([
+      { gravacaoId: 'outra-gravacao', nota: 5, texto: 'Do remaster.' },
+    ])
+  })
+
+  it('no Álbum, o mesmo lápis, com o texto embaixo da linha', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    const dentro = await janela()
+    await usuario.type(dentro.getByLabelText('Anotação'), 'A guitarra.')
+    await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
+    await botaoDe('Lucky', 'Sem nota, com anotação')
+    const linha = screen.getByRole('button', { name: 'Favoritar Lucky' })
+    expect(linha.closest('li')).toHaveTextContent('A guitarra.')
+  })
+
+  it('o + das listas fica ao lado do lápis em Ouvindo agora', async () => {
+    const { lista } = await registro.criarLista('Viagem')
     const usuario = abrirApp(OUVINDO)
     await usuario.click(
-      await screen.findByRole('button', { name: 'Registrar reescuta' }),
+      await screen.findByRole('button', { name: 'Listas de Lucky: nenhuma' }),
     )
-    await usuario.click(
-      await screen.findByRole('button', { name: 'Salvar escuta' }),
-    )
-    await waitFor(() =>
-      expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}`),
+    await usuario.click(await screen.findByRole('checkbox', { name: 'Viagem' }))
+    await waitFor(async () =>
+      expect(await banco.itensLista.toArray()).toMatchObject([
+        { listaId: lista.id, retrato: { titulo: 'Lucky' } },
+      ]),
     )
   })
 
