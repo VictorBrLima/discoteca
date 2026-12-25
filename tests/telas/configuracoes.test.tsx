@@ -12,6 +12,7 @@ import { ambienteDoModo } from '../../src/ambiente'
 import { exportarBackup } from '../../src/dados/backup'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
+import { irPara } from '../endereco'
 
 let banco: BancoDoUsuario
 /** Os arquivos que a tela mandou baixar: o nome e o conteúdo. */
@@ -46,8 +47,8 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrirApp(hash = '#/configuracoes') {
-  window.location.hash = hash
+function abrirApp(hash = '/configuracoes') {
+  irPara(hash)
   render(
     <App
       ambiente={ambienteDoModo('production')}
@@ -61,7 +62,7 @@ function abrirApp(hash = '#/configuracoes') {
 const exportar = () => screen.getByRole('button', { name: 'Exportar backup' })
 
 describe('Configurações (F1-7, história 84)', () => {
-  it('#/configuracoes abre a tela, com o título da aba do navegador', async () => {
+  it('/configuracoes abre a tela, com o título da aba do navegador', async () => {
     abrirApp()
 
     expect(
@@ -90,7 +91,7 @@ describe('Configurações (F1-7, história 84)', () => {
   })
 
   it('o topo leva às Configurações', async () => {
-    const usuario = abrirApp('#/')
+    const usuario = abrirApp('/')
 
     await usuario.click(screen.getByRole('link', { name: 'Configurações' }))
 
@@ -154,7 +155,7 @@ describe('Configurações (F1-7, história 84)', () => {
   })
 
   it('recusado no primeiro registro, avisa uma vez, com link para cá', async () => {
-    const usuario = abrirApp('#/')
+    const usuario = abrirApp('/')
     expect(screen.queryByText(/pode apagar/)).not.toBeInTheDocument()
 
     // O que a primeira gravação deixa quando o navegador recusa.
@@ -179,7 +180,7 @@ describe('Configurações (F1-7, história 84)', () => {
     ).toBeInTheDocument()
 
     cleanup()
-    abrirApp('#/')
+    abrirApp('/')
     await screen.findByRole('link', { name: 'Configurações' })
     await new Promise((r) => setTimeout(r, 50))
     expect(

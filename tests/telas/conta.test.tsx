@@ -13,6 +13,7 @@ import { ErroDaConta, type ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
 import { ANA, contaFalsa } from './contaFalsa'
+import { irPara } from '../endereco'
 
 let banco: BancoDoUsuario
 
@@ -26,8 +27,8 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrirApp(servico: ServicoDeConta, hash = '#/configuracoes') {
-  window.location.hash = hash
+function abrirApp(servico: ServicoDeConta, hash = '/configuracoes') {
+  irPara(hash)
   render(
     <App
       ambiente={ambienteDoModo('production')}
@@ -133,7 +134,7 @@ describe('Conta (Fase 8)', () => {
     expect(screen.getByText('3 de 3')).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Voltar para onde você estava' }),
-    ).toHaveAttribute('href', '#/configuracoes')
+    ).toHaveAttribute('href', '/configuracoes')
     // A marca sobe: o outro aparelho não mostra as boas-vindas de novo.
     await waitFor(() =>
       expect(servidor.linhas.get('configuracoes/boasVindas')?.dados).toEqual({
@@ -249,7 +250,7 @@ describe('Conta (Fase 8)', () => {
   it('o Perfil mostra o nome da conta', async () => {
     await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
     const { servico } = contaFalsa(ANA)
-    abrirApp(servico, '#/perfil')
+    abrirApp(servico, '/perfil')
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Seu perfil' }),
@@ -267,7 +268,7 @@ describe('Sem conta (decisão 0060)', () => {
   }
 
   it('o Início abre, com o menu do catálogo e o Entrar no topo', async () => {
-    const usuario = abrirApp(contaFalsa().servico, '#/')
+    const usuario = abrirApp(contaFalsa().servico, '/')
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
@@ -301,14 +302,14 @@ describe('Sem conta (decisão 0060)', () => {
     'configuracoes',
     'boas-vindas',
   ])('/%s pede a conta', async (rota) => {
-    abrirApp(contaFalsa().servico, `#/${rota}`)
+    abrirApp(contaFalsa().servico, `/${rota}`)
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Entrar' }),
     ).toBeInTheDocument()
   })
 
   it('começar uma trilha pede a conta e não grava nada', async () => {
-    const usuario = abrirApp(contaFalsa().servico, '#/trilhas/mpb')
+    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
     await usuario.click(await screen.findByRole('button', { name: /^Começar/ }))
     expect(
       screen.getByRole('dialog', {
@@ -319,7 +320,7 @@ describe('Sem conta (decisão 0060)', () => {
   })
 
   it('registrar a escuta pede a conta antes de abrir a resenha', async () => {
-    const usuario = abrirApp(contaFalsa().servico, '#/trilhas/mpb')
+    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
     const [registrar] = await screen.findAllByRole('button', {
       name: /^Registrar escuta/,
     })
@@ -334,7 +335,7 @@ describe('Sem conta (decisão 0060)', () => {
 
   it('entrar pelo diálogo mantém a tela, e o registro passa a valer', async () => {
     await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
-    const usuario = abrirApp(contaFalsa().servico, '#/trilhas/mpb')
+    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
     const comecar = () => screen.findByRole('button', { name: /^Começar/ })
     const titulo = await screen.findByRole('heading', { level: 1, name: 'MPB' })
     await usuario.click(await comecar())
@@ -356,7 +357,7 @@ describe('Sem conta (decisão 0060)', () => {
 
   it('o login que falhou volta com o motivo', async () => {
     const { servico } = contaFalsa()
-    abrirApp({ ...servico, erroDoRetorno: () => 'access_denied' }, '#/explorar')
+    abrirApp({ ...servico, erroDoRetorno: () => 'access_denied' }, '/explorar')
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'O login não terminou',
     )

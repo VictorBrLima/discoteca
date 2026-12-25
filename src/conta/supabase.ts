@@ -71,21 +71,19 @@ export function criarServicoDeConta(
   ambiente: Ambiente,
   { url, chave }: ConfiguracaoDaConta,
 ): ServicoDeConta {
-  recolherDestino(ambiente)
-  // Lido antes de a biblioteca limpar o endereço: o Google e o link mandam o
-  // erro na própria URL.
+  // O Google e o link mandam o código, ou o erro, na própria URL. Lidos e
+  // tirados de lá antes de o roteador ler o endereço, que também tem a busca
+  // das telas (decisão 0061).
   const params = new URLSearchParams(location.search)
-  // O link vencido pode voltar com o erro depois do #, onde ficam as rotas:
-  // lido e trocado pelo Início antes de o roteador ler o endereço.
+  const codigoDoRetorno = params.get('code')
+  const loginDoRetorno = params.get('sb_flow_id')
+  recolherDestino(ambiente)
+  // O link vencido pode voltar com o erro depois do #.
   const doHash = /^#(?!\/)/.test(location.hash)
     ? new URLSearchParams(location.hash.slice(1))
     : null
   if (doHash?.has('error'))
-    history.replaceState(
-      history.state,
-      '',
-      location.pathname + location.search + '#/',
-    )
+    history.replaceState(history.state, '', location.pathname + location.search)
   let erroDoRetorno =
     params.get('error_description') ??
     params.get('error') ??
@@ -93,27 +91,46 @@ export function criarServicoDeConta(
       ? (doHash.get('error_description') ?? doHash.get('error'))
       : null)
 
+  // QA e PRD ficam na mesma origem: cada um guarda a sua sessão.
+  const chaveDaSessao = `discoteca-${ambiente.nome}-sessao`
+
   let cliente: Promise<SupabaseClient> | undefined
   function supabase(): Promise<SupabaseClient> {
-    cliente ??= import('@supabase/supabase-js').then(({ createClient }) =>
-      createClient(url, chave, {
-        auth: {
-          flowType: 'pkce',
-          // QA e PRD ficam na mesma origem: cada um guarda a sua sessão.
-          storageKey: `discoteca-${ambiente.nome}-sessao`,
-          detectSessionInUrl: true,
-          persistSession: true,
-          autoRefreshToken: true,
-        },
-      }),
+    cliente ??= import('@supabase/supabase-js').then(
+      async ({ createClient }) => {
+        const novo = createClient(url, chave, {
+          auth: {
+            flowType: 'pkce',
+            storageKey: chaveDaSessao,
+            // O código já saiu do endereço: a troca é feita logo abaixo.
+            detectSessionInUrl: false,
+            persistSession: true,
+            autoRefreshToken: true,
+          },
+        })
+        if (codigoDoRetorno) {
+          // O verificador fica neste navegador: um por login, quando a
+          // biblioteca manda o id dele no endereço, ou o do último.
+          const tem = (login: string) =>
+            localStorage.getItem(`${chaveDaSessao}${login}-code-verifier`) !==
+            null
+          const flowId =
+            loginDoRetorno && tem(`-flow-${loginDoRetorno}`)
+              ? loginDoRetorno
+              : undefined
+          // Sem ele, o login começou noutro navegador: a pessoa só não entra.
+          if (flowId || tem('')) {
+            const { error } = await novo.auth.exchangeCodeForSession(
+              codigoDoRetorno,
+              flowId ? { flowId } : undefined,
+            )
+            if (error) erroDoRetorno ??= error.message
+          }
+        }
+        return novo
+      },
     )
     return cliente
-  }
-
-  /** O retorno do Google e do link chega com ?code=; o endereço fica limpo. */
-  function limparEndereco() {
-    if (!location.search) return
-    history.replaceState(history.state, '', location.pathname + location.hash)
   }
 
   const destino = () => `${location.origin}${ambiente.base}`
@@ -122,7 +139,6 @@ export function criarServicoDeConta(
     async usuarioAtual() {
       const { data, error } = await (await supabase()).auth.getSession()
       if (error && !erroDoRetorno) erroDoRetorno = error.message
-      limparEndereco()
       return usuarioDe(data.session?.user)
     },
 

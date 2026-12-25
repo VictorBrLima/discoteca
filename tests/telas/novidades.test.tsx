@@ -21,6 +21,7 @@ import indiceTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
 import { ANA, contaFalsa } from './contaFalsa'
+import { irPara } from '../endereco'
 
 let cache: Cache
 let banco: BancoDoUsuario
@@ -64,7 +65,7 @@ afterEach(async () => {
 })
 
 function abrir(hash: string, conta?: ServicoDeConta) {
-  window.location.hash = hash
+  irPara(hash)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -139,7 +140,7 @@ const secao = async (nome: string) =>
 
 describe('Novidades (Fase 6)', () => {
   it('Em alta: o mundo pelo ListenBrainz e cada país pelo arquivo do dia', async () => {
-    const usuario = abrir('#/novidades')
+    const usuario = abrir('/novidades')
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Novidades' }),
     ).toBeInTheDocument()
@@ -148,7 +149,7 @@ describe('Novidades (Fase 6)', () => {
     await usuario.click(emAlta.getByRole('button', { name: 'Brasil' }))
     expect(
       await emAlta.findByRole('link', { name: 'Disco Brasileiro' }),
-    ).toHaveAttribute('href', '#/album/g-br-1')
+    ).toHaveAttribute('href', '/album/g-br-1')
     expect(emAlta.getByText(/Atualizado em 22 de dezembro/)).toBeInTheDocument()
     await usuario.click(emAlta.getByRole('button', { name: 'Portugal' }))
     expect(
@@ -160,7 +161,7 @@ describe('Novidades (Fase 6)', () => {
     servidor.use(
       http.get(EM_ALTA_POR_PAIS, () => new HttpResponse(null, { status: 404 })),
     )
-    const usuario = abrir('#/novidades')
+    const usuario = abrir('/novidades')
     const emAlta = await secao('Em alta')
     await usuario.click(emAlta.getByRole('button', { name: 'Brasil' }))
     expect(
@@ -171,33 +172,33 @@ describe('Novidades (Fase 6)', () => {
   })
 
   it('Lançamentos: sem artistas, explica; no Brasil, só álbuns de estúdio, sem repetir', async () => {
-    const usuario = abrir('#/novidades')
+    const usuario = abrir('/novidades')
     const lancamentos = await secao('Lançamentos')
     expect(lancamentos.getByText(/Siga um artista/)).toBeInTheDocument()
     await usuario.click(lancamentos.getByRole('button', { name: 'Brasil' }))
     expect(
       await lancamentos.findByRole('link', { name: 'Álbum de Dezembro' }),
-    ).toHaveAttribute('href', '#/album/g-lancado')
+    ).toHaveAttribute('href', '/album/g-lancado')
     expect(lancamentos.getAllByRole('listitem')).toHaveLength(1)
     expect(lancamentos.queryByText('Ao Vivo em Algum Lugar')).toBeNull()
   })
 
   it('Saia da caixa traz seis discos das trilhas', async () => {
-    abrir('#/novidades')
+    abrir('/novidades')
     const caixa = await secao('Saia da caixa')
     expect(caixa.getAllByText(/^Da trilha /)).toHaveLength(6)
     expect(
       caixa.getByRole('link', { name: 'Ver as trilhas de gênero' }),
-    ).toHaveAttribute('href', '#/trilhas')
+    ).toHaveAttribute('href', '/trilhas')
   })
 
   it('Artistas que você segue: deixar de seguir tem Desfazer', async () => {
     await registro.alternarSeguir('art-1', 'Gal Costa')
-    const usuario = abrir('#/novidades')
+    const usuario = abrir('/novidades')
     const seguidos = await secao('Artistas que você segue')
     expect(
       await seguidos.findByRole('link', { name: 'Gal Costa' }),
-    ).toHaveAttribute('href', '#/artista/art-1')
+    ).toHaveAttribute('href', '/artista/art-1')
     await usuario.click(
       seguidos.getByRole('button', { name: 'Deixar de seguir Gal Costa' }),
     )
@@ -227,7 +228,7 @@ describe('Novidades (Fase 6)', () => {
         ],
       },
     })
-    const usuario = abrir('#/')
+    const usuario = abrir('/')
     await usuario.click(
       await screen.findByRole('link', {
         name: 'Ver as novidades, 1 disco novo',
@@ -236,7 +237,7 @@ describe('Novidades (Fase 6)', () => {
     const desde = await secao('Saiu desde sua última visita')
     expect(
       desde.getByRole('link', { name: 'Disco Recém-Saído' }),
-    ).toHaveAttribute('href', '#/album/g-novo')
+    ).toHaveAttribute('href', '/album/g-novo')
     expect(
       desde.getByText('1 disco novo de quem você segue.'),
     ).toBeInTheDocument()
@@ -269,18 +270,18 @@ describe('Em alta na Discoteca (Fase 9)', () => {
         pessoas: 4,
       },
     ]
-    abrir('#/novidades', contaFalsa(ANA, comunidade).servico)
+    abrir('/novidades', contaFalsa(ANA, comunidade).servico)
     const secao = await screen.findByRole('region', {
       name: 'Em alta na Discoteca',
     })
     expect(
       within(secao).getByRole('link', { name: 'Clube da Esquina' }),
-    ).toHaveAttribute('href', '#/album/g-alta-1')
+    ).toHaveAttribute('href', '/album/g-alta-1')
     expect(within(secao).getByText('4 pessoas ouviram')).toBeInTheDocument()
   })
 
   it('sem conta, a seção não aparece', async () => {
-    abrir('#/novidades')
+    abrir('/novidades')
     await screen.findByRole('heading', { level: 1, name: 'Novidades' })
     expect(
       screen.queryByRole('region', { name: 'Em alta na Discoteca' }),

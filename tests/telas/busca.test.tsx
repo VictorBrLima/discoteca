@@ -32,6 +32,7 @@ import { servidor } from '../msw/servidor'
 // Itens copiados do índice publicado em 16 dez 2026 (Radiohead, Beyoncé,
 // Nirvana, MØ, OK Computer, ÷, × e outros), com os dados reais dos artistas.
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
+import { irPara, rotaAtual } from '../endereco'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const NIRVANA = '5b11f4ce-a62d-471e-81fc-a69a8278c7da'
@@ -112,7 +113,7 @@ function abrirApp({
   arquivo?: string
   avisoDeDemoraMs?: number
 } = {}) {
-  window.location.hash = '#/'
+  irPara('/')
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0), ListenBrainz: new Fila(0) },
@@ -452,7 +453,7 @@ describe('busca (F1-5)', () => {
     await usuario.type(campo, 'nirvana')
     await usuario.click(await screen.findByRole('option', { name: /Nirvana/ }))
 
-    expect(window.location.hash).toBe(`#/artista/${NIRVANA}`)
+    expect(rotaAtual()).toBe(`/artista/${NIRVANA}`)
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
 
@@ -463,7 +464,7 @@ describe('busca (F1-5)', () => {
     await usuario.type(campo, '÷')
     await usuario.click(await screen.findByRole('option', { name: /^÷,/ }))
 
-    expect(window.location.hash).toBe(`#/album/${DIVIDE}`)
+    expect(rotaAtual()).toBe(`/album/${DIVIDE}`)
   })
 
   it('Enter abre o primeiro resultado da aba ativa (15)', async () => {
@@ -472,7 +473,7 @@ describe('busca (F1-5)', () => {
     await screen.findByRole('option', { name: /Radiohead/ })
     await usuario.keyboard('{Enter}')
 
-    expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}`)
+    expect(rotaAtual()).toBe(`/artista/${RADIOHEAD}`)
   })
 
   it('setas escolhem o resultado, Enter abre o escolhido e Esc fecha o menu', async () => {
@@ -495,8 +496,8 @@ describe('busca (F1-5)', () => {
     expect(campo).toHaveFocus()
 
     await usuario.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}')
-    expect(window.location.hash).toMatch(/^#\/artista\//)
-    expect(window.location.hash).not.toBe(`#/artista/${RADIOHEAD}`)
+    expect(rotaAtual()).toMatch(/^\/artista\//)
+    expect(rotaAtual()).not.toBe(`/artista/${RADIOHEAD}`)
   })
 
   it('as abas também mudam pelo teclado, com as setas', async () => {
@@ -712,8 +713,8 @@ describe('aba Músicas (F1-15)', () => {
     await usuario.click(
       await screen.findByRole('option', { name: /OK Computer • Radiohead/ }),
     )
-    expect(window.location.hash).toBe(
-      `#/album/${OK_COMPUTER}?edicao=1834eae1-741b-3c03-9ca5-0df3decb43ea&faixa=${KARMA_POLICE}`,
+    expect(rotaAtual()).toBe(
+      `/album/${OK_COMPUTER}?edicao=1834eae1-741b-3c03-9ca5-0df3decb43ea&faixa=${KARMA_POLICE}`,
     )
     await waitFor(async () =>
       expect(await banco.buscasAbertas.toArray()).toEqual([

@@ -5,53 +5,69 @@ import { guardarDestino, recolherDestino } from '../../src/conta/destino'
 const QA = ambienteDoModo('qa')
 const PRD = ambienteDoModo('production')
 const ir = (endereco: string) => history.replaceState(null, '', endereco)
+const agora = () => location.pathname + location.search
 
-describe('destino do login (decisão 0058)', () => {
+describe('destino do login (decisões 0058 e 0061)', () => {
   beforeEach(() => localStorage.clear())
   afterEach(() => ir('/'))
 
-  it('a volta do login recupera a rota e mantém o código', () => {
-    ir('/#/album/abc')
+  it('a volta do login recupera a rota e tira o código do endereço', () => {
+    ir('/discoteca/album/abc?aba=critica')
     guardarDestino(PRD)
-    ir('/?code=xyz')
+    ir('/discoteca/?code=xyz')
     recolherDestino(PRD)
-    expect(location.hash).toBe('#/album/abc')
-    expect(location.search).toBe('?code=xyz')
+    expect(agora()).toBe('/discoteca/album/abc?aba=critica')
     // Vale uma vez só.
-    ir('/?code=outro')
+    ir('/discoteca/?code=outro')
     recolherDestino(PRD)
-    expect(location.hash).toBe('')
+    expect(agora()).toBe('/discoteca/')
   })
 
   it('o login que falha também volta à rota', () => {
-    ir('/#/trilhas/mpb')
-    guardarDestino(PRD)
-    ir('/?error=access_denied')
-    recolherDestino(PRD)
-    expect(location.hash).toBe('#/trilhas/mpb')
+    ir('/discoteca/qa/trilhas/mpb')
+    guardarDestino(QA)
+    ir('/discoteca/qa/?error=access_denied&error_description=nao')
+    recolherDestino(QA)
+    expect(agora()).toBe('/discoteca/qa/trilhas/mpb')
   })
 
-  it('fora da volta do login, depois de uma hora ou noutro ambiente, não mexe', () => {
-    ir('/#/album/abc')
+  it('fora da volta do login, depois de uma hora ou noutro ambiente, não vale', () => {
+    ir('/discoteca/album/abc')
     guardarDestino(PRD, 0)
-    ir('/')
+    ir('/discoteca/')
     recolherDestino(PRD, 1)
-    expect(location.hash).toBe('')
-    ir('/?code=xyz')
+    expect(agora()).toBe('/discoteca/')
+    ir('/discoteca/qa/?code=xyz')
     recolherDestino(QA, 1)
-    expect(location.hash).toBe('')
+    expect(agora()).toBe('/discoteca/qa/')
+    ir('/discoteca/?code=xyz')
     recolherDestino(PRD, 2 * 60 * 60 * 1000)
-    expect(location.hash).toBe('')
+    expect(agora()).toBe('/discoteca/')
   })
 
-  it('só guarda rotas do app, e o Início limpa a anterior', () => {
-    ir('/#/album/abc')
+  it('uma rota que já veio no endereço fica, com a busca dela', () => {
+    ir('/discoteca/album/abc')
     guardarDestino(PRD)
-    ir('/#/')
+    ir('/discoteca/album/outro?edicao=e1&code=xyz')
+    recolherDestino(PRD)
+    expect(agora()).toBe('/discoteca/album/outro?edicao=e1')
+  })
+
+  it('o Início limpa a rota anterior', () => {
+    ir('/discoteca/album/abc')
+    guardarDestino(PRD)
+    ir('/discoteca/')
     guardarDestino(PRD)
     expect(localStorage.length).toBe(0)
-    ir('/#error=x')
-    guardarDestino(PRD)
-    expect(localStorage.length).toBe(0)
+  })
+
+  it('não sai do site, mesmo com o guardado trocado', () => {
+    localStorage.setItem(
+      'discoteca-prd-destino',
+      JSON.stringify({ rota: '//outro.site/x', em: Date.now() }),
+    )
+    ir('/discoteca/?code=xyz')
+    recolherDestino(PRD)
+    expect(agora()).toBe('/discoteca/')
   })
 })

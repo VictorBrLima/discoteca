@@ -5,6 +5,7 @@
 // Os tokens ficam neste navegador (localStorage), nunca no servidor.
 
 import type { Ambiente } from '../ambiente'
+import { enderecoDaRota } from '../enderecos'
 import { ErroDoSpotify } from './erros'
 
 const AUTORIZAR = 'https://accounts.spotify.com/authorize'
@@ -41,7 +42,7 @@ export interface Tokens {
 interface Pendente {
   verificador: string
   estado: string
-  /** A rota de onde a conexão saiu (`#/configuracoes`). */
+  /** A rota de onde a conexão saiu (`/configuracoes`). */
   volta: string
   /** A conta da Discoteca que pediu: a volta só vale para ela. */
   usuario: string
@@ -130,7 +131,10 @@ export async function enderecoDeConexao(
  * Recolhe a volta do Spotify antes de a conta ler o endereço, e devolve o
  * app à rota de onde saiu. Síncrono: roda antes de tudo, em main.tsx.
  */
-export function recolherRetorno(config: ConfiguracaoDoSpotify | null): void {
+export function recolherRetorno(
+  config: ConfiguracaoDoSpotify | null,
+  ambiente: Ambiente,
+): void {
   if (!config) return
   const busca = new URLSearchParams(location.search)
   const state = busca.get('state')
@@ -147,7 +151,7 @@ export function recolherRetorno(config: ConfiguracaoDoSpotify | null): void {
   history.replaceState(
     history.state,
     '',
-    location.pathname + (pendente?.volta ?? '#/configuracoes'),
+    enderecoDaRota(ambiente, pendente?.volta ?? '/configuracoes'),
   )
 }
 

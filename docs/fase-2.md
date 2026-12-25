@@ -8,7 +8,7 @@ Depois de algumas semanas de uso, o usuário tem escutas, notas, jornadas e um Q
 
 ## Solução
 
-Uma tela **Perfil** (`#/perfil`), lida só do banco local e da consulta de artista que já existe (gêneros do MusicBrainz). Ela junta o que a Fase 1 já registra, sem pedir dado novo, exceto a vitrine de cinco discos.
+Uma tela **Perfil** (`/perfil`), lida só do banco local e da consulta de artista que já existe (gêneros do MusicBrainz). Ela junta o que a Fase 1 já registra, sem pedir dado novo, exceto a vitrine de cinco discos.
 
 ## Entregas
 

@@ -8,7 +8,7 @@ O usuário registra escutas há meses, mas só as vê como lista (Diário). Ele 
 
 ## Solução
 
-Duas telas lidas do banco local: **Seus números** (`#/numeros`), com filtro de ano, e a **Retrospectiva** (`#/retrospectiva/:ano`). A Fase 3 entra agora, mesmo com poucos dados: cada gráfico tem estado vazio que diz o que falta, e quem importou o histórico já tem meses de escutas.
+Duas telas lidas do banco local: **Seus números** (`/numeros`), com filtro de ano, e a **Retrospectiva** (`/retrospectiva/:ano`). A Fase 3 entra agora, mesmo com poucos dados: cada gráfico tem estado vazio que diz o que falta, e quem importou o histórico já tem meses de escutas.
 
 ## Entregas
 

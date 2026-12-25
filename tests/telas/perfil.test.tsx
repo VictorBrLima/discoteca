@@ -17,6 +17,7 @@ import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import { servidor } from '../msw/servidor'
+import { irPara } from '../endereco'
 
 const RH = artistaRadiohead.id
 const disco = (albumId: string, titulo: string, ano: number) => ({
@@ -51,8 +52,8 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrir(hash = '#/perfil') {
-  window.location.hash = hash
+function abrir(hash = '/perfil') {
+  irPara(hash)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -87,7 +88,7 @@ async function tresDiscos() {
 
 describe('Perfil (Fase 2, docs/fase-2.md)', () => {
   it('o ícone do topo leva ao Perfil', async () => {
-    const usuario = abrir('#/')
+    const usuario = abrir('/')
     await usuario.click(await screen.findByRole('link', { name: 'Perfil' }))
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Seu perfil' }),
@@ -189,7 +190,7 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
     })
     expect(
       within(ouviu).getByRole('link', { name: 'Ver o Diário' }),
-    ).toHaveAttribute('href', '#/diario')
+    ).toHaveAttribute('href', '/diario')
     const quer = screen.getByRole('region', { name: 'O que você quer ouvir' })
     expect(
       await within(quer).findByText(
@@ -198,6 +199,6 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
     ).toBeInTheDocument()
     expect(
       within(quer).getByRole('link', { name: 'Ver na Biblioteca' }),
-    ).toHaveAttribute('href', '#/biblioteca?situacao=quero-ouvir')
+    ).toHaveAttribute('href', '/biblioteca?situacao=quero-ouvir')
   })
 })

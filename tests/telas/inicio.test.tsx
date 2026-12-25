@@ -27,6 +27,7 @@ import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import { servidor } from '../msw/servidor'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
 import { ANA, contaFalsa } from './contaFalsa'
+import { irPara } from '../endereco'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const DISCOS = discosDaDiscografia(gruposDaRadiohead)
@@ -80,8 +81,8 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrir(hash = '#/', conta?: ServicoDeConta) {
-  window.location.hash = hash
+function abrir(hash = '/', conta?: ServicoDeConta) {
+  irPara(hash)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -172,11 +173,11 @@ describe('Continue sua jornada (história 80)', () => {
     const card = within((await lista()).getByRole('listitem'))
     expect(card.getByRole('link', { name: 'Radiohead' })).toHaveAttribute(
       'href',
-      `#/artista/${RADIOHEAD}`,
+      `/artista/${RADIOHEAD}`,
     )
     expect(card.getByRole('link', { name: 'OK Computer' })).toHaveAttribute(
       'href',
-      `#/album/${OK_COMPUTER}`,
+      `/album/${OK_COMPUTER}`,
     )
     expect(card.getByText('1997 · Disco 3 de 9')).toBeInTheDocument()
     expect(
@@ -281,7 +282,7 @@ describe('Continue sua jornada (história 80)', () => {
     expect(completas.getByRole('heading', { level: 2 })).toBeInTheDocument()
     expect(completas.getByRole('link', { name: 'Radiohead' })).toHaveAttribute(
       'href',
-      `#/artista/${RADIOHEAD}/jornada`,
+      `/artista/${RADIOHEAD}/jornada`,
     )
     expect(
       completas.getByText('Essencial · 9 de 9 ouvidos'),
@@ -327,7 +328,7 @@ describe('Continue sua jornada (história 80)', () => {
 
   it('ao voltar ao Início, o foco vai para o título', async () => {
     await comecarOutra('Pixies')
-    const usuario = abrir('#/endereco-que-nao-existe')
+    const usuario = abrir('/endereco-que-nao-existe')
     await usuario.click(
       await screen.findByRole('link', { name: 'Voltar ao Início' }),
     )
@@ -371,13 +372,13 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
     expect(discos).toHaveLength(2)
     expect(discos[0]).toHaveAccessibleName('Bossanova Pixies · 1989')
     expect(discos[1]).toHaveAccessibleName('Doolittle Pixies · 1989')
-    expect(discos[0]).toHaveAttribute('href', '#/album/disco-Bossanova')
+    expect(discos[0]).toHaveAttribute('href', '/album/disco-Bossanova')
     // O nome acessível: as iniciais no círculo do artista são decorativas.
     const artistas = (await fileira('Quero conhecer')).getAllByRole('link')
     expect(artistas).toHaveLength(2)
     expect(artistas[0]).toHaveAccessibleName('Air Artista')
     expect(artistas[1]).toHaveAccessibleName('Björk Artista')
-    expect(artistas[1]).toHaveAttribute('href', '#/artista/id-Björk')
+    expect(artistas[1]).toHaveAttribute('href', '/artista/id-Björk')
   })
 
   it('só com artistas, a fileira dos discos não aparece', async () => {
@@ -490,7 +491,7 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     )
     expect(
       await recomendados.findByRole('link', { name: 'Nirvana' }),
-    ).toHaveAttribute('href', '#/artista/5b11f4ce-a62d-471e-81fc-a69a8278c7da')
+    ).toHaveAttribute('href', '/artista/5b11f4ce-a62d-471e-81fc-a69a8278c7da')
     expect(
       recomendados.getAllByText('Porque você ouviu Radiohead'),
     ).toHaveLength(6)
@@ -590,16 +591,16 @@ describe('Comunidade no Início (Fase 9)', () => {
       },
       { data: '2026-12-01' },
     )
-    abrir('#/', contaFalsa(ANA, comunidade).servico)
+    abrir('/', contaFalsa(ANA, comunidade).servico)
     const bloco = await screen.findByRole('region', { name: /^Comunidade/ })
     expect(
       await within(bloco).findByRole('link', { name: 'Para a estrada' }),
-    ).toHaveAttribute('href', '#/comunidade/p-lista')
+    ).toHaveAttribute('href', '/comunidade/p-lista')
     expect(within(bloco).getByText('1 curtida nova')).toBeInTheDocument()
   })
 
   it('sem conta, o bloco não aparece', async () => {
-    abrir('#/')
+    abrir('/')
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByRole('region', { name: /^Comunidade/ })).toBeNull()
   })

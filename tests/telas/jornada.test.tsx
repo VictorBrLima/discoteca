@@ -27,6 +27,7 @@ import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import edicoesSurferRosa from '../fixtures/musicbrainz/edicoes-surfer-rosa.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
+import { irPara } from '../endereco'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const PABLO_HONEY = 'cd76f76b-ff15-3784-a71d-4da3078a6851'
@@ -96,7 +97,7 @@ afterEach(async () => {
 })
 
 function abrir(aba = '') {
-  window.location.hash = `#/artista/${RADIOHEAD}${aba}`
+  irPara(`/artista/${RADIOHEAD}${aba}`)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -294,7 +295,7 @@ describe('com jornada (histórias 19 e 28)', () => {
     ).toBeInTheDocument()
     expect(dentro.getByRole('link', { name: 'The Bends' })).toHaveAttribute(
       'href',
-      `#/album/${THE_BENDS}`,
+      `/album/${THE_BENDS}`,
     )
   })
 })
@@ -518,11 +519,11 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     expect(faixas[0]).toHaveTextContent('OK Computer')
     expect(
       dentro.getByRole('link', { name: 'In Rainbows 2007' }),
-    ).toHaveAttribute('href', '#/album/6e335887-60ba-38f0-95af-fae7774336bf')
+    ).toHaveAttribute('href', '/album/6e335887-60ba-38f0-95af-fae7774336bf')
     // Cada faixa leva ao disco dela.
     expect(
       await within(faixas[0]).findByRole('link', { name: 'OK Computer' }),
-    ).toHaveAttribute('href', `#/album/${OK_COMPUTER}`)
+    ).toHaveAttribute('href', `/album/${OK_COMPUTER}`)
   })
 
   it('aparecem também antes de começar a jornada', async () => {
@@ -599,7 +600,7 @@ describe('linha do tempo na aba Jornada', () => {
     expect(itens[8]).toHaveTextContent(/A Moon Shaped Pool.*2016/)
     const daVez = dentro.getByRole('link', { current: 'step' })
     expect(daVez).toHaveTextContent('The Bends')
-    expect(daVez).toHaveAttribute('href', `#/album/${THE_BENDS}`)
+    expect(daVez).toHaveAttribute('href', `/album/${THE_BENDS}`)
   })
 
   it('diz quantos anos há até o próximo disco', async () => {

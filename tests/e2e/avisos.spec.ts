@@ -42,7 +42,7 @@ test('um disco novo de quem você segue aparece no Início e nas Novidades', asy
         },
       }),
   )
-  await page.goto(`/#/artista/${RADIOHEAD}`)
+  await page.goto(`/artista/${RADIOHEAD}`)
   const seguir = page.getByRole('button', { name: 'Seguir', exact: true })
   await seguir.click()
   await expect(

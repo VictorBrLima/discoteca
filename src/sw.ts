@@ -8,7 +8,11 @@
 
 import { CacheableResponsePlugin } from 'workbox-cacheable-response'
 import { ExpirationPlugin } from 'workbox-expiration'
-import { precacheAndRoute, type PrecacheEntry } from 'workbox-precaching'
+import {
+  createHandlerBoundToURL,
+  precacheAndRoute,
+  type PrecacheEntry,
+} from 'workbox-precaching'
 import { registerRoute } from 'workbox-routing'
 import { StaleWhileRevalidate } from 'workbox-strategies'
 import { ambienteDoModo } from './ambiente'
@@ -19,6 +23,7 @@ import { criarMusicBrainz } from './api/musicbrainz'
 import { BancoDoUsuario } from './dados/banco'
 import { conferirLancamentos } from './dados/conferirLancamentos'
 import { textoDaNotificacao } from './dominio/avisos'
+import { ehDoAmbiente, enderecoDaRota, rotaAntiga } from './enderecos'
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: (string | PrecacheEntry)[]
@@ -37,9 +42,23 @@ const escopo = self.registration.scope
 // troca as entradas dentro dele.
 precacheAndRoute(self.__WB_MANIFEST)
 
+// Qualquer tela abre com o app guardado, também sem internet (decisão 0061).
+// Um arquivo (o sitemap) e o QA, que fica dentro do endereço do PRD, não.
 registerRoute(
   ({ request, url }) =>
-    request.destination === 'image' && url.origin !== self.location.origin,
+    request.mode === 'navigate' &&
+    url.origin === self.location.origin &&
+    ehDoAmbiente(ambiente, url.pathname) &&
+    !/\.\w+$/.test(url.pathname),
+  createHandlerBoundToURL('index.html'),
+)
+
+registerRoute(
+  ({ request, url }) =>
+    request.destination === 'image' &&
+    // A capa da imagem para compartilhar vem legível (cors); a guardada, não.
+    request.mode === 'no-cors' &&
+    url.origin !== self.location.origin,
   // Serve a guardada e atualiza por trás: uma capa que falhou uma vez (a
   // resposta opaca não diz o status) se corrige na visita seguinte.
   new StaleWhileRevalidate({
@@ -91,7 +110,7 @@ async function conferirEAvisar(): Promise<void> {
       tag: CONFERENCIA,
       icon: `${escopo}pwa-192.png`,
       lang: 'pt-BR',
-      data: { endereco: `${escopo}#/novidades` },
+      data: { endereco: enderecoDaRota(ambiente, '/novidades') },
     })
   } finally {
     banco.close()
@@ -116,13 +135,15 @@ self.addEventListener('push', (evento) => {
   } catch {
     // Um push sem JSON ainda avisa, com o texto padrão.
   }
+  // O servidor ainda manda a rota com #, que os apps antigos entendem.
+  const rota = rotaAntiga(dados.endereco ?? '') ?? '/novidades'
   evento.waitUntil(
     self.registration.showNotification(dados.titulo ?? 'Discoteca', {
       body: dados.corpo ?? 'Saiu um disco novo de um artista que você segue.',
       tag: CONFERENCIA,
       icon: `${escopo}pwa-192.png`,
       lang: 'pt-BR',
-      data: { endereco: `${escopo}${dados.endereco ?? '#/novidades'}` },
+      data: { endereco: enderecoDaRota(ambiente, rota) },
     }),
   )
 })
@@ -135,11 +156,10 @@ self.addEventListener('notificationclick', (evento) => {
     escopo
   evento.waitUntil(
     (async () => {
-      // Só as janelas que este service worker controla: as do outro
-      // ambiente (QA dentro do PRD) ficam de fora.
+      // As do outro ambiente (QA dentro do PRD) ficam de fora.
       const janelas = await self.clients.matchAll({ type: 'window' })
-      const aberta = janelas.find(
-        (j) => new URL(j.url).pathname === new URL(escopo).pathname,
+      const aberta = janelas.find((j) =>
+        ehDoAmbiente(ambiente, new URL(j.url).pathname),
       )
       try {
         if (aberta) {

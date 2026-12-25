@@ -19,6 +19,7 @@ import { TRILHAS, trilhaPeloId } from '../../src/dados/trilhas/catalogo'
 import { discosEmOrdem } from '../../src/dominio/trilhas'
 import indiceTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
+import { irPara } from '../endereco'
 
 const MPB = trilhaPeloId('mpb')!
 const [PRIMEIRO, SEGUNDO] = discosEmOrdem(MPB)
@@ -53,7 +54,7 @@ afterEach(async () => {
 })
 
 function abrir(hash: string) {
-  window.location.hash = hash
+  irPara(hash)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -96,24 +97,24 @@ const ouvir = (d: typeof PRIMEIRO) =>
 describe('lista das trilhas', () => {
   it('a começada vem primeiro, e as outras ficam por origem', async () => {
     await registro.comecarTrilha('mpb')
-    abrir('#/trilhas')
+    abrir('/trilhas')
     const links = await screen.findAllByRole('link', {
       name: /discos, dos anos/,
     })
     expect(links).toHaveLength(TRILHAS.length)
-    expect(links[0]).toHaveAttribute('href', '#/trilhas/mpb')
+    expect(links[0]).toHaveAttribute('href', '/trilhas/mpb')
     expect(links[0]).toHaveTextContent('0 de 19 ouvidos')
     const mundo = within(screen.getByRole('region', { name: 'Do mundo' }))
     expect(mundo.getByRole('link', { name: /^Hip-hop/ })).toHaveAttribute(
       'href',
-      '#/trilhas/hip-hop',
+      '/trilhas/hip-hop',
     )
   })
 })
 
 describe('página da trilha', () => {
   it('mostra as décadas, o disco da vez e a fonte de cada disco', async () => {
-    abrir('#/trilhas/mpb')
+    abrir('/trilhas/mpb')
     expect(
       await screen.findByRole('heading', { level: 1, name: 'MPB' }),
     ).toBeInTheDocument()
@@ -127,12 +128,12 @@ describe('página da trilha', () => {
     ).toBeInTheDocument()
     expect(
       daVez.getByRole('link', { name: `Aprofundar em ${PRIMEIRO.artista}` }),
-    ).toHaveAttribute('href', `#/artista/${PRIMEIRO.artistaId}/jornada`)
+    ).toHaveAttribute('href', `/artista/${PRIMEIRO.artistaId}/jornada`)
     expect(screen.getAllByText(/^Fonte: /)).toHaveLength(MPB.discos.length)
   })
 
   it('começar guarda a trilha; a escuta avança o disco da vez', async () => {
-    const usuario = abrir('#/trilhas/mpb')
+    const usuario = abrir('/trilhas/mpb')
     await usuario.click(
       await screen.findByRole('button', { name: 'Começar a trilha' }),
     )
@@ -154,7 +155,7 @@ describe('página da trilha', () => {
     await registro.comecarTrilha('mpb')
     const [ultimo, ...outros] = [...MPB.discos].reverse()
     for (const disco of outros) await ouvir(disco)
-    abrir('#/trilhas/mpb')
+    abrir('/trilhas/mpb')
     const faixa = await screen.findByRole('region', { name: 'MPB' })
     expect(
       await within(faixa).findByText('Trilha começada'),
@@ -169,7 +170,7 @@ describe('página da trilha', () => {
   })
 
   it('tirar um disco o leva para o fim, e restaurar o devolve', async () => {
-    const usuario = abrir('#/trilhas/mpb')
+    const usuario = abrir('/trilhas/mpb')
     await usuario.click(
       await screen.findByRole('button', {
         name: `Tirar ${SEGUNDO.titulo} da trilha`,
@@ -196,7 +197,7 @@ describe('página da trilha', () => {
   it('parar a trilha apaga só a trilha', async () => {
     await registro.comecarTrilha('mpb')
     await ouvir(PRIMEIRO)
-    const usuario = abrir('#/trilhas/mpb')
+    const usuario = abrir('/trilhas/mpb')
     await usuario.click(
       await screen.findByRole('button', { name: 'Parar a trilha' }),
     )
@@ -217,7 +218,7 @@ describe('página da trilha', () => {
   })
 
   it('um endereço sem trilha diz que não encontrou', async () => {
-    abrir('#/trilhas/nao-existe')
+    abrir('/trilhas/nao-existe')
     expect(
       await screen.findByRole('heading', { name: 'Trilha não encontrada' }),
     ).toBeInTheDocument()
