@@ -52,7 +52,8 @@ export function carregarCapa(
     imagem.crossOrigin = 'anonymous'
     imagem.onload = () => resolver(imagem)
     imagem.onerror = () => resolver(null)
-    imagem.src = enderecoDaCapa(albumId, 500)
+    // Endereço próprio: a capa que a tela já guardou não é legível.
+    imagem.src = `${enderecoDaCapa(albumId, 500)}?cartaz`
   })
 }
 
