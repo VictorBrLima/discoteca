@@ -32,6 +32,8 @@ import { Logotipo } from './Logotipo'
 export interface ManejoDaRota {
   /** A tela desenha a faixa de largura total; o contêiner fica com ela. */
   larguraTotal?: boolean
+  /** A tela cabe na janela, e só as listas dela rolam (decisão 0048). */
+  telaFixa?: boolean
   /**
    * Qual tela é esta, para o foco: endereços diferentes da mesma tela (as
    * abas do Artista) não levam o foco ao título. Sem ela, vale o endereço.
@@ -66,7 +68,9 @@ export function Layout() {
 
   return (
     <ContextoCaminho value={caminho}>
-      <div className="min-h-dvh">
+      <div
+        className={`min-h-dvh ${manejo?.telaFixa ? 'tela-fixa:flex tela-fixa:h-dvh tela-fixa:flex-col tela-fixa:overflow-hidden' : ''}`}
+      >
         <a
           href="#conteudo"
           onClick={(evento) => {
@@ -167,11 +171,11 @@ export function Layout() {
           ref={conteudo}
           id="conteudo"
           tabIndex={-1}
-          className={
+          className={`outline-none max-[760px]:pb-44 ${
             manejo?.larguraTotal
-              ? 'pb-16 outline-none max-[760px]:pb-44'
-              : 'conteudo pt-12 pb-16 outline-none max-[760px]:pt-8 max-[760px]:pb-44'
-          }
+              ? 'pb-16'
+              : `conteudo pt-12 pb-16 max-[760px]:pt-8 ${manejo?.telaFixa ? 'tela-fixa:min-h-0 tela-fixa:w-full tela-fixa:flex-1 tela-fixa:overflow-y-auto tela-fixa:pt-6 tela-fixa:pb-0' : ''}`
+          }`}
         >
           <Outlet />
         </main>
