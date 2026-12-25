@@ -1072,7 +1072,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
 describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
   const media = () => screen.findByRole('group', { name: 'Sua média' })
   const queroOuvir = () =>
-    screen.findByRole('button', { name: 'Quero ouvir este artista' })
+    screen.findByRole('button', { name: 'Quero conhecer este artista' })
 
   it('sem nenhuma nota, a média diz isso', async () => {
     abrirApp(`#/artista/${RADIOHEAD}`)

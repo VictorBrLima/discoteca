@@ -129,7 +129,7 @@ export function LinkDoSpotify({
         />
         <button
           type="submit"
-          className={`${BOTAO} border border-tinta bg-tinta text-cobalto hover:bg-cobalto-claro`}
+          className={`${BOTAO} border border-tinta bg-tinta text-[var(--faixa-fundo)] hover:bg-[var(--faixa-realce)]`}
         >
           Guardar
         </button>

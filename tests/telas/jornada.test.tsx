@@ -291,6 +291,27 @@ describe('marcar como ouvido (história 29)', () => {
 })
 
 describe('jornada completa (decisão 0021)', () => {
+  it('pinta a faixa do artista de mostarda (decisão 0041)', async () => {
+    await comecar()
+    await ouvir(...DE_ESTUDIO.map((d) => d.id))
+    abrir('/jornada')
+    await titulo('Jornada completa')
+    const faixa = document.querySelector(
+      'section[aria-labelledby="artista-titulo"]',
+    )
+    expect(faixa).toHaveClass('faixa-completa')
+    expect(faixa).not.toHaveClass('faixa')
+  })
+
+  it('em curso, a faixa continua cobalto', async () => {
+    await comecar()
+    abrir('/jornada')
+    await titulo('Pablo Honey')
+    expect(
+      document.querySelector('section[aria-labelledby="artista-titulo"]'),
+    ).toHaveClass('faixa')
+  })
+
   it('oferece o modo maior, que continua a jornada', async () => {
     await comecar()
     await ouvir(...DE_ESTUDIO.map((d) => d.id))

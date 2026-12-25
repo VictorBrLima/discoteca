@@ -159,7 +159,35 @@
   --sulco-selo: #e3b23c;
   --sulco-furo: #2f45b5;
   --coracao: #e3b23c;
-  background: #2f45b5;
+  /* O fundo, para o texto do botão marcado, e o hover dele. */
+  --faixa-fundo: #2f45b5;
+  --faixa-realce: #dde2f7;
+  background: var(--faixa-fundo);
+  color: var(--tinta);
+}
+
+/*
+ * A faixa da jornada completa (decisão 0041): mostarda, com texto em vinil e
+ * foco em cobalto. Os mesmos nomes da faixa cobalto; troca uma pela outra.
+ */
+@utility faixa-completa {
+  --tinta: #16130f;
+  --tinta-suave: #3d3110;
+  --contorno: #3d3110;
+  --destaque: #2f45b5;
+  --superficie: #edc25a;
+  --superficie-elevada: #edc25a;
+  --primario: #16130f;
+  --primario-hover: #2b2519;
+  --primario-tinta: #e3b23c;
+  --sulco-atual: #16130f;
+  --sulco-apagado: #7a5d12;
+  --sulco-selo: #16130f;
+  --sulco-furo: #e3b23c;
+  --coracao: #16130f;
+  --faixa-fundo: #e3b23c;
+  --faixa-realce: #3a3220;
+  background: var(--faixa-fundo);
   color: var(--tinta);
 }
 
