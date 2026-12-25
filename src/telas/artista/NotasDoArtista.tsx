@@ -7,24 +7,17 @@ import { useId } from 'react'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import type { RegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { criticaDoDisco } from '../../dominio/critica'
-import { notaMedia } from '../../dominio/registro'
+import { notaMedia, textoDaMedia } from '../../dominio/registro'
 
-/** A média é sempre com uma casa, como no mockup: "4,0". */
-const textoDaMedia = (media: number) =>
-  media.toLocaleString('pt-BR', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })
-
-function discosComNota(n: number): string {
-  if (n === 0) return 'Nenhum disco com nota'
-  return n === 1 ? '1 disco com nota' : `${n} discos com nota`
-}
+const discosComNota = (n: number) =>
+  n === 1 ? '1 disco com nota' : `${n} discos com nota`
 
 const discos = (n: number) => (n === 1 ? '1 disco' : `${n} discos`)
 
+/** Sem nenhuma nota, nada: um traço não diz nada (decisão 0053). */
 export function NotasDoArtista({ registro }: { registro: RegistroDoArtista }) {
-  return registro.media !== null && registro.comparaveis.length > 0 ? (
+  if (registro.media === null) return null
+  return registro.comparaveis.length > 0 ? (
     <Comparadas
       media={registro.media}
       quantos={registro.discosComNota}
@@ -35,13 +28,7 @@ export function NotasDoArtista({ registro }: { registro: RegistroDoArtista }) {
   )
 }
 
-function SuaMedia({
-  media,
-  quantos,
-}: {
-  media: number | null
-  quantos: number
-}) {
+function SuaMedia({ media, quantos }: { media: number; quantos: number }) {
   const id = useId()
   return (
     <div
@@ -49,15 +36,11 @@ function SuaMedia({
       aria-labelledby={id}
       className="flex min-w-32 flex-col rounded-md border border-contorno/45 px-5 py-2.5 max-[760px]:px-3 max-[760px]:py-2"
     >
-      <span id={id} className="text-[13px] text-tinta-suave">
+      <span id={id} className="text-xs text-tinta-suave">
         Sua média
       </span>
       <span className="tipo-numeral max-[760px]:text-[36px]">
-        {media === null ? (
-          <span aria-hidden="true">–</span>
-        ) : (
-          textoDaMedia(media)
-        )}
+        {textoDaMedia(media)}
       </span>
       <span className="text-xs text-tinta-suave">{discosComNota(quantos)}</span>
     </div>

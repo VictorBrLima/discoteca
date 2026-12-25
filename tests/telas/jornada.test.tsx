@@ -165,7 +165,7 @@ describe('começar a jornada (histórias 18 e 26)', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('Começar jornada mostra o disco da vez e o progresso no cabeçalho, e leva o foco a ele', async () => {
+  it('Começar jornada mostra o disco da vez e o progresso no cabeçalho, e leva o foco ao alto', async () => {
     const usuario = abrir()
     await usuario.click(
       await screen.findByRole('button', { name: 'Começar jornada' }),
@@ -176,9 +176,18 @@ describe('começar a jornada (histórias 18 e 26)', () => {
     // O foco chega no efeito, logo depois de o título aparecer.
     await waitFor(() =>
       expect(
-        visaoGeral.getByText('Pablo Honey', { selector: 'h2' }),
+        screen.getByRole('heading', { level: 1, name: 'Radiohead' }),
       ).toHaveFocus(),
     )
+    // O disco da vez está na faixa e marcado na grade, sem outro card (0053).
+    expect(
+      await visaoGeral.findByRole('link', {
+        name: 'Pablo Honey, disco 1, 1993, próximo da jornada',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Quero conhecer este artista' }),
+    ).not.toBeInTheDocument()
     expect(
       visaoGeral.queryByRole('button', { name: 'Começar jornada' }),
     ).not.toBeInTheDocument()
@@ -257,20 +266,21 @@ describe('os discos que já conhece (decisão 0051)', () => {
 })
 
 describe('com jornada (histórias 19 e 28)', () => {
-  it('a página abre na Visão geral, com o disco da vez e o atalho para a aba', async () => {
+  it('a grade da Visão geral diz a situação, a nota e o próximo (decisão 0053)', async () => {
     await comecar()
     await ouvir(PABLO_HONEY)
-    const usuario = abrir()
+    abrir()
     const visaoGeral = within(await painel('Visão geral'))
     expect(
-      await visaoGeral.findByRole('heading', { level: 2, name: 'The Bends' }),
+      await visaoGeral.findByRole('link', {
+        name: 'Pablo Honey, disco 1, 1993, Ouvido',
+      }),
     ).toBeInTheDocument()
-
-    await usuario.click(
-      visaoGeral.getByRole('link', { name: 'Ir para a jornada' }),
-    )
-    expect(await painel('Jornada')).toBeInTheDocument()
-    expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}/jornada`)
+    expect(
+      await visaoGeral.findByRole('link', {
+        name: 'The Bends, disco 2, 1994, próximo da jornada',
+      }),
+    ).toHaveTextContent('Próximo da jornada')
   })
 
   it('o progresso fica no cabeçalho em todas as abas, com os sulcos descritos', async () => {

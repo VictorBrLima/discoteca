@@ -75,7 +75,7 @@ export function SuaNota(entrada: EntradaDaNota) {
           style={posicao}
           onKeyDown={teclar}
           onClick={clicar}
-          className="z-40 flex flex-col gap-3 rounded-md border border-linha bg-superficie p-4 shadow-menu"
+          className="z-55 flex flex-col gap-3 rounded-md border border-linha bg-superficie p-4 shadow-menu"
         >
           <p id={idDoRotulo} className="max-w-72 text-sm font-semibold">
             Sua nota de {titulo}

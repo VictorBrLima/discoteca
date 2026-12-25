@@ -10,6 +10,9 @@ import {
 import { registrarApp } from './pwa/registrar.ts'
 import { criarRoteador } from './rotas.tsx'
 import { configuracaoDoSpotify, recolherRetorno } from './spotify/sessao.ts'
+import { acompanharTema } from './tema.ts'
+
+acompanharTema()
 
 const ambiente = ambienteDoModo(import.meta.env.MODE)
 // Antes da conta: a volta do Spotify também chega com ?code= (Fase 10).

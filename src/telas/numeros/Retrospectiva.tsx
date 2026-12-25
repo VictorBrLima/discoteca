@@ -18,7 +18,7 @@ import {
   tempoOuvido,
 } from '../../dominio/numeros'
 import { discosOuvidos } from '../../dominio/perfil'
-import { textoDaNota } from '../../dominio/registro'
+import { textoDaMedia } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Decadas, Generos } from './Cartoes'
 import { useDuracoes } from './useDuracoes'
@@ -53,7 +53,8 @@ function DoAno({
 }) {
   const r = retrospectiva(escutas, ano)
   const doAnoAtual = doAno(escutas, ano)
-  const { duracoes } = useDuracoes(discosOuvidos(doAnoAtual))
+  const discosDoAno = discosOuvidos(doAnoAtual)
+  const { duracoes } = useDuracoes(discosDoAno)
   const tempo = tempoOuvido(doAnoAtual, duracoes)
   const anterior = anos.find((a) => a < ano)
   const seguinte = [...anos].reverse().find((a) => a > ano)
@@ -77,7 +78,9 @@ function DoAno({
         <Total rotulo="Escutas" valor={r.escutas.toLocaleString('pt-BR')} />
         <Total
           rotulo={
-            tempo.faltam > 0 ? 'Tempo ouvido (calculando)' : 'Tempo ouvido'
+            tempo.faltam > 0
+              ? `Tempo ouvido, ${discosDoAno.length - tempo.faltam} de ${contar(discosDoAno.length, 'disco', 'discos')}`
+              : 'Tempo ouvido'
           }
           valor={
             tempo.faltam > 0 && tempo.ms === 0
@@ -110,7 +113,7 @@ function DoAno({
             <p className="mt-2 text-tinta-suave">
               {contar(r.artistaDoAno.discos, 'disco ouvido', 'discos ouvidos')}
               {r.artistaDoAno.media !== null &&
-                ` · média ${textoDaNota(Math.round(r.artistaDoAno.media * 10) / 10)}`}
+                ` · média ${textoDaMedia(r.artistaDoAno.media)} nas escutas do ano`}
             </p>
           </Cartao>
         )}

@@ -360,6 +360,15 @@ describe('busca (F1-5)', () => {
     expect(nomes).not.toContain('[radio special]')
   })
 
+  it('a tecla / leva ao campo de qualquer tela, menos enquanto se escreve (decisão 0053)', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.keyboard('/')
+    expect(campo).toHaveFocus()
+    expect(campo).toHaveValue('')
+    await usuario.keyboard('AC/DC')
+    expect(campo).toHaveValue('AC/DC')
+  })
+
   it('o botão "Buscar um artista" do Início leva o foco ao campo do topo (crítica F3)', async () => {
     const { usuario, campo } = abrirApp()
 

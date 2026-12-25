@@ -11,11 +11,56 @@ import { useBanco } from '../dados/contextoBanco'
 import { guardarSempreMostrar } from '../dados/opiniao'
 import { formatarData } from '../dominio/datas'
 import { hojeLocal } from '../dominio/registro'
+import { escolherTema, useTemaEscolhido, type EscolhaDeTema } from '../tema'
 import { useTituloDaPagina } from '../tituloDaPagina'
 import { AppEAvisos } from './AppEAvisos'
 import { SpotifyNasConfiguracoes } from './SpotifyNasConfiguracoes'
 import { SuaConta } from './conta/SuaConta'
 import { ImportarBackup } from './ImportarBackup'
+
+const TEMAS: ReadonlyArray<{ tema: EscolhaDeTema; nome: string }> = [
+  { tema: 'aparelho', nome: 'Do aparelho' },
+  { tema: 'claro', nome: 'Claro' },
+  { tema: 'escuro', nome: 'Escuro' },
+]
+
+/** O tema deste aparelho (decisão 0053). */
+function Aparencia() {
+  const atual = useTemaEscolhido()
+  return (
+    <section
+      aria-labelledby="aparencia-titulo"
+      className="mt-12 max-w-[60ch] max-[760px]:mt-10"
+    >
+      <h2 id="aparencia-titulo" className="tipo-headline">
+        Aparência
+      </h2>
+      <fieldset className="mt-4 min-w-0">
+        <legend className="text-tinta-suave">
+          O tema da Discoteca neste aparelho.
+        </legend>
+        <div className="mt-2 flex flex-wrap gap-x-6">
+          {TEMAS.map(({ tema, nome }) => (
+            <label
+              key={tema}
+              className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"
+            >
+              <input
+                type="radio"
+                name="tema"
+                value={tema}
+                checked={tema === atual}
+                onChange={() => escolherTema(tema)}
+                className="size-5 flex-none"
+              />
+              {nome}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </section>
+  )
+}
 
 export function Configuracoes() {
   useTituloDaPagina('Configurações')
@@ -86,6 +131,8 @@ export function Configuracoes() {
           </div>
         </section>
       )}
+
+      <Aparencia />
 
       <section
         aria-labelledby="opiniao-titulo"

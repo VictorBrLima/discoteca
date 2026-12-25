@@ -32,7 +32,7 @@ Duas telas lidas do banco local: **Seus números** (`#/numeros`), com filtro de 
 - **Notas.** Usam a nota da escuta (o retrato da época), como o Diário (`distribuicaoDasNotas`). Escutas sem nota ficam fora da média e aparecem como "sem nota".
 - **Décadas.** Vêm do ano do retrato do disco; sem ano, "sem data".
 - **Gêneros.** A mesma regra dos gêneros favoritos (Fase 2), restrita às escutas do período.
-- **Tempo ouvido.** É a duração da edição original de cada disco (`duracaoDaEdicao`), vezes o número de escutas. As durações vêm da consulta de faixas que o Álbum já usa, em cache, pela fila de 1 req/s. Os discos ainda sem duração mostram "Calculando: faltam 12 discos de 80" e ficam fora da soma até chegarem. Um disco sem faixas no MusicBrainz fica fora e é contado à parte ("3 discos ficaram de fora"); um pedido que falhou também, à parte, com "Tentar de novo".
+- **Tempo ouvido.** É a duração da edição original de cada disco (`duracaoDaEdicao`), vezes o número de escutas. As durações vêm da consulta de faixas que o Álbum já usa, em cache, pela fila de 1 req/s. Os discos ainda sem duração mostram "68 de 80 discos" e ficam fora da soma até chegarem. Um disco sem faixas no MusicBrainz fica fora e é contado à parte ("3 discos ficaram de fora"); um pedido que falhou também, à parte, com "Tentar de novo".
 - **Retrospectiva.**
   - Artista do ano: o que tem mais discos ouvidos no ano, com a média como desempate.
   - Disco mais bem avaliado: a maior nota do ano; no empate, a escuta mais recente.

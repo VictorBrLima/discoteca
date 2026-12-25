@@ -25,9 +25,6 @@ import {
 import { moverNaLista } from '../../dominio/perfil'
 import { textoDaNota } from '../../dominio/registro'
 
-const PRIMARIO =
-  'inline-flex min-h-11 items-center justify-center rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover'
-
 /** Quantos integrantes são consultados para achar os outros grupos. */
 const INTEGRANTES_CONSULTADOS = 6
 
@@ -41,7 +38,7 @@ export function VoceCompletou({ jornada }: { jornada: JornadaLida }) {
   return (
     <section
       aria-labelledby="completou-titulo"
-      className="flex flex-col gap-10 border-t border-linha pt-10"
+      className="flex flex-col gap-10"
     >
       <h2 id="completou-titulo" className="tipo-headline">
         Você completou {jornada.nome}
@@ -309,7 +306,7 @@ function MelhoresDe({
             type="button"
             disabled
             aria-describedby="melhores-sem-faixas"
-            className={`mt-4 ${PRIMARIO} cursor-not-allowed opacity-50`}
+            className={`mt-4 ${BOTAO_SECUNDARIO} cursor-not-allowed opacity-50`}
           >
             Criar a lista
           </button>
@@ -323,7 +320,7 @@ function MelhoresDe({
             type="button"
             disabled={ocupado}
             onClick={() => void criar()}
-            className={`mt-4 ${PRIMARIO}`}
+            className={`mt-4 ${BOTAO_SECUNDARIO}`}
           >
             Criar a lista
           </button>

@@ -141,6 +141,14 @@ export function IconeDiario({ className }: { className?: string }) {
 }
 
 /** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
+export function IconeInicio({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4 11l8-7 8 7M6 9.5V20h4.5v-5.5h3V20H18V9.5" />
+    </Icone>
+  )
+}
+
 export function IconeBiblioteca({ className }: { className?: string }) {
   return (
     <Icone className={className}>

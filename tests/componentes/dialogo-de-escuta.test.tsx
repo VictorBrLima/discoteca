@@ -37,6 +37,8 @@ function abrir(props: Partial<Props> = {}) {
 
 const dialogo = () => screen.getByRole('dialog')
 const data = () => screen.getByLabelText('Quando você ouviu')
+const trocarODia = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Trocar o dia' }))
 const resenha = () => screen.getByLabelText(/Resenha/)
 const estrelas = () => screen.getByRole('slider', { name: 'Nota desta escuta' })
 const botao = (nome: string) => screen.getByRole('button', { name: nome })
@@ -49,13 +51,22 @@ describe('DialogoDeEscuta, registrar', () => {
     expect(dialogo()).toHaveAccessibleDescription(
       'OK Computer · Radiohead, 1997',
     )
-    expect(data()).toHaveValue(HOJE)
-    expect(data()).toHaveAttribute('max', HOJE)
+    expect(screen.getByText('Hoje')).toBeInTheDocument()
     expect(estrelas()).toHaveAttribute('aria-valuetext', 'Sem nota')
+    // A nota é o que se veio dar (decisão 0053).
+    expect(estrelas()).toHaveFocus()
     expect(resenha()).toHaveValue('')
     expect(
       screen.queryByRole('button', { name: 'Excluir escuta' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('Trocar abre o campo do dia, com o foco nele e hoje como limite', () => {
+    abrir()
+    trocarODia()
+    expect(data()).toHaveFocus()
+    expect(data()).toHaveValue(HOJE)
+    expect(data()).toHaveAttribute('max', HOJE)
   })
 
   it('Salvar escuta sem nota envia só o dia', async () => {
@@ -70,6 +81,7 @@ describe('DialogoDeEscuta, registrar', () => {
   it('envia o dia escolhido, a nota e a resenha, com o contador', async () => {
     const { usuario, aoSalvar } = abrir()
 
+    trocarODia()
     fireEvent.change(data(), { target: { value: '2026-12-10' } })
     estrelas().focus()
     await usuario.keyboard('{End}{ArrowLeft}')
@@ -97,6 +109,7 @@ describe('DialogoDeEscuta, registrar', () => {
   it('dia no futuro não salva e diz por quê', async () => {
     const { usuario, aoSalvar, aoFechar } = abrir()
 
+    trocarODia()
     fireEvent.change(data(), { target: { value: '2026-12-18' } })
     await usuario.click(botao('Salvar escuta'))
 
@@ -110,6 +123,7 @@ describe('DialogoDeEscuta, registrar', () => {
   it('sem dia, pede para escolher', async () => {
     const { usuario, aoSalvar } = abrir()
 
+    trocarODia()
     fireEvent.change(data(), { target: { value: '' } })
     await usuario.click(botao('Salvar escuta'))
 
