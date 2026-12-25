@@ -52,7 +52,7 @@ function abrirApp(hash = '#/biblioteca') {
 
 /**
  * OK Computer: Ouvido em 10/12, nota 5 e ♥. Kid A: Ouvido em 15/12, nota 3,5.
- * Post: Quero ouvir e ♥. Homogenic: Abandonado, com nota 0.
+ * Post: Quero ouvir e ♥. Homogenic: Abandonado, com nota 0,5.
  */
 async function guardarQuatroDiscos() {
   await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-10', nota: 5 })
@@ -61,7 +61,7 @@ async function guardarQuatroDiscos() {
   await registro.definirSituacao(POST, 'quero-ouvir')
   await registro.alternarFavorito(POST)
   await registro.definirSituacao(HOMOGENIC, 'abandonado')
-  await registro.darNota(HOMOGENIC, 0)
+  await registro.darNota(HOMOGENIC, 0.5)
 }
 
 const discos = () => screen.findByRole('list', { name: 'Discos' })
@@ -125,9 +125,9 @@ describe('os discos (história 73)', () => {
 
       const homogenic = await itemDe('Homogenic')
       expect(homogenic.getByText('Abandonado')).toBeInTheDocument()
-      // Zero é nota.
+      // A menor nota.
       expect(
-        homogenic.getByRole('img', { name: '0 de 5 estrelas' }),
+        homogenic.getByRole('img', { name: '0,5 de 5 estrelas' }),
       ).toBeInTheDocument()
       expect(
         homogenic.queryByRole('img', { name: 'Favorito' }),

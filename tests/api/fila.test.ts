@@ -65,6 +65,22 @@ describe('Fila', () => {
     ])
   })
 
+  it('a ociosa só sai quando não há mais ninguém', async () => {
+    const { liberados, pedir } = registro(new Fila(1000))
+    pedir('talvez abra 1', { prioridade: 'ociosa' })
+    pedir('talvez abra 2', { prioridade: 'ociosa' })
+    await vi.advanceTimersByTimeAsync(100)
+    pedir('completa a tela', { prioridade: 'baixa' })
+    pedir('tela visível')
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(liberados.map(([nome]) => nome)).toEqual([
+      'talvez abra 1',
+      'tela visível',
+      'completa a tela',
+      'talvez abra 2',
+    ])
+  })
+
   it('pedido de quem saiu da tela sai da fila sem gastar a vez', async () => {
     const { liberados, pedir } = registro(new Fila(1000))
     const controle = new AbortController()

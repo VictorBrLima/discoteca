@@ -15,9 +15,10 @@ import {
   discosPorMes,
   doAno,
 } from '../../dominio/numeros'
-import { textoDaNota } from '../../dominio/registro'
+import { comData, textoDaMedia, textoDaNota } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
+import { SemData } from '../SemData'
 import { Decadas, Generos, TempoOuvido } from './Cartoes'
 
 /**
@@ -38,13 +39,14 @@ export function Numeros() {
         Seus números
       </h1>
       {escutas &&
-        (escutas.length === 0 ? (
+        (comData(escutas).length === 0 ? (
           <div className="mt-6 max-[760px]:mt-4">
             <Vazio
               titulo="Ainda não há números"
               texto="Quando você registra discos ouvidos, aqui aparecem os meses, as notas, as décadas, os gêneros e o tempo que passou ouvindo."
             >
               <BuscarUmArtista />
+              <SemData escutas={escutas} />
             </Vazio>
           </div>
         ) : (
@@ -81,7 +83,7 @@ function Painel({ escutas }: { escutas: Escuta[] }) {
       >
         <Chip
           nome="Todos"
-          quantos={escutas.length}
+          quantos={comData(escutas).length}
           marcado={ano === null}
           aoTocar={() => mudar(null)}
         />
@@ -102,10 +104,11 @@ function Painel({ escutas }: { escutas: Escuta[] }) {
           </Link>
         </p>
       )}
+      <SemData escutas={escutas} />
       <div className="mt-8 grid grid-cols-2 gap-6 max-[1000px]:grid-cols-1">
         <TempoOuvido escutas={visiveis} />
         <PorPeriodo escutas={visiveis} todas={escutas} ano={ano} />
-        <Notas escutas={visiveis} />
+        <Notas escutas={visiveis} ano={ano} />
         <Decadas escutas={visiveis} />
         <Generos escutas={visiveis} />
       </div>
@@ -148,7 +151,7 @@ function PorPeriodo({
   )
 }
 
-function Notas({ escutas }: { escutas: Escuta[] }) {
+function Notas({ escutas, ano }: { escutas: Escuta[]; ano: number | null }) {
   const { notas, media, semNota } = distribuicaoDasNotas(escutas)
   const dados: Dado[] = notas.map(({ nota, quantas }) => ({
     chave: String(nota),
@@ -164,7 +167,7 @@ function Notas({ escutas }: { escutas: Escuta[] }) {
       resumo={
         media === null
           ? 'Nenhuma escuta com nota neste período.'
-          : `Média ${textoDaNota(media)}${semNota > 0 ? ` · ${contar(semNota, 'escuta sem nota', 'escutas sem nota')}` : ''}.`
+          : `Média ${textoDaMedia(media)} das escutas${ano === null ? '' : ` de ${ano}`}${semNota > 0 ? ` · ${contar(semNota, 'escuta sem nota', 'escutas sem nota')}` : ''}.`
       }
       dados={media === null ? undefined : dados}
       colunaDoValor="Escutas"

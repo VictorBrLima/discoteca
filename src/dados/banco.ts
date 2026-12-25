@@ -30,14 +30,20 @@ export interface RetratoDeFaixa {
   album: RetratoDeAlbum
 }
 
-/** 0 a 5 em passos de 0,5. Zero é nota; "sem nota" é a ausência do campo. */
+/**
+ * 0,5 a 5 em passos de 0,5; "sem nota" é a ausência do campo. O 0 só existe em
+ * nota de antes da decisão 0045.
+ */
 export type Nota = number
 
 export interface Escuta {
   id: string
   albumId: string
-  /** O dia da escuta, AAAA-MM-DD, nunca no futuro. */
-  data: string
+  /**
+   * O dia da escuta, AAAA-MM-DD, nunca no futuro. Ausente quando o usuário já
+   * conhecia o disco e não sabe o dia (decisão 0051).
+   */
+  data?: string
   nota?: Nota
   /** Até 280 caracteres. */
   resenha?: string
@@ -85,6 +91,22 @@ export interface Favorita {
   edicaoId: string
   retrato: RetratoDeFaixa
   criadoEm: string
+}
+
+/**
+ * A nota e a anotação de uma faixa (decisão 0047): uma por gravação, que se
+ * muda quando se quiser. Sem nota e sem texto, o registro não existe.
+ */
+export interface AnotacaoDaFaixa {
+  gravacaoId: string
+  albumId: string
+  edicaoId: string
+  retrato: RetratoDeFaixa
+  nota?: Nota
+  /** Até LIMITE_DA_ANOTACAO caracteres. */
+  texto?: string
+  criadoEm: string
+  alteradoEm: string
 }
 
 export interface Lista {
@@ -165,6 +187,15 @@ export interface Configuracao {
     // aparelho recebe o push com o app fechado.
     | 'curtidasVistasAte'
     | 'pushAtivo'
+    // Fase 10: a playlist de cada lista (vai com a pessoa); o que este
+    // aparelho já levou às Curtidas e a última versão de cada playlist.
+    | 'playlistsDoSpotify'
+    | 'spotifyCurtidas'
+    | 'spotifyListas'
+    // A opção de levar todas as listas, menos as desligadas à mão.
+    | 'spotifyTodasAsListas'
+    // As Curtidas do Spotify já trazidas (vai com a pessoa, decisão 0042).
+    | 'spotifyTrazidas'
   valor: unknown
 }
 
@@ -206,6 +237,19 @@ export interface EspelhoDoRegistro {
 }
 
 /**
+ * A faixa do Spotify achada para uma gravação (Fase 10, decisão 0039): um
+ * cache deste navegador, fora do backup e da sincronização.
+ */
+export interface FaixaNoSpotify {
+  gravacaoId: string
+  /** A edição de onde a faixa foi procurada: outra edição procura de novo. */
+  edicaoId: string
+  /** null: o Spotify não tem; procura de novo depois de um tempo. */
+  uri: string | null
+  procuradaEm: string
+}
+
+/**
  * As tabelas, na ordem da fase-1.md, mais as das fases seguintes (rankings,
  * versão 2); o backup exporta todas.
  */
@@ -224,6 +268,7 @@ export const TABELAS = [
   'rankings',
   'trilhas',
   'seguidos',
+  'anotacoes',
 ] as const
 
 export type NomeDaTabela = (typeof TABELAS)[number]
@@ -243,7 +288,9 @@ export class BancoDoUsuario extends Dexie {
   rankings!: EntityTable<Ranking, 'artistaId'>
   trilhas!: EntityTable<TrilhaGuardada, 'trilhaId'>
   seguidos!: EntityTable<ArtistaSeguido, 'artistaId'>
+  anotacoes!: EntityTable<AnotacaoDaFaixa, 'gravacaoId'>
   espelho!: EntityTable<EspelhoDoRegistro, 'id'>
+  faixasSpotify!: EntityTable<FaixaNoSpotify, 'gravacaoId'>
 
   constructor(nome: string) {
     super(nome)
@@ -270,5 +317,21 @@ export class BancoDoUsuario extends Dexie {
     this.version(4).stores({ seguidos: 'artistaId' })
     // Fase 8: o espelho da sincronização com a conta (decisão 0037).
     this.version(5).stores({ espelho: 'id' })
+    // Fase 10: a faixa do Spotify de cada gravação (decisão 0039).
+    this.version(6).stores({ faixasSpotify: 'gravacaoId' })
+    // A nota e a anotação de cada faixa (decisão 0047). A próxima rodada da
+    // sincronização recebe tudo de novo: a versão anterior do app passava por
+    // cima das anotações vindas de outro aparelho.
+    this.version(7)
+      .stores({ anotacoes: 'gravacaoId, albumId' })
+      .upgrade((tx) =>
+        tx
+          .table<Configuracao, string>('configuracoes')
+          .where('chave')
+          .equals('sincronizacao')
+          .modify((guardada) => {
+            delete (guardada.valor as { recebidoAte?: string }).recebidoAte
+          }),
+      )
   }
 }

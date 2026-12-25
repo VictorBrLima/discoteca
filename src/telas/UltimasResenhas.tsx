@@ -57,7 +57,9 @@ export function UltimasResenhas({
                     <span aria-hidden="true">{textoDaNota(nota)}</span>
                   </span>
                 )}
-                <span className="text-tinta-suave">{formatarData(data)}</span>
+                <span className="text-tinta-suave">
+                  {data ? formatarData(data) : 'Já conhecia'}
+                </span>
               </p>
               <p className="mt-2 line-clamp-4 max-w-[62ch] break-words whitespace-pre-line">
                 {resenha}

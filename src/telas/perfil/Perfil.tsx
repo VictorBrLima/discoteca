@@ -13,6 +13,7 @@ import { useBiblioteca, useQueroOuvir } from '../../dados/consultasDaBiblioteca'
 import { useJornadas, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useBanco } from '../../dados/contextoBanco'
 import { formatarData } from '../../dominio/datas'
+import { nomeDoGenero } from '../../dominio/generos'
 import { contar } from '../../dominio/numeros'
 import {
   artistasFavoritos,
@@ -26,7 +27,7 @@ import {
   type ArtistaFavorito,
   type ArtistaOuvido,
 } from '../../dominio/perfil'
-import { textoDaNota } from '../../dominio/registro'
+import { comData, textoDaMedia } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
@@ -140,7 +141,7 @@ function Conteudo({
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)_minmax(0,360px)] gap-x-16 gap-y-14 max-[1000px]:grid-cols-[minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-14">
           <Vitrine discos={naVitrine} ouvidos={ouvidos} ids={dados.vitrine} />
-          <ArtistasFavoritos favoritos={artistasFavoritos(discos)} />
+          <ArtistasFavoritos favoritos={artistasFavoritos(discos, jornadas)} />
           <GenerosFavoritos artistas={artistasMaisOuvidos(dados.escutas)} />
         </div>
         <div className="flex min-w-0 flex-col gap-14">
@@ -159,7 +160,7 @@ function Conteudo({
 
 function ultimasDatas(escutas: readonly Escuta[]): ReadonlyMap<string, string> {
   const datas = new Map<string, string>()
-  for (const { albumId, data } of escutas)
+  for (const { albumId, data } of comData(escutas))
     if ((datas.get(albumId) ?? '') < data) datas.set(albumId, data)
   return datas
 }
@@ -305,8 +306,8 @@ function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
                   {f.nome}
                 </Link>
                 <span className="block text-sm text-tinta-suave">
-                  Média {textoDaNota(Math.round(f.media * 2) / 2)} ·{' '}
-                  {f.discosOuvidos} discos ouvidos
+                  Média {textoDaMedia(f.media)} · {f.discosOuvidos} discos
+                  ouvidos
                 </span>
               </span>
             </li>
@@ -360,7 +361,7 @@ function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
               className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-center gap-4 max-[480px]:grid-cols-[minmax(0,1fr)] max-[480px]:gap-1.5"
             >
               <span className="font-semibold break-words first-letter:uppercase">
-                {g.nome}
+                {nomeDoGenero(g.nome)}
                 <span className="sr-only">
                   : {Math.round(g.relativo * 100)}% do primeiro
                 </span>
@@ -415,7 +416,10 @@ function OQueOuviu({
                 {d.titulo}
               </Link>
               <span className="block text-sm break-words text-tinta-suave">
-                {d.artista} · {formatarData(datas.get(d.albumId) ?? null)}
+                {d.artista} ·{' '}
+                {datas.has(d.albumId)
+                  ? formatarData(datas.get(d.albumId))
+                  : 'já conhecia'}
               </span>
             </span>
           </li>
@@ -462,12 +466,21 @@ function OQueQuerOuvir({
 }) {
   const discos = itens.flatMap((i) => (i.tipo === 'disco' ? [i.retrato] : []))
   const artistas = itens.length - discos.length
+  // Cada um com o nome do botão que o marcou (decisão 0043).
+  const resumo = [
+    discos.length > 0 &&
+      `${contar(discos.length, 'disco', 'discos')} no Quero ouvir`,
+    artistas > 0 &&
+      `${contar(artistas, 'artista', 'artistas')} no Quero conhecer`,
+  ]
+    .filter(Boolean)
+    .join(' e ')
   return (
     <Secao
       id="quer-ouvir-titulo"
       titulo="O que você quer ouvir"
       acao={
-        itens.length > 0 ? (
+        discos.length > 0 ? (
           <Link
             to="/biblioteca?situacao=quero-ouvir"
             className={`tipo-rotulo ${LINK}`}
@@ -479,15 +492,12 @@ function OQueQuerOuvir({
     >
       {itens.length === 0 ? (
         <p className="text-tinta-suave">
-          Marque discos e artistas como Quero ouvir e eles aparecem aqui.
+          Marque um disco como Quero ouvir ou um artista como Quero conhecer, e
+          ele aparece aqui.
         </p>
       ) : (
         <>
-          <p className="text-tinta-suave">
-            {contar(discos.length, 'disco', 'discos')}
-            {artistas > 0 && ` e ${contar(artistas, 'artista', 'artistas')}`} no
-            Quero ouvir.
-          </p>
+          <p className="text-tinta-suave">{resumo}.</p>
           {discos.length > 0 && (
             <ul className="mt-4 grid grid-cols-3 gap-3">
               {discos.slice(0, NO_RESUMO).map((d) => (

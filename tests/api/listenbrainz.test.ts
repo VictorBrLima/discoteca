@@ -118,6 +118,7 @@ describe('ListenBrainz: Primeiras impressões', () => {
       id: '21159e3f-172e-43f6-aa7d-8e06a81fea49',
       titulo: 'ARIRANG',
       artista: 'BTS',
+      artistaId: '0d79fe8e-ba27-4859-bb8c-2f255f346853',
     })
     // A gravação tem itens sem id (CODE KUNST, Jung Kook): ficam de fora.
     expect(dado.artistas.every((a) => a.id)).toBe(true)

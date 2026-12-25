@@ -165,7 +165,7 @@ describe('começar a jornada (histórias 18 e 26)', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('Começar jornada mostra o disco da vez e o progresso no cabeçalho, e leva o foco a ele', async () => {
+  it('Começar jornada mostra o disco da vez e o progresso no cabeçalho, e leva o foco ao alto', async () => {
     const usuario = abrir()
     await usuario.click(
       await screen.findByRole('button', { name: 'Começar jornada' }),
@@ -176,9 +176,18 @@ describe('começar a jornada (histórias 18 e 26)', () => {
     // O foco chega no efeito, logo depois de o título aparecer.
     await waitFor(() =>
       expect(
-        visaoGeral.getByText('Pablo Honey', { selector: 'h2' }),
+        screen.getByRole('heading', { level: 1, name: 'Radiohead' }),
       ).toHaveFocus(),
     )
+    // O disco da vez está na faixa e marcado na grade, sem outro card (0053).
+    expect(
+      await visaoGeral.findByRole('link', {
+        name: 'Pablo Honey, disco 1, 1993, próximo da jornada',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Quero conhecer este artista' }),
+    ).not.toBeInTheDocument()
     expect(
       visaoGeral.queryByRole('button', { name: 'Começar jornada' }),
     ).not.toBeInTheDocument()
@@ -207,21 +216,71 @@ describe('começar a jornada (histórias 18 e 26)', () => {
   })
 })
 
-describe('com jornada (histórias 19 e 28)', () => {
-  it('a página abre na Visão geral, com o disco da vez e o atalho para a aba', async () => {
+describe('os discos que já conhece (decisão 0051)', () => {
+  const dialogo = () =>
+    screen.findByRole('dialog', { name: 'Quais destes você já conhece?' })
+
+  it('ao começar, marca de uma vez, com a nota opcional, e começa no que falta', async () => {
+    const usuario = abrir('/jornada')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Já conheço alguns' }),
+    )
+    const dentro = within(await dialogo())
+    expect(dentro.getAllByRole('checkbox')).toHaveLength(9)
+    expect(
+      dentro.getByRole('button', { name: 'Marcar e começar' }),
+    ).toBeDisabled()
+    await usuario.click(dentro.getByRole('checkbox', { name: /^Pablo Honey/ }))
+    await usuario.click(dentro.getByRole('checkbox', { name: /^The Bends/ }))
+    dentro.getByRole('slider', { name: 'Sua nota para The Bends' }).focus()
+    await usuario.keyboard('{End}')
+    await usuario.click(
+      dentro.getByRole('button', { name: 'Marcar 2 discos e começar' }),
+    )
+
+    expect(await titulo('OK Computer')).toBeInTheDocument()
+    expect(await coluna()).toHaveTextContent('Disco 3 de 9 · 2 ouvidos')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const escutas = await banco.escutas.toArray()
+    expect(escutas.every((e) => e.data === undefined)).toBe(true)
+    expect((await banco.biblioteca.get(THE_BENDS))?.nota).toBe(5)
+  })
+
+  it('com a jornada em curso, oferece só os não ouvidos; Desfazer volta tudo', async () => {
     await comecar()
     await ouvir(PABLO_HONEY)
-    const usuario = abrir()
+    const usuario = abrir('/jornada')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Já conheço alguns' }),
+    )
+    const dentro = within(await dialogo())
+    expect(dentro.getAllByRole('checkbox')).toHaveLength(8)
+    await usuario.click(dentro.getByRole('button', { name: 'Marcar todos' }))
+    await usuario.click(dentro.getByRole('button', { name: 'Marcar 8 discos' }))
+    expect(await titulo('Jornada completa')).toBeInTheDocument()
+
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    expect(await titulo('The Bends')).toBeInTheDocument()
+    expect(await banco.escutas.count()).toBe(1)
+  })
+})
+
+describe('com jornada (histórias 19 e 28)', () => {
+  it('a grade da Visão geral diz a situação, a nota e o próximo (decisão 0053)', async () => {
+    await comecar()
+    await ouvir(PABLO_HONEY)
+    abrir()
     const visaoGeral = within(await painel('Visão geral'))
     expect(
-      await visaoGeral.findByRole('heading', { level: 2, name: 'The Bends' }),
+      await visaoGeral.findByRole('link', {
+        name: 'Pablo Honey, disco 1, 1993, Ouvido',
+      }),
     ).toBeInTheDocument()
-
-    await usuario.click(
-      visaoGeral.getByRole('link', { name: 'Ir para a jornada' }),
-    )
-    expect(await painel('Jornada')).toBeInTheDocument()
-    expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}/jornada`)
+    expect(
+      await visaoGeral.findByRole('link', {
+        name: 'The Bends, disco 2, 1994, próximo da jornada',
+      }),
+    ).toHaveTextContent('Próximo da jornada')
   })
 
   it('o progresso fica no cabeçalho em todas as abas, com os sulcos descritos', async () => {
@@ -291,6 +350,27 @@ describe('marcar como ouvido (história 29)', () => {
 })
 
 describe('jornada completa (decisão 0021)', () => {
+  it('pinta a faixa do artista de mostarda (decisão 0041)', async () => {
+    await comecar()
+    await ouvir(...DE_ESTUDIO.map((d) => d.id))
+    abrir('/jornada')
+    await titulo('Jornada completa')
+    const faixa = document.querySelector(
+      'section[aria-labelledby="artista-titulo"]',
+    )
+    expect(faixa).toHaveClass('faixa-completa')
+    expect(faixa).not.toHaveClass('faixa')
+  })
+
+  it('em curso, a faixa continua cobalto', async () => {
+    await comecar()
+    abrir('/jornada')
+    await titulo('Pablo Honey')
+    expect(
+      document.querySelector('section[aria-labelledby="artista-titulo"]'),
+    ).toHaveClass('faixa')
+  })
+
   it('oferece o modo maior, que continua a jornada', async () => {
     await comecar()
     await ouvir(...DE_ESTUDIO.map((d) => d.id))
@@ -331,11 +411,43 @@ describe('jornada completa (decisão 0021)', () => {
   })
 })
 
+it('no celular, a faixa curta das outras abas abre com um botão', async () => {
+  const usuario = abrir('/biografia')
+  const mais = await screen.findByRole('button', {
+    name: 'Mais informações do artista',
+  })
+  expect(mais).toHaveAttribute('aria-expanded', 'false')
+  await usuario.click(mais)
+  expect(mais).toHaveAttribute('aria-expanded', 'true')
+  expect(mais).toHaveFocus()
+
+  // Continua aberta de uma aba para outra; a Visão geral já é inteira.
+  await usuario.click(screen.getByRole('tab', { name: 'Carreira' }))
+  expect(
+    screen.getByRole('button', { name: 'Mais informações do artista' }),
+  ).toHaveAttribute('aria-expanded', 'true')
+  await usuario.click(screen.getByRole('tab', { name: 'Visão geral' }))
+  expect(
+    screen.queryByRole('button', { name: 'Mais informações do artista' }),
+  ).not.toBeInTheDocument()
+})
+
 describe('trocar de modo e parar (história 27, decisão 0021)', () => {
+  /** O modo é uma linha; Trocar abre os três (decisão 0052). */
+  async function abrirOsModos(usuario: ReturnType<typeof abrir>) {
+    const modo = within(
+      await screen.findByRole('region', { name: 'Modo da jornada' }),
+    )
+    expect(modo.getByText('Essencial, 9 discos')).toBeInTheDocument()
+    expect(modo.queryByRole('radio')).not.toBeInTheDocument()
+    await usuario.click(modo.getByRole('button', { name: 'Trocar o modo' }))
+  }
+
   it('trocar de modo muda o total e mantém as escutas', async () => {
     await comecar()
     await ouvir(PABLO_HONEY)
     const usuario = abrir('/jornada')
+    await abrirOsModos(usuario)
     await usuario.click(await screen.findByRole('radio', { name: /^Completo/ }))
     await waitFor(async () =>
       expect(await coluna()).not.toHaveTextContent('de 9'),
@@ -346,9 +458,10 @@ describe('trocar de modo e parar (história 27, decisão 0021)', () => {
   it('o aviso da troca diz o novo total, e Desfazer volta ao modo de antes', async () => {
     await comecar()
     const usuario = abrir('/jornada')
+    await abrirOsModos(usuario)
     await usuario.click(await screen.findByRole('radio', { name: /^Completo/ }))
     expect(
-      await screen.findByText('Modo Completo: a jornada tem 39 discos.'),
+      await screen.findByText('Modo Completo: a jornada tem 56 discos.'),
     ).toBeInTheDocument()
 
     await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
@@ -361,6 +474,7 @@ describe('trocar de modo e parar (história 27, decisão 0021)', () => {
   it('parar tira o aviso da troca de modo, que já não valeria', async () => {
     await comecar()
     const usuario = abrir('/jornada')
+    await abrirOsModos(usuario)
     await usuario.click(await screen.findByRole('radio', { name: /^Completo/ }))
     await screen.findByText(/^Modo Completo/)
     await usuario.click(screen.getByRole('button', { name: 'Parar jornada' }))
@@ -402,10 +516,13 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     expect(faixas).toHaveLength(5)
     expect(faixas[0]).toHaveTextContent('Karma Police')
     expect(faixas[0]).toHaveTextContent('OK Computer')
-    expect(dentro.getByRole('link', { name: /In Rainbows/ })).toHaveAttribute(
-      'href',
-      '#/album/6e335887-60ba-38f0-95af-fae7774336bf',
-    )
+    expect(
+      dentro.getByRole('link', { name: 'In Rainbows 2007' }),
+    ).toHaveAttribute('href', '#/album/6e335887-60ba-38f0-95af-fae7774336bf')
+    // Cada faixa leva ao disco dela.
+    expect(
+      await within(faixas[0]).findByRole('link', { name: 'OK Computer' }),
+    ).toHaveAttribute('href', `#/album/${OK_COMPUTER}`)
   })
 
   it('aparecem também antes de começar a jornada', async () => {
@@ -417,10 +534,9 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     ).toBeInTheDocument()
   })
 
-  it('com a jornada completa, somem: o estilo já foi provado', async () => {
+  it('depois do primeiro disco ouvido, somem: o estilo já foi provado', async () => {
     responderPopulares(faixasPopulares, albunsPopulares)
     await comecar()
-    await ouvir(...DE_ESTUDIO.slice(0, -1).map((d) => d.id))
     const usuario = abrir('/jornada')
     expect(await bloco()).toBeInTheDocument()
 
@@ -429,7 +545,7 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     )
     await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
     await within(await painel('Jornada')).findByRole('heading', {
-      name: 'Jornada completa',
+      name: 'The Bends',
     })
     expect(
       screen.queryByRole('region', { name: 'Primeiras impressões' }),
@@ -442,7 +558,7 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     abrir('/jornada')
     const dentro = within(await bloco())
     expect(dentro.getAllByRole('listitem')).toHaveLength(5)
-    expect(dentro.queryByRole('link')).not.toBeInTheDocument()
+    expect(dentro.queryByRole('img')).not.toBeInTheDocument()
   })
 
   it.each([
@@ -528,7 +644,11 @@ describe('linha do tempo na aba Jornada', () => {
         dentro
           .getAllByRole('button')
           .map((b) => b.getAttribute('aria-label') ?? b.textContent),
-      ).toEqual(['Pular a linha do tempo', 'Próximos discos'])
+      ).toEqual([
+        'Pular a linha do tempo',
+        'Já conheço alguns',
+        'Próximos discos',
+      ])
     })
 
     it('a da jornada completa abre no fim, no último disco ouvido', async () => {
@@ -543,13 +663,13 @@ describe('linha do tempo na aba Jornada', () => {
     })
   })
 
-  it('pelo teclado, dá para pular a lista e ir ao modo da jornada', async () => {
+  it('pelo teclado, dá para pular a lista', async () => {
     await comecar()
     const usuario = abrir('/jornada')
     await usuario.click(
       (await linha()).getByRole('button', { name: 'Pular a linha do tempo' }),
     )
-    expect(await titulo('Modo da jornada')).toHaveFocus()
+    expect(screen.getByText('Fim da linha do tempo')).toHaveFocus()
   })
 })
 

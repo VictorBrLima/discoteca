@@ -16,7 +16,7 @@ function nomeDoPais(codigo: string | null | undefined): string | undefined {
 
 /** Os tipos de artista do MusicBrainz em português; "Other" fica sem texto. */
 const TIPOS: Record<string, string> = {
-  Person: 'Pessoa',
+  Person: 'Artista solo',
   Group: 'Banda',
   Orchestra: 'Orquestra',
   Choir: 'Coro',

@@ -5,29 +5,57 @@ import { Iniciais } from '../componentes/Iniciais'
 import type { ItemQueroOuvir } from '../dominio/biblioteca'
 
 /**
- * Os discos e os artistas Quero ouvir (história 79, decisão 0026), o mexido
- * por último primeiro, num carrossel com o último à vista pela metade. O
- * artista é um círculo com as iniciais: a foto não é guardada.
+ * O que a pessoa marcou (história 79, decisões 0026 e 0043), o mexido por
+ * último primeiro: os discos em "Quero ouvir" e os artistas em "Quero
+ * conhecer", o nome do botão de cada um. Uma fileira vazia não aparece.
  */
 export function QueroOuvir({
   itens,
-  className = '',
+  className,
 }: {
   itens: readonly ItemQueroOuvir[]
   className?: string
 }) {
   return (
-    <section
-      aria-labelledby="quero-ouvir-titulo"
-      className={`@container ${className}`}
-    >
-      <h2 id="quero-ouvir-titulo" className="mb-6 tipo-headline">
-        Quero ouvir
+    <>
+      <Fileira
+        id="quero-ouvir-titulo"
+        nome="Quero ouvir"
+        itens={itens.filter((i) => i.tipo === 'disco')}
+        className={className}
+      />
+      <Fileira
+        id="quero-conhecer-titulo"
+        nome="Quero conhecer"
+        itens={itens.filter((i) => i.tipo === 'artista')}
+        className={className}
+      />
+    </>
+  )
+}
+
+/**
+ * Num carrossel com o último à vista pela metade. O artista é um círculo com
+ * as iniciais: a foto não é guardada.
+ */
+function Fileira({
+  id,
+  nome,
+  itens,
+  className = '',
+}: {
+  id: string
+  nome: string
+  itens: readonly ItemQueroOuvir[]
+  className?: string
+}) {
+  if (itens.length === 0) return null
+  return (
+    <section aria-labelledby={id} className={`@container ${className}`}>
+      <h2 id={id} className="mb-6 tipo-headline">
+        {nome}
       </h2>
-      <Carrossel
-        anterior="Anteriores do Quero ouvir"
-        proximo="Mais do Quero ouvir"
-      >
+      <Carrossel anterior={`Anteriores do ${nome}`} proximo={`Mais do ${nome}`}>
         {itens.map((item) => (
           <Item
             key={item.tipo === 'disco' ? item.retrato.albumId : item.artistaId}

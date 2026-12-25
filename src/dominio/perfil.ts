@@ -3,8 +3,9 @@
 
 import type { Escuta, RetratoDeAlbum } from '../dados/banco'
 import type { DiscoDaBiblioteca } from './biblioteca'
-import { escutasEmOrdem, momentoDaEscuta } from './registro'
+import { comData, escutasEmOrdem, momentoDaEscuta } from './registro'
 import { compararNomes } from './texto'
+import { estaNoModo, type TipoDeLancamento } from './tipos'
 
 /** Quantos discos a vitrine aceita. */
 export const TAMANHO_DA_VITRINE = 5
@@ -29,7 +30,8 @@ export function numerosDoPerfil(
 ): NumerosDoPerfil {
   return {
     discosOuvidos: new Set(escutas.map((e) => e.albumId)).size,
-    escutas: escutas.length,
+    // As de um dia certo, como no Diário e em Seus números.
+    escutas: comData(escutas).length,
     resenhas: escutas.filter((e) => e.resenha?.trim()).length,
     artistasCompletos: jornadasCompletas,
     faixasFavoritas,
@@ -55,16 +57,30 @@ export interface ArtistaFavorito {
 /**
  * Os artistas com pelo menos 2 discos ouvidos e uma nota, pela média mais
  * 0,25 por disco além do segundo (até +1). No empate, o ouvido por último.
+ * Um disco de vários conta também para cada artista em cuja jornada ele está
+ * (decisão 0057).
  */
 export function artistasFavoritos(
   discos: readonly DiscoDaBiblioteca[],
+  jornadas: readonly {
+    artistaId: string
+    nome: string
+    guardados: readonly { id: string; tipo: TipoDeLancamento }[]
+  }[] = [],
   quantos = ARTISTAS_FAVORITOS,
 ): ArtistaFavorito[] {
+  const nomes = new Map(jornadas.map((j) => [j.artistaId, j.nome]))
+  const donos = new Map<string, string[]>()
+  for (const { artistaId, guardados } of jornadas)
+    for (const { id, tipo } of guardados)
+      if (estaNoModo(tipo, 'arqueologo'))
+        donos.set(id, [...(donos.get(id) ?? []), artistaId])
   const porArtista = new Map<string, DiscoDaBiblioteca[]>()
   for (const disco of discos) {
     if (!disco.ultimaEscuta) continue
-    const id = disco.retrato.artistaId
-    porArtista.set(id, [...(porArtista.get(id) ?? []), disco])
+    const { albumId, artistaId } = disco.retrato
+    for (const id of new Set([artistaId, ...(donos.get(albumId) ?? [])]))
+      porArtista.set(id, [...(porArtista.get(id) ?? []), disco])
   }
   const favoritos: ArtistaFavorito[] = []
   for (const [artistaId, doArtista] of porArtista) {
@@ -77,7 +93,7 @@ export function artistasFavoritos(
     const bonus = Math.min(1, Math.max(0, doArtista.length - 2) * 0.25)
     favoritos.push({
       artistaId,
-      nome: doArtista[0].retrato.artista,
+      nome: nomes.get(artistaId) ?? doArtista[0].retrato.artista,
       discosOuvidos: doArtista.length,
       media,
       pontuacao: media + bonus,

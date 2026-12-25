@@ -1,27 +1,36 @@
 import { useQuery } from '@tanstack/react-query'
-import { Fragment, useEffect } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
-import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
 import { ComPontos } from '../../componentes/ComPontos'
-import { IconeCoracao } from '../../componentes/icones'
-import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { Esqueleto } from '../../componentes/Esqueleto'
+import { IconeCoracao, IconeReticencias } from '../../componentes/icones'
+import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import type { EscutaAberta } from '../../componentes/RegistrarEscuta'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
+import {
+  consultaDoAlbum,
+  useAlbumConhecido,
+} from '../../componentes/useConhecido'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
+import { TelaSemResposta } from '../../componentes/TelaSemResposta'
 import { Voltar } from '../../componentes/Voltar'
 import type { RetratoDeAlbum } from '../../dados/banco'
-import { useJornada } from '../../dados/consultasDaJornada'
+import {
+  useJornadaDoDisco,
+  type JornadaLida,
+} from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
 import { contarFaixas, type OpcaoDeEdicao } from '../../dominio/edicoes'
-import { NOMES_DAS_SITUACOES } from '../../dominio/registro'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
@@ -43,23 +52,34 @@ export function Album() {
 
 function PaginaDoAlbum({ id }: { id: string }) {
   const { musicbrainz } = useFontesDaBusca()
+  // O que a Discoteca já sabe abre a página na hora (decisão 0055), e o disco
+  // do MusicBrainz só completa: as edições e as faixas passam na frente dele.
+  const conhecido = useAlbumConhecido(id)
+  const pronto = conhecido !== undefined
   const consulta = useQuery({
-    queryKey: ['album', id],
-    queryFn: ({ signal }) => musicbrainz.album(id, { signal }),
+    ...consultaDoAlbum(musicbrainz, id, conhecido ? 'baixa' : 'alta'),
+    enabled: pronto,
   })
-  const album = consulta.data?.dado
+  const lido = consulta.data?.dado
+  const album = lido ?? conhecido ?? undefined
   const naoExiste =
     consulta.error instanceof ErroApi && consulta.error.status === 404
   useTituloDaPagina(naoExiste ? 'Álbum não encontrado' : album?.title)
+  const jornada = useJornadaDoDisco(
+    id,
+    album && (album['artist-credit'] ?? []).map((c) => c.artist.id),
+  )
   const registro = useRegistro()
+  // O diálogo de escuta abre pela situação da faixa e pelo registro abaixo.
+  const [aberta, setAberta] = useState<EscutaAberta>()
 
   // O retrato guardado com cada registro segue o MusicBrainz de agora. Num
   // disco de vários artistas, ele pode ter vindo da página de outro deles, e
   // só abrir o disco não pode mudar em qual média a nota entra.
   useEffect(() => {
-    if (album?.['artist-credit']?.length !== 1) return
-    registro.atualizarRetratos([retratoDoAlbum(id, album)]).catch(() => {})
-  }, [registro, id, album])
+    if (lido?.['artist-credit']?.length !== 1) return
+    registro.atualizarRetratos([retratoDoAlbum(id, lido)]).catch(() => {})
+  }, [registro, id, lido])
 
   if (naoExiste)
     return (
@@ -71,27 +91,55 @@ function PaginaDoAlbum({ id }: { id: string }) {
       </div>
     )
 
-  if (consulta.error instanceof ErroApi)
+  // Com o disco já na tela, a falha fica com as faixas, que dizem o que houve
+  // e tentam de novo; trocar a página perderia uma resenha pela metade.
+  if (consulta.error instanceof ErroApi && !album)
     return (
-      <div className="conteudo pt-12 max-[760px]:pt-8">
-        <AvisoErro
-          erro={consulta.error}
-          temDado={false}
-          aoTentarDeNovo={() => void consulta.refetch()}
-        />
-      </div>
+      <TelaSemResposta
+        erro={consulta.error}
+        aoTentarDeNovo={() => void consulta.refetch()}
+      />
     )
 
   return (
     <>
-      <CabecalhoDoAlbum id={id} album={album} />
+      <CabecalhoDoAlbum
+        id={id}
+        album={album}
+        jornada={jornada}
+        pronto={pronto}
+        aoAbrirEscuta={setAberta}
+      />
+      {!album && <EsqueletoDoRegistro />}
       {album && (
         <RegistroDoAlbum
           retrato={retratoDoAlbum(id, album)}
           data={album['first-release-date']}
+          jornada={jornada}
+          aberta={aberta}
+          setAberta={setAberta}
         />
       )}
     </>
+  )
+}
+
+/** Sua escuta e as faixas, enquanto nem o título se sabe. */
+function EsqueletoDoRegistro() {
+  return (
+    <div className="conteudo grid grid-cols-[minmax(0,1fr)_minmax(320px,400px)] gap-x-10 gap-y-12 pt-8 max-[1180px]:grid-cols-[minmax(0,1fr)] max-[760px]:pt-6">
+      <div aria-hidden="true" className="grid content-start gap-4">
+        <Esqueleto className="mb-4 h-5 w-48" />
+        <Esqueleto className="h-5 w-24" />
+        <Esqueleto className="h-9 w-60" />
+        <Esqueleto className="h-3.5 w-4/5 max-w-[26rem]" />
+        <Esqueleto className="h-11 w-44" />
+      </div>
+      <EscolhendoODisco
+        texto="Carregando o disco…"
+        className="content-start pt-6"
+      />
+    </div>
   )
 }
 
@@ -100,7 +148,8 @@ function resumoDoAlbum(album: AlbumMB, exibida?: OpcaoDeEdicao | null) {
   const data = album['first-release-date']
   const faixas = exibida ? contarFaixas(exibida.edicao) : null
   return [
-    nomeDoTipo(tipoDeLancamento(album)),
+    // Sem o MusicBrainz, nem sempre se sabe o tipo.
+    album['primary-type'] !== undefined && nomeDoTipo(tipoDeLancamento(album)),
     // Só com o ano, o número grande ao lado já diz tudo.
     data && data.length > 4 && `lançado em ${formatarData(data)}`,
     faixas !== null && (faixas === 1 ? '1 faixa' : `${faixas} faixas`),
@@ -109,11 +158,29 @@ function resumoDoAlbum(album: AlbumMB, exibida?: OpcaoDeEdicao | null) {
     .join(' · ')
 }
 
+/** Acima disto, o título passa ao display compacto, para caber na faixa. */
+const TITULO_LONGO = 24
+
 /** Cabeçalho em faixa do DESIGN.md: Voltar, a capa, o título e a edição. */
-function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
+function CabecalhoDoAlbum({
+  id,
+  album,
+  jornada,
+  pronto,
+  aoAbrirEscuta,
+}: {
+  id: string
+  album?: AlbumMB
+  jornada: JornadaLida | null | undefined
+  /** Já se leu o que a Discoteca sabe do disco. */
+  pronto: boolean
+  aoAbrirEscuta: (escuta: EscutaAberta) => void
+}) {
   const creditos = album?.['artist-credit'] ?? []
-  const artista = creditos[0]?.artist
-  const jornada = useJornada(artista?.id ?? '')
+  // A tela de cima é a do artista da jornada à vista (decisão 0056).
+  const artista = jornada
+    ? { id: jornada.artistaId, name: jornada.nome }
+    : creditos[0]?.artist
   const [parametros] = useSearchParams()
   const pedida = parametros.get('edicao')
   const disco = album && {
@@ -122,21 +189,36 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
     data: album['first-release-date'],
   }
   const ano = anoDe(disco?.data)
-  const { lido } = useEdicaoDoAlbum({ id, data: disco?.data }, pedida)
+  const { lido } = useEdicaoDoAlbum({ id, data: disco?.data }, pedida, pronto)
+  // No celular, a edição e o link ficam atrás do "···" (decisão 0052). Já
+  // vêm abertos quando importam: outra edição na tela, ou nenhum link.
+  const [mostrar, setMostrar] = useState<boolean>()
+  const mostrarEdicao = mostrar === true
+  // Aberto uma vez, só o usuário fecha: guardar um link ou voltar à original
+  // não pode tirar o campo de baixo do dedo dele.
+  if (
+    mostrar === undefined &&
+    lido &&
+    (lido.exibida !== lido.original || !lido.escolha)
+  )
+    setMostrar(true)
 
   return (
     <section
       aria-labelledby="album-titulo"
       aria-busy={!album}
-      className="faixa"
+      // A jornada do artista completa pinta a faixa de mostarda (decisão 0041).
+      className={
+        jornada && jornada.proximo === null ? 'faixa-completa' : 'faixa'
+      }
     >
       <div
-        className={`conteudo grid items-start gap-x-12 gap-y-5 pt-4 pb-9 ${jornada ? 'grid-cols-[240px_minmax(0,1fr)_260px]' : 'grid-cols-[240px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-cols-[96px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:pb-6 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
+        className={`conteudo grid grid-rows-[auto_auto_1fr] items-start gap-x-12 gap-y-5 pt-4 pb-9 ${jornada ? 'grid-cols-[300px_minmax(0,1fr)_260px]' : 'grid-cols-[300px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[240px_minmax(0,1fr)] max-[760px]:grid-rows-none max-[760px]:grid-cols-[clamp(120px,34vw,160px)_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:pb-6 max-[340px]:grid-cols-[96px_minmax(0,1fr)]`}
       >
-        <div className="col-span-full">
+        <div className="min-w-0 max-[760px]:col-span-full max-[760px]:flex max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-3">
           <Voltar
             acima={
-              album
+              album && jornada !== undefined
                 ? artista && {
                     para: `/artista/${artista.id}`,
                     nome: artista.name,
@@ -144,8 +226,20 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
                 : null
             }
           />
+          {lido && (
+            <button
+              type="button"
+              aria-expanded={mostrarEdicao}
+              aria-controls="album-edicao album-link"
+              aria-label="Edição e link do Spotify"
+              onClick={() => setMostrar(!mostrarEdicao)}
+              className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[760px]:hidden ${mostrarEdicao ? 'bg-superficie' : ''}`}
+            >
+              <IconeReticencias />
+            </button>
+          )}
         </div>
-        <div className="row-span-2 max-[760px]:row-span-1">
+        <div className="col-start-1 row-span-2 row-start-2 max-[760px]:row-span-1">
           {album && (
             <Capa
               titulo={album.title}
@@ -156,18 +250,29 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
             />
           )}
           {!album && (
-            <div className="aspect-square w-full rounded-[2px] bg-superficie" />
+            <Esqueleto className="aspect-square w-full rounded-[2px]" />
           )}
         </div>
-        <div className="min-w-0">
-          {album && <MarcasDoAlbum retrato={retratoDoAlbum(id, album)} />}
+        <div className="col-start-2 row-start-2 min-w-0">
           <h1
             id="album-titulo"
             tabIndex={-1}
-            className={`tipo-display break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
+            className={`${!album || album.title.length > TITULO_LONGO ? 'tipo-display-compacto' : 'tipo-display'} -mt-[0.03em] -ml-[0.03em] break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
           >
-            {album?.title ?? 'Carregando…'}
+            {album?.title ?? (
+              <>
+                <span className="sr-only">Carregando…</span>
+                <Esqueleto className="h-[0.9em] w-4/5 max-w-[7em]" />
+              </>
+            )}
           </h1>
+          {!album && (
+            <>
+              <Esqueleto className="mt-4 h-5 w-32" />
+              <Esqueleto className="mt-4 h-9 w-20" />
+              <Esqueleto className="mt-3 h-4 w-3/5 max-w-64" />
+            </>
+          )}
           {album && (
             <p className="mt-3 tipo-titulo">
               {/* Cada artista do crédito leva à página dele. */}
@@ -196,8 +301,18 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
             </p>
           )}
         </div>
+        {album && (
+          <MarcasDoAlbum
+            retrato={retratoDoAlbum(id, album)}
+            aoAbrirEscuta={aoAbrirEscuta}
+          />
+        )}
         {album && disco && (
-          <EdicaoEOuvir disco={disco} retrato={retratoDoAlbum(id, album)} />
+          <EdicaoEOuvir
+            disco={disco}
+            retrato={retratoDoAlbum(id, album)}
+            mostrarEdicao={mostrarEdicao}
+          />
         )}
         {jornada && <JornadaDoAlbum jornada={jornada} albumId={id} />}
       </div>
@@ -205,15 +320,24 @@ function CabecalhoDoAlbum({ id, album }: { id: string; album?: AlbumMB }) {
   )
 }
 
-/** O ♥ e a marca da situação, no alto do texto, na linha da capa. */
-function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
+/**
+ * O ♥ e a situação: na linha do Voltar; no celular, embaixo do título. Vêm
+ * depois dele no documento, que é a ordem do celular.
+ */
+function MarcasDoAlbum({
+  retrato,
+  aoAbrirEscuta,
+}: {
+  retrato: RetratoDeAlbum
+  aoAbrirEscuta: (escuta: EscutaAberta) => void
+}) {
   const { albumId, titulo } = retrato
   const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
-  const { favoritar } = useAcoesDoDisco()
-  const situacao = doUsuario?.situacao
+  const { favoritar, guardarSituacao } = useAcoesDoDisco()
+  const ultima = doUsuario?.escutas[0]
   const favorito = doUsuario?.favorito === true
   return (
-    <div className="mb-4 flex h-10 items-center gap-2 max-[760px]:mb-3">
+    <div className="col-start-2 row-start-1 flex h-10 items-center gap-2 max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:row-start-auto">
       {doUsuario && (
         <>
           <button
@@ -225,13 +349,22 @@ function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
           >
             <IconeCoracao marcado={favorito} />
           </button>
-          {/* Sem contorno: quem muda a situação são os botões abaixo da faixa. */}
-          <p
-            className={`inline-flex h-10 items-center gap-2 px-2 text-[15px] font-semibold whitespace-nowrap ${situacao ? '' : 'text-tinta-suave'}`}
-          >
-            <MarcaDaSituacao situacao={situacao} />
-            {situacao ? NOMES_DAS_SITUACOES[situacao] : 'Sem situação'}
-          </p>
+          <MenuDeSituacao
+            naFaixa
+            titulo={titulo}
+            situacao={doUsuario.situacao}
+            aoGuardar={(situacao) => void guardarSituacao(retrato, situacao)}
+            aoRegistrar={() =>
+              aoAbrirEscuta({
+                modo: ultima ? 'reescuta' : 'registrar',
+                retrato,
+              })
+            }
+            aoEditarUltima={() =>
+              ultima &&
+              aoAbrirEscuta({ modo: 'editar', retrato, escuta: ultima })
+            }
+          />
         </>
       )}
     </div>
@@ -242,10 +375,17 @@ function MarcasDoAlbum({ retrato }: { retrato: RetratoDeAlbum }) {
 function EdicaoEOuvir({
   disco,
   retrato,
+  mostrarEdicao,
 }: {
   disco: { id: string; titulo: string; data?: string | null }
   retrato: RetratoDeAlbum
+  /** No celular; em telas maiores, a edição está sempre à mostra. */
+  mostrarEdicao: boolean
 }) {
+  const noCelular = mostrarEdicao ? '' : 'max-[760px]:hidden'
+  // Um amarelo por vez (decisão 0052): ouvindo, o de Registrar escuta;
+  // depois, o do próximo disco.
+  const situacao = useRegistroDosDiscos([disco.id])?.get(disco.id)?.situacao
   const [parametros, mudarParametros] = useSearchParams()
   const pedida = parametros.get('edicao')
   const { consulta, lido } = useEdicaoDoAlbum(disco, pedida)
@@ -275,36 +415,41 @@ function EdicaoEOuvir({
   }
 
   return (
-    <div className="col-start-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 max-[760px]:col-span-full max-[760px]:col-start-1">
+    <div className="col-start-2 row-start-3 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:row-start-auto">
       <div className="flex flex-wrap items-center gap-3">
         {!consulta.error && (
-          <EdicaoExibida
-            seletor={lido?.seletor}
-            original={lido?.original}
-            exibida={exibida}
-            semLink={lido?.semLink}
-            aoEscolher={(opcao) => void escolher(opcao)}
-          />
+          <div id="album-edicao" className={`contents ${noCelular}`}>
+            <EdicaoExibida
+              seletor={lido?.seletor}
+              original={lido?.original}
+              exibida={exibida}
+              semLink={lido?.semLink}
+              aoEscolher={(opcao) => void escolher(opcao)}
+            />
+          </div>
         )}
         <OuvirNoSpotify
           disco={disco}
           noAlbum={{ pedida }}
+          secundario={situacao === 'ouvindo' || situacao === 'ouvido'}
           className="max-[760px]:w-full"
         />
       </div>
       {exibida && (
-        <LinkDoSpotify
-          // Outra edição, outro link: o campo aberto fecha.
-          key={exibida.edicao.id}
-          titulo={disco.titulo}
-          edicao={{
-            albumId: disco.id,
-            edicaoId: exibida.edicao.id,
-            equivalentes: exibida.equivalentes,
-          }}
-          temLink={Boolean(lido.escolha)}
-          colado={Boolean(lido.colado)}
-        />
+        <div id="album-link" className={noCelular}>
+          <LinkDoSpotify
+            // Outra edição, outro link: o campo aberto fecha.
+            key={exibida.edicao.id}
+            titulo={disco.titulo}
+            edicao={{
+              albumId: disco.id,
+              edicaoId: exibida.edicao.id,
+              equivalentes: exibida.equivalentes,
+            }}
+            temLink={Boolean(lido.escolha)}
+            colado={Boolean(lido.colado)}
+          />
+        </div>
       )}
     </div>
   )

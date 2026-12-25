@@ -41,11 +41,11 @@ afterEach(async () => {
   await banco.delete()
 })
 
-describe('BancoDoUsuario, versão 5', () => {
-  it('tem as 11 tabelas da fase-1.md, os rankings da Fase 4, as trilhas da Fase 5 e os seguidos da Fase 6, e o espelho da Fase 8 fora do backup', async () => {
+describe('BancoDoUsuario, versão 7', () => {
+  it('tem as 11 tabelas da fase-1.md, os rankings da Fase 4, as trilhas da Fase 5 e os seguidos da Fase 6, e as anotações das faixas, e o espelho da Fase 8 e as faixas do Spotify da Fase 10 fora do backup', async () => {
     await banco.open()
 
-    expect(banco.verno).toBe(5)
+    expect(banco.verno).toBe(7)
     const chaves = Object.fromEntries(
       banco.tables.map((t) => [t.name, t.schema.primKey.keyPath]),
     )
@@ -64,12 +64,16 @@ describe('BancoDoUsuario, versão 5', () => {
       rankings: 'artistaId',
       trilhas: 'trilhaId',
       seguidos: 'artistaId',
+      anotacoes: 'gravacaoId',
       espelho: 'id',
+      faixasSpotify: 'gravacaoId',
     })
-    expect([...TABELAS, 'espelho'].sort()).toEqual(Object.keys(chaves).sort())
+    expect([...TABELAS, 'espelho', 'faixasSpotify'].sort()).toEqual(
+      Object.keys(chaves).sort(),
+    )
   })
 
-  it('um banco da versão 1 sobe para a 5 sem perder as escutas', async () => {
+  it('um banco da versão 1 sobe para a 7 sem perder as escutas', async () => {
     const nome = `teste-migracao-${crypto.randomUUID()}`
     const antigo = new Dexie(nome)
     antigo.version(1).stores({ escutas: 'id, albumId, data' })
@@ -88,7 +92,29 @@ describe('BancoDoUsuario, versão 5', () => {
     expect(await novo.trilhas.count()).toBe(0)
     expect(await novo.seguidos.count()).toBe(0)
     expect(await novo.espelho.count()).toBe(0)
-    expect(novo.verno).toBe(5)
+    expect(await novo.faixasSpotify.count()).toBe(0)
+    expect(await novo.anotacoes.count()).toBe(0)
+    expect(novo.verno).toBe(7)
+    await novo.delete()
+  })
+
+  it('da versão 6 para a 7, a sincronização recebe tudo de novo', async () => {
+    const nome = `teste-migracao-${crypto.randomUUID()}`
+    const antigo = new Dexie(nome)
+    antigo.version(6).stores({ configuracoes: 'chave' })
+    await antigo.table('configuracoes').bulkAdd([
+      {
+        chave: 'sincronizacao',
+        valor: { conta: 'c1', recebidoAte: AGORA },
+      },
+      { chave: 'boasVindas', valor: true },
+    ])
+    antigo.close()
+    const novo = new BancoDoUsuario(nome)
+    expect(await novo.configuracoes.toArray()).toEqual([
+      { chave: 'boasVindas', valor: true },
+      { chave: 'sincronizacao', valor: { conta: 'c1' } },
+    ])
     await novo.delete()
   })
 

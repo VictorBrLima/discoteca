@@ -8,6 +8,7 @@ import type { Nota, RetratoDeAlbum } from '../dados/banco'
 import { textoDaFalha, type DadosDaEscuta } from '../dados/registro'
 import { LIMITE_DA_RESENHA, diaValido, textoDaNota } from '../dominio/registro'
 import { EstrelasInterativas } from './Estrelas'
+import { LINK } from './estilos'
 
 export type ModoDoDialogo = 'registrar' | 'reescuta' | 'editar'
 
@@ -26,6 +27,7 @@ export function DialogoDeEscuta({
   modo,
   retrato,
   inicial,
+  podeSemDia = false,
   hoje,
   aoSalvar,
   aoExcluir,
@@ -34,7 +36,9 @@ export function DialogoDeEscuta({
   modo: ModoDoDialogo
   retrato: RetratoDeAlbum
   /** Na edição, a escuta como está. */
-  inicial?: { data: string; nota?: Nota; resenha?: string }
+  inicial?: { data?: string; nota?: Nota; resenha?: string }
+  /** Oferece "Já conhecia, não sei o dia": só a primeira escuta do disco. */
+  podeSemDia?: boolean
   /** AAAA-MM-DD; o dia padrão e o limite da data. */
   hoje: string
   /** Pode recusar com uma mensagem, que o diálogo mostra. */
@@ -47,6 +51,12 @@ export function DialogoDeEscuta({
   const dialogo = useRef<HTMLDialogElement>(null)
   const id = useId()
   const [data, setData] = useState(inicial?.data ?? hoje)
+  // Já conhecia o disco e não sabe o dia (decisão 0051).
+  // Quase sempre é hoje: a data só vira campo quando se quer outro dia. Na
+  // edição, trocar o dia é um motivo comum para abrir, e o campo já vem.
+  const [trocandoODia, setTrocandoODia] = useState(modo === 'editar')
+  const campoDoDia = useRef<HTMLInputElement>(null)
+  const [semDia, setSemDia] = useState(!!inicial && !inicial.data)
   const [nota, setNota] = useState<Nota | undefined>(inicial?.nota)
   const [resenha, setResenha] = useState(inicial?.resenha ?? '')
   const [erro, setErro] = useState<string>()
@@ -56,8 +66,20 @@ export function DialogoDeEscuta({
   // Montado = aberto: quem usa o diálogo o monta quando precisa dele.
   useEffect(() => {
     const elemento = dialogo.current
-    if (elemento && !elemento.open) elemento.showModal()
-  }, [])
+    if (!elemento || elemento.open) return
+    elemento.showModal()
+    // A nota é o que se veio dar; na edição, o foco fica no primeiro campo.
+    if (modo !== 'editar')
+      elemento.querySelector<HTMLElement>('[role="slider"]')?.focus()
+  }, [modo])
+
+  // Só o Trocar leva o foco ao campo, que entra no lugar dele.
+  const tocouEmTrocar = useRef(false)
+  useEffect(() => {
+    if (!trocandoODia || !tocouEmTrocar.current) return
+    tocouEmTrocar.current = false
+    campoDoDia.current?.focus()
+  }, [trocandoODia])
 
   /** Roda a ação; a mensagem de uma recusa fica no diálogo, que não fecha. */
   async function executar(acao: () => Promise<void>) {
@@ -77,8 +99,7 @@ export function DialogoDeEscuta({
 
   function salvar(evento: FormEvent) {
     evento.preventDefault()
-    if (!data) return setErro('Escolha o dia em que você ouviu.')
-    if (!diaValido(data, hoje))
+    if (!semDia && !diaValido(data, hoje))
       return setErro(
         diaValido(data, '9999-12-31')
           ? 'A data da escuta não pode ser no futuro.'
@@ -89,7 +110,7 @@ export function DialogoDeEscuta({
     const texto = resenha.trim()
     void executar(() =>
       aoSalvar({
-        data,
+        ...(semDia ? {} : { data }),
         ...(nota === undefined ? {} : { nota }),
         ...(texto ? { resenha: texto } : {}),
       }),
@@ -121,18 +142,55 @@ export function DialogoDeEscuta({
 
         <div className="mt-5 grid gap-5">
           <div className="grid gap-1.5">
-            <label htmlFor={`${id}-data`} className="font-semibold">
-              Quando você ouviu
-            </label>
-            <input
-              id={`${id}-data`}
-              type="date"
-              value={data}
-              max={hoje}
-              required
-              onChange={(e) => setData(e.target.value)}
-              className={`${CAMPO} h-10 w-fit tabular-nums`}
-            />
+            {trocandoODia ? (
+              <>
+                <label htmlFor={`${id}-data`} className="font-semibold">
+                  Quando você ouviu
+                </label>
+                <input
+                  ref={campoDoDia}
+                  id={`${id}-data`}
+                  type="date"
+                  value={semDia ? '' : data}
+                  max={hoje}
+                  required={!semDia}
+                  disabled={semDia}
+                  onChange={(e) => setData(e.target.value)}
+                  className={`${CAMPO} h-10 w-fit tabular-nums disabled:opacity-60`}
+                />
+              </>
+            ) : (
+              <p className="flex flex-wrap items-center gap-x-3">
+                <span className="font-semibold">Quando você ouviu</span>
+                <span className={semDia ? 'text-tinta-suave' : ''}>
+                  {semDia ? 'Dia não marcado' : 'Hoje'}
+                </span>
+                {!semDia && (
+                  <button
+                    type="button"
+                    aria-label="Trocar o dia"
+                    onClick={() => {
+                      tocouEmTrocar.current = true
+                      setTrocandoODia(true)
+                    }}
+                    className={`${LINK} min-h-11 font-semibold`}
+                  >
+                    Trocar
+                  </button>
+                )}
+              </p>
+            )}
+            {podeSemDia && (
+              <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={semDia}
+                  onChange={(e) => setSemDia(e.target.checked)}
+                  className="size-[18px] flex-none"
+                />
+                Já conhecia, não sei o dia
+              </label>
+            )}
           </div>
 
           <div className="grid gap-1.5">

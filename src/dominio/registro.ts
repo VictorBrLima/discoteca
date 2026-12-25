@@ -49,14 +49,19 @@ export function situacaoDoAlbum(
   return quantasEscutas > 0 ? 'ouvido' : guardada
 }
 
-/** 0 a 5 em passos de 0,5: os 11 valores das meias estrelas. */
+/** 0,5 a 5 em passos de 0,5: as dez notas que se podem dar (decisão 0045). */
 export function notaValida(nota: unknown): nota is Nota {
   return (
     typeof nota === 'number' &&
-    nota >= 0 &&
+    nota >= 0.5 &&
     nota <= 5 &&
     Number.isInteger(nota * 2)
   )
+}
+
+/** A nota que pode estar guardada: as de hoje e o 0 de antes da 0045. */
+export function notaGuardadaValida(nota: unknown): nota is Nota {
+  return nota === 0 || notaValida(nota)
 }
 
 /** O dia de hoje no fuso do aparelho, AAAA-MM-DD. */
@@ -85,8 +90,29 @@ export function resenhaValida(resenha: string): boolean {
   return [...resenha].length <= LIMITE_DA_RESENHA
 }
 
-/** O dia e a criação: comparam como texto na mesma ordem do tempo. */
-export const momentoDaEscuta = (e: Escuta): string => `${e.data} ${e.criadoEm}`
+/** Limite da anotação de cada faixa, em caracteres (decisão 0047). */
+export const LIMITE_DA_ANOTACAO = 2000
+
+export function anotacaoValida(texto: string): boolean {
+  return [...texto].length <= LIMITE_DA_ANOTACAO
+}
+
+/** Uma escuta de um dia certo. */
+export type EscutaComData = Escuta & { data: string }
+
+/**
+ * As escutas que têm dia: as do Diário, dos números e da Retrospectiva. As
+ * sem data são de discos que o usuário já conhecia (decisão 0051).
+ */
+export const comData = (escutas: readonly Escuta[]): EscutaComData[] =>
+  escutas.filter((e): e is EscutaComData => e.data !== undefined)
+
+/**
+ * O dia e a criação: comparam como texto na mesma ordem do tempo. Sem data, a
+ * escuta fica antes de todas as que têm dia.
+ */
+export const momentoDaEscuta = (e: Escuta): string =>
+  `${e.data ?? ''} ${e.criadoEm}`
 
 /** Do mais novo ao mais antigo, para datas e instantes em texto. */
 export const maisNovoPrimeiro = (a: string, b: string): number =>
@@ -129,6 +155,14 @@ export function notaMedia(notas: readonly Nota[]): number | null {
 /** A nota escrita com vírgula decimal (DESIGN.md, The Comma Rule): "3,5". */
 export function textoDaNota(nota: number): string {
   return nota.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+}
+
+/** Uma média, sempre com uma casa: "4,0". */
+export function textoDaMedia(media: number): string {
+  return media.toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
 }
 
 /** "3,5 de 5 estrelas", "0 de 5 estrelas" ou "Sem nota": o nome das estrelas. */

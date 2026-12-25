@@ -1,9 +1,10 @@
 // A jornada do artista (F1-8, decisão 0021): começar, o disco da vez, o fim,
 // a troca de modo e parar. A Visão geral mostra o resumo; a aba, o resto.
 
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
@@ -13,13 +14,18 @@ import {
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
 import { useJornada, type JornadaLida } from '../../dados/consultasDaJornada'
+import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe } from '../../dominio/datas'
 import type { DiscoDoArtista } from '../../dominio/discografia'
-import { totaisDosModos, type DiscoDaDiscografia } from '../../dominio/jornada'
+import {
+  discosDoModo,
+  totaisDosModos,
+  type DiscoDaDiscografia,
+} from '../../dominio/jornada'
 import { hojeLocal, retratoDoDisco } from '../../dominio/registro'
 import type { Modo } from '../../dominio/tipos'
-import { enderecoDaAba } from './abas'
+import { DialogoDosConhecidos } from './DialogoDosConhecidos'
 import { EscolhaDoModo } from './EscolhaDoModo'
 import { LinhaDoTempo } from './LinhaDoTempo'
 import { PrimeirasImpressoes } from './PrimeirasImpressoes'
@@ -37,6 +43,8 @@ const PRIMARIO =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover'
 const SECUNDARIO =
   'inline-flex min-h-11 items-center justify-center rounded-md border border-contorno px-4 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie'
+const LINK_DE_ACAO =
+  'min-h-11 font-semibold underline decoration-contorno decoration-1 underline-offset-4 hover:decoration-destaque'
 
 type RefDoTitulo = RefObject<HTMLHeadingElement | null>
 
@@ -74,94 +82,73 @@ function metaDoDisco(disco: DiscoDaDiscografia, jornada: JornadaLida): string {
   return [ano, textoDoProgresso(jornada)].filter((p) => p !== null).join(' · ')
 }
 
-/** Na Visão geral: o convite, o disco da vez ou o fim (histórias 18 e 19). */
+/**
+ * Na Visão geral, só o convite (história 18): começada, a jornada está na
+ * faixa, logo acima, e o disco da vez, marcado na grade (decisão 0053).
+ */
 export function JornadaNaVisaoGeral({ mbid, nome }: Props) {
   const jornada = useJornada(mbid)
-  const titulo = useFocoNaTroca(jornada)
+  const titulo = useRef<HTMLHeadingElement>(null)
   const { data } = useDiscografia(mbid)
+  const convidou = useRef(false)
 
-  if (jornada === undefined) return null
-  if (jornada === null)
-    // Sem a discografia, a grade logo abaixo já diz que está carregando, que
-    // falhou ou que não há discos.
-    return data && data.discos.length > 0 && nome !== undefined ? (
-      <ComecarJornada
-        mbid={mbid}
-        nome={nome}
-        discos={data.discos}
-        titulo={titulo}
-      />
-    ) : null
+  // O convite some com o botão tocado: o foco vai ao nome do artista, no alto,
+  // onde a jornada acabou de aparecer.
+  useEffect(() => {
+    if (jornada === undefined) return
+    if (jornada && convidou.current)
+      document.getElementById('artista-titulo')?.focus()
+    convidou.current = jornada === null
+  }, [jornada])
 
-  const { proximo } = jornada
-  const paraAAba = (
-    <Link to={enderecoDaAba(mbid, 'jornada')} replace className={PRIMARIO}>
-      Ir para a jornada
-    </Link>
-  )
-  if (!proximo)
-    return (
-      <section aria-labelledby="jornada-titulo">
-        <TituloDaJornada titulo={titulo}>Jornada completa</TituloDaJornada>
-        <p className="mt-2 mb-4 text-tinta-suave">{textoDoFim(jornada)}</p>
-        {paraAAba}
-      </section>
-    )
-  return (
-    <section
-      aria-labelledby="jornada-titulo"
-      className="grid grid-cols-[132px_minmax(0,1fr)_auto] items-center gap-6 rounded-md border border-sulco-atual p-6 max-[760px]:grid-cols-[88px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:p-4"
-    >
-      <Capa
-        key={proximo.id}
-        titulo={proximo.titulo}
-        releaseGroup={proximo.id}
-        className="w-full"
-      />
-      <div className="min-w-0">
-        <TituloDaJornada titulo={titulo}>{proximo.titulo}</TituloDaJornada>
-        <p className="mt-2 text-tinta-suave tabular-nums">
-          {metaDoDisco(proximo, jornada)}
-        </p>
-      </div>
-      <div className="flex flex-col gap-2 max-[760px]:col-span-full max-[760px]:flex-row max-[760px]:flex-wrap">
-        {paraAAba}
-        <Link to={`/album/${proximo.id}`} className={SECUNDARIO}>
-          Abrir disco
-        </Link>
-      </div>
-    </section>
-  )
+  if (jornada !== null) return null
+  // Sem a discografia, a grade logo abaixo já diz que está carregando, que
+  // falhou ou que não há discos.
+  return data && data.discos.length > 0 && nome !== undefined ? (
+    <ComecarJornada
+      mbid={mbid}
+      nome={nome}
+      discos={data.discos}
+      titulo={titulo}
+    />
+  ) : null
 }
 
 /** A aba Jornada. */
 export function Jornada({ mbid, nome }: Props) {
   const jornada = useJornada(mbid)
   const titulo = useFocoNaTroca(jornada)
-  const tituloDoModo = useRef<HTMLHeadingElement>(null)
 
   if (jornada === undefined) return null
   if (jornada !== null)
     return (
-      <div className="flex max-w-[64rem] flex-col gap-12">
-        {jornada.proximo ? (
-          <DiscoDaVez
-            jornada={jornada}
-            disco={jornada.proximo}
-            titulo={titulo}
-          />
-        ) : (
-          <JornadaCompleta jornada={jornada} titulo={titulo} />
-        )}
-        {/* Servem para provar o estilo; no fim da jornada, já foi provado. */}
-        {jornada.proximo && <PrimeirasImpressoes mbid={mbid} />}
-        <LinhaDoTempo
-          jornada={jornada}
-          aoPular={() => tituloDoModo.current?.focus()}
-        />
-        <ModoDaJornada jornada={jornada} titulo={tituloDoModo} />
+      // O disco da vez, a linha do tempo e, antes da primeira escuta, as
+      // Primeiras impressões; o modo em uma linha (decisão 0052).
+      <div className="flex min-w-0 flex-col gap-12">
+        <div className="flex flex-col gap-3">
+          {jornada.proximo ? (
+            <DiscoDaVez
+              jornada={jornada}
+              disco={jornada.proximo}
+              titulo={titulo}
+            />
+          ) : (
+            <JornadaCompleta jornada={jornada} titulo={titulo} />
+          )}
+          <ModoDaJornada jornada={jornada} />
+        </div>
+        {/* Completa, abre com o que ela rendeu; o próximo modo vem no fim. */}
         {!jornada.proximo && jornada.ouvidos > 0 && (
           <VoceCompletou jornada={jornada} />
+        )}
+        <LinhaDoTempo
+          jornada={jornada}
+          acao={jornada.proximo && <JaConheco jornada={jornada} />}
+        />
+        {!jornada.proximo && <ProximoModo jornada={jornada} />}
+        {/* Servem para provar o estilo: ouvido um disco, já foi provado. */}
+        {jornada.proximo && jornada.ouvidos === 0 && (
+          <PrimeirasImpressoes mbid={mbid} />
         )}
       </div>
     )
@@ -188,9 +175,7 @@ function SemJornada({ mbid, nome, titulo }: Props & { titulo: RefDoTitulo }) {
     return (
       <section aria-labelledby="jornada-titulo">
         <TituloDaJornada titulo={titulo}>Comece a jornada</TituloDaJornada>
-        <p role="status" className="mt-2 text-tinta-suave">
-          Carregando os discos…
-        </p>
+        <EscolhendoODisco texto="Carregando os discos…" className="py-10" />
       </section>
     )
   if (consulta.data.discos.length === 0)
@@ -247,10 +232,16 @@ function ComecarJornada({
   const padrao = MODOS.find((m) => totais[m.modo] > 0)?.modo
   const [escolhido, setEscolhido] = useState<Modo>()
   const modo = escolhido ?? padrao
+  const doModo = modo ? discosDoModo(discos, modo, hoje) : []
+  const doUsuario = useRegistroDosDiscos(doModo.map((d) => d.id))
+  const [marcando, setMarcando] = useState(false)
   if (!modo) return null
+  const naoOuvidos = doModo.filter(
+    (d) => doUsuario?.get(d.id)?.situacao !== 'ouvido',
+  )
 
   function comecar(noModo: Modo) {
-    registro
+    return registro
       .comecarJornada({
         artistaId: mbid,
         nome,
@@ -274,14 +265,61 @@ function ComecarJornada({
         totais={totais}
         aoEscolher={setEscolhido}
       />
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={() => void comecar(modo)}
+          className={PRIMARIO}
+        >
+          Começar jornada
+        </button>
+        {doUsuario && naoOuvidos.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setMarcando(true)}
+            className={SECUNDARIO}
+          >
+            Já conheço alguns
+          </button>
+        )}
+      </div>
+      {marcando && (
+        <DialogoDosConhecidos
+          artistaId={mbid}
+          nome={nome}
+          discos={naoOuvidos}
+          confirmar="Marcar e começar"
+          aoMarcar={() => comecar(modo)}
+          aoFechar={() => setMarcando(false)}
+        />
+      )}
+    </section>
+  )
+}
+
+/** Com a jornada em curso, os discos que o usuário já conhecia. */
+function JaConheco({ jornada }: { jornada: JornadaLida }) {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <>
       <button
         type="button"
-        onClick={() => comecar(modo)}
-        className={`mt-5 ${PRIMARIO}`}
+        onClick={() => setAberto(true)}
+        className={SECUNDARIO}
       >
-        Começar jornada
+        Já conheço alguns
       </button>
-    </section>
+      {aberto && (
+        <DialogoDosConhecidos
+          artistaId={jornada.artistaId}
+          nome={jornada.nome}
+          discos={jornada.contados.filter(
+            (_, i) => jornada.estados[i] !== 'ouvido',
+          )}
+          aoFechar={() => setAberto(false)}
+        />
+      )}
+    </>
   )
 }
 
@@ -371,38 +409,50 @@ function JornadaCompleta({
   jornada: JornadaLida
   titulo: RefDoTitulo
 }) {
+  return (
+    <section aria-labelledby="jornada-titulo">
+      <TituloDaJornada titulo={titulo}>Jornada completa</TituloDaJornada>
+      <p className="mt-2 text-tinta-suave">{textoDoFim(jornada)}</p>
+    </section>
+  )
+}
+
+function ProximoModo({ jornada }: { jornada: JornadaLida }) {
   const trocar = useTrocaDeModo(jornada)
   // O próximo modo maior com disco a mais; os modos crescem nesta ordem.
   const atual = MODOS.findIndex((m) => m.modo === jornada.modo)
   const maior = MODOS.slice(atual + 1).find(
     (m) => jornada.totais[m.modo] > jornada.total,
   )
+  if (!maior) return null
   return (
-    <section aria-labelledby="jornada-titulo">
-      <TituloDaJornada titulo={titulo}>Jornada completa</TituloDaJornada>
-      <p className="mt-2 text-tinta-suave">{textoDoFim(jornada)}</p>
-      {maior && (
-        <button
-          type="button"
-          onClick={() => void trocar(maior.modo)}
-          className={`mt-5 ${PRIMARIO}`}
-        >
-          Continuar no modo {nomeDoModo(maior.modo)}, com mais{' '}
-          {contarDiscos(jornada.totais[maior.modo] - jornada.total)}
-        </button>
-      )}
+    <section
+      aria-labelledby="proximo-modo-titulo"
+      className="border-t border-linha pt-10"
+    >
+      <h2 id="proximo-modo-titulo" className="tipo-headline">
+        A jornada pode continuar
+      </h2>
+      <p className="mt-2 text-tinta-suave">
+        O modo {nomeDoModo(maior.modo)} tem mais{' '}
+        {contarDiscos(jornada.totais[maior.modo] - jornada.total)}. O que você
+        já ouviu continua contando.
+      </p>
+      <button
+        type="button"
+        onClick={() => void trocar(maior.modo)}
+        className={`mt-5 ${PRIMARIO}`}
+      >
+        Continuar no modo {nomeDoModo(maior.modo)}
+      </button>
     </section>
   )
 }
 
 /** Trocar de modo (história 27) e parar, com Desfazer (decisão 0021). */
-function ModoDaJornada({
-  jornada,
-  titulo,
-}: {
-  jornada: JornadaLida
-  titulo: RefDoTitulo
-}) {
+function ModoDaJornada({ jornada }: { jornada: JornadaLida }) {
+  const id = useId()
+  const [aberto, setAberto] = useState(false)
   const registro = useRegistro()
   const avisar = useAvisar()
   const trocar = useTrocaDeModo(jornada)
@@ -422,28 +472,40 @@ function ModoDaJornada({
   }
 
   return (
-    <section aria-labelledby="modo-titulo" className="max-w-[40rem]">
-      <h2
-        ref={titulo}
-        id="modo-titulo"
-        tabIndex={-1}
-        className="mb-4 tipo-headline outline-none"
-      >
-        Modo da jornada
-      </h2>
-      <EscolhaDoModo
-        legenda="Trocar de modo não apaga o que você já ouviu"
-        modo={jornada.modo}
-        totais={jornada.totais}
-        aoEscolher={(modo) => void trocar(modo)}
-      />
-      <button
-        type="button"
-        onClick={() => void parar()}
-        className={`mt-5 ${SECUNDARIO}`}
-      >
-        Parar jornada
-      </button>
+    <section aria-label="Modo da jornada">
+      <div className="flex flex-wrap items-center gap-x-5">
+        <p className="text-tinta-suave">
+          {nomeDoModo(jornada.modo)}, {contarDiscos(jornada.total)}
+        </p>
+        <button
+          type="button"
+          aria-expanded={aberto}
+          aria-controls={id}
+          aria-label={aberto ? 'Fechar os modos' : 'Trocar o modo'}
+          onClick={() => setAberto((a) => !a)}
+          className={LINK_DE_ACAO}
+        >
+          {aberto ? 'Fechar' : 'Trocar'}
+        </button>
+        <button
+          type="button"
+          onClick={() => void parar()}
+          className={LINK_DE_ACAO}
+        >
+          Parar jornada
+        </button>
+      </div>
+      <div id={id} hidden={!aberto} className="mt-3 max-w-[40rem]">
+        {aberto && (
+          <EscolhaDoModo
+            legenda="Trocar de modo não apaga o que você já ouviu"
+            modo={jornada.modo}
+            totais={jornada.totais}
+            // Fica aberto: com as setas do teclado, cada opção já troca.
+            aoEscolher={(modo) => void trocar(modo)}
+          />
+        )}
+      </div>
     </section>
   )
 }

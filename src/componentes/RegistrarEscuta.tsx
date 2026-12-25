@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import type { Escuta, RetratoDeAlbum } from '../dados/banco'
+import { useRegistroDosDiscos } from '../dados/consultasDoRegistro'
 import { useRegistro } from '../dados/contextoBanco'
 import type { EscutaSalva } from '../dados/registro'
 import { hojeLocal, textoDaNota } from '../dominio/registro'
@@ -31,6 +32,14 @@ export function RegistrarEscuta({
   // O dia de hoje fica fixo enquanto o diálogo está aberto.
   const [hoje] = useState(() => hojeLocal(new Date()))
   const { titulo } = retrato
+  // Uma reescuta tem sempre o dia (decisão 0051). A lista vem da mais recente
+  // para a primeira.
+  const escutas = useRegistroDosDiscos([retrato.albumId])?.get(
+    retrato.albumId,
+  )?.escutas
+  const podeSemDia = escuta
+    ? !escuta.data || escutas?.at(-1)?.id === escuta.id
+    : modo === 'registrar'
   /** O aviso da escuta salva: diz também se Sua nota mudou junto. */
   function avisarSalva(
     id: string,
@@ -51,6 +60,7 @@ export function RegistrarEscuta({
       modo={modo}
       retrato={retrato}
       inicial={escuta}
+      podeSemDia={podeSemDia}
       hoje={hoje}
       aoSalvar={async (dados) => {
         if (escuta) {

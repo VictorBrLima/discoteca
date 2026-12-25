@@ -52,7 +52,7 @@ A Fase 1 entrega a base do hub em 16 entregas, de F1-1 a F1-16 (lista em [Decis�
 
 Ficam para as fases do Roteiro: Perfil (Fase 2); Analytics e retrospectiva anual (Fase 3); abas Participações, Prêmios da carreira e Estudo do artista, ranking da discografia, playlist “Melhores de” e ramificações ao completar um artista (Fase 4); trilhas de gênero (Fase 5); seguir artistas, Por vir, Em alta e Lançamentos por país, Talvez você goste e Saia da caixa (Fase 6; Em alta na semana, os lançamentos dos seus artistas e uma versão simples das recomendações entram na F1-16); app instalável (PWA), funcionamento offline completo e avisos (Fase 7); conta e sincronização entre aparelhos (Fase 8); comunidade, feed e compartilhamento de resenhas e listas (Fase 9); login do Spotify, curtir no Spotify, criar e atualizar playlists (Fase 10).
 
-Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; nota por faixa e aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY; busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
+Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY; busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
 
 ## Histórias de usuário
 
@@ -79,7 +79,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 16. Como ouvinte, quero que a página do artista tenha um cabeçalho com foto, nome, minha nota média e o progresso da jornada, visível em todas as abas, para saber onde estou.
 17. Como ouvinte, quero que a página do artista tenha as abas Visão geral, Discografia, Jornada e Biografia, nesta ordem, e abra na Visão geral, com a minha jornada sempre à vista no cabeçalho, para que o método de escuta seja o centro do app ([0017](decisoes/0017-pagina-do-artista.md)).
 18. Como ouvinte que ainda não tem jornada com um artista, quero cair na Visão geral com um botão “Começar jornada”, para entender quem ele é antes de começar.
-19. Como ouvinte que já tem jornada com um artista, quero ver na Visão geral o disco da vez, com um atalho para a aba Jornada, para continuar sem procurar ([0017](decisoes/0017-pagina-do-artista.md)).
+19. Como ouvinte que já tem jornada com um artista, quero ver na Visão geral o disco da vez, na faixa e marcado na grade, para continuar sem procurar ([0017](decisoes/0017-pagina-do-artista.md), [0053](decisoes/0053-ajustes-finais-da-critica-de-design.md)).
 20. Como ouvinte, quero ver na Visão geral a ficha do artista (origem, início, integrantes atuais e antigos, gêneros), para ter contexto, e a bio completa numa aba Biografia, que só abre quando eu escolho, por costumar trazer opinião e prêmios ([0017](decisoes/0017-pagina-do-artista.md)).
 21. Como ouvinte, quero ver a discografia em ordem de lançamento, com capa, tipo e ano de cada disco, para enxergar a carreira inteira ([0017](decisoes/0017-pagina-do-artista.md)).
 22. Como ouvinte, quero que a discografia mostre por padrão só os discos originais (o primeiro lançamento de cada álbum de estúdio, sem versões deluxe, ao vivo ou remaster), para não me perder em singles, coletâneas e reedições.
@@ -89,11 +89,11 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 
 ### Jornada
 
-26. Como ouvinte, quero escolher o modo Essencial (só estúdio), Completo (estúdio, EPs e ao vivo) ou Arqueólogo (tudo), para ajustar a jornada ao meu interesse.
+26. Como ouvinte, quero escolher o modo Essencial (só estúdio), Completo (estúdio, EPs e singles) ou Arqueólogo (também ao vivo, remixes e demos; decisão [0040](decisoes/0040-modos-da-jornada.md)), para ajustar a jornada ao meu interesse.
 27. Como ouvinte, quero trocar de modo a qualquer momento sem perder o que já ouvi, para aumentar ou reduzir a jornada no meio do caminho.
 28. Como ouvinte, quero ver o progresso como “ouvidos do modo ÷ total do modo”, para saber quanto falta.
 29. Como ouvinte, quero que o próximo disco seja sempre o mais antigo ainda não ouvido do modo, pulando os que estão na situação Abandonado, para seguir a ordem de lançamento. Os pulados continuam contando no total do modo.
-30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) na aba Jornada, acima da linha do tempo ([0021](decisoes/0021-jornada-na-f1-8.md)), para provar o estilo antes de encarar a discografia. Quando o ListenBrainz pede um token para as faixas, aparece só o álbum ([0022](decisoes/0022-faixas-populares-pedem-token.md)).
+30. Como ouvinte, quero ver as Primeiras impressões (faixas e álbum mais ouvidos do artista) na aba Jornada, até o primeiro disco ouvido ([0021](decisoes/0021-jornada-na-f1-8.md), [0052](decisoes/0052-artista-album-e-jornada-sem-repeticao.md)), para provar o estilo antes de encarar a discografia. Quando o ListenBrainz pede um token para as faixas, aparece só o álbum ([0022](decisoes/0022-faixas-populares-pedem-token.md)).
 31. Como ouvinte, quero que as Primeiras impressões não apareçam quando não houver dados, sem mensagem de erro, para a tela não ficar poluída.
 32. Como ouvinte, quero que as Primeiras impressões funcionem sem eu criar conta nem colar chave em lugar nenhum.
 
@@ -116,7 +116,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 
 43. Como ouvinte, quero marcar um disco como ouvido, para registrar a escuta, e registrar de novo quando ouvir outra vez (reescuta) ([0019](decisoes/0019-registro-na-f1-7.md)).
 44. Como ouvinte, quero registrar que ouvi ontem ou na semana passada, para não perder escutas que esqueci de marcar.
-45. Como ouvinte, quero dar nota de 0 a 5 estrelas em meias estrelas: Sua nota, a opinião de agora, e uma nota a cada escuta ([0019](decisoes/0019-registro-na-f1-7.md)).
+45. Como ouvinte, quero dar nota de 0,5 a 5 estrelas em meias estrelas ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)): Sua nota, a opinião de agora, e uma nota a cada escuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 46. Como ouvinte, quero que 0 estrelas seja uma nota válida, diferente de “sem nota”, para registrar que detestei.
 47. Como ouvinte, quero poder registrar uma escuta sem nota, para avaliar depois.
 48. Como ouvinte, quero escrever uma resenha curta do disco, de até 280 caracteres, em cada escuta.
@@ -141,9 +141,9 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 
 ### Ouvindo agora
 
-64. Como ouvinte, quero uma tela focada no disco atual, com capa, faixas grandes e ♥, para usar enquanto ouço.
+64. Como ouvinte, quero uma tela focada no disco atual, com capa, faixas grandes e ♥, para usar enquanto ouço. (Pela [0047](decisoes/0047-nota-e-anotacao-da-faixa.md), com Sua nota e, em cada faixa, nota e anotação.)
 65. Como ouvinte, quero o link do Spotify na tela Ouvindo agora.
-66. Como ouvinte, quero um botão “Terminei” que abra a nota e a resenha, para registrar a escuta assim que o disco acabar.
+66. Como ouvinte, quero um botão “Registrar escuta” que abra a nota e a resenha, para registrar a escuta assim que o disco acabar.
 67. Como ouvinte, quero que a tela não apague enquanto o Ouvindo agora estiver aberto, quando o navegador permitir.
 
 ### Biblioteca
@@ -430,7 +430,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
   - Discos sem data ficam no fim e contam no total do modo.
   - Discos ainda não lançados não contam no total e não viram próximo disco.
   - A discografia carrega até 600 álbuns por artista (6 páginas), só os que têm edição oficial ou sem status ([0023](decisoes/0023-so-lancamentos-oficiais.md)).
-- **Modos da jornada:** Essencial = estúdio; Completo = estúdio + EP + ao vivo; Arqueólogo = todos os tipos.
+- **Modos da jornada** (decisão [0040](decisoes/0040-modos-da-jornada.md)): Essencial = estúdio; Completo = estúdio + EP + single; Arqueólogo = estúdio + EP + single + ao vivo + remix + demo. Coletâneas, trilhas e outros tipos não entram em nenhum modo.
 - **Progresso:** discos do modo com escuta ÷ total de discos do modo.
 - **Próximo disco:** o mais antigo do modo sem escuta e fora da situação Abandonado ([0013](decisoes/0013-regras-que-mudaram-no-mockup.md)). Os pulados continuam no total do modo.
 - **Link do Spotify:**
@@ -463,12 +463,13 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 
 | Tabela | Chave | Campos |
 | --- | --- | --- |
-| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje), `nota` (0 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `escutas` | `id` (UUID) | `albumId` (release group), `data` (AAAA-MM-DD, até hoje; ausente num disco já conhecido, [0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)), `nota` (0,5 a 5 em passos de 0,5, ou ausente), `resenha` (até 280 caracteres, ou ausente), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `jornadas` | `artistaId` | `nome` (do artista), `modo` (`essencial`, `completo` ou `arqueologo`), `inicio`, `discos` (a lista do artista: id, título, data e tipo), `criadoEm`, `alteradoEm` |
-| `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
+| `biblioteca` | `albumId` | `situacao` (`quero-ouvir`, `ouvindo`, `abandonado` ou ausente), `favorito` (`true` ou ausente), `nota` (Sua nota: 0,5 a 5 em passos de 0,5, ou ausente), `edicaoPreferida` (release), `retrato` (álbum), `criadoEm`, `alteradoEm` |
 | `favoritas` | `id` (UUID) | `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` |
 | `listas` | `id` (UUID) | `nome`, `criadoEm`, `alteradoEm` |
 | `itensLista` | `id` (UUID) | `listaId`, `gravacaoId`, `albumId`, `edicaoId`, `retrato` (faixa), `criadoEm` (define a ordem de inclusão) |
+| `anotacoes` | `gravacaoId` | `albumId`, `edicaoId`, `retrato` (faixa), `nota?`, `texto?`, `criadoEm`, `alteradoEm` ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)) |
 | `artistasQueroOuvir` | `artistaId` | `retrato` (nome do artista), `criadoEm` |
 | `linksSpotify` | `edicaoId` | `albumId`, `url`, `criadoEm` |
 | `revelacoes` | `alvo` (`disco:<id>` ou `artista:<id>`) | `criadoEm` |
@@ -496,11 +497,11 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 - itens de lista usam a mesma regra, e por ela uma faixa entra uma vez só em cada lista.
 
 **Nota e escutas**
-- A nota vai de 0 a 5 em meias estrelas (11 valores). Zero é nota válida; “sem nota” é a ausência de nota.
+- A nota vai de 0,5 a 5 em meias estrelas (dez valores); “sem nota” é a ausência de nota. O 0 dado antes da [0045](decisoes/0045-nota-minima-de-meia-estrela.md) continua valendo onde já está.
 - Sua nota é a opinião de agora, guardada no álbum (`biblioteca.nota`), e muda no toque das estrelas. Cada escuta tem a nota daquele dia.
 - Salvar a escuta mais recente com nota também põe essa nota em Sua nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
 - A nota média do artista é a média de Sua nota nos discos dele que têm nota.
-- A data de uma escuta é um dia e não pode ser no futuro.
+- A data de uma escuta é um dia e não pode ser no futuro. Um disco que a pessoa já conhecia pode ficar sem data: conta como Ouvido, vem antes de qualquer escuta com data e fica fora do Diário e dos Números ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)).
 - Registrar de novo um disco Ouvido cria uma reescuta ([0019](decisoes/0019-registro-na-f1-7.md)).
 
 **Situação e ♥ do álbum** (ver [0013](decisoes/0013-regras-que-mudaram-no-mockup.md) e [0019](decisoes/0019-registro-na-f1-7.md), que substituem a [0009](decisoes/0009-status-e-marcadores.md))
@@ -568,10 +569,10 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
 - **Início:**
   - a busca, com o menu de resultados em abas;
   - “Continue sua jornada”: o próximo disco de cada jornada em andamento; as completas ficam numa lista abaixo ([0021](decisoes/0021-jornada-na-f1-8.md));
-  - a fileira Quero ouvir: discos e artistas juntos, os mexidos por último primeiro, seis à vista e um botão que mostra o resto;
+  - as fileiras Quero ouvir (discos) e Quero conhecer (artistas), separadas pela [0043](decisoes/0043-quero-ouvir-e-quero-conhecer.md): os mexidos por último primeiro, seis à vista e um botão que mostra o resto;
   - o lembrete de backup, quando for o caso.
 - **Artista:**
-  - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas;
+  - cabeçalho na faixa cobalto com foto, nome, nota média e a coluna Sua jornada, em todas as abas; no celular, curto fora da Visão geral, com um botão que o estende ([0052](decisoes/0052-artista-album-e-jornada-sem-repeticao.md));
   - quatro abas, nesta ordem: Visão geral, Discografia, Jornada (a partir da F1-8) e Biografia;
   - abre sempre na Visão geral ([0017](decisoes/0017-pagina-do-artista.md)).
 - **Álbum** ([0024](decisoes/0024-pagina-do-album.md)): capa, data original, tipo, seletor de edição com Ouvir no Spotify ao lado, situação, ♥, Sua nota, histórico de escutas, jornada lateral, e faixas com ♥ e + (F1-9b). A partir da F1-11 e da F1-12, depois de ouvido ou revelado: você × crítica, prêmios, “Na época” e estudo.
@@ -582,7 +583,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - filtros e ordem ficam no endereço.
 - **Ouvindo agora:**
   - a entrada é um link no título de Faixas, no Álbum ([0029](decisoes/0029-ouvindo-agora.md)); mostra aquele disco e não muda nenhum status;
-  - capa, faixas grandes com ♥, link do Spotify e “Terminei”, que abre nota e resenha;
+  - capa, Sua nota, faixas grandes com ♥, nota e anotação ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)), link do Spotify e “Registrar escuta”, que abre nota e resenha e, salva, fica na tela;
   - a tela fica acesa via Wake Lock, quando o navegador suporta;
   - não tem tocador nem controle do Spotify.
 - **Minhas Músicas** ([0025](decisoes/0025-listas-e-minhas-musicas.md)): um link no topo, com as abas Favoritas e Listas. Em Favoritas:

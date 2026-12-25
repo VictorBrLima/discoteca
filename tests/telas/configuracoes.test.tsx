@@ -75,6 +75,20 @@ describe('Configurações (F1-7, história 84)', () => {
     ).toBeInTheDocument()
   })
 
+  it('o tema segue o aparelho até a pessoa escolher outro (decisão 0053)', async () => {
+    const usuario = abrirApp()
+    const opcao = (name: string) => screen.findByRole('radio', { name })
+    expect(await opcao('Do aparelho')).toBeChecked()
+
+    await usuario.click(await opcao('Claro'))
+    expect(await opcao('Claro')).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-tema', 'claro')
+    expect(localStorage.getItem('discoteca-tema')).toBe('claro')
+
+    await usuario.click(await opcao('Do aparelho'))
+    expect(localStorage.getItem('discoteca-tema')).toBeNull()
+  })
+
   it('o topo leva às Configurações', async () => {
     const usuario = abrirApp('#/')
 
@@ -144,7 +158,15 @@ describe('Configurações (F1-7, história 84)', () => {
     expect(screen.queryByText(/pode apagar/)).not.toBeInTheDocument()
 
     // O que a primeira gravação deixa quando o navegador recusa.
+    await screen.findByRole('link', { name: 'Biblioteca' })
+    await new Promise((r) => setTimeout(r, 50))
     await banco.configuracoes.put({ chave: 'persistencia', valor: 'recusada' })
+    // Na tela do registro, a vez é do próximo disco (decisão 0051).
+    await new Promise((r) => setTimeout(r, 50))
+    expect(
+      screen.queryByText(/pode apagar seus registros/),
+    ).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('link', { name: 'Biblioteca' }))
 
     expect(
       await screen.findByText(

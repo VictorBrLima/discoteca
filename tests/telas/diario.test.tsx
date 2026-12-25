@@ -56,6 +56,18 @@ async function tresEscutas() {
 }
 
 describe('Diário (histórias 81 a 83, decisão 0030)', () => {
+  it('um disco já conhecido fica de fora, e a escuta com dia é reescuta', async () => {
+    await registro.registrarConhecidos([{ retrato: OK }, { retrato: KID }])
+    await registro.registrarEscuta(OK, { data: '2026-12-10' })
+    abrirApp()
+    const dezembro = await mes('dezembro de 2026')
+    expect(dezembro).toHaveTextContent('Reescuta')
+    expect(titulos()).toEqual(['OK Computer'])
+    expect(
+      screen.getByText(/^1 disco que você já conhecia fica de fora/),
+    ).toBeInTheDocument()
+  })
+
   it('sem escutas, diz o que falta', async () => {
     abrirApp()
     expect(await screen.findByText('Nenhuma escuta ainda')).toBeInTheDocument()
@@ -86,7 +98,7 @@ describe('Diário (histórias 81 a 83, decisão 0030)', () => {
     expect(titulos()).toEqual(['OK Computer'])
     const notas = await mes('Suas notas em 2025')
     expect(notas).toHaveTextContent('Média 4,0')
-    expect(within(notas).getAllByRole('listitem')).toHaveLength(11)
+    expect(within(notas).getAllByRole('listitem')).toHaveLength(10)
     expect(notas).toHaveTextContent('4 de 5 estrelas: 1 escuta')
     expect(notas).toHaveTextContent('4,5 de 5 estrelas: 0 escutas')
   })

@@ -2,10 +2,16 @@
 // 1 req/s cada; decisão 0014). Quem vai à rede pede a vez e só chama o
 // `fetch` quando ela chega.
 
-export type Prioridade = 'alta' | 'baixa'
+export type Prioridade = 'alta' | 'baixa' | 'ociosa'
+
+/** Quem sai primeiro; no empate, quem chegou antes. */
+const ORDEM: readonly Prioridade[] = ['alta', 'baixa', 'ociosa']
 
 export interface OpcoesDaVez {
-  /** Alta: busca e tela visível. Baixa: pré-carga e revalidação. Padrão: alta. */
+  /**
+   * Alta: busca e tela visível. Baixa: o que completa a tela. Ociosa: o que o
+   * usuário talvez abra a seguir. Padrão: alta.
+   */
   prioridade?: Prioridade
   /** Cancela o pedido se o usuário deixar a tela. */
   signal?: AbortSignal
@@ -85,9 +91,10 @@ export class Fila {
     const espera = Math.max(0, this.proximaVez - Date.now())
     this.relogio = setTimeout(() => {
       this.relogio = undefined
-      // O primeiro de prioridade alta; se não houver, o primeiro de baixa.
-      const pedido =
-        this.esperando.find((p) => p.prioridade === 'alta') ?? this.esperando[0]
+      const prioridade = ORDEM.find((o) =>
+        this.esperando.some((p) => p.prioridade === o),
+      )
+      const pedido = this.esperando.find((p) => p.prioridade === prioridade)
       if (pedido) {
         this.retirar(pedido)
         this.proximaVez = Date.now() + this.intervaloMs

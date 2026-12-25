@@ -7,7 +7,6 @@ import {
   useFontesDaBusca,
   type FontesDaBusca,
 } from './componentes/busca/fontes'
-import { AvisoDeArmazenamento } from './componentes/AvisoDeArmazenamento'
 import { ProvedorDeAvisos } from './componentes/ProvedorDeAvisos'
 import { criarClienteDeConsultas } from './consultas'
 import { PortaoDaConta } from './conta/ContextoConta'
@@ -17,6 +16,9 @@ import { ContextoBanco, ContextoRegistro } from './dados/contextoBanco'
 import { criarRegistro } from './dados/registro'
 import { ContextoAmbiente } from './contextoAmbiente'
 import type { criarRoteador } from './rotas'
+import type { ApiDoSpotify } from './spotify/api'
+import { ProvedorDoSpotify } from './spotify/ContextoSpotify'
+import type { ConfiguracaoDoSpotify } from './spotify/sessao'
 
 interface Props {
   ambiente: Ambiente
@@ -30,9 +32,21 @@ interface Props {
    * testes e no Dev sem servidor configurado.
    */
   conta?: ServicoDeConta | null
+  /** O Spotify conectado (Fase 10): sem Client ID, não aparece. */
+  spotify?: ConfiguracaoDoSpotify | null
+  /** Os testes passam uma API do Spotify falsa. */
+  apiDoSpotify?: ApiDoSpotify
 }
 
-export function App({ ambiente, roteador, busca, banco, conta }: Props) {
+export function App({
+  ambiente,
+  roteador,
+  busca,
+  banco,
+  conta,
+  spotify,
+  apiDoSpotify,
+}: Props) {
   // Um cliente por app montado; nos testes, cada render começa do zero.
   const [consultas] = useState(criarClienteDeConsultas)
   const buscaPadrao = useFontesDaBusca()
@@ -50,9 +64,10 @@ export function App({ ambiente, roteador, busca, banco, conta }: Props) {
             <QueryClientProvider client={consultas}>
               <ProvedorDeAvisos>
                 <PortaoDaConta servico={conta}>
-                  <RouterProvider router={roteador} />
+                  <ProvedorDoSpotify config={spotify} api={apiDoSpotify}>
+                    <RouterProvider router={roteador} />
+                  </ProvedorDoSpotify>
                 </PortaoDaConta>
-                <AvisoDeArmazenamento />
               </ProvedorDeAvisos>
             </QueryClientProvider>
           </ContextoBusca>

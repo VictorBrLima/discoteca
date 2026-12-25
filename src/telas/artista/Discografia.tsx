@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ErroApi } from '../../api'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { EsqueletoDeLinhas } from '../../componentes/Esqueleto'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Capa } from '../../componentes/Capa'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
@@ -13,6 +15,7 @@ import {
 import { SuaNota } from '../../componentes/SuaNota'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
 import type { Escuta, Nota, SituacaoGuardada } from '../../dados/banco'
+import { useJornada } from '../../dados/consultasDaJornada'
 import {
   useRegistroDosDiscos,
   type RegistroDoDisco,
@@ -67,6 +70,7 @@ export function Discografia({ mbid, nome }: Props) {
   const [dialogo, setDialogo] = useState<EscutaAberta>()
   const discosLidos = consulta.data?.discos
   const doUsuario = useRegistroDosDiscos(discosLidos?.map((d) => d.id) ?? [])
+  const daVez = useJornada(mbid)?.proximo?.id
 
   // O retrato guardado com cada registro segue o MusicBrainz de agora.
   useEffect(() => {
@@ -87,9 +91,10 @@ export function Discografia({ mbid, nome }: Props) {
 
   if (!consulta.data)
     return (
-      <p role="status" className="text-tinta-suave">
-        Carregando a discografia…
-      </p>
+      <div className="grid gap-10">
+        <EscolhendoODisco texto="Carregando a discografia…" />
+        <EsqueletoDeLinhas quantas={5} />
+      </div>
     )
 
   const { discos, total } = consulta.data
@@ -233,6 +238,7 @@ export function Discografia({ mbid, nome }: Props) {
                   key={disco.id}
                   disco={disco}
                   numero={numeros.get(disco.id)}
+                  daVez={disco.id === daVez}
                   doUsuario={doUsuario?.get(disco.id)}
                   acoes={nome === undefined ? undefined : acoesDe(disco, nome)}
                 />
@@ -273,11 +279,14 @@ interface AcoesDaLinha {
 function LinhaDoDisco({
   disco,
   numero,
+  daVez,
   doUsuario,
   acoes,
 }: {
   disco: DiscoDoArtista
   numero?: number
+  /** O próximo da jornada: um anel na capa e o texto. */
+  daVez: boolean
   doUsuario?: RegistroDoDisco
   acoes?: AcoesDaLinha
 }) {
@@ -298,7 +307,7 @@ function LinhaDoDisco({
           <Capa
             titulo={disco.titulo}
             releaseGroup={disco.id}
-            className="w-12"
+            className={`w-12 ${daVez ? 'outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
           />
           <span className="flex min-w-0 flex-col">
             <Link
@@ -307,9 +316,14 @@ function LinhaDoDisco({
             >
               {disco.titulo}
             </Link>
-            {disco.tipo !== 'estudio' && (
+            {(daVez || disco.tipo !== 'estudio') && (
               <span className="text-sm text-tinta-suave">
-                {nomeDoTipo(disco.tipo)}
+                {[
+                  disco.tipo !== 'estudio' && nomeDoTipo(disco.tipo),
+                  daVez && 'Próximo da jornada',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             )}
           </span>

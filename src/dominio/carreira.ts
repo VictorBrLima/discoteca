@@ -13,7 +13,7 @@ import type { ArtigoLido, Secao } from './artigo'
 import { LIMITE_DO_NOME_DA_LISTA } from './colecoes'
 import { compararDatas } from './datas'
 import { discosDaDiscografia, type DiscoDoArtista } from './discografia'
-import { compararNomes } from './texto'
+import { compararNomes, normalizar } from './texto'
 
 // ---------------------------------------------------------------- Prêmios
 
@@ -40,6 +40,30 @@ export function premiosOrdenados(
         (a.tipo === b.tipo ? 0 : a.tipo === 'premio' ? -1 : 1) ||
         compararNomes(a.nome ?? '', b.nome ?? ''),
     )
+}
+
+/**
+ * Os prêmios que podem aparecer (opinião própria primeiro): os da carreira e os
+ * de discos liberados. O prêmio de um disco ainda não ouvido fica trancado, como
+ * na página do disco. O Wikidata só dá o título da obra: um single de mesmo nome
+ * não tranca, porque o prêmio da música não aparece em página nenhuma.
+ */
+export function separarPremios(
+  premios: readonly PremioDoArtista[],
+  discos: readonly DiscoDoArtista[],
+  liberados: ReadonlySet<string>,
+): { abertos: PremioDoArtista[]; trancados: number } {
+  const porTitulo = new Map<string, DiscoDoArtista[]>()
+  for (const disco of discos) {
+    if (disco.tipo === 'single') continue
+    const titulo = normalizar(disco.titulo)
+    porTitulo.set(titulo, [...(porTitulo.get(titulo) ?? []), disco])
+  }
+  const abertos = premios.filter(({ obra }) => {
+    const doTitulo = obra ? porTitulo.get(normalizar(obra)) : undefined
+    return !doTitulo || doTitulo.some((d) => liberados.has(d.id))
+  })
+  return { abertos, trancados: premios.length - abertos.length }
 }
 
 // ---------------------------------------------------------- Participações

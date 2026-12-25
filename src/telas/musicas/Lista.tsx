@@ -17,6 +17,7 @@ import { contarAsFaixas, itensEmOrdem } from '../../dominio/colecoes'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BotaoPublicar } from '../comunidade/BotaoPublicar'
 import { BotaoCopiar } from './BotaoCopiar'
+import { BotoesDaListaNoSpotify } from './ListaNoSpotify'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { LinhaDaColecao } from './LinhaDaColecao'
 import { useFocoNaVizinha } from './useFocoNaVizinha'
@@ -87,6 +88,7 @@ function Conteudo({
   const navegar = useNavigate()
   const { linhas, focarVizinha } = useFocoNaVizinha(ID_DO_TITULO)
   const [renomeando, setRenomeando] = useState(false)
+  const [noSpotify, setNoSpotify] = useState('')
   const botaoRenomear = useFocoAoFechar(renomeando)
 
   async function renomear(nome: string) {
@@ -175,6 +177,9 @@ function Conteudo({
                 className="px-3"
               />
             )}
+            {itens.length > 0 && (
+              <BotoesDaListaNoSpotify lista={lista} aoMudar={setNoSpotify} />
+            )}
             {/* No celular, uma linha só dela, com o texto na margem. */}
             <div className="max-[760px]:w-full">
               <button
@@ -187,6 +192,9 @@ function Conteudo({
             </div>
           </div>
         )}
+        <p role="status" className="mt-3 empty:hidden text-tinta-suave">
+          {noSpotify}
+        </p>
       </div>
       <div ref={linhas} className="mt-8">
         {itens.length === 0 ? (

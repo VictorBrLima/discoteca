@@ -64,16 +64,24 @@ describe('mesesDoDiario (histórias 81 e 82)', () => {
 })
 
 describe('distribuicaoDasNotas (história 83)', () => {
-  it('as 11 notas, a média e quantas ficaram sem nota', () => {
-    const { notas, media, semNota } = distribuicaoDasNotas([
+  it('as dez notas, a média e quantas ficaram sem nota', () => {
+    const { notas, media, semNota } = distribuicaoDasNotas(ESCUTAS)
+    expect(notas.map((x) => x.nota)).toEqual([
+      0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5,
+    ])
+    expect(notas.map((x) => x.quantas)).toEqual([0, 0, 0, 0, 0, 0, 0, 1, 1, 1])
+    expect(media).toBe(4.5)
+    expect(semNota).toBe(1)
+  })
+
+  it('o 0 antigo continua contado, numa coluna a mais', () => {
+    const { notas, media } = distribuicaoDasNotas([
       ...ESCUTAS,
       escuta('zero', '2026-01-01', 0),
     ])
-    expect(notas.map((x) => x.quantas)).toEqual([
-      1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1,
-    ])
+    expect(notas).toHaveLength(11)
+    expect(notas[0]).toEqual({ nota: 0, quantas: 1 })
     expect(media).toBe(3.4)
-    expect(semNota).toBe(1)
   })
 
   it('sem nenhuma nota, sem média', () => {

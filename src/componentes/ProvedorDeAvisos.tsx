@@ -105,7 +105,7 @@ export function ProvedorDeAvisos({ children }: { children: ReactNode }) {
         role="status"
         // Com dois avisos, o leitor de tela lê só o que entrou.
         aria-atomic="false"
-        className="fixed bottom-6 left-6 z-60 flex flex-col items-start gap-2 max-[760px]:inset-x-4 max-[760px]:bottom-4 max-[760px]:items-stretch"
+        className="fixed bottom-6 left-6 z-60 flex flex-col items-start gap-2 max-[760px]:inset-x-4 max-[760px]:bottom-[calc(var(--barra)+1rem)] max-[760px]:items-stretch"
       >
         {avisos.map((aviso) => (
           <AvisoComTempo
@@ -176,7 +176,7 @@ function AvisoComTempo({
       {desfazer && (
         <span className="ml-auto flex flex-none items-center gap-2">
           {comAtalho && (
-            <kbd className="font-sans text-[13px] font-medium whitespace-nowrap opacity-75 max-[760px]:hidden">
+            <kbd className="font-sans text-xs font-medium whitespace-nowrap opacity-75 max-[760px]:hidden">
               {NO_MAC ? '⌘Z' : 'Ctrl+Z'}
             </kbd>
           )}

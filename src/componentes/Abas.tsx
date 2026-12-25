@@ -42,9 +42,9 @@ export function Abas({
       return
     const inicio = botao.offsetLeft - caixa.offsetLeft
     const fim = inicio + botao.offsetWidth
-    if (inicio < caixa.scrollLeft) caixa.scrollLeft = inicio - 8
+    if (inicio < caixa.scrollLeft) caixa.scrollLeft = inicio - 16
     else if (fim > caixa.scrollLeft + caixa.clientWidth)
-      caixa.scrollLeft = fim - caixa.clientWidth + 8
+      caixa.scrollLeft = fim - caixa.clientWidth + 16
   }, [atual, rola])
 
   function abrir({ id, endereco }: AbaDaTela, focar: boolean) {
@@ -72,8 +72,9 @@ export function Abas({
       onKeyDown={aoTeclar}
       ref={lista}
       // Até quatro, quebra a linha em vez de rolar. Com mais, rola abaixo de
-      // 480px, sem barra; o respiro em volta guarda o anel de foco.
-      className={`flex flex-wrap gap-x-8 max-[760px]:gap-x-6 ${abas.length > 3 && !rola ? 'max-[480px]:gap-x-3 max-[340px]:gap-x-1.5' : ''} ${rola ? 'max-[480px]:-mx-1 max-[480px]:-my-1 max-[480px]:flex-nowrap max-[480px]:overflow-x-auto max-[480px]:px-1 max-[480px]:py-1 max-[480px]:[scrollbar-width:none] max-[480px]:[&::-webkit-scrollbar]:hidden' : ''}`}
+      // 480px, até a borda da tela e com as abas mais juntas: a última à vista
+      // fica cortada e mostra que há mais.
+      className={`flex flex-wrap gap-x-8 max-[760px]:gap-x-6 ${abas.length > 3 && !rola ? 'max-[480px]:gap-x-3 max-[340px]:gap-x-1.5' : ''} ${rola ? 'max-[480px]:-mx-4 max-[480px]:-my-1 max-[480px]:flex-nowrap max-[480px]:gap-x-3.5 max-[374px]:gap-x-3 max-[340px]:gap-x-5 max-[480px]:overflow-x-auto max-[480px]:px-4 max-[480px]:py-1 max-[480px]:[scrollbar-width:none] max-[480px]:[&::-webkit-scrollbar]:hidden' : ''}`}
     >
       {abas.map((aba) => {
         const selecionada = aba.id === atual
@@ -91,7 +92,7 @@ export function Abas({
             aria-selected={selecionada}
             tabIndex={selecionada ? 0 : -1}
             onClick={() => abrir(aba, false)}
-            className={`min-w-11 border-b-2 py-3.5 text-base font-semibold whitespace-nowrap transition-colors max-[480px]:text-[15px] max-[340px]:text-sm ${
+            className={`min-w-11 shrink-0 border-b-2 py-3.5 text-base font-semibold whitespace-nowrap transition-colors max-[480px]:text-[15px] max-[340px]:text-sm ${
               selecionada
                 ? 'border-destaque text-tinta'
                 : 'border-transparent text-tinta-suave hover:text-tinta'

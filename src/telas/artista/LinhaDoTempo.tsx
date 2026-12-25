@@ -1,7 +1,7 @@
 // A linha do tempo da jornada (DESIGN.md, Linha do tempo): os discos do modo
 // em ordem de lançamento, numa fileira que rola por dentro.
 
-import { useEffect, useRef, type Ref } from 'react'
+import { useEffect, useRef, type ReactNode, type Ref } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import { SetasDoTrilho, useTrilho } from '../../componentes/Carrossel'
@@ -12,11 +12,11 @@ import { textoDaPosicao } from './textosDaJornada'
 
 export function LinhaDoTempo({
   jornada,
-  aoPular,
+  acao,
 }: {
   jornada: JornadaLida
-  /** Leva o foco ao que vem depois: a lista pode ter centenas de links. */
-  aoPular: () => void
+  /** À direita do título. */
+  acao?: ReactNode
 }) {
   const { linha, modo, proximo } = jornada
   // As setas do carrossel (DESIGN.md, Carrossel) sobre as bordas da fileira.
@@ -27,6 +27,7 @@ export function LinhaDoTempo({
     passar,
   } = useTrilho<HTMLOListElement>([linha.length])
   const daVez = useRef<HTMLLIElement>(null)
+  const fim = useRef<HTMLParagraphElement>(null)
 
   function centralizar() {
     const el = fileira.current
@@ -59,15 +60,17 @@ export function LinhaDoTempo({
     <section aria-labelledby="linha-titulo" className="min-w-0">
       <button
         type="button"
-        onClick={aoPular}
+        // A lista pode ter centenas de links.
+        onClick={() => fim.current?.focus()}
         className="sr-only rounded-md border border-contorno font-semibold focus:not-sr-only focus:mb-3 focus:px-4 focus:py-2"
       >
         Pular a linha do tempo
       </button>
-      <div className="mb-5 flex min-h-11 items-center justify-between gap-4">
+      <div className="mb-5 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id="linha-titulo" className="tipo-headline">
           Linha do tempo
         </h2>
+        {acao}
       </div>
       <div className="relative">
         <ol
@@ -92,6 +95,9 @@ export function LinhaDoTempo({
           proximo="Próximos discos"
         />
       </div>
+      <p ref={fim} tabIndex={-1} className="sr-only">
+        Fim da linha do tempo
+      </p>
     </section>
   )
 }

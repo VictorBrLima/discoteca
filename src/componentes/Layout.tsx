@@ -10,13 +10,18 @@ import {
 import { useAmbiente } from '../contextoAmbiente'
 import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
 import { usePushAoAbrir } from '../pwa/usePushAoAbrir'
+import { useSpotifyAoAbrir } from '../dados/useSpotifyAoAbrir'
 import { useBoasVindasDepoisDoCadastro } from '../telas/conta/useBoasVindas'
+import { AvisoDeArmazenamento } from './AvisoDeArmazenamento'
 import { Busca } from './busca/Busca'
+import { ID_DA_BARRA } from './posicaoFlutuante'
+import { useTopoEscondido } from './useTopoEscondido'
 import { ContextoCaminho, useCaminhoPercorrido } from './caminho'
 import {
   IconeBiblioteca,
   IconeDiario,
   IconeEngrenagem,
+  IconeInicio,
   IconeMusica,
   IconePessoa,
 } from './icones'
@@ -24,13 +29,15 @@ import { FaixaQA } from './FaixaQA'
 import { FaixasDoApp } from './FaixasDoApp'
 import { Logotipo } from './Logotipo'
 
-// Topo fixo do DESIGN.md, com a busca (F1-5), a Biblioteca (F1-10), Minhas
-// Músicas (F1-9b) e as Configurações (F1-7). O Diário e a troca de tema
-// entram com as entregas deles.
+// Topo fixo do DESIGN.md, com a busca (F1-5), as telas principais e as
+// Configurações (F1-7). No celular, as telas principais ficam numa barra no pé
+// da janela, com nome, e o topo some ao rolar para baixo (decisão 0053).
 /** O que cada rota diz ao Layout pelo `handle`. */
 export interface ManejoDaRota {
   /** A tela desenha a faixa de largura total; o contêiner fica com ela. */
   larguraTotal?: boolean
+  /** A tela cabe na janela, e só as listas dela rolam (decisão 0048). */
+  telaFixa?: boolean
   /**
    * Qual tela é esta, para o foco: endereços diferentes da mesma tela (as
    * abas do Artista) não levam o foco ao título. Sem ela, vale o endereço.
@@ -47,8 +54,11 @@ export function Layout() {
   const caminho = useCaminhoPercorrido()
   const conteudo = useRef<HTMLElement>(null)
   const primeiraTela = useRef(true)
+  const topo = useRef<HTMLElement>(null)
+  const topoEscondido = useTopoEscondido(topo, tela)
   useConferenciaAoAbrir()
   usePushAoAbrir()
+  useSpotifyAoAbrir()
   useBoasVindasDepoisDoCadastro()
 
   // Ao trocar de tela, o foco vai para o título dela: quem usa leitor de tela
@@ -64,7 +74,9 @@ export function Layout() {
 
   return (
     <ContextoCaminho value={caminho}>
-      <div className="min-h-dvh">
+      <div
+        className={`min-h-dvh ${manejo?.telaFixa ? 'tela-fixa:flex tela-fixa:h-dvh tela-fixa:flex-col tela-fixa:overflow-hidden' : ''}`}
+      >
         <a
           href="#conteudo"
           onClick={(evento) => {
@@ -78,11 +90,17 @@ export function Layout() {
         </a>
         <FaixaQA />
         <FaixasDoApp />
-        <header className="sticky top-0 z-50 border-b border-linha bg-fundo">
+        <header
+          ref={topo}
+          // Pelo `top`, e não por transform, que prenderia a barra do pé a ele.
+          // Com o foco dentro, na busca, ele volta.
+          className={`sticky top-0 z-50 border-b border-linha bg-fundo transition-[top] duration-200 motion-reduce:transition-none ${topoEscondido ? 'max-[760px]:not-has-[[data-no-topo]:focus-within]:-top-40' : ''}`}
+        >
           <div className="conteudo flex min-h-[68px] items-center gap-x-4 max-[760px]:flex-wrap gap-y-3 py-3.5">
             <Link
               to="/"
               aria-label="Discoteca, Início"
+              data-no-topo
               className="inline-flex rounded-sm py-1"
             >
               <Logotipo />
@@ -91,68 +109,72 @@ export function Layout() {
               // A faixa some ao rolar; a etiqueta fica no topo fixo.
               <abbr
                 title="Ambiente de testes"
-                className="rounded-sm border border-cobalto bg-faixa-qa px-2 py-0.5 text-[13px] leading-5 font-semibold no-underline"
+                className="rounded-sm border border-cobalto bg-faixa-qa px-2 py-0.5 text-xs leading-5 font-semibold no-underline"
               >
                 QA
               </abbr>
             )}
             {/* No celular, a busca desce para uma segunda linha, de largura total. */}
-            <div className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none">
+            <div
+              data-no-topo
+              className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none"
+            >
               <Busca />
             </div>
-            {/* Na tela larga, o Início também tem nome no topo; abaixo de
-                1000px ele tiraria espaço da busca, e o logotipo leva ao Início. */}
-            <LinkDoTopo
-              para="/"
-              nome="Início"
-              ativo={pathname === '/'}
-              icone={null}
-              className="max-[1000px]:hidden"
-            />
-            {/* No celular, os quatro ficam na primeira linha, à direita. */}
-            <LinkDoTopo
-              para="/biblioteca"
-              nome="Biblioteca"
-              ativo={pathname === '/biblioteca'}
-              icone={<IconeBiblioteca />}
-              className="max-[760px]:ml-auto"
-            />
-            <LinkDoTopo
-              para="/diario"
-              nome="Diário"
-              ativo={pathname === '/diario'}
-              icone={<IconeDiario />}
-              className="-ml-3 max-[340px]:-ml-4"
-            />
-            {/* Um link só para as Favoritas e as Listas (decisão 0025). */}
-            <LinkDoTopo
-              para="/minhas-musicas"
-              nome="Minhas Músicas"
-              ativo={
-                pathname === '/minhas-musicas' ||
-                /^\/listas(\/|$)/.test(pathname)
-              }
-              icone={<IconeMusica />}
-              className="-ml-3 max-[340px]:-ml-4"
-            />
-            {/* O Perfil (Fase 2) fica num ícone, como as Configurações, para não
-                apertar os links de texto (decisão 0033). */}
-            <NavLink
-              to="/perfil"
-              aria-label="Perfil"
-              title="Perfil"
-              className={({ isActive }) =>
-                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:-ml-3 max-[340px]:-ml-4 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
-              }
+            <nav
+              id={ID_DA_BARRA}
+              aria-label="Principal"
+              className="flex flex-none items-center gap-1 max-[760px]:fixed max-[760px]:inset-x-0 max-[760px]:bottom-0 max-[760px]:z-50 max-[760px]:grid max-[760px]:h-(--barra) max-[760px]:grid-cols-5 max-[760px]:items-stretch max-[760px]:gap-0 max-[760px]:border-t max-[760px]:border-linha max-[760px]:bg-fundo max-[760px]:px-1 max-[760px]:pb-[env(safe-area-inset-bottom,0px)]"
             >
-              <IconePessoa />
-            </NavLink>
+              {/* Entre a barra do celular e a tela larga, o nome tiraria espaço
+                da busca, e o logotipo leva ao Início. */}
+              <LinkDoTopo
+                para="/"
+                nome="Início"
+                ativo={pathname === '/'}
+                icone={<IconeInicio />}
+                className="min-[760px]:max-[1000px]:hidden"
+              />
+              <LinkDoTopo
+                para="/biblioteca"
+                nome="Biblioteca"
+                ativo={pathname === '/biblioteca'}
+                icone={<IconeBiblioteca />}
+              />
+              <LinkDoTopo
+                para="/diario"
+                nome="Diário"
+                ativo={pathname === '/diario'}
+                icone={<IconeDiario />}
+              />
+              {/* Um link só para as Favoritas e as Listas (decisão 0025). */}
+              <LinkDoTopo
+                para="/minhas-musicas"
+                nome="Minhas Músicas"
+                curto="Músicas"
+                ativo={
+                  pathname === '/minhas-musicas' ||
+                  /^\/listas(\/|$)/.test(pathname)
+                }
+                icone={<IconeMusica />}
+              />
+              {/* No topo, o Perfil (Fase 2) é só o ícone, como as Configurações,
+                para não apertar os links de texto (decisão 0033). */}
+              <LinkDoTopo
+                para="/perfil"
+                nome="Perfil"
+                ativo={pathname === '/perfil'}
+                icone={<IconePessoa />}
+                soIcone
+              />
+            </nav>
             <NavLink
               to="/configuracoes"
               aria-label="Configurações"
               title="Configurações"
+              data-no-topo
               className={({ isActive }) =>
-                `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:-ml-3 max-[340px]:-ml-4 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
+                `relative -ml-3 inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:-mr-2.5 max-[760px]:ml-auto ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
               }
             >
               <IconeEngrenagem />
@@ -165,32 +187,36 @@ export function Layout() {
           ref={conteudo}
           id="conteudo"
           tabIndex={-1}
-          className={
+          className={`outline-none max-[760px]:pb-[calc(11rem+var(--barra))] ${
             manejo?.larguraTotal
-              ? 'pb-16 outline-none max-[760px]:pb-44'
-              : 'conteudo pt-12 pb-16 outline-none max-[760px]:pt-8 max-[760px]:pb-44'
-          }
+              ? 'pb-16'
+              : `conteudo pt-12 pb-16 max-[760px]:pt-8 ${manejo?.telaFixa ? 'tela-fixa:min-h-0 tela-fixa:w-full tela-fixa:flex-1 tela-fixa:overflow-y-auto tela-fixa:pt-6 tela-fixa:pb-0' : ''}`
+          }`}
         >
           <Outlet />
+          <AvisoDeArmazenamento />
         </main>
       </div>
     </ContextoCaminho>
   )
 }
 
-/**
- * Um link do topo. No celular vira um ícone de 44px; até 340px os ícones se
- * encostam, para caberem na linha do logotipo com a etiqueta do QA.
- */
+/** Uma tela principal: no topo, o nome; na barra do celular, ícone e nome. */
 function LinkDoTopo({
   para,
   nome,
+  curto = nome,
   ativo,
   icone,
+  soIcone = false,
   className = '',
 }: {
   para: string
   nome: string
+  /** O nome que cabe na barra do celular. */
+  curto?: string
+  /** No topo, só o ícone; na barra, igual aos outros. */
+  soIcone?: boolean
   ativo: boolean
   icone: ReactNode
   className?: string
@@ -199,11 +225,13 @@ function LinkDoTopo({
     <Link
       to={para}
       aria-label={nome}
+      title={soIcone ? nome : undefined}
       aria-current={ativo ? 'page' : undefined}
-      className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md px-3 tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:w-11 max-[760px]:px-0 ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'} ${className}`}
+      className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:min-w-0 max-[760px]:flex-col max-[760px]:gap-1 ${soIcone ? 'min-[760px]:w-11' : 'min-[760px]:px-3'} ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque max-[760px]:after:top-0 max-[760px]:after:bottom-auto' : 'text-tinta-suave'} ${className}`}
     >
-      <span className="max-[760px]:hidden">{nome}</span>
-      <span className="min-[760px]:hidden">{icone}</span>
+      <span className={soIcone ? '' : 'min-[760px]:hidden'}>{icone}</span>
+      {!soIcone && <span className="max-[760px]:hidden">{nome}</span>}
+      <span className="text-xs leading-none min-[760px]:hidden">{curto}</span>
     </Link>
   )
 }

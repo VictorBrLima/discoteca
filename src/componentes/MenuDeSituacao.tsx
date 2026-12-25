@@ -73,6 +73,7 @@ export function MenuDeSituacao({
   aoGuardar,
   aoRegistrar,
   aoEditarUltima,
+  naFaixa = false,
 }: {
   /** O título do disco, para o nome acessível. */
   titulo: string
@@ -81,6 +82,8 @@ export function MenuDeSituacao({
   /** Ouvido pela primeira vez, ou Registrar reescuta. */
   aoRegistrar: () => void
   aoEditarUltima: () => void
+  /** No cabeçalho do álbum: maior, com contorno, e convida a marcar. */
+  naFaixa?: boolean
 }) {
   const [aberto, setAberto] = useState(false)
   const idDoMenu = useId()
@@ -183,19 +186,27 @@ export function MenuDeSituacao({
         aria-haspopup="menu"
         aria-expanded={aberto}
         aria-controls={aberto ? idDoMenu : undefined}
-        aria-label={`Situação de ${titulo}: ${nome}`}
+        aria-label={
+          naFaixa && !situacao
+            ? `Marcar situação de ${titulo}`
+            : `Situação de ${titulo}: ${nome}`
+        }
         onClick={() => setAberto((a) => !a)}
         onKeyDown={teclarNoBotao}
         // Sem situação, o botão fica quieto, sem contorno (a etiqueta vazia do
         // mockup): a tabela não repete uma moldura em cada linha.
-        className={`relative inline-flex min-h-8 items-center after:absolute after:-inset-x-px after:-inset-y-[7px] gap-1.5 rounded-sm border py-0.5 pr-1 pl-2 text-[13px] font-semibold whitespace-nowrap transition-colors hover:border-tinta hover:bg-superficie hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
-          situacao
+        className={`relative inline-flex items-center after:absolute after:-inset-x-px border font-semibold whitespace-nowrap transition-colors hover:border-tinta hover:bg-superficie hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
+          naFaixa
+            ? 'min-h-10 gap-2 rounded-md py-0 pr-2 pl-3 text-[15px] after:-inset-y-[3px]'
+            : 'min-h-8 gap-1.5 rounded-sm py-0.5 pr-1 pl-2 text-sm max-[380px]:text-xs after:-inset-y-[7px]'
+        } ${
+          situacao || naFaixa
             ? 'border-contorno/60 text-tinta'
             : 'border-transparent text-tinta-suave'
         }`}
       >
         <MarcaDaSituacao situacao={situacao} />
-        {nome}
+        {naFaixa && !situacao ? 'Marcar situação' : nome}
         {/* Em telas muito estreitas, o lugar da seta é da nota. */}
         <IconeAbrir className="size-4 text-tinta-suave max-[380px]:hidden" />
       </button>
@@ -203,7 +214,7 @@ export function MenuDeSituacao({
         <div
           ref={menu}
           style={posicao}
-          className="z-40 min-w-60 rounded-md border border-linha bg-superficie py-1 shadow-menu"
+          className="z-55 min-w-60 rounded-md border border-linha bg-superficie py-1 shadow-menu"
         >
           <div
             id={idDoMenu}
@@ -240,7 +251,7 @@ export function MenuDeSituacao({
           {situacao === 'ouvido' && (
             <p
               id={idDaNota}
-              className="mt-1 max-w-60 border-t border-linha px-3 pt-2.5 pb-2 text-[13px] leading-snug text-tinta-suave"
+              className="mt-1 max-w-60 border-t border-linha px-3 pt-2.5 pb-2 text-xs leading-snug text-tinta-suave"
             >
               Ouvido vem das suas escutas. Para mudar, apague a escuta.
             </p>

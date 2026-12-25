@@ -1,6 +1,7 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
+import { delay } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
@@ -184,6 +185,29 @@ describe('página do álbum', () => {
       'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
     )
   })
+
+  it('com o MusicBrainz fora, um disco já registrado mantém o nome e o Voltar', async () => {
+    servidor.use(
+      http.get(
+        'https://musicbrainz.org/ws/2/release-group/:id',
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+      http.get(
+        'https://musicbrainz.org/ws/2/release',
+        () => new HttpResponse(null, { status: 503 }),
+      ),
+    )
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    abrirApp(`#/album/${OK_COMPUTER}`)
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Radiohead' }),
+    ).toBeInTheDocument()
+  })
 })
 
 const ORIGINAL = '1834eae1-741b-3c03-9ca5-0df3decb43ea'
@@ -248,6 +272,44 @@ describe('cabeçalho do álbum (história 33)', () => {
     ).toBeInTheDocument()
   })
 
+  it('um disco já conhecido abre sem esperar o MusicBrainz (0055)', async () => {
+    await banco.jornadas.put({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      inicio: '2026-12-01',
+      discos: [
+        {
+          id: OK_COMPUTER,
+          titulo: 'OK Computer',
+          data: '1997-05-21',
+          tipo: 'estudio',
+        },
+      ],
+      criadoEm: '2026-12-01T10:00:00.000Z',
+      alteradoEm: '2026-12-01T10:00:00.000Z',
+    })
+    // O disco nunca responde; as edições e as faixas, sim.
+    servidor.use(
+      http.get(
+        'https://musicbrainz.org/ws/2/release-group/:id',
+        () => new Promise<never>(() => {}),
+      ),
+    )
+    abrirApp(`#/album/${OK_COMPUTER}`)
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
+    ).toBeInTheDocument()
+    expect(
+      await screen.findByText('Sua opinião de agora', { exact: false }),
+    ).toBeInTheDocument()
+    expect(await screen.findByText('Paranoid Android')).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'OK Computer' }),
+    ).toHaveTextContent('Álbum de estúdio · lançado em 21 mai 1997 · 12 faixas')
+  })
+
   it('quem entra direto volta ao artista, a tela de cima', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await usuario.click(
@@ -293,6 +355,10 @@ describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
       `${COLADO}{Enter}`,
     )
     await waitFor(async () => expect(await escolhida()).toBe(miniDisc))
+    // O painel do celular abriu sozinho, e guardar o link não o fecha.
+    expect(
+      screen.getByRole('button', { name: 'Edição e link do Spotify' }),
+    ).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('trocar a edição troca as faixas e o link, e a escolha vale na próxima visita', async () => {
@@ -378,7 +444,9 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
 
     await esperarLink(COLADO)
     expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
-    expect(screen.getByText(/Link colado por você/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Link do Spotify colado por você/),
+    ).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: /^Desfazer/ }))
     await esperarLink(LINK_2016)
   })
@@ -417,7 +485,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
     await esperarLink(COLADO)
     await usuario.click(
-      await screen.findByRole('button', { name: 'Tirar o link colado' }),
+      await screen.findByRole('button', { name: 'Remover o link colado' }),
     )
     await esperarLink(LINK_2016)
   })
@@ -461,40 +529,60 @@ describe('Sua jornada no álbum', () => {
       discos: discosDaDiscografia(gruposDaRadiohead),
     })
 
-  it('com jornada, mostra o lugar deste disco e leva à aba Jornada', async () => {
+  const coluna = (name: string) => screen.findByRole('complementary', { name })
+
+  it('num disco que não é o da vez, mostra o da vez', async () => {
     await comecar()
     abrirApp(`#/album/${OK_COMPUTER}`)
-    const coluna = await screen.findByRole('complementary', {
-      name: 'Sua jornada',
-    })
-    expect(coluna).toHaveTextContent('Disco 3 de 9 · 0 ouvidos')
+    const dentro = await coluna('Próximo da jornada')
+    expect(dentro).toHaveTextContent('1993 · Disco 1 de 9')
     expect(
-      within(coluna).getByRole('link', { name: 'Ir para a jornada' }),
-    ).toHaveAttribute('href', `#/artista/${RADIOHEAD}/jornada`)
+      within(dentro).getByRole('link', { name: 'Pablo Honey' }),
+    ).toHaveAttribute('href', expect.stringMatching(/^#\/album\//))
     // O Spotify fica ao lado da edição (decisão 0024).
-    expect(within(coluna).queryByRole('link', { name: /Spotify/ })).toBeNull()
+    expect(within(dentro).queryByRole('link', { name: /Spotify/ })).toBeNull()
   })
 
-  it('um disco fora do modo mostra só o progresso', async () => {
-    const discos = discosDaDiscografia(gruposDaRadiohead)
-    await registro.comecarJornada({
-      artistaId: RADIOHEAD,
-      nome: 'Radiohead',
-      modo: 'essencial',
-      discos: discos.filter((d) => d.id !== OK_COMPUTER),
-    })
+  const ouvirOutros = (quantos: number) =>
+    registro.registrarConhecidos(
+      discosDaDiscografia(gruposDaRadiohead)
+        .filter((d) => d.tipo === 'estudio' && d.id !== OK_COMPUTER)
+        .slice(0, quantos)
+        .map((d) => ({
+          retrato: {
+            albumId: d.id,
+            titulo: d.titulo,
+            artista: 'Radiohead',
+            artistaId: RADIOHEAD,
+            ano: null,
+          },
+        })),
+    )
+
+  it('na vez deste disco, mostra o que vem depois', async () => {
+    await comecar()
+    await ouvirOutros(2)
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    expect(await coluna('Depois deste')).toHaveTextContent(
+      'Kid A2000 · Disco 4 de 9',
+    )
+  })
+
+  it('no último disco, leva à jornada', async () => {
+    await comecar()
+    await ouvirOutros(8)
     abrirApp(`#/album/${OK_COMPUTER}`)
     expect(
-      await screen.findByRole('complementary', { name: 'Sua jornada' }),
-    ).toHaveTextContent('0 de 8 ouvidos')
+      within(await coluna('Sua jornada')).getByRole('link', {
+        name: 'O último que falta',
+      }),
+    ).toHaveAttribute('href', `#/artista/${RADIOHEAD}/jornada`)
   })
 
   it('sem jornada, não há a coluna', async () => {
     abrirApp(`#/album/${OK_COMPUTER}`)
     await botao()
-    expect(
-      screen.queryByRole('complementary', { name: 'Sua jornada' }),
-    ).toBeNull()
+    expect(screen.queryByRole('complementary')).toBeNull()
   })
 })
 
@@ -526,52 +614,54 @@ const regiao = (name: string) => screen.findByRole('region', { name })
 const guardado = () => banco.biblioteca.get(OK_COMPUTER)
 
 describe('situação e ♥ do álbum (história 42)', () => {
-  const situacao = async (name: string) =>
-    within(await screen.findByRole('group', { name: 'Situação' })).getByRole(
-      'button',
-      { name },
-    )
+  const situacao = (atual = 'Marcar situação de OK Computer') =>
+    screen.findByRole('button', { name: atual })
 
-  it('um toque guarda a situação; tocar na marcada a tira', async () => {
+  it('o menu da faixa guarda a situação, e Sem situação a tira', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    await usuario.click(await situacao('Ouvindo'))
-    await waitFor(async () =>
-      expect(await situacao('Ouvindo')).toHaveAttribute('aria-pressed', 'true'),
-    )
+    await usuario.click(await situacao())
+    await usuario.click(screen.getByRole('menuitemradio', { name: 'Ouvindo' }))
+    const ouvindo = await situacao('Situação de OK Computer: Ouvindo')
     expect((await guardado())?.situacao).toBe('ouvindo')
 
-    await usuario.click(await situacao('Ouvindo'))
+    await usuario.click(ouvindo)
+    await usuario.click(
+      screen.getByRole('menuitemradio', { name: 'Sem situação' }),
+    )
     await waitFor(async () => expect(await guardado()).toBeUndefined())
   })
 
   it('Ouvido pela primeira vez abre o registro, e nada muda se a pessoa cancela', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    await usuario.click(await situacao('Ouvido'))
+    await usuario.click(await situacao())
+    await usuario.click(screen.getByRole('menuitem', { name: /^Ouvido/ }))
     const dialogo = await screen.findByRole('dialog', {
       name: 'Registrar escuta',
     })
     await usuario.click(
       within(dialogo).getByRole('button', { name: 'Cancelar' }),
     )
-    expect(await situacao('Ouvido')).toHaveAttribute('aria-pressed', 'false')
+    expect(await situacao()).toBeInTheDocument()
     expect(await banco.escutas.count()).toBe(0)
   })
 
-  it('num disco Ouvido, os botões não mudam nada e a tela diz por quê', async () => {
+  it('num disco Ouvido, o menu diz de onde vem', async () => {
     await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    await waitFor(async () =>
-      expect(await situacao('Ouvido')).toHaveAttribute('aria-pressed', 'true'),
-    )
-    expect(await situacao('Abandonado')).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
-    await usuario.click(await situacao('Abandonado'))
-    await usuario.click(await situacao('Ouvido'))
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(await guardado()).toBeUndefined()
+    await usuario.click(await situacao('Situação de OK Computer: Ouvido'))
+    expect(screen.queryByRole('menuitemradio')).toBeNull()
     expect(screen.getByText(/Ouvido vem das suas escutas/)).toBeInTheDocument()
+  })
+
+  it('no celular, a edição e o link abrem pelo "···"', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await esperarLink(LINK_2016)
+    const mais = screen.getByRole('button', {
+      name: 'Edição e link do Spotify',
+    })
+    expect(mais).toHaveAttribute('aria-expanded', 'false')
+    await usuario.click(mais)
+    expect(mais).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('o ♥ do cabeçalho guarda o álbum, com Desfazer', async () => {
@@ -622,13 +712,47 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     )
   })
 
-  it('Dar 0 e Tirar nota salvam e deixam o foco nas estrelas', async () => {
+  it('Marcar situação, na faixa, guarda a situação e registra a escuta', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    await usuario.click(await screen.findByRole('button', { name: 'Dar 0' }))
-    await waitFor(async () => expect((await guardado())?.nota).toBe(0))
-    expect(await estrelas()).toHaveFocus()
+    await usuario.click(
+      await screen.findByRole('button', {
+        name: 'Marcar situação de OK Computer',
+      }),
+    )
+    await usuario.click(
+      screen.getByRole('menuitemradio', { name: 'Quero ouvir' }),
+    )
+    const marcado = await screen.findByRole('button', {
+      name: 'Situação de OK Computer: Quero ouvir',
+    })
+    expect((await guardado())?.situacao).toBe('quero-ouvir')
+
+    await usuario.click(marcado)
+    await usuario.click(screen.getByRole('menuitem', { name: /^Ouvido/ }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    // Como pelo registro de baixo: a primeira escuta abre a crítica.
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    )
+    expect(await banco.escutas.count()).toBe(1)
+  })
+
+  it('Tirar nota só aparece com nota, salva e deixa o foco nas estrelas', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await estrelas()
+    expect(
+      screen.queryByRole('button', { name: 'Tirar nota' }),
+    ).not.toBeInTheDocument()
+    await tocar(usuario, 0.5)
+    await waitFor(async () => expect((await guardado())?.nota).toBe(0.5))
     await usuario.click(screen.getByRole('button', { name: 'Tirar nota' }))
     await waitFor(async () => expect(await guardado()).toBeUndefined())
+    expect(await estrelas()).toHaveFocus()
   })
 
   it('registrar uma escuta aqui conta na jornada do artista', async () => {
@@ -646,22 +770,142 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     await usuario.click(
       await screen.findByRole('button', { name: 'Salvar escuta' }),
     )
+    // A vez é do próximo disco da jornada, e a crítica espera (decisão 0051).
+    const proximo = await screen.findByRole('region', {
+      name: 'Agora vem Pablo Honey',
+    })
+    expect(proximo).toHaveTextContent('OK Computer ouvido.')
+    expect(proximo).toHaveTextContent('1993 · Disco 1 de 9')
     await waitFor(() =>
       expect(
-        screen.getByRole('complementary', { name: 'Sua jornada' }),
-      ).toHaveTextContent('Disco 3 de 9 · 1 ouvido'),
+        within(proximo).getByRole('heading', { name: 'Agora vem Pablo Honey' }),
+      ).toHaveFocus(),
     )
-    // A primeira escuta abre a crítica; o registro fica na aba ao lado.
-    await waitFor(() =>
-      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      ),
-    )
-    await usuario.click(screen.getByRole('tab', { name: 'Sua escuta' }))
     expect(
-      await screen.findByRole('button', { name: 'Registrar reescuta' }),
+      within(proximo).getByRole('link', { name: 'Abrir disco' }),
+    ).toHaveAttribute('href', expect.stringMatching(/^#\/album\//))
+    expect(screen.getByRole('tab', { name: 'Sua escuta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    // Cancelar outro diálogo devolve o foco a quem o abriu, não ao bloco.
+    const reescuta = screen.getByRole('button', { name: 'Registrar reescuta' })
+    await usuario.click(reescuta)
+    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    expect(proximo).toBeInTheDocument()
+    expect(
+      within(proximo).getByRole('heading', { name: 'Agora vem Pablo Honey' }),
+    ).not.toHaveFocus()
+    await usuario.click(
+      within(proximo).getByRole('button', { name: 'Ver a crítica' }),
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveFocus(),
+    )
+  })
+
+  it('a escuta do último disco diz que a jornada está completa', async () => {
+    const discos = discosDaDiscografia(gruposDaRadiohead)
+    await registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos,
+    })
+    await registro.registrarConhecidos(
+      discos
+        .filter((d) => d.tipo === 'estudio' && d.id !== OK_COMPUTER)
+        .map((d) => ({
+          retrato: { ...RETRATO, albumId: d.id, titulo: d.titulo },
+        })),
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    const fim = await screen.findByRole('region', { name: 'Jornada completa' })
+    expect(
+      within(fim).getByRole('link', { name: 'Ver a jornada completa' }),
+    ).toHaveAttribute('href', `#/artista/${RADIOHEAD}/jornada`)
+  })
+
+  it('fora do modo da jornada, a primeira escuta abre a crítica', async () => {
+    await registro.comecarJornada({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'essencial',
+      discos: discosDaDiscografia(gruposDaRadiohead).filter(
+        (d) => d.id !== OK_COMPUTER,
+      ),
+    })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Crítica' })).toHaveFocus(),
+    )
+    expect(screen.queryByText(/^Agora vem/)).not.toBeInTheDocument()
+  })
+
+  it('uma reescuta não pode perder a data', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+    await registro.registrarEscuta(RETRATO, { data: '2026-02-10' })
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const historico = await regiao('Suas escutas')
+    const [reescuta, primeira] = await within(historico).findAllByRole(
+      'button',
+      { name: /^Editar a escuta/ },
+    )
+    await usuario.click(reescuta)
+    await screen.findByRole('dialog')
+    expect(
+      screen.queryByRole('checkbox', { name: /^Já conhecia/ }),
+    ).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await usuario.click(primeira)
+    expect(
+      await screen.findByRole('checkbox', { name: /^Já conhecia/ }),
     ).toBeInTheDocument()
+  })
+
+  it('um disco já conhecido fica ouvido sem data, e editar dá o dia', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('checkbox', {
+        name: 'Já conhecia, não sei o dia',
+      }),
+    )
+    expect(screen.getByText('Dia não marcado')).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    const historico = await regiao('Suas escutas')
+    await waitFor(() => expect(historico).toHaveTextContent('Sem data'))
+    expect(historico).toHaveTextContent('Já conhecia')
+    expect((await banco.escutas.toArray())[0]).not.toHaveProperty('data')
+
+    await usuario.click(
+      within(historico).getByRole('button', {
+        name: 'Editar a escuta sem data',
+      }),
+    )
+    await usuario.click(
+      await screen.findByRole('checkbox', {
+        name: 'Já conhecia, não sei o dia',
+      }),
+    )
+    await usuario.click(
+      screen.getByRole('button', { name: 'Salvar alterações' }),
+    )
+    await waitFor(() => expect(historico).toHaveTextContent('Primeira escuta'))
   })
 
   it('o histórico mostra a mais recente primeiro, com a nota e a resenha de cada dia', async () => {
@@ -769,13 +1013,102 @@ describe('jornada lateral', () => {
     await usuario.click(
       within(await lateral()).getByRole('button', { name: 'Pular a jornada' }),
     )
-    expect(screen.getByRole('heading', { name: 'Situação' })).toHaveFocus()
+    expect(screen.getByRole('tab', { name: 'Sua escuta' })).toHaveFocus()
   })
 
   it('sem jornada, não há a lista', async () => {
     abrirApp(`#/album/${OK_COMPUTER}`)
-    await screen.findByRole('group', { name: 'Situação' })
-    expect(screen.queryByRole('navigation')).toBeNull()
+    await screen.findByRole('region', { name: 'Suas escutas' })
+    expect(screen.queryByRole('navigation', { name: /^Jornada de/ })).toBeNull()
+  })
+})
+
+describe('jornada num disco de vários artistas (decisão 0056)', () => {
+  const OUTRO = 'outro'
+  const nav = (nome: string) =>
+    screen.findByRole('navigation', { name: `Jornada de ${nome}` })
+  const comecar = (artistaId: string, nome: string, comODisco = true) =>
+    registro.comecarJornada({
+      artistaId,
+      nome,
+      modo: 'essencial',
+      discos: discosDaDiscografia(gruposDaRadiohead).filter(
+        (d) => comODisco || d.id !== OK_COMPUTER,
+      ),
+    })
+
+  beforeEach(() => {
+    const [credito] = albumOkComputer['artist-credit']
+    servidor.use(
+      http.get(
+        `https://musicbrainz.org/ws/2/release-group/${OK_COMPUTER}`,
+        () =>
+          HttpResponse.json({
+            ...albumOkComputer,
+            'artist-credit': [
+              {
+                ...credito,
+                name: 'Outro',
+                joinphrase: ' & ',
+                artist: { ...credito.artist, id: OUTRO, name: 'Outro' },
+              },
+              credito,
+            ],
+          }),
+      ),
+    )
+  })
+
+  it('acompanha a jornada de quem não é o primeiro do crédito', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    // O crédito inteiro já chegou do MusicBrainz.
+    await screen.findByRole('link', { name: 'Outro' })
+    expect(
+      (await nav('Radiohead')).querySelectorAll('[aria-current="page"]'),
+    ).toHaveLength(1)
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Radiohead' }),
+    ).toHaveAttribute('href', `#/artista/${RADIOHEAD}`)
+  })
+
+  it('com só o primeiro artista conhecido, já abre com a jornada certa', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    await registro.darNota(
+      { ...RETRATO, artista: 'Outro', artistaId: OUTRO },
+      4,
+    )
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', () =>
+        delay('infinite'),
+      ),
+    )
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await nav('Radiohead')
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Radiohead' }),
+    ).toBeVisible()
+  })
+
+  it('vale a jornada que tem o disco, não a do primeiro do crédito', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    await comecar(OUTRO, 'Outro', false)
+    abrirApp(`#/album/${OK_COMPUTER}`)
+    await nav('Radiohead')
+  })
+
+  it('com o disco em duas jornadas, vale a do artista de onde a pessoa veio', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    // No mesmo milissegundo, não haveria uma mexida por último.
+    await delay(5)
+    await comecar(OUTRO, 'Outro')
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    // Sem caminho, a mexida por último.
+    await nav('Outro')
+    await usuario.click(screen.getByRole('link', { name: 'Radiohead' }))
+    await screen.findByRole('heading', { level: 1, name: 'Radiohead' })
+    window.location.hash = `#/album/${OK_COMPUTER}`
+    await nav('Radiohead')
   })
 })
 
@@ -1206,7 +1539,7 @@ describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
       await screen.findByRole('button', { name: 'Salvar escuta' }),
     )
     expect(await linha('Média da crítica')).toHaveTextContent(
-      'Média da crítica2 fontes5 de 5 estrelas',
+      'Média da crítica2 fontes5,0 de 5 estrelas',
     )
     expect(await linha('Você')).toHaveTextContent('Sem nota')
     expect(await linha('Público')).toHaveTextContent(
@@ -1249,6 +1582,13 @@ describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
     ])
     // Revelar não marca o disco como ouvido.
     expect(await banco.escutas.count()).toBe(0)
+
+    // O Desfazer tranca de novo (decisão 0053).
+    await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
+    expect(
+      await screen.findByText('A crítica abre depois da sua escuta'),
+    ).toBeInTheDocument()
+    expect(await banco.revelacoes.count()).toBe(0)
   })
 
   it('"Sempre mostrar a crítica" abre sem escuta e sem confirmação', async () => {
@@ -1511,33 +1851,133 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     expect(screen.queryByText(/A tela fica acesa/)).not.toBeInTheDocument()
   })
 
-  it('Terminei pede a confirmação; salva, a primeira escuta abre a crítica', async () => {
+  it('Registrar escuta pede a confirmação; salva, fica na tela, com a crítica à mão', async () => {
     const usuario = abrirApp(OUVINDO)
-    const terminei = await screen.findByRole('button', { name: 'Terminei' })
-    await usuario.click(terminei)
+    const registrar = await screen.findByRole('button', {
+      name: 'Registrar escuta',
+    })
+    await usuario.click(registrar)
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
-    expect(window.location.hash).toBe(OUVINDO)
     expect(await banco.escutas.count()).toBe(0)
+    expect(screen.queryByRole('link', { name: 'Ver a crítica' })).toBeNull()
 
-    await usuario.click(terminei)
+    await usuario.click(registrar)
     await usuario.click(
       await screen.findByRole('button', { name: 'Salvar escuta' }),
     )
-    await waitFor(() =>
-      expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}?aba=critica`),
-    )
+    const critica = await screen.findByRole('link', { name: 'Ver a crítica' })
+    expect(window.location.hash).toBe(OUVINDO)
     expect(await banco.escutas.count()).toBe(1)
+    expect(
+      screen.getByRole('button', { name: 'Registrar reescuta' }),
+    ).toBeInTheDocument()
+    await usuario.click(critica)
+    expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}?aba=critica`)
   })
 
-  it('a reescuta volta ao Álbum, em Sua escuta', async () => {
-    await registro.registrarEscuta(RETRATO, { data: '2026-01-10' })
+  it('Sua nota se dá a qualquer momento, sem registrar escuta', async () => {
     const usuario = abrirApp(OUVINDO)
-    await usuario.click(await screen.findByRole('button', { name: 'Terminei' }))
-    await usuario.click(
-      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    const estrelas = await screen.findByRole('slider', { name: 'Sua nota' })
+    act(() => estrelas.focus())
+    await usuario.keyboard('{End}')
+    await waitFor(async () => expect((await guardado())?.nota).toBe(5))
+    expect(await banco.escutas.count()).toBe(0)
+  })
+
+  const botaoDe = (faixa: string, estado: string) =>
+    screen.findByRole('button', {
+      name: `Nota e anotação de ${faixa}: ${estado}`,
+    })
+  const janela = async () => within(await screen.findByRole('dialog'))
+
+  it('a faixa guarda nota e anotação, que se mudam, se apagam e se desfazem', async () => {
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    let dentro = await janela()
+    expect(dentro.getByText(/^Faixa 11 · \d+ \w{3} \d{4}$/)).toBeInTheDocument()
+    expect(dentro.queryByRole('button', { name: 'Apagar' })).toBeNull()
+    act(() => dentro.getByRole('slider', { name: 'Nota da faixa' }).focus())
+    await usuario.keyboard('{End}{ArrowLeft}')
+    await usuario.type(dentro.getByLabelText('Anotação'), '  A guitarra.  ')
+    await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
+
+    const comNota = await botaoDe('Lucky', '4,5 de 5 estrelas, com anotação')
+    expect(comNota).toHaveTextContent('4,5')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(await banco.anotacoes.toArray()).toMatchObject([
+      { albumId: OK_COMPUTER, nota: 4.5, texto: 'A guitarra.' },
+    ])
+
+    await usuario.click(comNota)
+    dentro = await janela()
+    expect(dentro.getByLabelText('Anotação')).toHaveValue('A guitarra.')
+    await usuario.click(dentro.getByRole('button', { name: 'Apagar' }))
+    await botaoDe('Lucky', 'vazias')
+    expect(await banco.anotacoes.count()).toBe(0)
+    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await botaoDe('Lucky', '4,5 de 5 estrelas, com anotação')
+  })
+
+  it('fechar com algo por salvar avisa antes', async () => {
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    const dentro = await janela()
+    await usuario.type(dentro.getByLabelText('Anotação'), 'Quase')
+    await usuario.click(dentro.getByRole('button', { name: 'Fechar' }))
+    expect(dentro.getByRole('alert')).toHaveTextContent(
+      'Você ainda não salvou o que mudou.',
     )
-    await waitFor(() =>
-      expect(window.location.hash).toBe(`#/album/${OK_COMPUTER}`),
+    await usuario.click(
+      dentro.getByRole('button', { name: 'Fechar sem salvar' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(await banco.anotacoes.count()).toBe(0)
+  })
+
+  it('a anotação de outra edição aparece pelo título e se muda no lugar', async () => {
+    await registro.anotarFaixa(
+      {
+        gravacaoId: 'outra-gravacao',
+        albumId: OK_COMPUTER,
+        edicaoId: 'outra-edicao',
+        retrato: { titulo: 'Lucky', posicao: '1.11', album: RETRATO },
+      },
+      { texto: 'Do remaster.' },
+    )
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(await botaoDe('Lucky', 'Sem nota, com anotação'))
+    const dentro = await janela()
+    act(() => dentro.getByRole('slider').focus())
+    await usuario.keyboard('{End}')
+    await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
+    await botaoDe('Lucky', '5 de 5 estrelas, com anotação')
+    expect(await banco.anotacoes.toArray()).toMatchObject([
+      { gravacaoId: 'outra-gravacao', nota: 5, texto: 'Do remaster.' },
+    ])
+  })
+
+  it('no Álbum, o mesmo lápis, com o texto embaixo da linha', async () => {
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    const dentro = await janela()
+    await usuario.type(dentro.getByLabelText('Anotação'), 'A guitarra.')
+    await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
+    await botaoDe('Lucky', 'Sem nota, com anotação')
+    const linha = screen.getByRole('button', { name: 'Favoritar Lucky' })
+    expect(linha.closest('li')).toHaveTextContent('A guitarra.')
+  })
+
+  it('o + das listas fica ao lado do lápis em Ouvindo agora', async () => {
+    const { lista } = await registro.criarLista('Viagem')
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Listas de Lucky: nenhuma' }),
+    )
+    await usuario.click(await screen.findByRole('checkbox', { name: 'Viagem' }))
+    await waitFor(async () =>
+      expect(await banco.itensLista.toArray()).toMatchObject([
+        { listaId: lista.id, retrato: { titulo: 'Lucky' } },
+      ]),
     )
   })
 

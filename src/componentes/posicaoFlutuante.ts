@@ -12,6 +12,17 @@ import {
 const FOLGA = 4
 const MARGEM = 8
 
+/** A navegação principal, que no celular é uma barra no pé da janela. */
+export const ID_DA_BARRA = 'navegacao-principal'
+
+/** Até onde um painel pode ir: a janela, menos a barra do celular. */
+function alturaLivre(): number {
+  const barra = document.getElementById(ID_DA_BARRA)
+  return barra && getComputedStyle(barra).position === 'fixed'
+    ? barra.getBoundingClientRect().top
+    : window.innerHeight
+}
+
 interface Caixa {
   top: number
   bottom: number
@@ -68,7 +79,7 @@ export function usePosicaoFlutuante(
           },
           {
             largura: document.documentElement.clientWidth,
-            altura: window.innerHeight,
+            altura: alturaLivre(),
           },
         ),
       )

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
+import { EsqueletoDeLinhas } from '../componentes/Esqueleto'
 import { Iniciais } from '../componentes/Iniciais'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
 import type { Escuta } from '../dados/banco'
@@ -109,6 +110,15 @@ function Bloco({
   )
 }
 
+function Carregando() {
+  return (
+    <div className="mt-4">
+      <p className="sr-only">Carregando…</p>
+      <EsqueletoDeLinhas quantas={5} />
+    </div>
+  )
+}
+
 function EmAlta() {
   const { listenbrainz } = useFontesDaBusca()
   const consulta = useQuery({
@@ -124,7 +134,7 @@ function EmAlta() {
           Não deu para ver o que está em alta agora.
         </p>
       ) : !dado ? (
-        <p className="mt-3 text-sm text-tinta-suave">Carregando…</p>
+        <Carregando />
       ) : dado.albuns.length + dado.artistas.length === 0 ? (
         <p className="mt-3 text-sm text-tinta-suave">
           A lista da semana ainda não saiu.
@@ -208,7 +218,7 @@ function Lancamentos({ artistas }: { artistas?: readonly string[] }) {
           Não deu para ver os lançamentos agora.
         </p>
       ) : !artistas || !albuns ? (
-        <p className="mt-3 text-sm text-tinta-suave">Carregando…</p>
+        <Carregando />
       ) : albuns.length === 0 ? (
         <p className="mt-3 text-sm text-tinta-suave">
           Nenhum álbum novo dos seus artistas por enquanto.

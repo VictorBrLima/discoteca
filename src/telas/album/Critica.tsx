@@ -3,6 +3,7 @@
 
 import { useRef, useState } from 'react'
 import { ErroApi } from '../../api'
+import { EsqueletoDeTexto } from '../../componentes/Esqueleto'
 import { useAvisar } from '../../componentes/avisos'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Confirmar } from '../../componentes/Confirmar'
@@ -12,7 +13,7 @@ import type { Nota } from '../../dados/banco'
 import { useBanco } from '../../dados/contextoBanco'
 import { revelarCritica } from '../../dados/opiniao'
 import type { CriticaDoDisco } from '../../dominio/critica'
-import { textoDaNota } from '../../dominio/registro'
+import { textoDaMedia, textoDaNota } from '../../dominio/registro'
 import { useCritica, useNotaDoPublico } from './useCritica'
 
 export function Critica({
@@ -36,11 +37,7 @@ export function Critica({
     )
   // As duas juntas: a linha do público não entra depois, empurrando o resto.
   if (!critica.data || publico.isPending)
-    return (
-      <p role="status" className="text-tinta-suave">
-        Buscando a crítica…
-      </p>
-    )
+    return <EsqueletoDeTexto texto="Buscando a crítica…" />
 
   const { media, quantasNaMedia, fontes, premios } = critica.data
   return (
@@ -56,6 +53,7 @@ export function Critica({
           nota={media ?? undefined}
           vazia="Sem notas da crítica"
           cor="bg-tinta"
+          media
         />
         {publico.data && (
           <Comparada
@@ -66,7 +64,8 @@ export function Critica({
                 : `${publico.data.votos} votos`
             }
             nota={publico.data.nota}
-            cor="bg-cobalto"
+            cor="bg-publico"
+            media
           />
         )}
       </ul>
@@ -88,6 +87,7 @@ function Comparada({
   nota,
   vazia,
   cor,
+  media = false,
 }: {
   nome: string
   detalhe?: string
@@ -95,6 +95,8 @@ function Comparada({
   /** O texto no lugar da nota que não existe. */
   vazia?: string
   cor: string
+  /** A nota é uma média: sempre com uma casa. */
+  media?: boolean
 }) {
   return (
     <li className="grid min-h-9 grid-cols-[8.5rem_minmax(0,1fr)_2.5rem] items-center gap-x-4 max-[380px]:grid-cols-[7.5rem_minmax(0,1fr)_2rem] max-[380px]:gap-x-3">
@@ -118,7 +120,7 @@ function Comparada({
             />
           </span>
           <span className="text-right font-semibold">
-            {textoDaNota(nota)}
+            {media ? textoDaMedia(nota) : textoDaNota(nota)}
             <span className="sr-only"> de 5 estrelas</span>
           </span>
         </>
@@ -231,8 +233,13 @@ function ConfirmarRevelacao({
       cancelar="Ouvir antes"
       aoConfirmar={async () => {
         try {
-          await revelarCritica(banco, albumId)
+          const desfazer = await revelarCritica(banco, albumId)
           revelou.current = true
+          avisar({
+            texto: `Crítica de ${titulo} revelada.`,
+            desfazer,
+            muda: [`revelacao:${albumId}`],
+          })
         } catch {
           avisar({ texto: 'Não deu para guardar a revelação. Tente de novo.' })
         }
@@ -243,7 +250,7 @@ function ConfirmarRevelacao({
       }}
     >
       As notas, os prêmios e o estudo vão aparecer antes da sua opinião. Vale só
-      para este disco, e não dá para esconder de novo.
+      para este disco.
     </Confirmar>
   )
 }

@@ -2,17 +2,11 @@
 // agora, salva no toque; e o histórico, em que cada escuta passa pelo diálogo.
 
 import { useId, useRef } from 'react'
-import { DURACAO_DO_AVISO } from '../../componentes/avisos'
-import {
-  EstrelasDeLeitura,
-  EstrelasInterativas,
-} from '../../componentes/Estrelas'
+import { EstrelasDeLeitura } from '../../componentes/Estrelas'
 import { IconeMais, IconeNovamente } from '../../componentes/icones'
+import { NotaDeAgora } from '../../componentes/NotaDeAgora'
 import { useFocoAoEncurtar } from '../../componentes/useFocoAoEncurtar'
-import {
-  useNotaNoToque,
-  type EntradaDaNota,
-} from '../../componentes/useNotaNoToque'
+import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
 import type { Escuta } from '../../dados/banco'
 import { formatarData } from '../../dominio/datas'
 import { textoDaNota } from '../../dominio/registro'
@@ -24,10 +18,12 @@ const TEXTO =
 export function SuaEscuta({
   nota,
   jaOuviu,
+  ouvindo,
   aoRegistrar,
 }: {
   nota: EntradaDaNota
   jaOuviu: boolean
+  ouvindo: boolean
   aoRegistrar: () => void
 }) {
   const id = useId()
@@ -37,84 +33,21 @@ export function SuaEscuta({
       <h2 id={`${id}-titulo`} className="sr-only">
         Sua escuta
       </h2>
-      <NotaDeAgora {...nota} />
+      <NotaDeAgora
+        entrada={nota}
+        explicacao="Sua opinião de agora, salva no toque. A nota de cada escuta fica no histórico."
+      />
       <button
         type="button"
         onClick={aoRegistrar}
-        className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-primario px-4 font-semibold text-primario-tinta transition-colors hover:bg-primario-hover max-[480px]:w-full max-[480px]:justify-center"
+        // Um amarelo por vez (decisão 0052): antes de ouvir, o do Spotify;
+        // ouvindo, este; depois, o do próximo disco.
+        className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-semibold transition-colors max-[480px]:w-full max-[480px]:justify-center ${ouvindo ? 'bg-primario text-primario-tinta hover:bg-primario-hover' : 'border border-contorno hover:border-tinta hover:bg-superficie'}`}
       >
         {jaOuviu ? <IconeNovamente /> : <IconeMais />}
         {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
       </button>
     </section>
-  )
-}
-
-function NotaDeAgora(entrada: EntradaDaNota) {
-  const { valor, mudar, recomecar } = useNotaNoToque(entrada)
-  const id = useId()
-  const linha = useRef<HTMLDivElement>(null)
-  const ultima = useRef(0)
-
-  // Os passos das setas formam uma série só enquanto o aviso deles está na
-  // tela; depois disso, o Desfazer volta só o que vier.
-  function salvar(nova: EntradaDaNota['nota']) {
-    const agora = Date.now()
-    if (agora - ultima.current > DURACAO_DO_AVISO) recomecar()
-    ultima.current = agora
-    void mudar(nova)
-  }
-
-  /** O botão tocado some com a nota nova: o foco vai às estrelas. */
-  function escolher(nova: EntradaDaNota['nota']) {
-    salvar(nova)
-    linha.current?.querySelector<HTMLElement>('[role="slider"]')?.focus()
-  }
-
-  return (
-    <div>
-      <h3 id={id} className="tipo-titulo">
-        Sua nota
-      </h3>
-      <div
-        ref={linha}
-        className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2"
-      >
-        <EstrelasInterativas valor={valor} aoMudar={salvar} rotuladoPor={id} />
-        {/* O slider já diz o valor; o texto é para quem vê. */}
-        <output
-          aria-hidden="true"
-          className={
-            valor === undefined
-              ? 'text-tinta-suave'
-              : 'min-w-[2.5ch] font-cartaz text-[28px] leading-none font-bold'
-          }
-        >
-          {valor === undefined ? 'Sem nota' : textoDaNota(valor)}
-        </output>
-        {/* Com o toque, o 0 e a nota vazia não têm estrela para tocar. */}
-        <span className="-ml-3 flex">
-          {valor !== 0 && (
-            <button type="button" onClick={() => escolher(0)} className={TEXTO}>
-              Dar 0
-            </button>
-          )}
-          {valor !== undefined && (
-            <button
-              type="button"
-              onClick={() => escolher(undefined)}
-              className={TEXTO}
-            >
-              Tirar nota
-            </button>
-          )}
-        </span>
-      </div>
-      <p className="mt-2 text-sm text-tinta-suave">
-        Sua opinião de agora, salva no toque. A nota de cada escuta fica no
-        histórico.
-      </p>
-    </div>
   )
 }
 
@@ -184,30 +117,38 @@ function LinhaDaEscuta({
   primeira: boolean
   aoEditar: () => void
 }) {
-  const dia = formatarData(escuta.data)
+  const { data } = escuta
+  const dia = data && formatarData(data)
+  const nome = dia ? `a escuta de ${dia}` : 'a escuta sem data'
   return (
     <li className="border-linha py-3 not-first:border-t">
       <div className="flex min-h-9 items-center gap-3">
         <p className="flex flex-wrap items-baseline gap-x-3">
-          <time dateTime={escuta.data} className="font-semibold tabular-nums">
-            {dia}
-          </time>{' '}
+          {dia ? (
+            <time dateTime={data} className="font-semibold tabular-nums">
+              {dia}
+            </time>
+          ) : (
+            <span className="font-semibold">Sem data</span>
+          )}{' '}
           <span className="text-sm text-tinta-suave">
-            {primeira ? 'Primeira escuta' : 'Reescuta'}
+            {!dia ? 'Já conhecia' : primeira ? 'Primeira escuta' : 'Reescuta'}
           </span>
         </p>
         <span className="ml-auto flex flex-wrap justify-end">
-          {/* Só o que tem opinião vai à comunidade (Fase 9). */}
+          {/* Só o que tem opinião e dia vai à comunidade (Fase 9); o que
+              perdeu o dia depois de publicado ainda pode sair de lá. */}
           {(escuta.nota !== undefined || escuta.resenha) && (
             <BotaoPublicar
               tipo="resenha"
               origemId={escuta.id}
-              sobre={`a escuta de ${dia}`}
+              sobre={nome}
+              soTirar={!dia}
             />
           )}
           <button
             type="button"
-            aria-label={`Editar a escuta de ${dia}`}
+            aria-label={`Editar ${nome}`}
             onClick={aoEditar}
             className={TEXTO}
           >

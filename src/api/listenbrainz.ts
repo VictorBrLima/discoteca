@@ -51,6 +51,8 @@ export interface AlbumEmAlta {
   id: string
   titulo: string
   artista: string
+  /** O primeiro do crédito; ausente numa cópia guardada de antes da 0055. */
+  artistaId?: string
 }
 
 export interface ArtistaEmAlta {
@@ -174,6 +176,7 @@ export function criarListenBrainz(cliente: Cliente) {
                       release_group_mbid: string | null
                       release_group_name: string
                       artist_name: string
+                      artist_mbids?: string[]
                     }>
                   }
                 }
@@ -182,6 +185,7 @@ export function criarListenBrainz(cliente: Cliente) {
               id: a.release_group_mbid,
               titulo: a.release_group_name,
               artista: a.artist_name,
+              ...(a.artist_mbids?.[0] && { artistaId: a.artist_mbids[0] }),
             })),
           ) as AlbumEmAlta[],
       )

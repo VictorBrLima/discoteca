@@ -5,7 +5,6 @@ import {
   linhaDoTempo,
   situacaoDoAlbum,
   type DiscoDaDiscografia,
-  estadosComDisco,
 } from '../../src/dominio/jornada'
 import { tipoDeLancamento } from '../../src/dominio/tipos'
 
@@ -42,6 +41,7 @@ describe('jornada: discos do modo', () => {
     disco('ep', '1996', 'ep'),
     disco('single', '1994', 'single'),
     disco('estudio-1', '1993'),
+    disco('coletanea', '1998', 'coletanea'),
   ]
 
   it('ficam só os tipos do modo, em ordem de lançamento (história 26)', () => {
@@ -55,7 +55,7 @@ describe('jornada: discos do modo', () => {
       }).contados.map((d) => d.id)
 
     expect(ids('essencial')).toEqual(['estudio-1', 'estudio-2'])
-    expect(ids('completo')).toEqual(['estudio-1', 'ao-vivo', 'ep', 'estudio-2'])
+    expect(ids('completo')).toEqual(['estudio-1', 'single', 'ep', 'estudio-2'])
     expect(ids('arqueologo')).toEqual([
       'estudio-1',
       'single',
@@ -273,41 +273,5 @@ describe('linhaDoTempo', () => {
     )
     expect(itens.at(-1)?.disco.titulo).toBe('A Moon Shaped Pool')
     expect(itens.at(-2)?.anosAteOProximo).toBe(5)
-  })
-})
-
-describe('estadosComDisco', () => {
-  const discos = ['a', 'b', 'c', 'd'].map((id, i) => ({
-    id,
-    titulo: id,
-    data: String(1990 + i),
-    tipo: 'estudio' as const,
-  }))
-  const andamento = jornada({
-    discos,
-    modo: 'essencial',
-    hoje: '2026-12-20',
-    comEscuta: new Set(['a']),
-    abandonados: new Set(),
-  })
-
-  it('acende o disco da página, e não o da vez', () => {
-    expect(andamento.estados).toEqual(['ouvido', 'atual', 'falta', 'falta'])
-    expect(estadosComDisco(andamento, 'c')).toEqual([
-      'ouvido',
-      'falta',
-      'atual',
-      'falta',
-    ])
-    expect(estadosComDisco(andamento, 'a')).toEqual([
-      'atual',
-      'falta',
-      'falta',
-      'falta',
-    ])
-  })
-
-  it('um disco fora do modo mantém o da vez', () => {
-    expect(estadosComDisco(andamento, 'outro')).toEqual(andamento.estados)
   })
 })

@@ -166,10 +166,38 @@ describe('aba Carreira (F4-1)', () => {
         name: 'Prêmios da carreira',
       }),
     )
+    // Antes da escuta de OK Computer, só os prêmios da carreira.
     expect(
-      (await secao.findAllByText('Grammy Award para álbum do ano')).length,
-    ).toBeGreaterThan(0)
-    expect(secao.getAllByText('Por OK Computer').length).toBeGreaterThan(0)
+      await secao.findByText('Rock and Roll Hall of Fame'),
+    ).toBeInTheDocument()
+    expect(
+      secao.getByText(
+        '2 prêmios e indicações de discos que você ainda não ouviu.',
+      ),
+    ).toBeInTheDocument()
+    expect(secao.queryByText(/Grammy/)).not.toBeInTheDocument()
+    expect(secao.queryByText(/OK Computer/)).not.toBeInTheDocument()
+
+    await registro.registrarEscuta(
+      retrato(DISCOS.find((d) => d.titulo === 'OK Computer')!.id),
+      { data: '2026-12-01' },
+    )
+    expect(
+      await secao.findByText('Grammy Award para álbum do ano'),
+    ).toBeInTheDocument()
+    expect(secao.getAllByText('Por OK Computer')).toHaveLength(2)
+    expect(secao.queryByText(/ainda não ouviu/)).not.toBeInTheDocument()
+  })
+
+  it('"Sempre mostrar a crítica" abre também os prêmios', async () => {
+    await banco.configuracoes.put({
+      chave: 'sempreMostrarCritica',
+      valor: true,
+    })
+    abrir()
+    expect(
+      await screen.findByText('Grammy Award para álbum do ano'),
+    ).toBeInTheDocument()
   })
 
   it('sem prêmios no Wikidata, diz', async () => {

@@ -70,6 +70,11 @@ export const DO_NAVEGADOR: readonly string[] = [
   'sincronizacao',
   // Fase 9: a inscrição do push é deste aparelho.
   'pushAtivo',
+  // Fase 10: a conexão com o Spotify é deste aparelho (as playlists ligadas
+  // às listas, não: playlistsDoSpotify vai com a pessoa).
+  'spotifyCurtidas',
+  'spotifyListas',
+  'spotifyTodasAsListas',
 ]
 
 /**
@@ -110,6 +115,7 @@ const REGISTROS = [
   'rankings',
   'trilhas',
   'seguidos',
+  'anotacoes',
 ] as const satisfies readonly NomeDaTabela[]
 
 const DIA = 24 * 60 * 60 * 1000

@@ -60,6 +60,13 @@ async function encher() {
   await r.guardarBuscaAberta('artista', 'bj', { nome: 'Björk', meta: '' })
   const quando = { criadoEm: '2026-12-01T12:00:00.000Z' }
   await banco.favoritas.add({ id: 'f1', ...FAIXA, ...quando })
+  await banco.anotacoes.add({
+    ...FAIXA,
+    nota: 4.5,
+    texto: 'Os sinos.',
+    ...quando,
+    alteradoEm: quando.criadoEm,
+  })
   await banco.listas.add({
     id: 'l1',
     nome: 'L',
@@ -112,6 +119,19 @@ describe('importarBackup (histórias 85 e 86)', () => {
     },
   )
 
+  it('aceita uma escuta sem data e o estudo do artista revelado', async () => {
+    await encher()
+    await banco.escutas.toCollection().modify((e) => {
+      delete e.data
+    })
+    await banco.revelacoes.add({
+      alvo: `estudo-artista:${RETRATO.artistaId}`,
+      criadoEm: '2026-12-01T12:00:00.000Z',
+    })
+    const { conteudo } = await exportarBackup(banco)
+    expect(() => lerBackup(conteudo)).not.toThrow()
+  })
+
   it('uma revelação ou preferência já é algo que a importação apagaria', async () => {
     await banco.configuracoes.put({ chave: 'persistencia', valor: 'recusada' })
     await adiarLembrete(banco)
@@ -163,6 +183,15 @@ describe('importarBackup (histórias 85 e 86)', () => {
     delete antigo.dados.seguidos
     const lido = lerBackup(JSON.stringify(antigo))
     expect(lido.dados.seguidos).toEqual([])
+  })
+
+  it('um backup de antes das anotações das faixas continua válido', async () => {
+    await encher()
+    const { conteudo } = await exportarBackup(banco)
+    const antigo = JSON.parse(conteudo)
+    delete antigo.dados.anotacoes
+    const lido = lerBackup(JSON.stringify(antigo))
+    expect(lido.dados.anotacoes).toEqual([])
   })
 
   it('exportar e importar, ida e volta: tudo igual', async () => {

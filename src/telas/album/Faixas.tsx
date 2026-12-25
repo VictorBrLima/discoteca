@@ -12,22 +12,30 @@ import {
 } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
+import { AnotacaoDaFaixa } from '../../componentes/AnotacaoDaFaixa'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { EsqueletoDeFaixas } from '../../componentes/Esqueleto'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
 import { LINK } from '../../componentes/estilos'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
 import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import type {
+  AnotacaoDaFaixa as Anotacao,
   Favorita,
   ItemDeLista,
   Lista,
   RetratoDeAlbum,
 } from '../../dados/banco'
 import { useListasDoUsuario } from '../../dados/consultasDasListas'
-import { useFavoritasDasFaixas } from '../../dados/consultasDoAlbum'
+import {
+  useAnotacoesDasFaixas,
+  useFavoritasDasFaixas,
+} from '../../dados/consultasDoAlbum'
 import type { FaixaParaGuardar } from '../../dados/registro'
+import { contarFaixas } from '../../dominio/edicoes'
 import {
   duracaoDaEdicao,
   faixasDaEdicao,
@@ -45,7 +53,7 @@ export function Faixas({
 }: {
   disco: { id: string; data?: string | null }
   retrato: RetratoDeAlbum
-  /** Em Ouvindo agora: linhas grandes, só com o ♥, sem rolagem própria. */
+  /** Em Ouvindo agora: linhas grandes; a lista rola na altura que sobra. */
   grande?: boolean
 }) {
   const id = useId()
@@ -63,10 +71,8 @@ export function Faixas({
   })
   const discos = consulta.data
   const todas = discos?.flatMap((d) => d.faixas) ?? []
-  const guardadas = useFavoritasDasFaixas(
-    retrato.albumId,
-    todas.map((f) => f.gravacaoId),
-  )
+  const gravacoes = todas.map((f) => f.gravacaoId)
+  const guardadas = useFavoritasDasFaixas(retrato.albumId, gravacoes)
   const favoritas = favoritasNaEdicao(retrato.albumId, todas, guardadas ?? [])
   const colecoes = useListasDoUsuario()
   // A regra do ♥ vale para as listas (decisão 0025).
@@ -75,6 +81,8 @@ export function Faixas({
     todas,
     colecoes?.itens ?? [],
   )
+  const anotacoes = useAnotacoesDasFaixas(retrato.albumId, gravacoes)
+  const anotadas = favoritasNaEdicao(retrato.albumId, todas, anotacoes ?? [])
   const total = discos && duracaoDaEdicao(discos)
 
   // Sem as edições não se sabe qual mostrar: o erro de uma ou de outra.
@@ -83,7 +91,7 @@ export function Faixas({
   return (
     <section
       aria-labelledby={`${id}-titulo`}
-      className={`max-w-[40rem] min-w-0 ${grande ? '' : 'row-span-2 scroll-mt-28 max-[1180px]:row-span-1'}`}
+      className={`max-w-[40rem] min-w-0 ${grande ? 'tela-fixa:flex tela-fixa:max-h-full tela-fixa:flex-col' : 'row-span-2 scroll-mt-28 max-[1180px]:row-span-1'}`}
     >
       <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id={`${id}-titulo`} className="tipo-headline">
@@ -122,12 +130,13 @@ export function Faixas({
         <p className="text-tinta-suave">
           O MusicBrainz não tem as faixas desta edição.
         </p>
-      ) : discos && guardadas && colecoes ? (
+      ) : discos && guardadas && colecoes && anotacoes ? (
         <ListaDeFaixas
           discos={discos}
           favoritas={favoritas}
           listas={colecoes.listas}
           nasListas={nasListas}
+          anotadas={anotadas}
           pedida={parametros.get('faixa')}
           retrato={retrato}
           edicaoId={edicaoId}
@@ -135,9 +144,20 @@ export function Faixas({
           grande={grande}
         />
       ) : (
-        <p role="status" className="text-tinta-suave">
-          Carregando as faixas…
-        </p>
+        <div className="relative border-y border-linha">
+          <EsqueletoDeFaixas
+            // Pelo menos cinco: a cena da espera cabe em cima delas.
+            quantas={Math.max(
+              5,
+              Math.min((exibida && contarFaixas(exibida.edicao)) || 10, 10),
+            )}
+            grande={grande}
+          />
+          <EscolhendoODisco
+            texto="Carregando as faixas…"
+            className="absolute inset-x-0 top-14 mx-auto w-fit rounded-md bg-fundo px-6 py-5"
+          />
+        </div>
       )}
     </section>
   )
@@ -148,6 +168,7 @@ function ListaDeFaixas({
   favoritas,
   listas,
   nasListas,
+  anotadas,
   pedida,
   retrato,
   edicaoId,
@@ -159,6 +180,8 @@ function ListaDeFaixas({
   listas: readonly Lista[]
   /** Os itens de lista de cada faixa, pelo id da faixa. */
   nasListas: ReadonlyMap<string, readonly ItemDeLista[]>
+  /** A nota e a anotação de cada faixa, pelo id da faixa. */
+  anotadas: ReadonlyMap<string, readonly Anotacao[]>
   /** A gravação do endereço (`?faixa=`). */
   pedida: string | null
   retrato: RetratoDeAlbum
@@ -192,9 +215,11 @@ function ListaDeFaixas({
   })
 
   return (
-    // Dez linhas e meia à vista: a cortada mostra que há mais.
+    // No Álbum, dez linhas e meia à vista: a cortada mostra que há mais. No
+    // celular, todas: uma lista que rola dentro da página prende o dedo. Em
+    // Ouvindo agora, a altura que sobrar.
     <div
-      className={`relative border-y border-linha ${grande ? '' : 'max-h-[510px] overflow-y-auto'}`}
+      className={`relative border-y border-linha ${grande ? 'tela-fixa:min-h-0 tela-fixa:overflow-y-auto' : 'min-[760px]:max-h-[510px] min-[760px]:overflow-y-auto'}`}
     >
       {discos.map((disco) => {
         const id = `${rotuladaPor}-${disco.disco}`
@@ -203,7 +228,7 @@ function ListaDeFaixas({
             {discos.length > 1 && (
               <h3
                 id={id}
-                className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? '' : 'sticky top-0 z-10 bg-fundo'}`}
+                className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? 'tela-fixa:sticky tela-fixa:top-0 tela-fixa:z-10 tela-fixa:bg-fundo' : 'z-10 bg-fundo min-[760px]:sticky min-[760px]:top-0'}`}
               >
                 Disco {disco.disco}
               </h3>
@@ -211,6 +236,8 @@ function ListaDeFaixas({
             <ol aria-labelledby={discos.length > 1 ? id : rotuladaPor}>
               {disco.faixas.map((faixa) => {
                 const aqui = faixa.faixaId === idDaDestacada
+                const paraOBanco = paraGuardar(disco.disco, faixa)
+                const daFaixa = anotadas.get(faixa.faixaId) ?? []
                 return (
                   <LinhaDaFaixa
                     key={faixa.faixaId}
@@ -220,19 +247,24 @@ function ListaDeFaixas({
                     grande={grande}
                     favorita={favoritas.has(faixa.faixaId)}
                     aoAlternar={() =>
-                      void alternar(
-                        paraGuardar(disco.disco, faixa),
-                        favoritas.get(faixa.faixaId),
-                      )
+                      void alternar(paraOBanco, favoritas.get(faixa.faixaId))
                     }
+                    anotacao={grande ? undefined : daFaixa[0]?.texto}
                   >
-                    {!grande && (
-                      <MenuDeListas
-                        faixa={paraGuardar(disco.disco, faixa)}
-                        listas={listas}
-                        itens={nasListas.get(faixa.faixaId) ?? []}
-                      />
-                    )}
+                    <AnotacaoDaFaixa
+                      faixa={paraOBanco}
+                      onde={
+                        discos.length > 1
+                          ? `Disco ${disco.disco}, faixa ${faixa.numero}`
+                          : `Faixa ${faixa.numero}`
+                      }
+                      guardadas={daFaixa}
+                    />
+                    <MenuDeListas
+                      faixa={paraOBanco}
+                      listas={listas}
+                      itens={nasListas.get(faixa.faixaId) ?? []}
+                    />
                   </LinhaDaFaixa>
                 )
               })}
@@ -263,6 +295,7 @@ function LinhaDaFaixa({
   grande,
   favorita,
   aoAlternar,
+  anotacao,
   children,
 }: {
   ref?: Ref<HTMLLIElement>
@@ -271,27 +304,31 @@ function LinhaDaFaixa({
   grande: boolean
   favorita: boolean
   aoAlternar: () => void
-  /** O + das listas. */
+  /** No Álbum, o começo do texto aparece embaixo da linha. */
+  anotacao: string | undefined
+  /** O lápis da anotação e o + das listas. */
   children: ReactNode
 }) {
   return (
     <li
       ref={ref}
       aria-current={destacada || undefined}
-      className={`grid ${grande ? 'min-h-16' : 'min-h-12'} grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
+      // Até 480px a duração desce para baixo do título, que não caberia ao lado
+      // dos três botões.
+      className={`grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[480px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
     >
-      <span className="text-sm text-tinta-suave tabular-nums">
+      <span className="text-sm text-tinta-suave tabular-nums max-[480px]:row-span-2">
         {faixa.numero}
       </span>{' '}
       <span
-        className={`py-2 leading-snug break-words ${grande ? 'text-xl' : ''}`}
+        className={`leading-snug break-words max-[480px]:pt-2 min-[481px]:flex min-[481px]:items-center min-[481px]:py-2 ${grande ? 'text-xl max-[340px]:text-lg min-[481px]:min-h-16' : 'min-[481px]:min-h-12'}`}
       >
         {faixa.titulo}
       </span>{' '}
-      <span className="text-sm text-tinta-suave tabular-nums">
+      <span className="text-sm text-tinta-suave tabular-nums max-[480px]:col-start-2 max-[480px]:row-start-2 max-[480px]:pb-2">
         {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
       </span>
-      <div className="flex">
+      <div className="flex max-[480px]:col-start-3 max-[480px]:row-span-2 max-[480px]:row-start-1">
         <CoracaoDaFaixa
           titulo={faixa.titulo}
           marcado={favorita}
@@ -299,6 +336,11 @@ function LinhaDaFaixa({
         />
         {children}
       </div>
+      {anotacao && (
+        <p className="col-[2/-1] -mt-1 truncate pr-2 pb-2.5 text-sm text-tinta-suave">
+          {anotacao}
+        </p>
+      )}
     </li>
   )
 }

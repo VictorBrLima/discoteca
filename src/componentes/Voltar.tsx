@@ -28,12 +28,18 @@ function Seta() {
  */
 export function Voltar({
   acima = { para: '/', nome: 'Início' },
+  soSetaNoCelular = false,
 }: {
   /** null enquanto a tela de cima não se sabe: o botão só guarda o lugar. */
   acima?: { para: string; nome: string } | null
+  /** Na faixa curta do celular, só a seta; o nome acessível não muda. */
+  soSetaNoCelular?: boolean
 }) {
   const { anterior } = useCaminho()
   const navegar = useNavigate()
+
+  const classes = `${CLASSES} ${soSetaNoCelular ? 'max-[760px]:size-10 max-[760px]:justify-center max-[760px]:px-0 max-[760px]:after:-inset-x-[2px]' : ''}`
+  const nome = `truncate ${soSetaNoCelular ? 'max-[760px]:hidden' : ''}`
 
   if (!anterior) {
     if (!acima) return <div className="h-10" />
@@ -41,10 +47,10 @@ export function Voltar({
       <Link
         to={acima.para}
         aria-label={`Voltar para ${acima.nome}`}
-        className={CLASSES}
+        className={classes}
       >
         <Seta />
-        <span className="truncate">{acima.nome}</span>
+        <span className={nome}>{acima.nome}</span>
       </Link>
     )
   }
@@ -53,13 +59,11 @@ export function Voltar({
     <button
       type="button"
       onClick={() => void navegar(-1)}
-      aria-label={
-        anterior.titulo ? `Voltar para ${anterior.titulo}` : undefined
-      }
-      className={CLASSES}
+      aria-label={anterior.titulo ? `Voltar para ${anterior.titulo}` : 'Voltar'}
+      className={classes}
     >
       <Seta />
-      <span className="truncate">{anterior.titulo ?? 'Voltar'}</span>
+      <span className={nome}>{anterior.titulo ?? 'Voltar'}</span>
     </button>
   )
 }

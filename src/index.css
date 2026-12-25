@@ -11,11 +11,13 @@
 /*
  * Tokens do DESIGN.md (direção "Selo do vinil").
  * Os dois temas usam os mesmos nomes (regra Same Names): o componente escreve
- * `bg-fundo` e o valor muda com o tema do aparelho. A troca manual de tema
- * entra com a tela de Configurações; até lá, vale só prefers-color-scheme.
+ * `bg-fundo` e o valor muda com o tema. O `data-tema` da raiz é o do aparelho
+ * ou o escolhido nas Configurações (index.html e src/tema.ts).
  */
 :root {
   color-scheme: dark;
+  /* A altura da barra do celular; zero no computador. */
+  --barra: 0px;
   --fundo: #16130f;
   --superficie: #1f1b16;
   --superficie-elevada: #29241d;
@@ -32,6 +34,8 @@
   /* O selo do centro dos sulcos e o furo, na cor do que está atrás. */
   --sulco-selo: #2f45b5;
   --sulco-furo: var(--fundo);
+  /* A barra Público, no comparativo de notas da crítica. */
+  --publico: #7f8fdb;
   --erro: #d9694c;
   --faixa-qa: #1c2142;
   /* Coração marcado, estrelas e o Desfazer do aviso invertido (DESIGN.md). */
@@ -44,32 +48,42 @@
   --sh: rgb(0 0 0 / 0.6);
 }
 
-@media (prefers-color-scheme: light) {
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --fundo: #f2efe8;
+  --superficie: #e8e2d5;
+  --superficie-elevada: #ddd5c4;
+  --linha: #c9c0ad;
+  --contorno: #857a66;
+  --tinta: #16130f;
+  --tinta-suave: #5b5244;
+  --destaque: #2f45b5;
+  --primario: #16130f;
+  --primario-hover: #3a342b;
+  --primario-tinta: #f2efe8;
+  --sulco-atual: #a87708;
+  --sulco-apagado: #b3a98f;
+  --publico: #2f45b5;
+  --erro: #a8361f;
+  --faixa-qa: #e3e7f8;
+  --coracao: #b8361f;
+  --estrela: #e3b23c;
+  --estrela-contorno: #8a6411;
+  --desfazer: #e3b23c;
+  --desfazer-hover: #2a251e;
+  --sh: rgb(22 19 15 / 0.22);
+}
+
+/* A mesma conta do `max-[760px]` do Tailwind, que não inclui os 760. */
+@media (width < 760px) {
   :root {
-    color-scheme: light;
-    --fundo: #f2efe8;
-    --superficie: #e8e2d5;
-    --superficie-elevada: #ddd5c4;
-    --linha: #c9c0ad;
-    --contorno: #857a66;
-    --tinta: #16130f;
-    --tinta-suave: #5b5244;
-    --destaque: #2f45b5;
-    --primario: #16130f;
-    --primario-hover: #3a342b;
-    --primario-tinta: #f2efe8;
-    --sulco-atual: #a87708;
-    --sulco-apagado: #b3a98f;
-    --erro: #a8361f;
-    --faixa-qa: #e3e7f8;
-    --coracao: #b8361f;
-    --estrela: #e3b23c;
-    --estrela-contorno: #8a6411;
-    --desfazer: #e3b23c;
-    --desfazer-hover: #2a251e;
-    --sh: rgb(22 19 15 / 0.22);
+    --barra: calc(60px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* A tela presa à janela, em que só uma lista rola (Ouvindo agora, decisão
+   0048). Num celular, numa janela baixa ou com muito zoom, a página rola. */
+@custom-variant tela-fixa (@media (min-width: 761px) and (min-height: 600px));
 
 @theme inline {
   /* Só as cores do DESIGN.md existem como classe: a paleta padrão sai. */
@@ -89,6 +103,7 @@
   --color-sulco-apagado: var(--sulco-apagado);
   --color-sulco-selo: var(--sulco-selo);
   --color-sulco-furo: var(--sulco-furo);
+  --color-publico: var(--publico);
   --color-erro: var(--erro);
   --color-faixa-qa: var(--faixa-qa);
   --color-coracao: var(--coracao);
@@ -132,6 +147,68 @@
   }
 }
 
+/* A espera (decisão 0055): entra depois de meio segundo. */
+@theme {
+  --animate-chegada: chegada 0.35s var(--ease-saida) 0.5s backwards;
+
+  @keyframes chegada {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* O LP vai de uma capa à outra, para no meio e gira o caminho todo. */
+.lp-viaja {
+  animation: lp-viaja 3.4s ease-in-out infinite alternate;
+  /* Parado, para quem pede menos movimento. */
+  transform: translate(116px, 38px);
+}
+.lp-gira {
+  animation: lp-gira 3.4s linear infinite;
+}
+@keyframes lp-viaja {
+  0%,
+  8% {
+    transform: translate(38px, 38px);
+  }
+  38%,
+  62% {
+    transform: translate(116px, 38px);
+  }
+  92%,
+  100% {
+    transform: translate(194px, 38px);
+  }
+}
+@keyframes lp-gira {
+  to {
+    transform: rotate(720deg);
+  }
+}
+
+/* O campo que ainda está chegando: um degradê passa da esquerda à direita. */
+@utility esqueleto {
+  animation: esqueleto 1.5s linear infinite;
+  background: linear-gradient(
+      100deg,
+      transparent 35%,
+      color-mix(in oklab, var(--tinta) 16%, transparent) 50%,
+      transparent 65%
+    )
+    var(--superficie-elevada);
+  background-size: 250% 100%;
+  border-radius: 3px;
+}
+@keyframes esqueleto {
+  from {
+    background-position-x: 125%;
+  }
+  to {
+    background-position-x: -25%;
+  }
+}
+
 /* Contêiner do app: 1440px, com margem lateral que cresce com a tela. */
 @utility conteudo {
   margin-inline: auto;
@@ -159,7 +236,35 @@
   --sulco-selo: #e3b23c;
   --sulco-furo: #2f45b5;
   --coracao: #e3b23c;
-  background: #2f45b5;
+  /* O fundo, para o texto do botão marcado, e o hover dele. */
+  --faixa-fundo: #2f45b5;
+  --faixa-realce: #dde2f7;
+  background: var(--faixa-fundo);
+  color: var(--tinta);
+}
+
+/*
+ * A faixa da jornada completa (decisão 0041): mostarda, com texto em vinil e
+ * foco em cobalto. Os mesmos nomes da faixa cobalto; troca uma pela outra.
+ */
+@utility faixa-completa {
+  --tinta: #16130f;
+  --tinta-suave: #3d3110;
+  --contorno: #3d3110;
+  --destaque: #2f45b5;
+  --superficie: #edc25a;
+  --superficie-elevada: #edc25a;
+  --primario: #16130f;
+  --primario-hover: #2b2519;
+  --primario-tinta: #e3b23c;
+  --sulco-atual: #16130f;
+  --sulco-apagado: #7a5d12;
+  --sulco-selo: #16130f;
+  --sulco-furo: #e3b23c;
+  --coracao: #16130f;
+  --faixa-fundo: #e3b23c;
+  --faixa-realce: #3a3220;
+  background: var(--faixa-fundo);
   color: var(--tinta);
 }
 
@@ -206,6 +311,8 @@
 
 @layer base {
   html {
+    /* O que recebe o foco não para atrás da barra do celular. */
+    scroll-padding-bottom: var(--barra);
     accent-color: var(--destaque);
     scrollbar-color: var(--contorno) var(--fundo);
   }
@@ -230,6 +337,60 @@
 
   a {
     text-underline-offset: 4px;
+  }
+
+  /* As caixas e os botões de rádio do tema: vazios, só o contorno; marcados,
+     o destaque. Com cores forçadas, os do sistema. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    appearance: none;
+    background: var(--fundo);
+    border: 1.5px solid var(--contorno);
+    cursor: pointer;
+    display: inline-grid;
+    height: 18px;
+    place-content: center;
+    width: 18px;
+  }
+  input[type='checkbox'] {
+    border-radius: 4px;
+  }
+  input[type='radio'] {
+    border-radius: 50%;
+  }
+  input[type='checkbox']:checked,
+  input[type='radio']:checked {
+    background: var(--destaque);
+    border-color: var(--destaque);
+  }
+  input[type='checkbox']:checked::before {
+    border: solid var(--fundo);
+    border-width: 0 2px 2px 0;
+    content: '';
+    height: 10px;
+    rotate: 45deg;
+    translate: 0 -1px;
+    width: 5px;
+  }
+  input[type='radio']:checked::before {
+    background: var(--fundo);
+    border-radius: 50%;
+    content: '';
+    height: 7px;
+    width: 7px;
+  }
+  input:is([type='checkbox'], [type='radio']):disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  @media (forced-colors: active) {
+    input[type='checkbox'],
+    input[type='radio'] {
+      appearance: auto;
+    }
+    input:is([type='checkbox'], [type='radio'])::before {
+      content: none !important;
+    }
   }
 
   /* Sem palavra sozinha na última linha. */

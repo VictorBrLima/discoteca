@@ -1,13 +1,16 @@
 // A aba Comunidade do Álbum (Fase 9, docs/fase-9.md): os números do site
 // (quantas resenhas, a média) e as resenhas publicadas sobre o disco.
 
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { textoDaMedia } from '../../dominio/registro'
 import { contar } from '../../dominio/numeros'
 import { CartaoDaPublicacao } from '../comunidade/CartaoDaPublicacao'
 import { useDoDisco } from '../comunidade/useComunidade'
 
 export function ComunidadeDoDisco({ albumId }: { albumId: string }) {
   const { data, isPending, isError } = useDoDisco(albumId)
-  if (isPending) return <p className="text-tinta-suave">Carregando…</p>
+  if (isPending)
+    return <EscolhendoODisco texto="Carregando…" className="py-8" />
   if (isError)
     return (
       <p className="text-tinta-suave">
@@ -24,10 +27,7 @@ export function ComunidadeDoDisco({ albumId }: { albumId: string }) {
         <p className="mt-1 text-tinta-suave">
           {contar(numeros.resenhas, 'resenha publicada', 'resenhas publicadas')}
           {numeros.media !== null &&
-            ` · média ${numeros.media.toLocaleString('pt-BR', {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1,
-            })} de 5`}
+            ` · média ${textoDaMedia(numeros.media)} de 5`}
         </p>
       ) : null}
       {resenhas.length === 0 ? (

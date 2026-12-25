@@ -143,6 +143,8 @@ const ouvir = async (ids: string[]) => {
 /** As seções do Início, na ordem da tela, pelo primeiro título de cada uma. */
 const nomesDasSecoes = async () => {
   await screen.findByRole('region', { name: 'Em alta na semana' })
+  // As trilhas leem o banco e podem chegar depois das outras.
+  await screen.findByRole('region', { name: 'Trilhas de gênero' })
   return screen
     .getAllByRole('region')
     .map((r) => within(r).getAllByRole('heading')[0].textContent)
@@ -353,25 +355,38 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       await umInstante()
     }
   }
-  const fileira = async () =>
-    within(await screen.findByRole('region', { name: 'Quero ouvir' }))
+  const fileira = async (name = 'Quero ouvir') =>
+    within(await screen.findByRole('region', { name }))
   const nomes = async () =>
     (await fileira()).getAllByRole('link').map((link) => link.textContent)
 
-  it('discos e artistas juntos, o mexido por último primeiro, cada um com o seu link', async () => {
+  it('os discos em Quero ouvir e os artistas em Quero conhecer, o mexido por último primeiro', async () => {
     await queroDiscos('Doolittle')
     await registro.alternarArtistaQueroOuvir('id-Björk', 'Björk')
     await umInstante()
+    await registro.alternarArtistaQueroOuvir('id-Air', 'Air')
     await queroDiscos('Bossanova')
     abrir()
-    const links = (await fileira()).getAllByRole('link')
-    expect(links).toHaveLength(3)
+    const discos = (await fileira()).getAllByRole('link')
+    expect(discos).toHaveLength(2)
+    expect(discos[0]).toHaveAccessibleName('Bossanova Pixies · 1989')
+    expect(discos[1]).toHaveAccessibleName('Doolittle Pixies · 1989')
+    expect(discos[0]).toHaveAttribute('href', '#/album/disco-Bossanova')
     // O nome acessível: as iniciais no círculo do artista são decorativas.
-    expect(links[0]).toHaveAccessibleName('Bossanova Pixies · 1989')
-    expect(links[1]).toHaveAccessibleName('Björk Artista')
-    expect(links[2]).toHaveAccessibleName('Doolittle Pixies · 1989')
-    expect(links[0]).toHaveAttribute('href', '#/album/disco-Bossanova')
-    expect(links[1]).toHaveAttribute('href', '#/artista/id-Björk')
+    const artistas = (await fileira('Quero conhecer')).getAllByRole('link')
+    expect(artistas).toHaveLength(2)
+    expect(artistas[0]).toHaveAccessibleName('Air Artista')
+    expect(artistas[1]).toHaveAccessibleName('Björk Artista')
+    expect(artistas[1]).toHaveAttribute('href', '#/artista/id-Björk')
+  })
+
+  it('só com artistas, a fileira dos discos não aparece', async () => {
+    await registro.alternarArtistaQueroOuvir('id-Björk', 'Björk')
+    abrir()
+    await fileira('Quero conhecer')
+    expect(
+      screen.queryByRole('region', { name: 'Quero ouvir' }),
+    ).not.toBeInTheDocument()
   })
 
   it('todos no carrossel, sem botão para mostrar mais', async () => {
@@ -406,6 +421,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Continue sua jornada',
       'Quero ouvir',
       'Recomendados para você',
+      'Trilhas de gênero',
       'Jornada completa',
       'Em alta na semana',
       'Lançamentos dos seus artistas',
@@ -436,6 +452,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Jornada completa',
       'Quero ouvir',
       'Recomendados para você',
+      'Trilhas de gênero',
       'Em alta na semana',
       'Lançamentos dos seus artistas',
     ])

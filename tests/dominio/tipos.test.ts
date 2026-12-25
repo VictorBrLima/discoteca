@@ -79,11 +79,18 @@ describe('estaNoModo (história 26)', () => {
     expect(doModo('essencial')).toEqual(['estudio'])
   })
 
-  it('Completo: estúdio, EP e ao vivo', () => {
-    expect(doModo('completo')).toEqual(['estudio', 'ep', 'ao-vivo'])
+  it('Completo: estúdio, EP e single', () => {
+    expect(doModo('completo')).toEqual(['estudio', 'ep', 'single'])
   })
 
-  it('Arqueólogo: todos os tipos', () => {
-    expect(doModo('arqueologo')).toEqual(todos)
+  it('Arqueólogo: também ao vivo, remix e demo; nunca coletânea nem trilha', () => {
+    expect(doModo('arqueologo')).toEqual([
+      'estudio',
+      'ep',
+      'single',
+      'ao-vivo',
+      'remix',
+      'demo',
+    ])
   })
 })

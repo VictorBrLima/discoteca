@@ -1,7 +1,12 @@
 // A leitura de um backup (fase-1.md, Backup; histórias 85 e 86): o arquivo
 // inteiro é conferido antes de qualquer mudança. Uma falha diz onde está.
 
-import { diaValido, notaValida, resenhaValida } from '../dominio/registro'
+import {
+  anotacaoValida,
+  diaValido,
+  notaGuardadaValida,
+  resenhaValida,
+} from '../dominio/registro'
 import { vitrineValida } from '../dominio/perfil'
 import { normalizarLinkSpotify } from '../dominio/spotify'
 import { TABELAS, type NomeDaTabela } from './banco'
@@ -42,6 +47,17 @@ const lista =
   (v) =>
     Array.isArray(v) && v.every(regra)
 
+/** Um objeto de chaves que são ids, com todos os valores passando na regra. */
+const mapa =
+  (regra: Regra): Regra =>
+  (v) =>
+    ehObjeto(v) &&
+    Object.entries(v).every(([chave, valor]) => id(chave) && regra(valor))
+const idDoSpotify: Regra = (v) =>
+  typeof v === 'string' && /^[A-Za-z0-9]{22}$/.test(v)
+const uriDeFaixa: Regra = (v) =>
+  typeof v === 'string' && /^spotify:track:[A-Za-z0-9]{22}$/.test(v)
+
 type Forma = Record<string, Regra>
 /** O primeiro campo que não passa; null quando todos passam. */
 const campoErrado = (forma: Forma, valor: Registro): string | null =>
@@ -65,7 +81,7 @@ const retratoDeFaixa = objeto({
   posicao: texto,
   album: retratoDeAlbum,
 })
-const nota = opcional(notaValida)
+const nota = opcional(notaGuardadaValida)
 const criado = { criadoEm: instante }
 const alterado = { ...criado, alteradoEm: instante }
 const faixa = {
@@ -81,8 +97,9 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
   escutas: {
     id,
     albumId: id,
-    // Sem limite de futuro: o backup pode vir de um fuso à frente deste.
-    data: (v) => typeof v === 'string' && diaValido(v, '9999-12-31'),
+    // Sem limite de futuro: o backup pode vir de um fuso à frente deste. Sem
+    // data, um disco que o usuário já conhecia (decisão 0051).
+    data: opcional((v) => typeof v === 'string' && diaValido(v, '9999-12-31')),
     nota,
     resenha: opcional((v) => typeof v === 'string' && resenhaValida(v)),
     retrato: retratoDeAlbum,
@@ -134,7 +151,9 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     ...criado,
   },
   revelacoes: {
-    alvo: (v) => typeof v === 'string' && /^(disco|artista):[\w-]+$/.test(v),
+    alvo: (v) =>
+      typeof v === 'string' &&
+      /^(disco|artista|estudo-artista):[\w-]+$/.test(v),
     ...criado,
   },
   buscasAbertas: {
@@ -155,6 +174,15 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
   configuracoes: { chave: texto },
   rankings: { artistaId: id, ordem: lista(id), alteradoEm: instante },
   seguidos: { artistaId: id, nome: texto, seguidoEm: instante },
+  anotacoes: {
+    gravacaoId: id,
+    albumId: id,
+    edicaoId: id,
+    retrato: retratoDeFaixa,
+    nota,
+    texto: opcional((v) => typeof v === 'string' && anotacaoValida(v)),
+    ...alterado,
+  },
   trilhas: {
     trilhaId: id,
     escondidos: lista(id),
@@ -191,6 +219,27 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   boasVindas: (v) => v === true,
   curtidasVistasAte: instante,
   pushAtivo: (v) => typeof v === 'boolean',
+  playlistsDoSpotify: mapa(
+    objeto({
+      playlist: idDoSpotify,
+      dono: (v) => typeof v === 'string' && v.length > 0 && v.length <= 100,
+    }),
+  ),
+  spotifyCurtidas: objeto({
+    ligado: (v) => typeof v === 'boolean',
+    enviadas: mapa(
+      objeto({ uri: uriDeFaixa, nossa: (v) => typeof v === 'boolean' }),
+    ),
+    conta: opcional(texto),
+  }),
+  spotifyListas: mapa(texto),
+  spotifyTodasAsListas: objeto({
+    ligado: (v) => typeof v === 'boolean',
+    menos: lista(id),
+  }),
+  spotifyTrazidas: (v) =>
+    ehObjeto(v) &&
+    Object.entries(v).every(([uri, g]) => uriDeFaixa(uri) && id(g)),
 }
 
 const CHAVES: Partial<Record<NomeDaTabela, string>> = {
@@ -203,10 +252,16 @@ const CHAVES: Partial<Record<NomeDaTabela, string>> = {
   rankings: 'artistaId',
   trilhas: 'trilhaId',
   seguidos: 'artistaId',
+  anotacoes: 'gravacaoId',
 }
 
 /** As tabelas que um backup mais antigo pode não ter. */
-const OPCIONAIS: readonly NomeDaTabela[] = ['rankings', 'trilhas', 'seguidos']
+const OPCIONAIS: readonly NomeDaTabela[] = [
+  'rankings',
+  'trilhas',
+  'seguidos',
+  'anotacoes',
+]
 
 const NAO_E_BACKUP =
   'Este arquivo não é um backup da Discoteca. Escolha um arquivo .json exportado por aqui.'

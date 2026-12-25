@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { useParams } from 'react-router'
+import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { useAvisar } from '../../componentes/avisos'
 import {
   BOTAO_FANTASMA,
@@ -34,7 +35,8 @@ export function Pessoa() {
         texto="Entre com a sua conta para ver as pessoas da comunidade."
       />
     )
-  if (isPending) return <p className="text-tinta-suave">Carregando…</p>
+  if (isPending)
+    return <EscolhendoODisco texto="Carregando…" className="py-8" />
   if (isError)
     return (
       <p className="text-tinta-suave">

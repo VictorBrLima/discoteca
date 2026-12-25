@@ -12,6 +12,8 @@ import {
   diaValido,
   escutaAtualizaSuaNota,
   hojeLocal,
+  LIMITE_DA_ANOTACAO,
+  anotacaoValida,
   notaValida,
   resenhaValida,
 } from '../dominio/registro'
@@ -19,6 +21,7 @@ import { normalizarLinkSpotify } from '../dominio/spotify'
 import type {
   BancoDoUsuario,
   BuscaAberta,
+  AnotacaoDaFaixa,
   Escuta,
   Favorita,
   ItemDaBiblioteca,
@@ -53,8 +56,8 @@ export const textoDaFalha = (falha: unknown, padrao: string): string =>
 
 /** O que o diálogo de escuta envia. */
 export interface DadosDaEscuta {
-  /** AAAA-MM-DD, até hoje. */
-  data: string
+  /** AAAA-MM-DD, até hoje; ausente num disco já conhecido (decisão 0051). */
+  data?: string
   nota?: Nota
   resenha?: string
 }
@@ -63,6 +66,12 @@ export interface EscutaSalva {
   desfazer: Desfazer
   /** A nova Sua nota, só quando salvar a escuta a mudou (decisão 0019). */
   suaNota?: Nota
+}
+
+/** Um disco já conhecido, com a nota de agora, se houver. */
+export interface DiscoConhecido {
+  retrato: RetratoDeAlbum
+  nota?: Nota
 }
 
 /** Como ficou o pedido de armazenamento persistente (configuração `persistencia`). */
@@ -81,6 +90,8 @@ export type FaixaParaGuardar = Pick<
   'gravacaoId' | 'albumId' | 'edicaoId' | 'retrato'
 >
 
+export type DadosDaAnotacao = Pick<AnotacaoDaFaixa, 'nota' | 'texto'>
+
 /** A edição do link colado e as que o seletor junta com ela. */
 export interface EdicaoDoLink {
   albumId: string
@@ -93,6 +104,13 @@ export interface Registro {
     retrato: RetratoDeAlbum,
     dados: DadosDaEscuta,
   ): Promise<{ escuta: Escuta } & EscutaSalva>
+  /**
+   * Os discos que o usuário já conhecia, de uma vez, cada um com uma escuta sem
+   * data (decisão 0051). Um disco que já tem escuta fica como está.
+   */
+  registrarConhecidos(
+    discos: readonly DiscoConhecido[],
+  ): Promise<{ quantos: number; desfazer: Desfazer }>
   editarEscuta(id: string, dados: DadosDaEscuta): Promise<EscutaSalva>
   apagarEscuta(id: string): Promise<Desfazer>
   /** undefined tira a situação. */
@@ -109,6 +127,16 @@ export interface Registro {
   favoritarFaixa(faixa: FaixaParaGuardar): Promise<Desfazer>
   /** Tira os ♥ pelos ids: dois podem cair na mesma faixa. */
   desfavoritarFaixa(ids: readonly string[]): Promise<Desfazer>
+  /**
+   * Guarda a nota e a anotação da faixa, por cima das que ela tinha; vazias,
+   * é o mesmo que apagar.
+   */
+  anotarFaixa(
+    faixa: FaixaParaGuardar,
+    dados: DadosDaAnotacao,
+  ): Promise<Desfazer>
+  /** Apaga pelas gravações: duas podem cair na mesma faixa. */
+  apagarAnotacao(gravacoes: readonly string[]): Promise<Desfazer>
   /** A edição que o álbum passa a abrir; undefined volta à original. */
   preferirEdicao(
     retrato: RetratoDeAlbum,
@@ -340,6 +368,35 @@ export function criarRegistro(
     return escuta.nota
   }
 
+  /** Grava nas anotações; o desfazer pula a que outra operação já mudou. */
+  async function mudarAnotacoes(
+    gravacoes: readonly string[],
+    mudar: () => Promise<unknown>,
+  ): Promise<Desfazer> {
+    const { anotacoes } = banco
+    const ler = () => anotacoes.bulkGet([...gravacoes])
+    const [antes, depois] = await banco.transaction(
+      'rw',
+      anotacoes,
+      async () => {
+        const antes = await ler()
+        await mudar()
+        return [antes, await ler()]
+      },
+    )
+    garantirPersistencia()
+    return () =>
+      banco.transaction('rw', anotacoes, async () => {
+        const atuais = await ler()
+        await restaurar(
+          anotacoes,
+          gravacoes,
+          antes,
+          (i) => atuais[i]?.alteradoEm === depois[i]?.alteradoEm,
+        )
+      })
+  }
+
   const temCoracao = async (gravacaoId: string) =>
     (await banco.favoritas.where('gravacaoId').equals(gravacaoId).count()) > 0
 
@@ -363,22 +420,25 @@ export function criarRegistro(
     criadoEm,
   })
 
-  function validar(dados: DadosDaEscuta) {
-    if (!diaValido(dados.data, '9999-12-31'))
+  /** `antes` é a escuta em edição: o 0 antigo dela pode ficar (0045). */
+  function validar(dados: DadosDaEscuta, antes?: Escuta) {
+    const { data } = dados
+    if (data !== undefined && !diaValido(data, '9999-12-31'))
       throw new RecusaDoRegistro('A data da escuta precisa ser um dia válido.')
-    if (!diaValido(dados.data, hojeLocal(agora())))
+    if (data !== undefined && !diaValido(data, hojeLocal(agora())))
       throw new RecusaDoRegistro('A data da escuta não pode ser no futuro.')
-    if (dados.nota !== undefined && !notaValida(dados.nota))
+    const mantida = antes !== undefined && dados.nota === antes.nota
+    if (dados.nota !== undefined && !mantida && !notaValida(dados.nota))
       throw new RecusaDoRegistro(NOTA_INVALIDA)
     if (dados.resenha !== undefined && !resenhaValida(dados.resenha))
       throw new RecusaDoRegistro('A resenha tem no máximo 280 caracteres.')
   }
 
-  /** Só os campos preenchidos: sem nota e sem resenha, o campo não existe. */
+  /** Só os campos preenchidos: sem data, nota ou resenha, o campo não existe. */
   function camposDaEscuta(dados: DadosDaEscuta) {
     const resenha = dados.resenha?.trim()
     return {
-      data: dados.data,
+      ...(dados.data === undefined ? {} : { data: dados.data }),
       ...(dados.nota === undefined ? {} : { nota: dados.nota }),
       ...(resenha ? { resenha } : {}),
     }
@@ -418,17 +478,54 @@ export function criarRegistro(
       return { ...resultado, desfazer }
     },
 
+    async registrarConhecidos(discos) {
+      for (const { nota } of discos) validar({ nota })
+      const novas = discos.map((disco) => ({ ...disco, id: novoId() }))
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          let quantos = 0
+          for (const { id, retrato, nota } of novas) {
+            const { albumId } = retrato
+            if (await escutas.where('albumId').equals(albumId).count()) continue
+            const escuta: Escuta = {
+              id,
+              albumId,
+              ...camposDaEscuta({ nota }),
+              retrato,
+              criadoEm: instante,
+              alteradoEm: instante,
+            }
+            await escutas.add(escuta)
+            await seguirSuaNota(escuta, instante)
+            quantos++
+          }
+          return quantos
+        },
+        {
+          escutas: novas.map((n) => n.id),
+          biblioteca: novas.map((n) => n.retrato.albumId),
+        },
+      )
+      return { quantos: resultado, desfazer }
+    },
+
     async editarEscuta(id, dados) {
-      validar(dados)
-      // Aqui, só para saber o disco, que nunca muda; o resto é lido na
-      // transação, porque outra aba pode ter mexido na escuta.
-      const albumId = (await escutas.get(id))?.albumId
-      if (!albumId) throw new RecusaDoRegistro(ESCUTA_SUMIU)
+      // Aqui, só para validar e saber o disco, que nunca muda; o resto é lido
+      // na transação, porque outra aba pode ter mexido na escuta.
+      const antes = await escutas.get(id)
+      validar(dados, antes)
+      if (!antes) throw new RecusaDoRegistro(ESCUTA_SUMIU)
+      const { albumId } = antes
       const { resultado, desfazer } = await gravar(
         async (instante) => {
           const atual = await escutas.get(id)
           if (!atual) throw new RecusaDoRegistro(ESCUTA_SUMIU)
-          const { nota: _nota, resenha: _resenha, ...resto } = atual
+          const {
+            data: _data,
+            nota: _nota,
+            resenha: _resenha,
+            ...resto
+          } = atual
           const editada: Escuta = {
             ...resto,
             ...camposDaEscuta(dados),
@@ -520,6 +617,35 @@ export function criarRegistro(
               await favoritas.put(favorita)
         })
     },
+
+    async anotarFaixa(faixa, { nota, texto = '' }) {
+      if (nota !== undefined && !notaValida(nota))
+        throw new RecusaDoRegistro(NOTA_INVALIDA)
+      if (!anotacaoValida(texto))
+        throw new RecusaDoRegistro(
+          `A anotação tem no máximo ${LIMITE_DA_ANOTACAO.toLocaleString('pt-BR')} caracteres.`,
+        )
+      const { anotacoes } = banco
+      const { gravacaoId } = faixa
+      const limpo = texto.trim()
+      return mudarAnotacoes([gravacaoId], async () => {
+        if (nota === undefined && !limpo) return anotacoes.delete(gravacaoId)
+        const instante = agora().toISOString()
+        const criadoEm = (await anotacoes.get(gravacaoId))?.criadoEm ?? instante
+        return anotacoes.put({
+          ...camposDaFaixa(faixa),
+          ...(nota === undefined ? {} : { nota }),
+          ...(limpo ? { texto: limpo } : {}),
+          criadoEm,
+          alteradoEm: instante,
+        })
+      })
+    },
+
+    apagarAnotacao: (gravacoes) =>
+      mudarAnotacoes(gravacoes, () =>
+        banco.anotacoes.bulkDelete([...gravacoes]),
+      ),
 
     async preferirEdicao(retrato, edicaoId) {
       await gravar(
@@ -868,8 +994,8 @@ export function criarRegistro(
     },
 
     async atualizarRetratos(retratos) {
-      const { favoritas } = banco
-      const tabelas = [escutas, biblioteca, favoritas, itensLista]
+      const { favoritas, anotacoes } = banco
+      const tabelas = [escutas, biblioteca, favoritas, anotacoes, itensLista]
       const porAlbum = new Map(retratos.map((r) => [r.albumId, r]))
       await banco.transaction('rw', tabelas, async () => {
         for (const retrato of retratos) {
@@ -879,6 +1005,10 @@ export function criarRegistro(
             .modify({ retrato })
           await biblioteca.update(retrato.albumId, { retrato })
           await favoritas
+            .where('albumId')
+            .equals(retrato.albumId)
+            .modify({ 'retrato.album': retrato })
+          await anotacoes
             .where('albumId')
             .equals(retrato.albumId)
             .modify({ 'retrato.album': retrato })
@@ -917,7 +1047,7 @@ const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
 const LISTA_SUMIU = 'Esta lista não existe mais.'
 const LINK_INVALIDO =
   'Cole o link de um álbum do Spotify, como https://open.spotify.com/album/…'
-const NOTA_INVALIDA = 'A nota vai de 0 a 5, em meias estrelas.'
+const NOTA_INVALIDA = 'A nota vai de 0,5 a 5, em meias estrelas.'
 
 /** O nome conferido pela regra; a recusa vira a mensagem da tela. */
 function nomeParaGuardar(texto: string): string {

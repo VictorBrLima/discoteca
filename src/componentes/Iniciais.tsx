@@ -11,7 +11,8 @@ interface Props {
 
 /**
  * Capa gerada (DESIGN.md, Capa; história 25): iniciais sobre um gradiente
- * cuja cor sai do texto. Serve à capa de disco e à foto de artista que faltam.
+ * cuja cor sai do texto, escuro o bastante para o papel ter 4,5:1 em qualquer
+ * matiz. Serve à capa de disco e à foto de artista que faltam.
  */
 export function Iniciais({ texto, rotulo, redondo, className = '' }: Props) {
   const h = matiz(texto)
@@ -21,7 +22,7 @@ export function Iniciais({ texto, rotulo, redondo, className = '' }: Props) {
         ? { role: 'img', 'aria-label': rotulo }
         : { 'aria-hidden': true })}
       style={{
-        background: `linear-gradient(145deg, hsl(${h} 45% 30%), hsl(${h + 50} 50% 45%))`,
+        background: `linear-gradient(145deg, hsl(${h} 45% 20%), hsl(${h + 50} 50% 28%))`,
         containerType: 'inline-size',
       }}
       className={`flex flex-none overflow-hidden text-papel ${

@@ -147,6 +147,24 @@ describe('página da trilha', () => {
     expect(screen.getByText('1 de 19 ouvidos')).toBeInTheDocument()
   })
 
+  it('com todos ouvidos, a faixa fica mostarda e diz que a trilha terminou', async () => {
+    await registro.comecarTrilha('mpb')
+    const [ultimo, ...outros] = [...MPB.discos].reverse()
+    for (const disco of outros) await ouvir(disco)
+    abrir('#/trilhas/mpb')
+    const faixa = await screen.findByRole('region', { name: 'MPB' })
+    expect(
+      await within(faixa).findByText('Trilha começada'),
+    ).toBeInTheDocument()
+    expect(faixa).toHaveClass('faixa')
+    await ouvir(ultimo)
+    expect(
+      await within(faixa).findByText('Trilha completa'),
+    ).toBeInTheDocument()
+    expect(faixa).toHaveClass('faixa-completa')
+    expect(faixa).not.toHaveClass('faixa')
+  })
+
   it('tirar um disco o leva para o fim, e restaurar o devolve', async () => {
     const usuario = abrir('#/trilhas/mpb')
     await usuario.click(

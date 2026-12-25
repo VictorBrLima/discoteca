@@ -14,12 +14,12 @@ export const MODOS: ReadonlyArray<{
   {
     modo: 'completo',
     nome: 'Completo',
-    descricao: 'Álbuns de estúdio, EPs e discos ao vivo',
+    descricao: 'Álbuns de estúdio, EPs e singles',
   },
   {
     modo: 'arqueologo',
     nome: 'Arqueólogo',
-    descricao: 'Tudo: também singles, coletâneas, remixes e demos',
+    descricao: 'Também discos ao vivo, remixes e demos',
   },
 ]
 
@@ -42,15 +42,6 @@ export function textoDoProgresso(j: JornadaLida): string {
   return j.posicao === null
     ? `${j.ouvidos} de ${j.total} ouvidos`
     : `${textoDaPosicao(j)} · ${contarOuvidos(j.ouvidos).replace(' ', '\u00a0')}`
-}
-
-/**
- * O lugar de um disco na jornada, para a página dele: "Disco 3 de 9 · 2
- * ouvidos"; fora do modo, "2 de 9 ouvidos".
- */
-export function textoDoLugar(j: JornadaLida, albumId: string): string {
-  const lugar = j.contados.findIndex((d) => d.id === albumId)
-  return textoDoProgresso({ ...j, posicao: lugar < 0 ? null : lugar + 1 })
 }
 
 /** O nome dos sulcos para leitores de tela (DESIGN.md, Sulcos da jornada). */

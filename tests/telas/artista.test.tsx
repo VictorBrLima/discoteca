@@ -240,11 +240,23 @@ describe('cabeçalho do artista (F1-6)', () => {
         () => new HttpResponse(null, { status: 503 }),
       ),
     )
+    await banco.seguidos.put({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      seguidoEm: '2026-12-10T12:00:00.000Z',
+    })
     abrirApp(`#/artista/${RADIOHEAD}`)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
     )
+    // O nome guardado e a saída (decisão 0053).
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Radiohead' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Início' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Tentar de novo' }),
     ).toBeInTheDocument()
@@ -257,9 +269,10 @@ describe('Seguir (Fase 6)', () => {
     const botao = await screen.findByRole('button', {
       name: 'Seguir',
     })
-    expect(botao).toHaveAttribute('aria-pressed', 'false')
     await usuario.click(botao)
-    await waitFor(() => expect(botao).toHaveAttribute('aria-pressed', 'true'))
+    expect(
+      await screen.findByRole('button', { name: 'Seguindo' }),
+    ).toBeInTheDocument()
     expect((await banco.seguidos.get(RADIOHEAD))?.nome).toBe('Radiohead')
     await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
     await waitFor(async () =>
@@ -443,7 +456,7 @@ describe('Visão geral (decisão 0017)', () => {
       within(ficha).getByText(rotulo, { selector: 'dt' }).nextElementSibling
     expect(valor('Origem')).toHaveTextContent('Abingdon-on-Thames')
     expect(valor('Formação')).toHaveTextContent('1991')
-    expect(valor('Gêneros')).toHaveTextContent(/alternative rock/)
+    expect(valor('Gêneros')).toHaveTextContent(/rock alternativo/)
     expect(
       within(ficha).getByRole('link', { name: 'Thom Yorke' }),
     ).toHaveAttribute('href', `#/artista/${THOM_YORKE}`)
@@ -1072,12 +1085,13 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
 describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
   const media = () => screen.findByRole('group', { name: 'Sua média' })
   const queroOuvir = () =>
-    screen.findByRole('button', { name: 'Quero ouvir este artista' })
+    screen.findByRole('button', { name: 'Quero conhecer este artista' })
 
-  it('sem nenhuma nota, a média diz isso', async () => {
+  it('sem nenhuma nota, a média não aparece', async () => {
     abrirApp(`#/artista/${RADIOHEAD}`)
 
-    expect(await media()).toHaveTextContent('Nenhum disco com nota')
+    await queroOuvir()
+    expect(screen.queryByRole('group', { name: 'Sua média' })).toBeNull()
   })
 
   it('a média é a de Sua nota nos discos do artista', async () => {
@@ -1098,6 +1112,107 @@ describe('cabeçalho do artista: sua média e Quero ouvir (F1-7)', () => {
 
     await waitFor(async () => expect(await media()).toHaveTextContent('3,3'))
     expect(await media()).toHaveTextContent('2 discos com nota')
+  })
+
+  it('um disco de vários artistas conta na média de quem o tem na discografia (0057)', async () => {
+    await banco.biblioteca.bulkPut([
+      itemDe(RETRATO_OK_COMPUTER, { nota: 4 }),
+      // A nota dada na página do disco fica no nome do primeiro do crédito.
+      itemDe(
+        {
+          ...RETRATO_OK_COMPUTER,
+          albumId: KID_A,
+          artista: 'Outro & Radiohead',
+          artistaId: 'outro',
+        },
+        { nota: 2 },
+      ),
+      // De outro artista, fora da discografia: não conta.
+      itemDe(
+        { ...RETRATO_OK_COMPUTER, albumId: 'de-outro', artistaId: 'outro' },
+        { nota: 1 },
+      ),
+    ])
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    await waitFor(async () => expect(await media()).toHaveTextContent('3,0'))
+    expect(await media()).toHaveTextContent('2 discos com nota')
+  })
+
+  it('com disco ouvido e avaliado, compara com a crítica e o público dos mesmos discos', async () => {
+    const pedidos: string[] = []
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', ({ request }) => {
+        const consulta = new URL(request.url).searchParams.get('query') ?? ''
+        if (!consulta.includes('P444'))
+          return HttpResponse.json({ results: { bindings: [] } })
+        pedidos.push(consulta.includes(OK_COMPUTER) ? OK_COMPUTER : 'outro')
+        return HttpResponse.json({
+          results: {
+            bindings: [{ tipo: { value: 'nota' }, nota: { value: '80%' } }],
+          },
+        })
+      }),
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', () =>
+        HttpResponse.json({ rating: { value: 4.6, 'votes-count': 12 } }),
+      ),
+    )
+    // Kid A tem nota, mas nenhuma escuta: conta só em Você.
+    await banco.biblioteca.bulkPut([
+      itemDe(RETRATO_OK_COMPUTER, { nota: 5 }),
+      itemDe(
+        { ...RETRATO_OK_COMPUTER, albumId: KID_A, titulo: 'Kid A' },
+        {
+          nota: 3,
+        },
+      ),
+    ])
+    await banco.escutas.add({
+      id: 'e1',
+      albumId: OK_COMPUTER,
+      data: '2026-12-10',
+      nota: 5,
+      retrato: RETRATO_OK_COMPUTER,
+      criadoEm: '2026-12-10T10:00:00.000Z',
+      alteradoEm: '2026-12-10T10:00:00.000Z',
+    })
+    abrirApp(`#/artista/${RADIOHEAD}`)
+
+    const lista = await screen.findByRole('list', {
+      name: 'Sua média, a da crítica e a do público',
+    })
+    await waitFor(() =>
+      expect(
+        within(lista)
+          .getAllByRole('listitem')
+          .map((li) => li.textContent),
+      ).toEqual([
+        'Você2 discos4,0 de 5 estrelas',
+        'Crítica1 disco4,0 de 5 estrelas',
+        'Público1 disco4,6 de 5 estrelas',
+      ]),
+    )
+    expect(pedidos).toEqual([OK_COMPUTER])
+  })
+
+  it('a descrição vem em português; a do MusicBrainz, em inglês, não aparece', async () => {
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', ({ request }) =>
+        HttpResponse.json({
+          results: {
+            bindings: new URL(request.url).searchParams
+              .get('query')
+              ?.includes('schema:description')
+              ? [{ descricao: { value: 'banda britânica de rock' } }]
+              : [],
+          },
+        }),
+      ),
+    )
+    abrirApp(`#/artista/${RADIOHEAD}`)
+    expect(
+      await screen.findByText('Banda britânica de rock'),
+    ).toBeInTheDocument()
   })
 
   it('Quero ouvir marca o artista no banco e desmarca no segundo toque', async () => {

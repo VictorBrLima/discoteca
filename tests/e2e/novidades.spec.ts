@@ -33,7 +33,9 @@ test('seguir um artista e vê-lo nas Novidades, com o Em alta do Brasil', async 
   await page.goto(`/#/artista/${RADIOHEAD}`)
   const seguir = page.getByRole('button', { name: 'Seguir', exact: true })
   await seguir.click()
-  await expect(seguir).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    page.getByRole('button', { name: 'Seguindo', exact: true }),
+  ).toBeVisible()
 
   await page.goto('/')
   await page.getByRole('link', { name: 'Ver as novidades' }).click()

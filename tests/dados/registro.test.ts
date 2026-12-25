@@ -68,28 +68,55 @@ describe('registrarEscuta', () => {
     expect(await suaNota()).toBeUndefined()
   })
 
+  it('sem data, é um disco já conhecido: a nota de um dia certo vale mais', async () => {
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-01', nota: 4 })
+    const { escuta, suaNota: mudou } = await registro.registrarEscuta(
+      OK_COMPUTER,
+      { nota: 2 },
+    )
+    expect(await banco.escutas.get(escuta.id)).not.toHaveProperty('data')
+    expect(mudou).toBeUndefined()
+    expect(await suaNota()).toBe(4)
+  })
+
+  it('registrarConhecidos pula o que já tem escuta e desfaz de uma vez', async () => {
+    const kidA = { ...OK_COMPUTER, albumId: 'kid-a', titulo: 'Kid A' }
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-01' })
+    const { quantos, desfazer } = await registro.registrarConhecidos([
+      { retrato: OK_COMPUTER, nota: 3 },
+      { retrato: kidA, nota: 4.5 },
+    ])
+    expect(quantos).toBe(1)
+    expect((await banco.biblioteca.get('kid-a'))?.nota).toBe(4.5)
+    expect(await suaNota()).toBeUndefined()
+
+    await desfazer()
+    expect(await banco.escutas.count()).toBe(1)
+    expect(await banco.biblioteca.count()).toBe(0)
+  })
+
   it('a mais recente com nota atualiza Sua nota; desfazer volta as duas', async () => {
     await registro.darNota(OK_COMPUTER, 3)
     const { desfazer } = await registro.registrarEscuta(OK_COMPUTER, {
       data: '2026-12-17',
-      nota: 0,
+      nota: 0.5,
     })
 
-    expect(await suaNota()).toBe(0)
+    expect(await suaNota()).toBe(0.5)
     await desfazer()
     expect(await suaNota()).toBe(3)
     expect(await banco.escutas.count()).toBe(0)
   })
 
   it('diz a nova Sua nota só quando a escuta a mudou', async () => {
-    const registrar = async (data: string, nota?: 0 | 3 | 4) =>
+    const registrar = async (data: string, nota?: 0.5 | 3 | 4) =>
       (await registro.registrarEscuta(OK_COMPUTER, { data, nota })).suaNota
 
     expect(await registrar('2026-12-10', 3)).toBe(3)
     expect(await registrar('2026-12-11', 3)).toBeUndefined()
     expect(await registrar('2026-12-12')).toBeUndefined()
     expect(await registrar('2026-12-01', 4)).toBeUndefined()
-    expect(await registrar('2026-12-13', 0)).toBe(0)
+    expect(await registrar('2026-12-13', 0.5)).toBe(0.5)
   })
 
   it('uma escuta antiga registrada agora não muda Sua nota', async () => {
@@ -111,7 +138,7 @@ describe('registrarEscuta', () => {
     ).rejects.toThrow('A data da escuta não pode ser no futuro.')
     await expect(
       registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-17', nota: 3.2 }),
-    ).rejects.toThrow('A nota vai de 0 a 5, em meias estrelas.')
+    ).rejects.toThrow('A nota vai de 0,5 a 5, em meias estrelas.')
     await expect(
       registro.registrarEscuta(OK_COMPUTER, {
         data: '2026-12-17',
@@ -146,6 +173,21 @@ describe('editarEscuta e apagarEscuta', () => {
     await desfazer()
     expect(await banco.escutas.get(escuta.id)).toEqual(escuta)
     expect(await suaNota()).toBe(3)
+  })
+
+  it('a escuta com o 0 antigo se edita sem perder a nota; outra não vira 0', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-15',
+      nota: 3,
+    })
+    const comZero = { data: '2026-12-15', nota: 0, resenha: 'Frio.' }
+    await expect(registro.editarEscuta(escuta.id, comZero)).rejects.toThrow(
+      'A nota vai de 0,5 a 5, em meias estrelas.',
+    )
+
+    await banco.escutas.update(escuta.id, { nota: 0 })
+    await registro.editarEscuta(escuta.id, comZero)
+    expect(await banco.escutas.get(escuta.id)).toMatchObject(comZero)
   })
 
   it('editar uma escuta apagada no meio do caminho não a traz de volta', async () => {
@@ -225,11 +267,11 @@ describe('alternarFavorito', () => {
 })
 
 describe('darNota', () => {
-  it('guarda Sua nota, zero incluído, sem marcar como ouvido; desfazer volta', async () => {
+  it('guarda Sua nota sem marcar como ouvido; desfazer volta', async () => {
     await registro.darNota(OK_COMPUTER, 4)
-    const desfazer = await registro.darNota(OK_COMPUTER, 0)
+    const desfazer = await registro.darNota(OK_COMPUTER, 0.5)
 
-    expect(await suaNota()).toBe(0)
+    expect(await suaNota()).toBe(0.5)
     expect(await banco.escutas.count()).toBe(0)
     await desfazer()
     expect(await suaNota()).toBe(4)
@@ -245,7 +287,7 @@ describe('darNota', () => {
 
   it('recusa nota fora das meias estrelas', async () => {
     await expect(registro.darNota(OK_COMPUTER, 6)).rejects.toThrow(
-      'A nota vai de 0 a 5, em meias estrelas.',
+      'A nota vai de 0,5 a 5, em meias estrelas.',
     )
   })
 })
@@ -627,5 +669,48 @@ describe('atualizarRetratos nas faixas com ♥', () => {
       posicao: '5',
       album: novo,
     })
+  })
+})
+
+describe('A nota e a anotação da faixa (decisão 0047)', () => {
+  const RETRATO_DO_DISCO: RetratoDeAlbum = {
+    albumId: 'rg-1',
+    titulo: 'OK Computer',
+    artista: 'Radiohead',
+    artistaId: 'a-1',
+    ano: 1997,
+  }
+  const LUCKY = {
+    gravacaoId: 'lucky',
+    albumId: 'rg-1',
+    edicaoId: 'ed-1',
+    retrato: { titulo: 'Lucky', posicao: '1.11', album: RETRATO_DO_DISCO },
+  }
+
+  it('recusa nota fora da escala e texto longo demais', async () => {
+    await expect(registro.anotarFaixa(LUCKY, { nota: 0 })).rejects.toThrow(
+      'A nota vai de 0,5 a 5',
+    )
+    await expect(
+      registro.anotarFaixa(LUCKY, { texto: 'a'.repeat(2001) }),
+    ).rejects.toThrow('A anotação tem no máximo 2.000 caracteres.')
+    expect(await banco.anotacoes.count()).toBe(0)
+  })
+
+  it('vazia, some; o Desfazer volta a anterior', async () => {
+    await registro.anotarFaixa(LUCKY, { nota: 4, texto: 'Boa' })
+    const desfazer = await registro.anotarFaixa(LUCKY, { texto: '  ' })
+    expect(await banco.anotacoes.count()).toBe(0)
+    await desfazer()
+    expect(await banco.anotacoes.get('lucky')).toMatchObject({
+      nota: 4,
+      texto: 'Boa',
+    })
+  })
+
+  it('o retrato do disco se atualiza junto', async () => {
+    await registro.anotarFaixa(LUCKY, { nota: 4 })
+    await registro.atualizarRetratos([{ ...RETRATO_DO_DISCO, ano: 1998 }])
+    expect((await banco.anotacoes.get('lucky'))?.retrato.album.ano).toBe(1998)
   })
 })

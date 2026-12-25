@@ -20,15 +20,42 @@ export function useCriticaRevelada(albumId: string): boolean | undefined {
   }, [banco, albumId])
 }
 
-export async function revelarCritica(
-  banco: BancoDoUsuario,
-  albumId: string,
-): Promise<void> {
-  await banco.revelacoes.put({
-    alvo: alvoDoDisco(albumId),
-    criadoEm: new Date().toISOString(),
-  })
+/**
+ * Os discos da lista cuja crítica já pode aparecer: os ouvidos e os revelados;
+ * com a configuração ligada, todos. undefined enquanto o banco lê.
+ */
+export function useDiscosLiberados(
+  albumIds: readonly string[],
+): ReadonlySet<string> | undefined {
+  const banco = useBanco()
+  const chave = albumIds.join(' ')
+  return useLiveQuery(async () => {
+    const ids = chave ? chave.split(' ') : []
+    const [ouvidos, revelacoes, sempre] = await Promise.all([
+      banco.escutas.where('albumId').anyOf(ids).uniqueKeys(),
+      banco.revelacoes.bulkGet(ids.map(alvoDoDisco)),
+      banco.configuracoes.get('sempreMostrarCritica'),
+    ])
+    const comEscuta = new Set(ouvidos)
+    return new Set(
+      sempre?.valor === true
+        ? ids
+        : ids.filter((id, i) => comEscuta.has(id) || revelacoes[i]),
+    )
+  }, [banco, chave])
 }
+
+/** Guarda a revelação; o Desfazer tranca de novo. */
+async function revelar(
+  banco: BancoDoUsuario,
+  alvo: string,
+): Promise<() => Promise<void>> {
+  await banco.revelacoes.put({ alvo, criadoEm: new Date().toISOString() })
+  return () => banco.revelacoes.delete(alvo)
+}
+
+export const revelarCritica = (banco: BancoDoUsuario, albumId: string) =>
+  revelar(banco, alvoDoDisco(albumId))
 
 export async function guardarSempreMostrar(
   banco: BancoDoUsuario,
@@ -48,12 +75,5 @@ export function useEstudoRevelado(mbid: string): boolean | undefined {
   )
 }
 
-export async function revelarEstudo(
-  banco: BancoDoUsuario,
-  mbid: string,
-): Promise<void> {
-  await banco.revelacoes.put({
-    alvo: alvoDoEstudo(mbid),
-    criadoEm: new Date().toISOString(),
-  })
-}
+export const revelarEstudo = (banco: BancoDoUsuario, mbid: string) =>
+  revelar(banco, alvoDoEstudo(mbid))
