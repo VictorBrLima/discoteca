@@ -1652,42 +1652,24 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     ])
   })
 
-  it('no Álbum, a nota e o texto aparecem embaixo do título e se editam ali', async () => {
-    await registro.anotarFaixa(
-      {
-        gravacaoId: 'outra-gravacao',
-        albumId: OK_COMPUTER,
-        edicaoId: 'outra-edicao',
-        retrato: { titulo: 'Lucky', posicao: '1.11', album: RETRATO },
-      },
-      { nota: 4.5, texto: 'A guitarra.' },
-    )
+  it('no Álbum, o mesmo lápis, com o texto embaixo da linha', async () => {
     const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
-    const resumo = await botaoDe('Lucky', '4,5 de 5 estrelas, com anotação')
-    expect(resumo).toHaveTextContent('4,5A guitarra.')
-    expect(
-      screen.getAllByRole('button', { name: /^Nota e anotação de/ }),
-    ).toHaveLength(1)
-    await usuario.click(resumo)
-    await usuario.click(
-      (await janela()).getByRole('button', { name: 'Apagar' }),
-    )
-    await waitFor(() => expect(resumo).not.toBeInTheDocument())
-    expect(await banco.anotacoes.count()).toBe(0)
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: 'Favoritar Lucky' }),
-      ).toHaveFocus(),
-    )
-  })
-
-  it('as listas ficam dentro da janela e salvam no toque', async () => {
-    const { lista } = await registro.criarLista('Viagem')
-    const usuario = abrirApp(OUVINDO)
     await usuario.click(await botaoDe('Lucky', 'vazias'))
     const dentro = await janela()
-    await usuario.click(dentro.getByRole('button', { name: 'Pôr numa lista' }))
-    await usuario.click(dentro.getByRole('checkbox', { name: 'Viagem' }))
+    await usuario.type(dentro.getByLabelText('Anotação'), 'A guitarra.')
+    await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
+    await botaoDe('Lucky', 'Sem nota, com anotação')
+    const linha = screen.getByRole('button', { name: 'Favoritar Lucky' })
+    expect(linha.closest('li')).toHaveTextContent('A guitarra.')
+  })
+
+  it('o + das listas fica ao lado do lápis em Ouvindo agora', async () => {
+    const { lista } = await registro.criarLista('Viagem')
+    const usuario = abrirApp(OUVINDO)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Listas de Lucky: nenhuma' }),
+    )
+    await usuario.click(await screen.findByRole('checkbox', { name: 'Viagem' }))
     await waitFor(async () =>
       expect(await banco.itensLista.toArray()).toMatchObject([
         { listaId: lista.id, retrato: { titulo: 'Lucky' } },

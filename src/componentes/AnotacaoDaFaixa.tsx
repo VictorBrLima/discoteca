@@ -1,10 +1,8 @@
-// A nota e a anotação de uma faixa (decisão 0047): o botão da linha em Ouvindo
-// agora (lápis; com nota, a estrela e o número), o resumo no Álbum e a janela que ele abre, ao
-// lado da lista no computador e no pé da tela no celular. As listas, que
-// salvam no toque, ficam embaixo, fora do que o Salvar guarda.
+// A nota e a anotação de uma faixa (decisão 0047), no Álbum e em Ouvindo agora:
+// o botão da linha (lápis; com nota, a estrela e o número) e a janela que ele
+// abre, ao lado da lista no computador e no pé da tela no celular.
 
 import {
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -13,11 +11,7 @@ import {
   type FormEvent,
   type RefObject,
 } from 'react'
-import type {
-  AnotacaoDaFaixa as Anotacao,
-  ItemDeLista,
-  Lista,
-} from '../dados/banco'
+import type { AnotacaoDaFaixa as Anotacao } from '../dados/banco'
 import { useRegistro } from '../dados/contextoBanco'
 import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { formatarData } from '../dominio/datas'
@@ -30,13 +24,7 @@ import {
 import { useAvisar } from './avisos'
 import { EstrelasInterativas } from './Estrelas'
 import { BOTAO_FANTASMA, BOTAO_PRIMARIO } from './estilos'
-import {
-  CAMINHO_DA_ESTRELA,
-  IconeEditar,
-  IconeFechar,
-  IconeMais,
-} from './icones'
-import { ListasDoMenu } from './MenuDeListas'
+import { CAMINHO_DA_ESTRELA, IconeEditar, IconeFechar } from './icones'
 
 interface Props {
   faixa: FaixaParaGuardar
@@ -44,9 +32,6 @@ interface Props {
   onde: string
   /** As que caem nesta faixa, da mais nova à mais antiga; vale a primeira. */
   guardadas: readonly Anotacao[]
-  listas: readonly Lista[]
-  /** Os itens desta faixa, em todas as listas. */
-  itens: readonly ItemDeLista[]
 }
 
 const estadoDe = (guardada: Anotacao | undefined) =>
@@ -56,25 +41,7 @@ const estadoDe = (guardada: Anotacao | undefined) =>
         .join(', ')
     : 'vazias'
 
-function NotaCurta({ nota }: { nota: number }) {
-  return (
-    <span className="inline-flex flex-none items-center gap-1 font-semibold text-tinta">
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        focusable="false"
-        className="size-4 fill-estrela stroke-estrela-contorno"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      >
-        <path d={CAMINHO_DA_ESTRELA} />
-      </svg>
-      {textoDaNota(nota)}
-    </span>
-  )
-}
-
-/** O botão no fim da linha, em Ouvindo agora. */
+/** O botão da linha, entre o ♥ e o + das listas. */
 export function AnotacaoDaFaixa(props: Props) {
   const [aberta, setAberta] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
@@ -91,7 +58,19 @@ export function AnotacaoDaFaixa(props: Props) {
         className={`inline-flex h-11 w-14 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada max-[340px]:w-12 ${guardada ? '' : 'text-tinta-suave hover:text-tinta'}`}
       >
         {guardada?.nota !== undefined ? (
-          <NotaCurta nota={guardada.nota} />
+          <span className="inline-flex items-center gap-1 font-semibold">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              className="size-4 fill-estrela stroke-estrela-contorno"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            >
+              <path d={CAMINHO_DA_ESTRELA} />
+            </svg>
+            {textoDaNota(guardada.nota)}
+          </span>
         ) : (
           <IconeEditar
             className={`size-[18px] ${guardada ? 'text-destaque' : ''}`}
@@ -105,55 +84,10 @@ export function AnotacaoDaFaixa(props: Props) {
   )
 }
 
-/**
- * No Álbum, embaixo do título: a nota e o começo do texto, só nas faixas que
- * os têm. O toque abre a mesma janela.
- */
-export function AnotacaoSobOTitulo(props: Props) {
-  const [aberta, setAberta] = useState(false)
-  const lugar = useRef<HTMLDivElement>(null)
-  const botao = useRef<HTMLButtonElement>(null)
-  const [guardada] = props.guardadas
-  const tem = guardada !== undefined
-  const tinha = useRef(tem)
-
-  // Apagada, o botão some: o foco vai ao ♥ da mesma faixa.
-  useEffect(() => {
-    if (aberta) return
-    if (tinha.current && !tem && document.activeElement === document.body)
-      lugar.current?.closest('li')?.querySelector('button')?.focus()
-    tinha.current = tem
-  }, [tem, aberta])
-
-  return (
-    <div ref={lugar}>
-      {guardada && (
-        <button
-          ref={botao}
-          type="button"
-          aria-haspopup="dialog"
-          aria-label={`Nota e anotação de ${props.faixa.retrato.titulo}: ${estadoDe(guardada)}`}
-          onClick={() => setAberta(true)}
-          // O alvo de 44px sobe por cima do título, que não é clicável.
-          className="relative -mt-1 flex min-h-8 max-w-full items-center gap-2 rounded-sm pb-1.5 text-left text-sm text-tinta-suave transition-colors after:absolute after:inset-x-0 after:-top-3 after:bottom-0 hover:text-tinta"
-        >
-          {guardada.nota !== undefined && <NotaCurta nota={guardada.nota} />}
-          {guardada.texto && (
-            <span className="min-w-0 truncate">{guardada.texto}</span>
-          )}
-        </button>
-      )}
-      {aberta && (
-        <Janela {...props} gatilho={botao} aoFechar={() => setAberta(false)} />
-      )}
-    </div>
-  )
-}
-
 const FOLGA = 12
 
 /**
- * Ao lado do botão, dentro da tela; até 760px, sem posição: o CSS a prende no
+ * Ao lado da linha da faixa, dentro da tela; até 760px, sem posição: o CSS a prende no
  * pé. O fundo não rola com a janela aberta, então basta medir ao abrir e
  * quando a tela muda de tamanho.
  */
@@ -164,21 +98,21 @@ function useAoLado(
   const [posicao, setPosicao] = useState<CSSProperties>()
   useLayoutEffect(() => {
     function medir() {
-      const botao = gatilho.current?.getBoundingClientRect()
+      const linha = gatilho.current?.closest('li')?.getBoundingClientRect()
       const caixa = janela.current
-      if (!botao || !caixa) return
+      if (!linha || !caixa) return
       const { clientWidth: largura } = document.documentElement
       if (largura <= 760) return setPosicao(undefined)
       const noLimite = (valor: number, maximo: number) =>
         Math.max(FOLGA, Math.min(valor, maximo - FOLGA))
       setPosicao({
-        left: noLimite(botao.right + FOLGA, largura - caixa.offsetWidth),
-        top: noLimite(botao.top, window.innerHeight - caixa.offsetHeight),
+        left: noLimite(linha.right + FOLGA, largura - caixa.offsetWidth),
+        top: noLimite(linha.top, window.innerHeight - caixa.offsetHeight),
       })
     }
     medir()
     window.addEventListener('resize', medir)
-    // As listas abertas a fazem crescer.
+    // Os avisos de dentro a fazem crescer.
     const tamanho =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(medir)
     if (janela.current) tamanho?.observe(janela.current)
@@ -194,8 +128,6 @@ function Janela({
   faixa,
   onde,
   guardadas,
-  listas,
-  itens,
   gatilho,
   aoFechar,
 }: Props & {
@@ -216,7 +148,6 @@ function Janela({
   const [erro, setErro] = useState<string>()
   const [ocupado, setOcupado] = useState(false)
   const [saindo, setSaindo] = useState(false)
-  const [comListas, setComListas] = useState(false)
   const mudou =
     nota !== guardada?.nota || texto.trim() !== (guardada?.texto ?? '')
   const caracteres = [...texto].length
@@ -410,32 +341,6 @@ function Janela({
             </button>
           </div>
         </form>
-
-        <div className="-mx-5 mt-4 -mb-3 border-t border-linha pt-2">
-          {comListas ? (
-            <div
-              role="group"
-              aria-label={`Listas de ${titulo}`}
-              className="px-2"
-            >
-              <ListasDoMenu
-                faixa={faixa}
-                listas={listas}
-                itens={itens}
-                aoFalhar={setErro}
-              />
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setComListas(true)}
-              className="flex min-h-11 w-full items-center gap-3 px-5 text-left text-sm font-semibold -outline-offset-2 hover:bg-superficie-elevada"
-            >
-              <IconeMais className="size-[18px]" />
-              Pôr numa lista
-            </button>
-          )}
-        </div>
       </div>
     </dialog>
   )

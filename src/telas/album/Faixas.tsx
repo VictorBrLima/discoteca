@@ -12,10 +12,7 @@ import {
 } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
-import {
-  AnotacaoDaFaixa,
-  AnotacaoSobOTitulo,
-} from '../../componentes/AnotacaoDaFaixa'
+import { AnotacaoDaFaixa } from '../../componentes/AnotacaoDaFaixa'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
@@ -53,7 +50,7 @@ export function Faixas({
 }: {
   disco: { id: string; data?: string | null }
   retrato: RetratoDeAlbum
-  /** Em Ouvindo agora: linhas grandes, com a anotação no lugar do +. */
+  /** Em Ouvindo agora: linhas grandes, sem rolagem própria. */
   grande?: boolean
 }) {
   const id = useId()
@@ -223,19 +220,8 @@ function ListaDeFaixas({
             <ol aria-labelledby={discos.length > 1 ? id : rotuladaPor}>
               {disco.faixas.map((faixa) => {
                 const aqui = faixa.faixaId === idDaDestacada
-                const daFaixa = {
-                  faixa: paraGuardar(disco.disco, faixa),
-                  listas,
-                  itens: nasListas.get(faixa.faixaId) ?? [],
-                }
-                const daAnotacao = {
-                  ...daFaixa,
-                  onde:
-                    discos.length > 1
-                      ? `Disco ${disco.disco}, faixa ${faixa.numero}`
-                      : `Faixa ${faixa.numero}`,
-                  guardadas: anotadas.get(faixa.faixaId) ?? [],
-                }
+                const paraOBanco = paraGuardar(disco.disco, faixa)
+                const daFaixa = anotadas.get(faixa.faixaId) ?? []
                 return (
                   <LinhaDaFaixa
                     key={faixa.faixaId}
@@ -245,17 +231,24 @@ function ListaDeFaixas({
                     grande={grande}
                     favorita={favoritas.has(faixa.faixaId)}
                     aoAlternar={() =>
-                      void alternar(daFaixa.faixa, favoritas.get(faixa.faixaId))
+                      void alternar(paraOBanco, favoritas.get(faixa.faixaId))
                     }
-                    sobOTitulo={
-                      !grande && <AnotacaoSobOTitulo {...daAnotacao} />
-                    }
+                    anotacao={grande ? undefined : daFaixa[0]?.texto}
                   >
-                    {grande ? (
-                      <AnotacaoDaFaixa {...daAnotacao} />
-                    ) : (
-                      <MenuDeListas {...daFaixa} />
-                    )}
+                    <AnotacaoDaFaixa
+                      faixa={paraOBanco}
+                      onde={
+                        discos.length > 1
+                          ? `Disco ${disco.disco}, faixa ${faixa.numero}`
+                          : `Faixa ${faixa.numero}`
+                      }
+                      guardadas={daFaixa}
+                    />
+                    <MenuDeListas
+                      faixa={paraOBanco}
+                      listas={listas}
+                      itens={nasListas.get(faixa.faixaId) ?? []}
+                    />
                   </LinhaDaFaixa>
                 )
               })}
@@ -286,7 +279,7 @@ function LinhaDaFaixa({
   grande,
   favorita,
   aoAlternar,
-  sobOTitulo,
+  anotacao,
   children,
 }: {
   ref?: Ref<HTMLLIElement>
@@ -295,32 +288,31 @@ function LinhaDaFaixa({
   grande: boolean
   favorita: boolean
   aoAlternar: () => void
-  /** No Álbum, a nota e a anotação guardadas. */
-  sobOTitulo: ReactNode
-  /** O + das listas ou a anotação. */
+  /** No Álbum, o começo do texto aparece embaixo da linha. */
+  anotacao: string | undefined
+  /** O lápis da anotação e o + das listas. */
   children: ReactNode
 }) {
   return (
     <li
       ref={ref}
       aria-current={destacada || undefined}
-      className={`grid ${grande ? 'min-h-16' : 'min-h-12'} grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
+      // Até 480px a duração desce para baixo do título, que não caberia ao lado
+      // dos três botões.
+      className={`grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[480px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
     >
-      <span className="text-sm text-tinta-suave tabular-nums">
+      <span className="text-sm text-tinta-suave tabular-nums max-[480px]:row-span-2">
         {faixa.numero}
       </span>{' '}
-      <div className="min-w-0">
-        <span
-          className={`block py-2 leading-snug break-words ${grande ? 'text-xl max-[340px]:text-lg' : ''}`}
-        >
-          {faixa.titulo}
-        </span>
-        {sobOTitulo}
-      </div>{' '}
-      <span className="text-sm text-tinta-suave tabular-nums">
+      <span
+        className={`leading-snug break-words max-[480px]:pt-2 min-[481px]:flex min-[481px]:items-center min-[481px]:py-2 ${grande ? 'text-xl max-[340px]:text-lg min-[481px]:min-h-16' : 'min-[481px]:min-h-12'}`}
+      >
+        {faixa.titulo}
+      </span>{' '}
+      <span className="text-sm text-tinta-suave tabular-nums max-[480px]:col-start-2 max-[480px]:row-start-2 max-[480px]:pb-2">
         {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
       </span>
-      <div className="flex">
+      <div className="flex max-[480px]:col-start-3 max-[480px]:row-span-2 max-[480px]:row-start-1">
         <CoracaoDaFaixa
           titulo={faixa.titulo}
           marcado={favorita}
@@ -328,6 +320,11 @@ function LinhaDaFaixa({
         />
         {children}
       </div>
+      {anotacao && (
+        <p className="col-[2/-1] -mt-1 truncate pr-2 pb-2.5 text-sm text-tinta-suave">
+          {anotacao}
+        </p>
+      )}
     </li>
   )
 }
