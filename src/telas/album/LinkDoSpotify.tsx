@@ -79,7 +79,7 @@ export function LinkDoSpotify({
   if (!aberto)
     return (
       <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-tinta-suave">
-        {colado && <span>Link colado por você.</span>}
+        {colado && <span>Link do Spotify colado por você.</span>}
         <button
           ref={botao}
           type="button"
@@ -92,11 +92,11 @@ export function LinkDoSpotify({
         {colado && (
           <button
             type="button"
-            aria-label="Tirar o link colado"
+            aria-label="Remover o link colado"
             onClick={() => void tirar()}
             className={TEXTO}
           >
-            Tirar
+            Remover
           </button>
         )}
       </p>

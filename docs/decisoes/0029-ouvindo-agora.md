@@ -11,3 +11,5 @@
 - **A tela fica acesa com o Wake Lock,** pedido de novo quando a aba volta. O aviso aparece só no computador, e só quando a trava está valendo.
 
 **Descartado:** marcar o disco como Ouvindo ao abrir a tela, porque nada é marcado sozinho.
+
+*(O botão "Terminei" passou a se chamar "Registrar escuta" na [0046](0046-cabecalhos-e-termos-do-mockup.md).)*

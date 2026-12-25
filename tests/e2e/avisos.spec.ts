@@ -45,7 +45,9 @@ test('um disco novo de quem você segue aparece no Início e nas Novidades', asy
   await page.goto(`/#/artista/${RADIOHEAD}`)
   const seguir = page.getByRole('button', { name: 'Seguir', exact: true })
   await seguir.click()
-  await expect(seguir).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    page.getByRole('button', { name: 'Seguindo', exact: true }),
+  ).toBeVisible()
 
   await page.goto('/')
   // A conferência roda alguns segundos depois de abrir.

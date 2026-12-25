@@ -143,7 +143,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 
 64. Como ouvinte, quero uma tela focada no disco atual, com capa, faixas grandes e ♥, para usar enquanto ouço.
 65. Como ouvinte, quero o link do Spotify na tela Ouvindo agora.
-66. Como ouvinte, quero um botão “Terminei” que abra a nota e a resenha, para registrar a escuta assim que o disco acabar.
+66. Como ouvinte, quero um botão “Registrar escuta” que abra a nota e a resenha, para registrar a escuta assim que o disco acabar.
 67. Como ouvinte, quero que a tela não apague enquanto o Ouvindo agora estiver aberto, quando o navegador permitir.
 
 ### Biblioteca
@@ -582,7 +582,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - filtros e ordem ficam no endereço.
 - **Ouvindo agora:**
   - a entrada é um link no título de Faixas, no Álbum ([0029](decisoes/0029-ouvindo-agora.md)); mostra aquele disco e não muda nenhum status;
-  - capa, faixas grandes com ♥, link do Spotify e “Terminei”, que abre nota e resenha;
+  - capa, faixas grandes com ♥, link do Spotify e “Registrar escuta”, que abre nota e resenha;
   - a tela fica acesa via Wake Lock, quando o navegador suporta;
   - não tem tocador nem controle do Spotify.
 - **Minhas Músicas** ([0025](decisoes/0025-listas-e-minhas-musicas.md)): um link no topo, com as abas Favoritas e Listas. Em Favoritas:

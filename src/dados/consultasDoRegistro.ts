@@ -62,6 +62,8 @@ export interface RegistroDoArtista {
   /** A média de Sua nota nos discos do artista; null sem nenhuma nota. */
   media: number | null
   discosComNota: number
+  /** Os discos com escuta e Sua nota: os que se comparam com a crítica. */
+  comparaveis: string[]
   queroOuvir: boolean
 }
 
@@ -74,12 +76,20 @@ export function useRegistroDoArtista(
       banco.biblioteca.where('retrato.artistaId').equals(artistaId).toArray(),
       banco.artistasQueroOuvir.get(artistaId),
     ])
-    const notas = itens.flatMap((item) =>
-      item.nota === undefined ? [] : [item.nota],
+    const comNota = itens.filter((item) => item.nota !== undefined)
+    const notas = comNota.map((item) => item.nota!)
+    const ouvidos = new Set(
+      await banco.escutas
+        .where('albumId')
+        .anyOf(comNota.map((item) => item.albumId))
+        .uniqueKeys(),
     )
     return {
       media: notaMedia(notas),
       discosComNota: notas.length,
+      comparaveis: comNota
+        .map((item) => item.albumId)
+        .filter((id) => ouvidos.has(id)),
       queroOuvir: marcado !== undefined,
     }
   }, [banco, artistaId])

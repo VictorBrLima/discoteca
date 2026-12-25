@@ -43,6 +43,29 @@ export function fotosDaResposta(
 
 type Campo = { value: string }
 
+/** A descrição curta do artista em português, pelo MBID (P434). */
+export function urlDaDescricaoDoArtista(mbid: string): string {
+  const consulta =
+    `SELECT ?descricao WHERE { ` +
+    `?item wdt:P434 ${JSON.stringify(mbid)} ; schema:description ?descricao . ` +
+    `FILTER(LANG(?descricao) IN ("pt-br", "pt")) } ` +
+    `ORDER BY DESC(LANG(?descricao)) LIMIT 1`
+  const url = new URL('https://query.wikidata.org/sparql')
+  url.searchParams.set('format', 'json')
+  url.searchParams.set('query', consulta)
+  return url.toString()
+}
+
+/** "rapper brasileiro" vira "Rapper brasileiro"; null sem descrição. */
+function descricaoDaResposta(resposta: RespostaDaDescricao): string | null {
+  const texto = resposta.results?.bindings[0]?.descricao?.value.trim()
+  return texto ? texto[0].toLocaleUpperCase('pt-BR') + texto.slice(1) : null
+}
+
+interface RespostaDaDescricao {
+  results?: { bindings: Array<{ descricao?: Campo }> }
+}
+
 /** Uma linha do SPARQL das avaliações. */
 interface LinhaDasAvaliacoes {
   tipo: Campo
@@ -250,6 +273,20 @@ export function criarWikidata(cliente: Cliente) {
         url: urlDasFotos(mbids),
       })
       return { ...r, dado: fotosDaResposta(r.dado) }
+    },
+
+    /** O que o artista é, em português ("Rapper brasileiro"); null sem ela. */
+    async descricaoDoArtista(
+      mbid: string,
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<string | null>> {
+      const r = await cliente.obter<RespostaDaDescricao>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: urlDaDescricaoDoArtista(mbid),
+      })
+      return { ...r, dado: descricaoDaResposta(r.dado) }
     },
 
     /** Notas, prêmios e indicações de um álbum; vazia quando não há. */
