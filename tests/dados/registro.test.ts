@@ -132,21 +132,21 @@ describe('registrarEscuta', () => {
     expect(await suaNota()).toBe(4)
   })
 
-  it('recusa dia futuro, nota fora das meias estrelas e resenha longa, sem gravar', async () => {
+  it('recusa dia futuro, e nota fora das meias estrelas, sem gravar', async () => {
     await expect(
       registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-18' }),
     ).rejects.toThrow('A data da escuta não pode ser no futuro.')
     await expect(
       registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-17', nota: 3.2 }),
     ).rejects.toThrow('A nota vai de 0,5 a 5, em meias estrelas.')
-    await expect(
-      registro.registrarEscuta(OK_COMPUTER, {
-        data: '2026-12-17',
-        resenha: 'a'.repeat(281),
-      }),
-    ).rejects.toThrow('A resenha tem no máximo 280 caracteres.')
 
     expect(await banco.escutas.count()).toBe(0)
+  })
+
+  it('a resenha não tem limite de tamanho (decisão 0058)', async () => {
+    const resenha = 'a'.repeat(20_000)
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-17', resenha })
+    expect((await banco.escutas.toArray())[0].resenha).toBe(resenha)
   })
 })
 

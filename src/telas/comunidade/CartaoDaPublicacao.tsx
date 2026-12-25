@@ -2,6 +2,7 @@
 // ou a lista, a curtida e, em "Mais", denunciar e bloquear. Usado no feed, na
 // página da pessoa e na aba Comunidade do Álbum.
 
+import { TextoDaResenha } from '../../componentes/TextoDaResenha'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
@@ -92,9 +93,7 @@ export function CartaoDaPublicacao({
               </p>
             )}
             {publicacao.resenha && (
-              <p className="mt-1.5 max-w-[62ch] break-words whitespace-pre-line">
-                {publicacao.resenha}
-              </p>
+              <TextoDaResenha texto={publicacao.resenha} className="mt-1.5" />
             )}
             {semAutor && (
               <p className="mt-1 text-sm text-tinta-suave">Escuta de {dia}</p>

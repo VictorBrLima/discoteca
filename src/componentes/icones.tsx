@@ -187,6 +187,16 @@ export function IconeMusica({ className }: { className?: string }) {
   )
 }
 
+/** A bússola do Explorar. */
+export function IconeExplorar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m15.5 8.5-2 5-5 2 2-5z" />
+    </Icone>
+  )
+}
+
 /** Seta para a esquerda; para a direita, gire 180°. */
 export function IconeSeta({ className }: { className?: string }) {
   return (

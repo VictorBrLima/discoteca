@@ -1,0 +1,200 @@
+{
+  "id": "punk",
+  "nome": "Punk",
+  "descricao": "Três acordes em 1976, o pop punk do rádio nos 90 e o hardcore que voltou a encher arenas.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Punk rock (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Punk_rock"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "7de1e321-4a53-3feb-b83e-f1dab88bf952",
+      "titulo": "Ramones",
+      "artista": "Ramones",
+      "artistaId": "d6ed7887-a401-47a8-893c-34b967444d26",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "Punk",
+      "porque": "Catorze músicas em menos de meia hora: o manual do punk em Nova York.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ca91cb5a-7ecc-3c46-84a0-0d4951889374",
+      "titulo": "The Clash",
+      "artista": "The Clash",
+      "artistaId": "8f92558c-2baa-4758-8c38-615519e9deda",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Punk",
+      "porque": "Tédio, emprego ruim e tensão racial em Londres: o punk com assunto político.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e959a4b3-6306-3c45-9df6-e7241dae9ea3",
+      "titulo": "Never Mind the Bollocks Here’s the Sex Pistols",
+      "artista": "Sex Pistols",
+      "artistaId": "e5db18cb-4b1f-496d-a308-548b611090d3",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Punk",
+      "porque": "O único álbum de estúdio da banda bastou para assustar a Inglaterra e mudar o rock.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8d73e45e-7ca1-3cb4-ae28-6da76196c17c",
+      "titulo": "London Calling",
+      "artista": "The Clash",
+      "artistaId": "8f92558c-2baa-4758-8c38-615519e9deda",
+      "data": "1979",
+      "decada": 1970,
+      "subgenero": "Punk",
+      "porque": "Reggae, rockabilly e ska entram no punk e mostram que ele podia ir a qualquer lugar.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "3495fca0-ce60-3342-93f2-23fd525d8069",
+      "titulo": "Fresh Fruit for Rotting Vegetables",
+      "artista": "Dead Kennedys",
+      "artistaId": "37c78aeb-d196-42b5-b991-6afb4fc9bc2e",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "Hardcore",
+      "porque": "Sátira política em alta velocidade, vinda da Califórnia.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "616a1d80-83d0-3234-bf71-fe3de8109f99",
+      "titulo": "Violent Femmes",
+      "artista": "Violent Femmes",
+      "artistaId": "2aab61bc-67f4-4722-8c6e-e1821b2e32a6",
+      "data": "1983",
+      "decada": 1980,
+      "subgenero": "Folk punk",
+      "porque": "Punk com violão e angústia adolescente, descoberto aos poucos por cada geração.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "314cffd4-daa5-3337-85e5-e54165a96113",
+      "titulo": "Dookie",
+      "artista": "Green Day",
+      "artistaId": "084308bd-1654-436f-ba03-df6697104e19",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Pop punk",
+      "porque": "O punk volta ao rádio com melodia e tédio de subúrbio, e vende milhões.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "a55a5a03-0c0e-311b-85df-ec52f841715c",
+      "titulo": "Smash",
+      "artista": "The Offspring",
+      "artistaId": "23a03e33-a603-404e-bcbf-2c00159d7067",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Punk rock",
+      "porque": "Por uma gravadora independente, chega a milhões de casas e abre caminho para o punk da Califórnia.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0430d8c5-7417-3c4c-9f2a-b7d02ef7d164",
+      "titulo": "Sublime",
+      "artista": "Sublime",
+      "artistaId": "95f5b748-d370-47fe-85bd-0af2dc450bc0",
+      "data": "1996",
+      "decada": 1990,
+      "subgenero": "Ska punk",
+      "porque": "Punk, ska, reggae e hip-hop da praia, lançado depois da morte do vocalista.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "cd367c59-eb86-384b-bbc7-62f6d2d677b9",
+      "titulo": "Enema of the State",
+      "artista": "blink‐182",
+      "artistaId": "0743b15a-3c32-48c8-ad58-cb325350befa",
+      "data": "1999",
+      "decada": 1990,
+      "subgenero": "Pop punk",
+      "porque": "Piadas, refrões e produção brilhante fixam o som do pop punk na televisão.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "a92d9f5f-60a3-3e7d-a0a3-e028c29e5ca5",
+      "titulo": "Bleed American",
+      "artista": "Jimmy Eat World",
+      "artistaId": "bbc5b66b-d037-4f26-aecf-0b129e7f876a",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "Emo",
+      "porque": "A banda paga a gravação do próprio bolso e leva o emo ao grande público.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "dd2c168f-41a6-37f5-a727-6e188bf22c6e",
+      "titulo": "All Killer No Filler",
+      "artista": "Sum 41",
+      "artistaId": "f2eef649-a6d5-4114-afba-e50ab26254d2",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "Pop punk",
+      "porque": "Skate, metal e humor num disco curto que marcou o verão de 2001.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "1d563513-87dc-308f-8bac-418fab4054cf",
+      "titulo": "Three Cheers for Sweet Revenge",
+      "artista": "My Chemical Romance",
+      "artistaId": "c07f0676-9143-4217-8a9f-4c26bd636f13",
+      "data": "2004",
+      "decada": 2000,
+      "subgenero": "Emo",
+      "porque": "Drama, sangue de mentira e guitarras rápidas: o emo vira narrativa.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "de9bf827-a9b0-348b-a7c9-556c03c3fb07",
+      "titulo": "American Idiot",
+      "artista": "Green Day",
+      "artistaId": "084308bd-1654-436f-ba03-df6697104e19",
+      "data": "2004",
+      "decada": 2000,
+      "subgenero": "Punk rock",
+      "porque": "Uma ópera punk contra a era Bush devolve a banda ao topo, dez anos depois.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e848562f-a802-355c-a52c-90ba6aaa91d1",
+      "titulo": "From Under the Cork Tree",
+      "artista": "Fall Out Boy",
+      "artistaId": "516cef4d-0718-4007-9939-f9b38af3f784",
+      "data": "2005",
+      "decada": 2000,
+      "subgenero": "Pop punk",
+      "porque": "Títulos enormes e refrões maiores ainda: o pop punk dos anos 2000 no auge.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ebd19544-9af0-317a-a2d3-f0c57ddd79f7",
+      "titulo": "RIOT!",
+      "artista": "Paramore",
+      "artistaId": "44cf61b8-5197-448a-b82b-cef6ee89fac5",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "Pop punk",
+      "porque": "Hayley Williams assume o centro de uma cena quase toda de homens.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0f06bec9-22c7-4f7d-8784-5e902096246b",
+      "titulo": "Glow On",
+      "artista": "Turnstile",
+      "artistaId": "7b748dac-f5ce-45a7-9b95-c1d8b5b013ed",
+      "data": "2021",
+      "decada": 2020,
+      "subgenero": "Hardcore",
+      "porque": "O hardcore ganha sintetizador, groove e sonho sem perder a roda.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

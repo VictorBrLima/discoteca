@@ -1,16 +1,24 @@
-// A conta obrigatória (Fase 8, docs/fase-8.md, F8-1; decisão 0018): sem
-// ninguém dentro, o app mostra só a tela de entrar; com alguém, liga a
-// sincronização. Sem servidor configurado (os testes e o Dev sem .env.local),
+// A conta (Fase 8, docs/fase-8.md, F8-1): com alguém dentro, liga a
+// sincronização; sem ninguém, o catálogo abre para leitura, e guardar pede a
+// conta (decisão 0060, que substitui em parte a 0018). Sem servidor configurado (os testes e o Dev sem .env.local),
 // o app funciona como antes, só com o navegador.
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useBanco } from '../dados/contextoBanco'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
+import { ContextoRegistro, useBanco, useRegistro } from '../dados/contextoBanco'
+import { registroDeVisita } from '../dados/registroDeVisita'
 import { limparDadosDoNavegador } from '../dados/sincronizacao'
 import { cancelarOPush } from '../pwa/push'
-import { Entrar } from '../telas/conta/Entrar'
+import { DialogoDeEntrar } from '../telas/conta/Entrar'
 import { Sincronizador } from './sincronizador'
 import type { ServicoDeConta, Usuario } from './tipos'
 import { ContextoConta, type Conta } from './useConta'
+import { ContextoVisitante, type Visitante } from './useVisitante'
 
 type Sessao =
   { carregando: true } | { carregando: false; usuario: Usuario | null }
@@ -26,6 +34,11 @@ export function PortaoDaConta({
   return <ComConta servico={servico}>{children}</ComConta>
 }
 
+interface PedidoDeConta {
+  para?: string
+  loginFalhou?: boolean
+}
+
 function ComConta({
   servico,
   children,
@@ -34,7 +47,9 @@ function ComConta({
   children: ReactNode
 }) {
   const banco = useBanco()
+  const registro = useRegistro()
   const [sessao, setSessao] = useState<Sessao>({ carregando: true })
+  const [pedido, setPedido] = useState<PedidoDeConta>()
 
   useEffect(() => {
     let ligado = true
@@ -42,7 +57,11 @@ function ComConta({
       .usuarioAtual()
       .catch(() => null)
       .then((usuario) => {
-        if (ligado) setSessao({ carregando: false, usuario })
+        if (!ligado) return
+        setSessao({ carregando: false, usuario })
+        // O Google ou o link devolveu um erro: diz o que houve.
+        if (!usuario && servico.erroDoRetorno())
+          setPedido({ loginFalhou: true })
       })
     const desligar = servico.aoMudar((usuario) => {
       if (ligado) setSessao({ carregando: false, usuario })
@@ -100,7 +119,34 @@ function ComConta({
     [banco, servico, sincronizador, usuario],
   )
 
+  const pedirConta = useCallback((para?: string) => setPedido({ para }), [])
+  const visitante = useMemo<Visitante | null>(
+    () => (conta ? null : { servico, pedirConta }),
+    [conta, servico, pedirConta],
+  )
+  const registroDaVez = useMemo(
+    () => (visitante ? registroDeVisita(registro, pedirConta) : registro),
+    [visitante, registro, pedirConta],
+  )
+  // Quem entrou não encontra o pedido aberto se sair depois.
+  if (conta && pedido) setPedido(undefined)
+
   if (sessao.carregando) return <p className="sr-only">Carregando…</p>
-  if (!conta) return <Entrar servico={servico} />
-  return <ContextoConta value={conta}>{children}</ContextoConta>
+  // A mesma árvore com e sem conta: entrar não desmonta a tela aberta.
+  return (
+    <ContextoConta value={conta}>
+      <ContextoVisitante value={visitante}>
+        <ContextoRegistro value={registroDaVez}>
+          {children}
+          {visitante && pedido && (
+            <DialogoDeEntrar
+              servico={servico}
+              {...pedido}
+              aoFechar={() => setPedido(undefined)}
+            />
+          )}
+        </ContextoRegistro>
+      </ContextoVisitante>
+    </ContextoConta>
+  )
 }

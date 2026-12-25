@@ -26,7 +26,7 @@ export function BotaoRegistrarUmaEscuta({ aoTocar }: { aoTocar: () => void }) {
       className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-primario px-[18px] tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover"
     >
       <IconeMais className="size-5" />
-      Registrar uma escuta
+      Registrar escuta
     </button>
   )
 }
@@ -135,7 +135,7 @@ function EscolherDisco({
       className="m-auto w-[min(560px,calc(100vw-32px))] rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]"
     >
       <h2 id={`${id}-titulo`} className="tipo-titulo">
-        Registrar uma escuta
+        Registrar escuta
       </h2>
       <label htmlFor={`${id}-campo`} className="mt-5 block font-semibold">
         Qual disco você ouviu?

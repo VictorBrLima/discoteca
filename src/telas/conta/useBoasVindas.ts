@@ -25,6 +25,7 @@ export function useBoasVindasDepoisDoCadastro() {
   useEffect(() => {
     if (!conta || !primeira || vistas !== false || levou.current) return
     levou.current = true
-    if (pathname !== '/boas-vindas') void navegar('/boas-vindas')
+    if (pathname !== '/boas-vindas')
+      void navegar('/boas-vindas', { state: { de: pathname } })
   }, [conta, primeira, vistas, pathname, navegar])
 }

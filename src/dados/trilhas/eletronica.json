@@ -1,0 +1,211 @@
+{
+  "id": "eletronica",
+  "nome": "Eletrônica",
+  "descricao": "Do ambient ao clube e de volta, com os discos que levaram as máquinas para fora da pista.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Electronic music (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Electronic_music"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "8b6f133a-2fdf-3cc2-b84d-1c889adc0939",
+      "titulo": "Blue Lines",
+      "artista": "Massive Attack",
+      "artistaId": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+      "data": "1991",
+      "decada": 1990,
+      "subgenero": "Trip-hop",
+      "porque": "Bristol desacelera o hip-hop, soma soul e dub e abre a porta para o trip-hop.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6842c81d-ea77-3dfd-abf7-4323add3f4d4",
+      "titulo": "Selected Ambient Works 85–92",
+      "artista": "Aphex Twin",
+      "artistaId": "f22942a1-6f70-4f48-866e-238cb2308fbd",
+      "data": "1992",
+      "decada": 1990,
+      "subgenero": "Ambient techno",
+      "porque": "Gravações caseiras de um adolescente inglês que viraram a base da eletrônica feita para ouvir.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "48140466-cff6-3222-bd55-63c27e43190d",
+      "titulo": "Dummy",
+      "artista": "Portishead",
+      "artistaId": "8f6bd1e4-fbe1-4f50-aa9b-94c450ec0f11",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Trip-hop",
+      "porque": "Discos arranhados, clima de filme antigo e a voz de Beth Gibbons: a melancolia do trip-hop.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "4b2186f5-ff00-3227-ae11-783ba93e1089",
+      "titulo": "Endtroducing.....",
+      "artista": "DJ Shadow",
+      "artistaId": "efa2c11a-1a35-4b60-bc1b-66d37de88511",
+      "data": "1996",
+      "decada": 1990,
+      "subgenero": "Hip-hop instrumental",
+      "porque": "Um disco inteiro montado com pedaços de outros discos, prova de que o sampler é um instrumento.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "00054665-89fa-33d5-a8f0-1728ea8c32c3",
+      "titulo": "Homework",
+      "artista": "Daft Punk",
+      "artistaId": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+      "data": "1997",
+      "decada": 1990,
+      "subgenero": "House francês",
+      "porque": "Dois amigos gravam em casa e colocam a house francesa no mapa.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ac9138ce-6331-3f8d-86d7-69f13e4ab4f4",
+      "titulo": "The Fat of the Land",
+      "artista": "Prodigy",
+      "artistaId": "4a4ee089-93b1-4470-af9a-6ff575d32704",
+      "data": "1997",
+      "decada": 1990,
+      "subgenero": "Big beat",
+      "porque": "A rave com postura de punk chega ao primeiro lugar nos dois lados do Atlântico.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "17d74d52-c92b-3b8d-9f87-218ab2d1c4a0",
+      "titulo": "Music Has the Right to Children",
+      "artista": "Boards of Canada",
+      "artistaId": "69158f97-4c07-4c4e-baf8-4e4ab1ed666e",
+      "data": "1998",
+      "decada": 1990,
+      "subgenero": "IDM",
+      "porque": "Sintetizadores que soam como fitas antigas: a memória da infância virou um gênero.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6f9f6899-c0d3-311d-ae87-a10ae6bc53a9",
+      "titulo": "Mezzanine",
+      "artista": "Massive Attack",
+      "artistaId": "10adbe5e-a2c0-4bf3-8249-2b4cbf6e6ca8",
+      "data": "1998",
+      "decada": 1990,
+      "subgenero": "Trip-hop",
+      "porque": "Mais escuro e com guitarras, leva o trip-hop ao limite e dá ao mundo Teardrop.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "7f6a4e72-9fee-39db-8817-63425f97a0f5",
+      "titulo": "Play",
+      "artista": "Moby",
+      "artistaId": "8970d868-0723-483b-a75b-51088913d3d4",
+      "data": "1999",
+      "decada": 1990,
+      "subgenero": "Downtempo",
+      "porque": "Vozes antigas de blues e gospel sobre batidas novas, num disco que tocou em toda parte.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "28438e4f-3710-459f-a332-a1eba9dd1f26",
+      "titulo": "Since I Left You",
+      "artista": "The Avalanches",
+      "artistaId": "a6623d39-2d8e-4f70-8242-0a9553b91e50",
+      "data": "2000",
+      "decada": 2000,
+      "subgenero": "Plunderphonics",
+      "porque": "Centenas de samples costurados numa festa só, do começo ao fim.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "48117b90-a16e-34ca-a514-19c702df1158",
+      "titulo": "Discovery",
+      "artista": "Daft Punk",
+      "artistaId": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "House francês",
+      "porque": "Robôs, disco music e refrões pop: o disco que uma geração usou para aprender a dançar.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "5cbcdd9f-4b7d-3b3c-b9f2-6b0e75971157",
+      "titulo": "Sound of Silver",
+      "artista": "LCD Soundsystem",
+      "artistaId": "2aaf7396-6ab8-40f3-9776-a41c42c8e26b",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "Dance-punk",
+      "porque": "Banda de verdade na pista, para falar de envelhecer e de sentir falta dos amigos.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "fddedc4f-7a2e-3d7d-9ec5-1705c416f3f4",
+      "titulo": "Untrue",
+      "artista": "Burial",
+      "artistaId": "9ddce51c-2b75-4b3e-ac8c-1db09e7c89c6",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "Dubstep",
+      "porque": "Londres de madrugada, com vozes cortadas e chiado: a solidão da volta para casa.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "867d4882-4e8e-3acd-8134-66f19bcca915",
+      "titulo": "✝",
+      "artista": "Justice",
+      "artistaId": "860b2707-6153-4e3a-aa57-74d2b42c55b5",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "Electro house",
+      "porque": "House francesa com a distorção do metal, no pico da era dos blogs de música.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "cefd427e-185e-4a94-a6a9-a03d8a53b60a",
+      "titulo": "Settle",
+      "artista": "Disclosure",
+      "artistaId": "ae65c507-d9a0-4d42-9a6c-2b1f82158b9f",
+      "data": "2013",
+      "decada": 2010,
+      "subgenero": "House",
+      "porque": "Dois irmãos trazem a house e o garage dos anos 90 de volta às paradas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "aa997ea0-2936-40bd-884d-3af8a0e064dc",
+      "titulo": "Random Access Memories",
+      "artista": "Daft Punk",
+      "artistaId": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+      "data": "2013",
+      "decada": 2010,
+      "subgenero": "Disco",
+      "porque": "Os robôs trocam as máquinas por músicos de estúdio e ganham o Grammy de álbum do ano.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "a903a977-5932-4cc2-a064-57a596658b3d",
+      "titulo": "In Colour",
+      "artista": "Jamie xx",
+      "artistaId": "d1515727-4a93-4c0d-88cb-d7a9fce01879",
+      "data": "2015",
+      "decada": 2010,
+      "subgenero": "UK garage",
+      "porque": "Uma carta de amor à cultura rave britânica, com a emoção contida do The xx.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e11aa3a6-9820-483c-98f8-603b5823178b",
+      "titulo": "OIL OF EVERY PEARL’S UN‐INSIDES",
+      "artista": "SOPHIE",
+      "artistaId": "774b02d7-5056-4b0f-9d69-a82b6ae27cde",
+      "data": "2018",
+      "decada": 2010,
+      "subgenero": "Hyperpop",
+      "porque": "Sons que parecem borracha e metal e uma voz que se revela: a base do hyperpop.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

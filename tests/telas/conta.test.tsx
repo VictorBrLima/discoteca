@@ -1,4 +1,10 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
@@ -34,7 +40,7 @@ function abrirApp(servico: ServicoDeConta, hash = '#/configuracoes') {
 }
 
 describe('Conta (Fase 8)', () => {
-  it('sem ninguém dentro, só a tela de entrar, que avisa o que vai subir', async () => {
+  it('sem ninguém dentro, uma tela pessoal pede a conta e avisa o que vai subir', async () => {
     await banco.escutas.add({
       id: 'e1',
       albumId: 'a1',
@@ -92,14 +98,18 @@ describe('Conta (Fase 8)', () => {
     expect(await screen.findByText('ana@exemplo.com')).toBeInTheDocument()
 
     await usuario.type(screen.getByLabelText('Código'), '000000')
-    await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+    await usuario.click(
+      within(screen.getByRole('main')).getByRole('button', { name: 'Entrar' }),
+    )
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Esse código não vale',
     )
 
     await usuario.clear(screen.getByLabelText('Código'))
     await usuario.type(screen.getByLabelText('Código'), '123 456')
-    await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+    await usuario.click(
+      within(screen.getByRole('main')).getByRole('button', { name: 'Entrar' }),
+    )
 
     expect(
       await screen.findByRole('heading', {
@@ -122,8 +132,8 @@ describe('Conta (Fase 8)', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('3 de 3')).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: 'Ir para o Início' }),
-    ).toHaveAttribute('href', '#/')
+      screen.getByRole('link', { name: 'Voltar para onde você estava' }),
+    ).toHaveAttribute('href', '#/configuracoes')
     // A marca sobe: o outro aparelho não mostra as boas-vindas de novo.
     await waitFor(() =>
       expect(servidor.linhas.get('configuracoes/boasVindas')?.dados).toEqual({
@@ -245,5 +255,113 @@ describe('Conta (Fase 8)', () => {
       await screen.findByRole('heading', { level: 1, name: 'Seu perfil' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Ana Souza')).toBeInTheDocument()
+  })
+})
+
+describe('Sem conta (decisão 0060)', () => {
+  const semRegistro = async () => {
+    const tabelas = await Promise.all(
+      banco.tables.map(async (t) => [t.name, await t.count()] as const),
+    )
+    return tabelas.filter(([, quantos]) => quantos > 0)
+  }
+
+  it('o Início abre, com o menu do catálogo e o Entrar no topo', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '#/')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
+    ).toBeInTheDocument()
+    const menu = within(screen.getByRole('navigation', { name: 'Principal' }))
+    expect(
+      menu.getAllByRole('link').map((l) => l.getAttribute('aria-label')),
+    ).toEqual(['Início', 'Explorar', 'Trilhas', 'Novidades'])
+    expect(screen.queryByRole('link', { name: 'Perfil' })).toBeNull()
+
+    await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(
+      screen.getByRole('dialog', { name: 'Entrar ou criar a conta' }),
+    ).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Agora não' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it.each([
+    'biblioteca',
+    'diario',
+    'minhas-musicas',
+    'listas/l1',
+    'perfil',
+    'numeros',
+    'retrospectiva/2026',
+    'ouvindo/a1',
+    'comunidade',
+    'comunidade/p1',
+    'pessoa/ana',
+    'configuracoes',
+    'boas-vindas',
+  ])('/%s pede a conta', async (rota) => {
+    abrirApp(contaFalsa().servico, `#/${rota}`)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Entrar' }),
+    ).toBeInTheDocument()
+  })
+
+  it('começar uma trilha pede a conta e não grava nada', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '#/trilhas/mpb')
+    await usuario.click(await screen.findByRole('button', { name: /^Começar/ }))
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Crie a conta para começar a trilha',
+      }),
+    ).toBeInTheDocument()
+    expect(await semRegistro()).toEqual([])
+  })
+
+  it('registrar a escuta pede a conta antes de abrir a resenha', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '#/trilhas/mpb')
+    const [registrar] = await screen.findAllByRole('button', {
+      name: /^Registrar escuta/,
+    })
+    await usuario.click(registrar!)
+    expect(
+      await screen.findByRole('dialog', {
+        name: 'Crie a conta para registrar sua escuta',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByLabelText(/Resenha/)).toBeNull()
+  })
+
+  it('entrar pelo diálogo mantém a tela, e o registro passa a valer', async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    const usuario = abrirApp(contaFalsa().servico, '#/trilhas/mpb')
+    const comecar = () => screen.findByRole('button', { name: /^Começar/ })
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'MPB' })
+    await usuario.click(await comecar())
+    await usuario.type(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
+    await usuario.click(
+      screen.getByRole('button', { name: 'Receber o código' }),
+    )
+    await usuario.type(await screen.findByLabelText('Código'), '123456')
+    await usuario.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Entrar',
+      }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(titulo).toBeInTheDocument()
+    await usuario.click(await comecar())
+    await waitFor(async () => expect(await banco.trilhas.count()).toBe(1))
+  })
+
+  it('o login que falhou volta com o motivo', async () => {
+    const { servico } = contaFalsa()
+    abrirApp({ ...servico, erroDoRetorno: () => 'access_denied' }, '#/explorar')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'O login não terminou',
+    )
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Explorar' }),
+    ).toBeInTheDocument()
   })
 })

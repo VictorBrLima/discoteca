@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useAvisar } from '../componentes/avisos'
 import { baixarBackup, textoDoBackup } from '../componentes/baixarBackup'
 import { IconeAlerta } from '../componentes/icones'
+import { useConta } from '../conta/useConta'
 import { useBanco } from '../dados/contextoBanco'
 import { guardarSempreMostrar } from '../dados/opiniao'
 import { formatarData } from '../dominio/datas'
@@ -63,6 +64,7 @@ function Aparencia() {
 }
 
 export function Configuracoes() {
+  const conta = useConta()
   useTituloDaPagina('Configurações')
   const banco = useBanco()
   const estado = useLiveQuery(async () => {
@@ -113,7 +115,8 @@ export function Configuracoes() {
 
       <SuaConta />
 
-      {estado?.recusada && (
+      {/* Com conta, o servidor guarda tudo (decisão 0058). */}
+      {estado?.recusada && !conta && (
         <section
           aria-labelledby="armazenamento-titulo"
           className="mt-10 flex max-w-[60ch] items-start gap-3 rounded-md border border-sulco-atual px-5 py-4"

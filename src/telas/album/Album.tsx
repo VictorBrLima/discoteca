@@ -28,6 +28,7 @@ import {
   type JornadaLida,
 } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
+import { useVisitante } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
 import { contarFaixas, type OpcaoDeEdicao } from '../../dominio/edicoes'
@@ -391,9 +392,22 @@ function EdicaoEOuvir({
   const { consulta, lido } = useEdicaoDoAlbum(disco, pedida)
   const registro = useRegistro()
   const avisar = useAvisar()
+  const visitante = useVisitante()
   const exibida = lido?.exibida
 
   async function escolher(opcao: OpcaoDeEdicao) {
+    // Sem conta, a escolha vai só para o endereço, que dá para mandar.
+    if (visitante) {
+      mudarParametros(
+        (atuais) => {
+          if (opcao === lido?.original) atuais.delete('edicao')
+          else atuais.set('edicao', opcao.edicao.id)
+          return atuais
+        },
+        { replace: true },
+      )
+      return
+    }
     try {
       await registro.preferirEdicao(
         retrato,

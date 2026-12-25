@@ -7,6 +7,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import type { Ambiente } from '../ambiente'
 import type { Mudanca, RegistroRemoto } from '../dominio/sincronizacao'
+import { guardarDestino, recolherDestino } from './destino'
 import { criarComunidade } from './supabaseComunidade'
 import { ErroDaConta, type ServicoDeConta, type Usuario } from './tipos'
 
@@ -70,6 +71,7 @@ export function criarServicoDeConta(
   ambiente: Ambiente,
   { url, chave }: ConfiguracaoDaConta,
 ): ServicoDeConta {
+  recolherDestino(ambiente)
   // Lido antes de a biblioteca limpar o endereço: o Google e o link mandam o
   // erro na própria URL.
   const params = new URLSearchParams(location.search)
@@ -143,6 +145,7 @@ export function criarServicoDeConta(
     erroDoRetorno: () => erroDoRetorno,
 
     async entrarComGoogle() {
+      guardarDestino(ambiente)
       const { error } = await (
         await supabase()
       ).auth.signInWithOAuth({
@@ -153,6 +156,7 @@ export function criarServicoDeConta(
     },
 
     async pedirCodigo(email) {
+      guardarDestino(ambiente)
       const { error } = await (
         await supabase()
       ).auth.signInWithOtp({

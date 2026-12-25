@@ -1,0 +1,211 @@
+{
+  "id": "indie",
+  "nome": "Indie",
+  "descricao": "Do quarto de gravação às grandes arenas, o caminho do rock independente e do pop que nasceu dele.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Indie rock (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Indie_rock"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "4f348977-6f44-39f9-b243-071927ecc6a4",
+      "titulo": "Crooked Rain, Crooked Rain",
+      "artista": "Pavement",
+      "artistaId": "36bfa85f-737b-41db-a8fc-b8825850ffc3",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Indie rock",
+      "porque": "Guitarras tortas e ironia: a banda quase vira sucesso rindo da ideia.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8f310800-045b-3e12-8268-50b3d33a2267",
+      "titulo": "In the Aeroplane Over the Sea",
+      "artista": "Neutral Milk Hotel",
+      "artistaId": "a506f761-2c22-4b2f-8a94-bd748c2c8f75",
+      "data": "1998",
+      "decada": 1990,
+      "subgenero": "Indie folk",
+      "porque": "Violão, metais e letras que não se explicam: o culto cresceu muito depois do lançamento.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "a8e26959-b3b2-3440-a74a-0dc06cd6310d",
+      "titulo": "The Moon & Antarctica",
+      "artista": "Modest Mouse",
+      "artistaId": "a96ac800-bfcb-412a-8a63-0a98df600700",
+      "data": "2000",
+      "decada": 2000,
+      "subgenero": "Indie rock",
+      "porque": "A primeira gravação da banda por uma grande gravadora soa ainda mais isolada e espacial.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "970604f0-59e8-36d0-922f-0b7459192c9b",
+      "titulo": "Oh, Inverted World",
+      "artista": "The Shins",
+      "artistaId": "6c8b9855-ba8b-48f9-ac1d-42167f7f7b18",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "Indie pop",
+      "porque": "Canções curtas e luminosas que ajudaram a levar o indie dos anos 2000 para além do nicho.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "95f2ba4b-2dd9-38d1-8158-a416a391489c",
+      "titulo": "Yankee Hotel Foxtrot",
+      "artista": "Wilco",
+      "artistaId": "9e53f84d-ef44-4c16-9677-5fd4d78cbd7d",
+      "data": "2002",
+      "decada": 2000,
+      "subgenero": "Indie rock",
+      "porque": "Recusado pela gravadora, foi posto na internet pela banda e virou o seu disco mais amado.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e8e2d824-dd32-3b24-9c7c-24619fbe86a9",
+      "titulo": "Fever to Tell",
+      "artista": "Yeah Yeah Yeahs",
+      "artistaId": "584c04d2-4acc-491b-8a0a-e63133f4bfc4",
+      "data": "2003",
+      "decada": 2000,
+      "subgenero": "Garage rock",
+      "porque": "Karen O e a Nova York barulhenta do começo dos anos 2000, com Maps no meio.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f48c46e8-8178-3e74-b60f-72b677ebcb96",
+      "titulo": "Transatlanticism",
+      "artista": "Death Cab for Cutie",
+      "artistaId": "0039c7ae-e1a7-4a7d-9b49-0cbc716821a6",
+      "data": "2003",
+      "decada": 2000,
+      "subgenero": "Indie rock",
+      "porque": "A distância entre duas pessoas contada em guitarras limpas e crescendos lentos.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "c145ca26-2556-3780-828f-82729de51f7b",
+      "titulo": "Franz Ferdinand",
+      "artista": "Franz Ferdinand",
+      "artistaId": "aa7a2827-f74b-473c-bd79-03d065835cf7",
+      "data": "2004",
+      "decada": 2000,
+      "subgenero": "Dance-punk",
+      "porque": "Riffs feitos para dançar abrem a onda britânica de guitarras na década.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "1fb75447-c513-38c4-ad8f-1bfc441aa74c",
+      "titulo": "Illinois",
+      "artista": "Sufjan Stevens",
+      "artistaId": "01d3c51b-9b98-418a-8d8e-37f6fab59d8c",
+      "data": "2005",
+      "decada": 2000,
+      "subgenero": "Indie folk",
+      "porque": "Um estado americano inteiro em canções com banjo, coral e nomes enormes.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9facb475-4c5f-369b-9b93-1280e6669090",
+      "titulo": "Boxer",
+      "artista": "The National",
+      "artistaId": "664c3e0e-42d8-48c1-b209-1efca19c0325",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "Indie rock",
+      "porque": "A vida adulta em voz baixa: piano, bateria nervosa e desencanto.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "af9a5099-04c5-3aaf-b0d1-fa160bd92e02",
+      "titulo": "Fleet Foxes",
+      "artista": "Fleet Foxes",
+      "artistaId": "fa97dd36-1b82-43d7-a6e4-2adeafd59cef",
+      "data": "2008",
+      "decada": 2000,
+      "subgenero": "Indie folk",
+      "porque": "Harmonias de igreja e floresta fazem do folk o som do indie no fim da década.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b059890c-d415-3e65-aaed-52c810565922",
+      "titulo": "Merriweather Post Pavilion",
+      "artista": "Animal Collective",
+      "artistaId": "0c751690-c784-4a4f-b1e4-c1de27d47581",
+      "data": "2009",
+      "decada": 2000,
+      "subgenero": "Psicodelia",
+      "porque": "Eletrônica e harmonia vocal se fundem, e o experimental fica pop por um verão.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "23355caf-a543-4b5f-80fe-449101868fc1",
+      "titulo": "xx",
+      "artista": "The xx",
+      "artistaId": "c5c2ea1c-4bde-4f4d-bd0b-47b200bf99d6",
+      "data": "2009",
+      "decada": 2000,
+      "subgenero": "Indie pop",
+      "porque": "Duas vozes baixas e muito silêncio: um disco que ensinou o pop a deixar espaço.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "4114f899-a9d2-48a8-b597-8a5ca8bb6847",
+      "titulo": "Teen Dream",
+      "artista": "Beach House",
+      "artistaId": "d5cc67b8-1cc4-453b-96e8-44487acdebea",
+      "data": "2010",
+      "decada": 2010,
+      "subgenero": "Dream pop",
+      "porque": "Órgão, guitarra e uma voz grave: o dream pop ganha o seu disco mais acolhedor.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "99c195d6-0247-48d0-83ab-640ecca7a74f",
+      "titulo": "Salad Days",
+      "artista": "Mac DeMarco",
+      "artistaId": "f2492c31-54a8-4347-a1fc-f81f72873bbf",
+      "data": "2014",
+      "decada": 2010,
+      "subgenero": "Indie pop",
+      "porque": "Guitarra desafinada de propósito e preguiça calculada, copiadas por uma geração de quarto.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "7413db7e-163c-4e48-bd8e-c41fd466b2c1",
+      "titulo": "Teens of Denial",
+      "artista": "Car Seat Headrest",
+      "artistaId": "0fabbc1d-8d94-4a61-bd1d-1099ad1e4559",
+      "data": "2016",
+      "decada": 2010,
+      "subgenero": "Indie rock",
+      "porque": "De gravações no carro a uma banda completa: ansiedade em músicas longas e cheias de viradas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "18564a20-d557-4f7c-81e7-8d1d40a1be55",
+      "titulo": "Be the Cowboy",
+      "artista": "Mitski",
+      "artistaId": "fa58cf24-0e44-421d-8519-8bf461dcfaa5",
+      "data": "2018",
+      "decada": 2010,
+      "subgenero": "Art pop",
+      "porque": "Personagens solitários em músicas de dois minutos, com disco music e piano.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "cf75fd5a-ca84-4371-94d7-27410360f06b",
+      "titulo": "Punisher",
+      "artista": "Phoebe Bridgers",
+      "artistaId": "96855c21-b832-4366-ba12-0d2330c36a86",
+      "data": "2020",
+      "decada": 2020,
+      "subgenero": "Indie folk",
+      "porque": "Melancolia com humor seco: a porta de entrada do indie para muita gente em 2020.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

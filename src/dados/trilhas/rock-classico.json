@@ -1,0 +1,211 @@
+{
+  "id": "rock-classico",
+  "nome": "Rock clássico",
+  "descricao": "Dos álbuns que inventaram o formato, nos anos 60, ao rock de estádio dos 80.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Classic rock (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Classic_rock"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "fb48b1dc-412f-36aa-8820-1023c08c46c6",
+      "titulo": "Highway 61 Revisited",
+      "artista": "Bob Dylan",
+      "artistaId": "72c536dc-7137-4477-a521-567eeb840fa8",
+      "data": "1965",
+      "decada": 1960,
+      "subgenero": "Folk rock",
+      "porque": "Dylan liga a guitarra, abre com Like a Rolling Stone e leva a poesia para o rock.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "72d15666-99a7-321e-b1f3-a3f8c09dff9f",
+      "titulo": "Revolver",
+      "artista": "The Beatles",
+      "artistaId": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+      "data": "1966",
+      "decada": 1960,
+      "subgenero": "Rock psicodélico",
+      "porque": "Fitas ao contrário, cordas e música indiana: a banda deixa o palco e passa a inventar no estúdio.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8ebffd15-06c3-3b88-a761-ec18c5513287",
+      "titulo": "The Doors",
+      "artista": "The Doors",
+      "artistaId": "9efff43b-3b29-4082-824e-bc82f646f93d",
+      "data": "1967",
+      "decada": 1960,
+      "subgenero": "Rock psicodélico",
+      "porque": "Órgão no lugar do baixo, blues e teatro: uma estreia sombria no ano mais colorido do rock.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9f7a4c28-8fa2-3113-929c-c47a9f7982c3",
+      "titulo": "Sgt. Pepper’s Lonely Hearts Club Band",
+      "artista": "The Beatles",
+      "artistaId": "b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d",
+      "data": "1967",
+      "decada": 1960,
+      "subgenero": "Rock psicodélico",
+      "porque": "Capa, faixas e personagem formam uma coisa só, e o álbum passa a ser tratado como arte.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6c08878c-d6a1-37b6-84c3-9566748545c1",
+      "titulo": "Green River",
+      "artista": "Creedence Clearwater Revival",
+      "artistaId": "109958eb-a335-4c5e-907e-597ff4c6af46",
+      "data": "1969",
+      "decada": 1960,
+      "subgenero": "Rock de raiz",
+      "porque": "Músicas curtas e diretas, com o som do sul dos Estados Unidos feito por uma banda da Califórnia.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "784c0edd-0f37-33a2-9ca5-dff87b4f999c",
+      "titulo": "Let It Bleed",
+      "artista": "The Rolling Stones",
+      "artistaId": "b071f9fa-14b0-4217-8e97-eb41da73f598",
+      "data": "1969",
+      "decada": 1960,
+      "subgenero": "Blues rock",
+      "porque": "O fim dos anos 60 no som dos Stones, de Gimme Shelter a You Can’t Always Get What You Want.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "2e61da88-39e9-3473-81d2-c964cb394952",
+      "titulo": "Led Zeppelin IV",
+      "artista": "Led Zeppelin",
+      "artistaId": "678d88b2-87b0-403b-b63d-5da7465aecc3",
+      "data": "1971",
+      "decada": 1970,
+      "subgenero": "Hard rock",
+      "porque": "Do peso de Black Dog ao acústico: Stairway to Heaven resume a ambição da banda.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9584e28b-66a7-3846-8d52-b3008a283539",
+      "titulo": "Who’s Next",
+      "artista": "The Who",
+      "artistaId": "9fdaa16b-a6c4-4831-b87c-bc9ca8ce7eaa",
+      "data": "1971",
+      "decada": 1970,
+      "subgenero": "Hard rock",
+      "porque": "Os sintetizadores entram no rock pesado em Baba O’Riley e Won’t Get Fooled Again.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6c9ae3dd-32ad-472c-96be-69d0a3536261",
+      "titulo": "The Rise and Fall of Ziggy Stardust and the Spiders From Mars",
+      "artista": "David Bowie",
+      "artistaId": "5441c29d-3602-4898-b1a1-b77fa23b8e50",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "Glam rock",
+      "porque": "Bowie inventa um personagem e faz do rock um teatro sobre a própria fama.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "4838a3c9-fd2b-30a5-83eb-e32545b5d7fc",
+      "titulo": "Exile on Main St.",
+      "artista": "The Rolling Stones",
+      "artistaId": "b071f9fa-14b0-4217-8e97-eb41da73f598",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "Blues rock",
+      "porque": "Um álbum duplo solto e abafado, em que blues, country e gospel se misturam.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f5093c06-23e3-404f-aeaa-40f72885ee3a",
+      "titulo": "The Dark Side of the Moon",
+      "artista": "Pink Floyd",
+      "artistaId": "83d91898-7763-47d7-b03b-b92132375c47",
+      "data": "1973",
+      "decada": 1970,
+      "subgenero": "Rock progressivo",
+      "porque": "Tempo, dinheiro e loucura num disco contínuo, que ficou anos seguidos nas paradas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6b47c9a0-b9e1-3df9-a5e8-50a6ce0dbdbd",
+      "titulo": "A Night at the Opera",
+      "artista": "Queen",
+      "artistaId": "0383dadf-2a4e-4d10-a46a-e9e041da8eb3",
+      "data": "1975",
+      "decada": 1970,
+      "subgenero": "Rock",
+      "porque": "Bohemian Rhapsody cabe num disco que vai do music hall ao hard rock sem pedir licença.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "836f349a-0434-3e8b-a0bc-261f77a9f99c",
+      "titulo": "Hotel California",
+      "artista": "Eagles",
+      "artistaId": "f46bd570-5768-462e-b84c-c7c993bbf47e",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "Rock californiano",
+      "porque": "O sonho da Califórnia visto por dentro, com um dos solos de guitarra mais conhecidos do rock.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "43a0e8b5-6059-397f-81e6-b8df5a648496",
+      "titulo": "Van Halen",
+      "artista": "Van Halen",
+      "artistaId": "b665b768-0d83-4363-950c-31ed39317c15",
+      "data": "1978",
+      "decada": 1970,
+      "subgenero": "Hard rock",
+      "porque": "Em menos de dois minutos, Eruption muda o que se espera de uma guitarra.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "d3bc1a64-7561-3787-b680-0003aa50f8f1",
+      "titulo": "Back in Black",
+      "artista": "AC/DC",
+      "artistaId": "66c662b6-6e2f-4930-8610-912e24c63ed1",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "Hard rock",
+      "porque": "A banda perde o vocalista, volta em poucos meses e grava um dos discos mais vendidos de todos os tempos.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "3c39a076-8e52-38f2-8076-260d0672fb23",
+      "titulo": "Born in the U.S.A.",
+      "artista": "Bruce Springsteen",
+      "artistaId": "70248960-cb53-4ea4-943a-edb18f7d336f",
+      "data": "1984",
+      "decada": 1980,
+      "subgenero": "Heartland rock",
+      "porque": "Refrões de estádio com histórias de quem ficou para trás: muita gente cantou sem notar a crítica.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b02f651e-32a1-30ae-bc23-070b59170278",
+      "titulo": "Brothers in Arms",
+      "artista": "Dire Straits",
+      "artistaId": "614e3804-7d34-41ba-857f-811bad7c2b7a",
+      "data": "1985",
+      "decada": 1980,
+      "subgenero": "Rock",
+      "porque": "Gravado em digital, foi um dos discos que levaram o CD para dentro das casas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "a0b94d0a-210b-4b15-bd1d-93be2196c14a",
+      "titulo": "Appetite for Destruction",
+      "artista": "Guns N' Roses",
+      "artistaId": "eeb1195b-f213-4ce1-b28c-8565211f8e43",
+      "data": "1987",
+      "decada": 1980,
+      "subgenero": "Hard rock",
+      "porque": "Sujo e perigoso, encerra a década do rock maquiado e se torna uma das estreias mais vendidas da história.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

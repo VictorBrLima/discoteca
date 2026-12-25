@@ -45,7 +45,7 @@ export interface Escuta {
    */
   data?: string
   nota?: Nota
-  /** Até 280 caracteres. */
+  /** Sem limite de tamanho (decisão 0058). */
   resenha?: string
   retrato: RetratoDeAlbum
   criadoEm: string

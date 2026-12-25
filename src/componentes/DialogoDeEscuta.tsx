@@ -6,7 +6,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Nota, RetratoDeAlbum } from '../dados/banco'
 import { textoDaFalha, type DadosDaEscuta } from '../dados/registro'
-import { LIMITE_DA_RESENHA, diaValido, textoDaNota } from '../dominio/registro'
+import { diaValido, textoDaNota } from '../dominio/registro'
+import { contar } from '../dominio/numeros'
 import { EstrelasInterativas } from './Estrelas'
 import { LINK } from './estilos'
 
@@ -61,6 +62,9 @@ export function DialogoDeEscuta({
   const [resenha, setResenha] = useState(inicial?.resenha ?? '')
   const [erro, setErro] = useState<string>()
   const [ocupado, setOcupado] = useState(false)
+  // A caixa cresce com o texto; ampliada, fica sozinha na janela, com o dia e
+  // a nota guardados até reduzir (decisão 0058).
+  const [ampliada, setAmpliada] = useState(false)
   const caracteres = [...resenha].length
 
   // Montado = aberto: quem usa o diálogo o monta quando precisa dele.
@@ -99,14 +103,15 @@ export function DialogoDeEscuta({
 
   function salvar(evento: FormEvent) {
     evento.preventDefault()
-    if (!semDia && !diaValido(data, hoje))
+    if (!semDia && !diaValido(data, hoje)) {
+      // O campo com o problema precisa estar à vista.
+      setAmpliada(false)
       return setErro(
         diaValido(data, '9999-12-31')
           ? 'A data da escuta não pode ser no futuro.'
           : 'Escolha o dia em que você ouviu.',
       )
-    if (caracteres > LIMITE_DA_RESENHA)
-      return setErro('A resenha tem no máximo 280 caracteres.')
+    }
     const texto = resenha.trim()
     void executar(() =>
       aoSalvar({
@@ -130,7 +135,7 @@ export function DialogoDeEscuta({
       aria-labelledby={`${id}-titulo`}
       aria-describedby={`${id}-disco`}
       onClose={aoFechar}
-      className="m-auto w-[min(560px,calc(100vw-32px))] rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]"
+      className={`m-auto ${ampliada ? 'w-[min(960px,calc(100vw-32px))]' : 'w-[min(560px,calc(100vw-32px))]'} rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]`}
     >
       <form onSubmit={salvar} noValidate>
         <h2 id={`${id}-titulo`} className="tipo-titulo">
@@ -141,7 +146,7 @@ export function DialogoDeEscuta({
         </p>
 
         <div className="mt-5 grid gap-5">
-          <div className="grid gap-1.5">
+          <div className={ampliada ? 'hidden' : 'grid gap-1.5'}>
             {trocandoODia ? (
               <>
                 <label htmlFor={`${id}-data`} className="font-semibold">
@@ -193,7 +198,7 @@ export function DialogoDeEscuta({
             )}
           </div>
 
-          <div className="grid gap-1.5">
+          <div className={ampliada ? 'hidden' : 'grid gap-1.5'}>
             <span id={`${id}-nota`} className="font-semibold">
               Nota desta escuta
             </span>
@@ -218,25 +223,37 @@ export function DialogoDeEscuta({
           </div>
 
           <div className="grid gap-1.5">
-            <label htmlFor={`${id}-resenha`} className="font-semibold">
-              Resenha{' '}
-              <span className="font-normal text-tinta-suave">(opcional)</span>
-            </label>
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor={`${id}-resenha`} className="font-semibold">
+                Resenha{' '}
+                <span className="font-normal text-tinta-suave">(opcional)</span>
+              </label>
+              <button
+                type="button"
+                aria-pressed={ampliada}
+                onClick={() => setAmpliada(!ampliada)}
+                className={`${LINK} min-h-11 font-semibold`}
+              >
+                {ampliada ? 'Reduzir a caixa' : 'Ampliar a caixa'}
+              </button>
+            </div>
             <textarea
               id={`${id}-resenha`}
               value={resenha}
               rows={4}
               placeholder="O que ficou deste disco?"
-              aria-describedby={`${id}-contador`}
+              aria-describedby={caracteres > 0 ? `${id}-contador` : undefined}
               onChange={(e) => setResenha(e.target.value)}
-              className={`${CAMPO} resize-y py-2`}
+              className={`${CAMPO} field-sizing-content resize-y py-2 leading-relaxed ${ampliada ? 'h-[calc(100dvh-20rem)] min-h-40' : 'max-h-[40dvh] min-h-28'}`}
             />
-            <span
-              id={`${id}-contador`}
-              className={`text-right text-sm tabular-nums ${caracteres > LIMITE_DA_RESENHA ? 'font-semibold text-erro' : 'text-tinta-suave'}`}
-            >
-              {caracteres}/{LIMITE_DA_RESENHA}
-            </span>
+            {caracteres > 0 && (
+              <span
+                id={`${id}-contador`}
+                className="text-right text-sm text-tinta-suave tabular-nums"
+              >
+                {contar(caracteres, 'caractere', 'caracteres')}
+              </span>
+            )}
           </div>
         </div>
 

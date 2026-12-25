@@ -1,4 +1,5 @@
 import type { RetratoDeAlbum, SituacaoGuardada } from '../dados/banco'
+import { useExigirConta } from '../conta/useVisitante'
 import { useRegistro } from '../dados/contextoBanco'
 import { useAvisar } from './avisos'
 
@@ -9,12 +10,14 @@ import { useAvisar } from './avisos'
 export function useAcoesDoDisco() {
   const registro = useRegistro()
   const avisar = useAvisar()
+  const exigirConta = useExigirConta()
 
   return {
     async guardarSituacao(
       retrato: RetratoDeAlbum,
       situacao: SituacaoGuardada | undefined,
     ) {
+      if (exigirConta('guardar a situação do disco')) return
       try {
         await registro.definirSituacao(retrato, situacao)
       } catch {
@@ -23,6 +26,7 @@ export function useAcoesDoDisco() {
     },
 
     async favoritar(retrato: RetratoDeAlbum) {
+      if (exigirConta('guardar seus favoritos')) return
       try {
         const { favorito, desfazer } = await registro.alternarFavorito(retrato)
         avisar({

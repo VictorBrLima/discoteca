@@ -5,7 +5,6 @@ import {
   anotacaoValida,
   diaValido,
   notaGuardadaValida,
-  resenhaValida,
 } from '../dominio/registro'
 import { vitrineValida } from '../dominio/perfil'
 import { normalizarLinkSpotify } from '../dominio/spotify'
@@ -101,7 +100,7 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     // data, um disco que o usuário já conhecia (decisão 0051).
     data: opcional((v) => typeof v === 'string' && diaValido(v, '9999-12-31')),
     nota,
-    resenha: opcional((v) => typeof v === 'string' && resenhaValida(v)),
+    resenha: opcional((v) => typeof v === 'string'),
     retrato: retratoDeAlbum,
     ...alterado,
   },

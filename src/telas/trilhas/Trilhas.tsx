@@ -1,8 +1,12 @@
 // As trilhas de gênero (Fase 5): a história de um gênero em discos-chave,
-// década a década. As começadas vêm primeiro.
+// década a década. As começadas vêm primeiro; as outras, por origem.
 
-import { useTrilhasLidas } from '../../dados/consultasDasTrilhas'
-import { TRILHAS } from '../../dados/trilhas/catalogo'
+import { useId } from 'react'
+import {
+  useTrilhasLidas,
+  type TrilhaLida,
+} from '../../dados/consultasDasTrilhas'
+import { GRUPOS_DAS_TRILHAS, TRILHAS } from '../../dados/trilhas/catalogo'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { CartaoDaTrilha } from './CartaoDaTrilha'
 
@@ -23,14 +27,47 @@ export function Trilhas() {
         lançamento. Cada disco diz por que importa e de onde veio a escolha.
       </p>
       {lidas && (
-        <ul className="mt-10 grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
-          {lidas.map((lida) => (
-            <li key={lida.trilha.id}>
-              <CartaoDaTrilha lida={lida} />
-            </li>
+        <>
+          <Grupo
+            nome="Suas trilhas"
+            lidas={lidas.filter((l) => l.guardada !== null)}
+          />
+          {GRUPOS_DAS_TRILHAS.map(({ nome, trilhas }) => (
+            <Grupo
+              key={nome}
+              nome={nome}
+              lidas={lidas.filter(
+                (l) => l.guardada === null && trilhas.includes(l.trilha),
+              )}
+            />
           ))}
-        </ul>
+        </>
       )}
     </div>
+  )
+}
+
+function Grupo({
+  nome,
+  lidas,
+}: {
+  nome: string
+  lidas: readonly TrilhaLida[]
+}) {
+  const id = useId()
+  if (lidas.length === 0) return null
+  return (
+    <section aria-labelledby={id} className="mt-12 max-[760px]:mt-10">
+      <h2 id={id} className="mb-4 tipo-headline">
+        {nome}
+      </h2>
+      <ul className="grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
+        {lidas.map((lida) => (
+          <li key={lida.trilha.id}>
+            <CartaoDaTrilha lida={lida} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

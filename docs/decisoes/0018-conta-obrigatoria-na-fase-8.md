@@ -1,6 +1,6 @@
 # 0018 — Conta obrigatória a partir da Fase 8
 
-17 dez 2026 · aceita · substitui em parte a [0008](0008-hub-roteiro-e-opiniao-primeiro.md)
+17 dez 2026 · aceita, substituída em parte pela [0060](0060-catalogo-aberto-sem-conta.md) · substitui em parte a [0008](0008-hub-roteiro-e-opiniao-primeiro.md)
 
 A [0008](0008-hub-roteiro-e-opiniao-primeiro.md) fez da conta um extra: o app funcionaria sem ela, e a conta serviria só para sincronizar. O rumo do produto mudou. A Discoteca quer ser o hub de quem gosta de música, com o diário igual no app e no site, contagem de resenhas por disco, “Em alta na Discoteca”, ranking do site e recap. Tudo isso pede um servidor, e manter dois modos de uso (com e sem conta) dobraria o trabalho de cada tela que lê ou grava dados.
 

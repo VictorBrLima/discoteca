@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ItemDeLista, Lista } from '../dados/banco'
 import { useRegistro } from '../dados/contextoBanco'
+import { useExigirConta } from '../conta/useVisitante'
 import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { useAvisar } from './avisos'
 import { FormularioDaLista } from './FormularioDaLista'
@@ -31,6 +32,7 @@ function textoDoBotao(titulo: string, quantas: number): string {
 export function MenuDeListas(props: Props) {
   const { titulo } = props.faixa.retrato
   const painel = usePainelFlutuante()
+  const exigirConta = useExigirConta()
   const quantas = new Set(props.itens.map((i) => i.listaId)).size
 
   return (
@@ -41,7 +43,9 @@ export function MenuDeListas(props: Props) {
         aria-haspopup="dialog"
         aria-expanded={painel.aberto}
         aria-label={textoDoBotao(titulo, quantas)}
-        onClick={painel.alternar}
+        onClick={() => {
+          if (!exigirConta('montar suas listas')) painel.alternar()
+        }}
         className={`inline-flex size-11 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${quantas > 0 ? 'text-destaque' : 'text-tinta-suave hover:text-tinta'}`}
       >
         {quantas > 0 ? <IconeNaLista /> : <IconeMais />}

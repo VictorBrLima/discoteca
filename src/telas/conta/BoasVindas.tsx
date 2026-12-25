@@ -4,7 +4,7 @@
 // 0032). A marca de vistas sincroniza: o outro aparelho não as mostra de novo.
 
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { LINK } from '../../componentes/estilos'
 import { useConta, useSincronizacao } from '../../conta/useConta'
 import { useBanco } from '../../dados/contextoBanco'
@@ -25,6 +25,8 @@ export function BoasVindas() {
   const conta = useConta()
   const { primeira } = useSincronizacao()
   const [pagina, setPagina] = useState(0)
+  // Quem chegou por um link (um disco, uma resenha) volta a ele no fim.
+  const de = (useLocation().state as { de?: string } | null)?.de ?? '/'
   const titulo = useRef<HTMLHeadingElement>(null)
   const primeiraPagina = useRef(true)
 
@@ -76,8 +78,8 @@ export function BoasVindas() {
           Continuar
         </button>
       ) : (
-        <Link to="/" className={`ml-auto ${BOTAO_PRIMARIO}`}>
-          Ir para o Início
+        <Link to={de} className={`ml-auto ${BOTAO_PRIMARIO}`}>
+          {de === '/' ? 'Ir para o Início' : 'Voltar para onde você estava'}
         </Link>
       )}
     </nav>

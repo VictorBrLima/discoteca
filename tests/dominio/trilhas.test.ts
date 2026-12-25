@@ -10,8 +10,10 @@ import {
 } from '../../src/dominio/trilhas'
 
 describe('catálogo das trilhas (decisão 0034)', () => {
-  it('tem Rock alternativo e MPB, com ids únicos', () => {
-    expect(TRILHAS.map((t) => t.id)).toEqual(['rock-alternativo', 'mpb'])
+  it('tem ao menos doze trilhas, com ids únicos', () => {
+    const ids = TRILHAS.map((t) => t.id)
+    expect(ids.length).toBeGreaterThanOrEqual(12)
+    expect(new Set(ids).size).toBe(ids.length)
     expect(trilhaPeloId('mpb')?.nome).toBe('MPB')
     expect(trilhaPeloId('nao-existe')).toBeUndefined()
   })

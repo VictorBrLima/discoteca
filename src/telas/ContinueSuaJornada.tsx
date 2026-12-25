@@ -39,18 +39,31 @@ export function ContinueSuaJornada({
       </p>
       <Carrossel anterior="Jornadas anteriores" proximo="Próximas jornadas">
         {jornadas.map((jornada) => (
-          <CardDaJornada key={jornada.artistaId} jornada={jornada} />
+          <CardDaJornada
+            key={jornada.artistaId}
+            jornada={jornada}
+            sozinho={jornadas.length === 1}
+          />
         ))}
       </Carrossel>
     </section>
   )
 }
 
-function CardDaJornada({ jornada }: { jornada: JornadaEmAndamento }) {
+function CardDaJornada({
+  jornada,
+  sozinho,
+}: {
+  jornada: JornadaEmAndamento
+  /** Uma jornada só ocupa a largura toda, com a capa maior. */
+  sozinho: boolean
+}) {
   const { artistaId, nome, proximo } = jornada
   const ano = anoDe(proximo.data)
   return (
-    <li className="flex w-[calc((100%-3rem)/2.5)] flex-none snap-start flex-col @max-[36rem]:w-[calc((100%-1.5rem)/1.2)]">
+    <li
+      className={`flex flex-none snap-start flex-col ${sozinho ? 'w-full' : 'w-[calc((100%-3rem)/2.5)] @max-[36rem]:w-[calc((100%-1.5rem)/1.2)]'}`}
+    >
       <Link
         to={`/artista/${artistaId}`}
         className="inline-flex min-h-11 max-w-[calc(100%-1.5rem)] items-center gap-1 self-start rounded-t-md bg-cobalto pr-2.5 pl-3.5 text-[15px] font-semibold text-papel no-underline transition-colors hover:bg-cobalto-fundo hover:underline"
@@ -58,7 +71,9 @@ function CardDaJornada({ jornada }: { jornada: JornadaEmAndamento }) {
         <span className="truncate">{nome}</span>
         <IconeSeta className="size-4 rotate-180" />
       </Link>
-      <div className="grid flex-1 grid-cols-[96px_minmax(0,1fr)] content-start gap-4 rounded-md rounded-tl-none border border-t-[3px] border-linha border-t-cobalto bg-superficie p-4 max-[760px]:grid-cols-[88px_minmax(0,1fr)] max-[760px]:gap-x-3.5 max-[760px]:gap-y-4 max-[760px]:p-4">
+      <div
+        className={`grid flex-1 ${sozinho ? 'grid-cols-[160px_minmax(0,1fr)]' : 'grid-cols-[96px_minmax(0,1fr)]'} content-start gap-4 rounded-md rounded-tl-none border border-t-[3px] border-linha border-t-cobalto bg-superficie p-4 max-[760px]:grid-cols-[88px_minmax(0,1fr)] max-[760px]:gap-x-3.5 max-[760px]:gap-y-4 max-[760px]:p-4`}
+      >
         {/* O título ao lado já leva ao disco: a capa fica fora do Tab. */}
         <Link
           to={`/album/${proximo.id}`}

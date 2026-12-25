@@ -1,0 +1,189 @@
+{
+  "id": "pos-punk-e-new-wave",
+  "nome": "Pós-punk e new wave",
+  "descricao": "O que veio depois do punk: sombra, sintetizador e pista de dança.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Post-punk (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Post-punk"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "d99084ee-de04-3ba1-8203-5f1a7e5355ee",
+      "titulo": "Talking Heads: 77",
+      "artista": "Talking Heads",
+      "artistaId": "a94a7155-c79d-4409-9fcf-220cb0e4dc3a",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "New wave",
+      "porque": "Nervoso e angular, mostra que o clube punk de Nova York cabia gente de escola de arte.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0c1a4d70-5926-3ae8-aa25-466fe65639fe",
+      "titulo": "Parallel Lines",
+      "artista": "Blondie",
+      "artistaId": "4d2956d1-a3f7-44bb-9a41-67563e1a0c94",
+      "data": "1978",
+      "decada": 1970,
+      "subgenero": "New wave",
+      "porque": "Punk, pop dos anos 60 e disco music: Heart of Glass leva a cena ao mundo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "3d55b5a4-a81f-3b8e-8d7e-802ce1c86596",
+      "titulo": "Outlandos d’Amour",
+      "artista": "The Police",
+      "artistaId": "9e0e2b01-41db-4008-bd8b-988977d6019a",
+      "data": "1978",
+      "decada": 1970,
+      "subgenero": "New wave",
+      "porque": "Três músicos experientes misturam punk e reggae e acham um som próprio.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "42352def-1aab-3000-b548-895ebd869cb6",
+      "titulo": "Unknown Pleasures",
+      "artista": "Joy Division",
+      "artistaId": "9a58fda3-f4ed-4080-a3a5-f457aac9fcdd",
+      "data": "1979",
+      "decada": 1970,
+      "subgenero": "Pós-punk",
+      "porque": "Espaço, eco e a voz grave de Ian Curtis: o molde do pós-punk.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "852f9715-24b3-37d5-b8a5-456f5e19b41e",
+      "titulo": "Closer",
+      "artista": "Joy Division",
+      "artistaId": "9a58fda3-f4ed-4080-a3a5-f457aac9fcdd",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "Pós-punk",
+      "porque": "Lançado depois da morte de Ian Curtis, é o ponto mais escuro e mais bonito da banda.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f6b1b900-6108-32f0-abbd-2855af9151eb",
+      "titulo": "Remain in Light",
+      "artista": "Talking Heads",
+      "artistaId": "a94a7155-c79d-4409-9fcf-220cb0e4dc3a",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "New wave",
+      "porque": "Com Brian Eno, a banda constrói camadas de ritmo inspiradas na música africana.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "7cd31244-186e-36bb-966f-fd6a90c0832c",
+      "titulo": "Seventeen Seconds",
+      "artista": "The Cure",
+      "artistaId": "69ee3720-a7cb-4402-b48d-a02c366f2bcf",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "Pós-punk",
+      "porque": "Poucas notas e muita neblina: The Cure encontra o seu clima.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "16cc9dfc-594d-3fb9-b789-3e1bfcb6f9f8",
+      "titulo": "Power, Corruption & Lies",
+      "artista": "New Order",
+      "artistaId": "f1106b17-dcbb-45f6-b938-199ccfab50cc",
+      "data": "1983",
+      "decada": 1980,
+      "subgenero": "Synth-pop",
+      "porque": "Os sobreviventes do Joy Division juntam guitarra e pista de dança.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "91811b68-aa6e-35b3-a5e1-6a2733eb6ae9",
+      "titulo": "The Smiths",
+      "artista": "The Smiths",
+      "artistaId": "40f5d9e4-2de7-4f2d-ad41-e31a9a9fea27",
+      "data": "1984",
+      "decada": 1980,
+      "subgenero": "Indie pop",
+      "porque": "A guitarra de Johnny Marr e a ironia de Morrissey abrem outro caminho para o rock inglês.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "475946e9-4b00-3f7c-9bd7-c11f55740262",
+      "titulo": "Songs From the Big Chair",
+      "artista": "Tears for Fears",
+      "artistaId": "7c7f9c94-dee8-4903-892b-6cf44652e2de",
+      "data": "1985",
+      "decada": 1980,
+      "subgenero": "Synth-pop",
+      "porque": "Terapia e refrão gigante: Shout e Everybody Wants to Rule the World no mesmo disco.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "af7347df-ef5a-3c41-826d-d884f8916c17",
+      "titulo": "Hunting High and Low",
+      "artista": "a‐ha",
+      "artistaId": "7364dea6-ca9a-48e3-be01-b44ad0d19897",
+      "data": "1985",
+      "decada": 1980,
+      "subgenero": "Synth-pop",
+      "porque": "A Noruega chega ao topo com Take On Me e um clipe que ninguém esqueceu.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "017f2a37-a78f-3578-9611-fa40408e5d90",
+      "titulo": "Hounds of Love",
+      "artista": "Kate Bush",
+      "artistaId": "4b585938-f271-45e2-b19a-91c634b5e396",
+      "data": "1985",
+      "decada": 1980,
+      "subgenero": "Art pop",
+      "porque": "Um lado de sucessos, outro de suíte: a tecnologia a serviço da imaginação.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ec6bc9d7-01e1-3d58-8e79-960611b26f44",
+      "titulo": "Kick",
+      "artista": "INXS",
+      "artistaId": "481bf5f9-2e7c-4c44-b08a-05b32bc7c00d",
+      "data": "1987",
+      "decada": 1980,
+      "subgenero": "New wave",
+      "porque": "Rock, funk e dança com a precisão de uma banda de palco australiana.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e59021bd-1710-3c13-9449-b78560039592",
+      "titulo": "Music for the Masses",
+      "artista": "Depeche Mode",
+      "artistaId": "8538e728-ca0b-4321-b7e5-cff6565dd4c0",
+      "data": "1987",
+      "decada": 1980,
+      "subgenero": "Synth-pop",
+      "porque": "Os sintetizadores ficam grandes o bastante para encher estádios.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "494bf606-d2f7-36d0-8340-eadad8601d2b",
+      "titulo": "Disintegration",
+      "artista": "The Cure",
+      "artistaId": "69ee3720-a7cb-4402-b48d-a02c366f2bcf",
+      "data": "1989",
+      "decada": 1980,
+      "subgenero": "Rock gótico",
+      "porque": "Longo, lento e triste: o auge da melancolia da banda também foi o seu maior sucesso.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "71f1482e-e63f-3b2c-811b-939f62708f2a",
+      "titulo": "Violator",
+      "artista": "Depeche Mode",
+      "artistaId": "8538e728-ca0b-4321-b7e5-cff6565dd4c0",
+      "data": "1990",
+      "decada": 1990,
+      "subgenero": "Synth-pop",
+      "porque": "Blues e eletrônica em nove faixas, com Personal Jesus e Enjoy the Silence.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}
