@@ -13,6 +13,7 @@ import {
 } from 'react'
 import type { AnotacaoDaFaixa as Anotacao } from '../dados/banco'
 import { useRegistro } from '../dados/contextoBanco'
+import { useExigirConta } from '../conta/useVisitante'
 import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { formatarData } from '../dominio/datas'
 import {
@@ -46,6 +47,7 @@ export function AnotacaoDaFaixa(props: Props) {
   const [aberta, setAberta] = useState(false)
   const botao = useRef<HTMLButtonElement>(null)
   const [guardada] = props.guardadas
+  const exigirConta = useExigirConta()
 
   return (
     <>
@@ -54,7 +56,9 @@ export function AnotacaoDaFaixa(props: Props) {
         type="button"
         aria-haspopup="dialog"
         aria-label={`Nota e anotação de ${props.faixa.retrato.titulo}: ${estadoDe(guardada)}`}
-        onClick={() => setAberta(true)}
+        onClick={() => {
+          if (!exigirConta('anotar suas faixas')) setAberta(true)
+        }}
         className={`inline-flex h-11 w-14 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada max-[340px]:w-12 ${guardada ? '' : 'text-tinta-suave hover:text-tinta'}`}
       >
         {guardada?.nota !== undefined ? (

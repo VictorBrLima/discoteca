@@ -3,21 +3,47 @@
 // a configuração que libera todos.
 
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useSyncExternalStore } from 'react'
+import { useVisitante } from '../conta/useVisitante'
 import type { BancoDoUsuario } from './banco'
 import { useBanco } from './contextoBanco'
 
+// Sem conta, nada fica no navegador (decisão 0060): a revelação vale até a
+// página recarregar.
+let daVisita: ReadonlySet<string> = new Set()
+const ouvintes = new Set<() => void>()
+
+function mudarVisita(mudar: (alvos: Set<string>) => void) {
+  const alvos = new Set(daVisita)
+  mudar(alvos)
+  daVisita = alvos
+  for (const avisar of ouvintes) avisar()
+}
+
+const ouvirVisita = (avisar: () => void) => {
+  ouvintes.add(avisar)
+  return () => void ouvintes.delete(avisar)
+}
+
+function useReveladosNaVisita(): ReadonlySet<string> {
+  return useSyncExternalStore(ouvirVisita, () => daVisita)
+}
+
 const alvoDoDisco = (albumId: string) => `disco:${albumId}`
+const alvoDoEstudo = (mbid: string) => `estudo-artista:${mbid}`
 
 /** Liberada antes da escuta; undefined enquanto o banco lê. */
 export function useCriticaRevelada(albumId: string): boolean | undefined {
   const banco = useBanco()
-  return useLiveQuery(async () => {
+  const naVisita = useReveladosNaVisita().has(alvoDoDisco(albumId))
+  const guardada = useLiveQuery(async () => {
     const [revelacao, sempre] = await Promise.all([
       banco.revelacoes.get(alvoDoDisco(albumId)),
       banco.configuracoes.get('sempreMostrarCritica'),
     ])
     return revelacao !== undefined || sempre?.valor === true
   }, [banco, albumId])
+  return naVisita || guardada
 }
 
 /**
@@ -28,6 +54,7 @@ export function useDiscosLiberados(
   albumIds: readonly string[],
 ): ReadonlySet<string> | undefined {
   const banco = useBanco()
+  const naVisita = useReveladosNaVisita()
   const chave = albumIds.join(' ')
   return useLiveQuery(async () => {
     const ids = chave ? chave.split(' ') : []
@@ -40,9 +67,14 @@ export function useDiscosLiberados(
     return new Set(
       sempre?.valor === true
         ? ids
-        : ids.filter((id, i) => comEscuta.has(id) || revelacoes[i]),
+        : ids.filter(
+            (id, i) =>
+              comEscuta.has(id) ||
+              revelacoes[i] ||
+              naVisita.has(alvoDoDisco(id)),
+          ),
     )
-  }, [banco, chave])
+  }, [banco, chave, naVisita])
 }
 
 /** Guarda a revelação; o Desfazer tranca de novo. */
@@ -54,8 +86,22 @@ async function revelar(
   return () => banco.revelacoes.delete(alvo)
 }
 
-export const revelarCritica = (banco: BancoDoUsuario, albumId: string) =>
-  revelar(banco, alvoDoDisco(albumId))
+async function revelarNaVisita(alvo: string): Promise<() => Promise<void>> {
+  mudarVisita((alvos) => alvos.add(alvo))
+  return async () => mudarVisita((alvos) => alvos.delete(alvo))
+}
+
+/** Revela a crítica de um disco ou o estudo de um artista. */
+export function useRevelar() {
+  const banco = useBanco()
+  const visitante = useVisitante()
+  const guardar = (alvo: string) =>
+    visitante ? revelarNaVisita(alvo) : revelar(banco, alvo)
+  return {
+    critica: (albumId: string) => guardar(alvoDoDisco(albumId)),
+    estudo: (mbid: string) => guardar(alvoDoEstudo(mbid)),
+  }
+}
 
 export async function guardarSempreMostrar(
   banco: BancoDoUsuario,
@@ -64,16 +110,13 @@ export async function guardarSempreMostrar(
   await banco.configuracoes.put({ chave: 'sempreMostrarCritica', valor })
 }
 
-const alvoDoEstudo = (mbid: string) => `estudo-artista:${mbid}`
-
 /** O estudo do artista revelado antes de completar (Fase 4). */
 export function useEstudoRevelado(mbid: string): boolean | undefined {
   const banco = useBanco()
-  return useLiveQuery(
+  const naVisita = useReveladosNaVisita().has(alvoDoEstudo(mbid))
+  const guardado = useLiveQuery(
     async () => (await banco.revelacoes.get(alvoDoEstudo(mbid))) !== undefined,
     [banco, mbid],
   )
+  return naVisita || guardado
 }
-
-export const revelarEstudo = (banco: BancoDoUsuario, mbid: string) =>
-  revelar(banco, alvoDoEstudo(mbid))

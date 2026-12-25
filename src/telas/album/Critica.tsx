@@ -10,8 +10,7 @@ import { Confirmar } from '../../componentes/Confirmar'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { IconeCadeado } from '../../componentes/icones'
 import type { Nota } from '../../dados/banco'
-import { useBanco } from '../../dados/contextoBanco'
-import { revelarCritica } from '../../dados/opiniao'
+import { useRevelar } from '../../dados/opiniao'
 import type { CriticaDoDisco } from '../../dominio/critica'
 import { textoDaMedia, textoDaNota } from '../../dominio/registro'
 import { useCritica, useNotaDoPublico } from './useCritica'
@@ -223,7 +222,7 @@ function ConfirmarRevelacao({
   aoRevelar: () => void
   aoFechar: () => void
 }) {
-  const banco = useBanco()
+  const revelar = useRevelar()
   const avisar = useAvisar()
   const revelou = useRef(false)
   return (
@@ -233,7 +232,7 @@ function ConfirmarRevelacao({
       cancelar="Ouvir antes"
       aoConfirmar={async () => {
         try {
-          const desfazer = await revelarCritica(banco, albumId)
+          const desfazer = await revelar.critica(albumId)
           revelou.current = true
           avisar({
             texto: `Crítica de ${titulo} revelada.`,

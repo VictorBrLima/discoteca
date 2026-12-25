@@ -513,7 +513,7 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     await comResenha()
     const usuario = abrir()
     const [botao] = await screen.findAllByRole('button', {
-      name: 'Registrar uma escuta',
+      name: 'Registrar escuta',
     })
     await usuario.click(botao)
     await usuario.type(

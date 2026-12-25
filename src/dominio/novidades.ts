@@ -79,7 +79,9 @@ export function saiaDaCaixa(
   const ouvidos = (t: Trilha) =>
     t.discos.filter((d) => comEscuta.has(d.albumId)).length
   const ordem = [...trilhas].sort((a, b) => ouvidos(a) - ouvidos(b))
-  const filas = ordem.flatMap((trilha) => {
+  // Uma fila por trilha, alternando as décadas dela; a de número i começa
+  // pela década de número i, para as primeiras não serem todas antigas.
+  const filas = ordem.map((trilha, i) => {
     const porDecada = new Map<number, DiscoForaDaCaixa[]>()
     for (const disco of discosEmOrdem(trilha))
       if (!comEscuta.has(disco.albumId))
@@ -87,14 +89,25 @@ export function saiaDaCaixa(
           ...(porDecada.get(disco.decada) ?? []),
           { trilha, disco },
         ])
-    return [...porDecada.values()]
+    const decadas = [...porDecada.values()]
+    const inicio = decadas.length ? i % decadas.length : 0
+    const alternadas = [...decadas.slice(inicio), ...decadas.slice(0, inicio)]
+    const fila: DiscoForaDaCaixa[] = []
+    for (let n = 0; alternadas.some((d) => n < d.length); n++)
+      for (const discos of alternadas) if (discos[n]) fila.push(discos[n])
+    return fila
   })
   const escolhidos: DiscoForaDaCaixa[] = []
   while (escolhidos.length < quantos && filas.some((f) => f.length > 0))
     for (const fila of filas) {
       if (escolhidos.length === quantos) break
       const proximo = fila.shift()
-      if (proximo) escolhidos.push(proximo)
+      // O mesmo disco pode estar em duas trilhas.
+      if (
+        proximo &&
+        !escolhidos.some((e) => e.disco.albumId === proximo.disco.albumId)
+      )
+        escolhidos.push(proximo)
     }
   return escolhidos
 }

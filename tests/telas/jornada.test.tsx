@@ -316,7 +316,7 @@ describe('marcar como ouvido (história 29)', () => {
     await titulo('Pablo Honey')
 
     await usuario.click(
-      screen.getByRole('button', { name: 'Marcar como ouvido' }),
+      screen.getByRole('button', { name: 'Registrar escuta' }),
     )
     await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
 
@@ -333,7 +333,7 @@ describe('marcar como ouvido (história 29)', () => {
     const usuario = abrir('/jornada')
     await titulo('A Moon Shaped Pool')
     await usuario.click(
-      screen.getByRole('button', { name: 'Marcar como ouvido' }),
+      screen.getByRole('button', { name: 'Registrar escuta' }),
     )
     await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
 
@@ -385,7 +385,7 @@ describe('jornada completa (decisão 0021)', () => {
       expect((await banco.jornadas.get(RADIOHEAD))?.modo).toBe('completo'),
     )
     expect(
-      await screen.findByRole('button', { name: 'Marcar como ouvido' }),
+      await screen.findByRole('button', { name: 'Registrar escuta' }),
     ).toBeInTheDocument()
   })
 
@@ -541,7 +541,7 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     expect(await bloco()).toBeInTheDocument()
 
     await usuario.click(
-      screen.getByRole('button', { name: 'Marcar como ouvido' }),
+      screen.getByRole('button', { name: 'Registrar escuta' }),
     )
     await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
     await within(await painel('Jornada')).findByRole('heading', {
@@ -616,7 +616,7 @@ describe('linha do tempo na aba Jornada', () => {
     const usuario = abrir('/jornada')
     await titulo('Pablo Honey')
     await usuario.click(
-      screen.getByRole('button', { name: 'Marcar como ouvido' }),
+      screen.getByRole('button', { name: 'Registrar escuta' }),
     )
     await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
     await titulo('The Bends')
@@ -710,7 +710,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     await waitFor(() => expect(pedidos).toEqual([PABLO_HONEY, THE_BENDS]))
 
     await usuario.click(
-      screen.getByRole('button', { name: 'Marcar como ouvido' }),
+      screen.getByRole('button', { name: 'Registrar escuta' }),
     )
     await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
     await titulo('The Bends')

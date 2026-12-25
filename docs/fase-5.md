@@ -21,7 +21,7 @@ A jornada por artista ensina a obra de uma pessoa ou banda, mas não a história
 
 1. No Início, vejo as trilhas de gênero e abro uma.
 2. Na trilha, vejo as décadas numa linha, com o progresso de cada uma, e vou direto a qualquer década.
-3. Vejo o disco da vez (o primeiro ainda sem escuta) com Ouvir no Spotify, Marcar como ouvido e Aprofundar.
+3. Vejo o disco da vez (o primeiro ainda sem escuta) com Ouvir no Spotify, Registrar escuta e Aprofundar.
 4. Em cada disco, leio por que ele importa e de onde veio a escolha.
 5. Começo a trilha, e ela passa a aparecer primeiro na lista e no Início, com o progresso.
 6. Tiro da trilha um disco que não quero ouvir; ele deixa de contar e posso restaurá-lo depois.
@@ -42,7 +42,7 @@ A jornada por artista ensina a obra de uma pessoa ou banda, mas não a história
 
 ## Telas
 
-- **Lista (`#/trilhas`):** título em cartaz, uma frase e um cartão por trilha (mosaico de quatro capas, nome, descrição, "18 discos, dos anos 80 aos 2020" e, se começada, "3 de 18 ouvidos").
+- **Lista (`#/trilhas`):** título em cartaz, uma frase, os grupos Suas trilhas, Do Brasil e Do mundo ([0059](decisoes/0059-vinte-trilhas-novas.md)) e um cartão por trilha (mosaico de quatro capas, nome, descrição, "18 discos, dos anos 80 aos 2020" e, se começada, "3 de 18 ouvidos").
 - **Trilha (`#/trilhas/:id`):**
   - a faixa com Voltar, o nome, a descrição, o resumo, os sulcos com o progresso e "Começar a trilha";
   - a linha das décadas, que rola na horizontal no celular;

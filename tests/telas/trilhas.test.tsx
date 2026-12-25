@@ -15,7 +15,7 @@ import { criarWikipedia } from '../../src/api/wikipedia'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
-import { trilhaPeloId } from '../../src/dados/trilhas/catalogo'
+import { TRILHAS, trilhaPeloId } from '../../src/dados/trilhas/catalogo'
 import { discosEmOrdem } from '../../src/dominio/trilhas'
 import indiceTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
@@ -94,17 +94,20 @@ const ouvir = (d: typeof PRIMEIRO) =>
   )
 
 describe('lista das trilhas', () => {
-  it('mostra as duas trilhas, e a começada vem primeiro', async () => {
+  it('a começada vem primeiro, e as outras ficam por origem', async () => {
     await registro.comecarTrilha('mpb')
     abrir('#/trilhas')
     const links = await screen.findAllByRole('link', {
       name: /discos, dos anos/,
     })
-    expect(links.map((l) => l.getAttribute('href'))).toEqual([
-      '#/trilhas/mpb',
-      '#/trilhas/rock-alternativo',
-    ])
+    expect(links).toHaveLength(TRILHAS.length)
+    expect(links[0]).toHaveAttribute('href', '#/trilhas/mpb')
     expect(links[0]).toHaveTextContent('0 de 19 ouvidos')
+    const mundo = within(screen.getByRole('region', { name: 'Do mundo' }))
+    expect(mundo.getByRole('link', { name: /^Hip-hop/ })).toHaveAttribute(
+      'href',
+      '#/trilhas/hip-hop',
+    )
   })
 })
 

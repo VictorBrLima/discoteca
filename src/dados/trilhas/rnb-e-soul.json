@@ -1,0 +1,200 @@
+{
+  "id": "rnb-e-soul",
+  "nome": "R&B e soul",
+  "descricao": "Do soul que virou crônica social, nos anos 70, ao R&B que mistura tudo.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Rhythm and blues (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Rhythm_and_blues"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "c1fa4d2c-ec62-37d5-b01d-6df7f8fd2c90",
+      "titulo": "What’s Going On",
+      "artista": "Marvin Gaye",
+      "artistaId": "afdb7919-059d-43c1-b668-ba1d265e7e42",
+      "data": "1971",
+      "decada": 1970,
+      "subgenero": "Soul",
+      "porque": "Marvin Gaye enfrenta a gravadora para falar de guerra, pobreza e ecologia num disco contínuo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ea88b09b-fd34-33cf-a3e5-25a3a2fb4c6f",
+      "titulo": "Songs in the Key of Life",
+      "artista": "Stevie Wonder",
+      "artistaId": "1ee18fb3-18a6-4c7f-8ba0-bc41cdd0462e",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "Soul",
+      "porque": "Um álbum duplo em que cabem o jazz, o funk, o amor e a política, no auge de Stevie Wonder.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ee749c63-5699-38e0-b565-7e84414648d9",
+      "titulo": "Off the Wall",
+      "artista": "Michael Jackson",
+      "artistaId": "f27ec8db-af05-4f36-916e-3d57f91ecf5e",
+      "data": "1979",
+      "decada": 1970,
+      "subgenero": "Disco",
+      "porque": "Com Quincy Jones, Michael Jackson vira adulto e faz a ponte entre a disco e o R&B moderno.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "90718403-7634-3786-84bf-2053a7bd4f4c",
+      "titulo": "Sign “☮︎” the Times",
+      "artista": "Prince",
+      "artistaId": "070d193a-845c-479f-980e-bef15710653e",
+      "data": "1987",
+      "decada": 1980,
+      "subgenero": "Funk",
+      "porque": "Quase sozinho no estúdio, Prince junta funk, rock, gospel e notícia de jornal.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8691d12c-abd8-385c-b1eb-d841190124f7",
+      "titulo": "The Miseducation of Lauryn Hill",
+      "artista": "Lauryn Hill",
+      "artistaId": "e8414012-4a1c-4ad4-be5e-fc55294e28cc",
+      "data": "1998",
+      "decada": 1990,
+      "subgenero": "Neo soul",
+      "porque": "Amor, fé e maternidade cantados e rimados: o disco que levou o neo soul ao grande público.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "00de8e96-b902-3d80-b980-1298937b0b2a",
+      "titulo": "FutureSex/LoveSounds",
+      "artista": "Justin Timberlake",
+      "artistaId": "596ffa74-3d08-44ef-b113-765d43d12738",
+      "data": "2006",
+      "decada": 2000,
+      "subgenero": "R&B",
+      "porque": "Com Timbaland, estica as músicas, junta duas em uma e muda a produção do R&B de rádio.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6eac2e57-ee50-36f8-b0c4-c4c847a2c098",
+      "titulo": "Back to Black",
+      "artista": "Amy Winehouse",
+      "artistaId": "dfe9a7c4-8cf2-47f4-9dcb-d233c2b86ec3",
+      "data": "2006",
+      "decada": 2000,
+      "subgenero": "Soul",
+      "porque": "O som dos grupos femininos dos anos 60 com uma letra que não esconde nada.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "7e48f018-b774-32e6-a68b-b42db04535c0",
+      "titulo": "Good Girl Gone Bad",
+      "artista": "Rihanna",
+      "artistaId": "73e5e69d-3554-40d8-8516-00cb38737a1c",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "R&B",
+      "porque": "Umbrella marca a virada de Rihanna, do reggae pop para o centro do R&B dançante.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f8f4167d-897c-4b25-a171-638374d1dfa4",
+      "titulo": "channel ORANGE",
+      "artista": "Frank Ocean",
+      "artistaId": "e520459c-dff4-491d-a6e4-c97be35e0044",
+      "data": "2012",
+      "decada": 2010,
+      "subgenero": "R&B alternativo",
+      "porque": "Histórias contadas em detalhe e uma abertura rara no gênero mudam o que o R&B podia dizer.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8596171e-23b2-4bdd-8f1c-11960df0ecbe",
+      "titulo": "BEYONCÉ",
+      "artista": "Beyoncé",
+      "artistaId": "859d0860-d480-4efd-970c-c05d5f1776b8",
+      "data": "2013",
+      "decada": 2010,
+      "subgenero": "R&B alternativo",
+      "porque": "Lançado sem aviso, com um vídeo para cada música, muda até o jeito de lançar discos.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0c482acd-35a2-466b-b833-ef5f2f1297d4",
+      "titulo": "ANTI",
+      "artista": "Rihanna",
+      "artistaId": "73e5e69d-3554-40d8-8516-00cb38737a1c",
+      "data": "2016",
+      "decada": 2010,
+      "subgenero": "R&B alternativo",
+      "porque": "Rihanna deixa a fórmula dos sucessos e faz o disco mais pessoal da carreira.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0da340a0-6ad7-4fc2-a272-6f94393a7831",
+      "titulo": "Blonde",
+      "artista": "Frank Ocean",
+      "artistaId": "e520459c-dff4-491d-a6e4-c97be35e0044",
+      "data": "2016",
+      "decada": 2010,
+      "subgenero": "R&B alternativo",
+      "porque": "Quase sem bateria, em pedaços, como uma lembrança: o R&B vira diário.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "fd817615-3d43-4f07-9509-d0a46b2bc278",
+      "titulo": "“Awaken, My Love!”",
+      "artista": "Childish Gambino",
+      "artistaId": "7fb57fba-a6ef-44c2-abab-2fa3bdee607e",
+      "data": "2016",
+      "decada": 2010,
+      "subgenero": "Funk psicodélico",
+      "porque": "Donald Glover para de rimar e mergulha no funk dos anos 70.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8f892c1b-0709-4cf4-9711-493892a9eb9b",
+      "titulo": "Ctrl",
+      "artista": "SZA",
+      "artistaId": "272989c8-5535-492d-a25c-9f58803e027f",
+      "data": "2017",
+      "decada": 2010,
+      "subgenero": "R&B alternativo",
+      "porque": "Insegurança e desejo ditos sem filtro: a voz de uma geração no R&B.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "57561634-f7bb-4e27-aa14-16d0ff79a001",
+      "titulo": "Isolation",
+      "artista": "Kali Uchis",
+      "artistaId": "d0c7656d-8169-4f77-9dbe-b8f24e40105d",
+      "data": "2018",
+      "decada": 2010,
+      "subgenero": "Soul pop",
+      "porque": "Soul, bossa, reggaeton e funk no mesmo disco, em inglês e em espanhol.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "78570bea-2a26-467c-a3db-c52723ceb394",
+      "titulo": "After Hours",
+      "artista": "The Weeknd",
+      "artistaId": "c8b03190-306c-4120-bb0b-6f2ebfc06ea9",
+      "data": "2020",
+      "decada": 2020,
+      "subgenero": "Synth R&B",
+      "porque": "Os sintetizadores dos anos 80 e um personagem em queda: Blinding Lights mora aqui.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "2c385052-5083-43a2-b1e5-36566d2ae3c0",
+      "titulo": "RENAISSANCE",
+      "artista": "Beyoncé",
+      "artistaId": "859d0860-d480-4efd-970c-c05d5f1776b8",
+      "data": "2022",
+      "decada": 2020,
+      "subgenero": "House",
+      "porque": "Uma festa sem intervalo que devolve o crédito da house aos criadores negros e queer.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

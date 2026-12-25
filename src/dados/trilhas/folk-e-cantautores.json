@@ -1,0 +1,211 @@
+{
+  "id": "folk-e-cantautores",
+  "nome": "Folk e cantautores",
+  "descricao": "Voz, violão e histórias: de Dylan aos discos feitos em cabanas e quartos.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Singer-songwriter (em inglês)",
+      "url": "https://en.wikipedia.org/wiki/Singer-songwriter"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "169b62aa-c3a5-3ed9-bed1-cc47c4bc51ad",
+      "titulo": "The Freewheelin’ Bob Dylan",
+      "artista": "Bob Dylan",
+      "artistaId": "72c536dc-7137-4477-a521-567eeb840fa8",
+      "data": "1963",
+      "decada": 1960,
+      "subgenero": "Folk",
+      "porque": "Blowin’ in the Wind e outras canções próprias fazem do cantor de folk um autor.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f4a26672-dcd8-342d-ad09-2b612d91c9fb",
+      "titulo": "Bookends",
+      "artista": "Simon & Garfunkel",
+      "artistaId": "5d02f264-e225-41ff-83f7-d9b1f0b1874a",
+      "data": "1968",
+      "decada": 1960,
+      "subgenero": "Folk rock",
+      "porque": "Uma vida inteira, da juventude à velhice, em meia hora de harmonias.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "c39f7f80-d42f-3669-9653-230f8e922083",
+      "titulo": "Bridge Over Troubled Water",
+      "artista": "Simon and Garfunkel",
+      "artistaId": "5d02f264-e225-41ff-83f7-d9b1f0b1874a",
+      "data": "1970",
+      "decada": 1970,
+      "subgenero": "Folk rock",
+      "porque": "A despedida da dupla vai do gospel ao Peru e ganha o Grammy de álbum do ano.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f242f304-0f1f-33a5-81a2-7a965b30e3b5",
+      "titulo": "Imagine",
+      "artista": "John Lennon",
+      "artistaId": "4d5447d7-c61c-4120-ba1b-d7f471d385b9",
+      "data": "1971",
+      "decada": 1970,
+      "subgenero": "Rock",
+      "porque": "Uma canção de paz simples abre um disco que também tem raiva e ciúme.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b25419cf-71bf-3a54-8cd4-2161c61056a0",
+      "titulo": "Harvest",
+      "artista": "Neil Young",
+      "artistaId": "75167b8b-44e4-407b-9d35-effe87b223cf",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "Country folk",
+      "porque": "Heart of Gold leva o folk com sotaque country ao primeiro lugar.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "740ec10a-e887-38a6-a04d-fe2069c9e2a7",
+      "titulo": "Pink Moon",
+      "artista": "Nick Drake",
+      "artistaId": "99ea432a-e3d8-42cb-9d5e-db316a6a8458",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "Folk",
+      "porque": "Só voz, violão e um piano, em menos de meia hora: descoberto muito depois da morte dele.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "735bcee6-6be6-3957-af15-d21ba2bd355b",
+      "titulo": "The Stranger",
+      "artista": "Billy Joel",
+      "artistaId": "64b94289-9474-4d43-8c93-918ccc1920d1",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Piano rock",
+      "porque": "Personagens de Nova York contados ao piano, com pop, jazz e teatro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "19847822-1430-3380-9cf1-bc45545b34ac",
+      "titulo": "Graceland",
+      "artista": "Paul Simon",
+      "artistaId": "05517043-ff78-4988-9c22-88c68588ebb9",
+      "data": "1986",
+      "decada": 1980,
+      "subgenero": "Folk pop",
+      "porque": "Paul Simon grava com músicos sul-africanos em pleno apartheid; o disco encanta e gera debate.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ea29c347-696f-3165-986d-7bad1394b178",
+      "titulo": "Grace",
+      "artista": "Jeff Buckley",
+      "artistaId": "e6e879c0-3d56-4f12-b3c5-3ce459661a8e",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Rock alternativo",
+      "porque": "Único disco de estúdio que terminou, com a versão de Hallelujah que todos conhecem.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "dfb85157-313b-3f5f-8739-a5162bcb6345",
+      "titulo": "Either/Or",
+      "artista": "Elliott Smith",
+      "artistaId": "03ad1736-b7c9-412a-b442-82536d63a5c4",
+      "data": "1997",
+      "decada": 1990,
+      "subgenero": "Indie folk",
+      "porque": "Voz quase sussurrada e gravada em dobro: a tristeza sem efeito especial.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "aca4ccc8-5d1b-361e-ab21-396b2c6d42d3",
+      "titulo": "American IV: The Man Comes Around",
+      "artista": "Johnny Cash",
+      "artistaId": "d43d12a1-2dc9-4257-a2fd-0a3bb1081b86",
+      "data": "2002",
+      "decada": 2000,
+      "subgenero": "Country",
+      "porque": "Perto do fim da vida, Cash regrava músicas de outros, e Hurt passa a ser dele.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6ccac9d2-22ed-33de-bd5d-f2aadcacf7f8",
+      "titulo": "Come Away With Me",
+      "artista": "Norah Jones",
+      "artistaId": "985c709c-7771-4de3-9024-7bda29ebe3f9",
+      "data": "2002",
+      "decada": 2000,
+      "subgenero": "Jazz pop",
+      "porque": "Uma estreia calma, entre o jazz e o country, que ganhou o Grammy de álbum do ano.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "d18d4a89-8da6-3b5d-b1c7-3910e4c0f12c",
+      "titulo": "I’m Wide Awake, It’s Morning",
+      "artista": "Bright Eyes",
+      "artistaId": "78f797e3-4913-4026-aad0-1cd858bd735b",
+      "data": "2005",
+      "decada": 2000,
+      "subgenero": "Indie folk",
+      "porque": "Guerra, ressaca e Nova York cantadas com a voz tremendo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "187935b5-a0a4-3e6f-9684-48b67a5190a1",
+      "titulo": "For Emma, Forever Ago",
+      "artista": "Bon Iver",
+      "artistaId": "437a0e49-c6ae-42f6-a6c1-84f25ed366bc",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "Indie folk",
+      "porque": "Um inverno sozinho numa cabana vira um dos discos mais íntimos da década.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "21666540-83c8-4c54-9be1-0363a0848f33",
+      "titulo": "Carrie & Lowell",
+      "artista": "Sufjan Stevens",
+      "artistaId": "01d3c51b-9b98-418a-8d8e-37f6fab59d8c",
+      "data": "2015",
+      "decada": 2010,
+      "subgenero": "Indie folk",
+      "porque": "O luto pela mãe em violão e sussurro, sem os grandes arranjos de antes.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "b30447b9-8e32-4e98-a128-9c18d9378e8d",
+      "titulo": "Titanic Rising",
+      "artista": "Weyes Blood",
+      "artistaId": "469d6414-1f06-43de-80d5-17762d4a356a",
+      "data": "2019",
+      "decada": 2010,
+      "subgenero": "Pop barroco",
+      "porque": "O som dos cantautores dos anos 70 para falar de clima e de amor hoje.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f1d08326-c23b-4b43-be3b-20b33ab10bf6",
+      "titulo": "folklore",
+      "artista": "Taylor Swift",
+      "artistaId": "20244d07-534f-4eff-b4d4-930878889970",
+      "data": "2020",
+      "decada": 2020,
+      "subgenero": "Indie folk",
+      "porque": "No isolamento de 2020, Taylor troca o pop por personagens e violão.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "14fc4370-9b90-411b-a02e-6c6d5a8799fc",
+      "titulo": "Stick Season",
+      "artista": "Noah Kahan",
+      "artistaId": "a2a3f910-b188-43e7-81d0-f1ac2a2f3e12",
+      "data": "2022",
+      "decada": 2020,
+      "subgenero": "Folk pop",
+      "porque": "Cidade pequena, terapia e banjo: o folk de volta às paradas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 // O diálogo de escuta ligado ao registro, com os avisos e o Desfazer
 // (decisão 0019). A tabela da Discografia e a aba Jornada o abrem.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useExigirConta, useVisitante } from '../conta/useVisitante'
 import type { Escuta, RetratoDeAlbum } from '../dados/banco'
 import { useRegistroDosDiscos } from '../dados/consultasDoRegistro'
 import { useRegistro } from '../dados/contextoBanco'
@@ -17,16 +18,38 @@ export interface EscutaAberta {
   escuta?: Escuta
 }
 
-export function RegistrarEscuta({
-  aberto: { modo, retrato, escuta },
-  aoRegistrar,
-  aoFechar,
-}: {
+interface Props {
   aberto: EscutaAberta
   /** A escuta nova foi salva; vem antes do aoFechar. */
   aoRegistrar?: () => void
   aoFechar: () => void
-}) {
+}
+
+/** Sem conta, pede a conta antes de a pessoa escrever a resenha. */
+export function RegistrarEscuta(props: Props) {
+  return useVisitante() ? (
+    <PedirConta aoFechar={props.aoFechar} />
+  ) : (
+    <DialogoLigado {...props} />
+  )
+}
+
+function PedirConta({ aoFechar }: Pick<Props, 'aoFechar'>) {
+  const exigirConta = useExigirConta()
+  useEffect(() => {
+    exigirConta('registrar sua escuta')
+    aoFechar()
+    // Só ao abrir: o aoFechar muda a cada render de quem o passa.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return null
+}
+
+function DialogoLigado({
+  aberto: { modo, retrato, escuta },
+  aoRegistrar,
+  aoFechar,
+}: Props) {
   const registro = useRegistro()
   const avisar = useAvisar()
   // O dia de hoje fica fixo enquanto o diálogo está aberto.

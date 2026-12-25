@@ -86,7 +86,7 @@ describe('DialogoDeEscuta, registrar', () => {
     estrelas().focus()
     await usuario.keyboard('{End}{ArrowLeft}')
     await usuario.type(resenha(), 'Paranoid Android ainda assusta.')
-    expect(screen.getByText('31/280')).toBeInTheDocument()
+    expect(screen.getByText('31 caracteres')).toBeInTheDocument()
     await usuario.click(botao('Salvar escuta'))
 
     expect(aoSalvar).toHaveBeenCalledWith({
@@ -133,17 +133,18 @@ describe('DialogoDeEscuta, registrar', () => {
     expect(aoSalvar).not.toHaveBeenCalled()
   })
 
-  it('resenha acima de 280 caracteres não salva', async () => {
+  it('a resenha não tem limite, e a caixa amplia sem perder o texto', async () => {
     const { usuario, aoSalvar } = abrir()
+    const longa = 'a'.repeat(5000)
 
-    fireEvent.change(resenha(), { target: { value: 'a'.repeat(281) } })
-    expect(screen.getByText('281/280')).toBeInTheDocument()
+    fireEvent.change(resenha(), { target: { value: longa } })
+    expect(screen.getByText('5.000 caracteres')).toBeInTheDocument()
+    await usuario.click(botao('Ampliar a caixa'))
+    expect(resenha()).toHaveValue(longa)
+    expect(botao('Reduzir a caixa')).toHaveAttribute('aria-pressed', 'true')
     await usuario.click(botao('Salvar escuta'))
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'A resenha tem no máximo 280 caracteres.',
-    )
-    expect(aoSalvar).not.toHaveBeenCalled()
+    expect(aoSalvar).toHaveBeenCalledWith({ data: HOJE, resenha: longa })
   })
 
   it('se salvar falhar, mostra a mensagem e não fecha', async () => {

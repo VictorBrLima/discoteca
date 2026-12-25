@@ -1,4 +1,5 @@
 import type { Favorita } from '../dados/banco'
+import { useExigirConta } from '../conta/useVisitante'
 import { useRegistro } from '../dados/contextoBanco'
 import type { FaixaParaGuardar } from '../dados/registro'
 import { useAvisar } from './avisos'
@@ -10,11 +11,13 @@ import { useAvisar } from './avisos'
 export function useAlternarFavorita() {
   const registro = useRegistro()
   const avisar = useAvisar()
+  const exigirConta = useExigirConta()
 
   return async (
     faixa: FaixaParaGuardar,
     dadas: readonly Favorita[] | undefined,
   ): Promise<boolean> => {
+    if (exigirConta('guardar suas faixas favoritas')) return false
     const { titulo } = faixa.retrato
     try {
       const desfazer = dadas

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useAvisar } from '../../componentes/avisos'
 import { IconeAlerta } from '../../componentes/icones'
 import { useRegistro } from '../../dados/contextoBanco'
+import { useExigirConta } from '../../conta/useVisitante'
 import { textoDaFalha, type EdicaoDoLink } from '../../dados/registro'
 
 const TEXTO =
@@ -28,6 +29,7 @@ export function LinkDoSpotify({
 }) {
   const registro = useRegistro()
   const avisar = useAvisar()
+  const exigirConta = useExigirConta()
   const id = useId()
   const [aberto, setAberto] = useState(false)
   const [texto, setTexto] = useState('')
@@ -84,7 +86,9 @@ export function LinkDoSpotify({
           ref={botao}
           type="button"
           aria-label={colado ? 'Trocar o link colado' : undefined}
-          onClick={() => setAberto(true)}
+          onClick={() => {
+            if (!exigirConta('guardar o link')) setAberto(true)
+          }}
           className={TEXTO}
         >
           {colado ? 'Trocar' : temLink ? 'Corrigir o link' : 'Colar o link'}
