@@ -71,6 +71,10 @@
   }
 }
 
+/* A tela presa à janela, em que só uma lista rola (Ouvindo agora, decisão
+   0048). Num celular, numa janela baixa ou com muito zoom, a página rola. */
+@custom-variant tela-fixa (@media (min-width: 761px) and (min-height: 600px));
+
 @theme inline {
   /* Só as cores do DESIGN.md existem como classe: a paleta padrão sai. */
   --color-*: initial;

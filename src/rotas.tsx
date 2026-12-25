@@ -48,7 +48,11 @@ export function criarRoteador() {
           handle: { larguraTotal: true } satisfies ManejoDaRota,
         },
         { path: 'album/:id/estudo', Component: Estudo },
-        { path: 'ouvindo/:id', Component: Ouvindo },
+        {
+          path: 'ouvindo/:id',
+          Component: Ouvindo,
+          handle: { telaFixa: true } satisfies ManejoDaRota,
+        },
         { path: 'diario', Component: Diario },
         { path: 'biblioteca', Component: Biblioteca },
         {

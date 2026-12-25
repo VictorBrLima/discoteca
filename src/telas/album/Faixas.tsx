@@ -50,7 +50,7 @@ export function Faixas({
 }: {
   disco: { id: string; data?: string | null }
   retrato: RetratoDeAlbum
-  /** Em Ouvindo agora: linhas grandes, sem rolagem própria. */
+  /** Em Ouvindo agora: linhas grandes; a lista rola na altura que sobra. */
   grande?: boolean
 }) {
   const id = useId()
@@ -88,7 +88,7 @@ export function Faixas({
   return (
     <section
       aria-labelledby={`${id}-titulo`}
-      className={`max-w-[40rem] min-w-0 ${grande ? '' : 'row-span-2 scroll-mt-28 max-[1180px]:row-span-1'}`}
+      className={`max-w-[40rem] min-w-0 ${grande ? 'tela-fixa:flex tela-fixa:max-h-full tela-fixa:flex-col' : 'row-span-2 scroll-mt-28 max-[1180px]:row-span-1'}`}
     >
       <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id={`${id}-titulo`} className="tipo-headline">
@@ -201,9 +201,10 @@ function ListaDeFaixas({
   })
 
   return (
-    // Dez linhas e meia à vista: a cortada mostra que há mais.
+    // No Álbum, dez linhas e meia à vista: a cortada mostra que há mais. Em
+    // Ouvindo agora, a altura que sobrar.
     <div
-      className={`relative border-y border-linha ${grande ? '' : 'max-h-[510px] overflow-y-auto'}`}
+      className={`relative border-y border-linha ${grande ? 'tela-fixa:min-h-0 tela-fixa:overflow-y-auto' : 'max-h-[510px] overflow-y-auto'}`}
     >
       {discos.map((disco) => {
         const id = `${rotuladaPor}-${disco.disco}`
@@ -212,7 +213,7 @@ function ListaDeFaixas({
             {discos.length > 1 && (
               <h3
                 id={id}
-                className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? '' : 'sticky top-0 z-10 bg-fundo'}`}
+                className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? 'tela-fixa:sticky tela-fixa:top-0 tela-fixa:z-10 tela-fixa:bg-fundo' : 'sticky top-0 z-10 bg-fundo'}`}
               >
                 Disco {disco.disco}
               </h3>

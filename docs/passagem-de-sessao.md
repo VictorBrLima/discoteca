@@ -11,9 +11,11 @@ Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histó
 
 ### PRs para o `qa`
 
-Os PRs #80 a #84 já estão no `qa` (o #84: menor nota de 0,5 ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)) e os cabeçalhos e termos de Artista e Álbum ([0046](decisoes/0046-cabecalhos-e-termos-do-mockup.md))).
+Os PRs #80 a #85 já estão no `qa` (o #84: menor nota de 0,5 ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)) e os cabeçalhos e termos de Artista e Álbum ([0046](decisoes/0046-cabecalhos-e-termos-do-mockup.md))).
 
-Espera o "junte ao qa" do usuário: **nota e anotação por faixa**, em Ouvindo agora e no Álbum ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)), no branch `claude/project-thread-yvj69w`.
+O #85 traz a nota e a anotação por faixa, em Ouvindo agora e no Álbum ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)).
+
+Espera o "junte ao qa" do usuário: **Ouvindo agora em tela fixa** ([0048](decisoes/0048-ouvindo-agora-em-tela-fixa.md)) e o **cabeçalho do artista alinhado** ([0049](decisoes/0049-cabecalho-do-artista-alinhado.md)), no PR #86, branch `claude/project-thread-yvj69w`.
 
 ### Issues
 

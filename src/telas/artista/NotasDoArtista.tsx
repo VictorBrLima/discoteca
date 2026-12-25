@@ -121,7 +121,7 @@ function Comparadas({
   return (
     <ul
       aria-label="Sua média, a da crítica e a do público"
-      className="grid w-[380px] max-w-full gap-2 rounded-md border border-contorno/45 px-4 py-3 max-[760px]:w-full"
+      className="grid max-w-[380px] min-w-[272px] flex-1 content-center gap-1 rounded-md border border-contorno/45 px-4 py-2.5 max-[760px]:max-w-none max-[760px]:basis-full"
     >
       <Linha
         nome="Você"
@@ -157,11 +157,11 @@ function Linha({
   vazia: string
 }) {
   return (
-    <li className="grid min-h-9 grid-cols-[5rem_minmax(0,1fr)_2.25rem] items-center gap-x-3">
-      <span className="text-sm leading-tight font-semibold">
+    <li className="grid min-h-[26px] grid-cols-[7rem_minmax(0,1fr)_2.25rem] items-center gap-x-3">
+      <span className="text-sm leading-tight font-semibold whitespace-nowrap">
         {nome}
         {nota && nota.media !== null && (
-          <span className="block text-xs font-normal text-tinta-suave">
+          <span className="ml-1.5 text-xs font-normal text-tinta-suave">
             {discos(nota.quantos)}
           </span>
         )}

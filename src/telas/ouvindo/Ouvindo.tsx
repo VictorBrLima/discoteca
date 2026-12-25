@@ -80,23 +80,27 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
   const jaOuviu = !!doUsuario && doUsuario.escutas.length > 0
 
   return (
-    <>
+    <div className="tela-fixa:flex tela-fixa:h-full tela-fixa:flex-col tela-fixa:items-start">
       <Voltar
         acima={{
           para: `/album/${id}${pedida ? `?edicao=${pedida}` : ''}`,
           nome: album.title,
         }}
       />
-      <div className="mt-6 grid grid-cols-[minmax(0,360px)_minmax(0,1fr)] items-start gap-x-16 gap-y-8 max-[1000px]:grid-cols-[minmax(0,260px)_minmax(0,1fr)] max-[1000px]:gap-x-10 max-[760px]:mt-4 max-[760px]:grid-cols-[minmax(0,1fr)]">
-        <div className="sticky top-24 max-[760px]:static max-[760px]:grid max-[760px]:grid-cols-[112px_minmax(0,1fr)] max-[760px]:items-center max-[760px]:gap-x-4">
-          <Capa
-            titulo={album.title}
-            releaseGroup={id}
-            rotulo={`Capa de ${album.title}`}
-            grande
-            // Numa janela baixa a capa encolhe: Sua nota fica sempre à vista.
-            className="w-full min-[761px]:max-w-[max(140px,calc(100svh-520px))]"
-          />
+      {/* Com a tela fixa, a linha das faixas ocupa a altura que sobra, e só
+          elas rolam (decisão 0048). */}
+      <div className="mt-6 tela-fixa:mt-4 tela-fixa:min-h-0 tela-fixa:flex-1 tela-fixa:w-full tela-fixa:grid-rows-[minmax(0,auto)_auto] tela-fixa:content-start tela-fixa:gap-y-0 grid grid-cols-[minmax(0,360px)_minmax(0,1fr)] items-start gap-x-16 gap-y-8 max-[1000px]:grid-cols-[minmax(0,260px)_minmax(0,1fr)] max-[1000px]:gap-x-10 max-[760px]:mt-4 max-[760px]:grid-cols-[minmax(0,1fr)]">
+        <div className="sticky top-24 tela-fixa:static tela-fixa:row-span-2 tela-fixa:-m-1 tela-fixa:flex tela-fixa:max-h-full tela-fixa:flex-col tela-fixa:overflow-y-auto tela-fixa:p-1 tela-fixa:pb-4 max-[760px]:static max-[760px]:grid max-[760px]:grid-cols-[112px_minmax(0,1fr)] max-[760px]:items-center max-[760px]:gap-x-4">
+          {/* Numa janela baixa é a capa que encolhe: Sua nota fica à vista. */}
+          <div className="tela-fixa:min-h-[120px] tela-fixa:shrink tela-fixa:basis-[360px] tela-fixa:[container-type:size] tela-fixa:max-[1000px]:basis-[260px]">
+            <Capa
+              titulo={album.title}
+              releaseGroup={id}
+              rotulo={`Capa de ${album.title}`}
+              grande
+              className="w-full tela-fixa:w-[min(100cqw,100cqh)]"
+            />
+          </div>
           <div className="mt-5 min-w-0 max-[760px]:mt-0">
             <h1
               tabIndex={-1}
@@ -132,7 +136,7 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
         </div>
         <Faixas disco={disco} retrato={retrato} grande />
         {/* À mão, no pé da tela, enquanto as faixas rolam. */}
-        <div className="sticky bottom-0 col-start-2 -mt-8 max-w-[40rem] border-t border-linha bg-fundo py-3 flex items-center gap-5 max-[760px]:col-start-1 max-[760px]:-mx-4 max-[760px]:max-w-none max-[760px]:px-4">
+        <div className="sticky bottom-0 col-start-2 -mt-8 tela-fixa:mt-0 tela-fixa:border-t-0 max-w-[40rem] border-t border-linha bg-fundo py-3 flex items-center gap-5 max-[760px]:col-start-1 max-[760px]:-mx-4 max-[760px]:max-w-none max-[760px]:px-4">
           {/* Só quando já dá para usar: o banco diz se é reescuta. */}
           {doUsuario && (
             <button
@@ -165,6 +169,6 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
           aoFechar={() => setAberta(undefined)}
         />
       )}
-    </>
+    </div>
   )
 }

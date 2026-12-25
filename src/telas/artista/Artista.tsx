@@ -31,7 +31,7 @@ import { useDiscografia } from './useDiscografia'
 import { VisaoGeral } from './VisaoGeral'
 
 /** Maior tamanho do LP no cabeçalho (DESIGN.md, Cabeçalho em faixa). */
-const LARGURA_DO_LP = 264
+const LARGURA_DO_LP = 320
 
 // Página do artista (F1-6, decisão 0017): cabeçalho na faixa cobalto, com
 // Voltar, o LP, o nome e as abas; abaixo, o painel da aba aberta.
@@ -164,13 +164,13 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
       }
     >
       <div
-        className={`conteudo grid grid-rows-[auto_auto_1fr] items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'grid-cols-[264px_minmax(0,1fr)_260px]' : 'grid-cols-[264px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-rows-none max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
+        className={`conteudo grid items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'min-[1181px]:grid-rows-[auto_auto_auto_1fr] grid-cols-[320px_minmax(0,1fr)_260px] max-[1340px]:grid-cols-[320px_minmax(0,1fr)_240px] max-[1340px]:gap-x-8 max-[1180px]:grid-cols-[320px_minmax(0,1fr)]' : 'grid-cols-[320px_minmax(0,1fr)]'} max-[1000px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
       >
         <div className="col-span-full">
           <Voltar />
         </div>
-        {/* No computador, o LP acompanha o texto e o registro; no celular, o
-            registro desce para uma linha de largura total. */}
+        {/* No computador, o LP vai do topo do nome à base das notas (decisão
+            0049); no celular, o registro desce para uma linha própria. */}
         <div className="row-span-2 max-[760px]:row-span-1">
           <FotoComoLP
             nome={artista?.name ?? ''}
@@ -182,7 +182,7 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           <h1
             id="artista-titulo"
             tabIndex={-1}
-            className={`tipo-display break-words outline-none ${artista ? '' : 'text-tinta-suave'}`}
+            className={`tipo-display -mt-[0.03em] -ml-[0.03em] break-words outline-none ${artista ? '' : 'text-tinta-suave'}`}
           >
             {artista?.name ?? 'Carregando…'}
           </h1>
@@ -202,7 +202,9 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
             comSpotify={aba !== 'jornada'}
           />
         )}
-        <div className="col-span-full mt-1">
+        <div
+          className={`col-span-full mt-1 ${jornada ? 'min-[1181px]:-mt-3' : ''}`}
+        >
           <AbasDoArtista mbid={mbid} atual={aba} />
         </div>
       </div>
@@ -244,10 +246,11 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
   }
 
   return (
-    <div className="col-start-2 mt-1 flex flex-wrap items-center gap-3 self-start max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0">
+    <div className="col-start-2 mt-1 flex flex-wrap items-stretch gap-3 min-[1001px]:self-end max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0">
       <NotasDoArtista registro={doUsuario} />
       <div
-        className={`flex items-start justify-center gap-2 ${doUsuario.comparaveis.length > 0 ? 'flex-col max-[1000px]:flex-row max-[1000px]:flex-wrap' : 'flex-col'}`}
+        // Os dois botões têm a mesma largura e, juntos, a altura das notas.
+        className={`flex flex-col gap-2 *:flex-1 ${doUsuario.comparaveis.length > 0 ? 'max-[1000px]:flex-row max-[1000px]:flex-wrap max-[1000px]:*:flex-none' : ''}`}
       >
         {/* O nome já diz o estado: sem aria-pressed, que o diria de novo. */}
         <button

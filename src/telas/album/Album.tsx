@@ -181,7 +181,7 @@ function CabecalhoDoAlbum({
           <h1
             id="album-titulo"
             tabIndex={-1}
-            className={`${(album?.title.length ?? 0) > TITULO_LONGO ? 'tipo-display-compacto' : 'tipo-display'} break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
+            className={`${(album?.title.length ?? 0) > TITULO_LONGO ? 'tipo-display-compacto' : 'tipo-display'} -mt-[0.03em] -ml-[0.03em] break-words outline-none ${album ? '' : 'text-tinta-suave'}`}
           >
             {album?.title ?? 'Carregando…'}
           </h1>
