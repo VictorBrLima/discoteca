@@ -18,7 +18,6 @@ test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
   })
   const edicao = page.getByRole('combobox', { name: 'Edição exibida' })
   const faixas = page.getByRole('region', { name: 'Faixas' })
-  const situacao = page.getByRole('group', { name: 'Situação' })
   const nota = page.getByRole('slider', { name: 'Sua nota' })
   await expect(ouvir).toHaveAttribute('href', LINK_2016)
   await expect(faixas.getByRole('listitem')).toHaveCount(12)
@@ -37,14 +36,17 @@ test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
   await page.keyboard.press('End')
   await expect(nota).toHaveAttribute('aria-valuetext', '5 de 5 estrelas')
 
-  await situacao.getByRole('button', { name: 'Ouvido' }).click()
+  await page
+    .getByRole('button', { name: 'Marcar situação de OK Computer' })
+    .click()
+  await page.getByRole('menuitem', { name: /^Ouvido/ }).click()
   await page
     .getByRole('dialog', { name: 'Registrar escuta' })
     .getByRole('button', { name: 'Salvar escuta' })
     .click()
   await expect(
-    situacao.getByRole('button', { name: 'Ouvido' }),
-  ).toHaveAttribute('aria-pressed', 'true')
+    page.getByRole('button', { name: 'Situação de OK Computer: Ouvido' }),
+  ).toBeVisible()
   // A primeira escuta abre a crítica, que continua aberta ao recarregar.
   const voceECritica = page.getByRole('heading', { name: 'Você × crítica' })
   await expect(voceECritica).toBeVisible()

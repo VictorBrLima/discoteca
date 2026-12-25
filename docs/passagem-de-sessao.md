@@ -22,7 +22,7 @@ O #87 traz o Modo da jornada em segunda coluna, na aba Jornada ([0050](decisoes/
 Correções da [crítica de design](https://claude.ai/artifact/AzGwp1KpzmkZsZFr1CwMnW) (27 achados), em três PRs, na ordem que o usuário escolheu:
 
 1. **O ritual** (F1, F5 e F6): próximo disco depois da escuta, prêmios trancados na Carreira e discos já conhecidos ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)). Espera o "junte ao qa".
-2. **A organização** (F2, F3 e F4): cabeçalho no celular, Álbum sem repetição e a ordem da aba Jornada. O usuário escolhe por imagens antes.
+2. **A organização** (F2, F3 e F4): cabeçalho no celular, Álbum sem repetição e a ordem da aba Jornada ([0052](decisoes/0052-artista-album-e-jornada-sem-repeticao.md)).
 3. **O restante** (F7 a F27).
 
 ### Issues

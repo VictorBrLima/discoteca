@@ -170,19 +170,3 @@ export function agruparSulcos(
     return ouvidos * 2 > grupo.length ? 'ouvido' : 'falta'
   })
 }
-
-/**
- * Os estados para os sulcos na página de um disco: o aceso é o disco da
- * página. Fora do modo, fica o da vez.
- */
-export function estadosComDisco(
-  j: Pick<ProgressoDaJornada<DiscoDaDiscografia>, 'contados' | 'estados'>,
-  albumId: string,
-): EstadoNaJornada[] {
-  const lugar = j.contados.findIndex((d) => d.id === albumId)
-  if (lugar < 0) return [...j.estados]
-  return j.estados.map((estado, i) => {
-    if (i === lugar) return 'atual'
-    return estado === 'atual' ? 'falta' : estado
-  })
-}

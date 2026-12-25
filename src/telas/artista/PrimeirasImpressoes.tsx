@@ -5,6 +5,8 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
+import { normalizar } from '../../dominio/texto'
+import { useDiscografia } from './useDiscografia'
 
 /**
  * Sem dados ou com o ListenBrainz fora, o bloco não aparece nem avisa. Espera
@@ -20,6 +22,16 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
     queryKey: ['album-mais-ouvido', mbid],
     queryFn: ({ signal }) => listenbrainz.albumMaisOuvido(mbid, { signal }),
   })
+  // O ListenBrainz só diz o nome do disco da faixa: o endereço vem daqui.
+  const discos = useDiscografia(mbid).data?.discos ?? []
+  const enderecoDoDisco = (titulo: string) => {
+    const iguais = discos.filter(
+      (d) => normalizar(d.titulo) === normalizar(titulo),
+    )
+    // Um single pode ter o nome do álbum e sair antes dele.
+    const disco = iguais.find((d) => d.tipo === 'estudio') ?? iguais[0]
+    return disco && `/album/${disco.id}`
+  }
   if (consultaDasFaixas.isPending || consultaDoAlbum.isPending) return null
 
   const faixas = consultaDasFaixas.data?.dado ?? []
@@ -60,9 +72,10 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
                       {faixa.titulo}
                     </span>{' '}
                     {faixa.disco && (
-                      <span className="block text-sm break-words text-tinta-suave">
-                        {faixa.disco}
-                      </span>
+                      <NomeDoDisco
+                        titulo={faixa.disco}
+                        endereco={enderecoDoDisco(faixa.disco)}
+                      />
                     )}
                   </span>
                 </li>
@@ -101,5 +114,26 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
         )}
       </div>
     </section>
+  )
+}
+
+/** O disco da faixa, com o link quando ele está na discografia. */
+function NomeDoDisco({
+  titulo,
+  endereco,
+}: {
+  titulo: string
+  endereco: string | undefined
+}) {
+  const classes = 'text-sm break-words text-tinta-suave'
+  return endereco ? (
+    <Link
+      to={endereco}
+      className={`relative inline-block underline decoration-contorno/60 decoration-1 underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 hover:decoration-destaque ${classes}`}
+    >
+      {titulo}
+    </Link>
+  ) : (
+    <span className={`block ${classes}`}>{titulo}</span>
   )
 }

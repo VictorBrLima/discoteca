@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
@@ -7,7 +7,7 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { FotoComoLP } from '../../componentes/FotoComoLP'
-import { IconeMais, IconeVisto } from '../../componentes/icones'
+import { IconeAbrir, IconeMais, IconeVisto } from '../../componentes/icones'
 import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { metaDoArtista } from '../../componentes/metaDoArtista'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
@@ -148,6 +148,13 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
   const jornada = useJornada(mbid)
   const registro = useRegistro()
   const nome = artista?.name
+  // No celular, só a Visão geral tem a faixa inteira (decisão 0052).
+  // As outras a têm curta, com um botão que a abre; aberta, segue assim de uma
+  // aba para outra.
+  const [estendida, setEstendida] = useState(false)
+  const podeEncolher = aba !== 'visao-geral'
+  const curta = podeEncolher && !estendida
+  const some = curta ? 'max-[760px]:hidden' : ''
 
   // A jornada segue a discografia de agora, em qualquer aba (decisão 0021).
   useEffect(() => {
@@ -164,14 +171,33 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
       }
     >
       <div
-        className={`conteudo grid items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'min-[1181px]:grid-rows-[auto_auto_auto_1fr] grid-cols-[320px_minmax(0,1fr)_260px] max-[1340px]:grid-cols-[320px_minmax(0,1fr)_240px] max-[1340px]:gap-x-8 max-[1180px]:grid-cols-[320px_minmax(0,1fr)]' : 'grid-cols-[320px_minmax(0,1fr)]'} max-[1000px]:grid-cols-[200px_minmax(0,1fr)] max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]`}
+        className={`relative conteudo grid items-start gap-x-12 gap-y-4 pt-4 ${jornada ? 'min-[1181px]:grid-rows-[auto_auto_auto_1fr] grid-cols-[320px_minmax(0,1fr)_260px] max-[1340px]:grid-cols-[320px_minmax(0,1fr)_240px] max-[1340px]:gap-x-8 max-[1180px]:grid-cols-[320px_minmax(0,1fr)]' : 'grid-cols-[320px_minmax(0,1fr)]'} max-[1000px]:grid-cols-[200px_minmax(0,1fr)] ${curta ? 'max-[760px]:grid-cols-[40px_48px_minmax(0,1fr)_40px] max-[760px]:items-center max-[760px]:gap-x-3 max-[760px]:gap-y-1 max-[340px]:grid-cols-[40px_minmax(0,1fr)_40px]' : 'max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[340px]:grid-cols-[80px_minmax(0,1fr)]'}`}
       >
-        <div className="col-span-full">
-          <Voltar />
+        <div
+          className={`col-span-full ${curta ? 'max-[760px]:col-span-1' : ''}`}
+        >
+          <Voltar soSetaNoCelular={curta} />
         </div>
+        {podeEncolher && (
+          // Fora da grade, no mesmo canto nas duas formas: o botão não foge do
+          // dedo nem perde o foco.
+          <button
+            type="button"
+            aria-expanded={estendida}
+            aria-label="Mais informações do artista"
+            onClick={() => setEstendida((e) => !e)}
+            className={`absolute right-4 inline-flex size-10 items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[761px]:hidden ${curta ? 'top-5 max-[340px]:top-4' : 'top-4 bg-superficie'}`}
+          >
+            <IconeAbrir
+              className={`size-5 transition-transform motion-reduce:transition-none ${estendida ? 'rotate-180' : ''}`}
+            />
+          </button>
+        )}
         {/* No computador, o LP vai do topo do nome à base das notas (decisão
             0049); no celular, o registro desce para uma linha própria. */}
-        <div className="row-span-2 max-[760px]:row-span-1">
+        <div
+          className={`row-span-2 max-[760px]:row-span-1 ${curta ? 'max-[340px]:hidden' : ''}`}
+        >
           <FotoComoLP
             nome={artista?.name ?? ''}
             foto={foto}
@@ -182,24 +208,31 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
           <h1
             id="artista-titulo"
             tabIndex={-1}
-            className={`tipo-display -mt-[0.03em] -ml-[0.03em] break-words outline-none ${artista ? '' : 'text-tinta-suave'}`}
+            className={`tipo-display -mt-[0.03em] -ml-[0.03em] break-words outline-none ${curta ? 'max-[760px]:m-0 max-[760px]:text-[2.1rem]' : ''} ${artista ? '' : 'text-tinta-suave'}`}
           >
             {artista?.name ?? 'Carregando…'}
           </h1>
           {descricao && (
-            <p className="mt-3 tipo-titulo text-tinta-suave">{descricao}</p>
+            <p className={`mt-3 tipo-titulo text-tinta-suave ${some}`}>
+              {descricao}
+            </p>
           )}
-          {meta && <p className="mt-3 text-tinta-suave">{meta}</p>}
+          {meta && <p className={`mt-3 text-tinta-suave ${some}`}>{meta}</p>}
           {estudio && estudio.length > 0 && (
-            <p className="mt-1 text-tinta-suave">{resumoDosDiscos(estudio)}</p>
+            <p className={`mt-1 text-tinta-suave ${some}`}>
+              {resumoDosDiscos(estudio)}
+            </p>
           )}
         </div>
-        {artista && <SeuRegistro mbid={mbid} nome={artista.name} />}
+        {artista && (
+          <SeuRegistro mbid={mbid} nome={artista.name} className={some} />
+        )}
         {jornada && (
           <SuaJornada
             mbid={mbid}
             jornada={jornada}
             comSpotify={aba !== 'jornada'}
+            className={some}
           />
         )}
         <div
@@ -216,7 +249,15 @@ function CabecalhoDoArtista({ mbid, artista, aba }: PropsDoCabecalho) {
  * As notas (história 16), Seguir (Fase 6) e o Quero conhecer do artista
  * (história 72, decisão 0043), no cabeçalho.
  */
-function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
+function SeuRegistro({
+  mbid,
+  nome,
+  className,
+}: {
+  mbid: string
+  nome: string
+  className: string
+}) {
   const doUsuario = useRegistroDoArtista(mbid)
   const registro = useRegistro()
   const avisar = useAvisar()
@@ -246,7 +287,9 @@ function SeuRegistro({ mbid, nome }: { mbid: string; nome: string }) {
   }
 
   return (
-    <div className="col-start-2 mt-1 flex flex-wrap items-stretch gap-3 min-[1001px]:self-end max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0">
+    <div
+      className={`col-start-2 mt-1 flex flex-wrap items-stretch gap-3 min-[1001px]:self-end max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:mt-0 ${className}`}
+    >
       <NotasDoArtista registro={doUsuario} />
       <div
         // Os dois botões têm a mesma largura e, juntos, a altura das notas.

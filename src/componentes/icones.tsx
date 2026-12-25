@@ -236,3 +236,11 @@ export function IconeBaixar({ className }: { className?: string }) {
     </Icone>
   )
 }
+
+export function IconeReticencias({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path strokeWidth="3" d="M5 12h.01M12 12h.01M19 12h.01" />
+    </Icone>
+  )
+}

@@ -18,10 +18,12 @@ const TEXTO =
 export function SuaEscuta({
   nota,
   jaOuviu,
+  ouvindo,
   aoRegistrar,
 }: {
   nota: EntradaDaNota
   jaOuviu: boolean
+  ouvindo: boolean
   aoRegistrar: () => void
 }) {
   const id = useId()
@@ -38,8 +40,9 @@ export function SuaEscuta({
       <button
         type="button"
         onClick={aoRegistrar}
-        // Depois da primeira escuta, o amarelo é do próximo disco.
-        className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-semibold transition-colors max-[480px]:w-full max-[480px]:justify-center ${jaOuviu ? 'border border-contorno hover:border-tinta hover:bg-superficie' : 'bg-primario text-primario-tinta hover:bg-primario-hover'}`}
+        // Um amarelo por vez (decisão 0052): antes de ouvir, o do Spotify;
+        // ouvindo, este; depois, o do próximo disco.
+        className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-semibold transition-colors max-[480px]:w-full max-[480px]:justify-center ${ouvindo ? 'bg-primario text-primario-tinta hover:bg-primario-hover' : 'border border-contorno hover:border-tinta hover:bg-superficie'}`}
       >
         {jaOuviu ? <IconeNovamente /> : <IconeMais />}
         {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}

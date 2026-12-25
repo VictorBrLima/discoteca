@@ -31,6 +31,8 @@ interface Props {
   curtoNoCelular?: boolean
   /** Na página do álbum: a edição do endereço (`?edicao=`), se houver. */
   noAlbum?: { pedida: string | null }
+  /** Só contorno, quando o amarelo da tela é de outra ação. */
+  secundario?: boolean
   /** Lugar do botão na grade de quem o usa. */
   className?: string
 }
@@ -43,6 +45,7 @@ export function OuvirNoSpotify({
   seguinte,
   curtoNoCelular = false,
   noAlbum,
+  secundario = false,
   className = '',
 }: Props) {
   const resto = curtoNoCelular ? 'max-[760px]:hidden' : ''
@@ -101,7 +104,7 @@ export function OuvirNoSpotify({
       target="_blank"
       rel="noreferrer"
       aria-label={`Ouvir no Spotify: ${disco.titulo}`}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primario ${folga} font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md ${secundario ? 'border border-contorno text-tinta hover:border-tinta hover:bg-superficie' : 'bg-primario text-primario-tinta hover:bg-primario-hover'} ${folga} font-semibold no-underline transition-colors ${className}`}
     >
       <IconeTocar className="size-[18px]" />
       <span>

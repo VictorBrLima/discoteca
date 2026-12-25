@@ -8,7 +8,7 @@ import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
 import { ComPontos } from '../../componentes/ComPontos'
-import { IconeCoracao } from '../../componentes/icones'
+import { IconeCoracao, IconeReticencias } from '../../componentes/icones'
 import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
@@ -138,6 +138,18 @@ function CabecalhoDoAlbum({
   }
   const ano = anoDe(disco?.data)
   const { lido } = useEdicaoDoAlbum({ id, data: disco?.data }, pedida)
+  // No celular, a edição e o link ficam atrás do "···" (decisão 0052). Já
+  // vêm abertos quando importam: outra edição na tela, ou nenhum link.
+  const [mostrar, setMostrar] = useState<boolean>()
+  const mostrarEdicao = mostrar === true
+  // Aberto uma vez, só o usuário fecha: guardar um link ou voltar à original
+  // não pode tirar o campo de baixo do dedo dele.
+  if (
+    mostrar === undefined &&
+    lido &&
+    (lido.exibida !== lido.original || !lido.escolha)
+  )
+    setMostrar(true)
 
   return (
     <section
@@ -151,7 +163,7 @@ function CabecalhoDoAlbum({
       <div
         className={`conteudo grid grid-rows-[auto_auto_1fr] items-start gap-x-12 gap-y-5 pt-4 pb-9 ${jornada ? 'grid-cols-[300px_minmax(0,1fr)_260px]' : 'grid-cols-[300px_minmax(0,1fr)]'} max-[1180px]:grid-cols-[240px_minmax(0,1fr)] max-[760px]:grid-rows-none max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:pb-6 max-[340px]:grid-cols-[96px_minmax(0,1fr)]`}
       >
-        <div className="min-w-0 max-[760px]:col-span-full">
+        <div className="min-w-0 max-[760px]:col-span-full max-[760px]:flex max-[760px]:items-center max-[760px]:justify-between max-[760px]:gap-3">
           <Voltar
             acima={
               album
@@ -162,6 +174,18 @@ function CabecalhoDoAlbum({
                 : null
             }
           />
+          {lido && (
+            <button
+              type="button"
+              aria-expanded={mostrarEdicao}
+              aria-controls="album-edicao album-link"
+              aria-label="Edição e link do Spotify"
+              onClick={() => setMostrar(!mostrarEdicao)}
+              className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[761px]:hidden ${mostrarEdicao ? 'bg-superficie' : ''}`}
+            >
+              <IconeReticencias />
+            </button>
+          )}
         </div>
         <div className="col-start-1 row-span-2 row-start-2 max-[760px]:row-span-1">
           {album && (
@@ -220,7 +244,11 @@ function CabecalhoDoAlbum({
           />
         )}
         {album && disco && (
-          <EdicaoEOuvir disco={disco} retrato={retratoDoAlbum(id, album)} />
+          <EdicaoEOuvir
+            disco={disco}
+            retrato={retratoDoAlbum(id, album)}
+            mostrarEdicao={mostrarEdicao}
+          />
         )}
         {jornada && <JornadaDoAlbum jornada={jornada} albumId={id} />}
       </div>
@@ -283,10 +311,17 @@ function MarcasDoAlbum({
 function EdicaoEOuvir({
   disco,
   retrato,
+  mostrarEdicao,
 }: {
   disco: { id: string; titulo: string; data?: string | null }
   retrato: RetratoDeAlbum
+  /** No celular; em telas maiores, a edição está sempre à mostra. */
+  mostrarEdicao: boolean
 }) {
+  const noCelular = mostrarEdicao ? '' : 'max-[760px]:hidden'
+  // Um amarelo por vez (decisão 0052): ouvindo, o de Registrar escuta;
+  // depois, o do próximo disco.
+  const situacao = useRegistroDosDiscos([disco.id])?.get(disco.id)?.situacao
   const [parametros, mudarParametros] = useSearchParams()
   const pedida = parametros.get('edicao')
   const { consulta, lido } = useEdicaoDoAlbum(disco, pedida)
@@ -319,33 +354,38 @@ function EdicaoEOuvir({
     <div className="col-start-2 row-start-3 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:row-start-auto">
       <div className="flex flex-wrap items-center gap-3">
         {!consulta.error && (
-          <EdicaoExibida
-            seletor={lido?.seletor}
-            original={lido?.original}
-            exibida={exibida}
-            semLink={lido?.semLink}
-            aoEscolher={(opcao) => void escolher(opcao)}
-          />
+          <div id="album-edicao" className={`contents ${noCelular}`}>
+            <EdicaoExibida
+              seletor={lido?.seletor}
+              original={lido?.original}
+              exibida={exibida}
+              semLink={lido?.semLink}
+              aoEscolher={(opcao) => void escolher(opcao)}
+            />
+          </div>
         )}
         <OuvirNoSpotify
           disco={disco}
           noAlbum={{ pedida }}
+          secundario={situacao === 'ouvindo' || situacao === 'ouvido'}
           className="max-[760px]:w-full"
         />
       </div>
       {exibida && (
-        <LinkDoSpotify
-          // Outra edição, outro link: o campo aberto fecha.
-          key={exibida.edicao.id}
-          titulo={disco.titulo}
-          edicao={{
-            albumId: disco.id,
-            edicaoId: exibida.edicao.id,
-            equivalentes: exibida.equivalentes,
-          }}
-          temLink={Boolean(lido.escolha)}
-          colado={Boolean(lido.colado)}
-        />
+        <div id="album-link" className={noCelular}>
+          <LinkDoSpotify
+            // Outra edição, outro link: o campo aberto fecha.
+            key={exibida.edicao.id}
+            titulo={disco.titulo}
+            edicao={{
+              albumId: disco.id,
+              edicaoId: exibida.edicao.id,
+              equivalentes: exibida.equivalentes,
+            }}
+            temLink={Boolean(lido.escolha)}
+            colado={Boolean(lido.colado)}
+          />
+        </div>
       )}
     </div>
   )

@@ -18,17 +18,19 @@ export function SuaJornada({
   mbid,
   jornada,
   comSpotify,
+  className,
 }: {
   mbid: string
   jornada: JornadaLida
   comSpotify: boolean
+  className: string
 }) {
   const { proximo, seguinte, estados } = jornada
   return (
     <ColunaDaJornada
       estados={estados}
       // O fio termina na base do LP, e o que passar dela fica na linha que sobra.
-      className="min-[1181px]:row-end-5 min-[1181px]:mb-4"
+      className={`min-[1181px]:row-end-5 min-[1181px]:mb-4 ${className}`}
       rotulo={rotuloDosSulcos(jornada)}
       acao={
         proximo &&
