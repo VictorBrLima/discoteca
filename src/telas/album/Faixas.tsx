@@ -12,7 +12,10 @@ import {
 } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
-import { AnotacaoDaFaixa } from '../../componentes/AnotacaoDaFaixa'
+import {
+  AnotacaoDaFaixa,
+  AnotacaoSobOTitulo,
+} from '../../componentes/AnotacaoDaFaixa'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
@@ -220,6 +223,19 @@ function ListaDeFaixas({
             <ol aria-labelledby={discos.length > 1 ? id : rotuladaPor}>
               {disco.faixas.map((faixa) => {
                 const aqui = faixa.faixaId === idDaDestacada
+                const daFaixa = {
+                  faixa: paraGuardar(disco.disco, faixa),
+                  listas,
+                  itens: nasListas.get(faixa.faixaId) ?? [],
+                }
+                const daAnotacao = {
+                  ...daFaixa,
+                  onde:
+                    discos.length > 1
+                      ? `Disco ${disco.disco}, faixa ${faixa.numero}`
+                      : `Faixa ${faixa.numero}`,
+                  guardadas: anotadas.get(faixa.faixaId) ?? [],
+                }
                 return (
                   <LinhaDaFaixa
                     key={faixa.faixaId}
@@ -229,30 +245,16 @@ function ListaDeFaixas({
                     grande={grande}
                     favorita={favoritas.has(faixa.faixaId)}
                     aoAlternar={() =>
-                      void alternar(
-                        paraGuardar(disco.disco, faixa),
-                        favoritas.get(faixa.faixaId),
-                      )
+                      void alternar(daFaixa.faixa, favoritas.get(faixa.faixaId))
+                    }
+                    sobOTitulo={
+                      !grande && <AnotacaoSobOTitulo {...daAnotacao} />
                     }
                   >
                     {grande ? (
-                      <AnotacaoDaFaixa
-                        faixa={paraGuardar(disco.disco, faixa)}
-                        onde={
-                          discos.length > 1
-                            ? `Disco ${disco.disco}, faixa ${faixa.numero}`
-                            : `Faixa ${faixa.numero}`
-                        }
-                        guardadas={anotadas.get(faixa.faixaId) ?? []}
-                        listas={listas}
-                        itens={nasListas.get(faixa.faixaId) ?? []}
-                      />
+                      <AnotacaoDaFaixa {...daAnotacao} />
                     ) : (
-                      <MenuDeListas
-                        faixa={paraGuardar(disco.disco, faixa)}
-                        listas={listas}
-                        itens={nasListas.get(faixa.faixaId) ?? []}
-                      />
+                      <MenuDeListas {...daFaixa} />
                     )}
                   </LinhaDaFaixa>
                 )
@@ -284,6 +286,7 @@ function LinhaDaFaixa({
   grande,
   favorita,
   aoAlternar,
+  sobOTitulo,
   children,
 }: {
   ref?: Ref<HTMLLIElement>
@@ -292,6 +295,8 @@ function LinhaDaFaixa({
   grande: boolean
   favorita: boolean
   aoAlternar: () => void
+  /** No Álbum, a nota e a anotação guardadas. */
+  sobOTitulo: ReactNode
   /** O + das listas ou a anotação. */
   children: ReactNode
 }) {
@@ -304,11 +309,14 @@ function LinhaDaFaixa({
       <span className="text-sm text-tinta-suave tabular-nums">
         {faixa.numero}
       </span>{' '}
-      <span
-        className={`py-2 leading-snug break-words ${grande ? 'text-xl max-[340px]:text-lg' : ''}`}
-      >
-        {faixa.titulo}
-      </span>{' '}
+      <div className="min-w-0">
+        <span
+          className={`block py-2 leading-snug break-words ${grande ? 'text-xl max-[340px]:text-lg' : ''}`}
+        >
+          {faixa.titulo}
+        </span>
+        {sobOTitulo}
+      </div>{' '}
       <span className="text-sm text-tinta-suave tabular-nums">
         {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
       </span>

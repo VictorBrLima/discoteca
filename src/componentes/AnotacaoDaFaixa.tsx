@@ -1,9 +1,10 @@
-// A nota e a anotação de uma faixa em Ouvindo agora (decisão 0047): o botão da
-// linha (lápis; com nota, a estrela e o número) e a janela que ele abre, ao
+// A nota e a anotação de uma faixa (decisão 0047): o botão da linha em Ouvindo
+// agora (lápis; com nota, a estrela e o número), o resumo no Álbum e a janela que ele abre, ao
 // lado da lista no computador e no pé da tela no celular. As listas, que
 // salvam no toque, ficam embaixo, fora do que o Salvar guarda.
 
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -48,16 +49,36 @@ interface Props {
   itens: readonly ItemDeLista[]
 }
 
-export function AnotacaoDaFaixa(props: Props) {
-  const [aberta, setAberta] = useState(false)
-  const botao = useRef<HTMLButtonElement>(null)
-  const { titulo } = props.faixa.retrato
-  const [guardada] = props.guardadas
-  const estado = guardada
+const estadoDe = (guardada: Anotacao | undefined) =>
+  guardada
     ? [textoDasEstrelas(guardada.nota), guardada.texto && 'com anotação']
         .filter(Boolean)
         .join(', ')
     : 'vazias'
+
+function NotaCurta({ nota }: { nota: number }) {
+  return (
+    <span className="inline-flex flex-none items-center gap-1 font-semibold text-tinta">
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+        className="size-4 fill-estrela stroke-estrela-contorno"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      >
+        <path d={CAMINHO_DA_ESTRELA} />
+      </svg>
+      {textoDaNota(nota)}
+    </span>
+  )
+}
+
+/** O botão no fim da linha, em Ouvindo agora. */
+export function AnotacaoDaFaixa(props: Props) {
+  const [aberta, setAberta] = useState(false)
+  const botao = useRef<HTMLButtonElement>(null)
+  const [guardada] = props.guardadas
 
   return (
     <>
@@ -65,24 +86,12 @@ export function AnotacaoDaFaixa(props: Props) {
         ref={botao}
         type="button"
         aria-haspopup="dialog"
-        aria-label={`Nota e anotação de ${titulo}: ${estado}`}
+        aria-label={`Nota e anotação de ${props.faixa.retrato.titulo}: ${estadoDe(guardada)}`}
         onClick={() => setAberta(true)}
-        className={`inline-flex h-11 w-14 items-center justify-center gap-1 rounded-md font-semibold -outline-offset-4 transition-colors hover:bg-superficie-elevada max-[340px]:w-12 ${guardada ? '' : 'text-tinta-suave hover:text-tinta'}`}
+        className={`inline-flex h-11 w-14 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada max-[340px]:w-12 ${guardada ? '' : 'text-tinta-suave hover:text-tinta'}`}
       >
         {guardada?.nota !== undefined ? (
-          <>
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-              className="size-4 fill-estrela stroke-estrela-contorno"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            >
-              <path d={CAMINHO_DA_ESTRELA} />
-            </svg>
-            {textoDaNota(guardada.nota)}
-          </>
+          <NotaCurta nota={guardada.nota} />
         ) : (
           <IconeEditar
             className={`size-[18px] ${guardada ? 'text-destaque' : ''}`}
@@ -93,6 +102,51 @@ export function AnotacaoDaFaixa(props: Props) {
         <Janela {...props} gatilho={botao} aoFechar={() => setAberta(false)} />
       )}
     </>
+  )
+}
+
+/**
+ * No Álbum, embaixo do título: a nota e o começo do texto, só nas faixas que
+ * os têm. O toque abre a mesma janela.
+ */
+export function AnotacaoSobOTitulo(props: Props) {
+  const [aberta, setAberta] = useState(false)
+  const lugar = useRef<HTMLDivElement>(null)
+  const botao = useRef<HTMLButtonElement>(null)
+  const [guardada] = props.guardadas
+  const tem = guardada !== undefined
+  const tinha = useRef(tem)
+
+  // Apagada, o botão some: o foco vai ao ♥ da mesma faixa.
+  useEffect(() => {
+    if (aberta) return
+    if (tinha.current && !tem && document.activeElement === document.body)
+      lugar.current?.closest('li')?.querySelector('button')?.focus()
+    tinha.current = tem
+  }, [tem, aberta])
+
+  return (
+    <div ref={lugar}>
+      {guardada && (
+        <button
+          ref={botao}
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`Nota e anotação de ${props.faixa.retrato.titulo}: ${estadoDe(guardada)}`}
+          onClick={() => setAberta(true)}
+          // O alvo de 44px sobe por cima do título, que não é clicável.
+          className="relative -mt-1 flex min-h-8 max-w-full items-center gap-2 rounded-sm pb-1.5 text-left text-sm text-tinta-suave transition-colors after:absolute after:inset-x-0 after:-top-3 after:bottom-0 hover:text-tinta"
+        >
+          {guardada.nota !== undefined && <NotaCurta nota={guardada.nota} />}
+          {guardada.texto && (
+            <span className="min-w-0 truncate">{guardada.texto}</span>
+          )}
+        </button>
+      )}
+      {aberta && (
+        <Janela {...props} gatilho={botao} aoFechar={() => setAberta(false)} />
+      )}
+    </div>
   )
 }
 

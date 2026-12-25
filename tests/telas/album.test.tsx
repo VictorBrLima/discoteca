@@ -1652,6 +1652,35 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     ])
   })
 
+  it('no Álbum, a nota e o texto aparecem embaixo do título e se editam ali', async () => {
+    await registro.anotarFaixa(
+      {
+        gravacaoId: 'outra-gravacao',
+        albumId: OK_COMPUTER,
+        edicaoId: 'outra-edicao',
+        retrato: { titulo: 'Lucky', posicao: '1.11', album: RETRATO },
+      },
+      { nota: 4.5, texto: 'A guitarra.' },
+    )
+    const usuario = abrirApp(`#/album/${OK_COMPUTER}`)
+    const resumo = await botaoDe('Lucky', '4,5 de 5 estrelas, com anotação')
+    expect(resumo).toHaveTextContent('4,5A guitarra.')
+    expect(
+      screen.getAllByRole('button', { name: /^Nota e anotação de/ }),
+    ).toHaveLength(1)
+    await usuario.click(resumo)
+    await usuario.click(
+      (await janela()).getByRole('button', { name: 'Apagar' }),
+    )
+    await waitFor(() => expect(resumo).not.toBeInTheDocument())
+    expect(await banco.anotacoes.count()).toBe(0)
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Favoritar Lucky' }),
+      ).toHaveFocus(),
+    )
+  })
+
   it('as listas ficam dentro da janela e salvam no toque', async () => {
     const { lista } = await registro.criarLista('Viagem')
     const usuario = abrirApp(OUVINDO)

@@ -11,10 +11,9 @@ Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histó
 
 ### PRs para o `qa`
 
-Os PRs #80 a #83 já estão no `qa` (commit cfcde81). Esperam o "junte ao qa" do usuário:
+Os PRs #80 a #84 já estão no `qa` (o #84: menor nota de 0,5 ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)) e os cabeçalhos e termos de Artista e Álbum ([0046](decisoes/0046-cabecalhos-e-termos-do-mockup.md))).
 
-- **#84:** menor nota de 0,5 ([0045](decisoes/0045-nota-minima-de-meia-estrela.md)) e os cabeçalhos e termos de Artista e Álbum ([0046](decisoes/0046-cabecalhos-e-termos-do-mockup.md)).
-- **Nota e anotação por faixa** em Ouvindo agora ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)), que sai depois do #84.
+Espera o "junte ao qa" do usuário: **nota e anotação por faixa**, em Ouvindo agora e no Álbum ([0047](decisoes/0047-nota-e-anotacao-da-faixa.md)), no branch `claude/project-thread-yvj69w`.
 
 ### Issues
 
@@ -44,7 +43,7 @@ Os PRs #80 a #83 já estão no `qa` (commit cfcde81). Esperam o "junte ao qa" do
 
 ## O que falta
 
-1. **Juntar ao `qa`** os PRs acima, quando o usuário pedir.
+1. **Juntar ao `qa`** o PR acima, quando o usuário pedir.
 2. **O teste no QA com o Spotify real:** quantas Curtidas ficaram de fora, e se as de coletânea caíram no disco certo.
 3. **Conferir a descrição do artista em português:** a consulta ao Wikidata ainda não foi testada contra o serviço real, que a nuvem não acessa.
 4. **Promover `qa → main`** só quando o usuário pedir, juntando tudo num PR só ("Closes #77").
