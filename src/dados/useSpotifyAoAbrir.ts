@@ -1,6 +1,7 @@
 // Com o Spotify conectado, leva à conta de lá o que mudou na Discoteca
 // (Fase 10, decisão 0039): ao abrir o app e alguns segundos depois de cada
-// mudança nas faixas ♥ ou nas listas, deste aparelho ou de outro.
+// mudança nas faixas ♥ ou nas listas, deste aparelho ou de outro, e a cada
+// 15 minutos com o app aberto.
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useRef } from 'react'
@@ -15,6 +16,11 @@ import {
 
 /** Espera as mudanças pararem: marcar várias faixas seguidas vira uma rodada. */
 const ESPERA_MS = 3000
+/**
+ * Com o app aberto, uma rodada a cada 15 minutos: repete o que falhou (sem
+ * rede, MusicBrainz ou Spotify fora) sem esperar outra mudança.
+ */
+const A_CADA_MS = 15 * 60 * 1000
 
 /** O banco, o MusicBrainz e a API; null sem o Spotify conectado. */
 export function useDependenciasDoSpotify(): DependenciasDoSpotify | null {
@@ -35,19 +41,22 @@ export function useSpotifyAoAbrir(): void {
 
   // O que, mudando, pede uma rodada. Fica de fora o que a própria rodada grava.
   const marca = useLiveQuery(async () => {
-    const [favoritas, listas, itens, playlists, curtidas] = await Promise.all([
-      banco.favoritas.toCollection().primaryKeys(),
-      banco.listas.toArray(),
-      banco.itensLista.toCollection().primaryKeys(),
-      banco.configuracoes.get('playlistsDoSpotify'),
-      banco.configuracoes.get('spotifyCurtidas'),
-    ])
+    const [favoritas, listas, itens, playlists, curtidas, todas] =
+      await Promise.all([
+        banco.favoritas.toCollection().primaryKeys(),
+        banco.listas.toArray(),
+        banco.itensLista.toCollection().primaryKeys(),
+        banco.configuracoes.get('playlistsDoSpotify'),
+        banco.configuracoes.get('spotifyCurtidas'),
+        banco.configuracoes.get('spotifyTodasAsListas'),
+      ])
     return JSON.stringify([
       favoritas.sort(),
       listas.map((l) => `${l.id}:${l.nome}`).sort(),
       itens.sort(),
       playlists?.valor ?? null,
       (curtidas?.valor as { ligado?: boolean } | undefined)?.ligado ?? false,
+      todas?.valor ?? null,
     ])
   }, [banco])
 
@@ -73,6 +82,10 @@ export function useSpotifyAoAbrir(): void {
         })
     }
     const espera = setTimeout(() => void rodar(), ESPERA_MS)
-    return () => clearTimeout(espera)
+    const repetir = setInterval(() => void rodar(), A_CADA_MS)
+    return () => {
+      clearTimeout(espera)
+      clearInterval(repetir)
+    }
   }, [deps, marca])
 }

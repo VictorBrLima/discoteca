@@ -11,6 +11,7 @@ O botão "Ouvir no Spotify" abre o disco certo, mas o que a pessoa guarda na Dis
 - **Conectar:** em Configurações › Spotify, a pessoa conecta a conta dela, com o login do próprio Spotify (Authorization Code com PKCE, no navegador). A conexão é deste aparelho e pode ser desfeita a qualquer momento.
 - **Favoritas nas Curtidas:** ligada a opção, cada faixa marcada como favorita vai para as Músicas Curtidas, e sai de lá quando perde o ♥, a não ser que já estivesse curtida antes da Discoteca. A primeira vez leva todas as que já existem.
 - **Listas como playlists:** na tela de uma lista, "Levar ao Spotify" cria uma playlist privada com as faixas na ordem da lista. Daí em diante, renomear, pôr ou tirar faixas muda a playlist sozinho. "Desligar do Spotify" para as mudanças e deixa a playlist lá.
+- **Todas as listas de uma vez:** em Configurações, "Levar todas as listas como playlists" leva cada lista com faixas, e as novas também, sem precisar tocar em cada uma. Uma lista desligada à mão, ou cuja playlist foi apagada no Spotify, fica de fora até ser levada de novo pela página dela.
 - **Só num sentido:** da Discoteca para o Spotify. Nada volta, e a Discoteca nunca apaga uma playlist.
 
 ## Entregas
@@ -20,7 +21,7 @@ O botão "Ouvir no Spotify" abre o disco certo, mas o que a pessoa guarda na Dis
 | F10-1 Conexão | Client ID no build (`SPOTIFY_CLIENT_ID`), login com PKCE, volta ao app sem confundir com o login da conta, tokens por ambiente, renovação, desconectar |
 | F10-2 Achar as faixas | A faixa do Spotify de cada gravação: pelo disco do botão "Ouvir no Spotify" da edição guardada (posição e título) e, sem ele, pelo ISRC do MusicBrainz; cache no banco (`faixasSpotify`) |
 | F10-3 Curtidas | A opção em Configurações, o envio das existentes, a sincronização a cada mudança e ao abrir o app |
-| F10-4 Playlists | Levar a lista, a atualização automática, desligar |
+| F10-4 Playlists | Levar a lista, a atualização automática, desligar, a opção de levar todas as listas |
 
 ## Histórias de usuário
 
@@ -31,6 +32,7 @@ O botão "Ouvir no Spotify" abre o disco certo, mas o que a pessoa guarda na Dis
 5. Numa lista, toco em "Levar ao Spotify": aparece uma playlist privada com o mesmo nome e as mesmas faixas, e o botão vira "Abrir no Spotify".
 6. Ponho uma faixa na lista e renomeio a lista; a playlist muda junto.
 7. Apago a lista na Discoteca: a playlist continua no Spotify, sem mais mudanças.
+8. Ligo "Levar todas as listas como playlists": as listas com faixas viram playlists; crio uma lista nova, ponho uma faixa, e alguns segundos depois ela também está no Spotify. Desligo uma delas na página dela, e ela não volta.
 8. Desconecto: nada muda no Spotify, e a Discoteca para de mexer lá.
 
 ## Regras

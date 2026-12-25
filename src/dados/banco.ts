@@ -170,6 +170,8 @@ export interface Configuracao {
     | 'playlistsDoSpotify'
     | 'spotifyCurtidas'
     | 'spotifyListas'
+    // A opção de levar todas as listas, menos as desligadas à mão.
+    | 'spotifyTodasAsListas'
   valor: unknown
 }
 

@@ -74,6 +74,7 @@ export const DO_NAVEGADOR: readonly string[] = [
   // às listas, não: playlistsDoSpotify vai com a pessoa).
   'spotifyCurtidas',
   'spotifyListas',
+  'spotifyTodasAsListas',
 ]
 
 /**

@@ -148,6 +148,36 @@ describe('Configurações › Spotify', () => {
     ).toBeInTheDocument()
     expect(lerTokens(config)).toBeNull()
   })
+
+  it('conectado, leva todas as listas como playlists', async () => {
+    conectar()
+    await banco.listas.add({
+      id: 'l1',
+      nome: 'Para a estrada',
+      criadoEm: AGORA,
+      alteradoEm: AGORA,
+    })
+    await banco.itensLista.add({
+      ...faixa,
+      id: 'i1',
+      listaId: 'l1',
+      criadoEm: AGORA,
+    })
+    const usuario = abrirApp('#/configuracoes')
+    await usuario.click(
+      await screen.findByRole('checkbox', {
+        name: 'Levar todas as listas como playlists',
+      }),
+    )
+    expect(
+      await screen.findByText('As listas estão no Spotify.'),
+    ).toBeInTheDocument()
+    expect(api.criarPlaylist).toHaveBeenCalledWith(
+      'Para a estrada',
+      expect.anything(),
+    )
+    expect(api.trocarFaixas).toHaveBeenCalledWith(expect.any(String), [URI])
+  })
 })
 
 describe('Lista › Levar ao Spotify', () => {
