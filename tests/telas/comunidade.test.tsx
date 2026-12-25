@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
 import type { ListaPublica, ResenhaPublica } from '../../src/conta/comunidade'
@@ -16,6 +17,7 @@ import { criarRegistro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
 import { ANA, contaFalsa } from './contaFalsa'
+import { servidor } from '../msw/servidor'
 import { irPara } from '../endereco'
 
 const BIA = { id: 'conta-bia', arroba: 'bia', nome: 'Bia Lima' }
@@ -240,29 +242,141 @@ describe('Publicação aberta e denúncia (Fase 9)', () => {
   })
 })
 
-describe('Publicar uma lista (Fase 9)', () => {
-  it('com @ escolhido, publica e tira num toque', async () => {
+describe('Quem vê o que publico (decisão 0065)', () => {
+  const registroDaAna = () => criarRegistro(banco, { persistir: undefined })
+
+  it('publica para todos, fecha para quem segue e tira', async () => {
     comunidade.perfis.push({ id: ANA.id, arroba: 'ana' })
-    const registro = criarRegistro(banco, { persistir: undefined })
-    const { lista } = await registro.criarLista('Domingo', listaDoCaio.itens[0])
+    const { lista } = await registroDaAna().criarLista(
+      'Domingo',
+      listaDoCaio.itens[0],
+    )
     const usuario = comConta(`/listas/${lista.id}`)
-    const botao = await screen.findByRole('button', {
-      name: 'Publicar a lista Domingo na comunidade',
-    })
-    await usuario.click(botao)
+    const escolher = async (botao: string, opcao: RegExp) => {
+      await usuario.click(await screen.findByRole('button', { name: botao }))
+      const painel = screen.getByRole('dialog', {
+        name: 'Quem vê a lista Domingo',
+      })
+      await usuario.click(within(painel).getByRole('button', { name: opcao }))
+    }
+    await escolher('Publicar a lista Domingo', /^Todos/)
     expect(
       await screen.findByText('Publicada na comunidade.'),
     ).toBeInTheDocument()
     expect(comunidade.minhas).toEqual([
-      expect.objectContaining({ tipo: 'lista', origemId: lista.id }),
+      expect.objectContaining({ origemId: lista.id, quemVe: 'todos' }),
     ])
-    await usuario.click(
-      await screen.findByRole('button', {
-        name: 'Publicar a lista Domingo na comunidade',
-        pressed: true,
-      }),
-    )
+    await escolher('Todos: quem vê a lista Domingo', /^Quem você segue/)
+    expect(
+      await screen.findByText('Publicada só para quem você segue.'),
+    ).toBeInTheDocument()
+    expect(comunidade.minhas).toEqual([
+      expect.objectContaining({ origemId: lista.id, quemVe: 'seguidos' }),
+    ])
+    await escolher('Quem você segue: quem vê a lista Domingo', /^Só você/)
     expect(await screen.findByText('Tirada da comunidade.')).toBeInTheDocument()
     expect(comunidade.minhas).toEqual([])
+  })
+
+  it('sem o SQL novo no servidor, não publica para todos no lugar', async () => {
+    comunidade.perfis.push({ id: ANA.id, arroba: 'ana' })
+    comunidade.servidorAntigo = true
+    const { lista } = await registroDaAna().criarListaDeDiscos(
+      'Da vida',
+      RETRATO,
+    )
+    const usuario = comConta(`/listas/${lista.id}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Publicar a lista Da vida' }),
+    )
+    await usuario.click(
+      screen.getByRole('button', { name: /^Quem você segue/ }),
+    )
+    expect(
+      await screen.findByText(/^O servidor ainda não sabe mostrar/),
+    ).toBeInTheDocument()
+    expect(comunidade.minhas).toEqual([])
+  })
+
+  it('os cinco discos começam só seus; mostrar pede o @', async () => {
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/artist/:mbid', () =>
+        HttpResponse.json({}, { status: 404 }),
+      ),
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json({ results: { bindings: [] } }),
+      ),
+    )
+    await registroDaAna().registrarEscuta(RETRATO, { data: '2026-12-01' })
+    await banco.configuracoes.put({
+      chave: 'vitrine',
+      valor: [RETRATO.albumId],
+    })
+    const usuario = comConta('/perfil')
+    expect(await screen.findByText('Agora só você vê.')).toBeInTheDocument()
+    await usuario.click(
+      screen.getByRole('button', {
+        name: 'Mostrar na comunidade os seus cinco discos',
+      }),
+    )
+    await usuario.click(screen.getByRole('button', { name: /^Todos/ }))
+    expect(await banco.configuracoes.get('vitrinePublica')).toBeUndefined()
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Guardar e mostrar' }),
+    )
+    expect(
+      await screen.findByRole('link', { name: 'sua página' }),
+    ).toBeInTheDocument()
+    expect((await banco.configuracoes.get('vitrinePublica'))?.valor).toBe(
+      'todos',
+    )
+    const botao = screen.getByRole('button', {
+      name: 'Todos: quem vê os seus cinco discos',
+    })
+    await waitFor(() => expect(botao).toHaveAttribute('aria-disabled', 'false'))
+    await usuario.click(botao)
+    await usuario.click(screen.getByRole('button', { name: /^Só você/ }))
+    expect(await screen.findByText('Agora só você vê.')).toBeInTheDocument()
+    // Fica guardado, e não apagado: um valor novo vence o de outro aparelho.
+    expect((await banco.configuracoes.get('vitrinePublica'))?.valor).toBe(
+      'ninguem',
+    )
+  })
+})
+
+describe('Discos na comunidade (decisão 0065)', () => {
+  it('a página da pessoa mostra os discos que ela escolheu mostrar', async () => {
+    comunidade.cincoDiscos.set(BIA.id, [RETRATO])
+    comConta('/pessoa/bia')
+    const discos = await screen.findByRole('region', {
+      name: 'Discos escolhidos',
+    })
+    expect(
+      within(discos).getByRole('link', { name: 'Clube da Esquina' }),
+    ).toHaveAttribute('href', '/album/g-clube')
+  })
+
+  it('sem escolher, a página não fala deles', async () => {
+    comConta('/pessoa/bia')
+    await screen.findByRole('heading', { name: 'Publicações' })
+    expect(screen.queryByText('Discos escolhidos')).toBeNull()
+  })
+
+  it('a lista de discos publicada mostra os discos na ordem', async () => {
+    comunidade.publicacoes.push({
+      ...listaDoCaio,
+      id: 'p-discos',
+      nome: 'Da vida',
+      itens: [],
+      discos: [{ ...RETRATO, albumId: 'g-2', titulo: 'Dois' }, RETRATO],
+    })
+    comConta('/comunidade/p-discos')
+    const discos = await screen.findByRole('list', { name: 'Discos da lista' })
+    expect(
+      within(discos)
+        .getAllByRole('link')
+        .map((l) => l.getAttribute('href')),
+    ).toEqual(['/album/g-2', '/album/g-clube'])
+    expect(screen.getAllByText('2 discos').length).toBeGreaterThan(0)
   })
 })

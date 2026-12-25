@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { CincoDiscos } from '../../componentes/CincoDiscos'
 import { useAvisar } from '../../componentes/avisos'
 import {
   BOTAO_FANTASMA,
@@ -143,25 +144,40 @@ export function Pessoa() {
           não podem se seguir.
         </p>
       ) : (
-        <section aria-labelledby="pessoa-publicacoes" className="mt-10">
-          <h2
-            id="pessoa-publicacoes"
-            className="border-b border-linha pb-2 tipo-titulo"
-          >
-            Publicações
-          </h2>
-          {data.publicacoes.length === 0 ? (
-            <p className="mt-4 text-tinta-suave">
-              {minha
-                ? 'Você ainda não publicou nada. Use Publicar numa escuta ou numa lista.'
-                : `@${perfil.arroba} ainda não publicou nada.`}
-            </p>
-          ) : (
-            data.publicacoes.map((p) => (
-              <CartaoDaPublicacao key={p.id} publicacao={p} semAutor />
-            ))
+        <>
+          {data.cincoDiscos.length > 0 && (
+            <section aria-labelledby="pessoa-cinco" className="mt-10">
+              <h2
+                id="pessoa-cinco"
+                className="border-b border-linha pb-2 tipo-titulo"
+              >
+                Discos escolhidos
+              </h2>
+              <div className="mt-5">
+                <CincoDiscos discos={data.cincoDiscos} />
+              </div>
+            </section>
           )}
-        </section>
+          <section aria-labelledby="pessoa-publicacoes" className="mt-10">
+            <h2
+              id="pessoa-publicacoes"
+              className="border-b border-linha pb-2 tipo-titulo"
+            >
+              Publicações
+            </h2>
+            {data.publicacoes.length === 0 ? (
+              <p className="mt-4 text-tinta-suave">
+                {minha
+                  ? 'Você ainda não publicou nada. Use Publicar numa escuta ou numa lista.'
+                  : `@${perfil.arroba} ainda não publicou nada.`}
+              </p>
+            ) : (
+              data.publicacoes.map((p) => (
+                <CartaoDaPublicacao key={p.id} publicacao={p} semAutor />
+              ))
+            )}
+          </section>
+        </>
       )}
     </section>
   )

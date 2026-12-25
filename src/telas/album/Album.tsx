@@ -15,6 +15,7 @@ import {
   IconeCoracao,
   IconeReticencias,
 } from '../../componentes/icones'
+import { MenuDeListasDoDisco } from '../../componentes/MenuDeListas'
 import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
@@ -329,7 +330,7 @@ function CabecalhoDoAlbum({
 }
 
 /**
- * O ♥, a situação e Compartilhar: na linha do Voltar; no celular, embaixo do título. Vêm
+ * O ♥, a situação, as listas e Compartilhar: na linha do Voltar; no celular, embaixo do título. Vêm
  * depois dele no documento, que é a ordem do celular.
  */
 function MarcasDoAlbum({
@@ -375,6 +376,7 @@ function MarcasDoAlbum({
               aoAbrirEscuta({ modo: 'editar', retrato, escuta: ultima })
             }
           />
+          <MenuDeListasDoDisco retrato={retrato} />
           <button
             type="button"
             aria-haspopup="dialog"

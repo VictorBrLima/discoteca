@@ -2,6 +2,8 @@
 
 Roteiro e ciclo em [fase-1.md](fase-1.md#roteiro). Decisões desta fase em [0038](decisoes/0038-comunidade.md). Como configurar o servidor: [conta-no-supabase.md](conta-no-supabase.md#fase-9-a-comunidade).
 
+Quem vê cada publicação, os cinco discos na página da pessoa e as listas de discos vieram depois, na [0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md).
+
 ## Problema
 
 As resenhas e as listas ficam só com quem as escreveu. Não há como saber o que as pessoas de gosto parecido estão ouvindo, nem como mostrar uma lista a um amigo dentro da Discoteca.

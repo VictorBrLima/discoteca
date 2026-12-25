@@ -11,6 +11,7 @@ import {
   POR_PAGINA_DO_FEED,
   type Perfil,
   type Publicacao,
+  type QuemVe,
   type ResenhaPublica,
   type ServicoDaComunidade,
 } from './comunidade'
@@ -57,6 +58,7 @@ export function publicacaoDe(l: LinhaDaPublicacao): Publicacao {
       ...base,
       tipo: 'lista',
       nome: String(l.dados.nome ?? ''),
+      discos: discosDe(l.dados.discos),
       itens: (l.itens ?? []).map(
         ({ gravacaoId, albumId, edicaoId, retrato }) => ({
           gravacaoId,
@@ -83,6 +85,27 @@ export function publicacaoDe(l: LinhaDaPublicacao): Publicacao {
     resenha: d.resenha,
   }
 }
+
+/** Os discos de uma lista de discos; undefined numa lista de faixas. */
+function discosDe(guardados: unknown): RetratoDeAlbum[] | undefined {
+  return Array.isArray(guardados)
+    ? (guardados as RetratoDeAlbum[])
+        // Vêm do navegador de outra pessoa: um campo torto derrubaria a tela.
+        .filter((d) =>
+          [d?.albumId, d?.titulo, d?.artista].every(
+            (campo) => typeof campo === 'string',
+          ),
+        )
+        .map((d) => ({ ...d, ano: typeof d.ano === 'number' ? d.ano : null }))
+    : undefined
+}
+
+/**
+ * O servidor ainda não conhece a coluna ou a função: falta rodar o
+ * perfil-e-listas.sql. O app segue como antes dele.
+ */
+const servidorAntigo = (erro: { code?: string } | null) =>
+  ['PGRST202', 'PGRST204', '42703', '42883'].includes(erro?.code ?? '')
 
 const CAMPOS_DO_PERFIL = 'user_id,arroba,nome,foto'
 
@@ -147,7 +170,8 @@ export function criarComunidade(
       const { s, eu } = await cliente()
       const { data, error } = await s
         .from('publicacoes')
-        .select('id,tipo,origem_id')
+        // Tudo: a coluna visibilidade só existe depois do perfil-e-listas.sql.
+        .select('*')
         .eq('user_id', eu)
         .eq('ambiente', ambiente)
       if (error) falha(error)
@@ -156,14 +180,26 @@ export function criarComunidade(
           id: string
           tipo: 'resenha' | 'lista'
           origem_id: string
+          visibilidade?: QuemVe
         }[]
-      ).map((p) => ({ id: p.id, tipo: p.tipo, origemId: p.origem_id }))
+      ).map((p) => ({
+        id: p.id,
+        tipo: p.tipo,
+        origemId: p.origem_id,
+        quemVe: p.visibilidade ?? 'todos',
+      }))
     },
 
-    async publicar(tipo, origemId) {
-      const { s } = await cliente()
+    async publicar(tipo, origemId, quemVe) {
+      const { s, eu } = await cliente()
       const { error } = await s.from('publicacoes').upsert(
-        { tipo, origem_id: origemId, ambiente },
+        {
+          tipo,
+          origem_id: origemId,
+          ambiente,
+          // Sem a coluna, o pedido falha: nunca vira público sem querer.
+          ...(quemVe !== 'todos' && { visibilidade: quemVe }),
+        },
         {
           onConflict: 'user_id,ambiente,tipo,origem_id',
           ignoreDuplicates: true,
@@ -171,7 +207,19 @@ export function criarComunidade(
       )
       const retirada = /^publicacao_retirada: (.*)$/s.exec(error?.message ?? '')
       if (retirada) throw new ErroDaComunidade('retirada', retirada[1])
+      if (servidorAntigo(error)) throw new ErroDaComunidade('servidor-antigo')
       if (error) falha(error)
+      // A que já estava publicada não mudou no upsert: muda aqui quem a vê.
+      const mudanca = await s
+        .from('publicacoes')
+        .update({ visibilidade: quemVe })
+        .eq('user_id', eu)
+        .eq('ambiente', ambiente)
+        .eq('tipo', tipo)
+        .eq('origem_id', origemId)
+        .neq('visibilidade', quemVe)
+      // Sem a coluna, tudo o que está publicado já é de todos.
+      if (mudanca.error && !servidorAntigo(mudanca.error)) falha(mudanca.error)
     },
 
     async tirar(tipo, origemId) {
@@ -249,7 +297,7 @@ export function criarComunidade(
       if (!data) return null
       const perfil = perfilDe(data as LinhaDoPerfil)
       // Quem segue quem só os dois veem: os números vêm de uma função.
-      const [numeros, sigo, bloqueio, publicadas] = await Promise.all([
+      const [numeros, sigo, bloqueio, cinco, publicadas] = await Promise.all([
         s
           .rpc('numeros_da_pessoa', {
             p_pessoa: perfil.id,
@@ -269,6 +317,7 @@ export function criarComunidade(
           .eq('quem', eu)
           .eq('bloqueado', perfil.id)
           .maybeSingle(),
+        s.rpc('cinco_discos', { p_pessoa: perfil.id, p_ambiente: ambiente }),
         publicacoes((q) =>
           q
             .eq('autor_id', perfil.id)
@@ -277,6 +326,7 @@ export function criarComunidade(
         ),
       ])
       for (const r of [numeros, sigo, bloqueio]) if (r.error) falha(r.error)
+      if (cinco.error && !servidorAntigo(cinco.error)) falha(cinco.error)
       const n = numeros.data as { seguidores: number; seguindo: number } | null
       return {
         perfil,
@@ -284,8 +334,19 @@ export function criarComunidade(
         seguindo: n?.seguindo ?? 0,
         euSigo: sigo.data !== null,
         bloqueei: bloqueio.data !== null,
+        cincoDiscos: discosDe(cinco.data) ?? [],
         publicacoes: publicadas,
       }
+    },
+
+    async mostraCincoDiscos() {
+      const { s, eu } = await cliente()
+      const { error } = await s.rpc('cinco_discos', {
+        p_pessoa: eu,
+        p_ambiente: ambiente,
+      })
+      if (error && !servidorAntigo(error)) falha(error)
+      return !error
     },
 
     async publicacao(id) {

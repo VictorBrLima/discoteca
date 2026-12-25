@@ -130,6 +130,15 @@ export class Sincronizador {
     return this.rodando
   }
 
+  /**
+   * Uma rodada que começa agora: a que já estava andando pode ter lido o banco
+   * antes da última gravação. Usado quando o servidor precisa saber já.
+   */
+  async rodadaNova(): Promise<boolean> {
+    while (this.rodando) await this.rodando
+    return this.agora()
+  }
+
   private async rodar(): Promise<boolean> {
     if (semRede()) {
       this.mudar({ situacao: 'sem-rede' })

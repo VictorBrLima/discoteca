@@ -60,7 +60,9 @@ export function Denuncias() {
               )
             ) : (
               <p className="mt-2 break-words">
-                {p.itens.map((i) => i.retrato.titulo).join(', ')}
+                {(p.discos ?? p.itens.map((i) => i.retrato))
+                  .map((i) => i.titulo)
+                  .join(', ')}
               </p>
             )}
             <h3 className="mt-4 tipo-rotulo">Denúncias</h3>

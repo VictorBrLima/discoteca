@@ -1,12 +1,16 @@
 // Publicar uma resenha ou uma lista, uma a uma (Fase 9, docs/fase-9.md):
-// tudo começa privado. A primeira publicação pede o @. Sem conta (os testes e
+// tudo começa privado, e a pessoa escolhe quem vê (decisão 0065). A primeira publicação pede o @. Sem conta (os testes e
 // o Dev sem servidor), o botão não aparece.
 
 import { useState } from 'react'
 import { useAvisar } from '../../componentes/avisos'
-import { BOTAO_FANTASMA } from '../../componentes/estilos'
-import { ErroDaComunidade, type TipoDaPublicacao } from '../../conta/comunidade'
+import {
+  ErroDaComunidade,
+  type QuemVe as Publico,
+  type TipoDaPublicacao,
+} from '../../conta/comunidade'
 import { DialogoDoPerfil } from './DialogoDoPerfil'
+import { QuemVe } from './QuemVe'
 import {
   useAcoesDaComunidade,
   useMeuPerfil,
@@ -32,33 +36,31 @@ export function BotaoPublicar({
   const { data: perfil } = useMeuPerfil()
   const { data: minhas } = useMinhasPublicacoes()
   const avisar = useAvisar()
-  const [pedindoPerfil, setPedindoPerfil] = useState(false)
+  const [pedindoPerfil, setPedindoPerfil] = useState<Publico>()
   const [ocupado, setOcupado] = useState(false)
   if (!acoes || minhas === undefined || perfil === undefined) return null
 
-  const publicada = minhas.some(
+  const quemVe = minhas.find(
     (p) => p.tipo === tipo && p.origemId === origemId,
-  )
+  )?.quemVe
 
-  if (soTirar && !publicada) return null
+  if (soTirar && !quemVe) return null
 
-  async function executar(publicar: boolean) {
+  async function escolher(novo: Publico | undefined) {
     setOcupado(true)
     try {
-      if (publicar) {
-        await acoes!.publicar(tipo, origemId)
-        avisar({ texto: 'Publicada na comunidade.' })
-      } else {
-        await acoes!.tirar(tipo, origemId)
-        avisar({ texto: 'Tirada da comunidade.' })
-      }
-    } catch (erro) {
+      if (novo) await acoes!.publicar(tipo, origemId, novo)
+      else await acoes!.tirar(tipo, origemId)
       avisar({
         texto:
-          erro instanceof ErroDaComunidade && erro.motivo === 'retirada'
-            ? `Esta publicação saiu do ar por uma denúncia: ${erro.message}`
-            : 'Não deu para mudar a publicação. Tente de novo.',
+          novo === 'todos'
+            ? 'Publicada na comunidade.'
+            : novo
+              ? 'Publicada só para quem você segue.'
+              : 'Tirada da comunidade.',
       })
+    } catch (erro) {
+      avisar({ texto: textoDoErro(erro) })
     } finally {
       setOcupado(false)
     }
@@ -66,27 +68,33 @@ export function BotaoPublicar({
 
   return (
     <>
-      <button
-        type="button"
-        disabled={ocupado}
-        aria-pressed={publicada}
-        aria-label={`Publicar ${sobre} na comunidade`}
-        onClick={() => {
-          if (publicada) void executar(false)
-          else if (!perfil) setPedindoPerfil(true)
-          else void executar(true)
+      <QuemVe
+        sobre={sobre}
+        valor={quemVe}
+        ocupado={ocupado}
+        soTirar={soTirar}
+        aoEscolher={(novo) => {
+          if (novo && !perfil) setPedindoPerfil(novo)
+          else void escolher(novo)
         }}
-        className={`${BOTAO_FANTASMA} disabled:opacity-60 ${publicada ? 'text-tinta' : ''} ${className}`}
-      >
-        {publicada ? 'Na comunidade' : 'Publicar'}
-      </button>
+        className={className}
+      />
       {pedindoPerfil && (
         <DialogoDoPerfil
           criar={acoes.criarPerfil}
-          aoCriar={() => void executar(true)}
-          aoFechar={() => setPedindoPerfil(false)}
+          aoCriar={() => void escolher(pedindoPerfil)}
+          aoFechar={() => setPedindoPerfil(undefined)}
         />
       )}
     </>
   )
+}
+
+function textoDoErro(erro: unknown): string {
+  const motivo = erro instanceof ErroDaComunidade ? erro.motivo : 'outro'
+  if (motivo === 'retirada')
+    return `Esta publicação saiu do ar por uma denúncia: ${(erro as Error).message}`
+  if (motivo === 'servidor-antigo')
+    return 'O servidor ainda não sabe mostrar só para quem você segue. Nada mudou.'
+  return 'Não deu para mudar a publicação. Tente de novo.'
 }

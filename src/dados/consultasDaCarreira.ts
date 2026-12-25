@@ -34,7 +34,7 @@ export function useFimDaJornada(
       banco.escutas.where('albumId').anyOf(ids).toArray(),
       banco.rankings.get(artistaId),
       banco.favoritas.toArray(),
-      banco.listas.filter((l) => l.nome === nomeDaLista).first(),
+      banco.listas.filter((l) => l.nome === nomeDaLista && !l.discos).first(),
     ])
     const quantas = new Map<string, number>()
     for (const e of escutas)
