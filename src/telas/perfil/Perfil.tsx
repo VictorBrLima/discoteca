@@ -14,7 +14,6 @@ import { useBiblioteca, useQueroOuvir } from '../../dados/consultasDaBiblioteca'
 import { useJornadas, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useBanco } from '../../dados/contextoBanco'
 import { formatarData } from '../../dominio/datas'
-import { nomeDoGenero } from '../../dominio/generos'
 import { contar } from '../../dominio/numeros'
 import {
   artistasFavoritos,
@@ -30,6 +29,7 @@ import {
 } from '../../dominio/perfil'
 import { comData, textoDaMedia } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { NomeDoGenero } from '../../componentes/NomeDoGenero'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
 import { EditarVitrine } from './EditarVitrine'
@@ -346,7 +346,7 @@ function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
               className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-center gap-4 max-[480px]:grid-cols-[minmax(0,1fr)] max-[480px]:gap-1.5"
             >
               <span className="font-semibold break-words first-letter:uppercase">
-                {nomeDoGenero(g.nome)}
+                <NomeDoGenero nome={g.nome} />
                 <span className="sr-only">
                   : {Math.round(g.relativo * 100)}% do primeiro
                 </span>

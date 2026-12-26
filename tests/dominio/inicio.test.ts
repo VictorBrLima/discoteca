@@ -4,6 +4,7 @@ import {
   artistasDeReferencia,
   artistasDosLancamentos,
   inicioDosLancamentos,
+  ouvidosNesteDia,
   recomendar,
   ultimasResenhas,
 } from '../../src/dominio/inicio'
@@ -115,5 +116,28 @@ describe('lançamentos', () => {
 
   it('a janela começa 120 dias antes de hoje', () => {
     expect(inicioDosLancamentos('2026-12-21')).toBe('2026-08-23')
+  })
+})
+
+describe('ouvidosNesteDia (decisão 0067)', () => {
+  it('o mesmo dia em outros anos, o mais recente primeiro, sem repetir disco', () => {
+    const antiga = escuta('a', '2023-12-26')
+    const escutas = [
+      antiga,
+      { ...antiga, id: 'de novo', data: '2025-12-26' },
+      escuta('b', '2024-12-26'),
+      escuta('c', '2024-12-25'),
+      escuta('d', '2026-12-26'),
+      { ...escuta('e', ''), data: undefined },
+    ]
+    expect(
+      ouvidosNesteDia(escutas, '2026-12-26').map((e) => [
+        e.data,
+        e.retrato.artistaId,
+      ]),
+    ).toEqual([
+      ['2025-12-26', 'a'],
+      ['2024-12-26', 'b'],
+    ])
   })
 })

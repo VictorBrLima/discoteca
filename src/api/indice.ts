@@ -4,6 +4,8 @@
 
 import type { Cache } from './cache'
 import type { Musica } from '../dominio/musicas'
+import explorar from '../dados/explorar.json'
+import type { DiscoDoExplorar } from '../dominio/explorar'
 import type { EmAltaPorPais } from '../dominio/novidades'
 import type { Cliente } from './cliente'
 
@@ -73,6 +75,15 @@ export interface Indice {
    * gerado pelo job diário. Fora do ar ou ainda não gerado, lança.
    */
   emAltaPorPais(opcoes?: { signal?: AbortSignal }): Promise<EmAltaPorPais>
+  /**
+   * Os discos de uma página do Explorar (decisão 0067): "genero-rock",
+   * "decada-1970" ou "dia-05", gerados por scripts/gerar-explorar.mjs. Sem
+   * rede e sem cópia guardada, lança.
+   */
+  paginaDoExplorar(
+    pagina: string,
+    opcoes?: { signal?: AbortSignal },
+  ): Promise<DiscoDoExplorar[]>
 }
 
 export function criarIndice({
@@ -115,6 +126,19 @@ export function criarIndice({
         fonte: 'Discoteca',
         url: new URL(`${base}dados/em-alta.json`, document.baseURI).href,
         tipo: 'novidades',
+      })
+      return dado
+    },
+    async paginaDoExplorar(pagina, opcoes = {}) {
+      const { dado } = await cliente.obter<DiscoDoExplorar[]>({
+        ...opcoes,
+        fonte: 'Discoteca',
+        // A versão troca a cópia guardada quando os dados são gerados de novo.
+        url: new URL(
+          `${base}paginas/${pagina}.json?v=${explorar.versao}`,
+          document.baseURI,
+        ).href,
+        tipo: 'explorar',
       })
       return dado
     },

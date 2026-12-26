@@ -2,6 +2,7 @@
 // escutas do usuário. Nada da crítica entra aqui.
 
 import type { Escuta } from '../dados/banco'
+import { somarDias } from './novidades'
 import { comData, type EscutaComData } from './registro'
 import { compararNomes } from './texto'
 
@@ -69,6 +70,47 @@ export function discosPorAno(escutas: readonly Escuta[]): Barra[] {
     String(anos.at(-1)! + i),
   )
   return agrupar(comData(escutas), todos, (e) => e.data.slice(0, 4))
+}
+
+/** Quantas semanas o ritmo mostra. */
+const SEMANAS_DO_RITMO = 12
+
+export interface Ritmo {
+  /** Uma barra por semana, com a segunda-feira na chave; a última é a atual. */
+  semanas: Barra[]
+  /** Discos por semana, desde a primeira escuta do período. */
+  media: number
+}
+
+/** A segunda-feira da semana do dia, AAAA-MM-DD. */
+function segundaDe(dia: string): string {
+  const data = new Date(`${dia}T00:00:00Z`)
+  return somarDias(dia, -((data.getUTCDay() + 6) % 7))
+}
+
+/** Os discos de cada uma das últimas semanas (decisão 0067), com as vazias. */
+export function ritmoSemanal(escutas: readonly Escuta[], hoje: string): Ritmo {
+  const atual = segundaDe(hoje)
+  const chaves = Array.from({ length: SEMANAS_DO_RITMO }, (_, i) =>
+    somarDias(atual, -7 * (SEMANAS_DO_RITMO - 1 - i)),
+  )
+  const semanas = agrupar(
+    comData(escutas).filter((e) => e.data >= chaves[0]),
+    chaves,
+    (e) => segundaDe(e.data),
+  )
+  // Quem começou há três semanas não divide por doze.
+  const comecou = comData(escutas).some((e) => e.data < chaves[0])
+    ? 0
+    : semanas.findIndex((s) => s.discos > 0)
+  const contadas = comecou < 0 ? [] : semanas.slice(comecou)
+  return {
+    semanas,
+    media:
+      contadas.length === 0
+        ? 0
+        : contadas.reduce((soma, s) => soma + s.discos, 0) / contadas.length,
+  }
 }
 
 export interface Decada {

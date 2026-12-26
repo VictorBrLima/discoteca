@@ -4,6 +4,7 @@ tests/fixtures
 dist
 scripts/saida
 public/indice-busca-*.json
+public/paginas/
 coverage
 playwright-report
 test-results
@@ -13,3 +14,4 @@ test-results
 prototipo
 # Gerado pelo /impeccable.
 .impeccable
+src/dados/explorar.json

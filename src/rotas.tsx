@@ -15,7 +15,8 @@ import { SoComConta } from './telas/conta/SoComConta'
 import { Correcoes } from './telas/correcoes/Correcoes'
 import { Privacidade } from './telas/sobre/Privacidade'
 import { Regras } from './telas/sobre/Regras'
-import { Explorar } from './telas/Explorar'
+import { Explorar } from './telas/explorar/Explorar'
+import { PaginaDaDecada, PaginaDoGenero } from './telas/explorar/Paginas'
 import { Inicio } from './telas/Inicio'
 import { Lista } from './telas/musicas/Lista'
 import { MinhasMusicas } from './telas/musicas/MinhasMusicas'
@@ -57,6 +58,8 @@ export function criarRoteador(base = '/') {
           },
           { path: 'album/:id/estudo', Component: Estudo },
           { path: 'explorar', Component: Explorar },
+          { path: 'genero/:id', Component: PaginaDoGenero },
+          { path: 'decada/:ano', Component: PaginaDaDecada },
           { path: 'trilhas', Component: Trilhas },
           {
             path: 'trilhas/:id',

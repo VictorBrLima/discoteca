@@ -16,6 +16,7 @@ import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { discosDaDiscografia } from '../../src/dominio/discografia'
+import { hojeLocal } from '../../src/dominio/registro'
 import { criarRoteador } from '../../src/rotas'
 import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
@@ -472,6 +473,28 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
       },
       { data: '2026-12-01', nota: 5, resenha: 'Volto a ele todo ano.' },
     )
+
+  it('lembra o que a pessoa ouviu neste dia, em outro ano', async () => {
+    // Quatro anos atrás também existe em 29 de fevereiro.
+    const hoje = hojeLocal(new Date())
+    const data = `${Number(hoje.slice(0, 4)) - 4}${hoje.slice(4)}`
+    await registro.registrarEscuta(
+      {
+        albumId: 'a1',
+        titulo: 'Kid A',
+        artista: 'Radiohead',
+        artistaId: 'r1',
+        ano: 2000,
+      },
+      { data },
+    )
+    abrir()
+    const bloco = within(
+      await screen.findByRole('region', { name: 'Neste dia' }),
+    )
+    expect(bloco.getByRole('link', { name: 'Kid A' })).toBeInTheDocument()
+    expect(bloco.getByText('Você ouviu há 4 anos')).toBeInTheDocument()
+  })
 
   it('sem jornada, com escutas: sua discoteca, resenhas, recomendações e a coluna', async () => {
     await comResenha()

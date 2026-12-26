@@ -37,6 +37,10 @@ A entrega 6 do plano está na [0065](decisoes/0065-perfil-publico-listas-de-disc
 
 A entrega 7 do plano está na [0066](decisoes/0066-trazer-as-notas-de-outros-sites.md): `/importar`, com `src/dominio/importacao.ts`, `src/dados/trazerNotas.ts` e `src/telas/importar/`. Não precisa de SQL. Falta conferir com um arquivo de verdade do Rate Your Music.
 
+### Gêneros, décadas, "Neste dia" e o ritmo
+
+A entrega 8 do plano está na [0067](decisoes/0067-generos-decadas-neste-dia-e-ritmo.md): `/genero/:id`, `/decada/:ano` e as seções novas do Explorar. Não precisa de SQL. Os discos vêm de `public/paginas/` e de `src/dados/explorar.json`, gerados por `node scripts/gerar-explorar.mjs --guardar <pasta>` (perto de meia hora; com a pasta, continua de onde parou).
+
 ## O que foi feito nesta sessão
 
 1. **Fase 9 promovida** (PR #76) e o push com o app fechado funcionando no Supabase. Os `grant ... to service_role` em `supabase/comunidade.sql` foram a correção (fbe3eff).

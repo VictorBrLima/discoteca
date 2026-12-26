@@ -34,7 +34,11 @@ const trilha = {
     },
   ],
 }
-const paginas = paginasComPrevia(indice, [trilha])
+const explorar = {
+  generos: [{ id: 'progressive-rock', nome: 'progressive rock' }],
+  decadas: [1970],
+}
+const paginas = paginasComPrevia(indice, [trilha], explorar)
 const pagina = (rota: string) => paginas.find((p) => p.rota === rota)!
 
 describe('páginas com prévia (decisão 0061)', () => {
@@ -44,11 +48,18 @@ describe('páginas com prévia (decisão 0061)', () => {
       'novidades.html',
       'trilhas/index.html',
       'trilhas/indie.html',
+      'genero/progressive-rock.html',
+      'decada/1970.html',
       'album/d1.html',
       'album/d2.html',
       'artista/a1.html',
       'artista/a2.html',
     ])
+  })
+
+  it('o gênero sai com o nome em português', () => {
+    expect(pagina('genero/progressive-rock').titulo).toBe('Rock progressivo')
+    expect(pagina('decada/1970').titulo).toBe('Discos dos anos 1970')
   })
 
   it('o disco mostra o nome, o artista, o ano e a capa', () => {

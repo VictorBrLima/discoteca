@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { CartaoDoGrafico, Colunas, type Dado } from '../../componentes/Graficos'
@@ -6,7 +7,7 @@ import { Vazio } from '../../componentes/Vazio'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import type { Escuta } from '../../dados/banco'
 import { useBanco } from '../../dados/contextoBanco'
-import { nomeDoMes } from '../../dominio/datas'
+import { formatarData, nomeDoMes } from '../../dominio/datas'
 import { distribuicaoDasNotas } from '../../dominio/diario'
 import {
   anosComEscuta,
@@ -14,8 +15,14 @@ import {
   discosPorAno,
   discosPorMes,
   doAno,
+  ritmoSemanal,
 } from '../../dominio/numeros'
-import { comData, textoDaMedia, textoDaNota } from '../../dominio/registro'
+import {
+  comData,
+  hojeLocal,
+  textoDaMedia,
+  textoDaNota,
+} from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { SemData } from '../SemData'
@@ -111,6 +118,7 @@ function Painel({ escutas }: { escutas: Escuta[] }) {
         <Notas escutas={visiveis} ano={ano} />
         <Decadas escutas={visiveis} />
         <Generos escutas={visiveis} />
+        <SeuRitmo escutas={escutas} />
       </div>
     </>
   )
@@ -147,6 +155,41 @@ function PorPeriodo({
       colunaDoValor="Discos"
     >
       <Colunas dados={dados} />
+    </CartaoDoGrafico>
+  )
+}
+
+/** As últimas semanas, seja qual for o ano escolhido (decisão 0067). */
+function SeuRitmo({ escutas }: { escutas: Escuta[] }) {
+  const [hoje] = useState(() => hojeLocal(new Date()))
+  const { semanas, media } = ritmoSemanal(escutas, hoje)
+  const dados: Dado[] = semanas.map((s, i) => {
+    const mes = nomeDoMes(s.chave.slice(0, 7)).slice(0, 3)
+    const doMesAnterior =
+      semanas[i - 1]?.chave.slice(0, 7) === s.chave.slice(0, 7)
+    return {
+      chave: s.chave,
+      rotulo: `Semana de ${formatarData(s.chave)}`,
+      // Doze datas não cabem no celular: só a primeira semana diz o mês.
+      rotuloCurto: doMesAnterior ? '' : mes,
+      valor: s.discos,
+      valorEmTexto: contar(s.discos, 'disco', 'discos'),
+    }
+  })
+  const porSemana = media.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+  return (
+    <CartaoDoGrafico
+      id="ritmo-titulo"
+      titulo="Seu ritmo"
+      resumo={
+        media === 0
+          ? 'Nenhuma escuta nas últimas 12 semanas.'
+          : `Nas últimas 12 semanas, em média ${porSemana} ${media < 2 ? 'disco' : 'discos'} por semana.`
+      }
+      dados={media === 0 ? undefined : dados}
+      colunaDoValor="Discos"
+    >
+      {media > 0 && <Colunas dados={dados} altura={120} />}
     </CartaoDoGrafico>
   )
 }

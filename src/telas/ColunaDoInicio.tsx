@@ -8,7 +8,8 @@ import { useFontesDaBusca } from '../componentes/busca/fontes'
 import type { Escuta } from '../dados/banco'
 import { useSeguidos } from '../dados/consultasDosSeguidos'
 import { formatarData } from '../dominio/datas'
-import { inicioDosLancamentos } from '../dominio/inicio'
+import { haQuantosAnos } from '../dominio/explorar'
+import { inicioDosLancamentos, ouvidosNesteDia } from '../dominio/inicio'
 import { artistasDasNovidades } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
 import { ComunidadeNoInicio } from './comunidade/ComunidadeNoInicio'
@@ -17,6 +18,8 @@ import { BotaoRegistrarUmaEscuta } from './RegistrarUmDisco'
 
 /** Quantos lançamentos a coluna mostra. */
 const LANCAMENTOS = 5
+/** Quantas escutas de outros anos ela lembra. */
+const NESTE_DIA = 3
 /** A distância do topo fixo, em px, quando a coluna cabe na tela. */
 const DO_TOPO = 96
 /** A folga no fim da tela, em px, quando a coluna é mais alta que ela. */
@@ -49,6 +52,7 @@ export function ColunaDoInicio({
         <BotaoRegistrarUmaEscuta aoTocar={aoRegistrar} />
       </div>
       <ComunidadeNoInicio />
+      <NesteDia escutas={escutas} />
       <EmAlta />
       <Lancamentos
         artistas={seguidos && artistasDasNovidades(seguidos, escutas, jornadas)}
@@ -116,6 +120,34 @@ function Carregando() {
       <p className="sr-only">Carregando…</p>
       <EsqueletoDeLinhas quantas={5} />
     </div>
+  )
+}
+
+/** O que a pessoa ouviu neste dia, em outros anos (decisão 0067). */
+function NesteDia({ escutas }: { escutas: readonly Escuta[] }) {
+  const [hoje] = useState(() => hojeLocal(new Date()))
+  const ouvidos = ouvidosNesteDia(escutas, hoje).slice(0, NESTE_DIA)
+  if (ouvidos.length === 0) return null
+  return (
+    <Bloco titulo="Neste dia">
+      <ol className="mt-2">
+        {ouvidos.map(({ id, albumId, data, retrato }) => (
+          <Linha
+            key={id}
+            para={`/album/${albumId}`}
+            titulo={retrato.titulo}
+            meta={`Você ouviu ${haQuantosAnos(data, hoje)}`}
+            imagem={
+              <Capa
+                titulo={retrato.titulo}
+                releaseGroup={albumId}
+                className="size-11 flex-none"
+              />
+            }
+          />
+        ))}
+      </ol>
+    </Bloco>
   )
 }
 
