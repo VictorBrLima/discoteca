@@ -17,5 +17,5 @@ O link de um disco caía na tela Entrar, e quem chegava não via o que a Discote
 
 - O link ainda não mostra capa e título no WhatsApp, e o Google não acha os discos: isso depende dos endereços sem `#` ([0002](0002-rotas-com-hash.md)).
 - As resenhas e os perfis publicados ficam para uma segunda etapa, com a permissão de quem publicou e uma página de privacidade.
-- O Início sem conta é a apresentação que já existia. A página que conta a história da Discoteca entra quando o usuário aprovar o desenho.
+- O Início sem conta era a apresentação que já existia, até a página da [0069](0069-pagina-inicial-sem-conta.md), que tem o topo dela no lugar do menu do item 6.
 - Sem nada guardado no navegador, a primeira abertura depende da fila de 1 pedido por segundo do MusicBrainz. Falta medir no QA.

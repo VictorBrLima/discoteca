@@ -15,7 +15,11 @@ import {
   DIALOGO,
   LINK,
 } from '../../componentes/estilos'
-import { IconeAlerta, IconeCadeado } from '../../componentes/icones'
+import {
+  IconeAlerta,
+  IconeCadeado,
+  IconeDoGoogle,
+} from '../../componentes/icones'
 import type { ErroDaConta, ServicoDeConta } from '../../conta/tipos'
 import { useBanco } from '../../dados/contextoBanco'
 import { useAmbiente } from '../../contextoAmbiente'
@@ -184,6 +188,7 @@ function FormularioDeEntrar({
         onClick={() => void executar(() => servico.entrarComGoogle())}
         className={`w-full justify-center ${BOTAO_SECUNDARIO}`}
       >
+        <IconeDoGoogle />
         Entrar com o Google
       </button>
       <p className="my-6 flex items-center gap-3 tipo-pequeno text-tinta-suave before:h-px before:flex-1 before:bg-linha after:h-px after:flex-1 after:bg-linha">

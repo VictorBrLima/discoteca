@@ -267,11 +267,11 @@ describe('Sem conta (decisão 0060)', () => {
     return tabelas.filter(([, quantos]) => quantos > 0)
   }
 
-  it('o Início abre, com o menu do catálogo e o Entrar no topo', async () => {
-    const usuario = abrirApp(contaFalsa().servico, '/')
+  it('o catálogo abre, com o menu dele e o Entrar no topo', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '/explorar')
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
+      await screen.findByRole('heading', { level: 1, name: 'Explorar' }),
     ).toBeInTheDocument()
     const menu = within(screen.getByRole('navigation', { name: 'Principal' }))
     expect(

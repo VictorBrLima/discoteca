@@ -14,6 +14,8 @@ const CLARO = '(prefers-color-scheme: light)'
 const FUNDO = { claro: '#f2efe8', escuro: '#16130f' }
 
 const ouvintes = new Set<() => void>()
+/** O tema da tela aberta, quando ela só tem um (decisão 0069). */
+let daTela: 'escuro' | null = null
 /** O que vale quando o navegador recusa o localStorage: só até recarregar. */
 let naMemoria: EscolhaDeTema = 'aparelho'
 
@@ -29,7 +31,7 @@ export function temaEscolhido(): EscolhaDeTema {
 function aplicar() {
   const escolha = temaEscolhido()
   const doAparelho = window.matchMedia?.(CLARO).matches ? 'claro' : 'escuro'
-  const tema = escolha === 'aparelho' ? doAparelho : escolha
+  const tema = daTela ?? (escolha === 'aparelho' ? doAparelho : escolha)
   document.documentElement.dataset.tema = tema
   document
     .querySelector('meta[name="theme-color"]')
@@ -46,6 +48,16 @@ export function escolherTema(escolha: EscolhaDeTema) {
   }
   aplicar()
   ouvintes.forEach((avisar) => avisar())
+}
+
+/** A tela só existe no tema escuro; devolve como soltar. */
+export function prenderNoEscuro(): () => void {
+  daTela = 'escuro'
+  aplicar()
+  return () => {
+    daTela = null
+    aplicar()
+  }
 }
 
 /** Aplica o tema e acompanha o aparelho e as outras abas do app. */

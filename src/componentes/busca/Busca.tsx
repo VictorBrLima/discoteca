@@ -20,6 +20,10 @@ import { useBusca } from './useBusca'
 /** O id do campo, para o Início levar o foco até ele (botão Buscar um artista). */
 export const ID_DO_CAMPO_DA_BUSCA = 'campo-da-busca'
 
+/** O menu embaixo do campo, com os resultados ou as sugestões. */
+const MENU =
+  'absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[1100px]:left-0 max-[1100px]:right-auto max-[760px]:right-0 max-[760px]:w-auto'
+
 const ABAS: Array<{ aba: Aba; rotulo: string; vazio: string }> = [
   {
     aba: 'artistas',
@@ -71,7 +75,15 @@ function retratoDe(resultado: ResultadoDaBusca): RetratoDaBusca {
  * um combobox com o menu de resultados embaixo, em abas. Setas escolhem,
  * Enter abre o escolhido (ou o primeiro) e Esc fecha.
  */
-export function Busca() {
+export function Busca({
+  sugestoes,
+  aoMudar,
+}: {
+  /** O que aparece antes da primeira letra, no lugar das abas vazias. */
+  sugestoes?: readonly ResultadoDaBusca[]
+  /** O menu de resultados abriu ou fechou. */
+  aoMudar?: (aberta: boolean) => void
+} = {}) {
   const navegar = useNavigate()
   const registro = useRegistro()
   const id = useId()
@@ -114,9 +126,23 @@ export function Busca() {
     return () => document.removeEventListener('keydown', teclar)
   }, [])
 
+  const avisar = useRef(aoMudar)
+  useEffect(() => {
+    avisar.current = aoMudar
+  })
+  const estavaAberto = useRef(aberto)
+  useEffect(() => {
+    if (estavaAberto.current === aberto) return
+    estavaAberto.current = aberto
+    avisar.current?.(aberto)
+  }, [aberto])
+
   const idDaLinha = (i: number) => `${id}-linha-${i}`
   const temTexto = texto.trim() !== ''
   const mostrarLista = aberto && temTexto
+  const sugerindo = aberto && !temTexto && sugestoes !== undefined
+  /** As linhas à vista, na ordem das setas. */
+  const linhas = sugerindo ? sugestoes : resultados
 
   function abrir(resultado: ResultadoDaBusca | undefined) {
     if (!resultado) return
@@ -144,18 +170,19 @@ export function Busca() {
       case 'ArrowUp': {
         evento.preventDefault()
         setAberto(true)
-        if (resultados.length === 0) return
+        if (linhas.length === 0) return
         const passo = evento.key === 'ArrowDown' ? 1 : -1
         setAtiva((i) => {
-          if (i < 0) return passo > 0 ? 0 : resultados.length - 1
-          return (i + passo + resultados.length) % resultados.length
+          if (i < 0) return passo > 0 ? 0 : linhas.length - 1
+          return (i + passo + linhas.length) % linhas.length
         })
         return
       }
       case 'Enter':
-        if (!mostrarLista) return
+        // Uma sugestão só abre se foi escolhida.
+        if (!mostrarLista && !(sugerindo && ativa >= 0)) return
         evento.preventDefault()
-        abrir(resultados[ativa >= 0 ? ativa : 0])
+        abrir(linhas[ativa >= 0 ? ativa : 0])
         return
       case 'Escape':
         if (!aberto) return
@@ -222,11 +249,13 @@ export function Busca() {
         type="search"
         role="combobox"
         aria-label="Buscar artistas, álbuns e músicas"
-        aria-expanded={mostrarLista}
+        aria-expanded={mostrarLista || sugerindo}
         aria-controls={idDaLista}
         aria-autocomplete="list"
         aria-activedescendant={
-          mostrarLista && ativa >= 0 ? idDaLinha(ativa) : undefined
+          (mostrarLista || sugerindo) && ativa >= 0
+            ? idDaLinha(ativa)
+            : undefined
         }
         aria-keyshortcuts="/"
         placeholder="Buscar artistas, álbuns e músicas"
@@ -244,7 +273,7 @@ export function Busca() {
           setAberto(true)
         }}
         onKeyDown={aoTeclarNoCampo}
-        className="peer h-10 w-full rounded-md border border-contorno bg-superficie pr-3.5 pl-10 text-tinta placeholder:text-tinta-suave focus:border-destaque [&::-webkit-search-cancel-button]:hidden"
+        className="peer h-10 w-full rounded-md border border-contorno bg-superficie pr-3.5 pl-10 text-ellipsis text-tinta placeholder:text-tinta-suave focus:border-destaque [&::-webkit-search-cancel-button]:hidden"
       />
 
       {/* O atalho, só com o campo vazio e onde há teclado. */}
@@ -255,8 +284,20 @@ export function Busca() {
         /
       </kbd>
 
-      {aberto && (
-        <div className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[1100px]:left-0 max-[1100px]:right-auto max-[760px]:right-0 max-[760px]:w-auto">
+      {sugerindo && (
+        <div data-menu-da-busca className={`${MENU} p-2`}>
+          <Sugestoes
+            idDaLista={idDaLista}
+            idDaLinha={idDaLinha}
+            sugestoes={sugestoes}
+            ativa={ativa}
+            aoEscolher={abrir}
+          />
+        </div>
+      )}
+
+      {aberto && !sugerindo && (
+        <div data-menu-da-busca className={MENU}>
           <div
             role="tablist"
             aria-label="Tipo de resultado"
@@ -359,6 +400,58 @@ export function Busca() {
         </div>
       )}
     </div>
+  )
+}
+
+/** Por onde começar, para quem abriu a busca sem saber o quê. */
+function Sugestoes({
+  idDaLista,
+  idDaLinha,
+  sugestoes,
+  ativa,
+  aoEscolher,
+}: {
+  idDaLista: string
+  idDaLinha: (i: number) => string
+  sugestoes: readonly ResultadoDaBusca[]
+  ativa: number
+  aoEscolher: (resultado: ResultadoDaBusca) => void
+}) {
+  return (
+    <>
+      <p className="px-3 pt-2 tipo-titulo">Por qual artista você começa?</p>
+      <p className="px-3 pt-0.5 pb-1.5 text-[15px] text-tinta-suave">
+        Grátis. A conta só é pedida na hora de guardar.
+      </p>
+      <div id={idDaLista} role="listbox" aria-label="Sugestões">
+        {ABAS.filter(({ aba }) => sugestoes.some((s) => s.aba === aba)).map(
+          ({ aba, rotulo }) => (
+            <div key={aba} role="group" aria-label={rotulo}>
+              <p
+                aria-hidden="true"
+                className="px-3 pt-2 pb-1 tipo-rotulo text-tinta-suave"
+              >
+                {rotulo}
+              </p>
+              <ul role="presentation">
+                {sugestoes.map(
+                  (sugestao, i) =>
+                    sugestao.aba === aba && (
+                      <LinhaDeResultado
+                        key={sugestao.mbid}
+                        id={idDaLinha(i)}
+                        resultado={sugestao}
+                        ativa={i === ativa}
+                        aoEscolher={() => aoEscolher(sugestao)}
+                      />
+                    ),
+                )}
+              </ul>
+            </div>
+          ),
+        )}
+      </div>
+    </>
   )
 }
 
