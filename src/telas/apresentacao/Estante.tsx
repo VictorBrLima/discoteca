@@ -113,7 +113,7 @@ export const Estante = memo(function Estante({
                     setQual(i)
                     tirar(0, trilha.discos.length)
                   }}
-                  className={`${BOTAO_SECUNDARIO} whitespace-nowrap max-[900px]:px-3 max-[900px]:text-sm aria-pressed:border-destaque aria-pressed:text-destaque`}
+                  className={`${BOTAO_SECUNDARIO} whitespace-nowrap max-[900px]:px-3 max-[900px]:text-sm aria-pressed:border-destaque aria-pressed:text-destaque aria-pressed:shadow-[inset_0_0_0_1px_var(--destaque)]`}
                 >
                   {trilha.nome}, {trilha.discos.length} discos
                 </button>

@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type FocusEventHandler } from 'react'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { IconeCoracao } from '../../componentes/icones'
 import { textoDaMedia } from '../../dominio/registro'
 import { COLECAO, OK_COMPUTER, PUBLICACOES } from './exemplos'
 import { CapaDoExemplo, PeDoTrecho } from './partes'
 import {
+  aceitarToque,
   entre,
   suave,
+  trazerAoFocar,
   trocarFalas,
   useEntrada,
   useTrechoPreso,
@@ -14,6 +16,10 @@ import {
 import type { Experiencia } from './useExperiencia'
 
 const CORTES = [0.56, 0.79]
+/** As publicações e, por cima, a de quem visita. */
+const CARTAS = PUBLICACOES.length + 1
+/** O ponto da cena em que a carta i é a da vez. */
+const pontoDaCarta = (i: number) => Math.min(1, (i + 0.2) / (CARTAS - 0.4))
 const FILEIRAS = [COLECAO.slice(0, 22), COLECAO.slice(18)]
 
 /** Seguir, descobrir por listas e publicar; a última carta é a de quem visita. */
@@ -40,7 +46,7 @@ export function Comunidade({
     },
     semMovimento,
   )
-  useTrechoPreso(
+  const { irAte } = useTrechoPreso(
     trecho,
     (p) => {
       const cena = trecho.current!
@@ -101,10 +107,21 @@ export function Comunidade({
                 Exemplo: pessoas e resenhas inventadas.
               </p>
               <div className="pilha">
-                {PUBLICACOES.map((publicacao) => (
-                  <Carta key={publicacao.titulo} publicacao={publicacao} />
+                {PUBLICACOES.map((publicacao, i) => (
+                  <Carta
+                    key={publicacao.titulo}
+                    publicacao={publicacao}
+                    aoFocar={(evento) =>
+                      trazerAoFocar(evento, irAte, pontoDaCarta(i))
+                    }
+                  />
                 ))}
-                <SuaCarta experiencia={experiencia} />
+                <SuaCarta
+                  experiencia={experiencia}
+                  aoFocar={(evento) =>
+                    trazerAoFocar(evento, irAte, pontoDaCarta(CARTAS - 1))
+                  }
+                />
               </div>
             </div>
           </div>
@@ -116,7 +133,7 @@ export function Comunidade({
 
 /** Cada carta cai por cima das anteriores; só a da vez aceita o toque. */
 function empilhar(cartas: readonly HTMLElement[], p: number) {
-  const posicao = p * (cartas.length - 0.4)
+  const posicao = p * (CARTAS - 0.4)
   cartas.forEach((carta, i) => {
     const passou = posicao - i + 0.0001
     const chegou = i === 0 ? 1 : suave(entre(passou, -0.75, -0.1))
@@ -125,17 +142,24 @@ function empilhar(cartas: readonly HTMLElement[], p: number) {
       (1 - chegou) * 14 + (i % 2 ? 1 : -1) * Math.min(atras, 1) * 1.5
     carta.style.transform = `translate(${(1 - chegou) * 70}%,${(1 - chegou) * 60 - Math.min(atras, 3) * 7}%) rotate(${inclina}deg) scale(${1 - Math.min(atras, 3) * 0.05})`
     carta.style.opacity = String(Math.min(chegou * 8, 1))
-    carta.style.visibility = chegou ? 'visible' : 'hidden'
-    carta.inert =
-      i !== Math.max(0, Math.min(cartas.length - 1, Math.round(posicao - 0.2)))
+    aceitarToque(
+      carta,
+      i === Math.max(0, Math.min(cartas.length - 1, Math.round(posicao - 0.2))),
+    )
   })
 }
 
-function Carta({ publicacao }: { publicacao: (typeof PUBLICACOES)[number] }) {
+function Carta({
+  publicacao,
+  aoFocar,
+}: {
+  publicacao: (typeof PUBLICACOES)[number]
+  aoFocar: FocusEventHandler<HTMLElement>
+}) {
   const { quem, fez, titulo, nota, texto, capas } = publicacao
   const [curtida, setCurtida] = useState(false)
   return (
-    <article className="carta">
+    <article className="carta" onFocus={aoFocar}>
       <div className={capas.length > 1 ? 'quatro' : undefined}>
         {capas.map((disco) => (
           <CapaDoExemplo key={disco.id} disco={disco} />
@@ -170,12 +194,21 @@ function Carta({ publicacao }: { publicacao: (typeof PUBLICACOES)[number] }) {
 }
 
 /** O que a pessoa escreveu, como ficaria na comunidade. */
-function SuaCarta({ experiencia }: { experiencia: Experiencia }) {
+function SuaCarta({
+  experiencia,
+  aoFocar,
+}: {
+  experiencia: Experiencia
+  aoFocar: FocusEventHandler<HTMLElement>
+}) {
   const { nota, notaPropria, resenha, resenhaPropria } = experiencia
   const [publicada, setPublicada] = useState(false)
   const propria = notaPropria || (resenhaPropria && resenha.trim() !== '')
   return (
-    <article className="carta">
+    <article
+      className={`carta ${propria ? 'com-publicar' : ''}`}
+      onFocus={aoFocar}
+    >
       <CapaDoExemplo disco={OK_COMPUTER} />
       <div>
         <small>{propria ? 'Você ouviu' : 'Exemplo da sua resenha'}</small>
@@ -199,9 +232,7 @@ function SuaCarta({ experiencia }: { experiencia: Experiencia }) {
               {publicada ? 'Tirar da comunidade' : 'Publicar'}
             </button>
             <small role="status">
-              {publicada
-                ? 'Publicada: quem tem conta já pode ler. Aqui é só um exemplo.'
-                : 'Só você vê.'}
+              {publicada ? 'Publicada, só neste exemplo.' : 'Só você vê.'}
             </small>
           </>
         )}

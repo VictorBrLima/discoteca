@@ -5,7 +5,14 @@ import { textoDaMedia } from '../../dominio/registro'
 import { OK_COMPUTER, RESENHA_DE_EXEMPLO } from './exemplos'
 import { irParaAParte } from './irPara'
 import { CapaDoExemplo, PeDoTrecho } from './partes'
-import { entre, misturar, suave, trocarFalas, useTrechoPreso } from './rolagem'
+import {
+  entre,
+  misturar,
+  suave,
+  trazerAoFocar,
+  trocarFalas,
+  useTrechoPreso,
+} from './rolagem'
 import type { Experiencia } from './useExperiencia'
 
 /** Onde uma fala dá lugar à outra. */
@@ -77,7 +84,10 @@ export function CenaDoDisco({
                 Agora é a vez de OK Computer, o terceiro da fila do Radiohead.
               </p>
             </div>
-            <div className="fala">
+            <div
+              className="fala"
+              onFocus={(evento) => trazerAoFocar(evento, irAte, 0.4)}
+            >
               <h2>Ouça do começo ao fim</h2>
               <p className="subtitulo">
                 Um toque abre o disco no Spotify. A crítica espera a sua
@@ -92,7 +102,10 @@ export function CenaDoDisco({
                 Abrir no Spotify
               </a>
             </div>
-            <div className="fala">
+            <div
+              className="fala"
+              onFocus={(evento) => trazerAoFocar(evento, irAte, PONTO_DA_NOTA)}
+            >
               <h2>Dê a sua nota</h2>
               <p id="nota-de-experiencia" className="subtitulo">
                 Quanto vale OK Computer para você? Toque nas estrelas.
@@ -135,7 +148,10 @@ export function CenaDoDisco({
                 </small>
               )}
             </div>
-            <div className="fala">
+            <div
+              className="fala"
+              onFocus={(evento) => trazerAoFocar(evento, irAte, 1)}
+            >
               <h2>Escreva o que ficou</h2>
               <p id="resenha-de-experiencia" className="subtitulo">
                 Uma frase ou uma página inteira, só sua. Você decide se publica.

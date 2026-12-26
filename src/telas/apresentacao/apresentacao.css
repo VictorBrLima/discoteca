@@ -539,6 +539,10 @@
     margin-top: 12px;
     overflow: hidden;
   }
+  /* O botão ocupa o lugar de duas linhas da resenha. */
+  .carta.com-publicar p {
+    -webkit-line-clamp: 2;
+  }
 
   /* O ano: as capas caem em pilhas, uma por mês. */
   .ano-de-exemplo {
@@ -919,6 +923,9 @@
     .carta {
       height: auto;
       position: static;
+    }
+    .tirado > a {
+      display: inline-flex;
     }
   }
 }

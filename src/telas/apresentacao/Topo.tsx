@@ -66,7 +66,7 @@ export function TopoDaApresentacao({
   function devolverOFoco() {
     if (abridor.current?.isConnected)
       abridor.current.focus({ preventScroll: true })
-    else document.getElementById(ID_DO_CAMPO_DA_BUSCA)?.blur()
+    else (document.activeElement as HTMLElement | null)?.blur()
   }
 
   function linkDaParte(
@@ -128,16 +128,21 @@ export function TopoDaApresentacao({
               else if (!antes) abridor.current = null
             }}
           >
-            <Busca sugestoes={SUGESTOES} aoMudar={aoMudarABusca} />
-            <button
-              type="button"
-              // O foco fica no campo até o clique, que o devolve.
-              onMouseDown={(evento) => evento.preventDefault()}
-              onClick={devolverOFoco}
-              className={`fechar-a-busca ${BOTAO_SECUNDARIO} hidden`}
-            >
-              Fechar
-            </button>
+            <Busca
+              sugestoes={SUGESTOES}
+              aoMudar={aoMudarABusca}
+              aoLado={
+                <button
+                  type="button"
+                  // O foco fica no campo até o clique, que o devolve.
+                  onMouseDown={(evento) => evento.preventDefault()}
+                  onClick={devolverOFoco}
+                  className={`fechar-a-busca ${BOTAO_SECUNDARIO} hidden`}
+                >
+                  Fechar
+                </button>
+              }
+            />
           </div>
           <button
             type="button"
@@ -212,6 +217,8 @@ export function TopoDaApresentacao({
             type="button"
             aria-haspopup="dialog"
             onClick={() => {
+              // O diálogo devolve o foco a quem o abriu, e este botão some.
+              botaoDoMenu.current?.focus()
               setMenu(false)
               aoEntrar()
             }}

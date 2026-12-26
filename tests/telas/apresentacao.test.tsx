@@ -91,6 +91,18 @@ describe('Início sem conta (decisão 0069)', () => {
     expect(screen.queryByRole('listbox')).toBeNull()
   })
 
+  it('pelo teclado, o Fechar da busca é alcançado e a fecha', async () => {
+    const { usuario } = await abrir()
+    const botao = screen.getByRole('button', { name: 'Buscar' })
+    await usuario.click(botao)
+    await usuario.tab()
+    expect(screen.getByRole('button', { name: 'Fechar' })).toHaveFocus()
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+    await usuario.keyboard('{Enter}')
+    expect(botao).toHaveFocus()
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
   it('Entrar e Criar conta abrem o login do app', async () => {
     const { usuario } = await abrir()
     await usuario.click(screen.getByRole('button', { name: 'Entrar' }))

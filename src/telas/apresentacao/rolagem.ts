@@ -160,6 +160,23 @@ export function aparecerEmFila(
     )
 }
 
+/**
+ * O que está fora da vez não recebe o toque, mas continua na página para o
+ * teclado e o leitor de tela: ao receber o foco, `trazerAoFocar` o mostra.
+ */
+export function aceitarToque(elemento: HTMLElement, aceita: boolean) {
+  elemento.style.pointerEvents = aceita ? '' : 'none'
+}
+
+/** No `onFocus` do que troca na cena: leva a rolagem ao ponto dele. */
+export function trazerAoFocar(
+  { currentTarget }: { currentTarget: HTMLElement },
+  irAte: (ponto: number) => void,
+  ponto: number,
+) {
+  if (currentTarget.style.pointerEvents === 'none') irAte(ponto)
+}
+
 /** As falas de uma cena, uma no lugar da outra; `cortes`, onde trocam. */
 export function trocarFalas(
   falas: readonly HTMLElement[],
@@ -176,7 +193,7 @@ export function trocarFalas(
     const presenca = entra * (1 - sai)
     fala.style.opacity = String(presenca)
     fala.style.transform = `translateY(${(1 - entra) * 36 - sai * 36}px)`
-    fala.style.visibility = presenca < 0.02 ? 'hidden' : 'visible'
+    aceitarToque(fala, presenca > 0.5)
   })
 }
 
