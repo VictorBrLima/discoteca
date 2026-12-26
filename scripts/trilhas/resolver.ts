@@ -18,6 +18,8 @@ export interface DiscoCurado {
   porque: string
   /** Aceita um disco ao vivo, que no gênero vale como o original. */
   aoVivo?: boolean
+  /** Tipo secundário que o MusicBrainz dá ao disco por engano, como "Audiobook". */
+  tipoErrado?: string
 }
 
 export interface TrilhaCurada extends Omit<Trilha, 'discos'> {
@@ -37,100 +39,121 @@ interface GrupoMB {
   'secondary-types'?: string[]
   'artist-credit'?: { name: string; artist: { id: string; name: string } }[]
 }
-interface ComRelacoes {
-  relations?: { type: string; url?: { resource: string } }[]
+interface RespostaDoWikidata {
+  results: { bindings: { id: { value: string } }[] }
 }
 
 const MB = 'https://musicbrainz.org/ws/2'
 /** O ano da curadoria pode ser o da gravação: a data vem do MusicBrainz. */
 const FOLGA_DE_ANOS = 1
 
+/** Cada busca leva alguns discos: o MusicBrainz recusa boa parte dos pedidos. */
+const DISCOS_POR_BUSCA = 5
+/** Palavras que mudam de um crédito para outro ("Os Mutantes" e "Mutantes"). */
+const PALAVRAS_SOLTAS = new Set(['e', 'and', 'os', 'grupo', 'banda'])
+
+const palavras = (nome: string) =>
+  normalizar(nome)
+    .split(' ')
+    .filter((p) => p && !PALAVRAS_SOLTAS.has(p))
+
 const aspas = (texto: string) => `"${texto.replace(/["\\]/g, ' ').trim()}"`
 
-export function urlDaBusca({ titulo, artista }: DiscoCurado): string {
-  const busca = `releasegroup:${aspas(titulo)} AND artist:${aspas(artista)} AND primarytype:album`
-  return `${MB}/release-group?query=${encodeURIComponent(busca)}&fmt=json&limit=25`
+export function urlDaBusca(discos: readonly DiscoCurado[]): string {
+  const partes = discos.map(({ titulo, artista }) => {
+    // Como estão escritas: a busca não acha "MC's" se o apóstrofo sumir.
+    const doArtista = artista.split(/\s+/).filter((p) => palavras(p).length)
+    const nome = `(${doArtista.map(aspas).join(' AND ')})`
+    // `artist` é o nome como está no crédito; `artistname`, o do cadastro.
+    return `(releasegroup:${aspas(titulo)} AND (artist:${nome} OR artistname:${nome}))`
+  })
+  const busca = `(${partes.join(' OR ')}) AND primarytype:album`
+  return `${MB}/release-group?query=${encodeURIComponent(busca)}&fmt=json&limit=100`
 }
 
-/** O grupo certo: mesmo nome, mesmo artista, ano próximo; o mais antigo. */
+/** O grupo certo: mesmo nome, mesmo artista e o ano mais próximo; no empate, o mais antigo. */
 export function escolherGrupo(
   disco: DiscoCurado,
   grupos: readonly GrupoMB[],
 ): GrupoMB | undefined {
+  const distancia = (g: GrupoMB) =>
+    Math.abs(Number(g['first-release-date']?.slice(0, 4)) - disco.ano)
   return grupos
     .filter((g) => {
-      const ano = Number(g['first-release-date']?.slice(0, 4))
       const tipos = g['secondary-types'] ?? []
-      const creditos = g['artist-credit'] ?? []
-      const nomes = [
-        ...creditos.flatMap((c) => [c.name, c.artist.name]),
-        creditos.map((c) => c.name).join(' & '),
-      ].map(normalizar)
+      const creditados = (g['artist-credit'] ?? []).flatMap((c) =>
+        palavras(`${c.name} ${c.artist.name}`),
+      )
       return (
         normalizar(g.title) === normalizar(disco.titulo) &&
-        nomes.includes(normalizar(disco.artista)) &&
-        Math.abs(ano - disco.ano) <= FOLGA_DE_ANOS &&
-        tipos.every((t) => t === 'Live' && disco.aoVivo)
+        palavras(disco.artista).every((p) => creditados.includes(p)) &&
+        distancia(g) <= FOLGA_DE_ANOS &&
+        tipos.every(
+          (t) => (t === 'Live' && disco.aoVivo) || t === disco.tipoErrado,
+        )
       )
     })
-    .sort((a, b) =>
-      a['first-release-date']!.localeCompare(b['first-release-date']!),
+    .sort(
+      (a, b) =>
+        distancia(a) - distancia(b) ||
+        a['first-release-date']!.localeCompare(b['first-release-date']!),
     )[0]
 }
 
-/** O artigo na Wikipedia, em português ou em inglês, pelo Wikidata. */
-async function temArtigo(
-  caminho: string,
-  pedir: <T>(url: string) => Promise<T>,
-): Promise<boolean> {
-  const { relations } = await pedir<ComRelacoes>(
-    `${MB}/${caminho}?inc=url-rels&fmt=json`,
-  )
-  const id = relations
-    ?.find((r) => r.type === 'wikidata')
-    ?.url?.resource.match(/Q\d+$/)?.[0]
-  if (!id) return false
-  const { entities } = await pedir<{
-    entities?: Record<string, { sitelinks?: Record<string, unknown> }>
-  }>(
-    `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${id}&props=sitelinks&sitefilter=ptwiki%7Cenwiki&format=json`,
-  )
-  return Object.keys(entities?.[id]?.sitelinks ?? {}).length > 0
+/** Dos discos e artistas dados, os que têm artigo na Wikipedia, em português ou em inglês. */
+export function urlDosArtigos(ids: readonly string[]): string {
+  // P436 é o id do disco no MusicBrainz; P434, o do artista.
+  const consulta = `SELECT DISTINCT ?id WHERE {
+  VALUES ?id { ${ids.map(aspas).join(' ')} }
+  VALUES ?wiki { <https://pt.wikipedia.org/> <https://en.wikipedia.org/> }
+  ?item wdt:P436|wdt:P434 ?id .
+  ?artigo schema:about ?item ; schema:isPartOf ?wiki .
+}`
+  return `https://query.wikidata.org/sparql?query=${encodeURIComponent(consulta)}&format=json`
 }
 
 export async function resolverTrilha(
   curada: TrilhaCurada,
   rede: Rede,
 ): Promise<Resultado> {
-  const discos: DiscoDaTrilha[] = []
   const fora: string[] = []
   const pedir = async <T>(url: string) => {
     const resposta = await obterJson<T>(url, rede)
     await rede.esperar(INTERVALO)
     return resposta
   }
-  for (const disco of curada.discos) {
-    const nome = `${disco.artista} — ${disco.titulo} (${disco.ano})`
+  const achados: { disco: DiscoCurado; grupo: GrupoMB; artistaId: string }[] =
+    []
+  for (let i = 0; i < curada.discos.length; i += DISCOS_POR_BUSCA) {
+    const lote = curada.discos.slice(i, i + DISCOS_POR_BUSCA)
     const { 'release-groups': grupos = [] } = await pedir<{
       'release-groups'?: GrupoMB[]
-    }>(urlDaBusca(disco))
-    const grupo = escolherGrupo(disco, grupos)
-    const credito = grupo?.['artist-credit']?.[0]
-    if (!grupo || !credito) {
-      fora.push(`${nome}: não achei no MusicBrainz`)
-      continue
+    }>(urlDaBusca(lote))
+    for (const disco of lote) {
+      const grupo = escolherGrupo(disco, grupos)
+      const artistaId = grupo?.['artist-credit']?.[0]?.artist.id
+      if (!grupo || !artistaId)
+        fora.push(`${nomeDe(disco)}: não achei no MusicBrainz`)
+      else if (achados.some((a) => a.grupo.id === grupo.id))
+        fora.push(`${nomeDe(disco)}: repetido`)
+      else achados.push({ disco, grupo, artistaId })
     }
-    if (discos.some((d) => d.albumId === grupo.id)) {
-      fora.push(`${nome}: repetido`)
-      continue
-    }
-    const fonte = (await temArtigo(`release-group/${grupo.id}`, pedir))
+  }
+  const comArtigo = new Set<string>()
+  if (achados.length > 0) {
+    const ids = new Set(achados.flatMap((a) => [a.grupo.id, a.artistaId]))
+    const { results } = await pedir<RespostaDoWikidata>(urlDosArtigos([...ids]))
+    for (const { id } of results.bindings) comArtigo.add(id.value)
+  }
+  const discos: DiscoDaTrilha[] = []
+  for (const { disco, grupo, artistaId } of achados) {
+    const fonte = comArtigo.has(grupo.id)
       ? 'Artigo do disco na Wikipedia'
-      : (await temArtigo(`artist/${credito.artist.id}`, pedir))
+      : comArtigo.has(artistaId)
         ? 'Artigo do artista na Wikipedia'
         : undefined
     if (!fonte) {
-      fora.push(`${nome}: sem artigo na Wikipedia para citar`)
+      fora.push(`${nomeDe(disco)}: sem artigo na Wikipedia para citar`)
       continue
     }
     const data = grupo['first-release-date']!
@@ -138,7 +161,7 @@ export async function resolverTrilha(
       albumId: grupo.id,
       titulo: grupo.title,
       artista: disco.artista,
-      artistaId: credito.artist.id,
+      artistaId,
       data,
       decada: Math.floor(Number(data.slice(0, 4)) / 10) * 10,
       subgenero: disco.subgenero,
@@ -149,3 +172,5 @@ export async function resolverTrilha(
   discos.sort((a, b) => a.data.localeCompare(b.data))
   return { trilha: { ...curada, discos }, fora }
 }
+
+const nomeDe = (d: DiscoCurado) => `${d.artista} — ${d.titulo} (${d.ano})`

@@ -17,6 +17,8 @@ const temporario = (status: number) => status === 429 || status >= 500
 export interface Rede {
   obter: (url: string, init?: RequestInit) => Promise<Response>
   esperar: (ms: number) => Promise<void>
+  /** Quantas vezes tentar cada pedido; sem dizer, 4. */
+  tentativas?: number
 }
 
 /**
@@ -32,10 +34,11 @@ export class RespostaNaoJson extends Error {
 
 /**
  * O corpo da resposta como veio. 429, 5xx e falha de rede tentam de novo
- * depois de 3 s × número da tentativa, até 4 tentativas; outro erro HTTP
+ * depois de 3 s × número da tentativa, até `rede.tentativas`; outro erro HTTP
  * desiste na hora.
  */
 export async function baixarTexto(url: string, rede: Rede): Promise<string> {
+  const { tentativas = TENTATIVAS } = rede
   for (let tentativa = 1; ; tentativa++) {
     let resposta: Response
     try {
@@ -43,12 +46,12 @@ export async function baixarTexto(url: string, rede: Rede): Promise<string> {
         headers: { 'User-Agent': UA, Accept: 'application/json' },
       })
     } catch (erro) {
-      if (tentativa === TENTATIVAS) throw erro
+      if (tentativa === tentativas) throw erro
       await rede.esperar(3000 * tentativa)
       continue
     }
     if (resposta.ok) return resposta.text()
-    if (!temporario(resposta.status) || tentativa === TENTATIVAS)
+    if (!temporario(resposta.status) || tentativa === tentativas)
       throw new Error(`HTTP ${resposta.status} em ${url}`)
     await rede.esperar(3000 * tentativa)
   }

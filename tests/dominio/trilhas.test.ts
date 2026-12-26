@@ -10,12 +10,21 @@ import {
 } from '../../src/dominio/trilhas'
 
 describe('catálogo das trilhas (decisão 0034)', () => {
-  it('tem ao menos doze trilhas, com ids únicos', () => {
+  it('tem ao menos 22 trilhas, com ids únicos', () => {
     const ids = TRILHAS.map((t) => t.id)
-    expect(ids.length).toBeGreaterThanOrEqual(12)
+    expect(ids.length).toBeGreaterThanOrEqual(22)
     expect(new Set(ids).size).toBe(ids.length)
     expect(trilhaPeloId('mpb')?.nome).toBe('MPB')
     expect(trilhaPeloId('nao-existe')).toBeUndefined()
+  })
+
+  it('intercala o Brasil e o mundo, porque o Início mostra só as primeiras', () => {
+    expect(TRILHAS.slice(0, 4).map((t) => t.id)).toEqual([
+      'mpb',
+      'rock-alternativo',
+      'samba',
+      'pop',
+    ])
   })
 
   it.each(TRILHAS.map((t) => [t.nome, t] as const))(

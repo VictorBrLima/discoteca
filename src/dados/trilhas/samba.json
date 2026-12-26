@@ -1,0 +1,200 @@
+{
+  "id": "samba",
+  "nome": "Samba",
+  "descricao": "Do morro ao estúdio: os compositores, as vozes e os discos que contam a história do samba.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Samba",
+      "url": "https://pt.wikipedia.org/wiki/Samba"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "2f2c1b43-f380-47ff-935b-04679040658d",
+      "titulo": "Elizete sobe o morro",
+      "artista": "Elizeth Cardoso",
+      "artistaId": "41deaf18-1aec-46fb-baad-4b0381c3160f",
+      "data": "1965",
+      "decada": 1960,
+      "subgenero": "Samba de raiz",
+      "porque": "A voz elegante da época do rádio grava os compositores do morro, de Cartola a Nelson Cavaquinho.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "08527a53-d886-312f-a2dc-9bdab46d48d5",
+      "titulo": "Os afro-sambas",
+      "artista": "Baden Powell",
+      "artistaId": "ba617653-44e4-404f-91cd-f74adce5687d",
+      "data": "1966",
+      "decada": 1960,
+      "subgenero": "Afro-samba",
+      "porque": "Violão, candomblé e poesia num disco que abriu outra porta para o samba.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "44e38194-e11d-4c32-bd65-447628a5a73f",
+      "titulo": "Martinho da Vila",
+      "artista": "Martinho da Vila",
+      "artistaId": "88a13d24-7915-4b51-8d95-c8de00ab79ea",
+      "data": "1969",
+      "decada": 1960,
+      "subgenero": "Partido-alto",
+      "porque": "Martinho leva o partido-alto do quintal para o rádio, com jeito de conversa.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "8b1738a0-e9aa-4be9-bb20-678f7a30bb3e",
+      "titulo": "Foi um rio que passou em minha vida",
+      "artista": "Paulinho da Viola",
+      "artistaId": "087fc778-c1ed-4f32-bff7-19f8eeba9e57",
+      "data": "1970",
+      "decada": 1970,
+      "subgenero": "Samba de raiz",
+      "porque": "A declaração de amor à Portela que apresentou Paulinho ao grande público.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "77d1f1ba-5092-37ff-8dbe-683d30455453",
+      "titulo": "A Dança Da Solidão",
+      "artista": "Paulinho da Viola",
+      "artistaId": "087fc778-c1ed-4f32-bff7-19f8eeba9e57",
+      "data": "1972-01-01",
+      "decada": 1970,
+      "subgenero": "Samba-canção",
+      "porque": "Tradição e invenção sem pressa, com o samba triste no centro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "4f4285cb-be50-4a28-990e-d9a72d7eb0fc",
+      "titulo": "Nelson Cavaquinho",
+      "artista": "Nelson Cavaquinho",
+      "artistaId": "208f9d6d-430b-4c44-9a97-cfc624fec1c3",
+      "data": "1973",
+      "decada": 1970,
+      "subgenero": "Samba de raiz",
+      "porque": "Voz rouca, violão tocado com dois dedos e a morte como tema constante.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "b52c40c3-2dc6-4a4e-a850-7ed49e574466",
+      "titulo": "Alvorecer",
+      "artista": "Clara Nunes",
+      "artistaId": "1fe4421e-850f-46e2-a8be-b760c57cb9c7",
+      "data": "1974",
+      "decada": 1970,
+      "subgenero": "Samba",
+      "porque": "O disco que mudou o mercado: uma cantora de samba vendendo como poucas antes.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ad4b9985-507e-488a-9249-5e3f71a3d67f",
+      "titulo": "Adoniran Barbosa",
+      "artista": "Adoniran Barbosa",
+      "artistaId": "b3cf1138-7300-4c6a-9f5d-79457848499b",
+      "data": "1974",
+      "decada": 1970,
+      "subgenero": "Samba paulista",
+      "porque": "O samba de São Paulo, com sotaque italiano, despejo e humor.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "4d1bd640-e295-37c7-839e-e000c4e93910",
+      "titulo": "Cartola",
+      "artista": "Cartola",
+      "artistaId": "7c743881-aed4-47d4-93d5-9fdd6e2904bb",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "Samba de raiz",
+      "porque": "O segundo disco de Cartola, com As Rosas Não Falam e O Mundo É um Moinho.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "715be1c3-c8c1-44f7-91ec-bede71cd76da",
+      "titulo": "De Pé No Chão",
+      "artista": "Beth Carvalho",
+      "artistaId": "02809fda-8319-4628-b165-a51213bf30ac",
+      "data": "1978",
+      "decada": 1970,
+      "subgenero": "Samba de roda",
+      "porque": "Beth leva a turma do Cacique de Ramos ao estúdio e muda o som do samba.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "340dcc60-f7f1-4f5d-986a-6558702f0886",
+      "titulo": "Axé! Gente Amiga do Samba",
+      "artista": "Candeia",
+      "artistaId": "6180e007-0a79-4b6f-975a-727b141213c6",
+      "data": "1978-01-01",
+      "decada": 1970,
+      "subgenero": "Samba de raiz",
+      "porque": "O último disco de Candeia, uma defesa da cultura negra e das escolas de samba.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "11117135-39c8-44e9-9c00-973ca16c83ba",
+      "titulo": "Vida Boêmia",
+      "artista": "João Nogueira",
+      "artistaId": "bb89c03f-06c1-4b55-a8ab-a10c7a81dc96",
+      "data": "1978-01-05",
+      "decada": 1970,
+      "subgenero": "Samba carioca",
+      "porque": "O balanço e a malandragem de um dos grandes cantores do gênero.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "c8d6fc96-9d14-42f5-aa12-ed1e6b2af32c",
+      "titulo": "Sorriso negro",
+      "artista": "Dona Ivone Lara",
+      "artistaId": "b7e71551-4c49-4e3a-a71f-7b03f5070f25",
+      "data": "1981",
+      "decada": 1980,
+      "subgenero": "Samba de raiz",
+      "porque": "A primeira grande compositora das escolas de samba, no comando do próprio disco.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "7dec9349-6f86-3155-a052-6a92d5a36c31",
+      "titulo": "Nação",
+      "artista": "Clara Nunes",
+      "artistaId": "1fe4421e-850f-46e2-a8be-b760c57cb9c7",
+      "data": "1982",
+      "decada": 1980,
+      "subgenero": "Samba",
+      "porque": "O último disco de Clara, com a força das religiões de matriz africana.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "3d8ae191-3d14-4328-8e89-9875a4a61de5",
+      "titulo": "Eu Não Sou Santo",
+      "artista": "Bezerra da Silva",
+      "artistaId": "2d5347a5-ba26-4116-a8e2-c67c61923538",
+      "data": "1990",
+      "decada": 1990,
+      "subgenero": "Sambandido",
+      "porque": "Crônicas do morro feitas por compositores que o rádio não tocava.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "9ed1ed9d-474a-3466-8f7f-3b32f78c459d",
+      "titulo": "Samba pras moças",
+      "artista": "Zeca Pagodinho",
+      "artistaId": "7d3d9d52-a44f-4ba1-a080-cf64698912c0",
+      "data": "1995",
+      "decada": 1990,
+      "subgenero": "Samba",
+      "porque": "Zeca volta às paradas e abre a fase mais popular da carreira.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "8776ff13-2dfb-3c78-8f0d-42849eb4fb73",
+      "titulo": "Universo ao meu redor",
+      "artista": "Marisa Monte",
+      "artistaId": "f81f19b9-c76e-43ac-8656-bb56071785fb",
+      "data": "2006-03-14",
+      "decada": 2000,
+      "subgenero": "Samba",
+      "porque": "Marisa procura sambas antigos e guardados e os traz para o presente.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

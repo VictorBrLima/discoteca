@@ -6,12 +6,12 @@ Nota para começar uma sessão nova, na nuvem ou na máquina local, sem o histó
 
 | Ambiente | Branch | O que tem |
 | --- | --- | --- |
-| Produção, https://victorbrlima.github.io/discoteca/ | `main` | Fases 1 a 10 e a crítica de design. A última promoção foi o PR #93. |
+| Produção, https://victorbrlima.github.io/discoteca/ | `main` | Fases 1 a 10, a crítica de design e as decisões 0058 a 0060. A última promoção foi o PR #95. |
 | QA, https://victorbrlima.github.io/discoteca/qa/ | `qa` | O mesmo código da `main`. |
 
 ### PRs para o `qa`
 
-Os PRs #78 a #92 já estão em produção. O PR das decisões [0058](decisoes/0058-resenha-sem-limite-explorar-e-volta-do-login.md) (resenha sem limite, Explorar e a volta do login) e [0059](decisoes/0059-vinte-trilhas-novas.md) (trilhas novas), com a [0060](decisoes/0060-catalogo-aberto-sem-conta.md) (catálogo aberto sem conta), espera "junte ao qa".
+Os PRs #78 a #94 já estão em produção, com as decisões [0058](decisoes/0058-resenha-sem-limite-explorar-e-volta-do-login.md) (resenha sem limite, Explorar e a volta do login) e [0059](decisoes/0059-vinte-trilhas-novas.md) (trilhas novas), com a [0060](decisoes/0060-catalogo-aberto-sem-conta.md) (catálogo aberto sem conta). O PR das dez trilhas brasileiras (0059) espera "junte ao qa".
 
 ### Issues
 
@@ -64,9 +64,8 @@ A entrega 8 do plano está na [0067](decisoes/0067-generos-decadas-neste-dia-e-r
 
 ## O que falta
 
-1. **Trilhas nacionais:** rodar `node scripts/resolver-trilhas.mjs` numa sessão com acesso a musicbrainz.org e www.wikidata.org, conferir o relatório e pôr cada trilha em `src/dados/trilhas/catalogo.ts`, no grupo "Do Brasil".
-2. **As entregas seguintes** (compartilhar e endereços com prévia, correções de dados, listas de álbuns, importar notas): na ordem que o usuário aprovar.
-3. **Promover `qa → main`** só quando o usuário pedir.
+1. **As entregas seguintes** (compartilhar e endereços com prévia, correções de dados, listas de álbuns, importar notas): na ordem que o usuário aprovar.
+2. **Promover `qa → main`** só quando o usuário pedir.
 
 ## Regras de trabalho combinadas com o usuário
 

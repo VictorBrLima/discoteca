@@ -1,0 +1,200 @@
+{
+  "id": "sertanejo",
+  "nome": "Sertanejo",
+  "descricao": "Da viola caipira às vozes femininas, o gênero mais ouvido do país.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Música sertaneja",
+      "url": "https://pt.wikipedia.org/wiki/M%C3%BAsica_sertaneja"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "f6cd70f0-5be5-4781-b22e-e20455c6bf89",
+      "titulo": "Vamos Falar De Brasil",
+      "artista": "Inezita Barroso",
+      "artistaId": "cc1ac4fd-7df5-4389-b64f-5a9ac1ef0040",
+      "data": "1958",
+      "decada": 1950,
+      "subgenero": "Caipira",
+      "porque": "Moda da Pinga e Lampião de Gás na voz da cantora que dedicou a vida à música do interior.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "5eff4b61-f30b-4bb9-b821-8c08aa0f56a2",
+      "titulo": "Rei do Gado",
+      "artista": "Tião Carreiro & Pardinho",
+      "artistaId": "29dcdffc-ea5e-44e5-b201-366a6f0f8378",
+      "data": "1961",
+      "decada": 1960,
+      "subgenero": "Moda de viola",
+      "porque": "O inventor do pagode de viola numa das duplas centrais da música caipira.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "213543e1-3e1f-49f7-8f30-7070137e7d7b",
+      "titulo": "Sérgio Reis",
+      "artista": "Sérgio Reis",
+      "artistaId": "892237f6-edef-47f8-ac92-58342bcbff22",
+      "data": "1973",
+      "decada": 1970,
+      "subgenero": "Sertanejo",
+      "porque": "Com O Menino da Porteira, um cantor da Jovem Guarda adota o campo e leva a moda ao público da cidade.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "9777086b-6a2c-3ab8-8ce5-96b901cd866e",
+      "titulo": "Estrada da Vida, volume 05",
+      "artista": "Milionário & José Rico",
+      "artistaId": "b667be67-2c26-490d-a665-22d1d8113dd6",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Sertanejo",
+      "porque": "Influência mexicana e o hino das Gargantas de Ouro.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "970c3709-be2f-4f70-9924-f19b8d103559",
+      "titulo": "Romaria",
+      "artista": "Renato Teixeira",
+      "artistaId": "a48ac017-e1dc-4ba6-8ffe-7f438d24b98e",
+      "data": "1978",
+      "decada": 1970,
+      "subgenero": "Caipira",
+      "porque": "O compositor de Romaria mostra a poesia caipira na própria voz.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "3955f2d1-3576-45c4-a533-7b07b624baa0",
+      "titulo": "Somos apaixonados",
+      "artista": "Chitãozinho & Xororó",
+      "artistaId": "59378495-b82b-4def-bb34-0d7c83a58e6e",
+      "data": "1982",
+      "decada": 1980,
+      "subgenero": "Sertanejo romântico",
+      "porque": "Fio de Cabelo abre o rádio FM para o sertanejo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "52b2428e-e1b0-317a-893b-4fa330d5ada8",
+      "titulo": "Instrumental",
+      "artista": "Almir Sater",
+      "artistaId": "f7e8a06b-efad-4d2b-a26a-eb9d96466864",
+      "data": "1985",
+      "decada": 1980,
+      "subgenero": "Viola instrumental",
+      "porque": "A viola de dez cordas como instrumento solista.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e23b035c-9501-488e-8ee8-ddd5087d2162",
+      "titulo": "Cio Da Terra",
+      "artista": "Pena Branca & Xavantinho",
+      "artistaId": "0d695e63-788e-4aef-ac8e-e4777440f6cb",
+      "data": "1987",
+      "decada": 1980,
+      "subgenero": "Caipira",
+      "porque": "Dois irmãos ligam a tradição caipira à MPB de Milton Nascimento.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "98fd01a3-3381-4204-8f04-138cd77e048c",
+      "titulo": "Volume 4",
+      "artista": "Leandro & Leonardo",
+      "artistaId": "c1139317-02cf-4310-8722-93a095f5b1fa",
+      "data": "1990",
+      "decada": 1990,
+      "subgenero": "Sertanejo romântico",
+      "porque": "Pense em Mim torna o sertanejo a música do país inteiro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6c9d2f27-d3e8-3b5a-b093-7a38cfeba559",
+      "titulo": "Zezé Di Camargo & Luciano",
+      "artista": "Zezé Di Camargo & Luciano",
+      "artistaId": "17022e90-a743-4c5f-89b4-c9243be7b7ad",
+      "data": "1991-04-19",
+      "decada": 1990,
+      "subgenero": "Sertanejo romântico",
+      "porque": "É o Amor apresenta a dupla que dominaria a década.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0077d51b-1b86-4490-b4e2-3c555c9057fe",
+      "titulo": "Sol da Minha Vida - Volume 5",
+      "artista": "Roberta Miranda",
+      "artistaId": "a4decac3-5bae-4584-b9dd-0b95fe5e67c0",
+      "data": "1992",
+      "decada": 1990,
+      "subgenero": "Sertanejo",
+      "porque": "Uma mulher compõe e canta num meio quase só de duplas masculinas.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "5a3988db-630b-4938-b345-cfb8cf5de149",
+      "titulo": "Tudo por amor",
+      "artista": "Chitãozinho & Xororó",
+      "artistaId": "59378495-b82b-4def-bb34-0d7c83a58e6e",
+      "data": "1993",
+      "decada": 1990,
+      "subgenero": "Sertanejo romântico",
+      "porque": "A dupla no auge, com produção de grande pop.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "eae70a23-b466-3580-93ab-05cdc7561b04",
+      "titulo": "Acústico (ao vivo)",
+      "artista": "Bruno & Marrone",
+      "artistaId": "f7c823d0-c49f-40d3-84c0-edc32d045ea2",
+      "data": "2001-06-21",
+      "decada": 2000,
+      "subgenero": "Sertanejo",
+      "porque": "Dormi na Praça e o formato ao vivo que o gênero adotaria.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "7ab7438f-f534-3e4a-9372-1facd2722ec0",
+      "titulo": "Ao vivo em Uberlândia",
+      "artista": "Victor & Leo",
+      "artistaId": "bae40d13-4444-4cd0-b9ad-025a2a29766e",
+      "data": "2007",
+      "decada": 2000,
+      "subgenero": "Sertanejo universitário",
+      "porque": "Violão e jeito de folk na onda universitária.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "bd335309-fd09-46a5-8211-dcec4e5dade9",
+      "titulo": "Ao vivo",
+      "artista": "Luan Santana",
+      "artistaId": "70598780-d9bf-47f3-9c7e-292f8608c103",
+      "data": "2009-11-02",
+      "decada": 2000,
+      "subgenero": "Sertanejo universitário",
+      "porque": "Meteoro e um ídolo adolescente no sertanejo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "2520c166-bc6f-4f04-8b32-0b2900a30f00",
+      "titulo": "Ao vivo",
+      "artista": "Marília Mendonça",
+      "artistaId": "caeef712-a58f-469b-bfb6-edbd47612cdd",
+      "data": "2016-03-04",
+      "decada": 2010,
+      "subgenero": "Feminejo",
+      "porque": "A sofrência do ponto de vista das mulheres muda o gênero.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "5d3b8b07-2d63-45f5-8a9b-926fb76395b3",
+      "titulo": "Todos os cantos, vol. 1",
+      "artista": "Marília Mendonça",
+      "artistaId": "caeef712-a58f-469b-bfb6-edbd47612cdd",
+      "data": "2019-02-22",
+      "decada": 2010,
+      "subgenero": "Feminejo",
+      "porque": "Gravado em praças pelo país, sem aviso, ganhou o Grammy Latino.",
+      "fonte": "Artigo do artista na Wikipedia"
+    }
+  ]
+}
