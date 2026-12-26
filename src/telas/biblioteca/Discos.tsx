@@ -14,14 +14,17 @@ import { NOMES_DAS_SITUACOES, type Situacao } from '../../dominio/registro'
 export function Discos({
   discos,
   visao,
+  rotulo = 'Discos',
 }: {
   discos: readonly DiscoDaBiblioteca[]
   visao: VisaoDaBiblioteca
+  /** O nome da lista para leitores de tela. */
+  rotulo?: string
 }) {
   const Item = visao === 'grade' ? NaGrade : NaLista
   return (
     <ul
-      aria-label="Discos"
+      aria-label={rotulo}
       className={
         visao === 'grade'
           ? 'grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-x-6 gap-y-8 max-[760px]:grid-cols-2 max-[760px]:gap-x-4 max-[760px]:gap-y-6'

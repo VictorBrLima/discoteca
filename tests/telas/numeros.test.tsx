@@ -16,6 +16,7 @@ import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { duracaoDaEdicao, faixasDaEdicao } from '../../src/dominio/faixas'
 import { formatarTempo } from '../../src/dominio/numeros'
+import { hojeLocal } from '../../src/dominio/registro'
 import { criarRoteador } from '../../src/rotas'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
@@ -163,6 +164,16 @@ describe('Seus números (F3-1, docs/fase-3.md)', () => {
         hidden: true,
       }).nextElementSibling,
     ).toHaveTextContent('1')
+  })
+
+  it('o ritmo das últimas semanas não muda com o ano', async () => {
+    await registro.registrarEscuta(OK, { data: hojeLocal(new Date()) })
+    await registro.registrarEscuta(KID, { data: '2020-03-01' })
+    abrir('/numeros?ano=2020')
+    const ritmo = await screen.findByRole('region', { name: 'Seu ritmo' })
+    expect(ritmo).toHaveTextContent(
+      'Nas últimas 12 semanas, em média 0,1 disco por semana.',
+    )
   })
 
   it('soma o tempo ouvido pela duração da edição original', async () => {

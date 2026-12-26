@@ -9,6 +9,7 @@ import {
   mapaDoSite,
   marcasDaPrevia,
   paginasComPrevia,
+  type ExplorarDaPrevia,
   type IndiceDaPrevia,
   type TrilhaDaPrevia,
 } from './paginas.ts'
@@ -22,6 +23,8 @@ export const PAGINAS_DA_PREVIA = [
   'album/**',
   'artista/**',
   'trilhas/**',
+  'genero/**',
+  'decada/**',
   'explorar.html',
   'novidades.html',
   '404.html',
@@ -61,6 +64,7 @@ export function paginasDaPrevia(ambiente: Ambiente): Plugin {
       const previas = paginasComPrevia(
         lerJson<IndiceDaPrevia>(join(raiz, 'public', arquivo)),
         trilhas,
+        lerJson<ExplorarDaPrevia>(join(raiz, 'src/dados/explorar.json')),
       )
       const html = readFileSync(join(saida, 'index.html'), 'utf8')
       if (!html.includes(doInicio))

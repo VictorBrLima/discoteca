@@ -72,7 +72,11 @@ async function abrirApp() {
       banco={banco}
       busca={
         {
-          indice: { obter: async () => null, emAltaPorPais: nunca },
+          indice: {
+            obter: async () => null,
+            emAltaPorPais: nunca,
+            paginaDoExplorar: nunca,
+          },
           musicbrainz: new Proxy(
             { albunsPorNome },
             { get: (alvo, nome) => Reflect.get(alvo, nome) ?? nunca },

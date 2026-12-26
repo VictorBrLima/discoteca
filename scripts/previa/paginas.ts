@@ -3,6 +3,8 @@
 // o mesmo index.html, com o título, a descrição e a imagem daquela tela, que o
 // WhatsApp, as redes e o Google leem sem rodar o app.
 
+import { nomeDoGenero } from '../../src/dominio/generos.ts'
+
 /** O que se vê de um link antes de abri-lo. */
 export interface Previa {
   /** Sem a barra do começo: "album/<id>". "" é o Início. */
@@ -54,9 +56,16 @@ export const INICIO: Previa = {
   tipo: 'website',
 }
 
+/** O que a prévia lê de src/dados/explorar.json. */
+export interface ExplorarDaPrevia {
+  generos: readonly { id: string; nome: string }[]
+  decadas: readonly number[]
+}
+
 export function paginasComPrevia(
   indice: IndiceDaPrevia,
   trilhas: readonly TrilhaDaPrevia[],
+  explorar: ExplorarDaPrevia,
 ): Previa[] {
   const albuns = new Map<string, Previa>()
   const artistas = new Map<string, Previa>()
@@ -103,7 +112,8 @@ export function paginasComPrevia(
       rota: 'explorar',
       arquivo: 'explorar.html',
       titulo: 'Explorar',
-      descricao: 'Trilhas de gênero e novidades para achar o próximo disco.',
+      descricao:
+        'Trilhas, gêneros, décadas e novidades para achar o próximo disco.',
       tipo: 'website',
     },
     {
@@ -128,6 +138,23 @@ export function paginasComPrevia(
       titulo: `Trilha de ${t.nome}`,
       descricao: t.descricao,
       imagem: t.discos[0] && capa(t.discos[0].albumId),
+      tipo: 'website',
+    })),
+    ...explorar.generos.map(({ id, nome }): Previa => {
+      const titulo = nomeDoGenero(nome)
+      return {
+        rota: `genero/${id}`,
+        arquivo: `genero/${id}.html`,
+        titulo: titulo[0].toLocaleUpperCase('pt-BR') + titulo.slice(1),
+        descricao: `Os discos mais conhecidos de ${titulo}, na ordem em que saíram.`,
+        tipo: 'website',
+      }
+    }),
+    ...explorar.decadas.map((decada): Previa => ({
+      rota: `decada/${decada}`,
+      arquivo: `decada/${decada}.html`,
+      titulo: `Discos dos anos ${decada}`,
+      descricao: `Os discos mais conhecidos dos anos ${decada}, na ordem em que saíram.`,
       tipo: 'website',
     })),
     ...albuns.values(),

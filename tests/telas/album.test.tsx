@@ -2343,9 +2343,14 @@ describe('Ficha e onde ouvir no Álbum (decisão 0064)', () => {
     abrirApp(`/album/${OK_COMPUTER}`)
     const bloco = within(await ficha())
     expect(await bloco.findByText('EMI')).toBeInTheDocument()
-    expect(
-      bloco.getByText('rock alternativo, art rock, rock, post-britpop'),
-    ).toBeInTheDocument()
+    expect(bloco.getByText('Gêneros').nextElementSibling).toHaveTextContent(
+      'rock alternativo, art rock, rock, post-britpop',
+    )
+    // O gênero com página leva a ela (decisão 0067).
+    expect(bloco.getByRole('link', { name: 'rock' })).toHaveAttribute(
+      'href',
+      '/genero/rock',
+    )
     expect(bloco.getByText(/^atmosférico, frio/)).toBeInTheDocument()
     expect(bloco.getByText('CD, Japão, 21 mai 1997')).toBeInTheDocument()
     expect(bloco.getByRole('link', { name: 'Nigel Godrich' })).toHaveAttribute(

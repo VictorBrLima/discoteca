@@ -8,6 +8,7 @@ import { Link, useSearchParams } from 'react-router'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { EsqueletoDeTexto } from '../../componentes/Esqueleto'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { NomesDosGeneros } from '../../componentes/NomeDoGenero'
 import { nomeDoPais } from '../../componentes/metaDoArtista'
 import { consultaDoAlbum } from '../../componentes/useConhecido'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
@@ -21,7 +22,6 @@ import {
   generosDoDisco,
   tagsDoDisco,
 } from '../../dominio/fichaDoDisco'
-import { nomeDoGenero } from '../../dominio/generos'
 import { DialogoDoPerfil } from '../comunidade/DialogoDoPerfil'
 import { useAcoesDaComunidade, useMeuPerfil } from '../comunidade/useComunidade'
 import { SugerirCorrecao } from '../correcoes/SugerirCorrecao'
@@ -73,9 +73,8 @@ function Ficha({ disco }: { disco: Disco }) {
   })
 
   const lido = album.data?.dado
-  const generos = genero
-    ? [genero]
-    : generosDoDisco(lido ?? {}).map(nomeDoGenero)
+  // A correção da comunidade já vem em português.
+  const generos = genero ? [genero] : generosDoDisco(lido ?? {})
   const tags =
     daComunidade.length > 0 ? daComunidade : lido ? tagsDoDisco(lido) : []
   const { gravadoras = [], creditos = [] } = daEdicao.data ?? {}
@@ -94,7 +93,7 @@ function Ficha({ disco }: { disco: Disco }) {
     linhas.push([
       generos.length === 1 ? 'Gênero' : 'Gêneros',
       <span key="g" className={COMECO_MAIUSCULO}>
-        {generos.join(', ')}
+        <NomesDosGeneros nomes={generos} />
       </span>,
     ])
   if (tags.length > 0)
