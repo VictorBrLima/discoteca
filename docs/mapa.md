@@ -1,0 +1,52 @@
+# Mapa: onde está cada coisa
+
+Consulte aqui antes de procurar no repositório. Ache a linha da área, abra só os arquivos dela e, nos documentos longos, só a seção indicada (`grep -n '^#' arquivo` dá as linhas). O que muda a cada dia não está aqui: `npm run situacao` mostra os PRs, os testes e a publicação.
+
+## Por área do app
+
+Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os números são notas de [decisoes/](decisoes/). As rotas estão todas em `src/rotas.tsx`.
+
+| Área | Telas | Regras e dados | Especificação e decisões |
+| --- | --- | --- | --- |
+| Início | `telas/Inicio.tsx`, `telas/ColunaDoInicio.tsx` e os blocos soltos em `telas/` | `dominio/inicio.ts` | fase-1 "Início"; 0032, 0043, 0051 |
+| Busca | `componentes/busca/` | `dominio/busca.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031 |
+| Artista | `telas/artista/` | `dominio/{artista,discografia,biografia,carreira}.ts` | fase-1 "Artista", fase-4; 0017, 0023, 0041, 0046, 0052, 0054, 0057 |
+| Jornada | `telas/artista/{Jornada,SuaJornada,EscolhaDoModo}.tsx`, `telas/album/JornadaDoAlbum.tsx` | `dominio/jornada.ts`, `dados/consultasDaJornada.ts` | fase-1 "Jornada"; 0021, 0040, 0050, 0051, 0056 |
+| Álbum | `telas/album/` | `dominio/{edicoes,faixas,fichaDoDisco,ondeOuvir}.ts`, `dados/consultasDoAlbum.ts` | fase-1 "Álbum"; 0020, 0024, 0046, 0047, 0055, 0064 |
+| Crítica, estudo, "Na época" | `telas/album/{Critica,Estudo,NaEpoca}.tsx` | `dominio/{critica,estudo,epoca}.ts`, `dados/opiniao.ts` | fase-1 "Opinião primeiro"; 0013, 0027, 0028 |
+| Nota, escuta, resenha, ♥ | `componentes/{SuaNota,Estrelas,DialogoDeEscuta,MenuDeSituacao}.tsx` | `dados/registro.ts`, `dominio/registro.ts` | fase-1 "Registro"; 0003, 0009, 0019, 0045, 0047, 0058 |
+| Ouvindo agora | `telas/ouvindo/` | `dominio/faixas.ts` | 0029, 0047, 0048 |
+| Biblioteca, Diário | `telas/biblioteca/`, `telas/diario/` | `dominio/{biblioteca,diario}.ts` | 0026, 0030 |
+| Minhas Músicas e listas | `telas/musicas/` | `dados/consultasDasListas.ts`, `dominio/musicas.ts` | 0025, 0065 |
+| Perfil, Números | `telas/perfil/`, `telas/numeros/` | `dominio/{perfil,numeros}.ts` | fase-2, fase-3; 0065 |
+| Trilhas | `telas/trilhas/` | `dados/trilhas/`, `dominio/trilhas.ts` | fase-5; 0034, 0044, 0059 |
+| Explorar, gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067 |
+| Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035 |
+| App instalável, avisos | `telas/AppEAvisos.tsx` | `pwa/`, `sw.ts` | fase-7; 0036 |
+| Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060 |
+| Comunidade | `telas/comunidade/`, `telas/album/{ComunidadeDoDisco,ConversaDoDisco}.tsx` | `conta/{comunidade,conversa}.ts`, `supabase/` | fase-9; 0038, 0065, 0068 |
+| Correções | `telas/correcoes/` | `conta/correcoes.ts`, `dominio/correcoes.ts` | [correcoes.md](correcoes.md); 0063 |
+| Spotify conectado | `telas/SpotifyNasConfiguracoes.tsx` | `spotify/`, `dados/spotify.ts`, `dominio/curtidas.ts` | fase-10, [spotify.md](spotify.md); 0039, 0042 |
+| Trazer notas de outros sites | `telas/importar/` | `dominio/{importacao,csv}.ts`, `dados/trazerNotas.ts` | 0066 |
+| Compartilhar, endereços, prévia | `telas/album/CompartilharDisco.tsx` | `dominio/cartaz.ts`, `enderecos.ts`, `scripts/previa/` | 0061 (substitui a 0002), 0062 |
+| Backup | `telas/ImportarBackup.tsx` | `dados/{backup,validarBackup}.ts` | fase-1 "Diário e backup"; 0030 |
+| Fontes externas e cache | | `api/` | fase-1 "Camadas"; 0004, 0014, 0022 |
+| Visual | `index.css`, `componentes/` | `tema.ts` | [DESIGN.md](../DESIGN.md), a seção do componente |
+
+## Por tarefa
+
+| Tarefa | Onde |
+| --- | --- |
+| Ver PRs, testes e publicação do QA e da produção | `npm run situacao` |
+| Tirar capturas de uma tela e ver se algo passa da largura | `npm run capturar -- /rota`; opções no topo de `scripts/capturar.mjs` |
+| Escrever uma regra ou um teste | [CODING_STANDARDS.md](../CODING_STANDARDS.md), a seção do assunto |
+| Gravar uma resposta de API para teste | `scripts/gravar-fixture.mjs` |
+| Mexer no servidor | `supabase/*.sql`, `bash scripts/testar-sql.sh`; o passo a passo do painel em [conta-no-supabase.md](conta-no-supabase.md) |
+| Conferir as trilhas no MusicBrainz | `scripts/resolver-trilhas.mjs` |
+| Refazer as páginas de gênero e década | `scripts/gerar-explorar.mjs` (perto de meia hora) |
+| Entregar: commit, PR, revisão, segredos | [passagem-de-sessao.md](passagem-de-sessao.md) |
+
+## Documentos longos ou antigos
+
+- `docs/fase-1.md` (77 KB) e `DESIGN.md` (54 KB) somam perto de 40 mil tokens: leia por seção.
+- `docs/especificacao.md`, `docs/setup-inicial.md`, `docs/revisoes/` e `prototipo/` são o histórico do começo do projeto. Abra só se a tarefa for sobre eles.
