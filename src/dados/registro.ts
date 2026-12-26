@@ -75,6 +75,11 @@ export interface DiscoConhecido {
   nota?: Nota
 }
 
+/** Um disco que veio do arquivo de outro site (decisão 0066). */
+export interface DiscoTrazido extends DiscoConhecido {
+  resenha?: string
+}
+
 /** Como ficou o pedido de armazenamento persistente (configuração `persistencia`). */
 export type Persistencia = 'concedida' | 'recusada' | 'indisponivel'
 
@@ -112,6 +117,15 @@ export interface Registro {
   registrarConhecidos(
     discos: readonly DiscoConhecido[],
   ): Promise<{ quantos: number; desfazer: Desfazer }>
+  /**
+   * Os discos de outro site, de uma vez (decisão 0066): os ouvidos ganham uma
+   * escuta sem data, e os outros vão para o Quero ouvir. Nada do que já está
+   * aqui muda: nem um disco com escuta, nem Sua nota, nem uma situação.
+   */
+  trazerDiscos(
+    ouvidos: readonly DiscoTrazido[],
+    queroOuvir: readonly RetratoDeAlbum[],
+  ): Promise<{ ouvidos: number; queroOuvir: number; desfazer: Desfazer }>
   editarEscuta(id: string, dados: DadosDaEscuta): Promise<EscutaSalva>
   apagarEscuta(id: string): Promise<Desfazer>
   /** undefined tira a situação. */
@@ -265,6 +279,15 @@ export function criarRegistro(
     })
   }
 
+  /** As tabelas de `gravar`, e as do desfazer dele. */
+  const tabelas = [
+    escutas,
+    biblioteca,
+    banco.artistasQueroOuvir,
+    jornadas,
+    linksSpotify,
+  ]
+
   /** Grava numa transação e devolve o desfazer, que volta só o que ela mudou. */
   async function gravar<T>(
     mudar: (instante: string) => Promise<T>,
@@ -278,7 +301,6 @@ export function criarRegistro(
     },
   ): Promise<{ resultado: T; desfazer: Desfazer }> {
     const { artistasQueroOuvir: artistas } = banco
-    const tabelas = [escutas, biblioteca, artistas, jornadas, linksSpotify]
     const ler = async () => ({
       escutas: await escutas.bulkGet(chaves.escutas ?? []),
       biblioteca: await biblioteca.bulkGet(chaves.biblioteca ?? []),
@@ -548,6 +570,72 @@ export function criarRegistro(
         },
       )
       return { quantos: resultado, desfazer }
+    },
+
+    async trazerDiscos(ouvidos, queroOuvir) {
+      for (const { nota, resenha } of ouvidos) validar({ nota, resenha })
+      const novas = ouvidos.map((disco) => ({ ...disco, id: novoId() }))
+      const albuns = [
+        ...new Set([
+          ...ouvidos.map((d) => d.retrato.albumId),
+          ...queroOuvir.map((r) => r.albumId),
+        ]),
+      ]
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          const total = { ouvidos: 0, queroOuvir: 0 }
+          for (const { id, retrato: trazido, nota, resenha } of novas) {
+            const { albumId } = trazido
+            if (await escutas.where('albumId').equals(albumId).count()) continue
+            const item = await biblioteca.get(albumId)
+            const retrato = item?.retrato ?? trazido
+            const escuta: Escuta = {
+              id,
+              albumId,
+              ...camposDaEscuta({ nota, resenha }),
+              retrato,
+              criadoEm: instante,
+              alteradoEm: instante,
+            }
+            await escutas.add(escuta)
+            if (item?.nota === undefined) await seguirSuaNota(escuta, instante)
+            total.ouvidos++
+          }
+          for (const trazido of queroOuvir) {
+            const { albumId } = trazido
+            if (await escutas.where('albumId').equals(albumId).count()) continue
+            const item = await biblioteca.get(albumId)
+            if (item?.situacao) continue
+            await mudarItem(item?.retrato ?? trazido, instante, (atual) => ({
+              ...atual,
+              situacao: 'quero-ouvir',
+            }))
+            total.queroOuvir++
+          }
+          return total
+        },
+        {
+          escutas: novas.map((n) => n.id),
+          biblioteca: albuns,
+        },
+      )
+      return {
+        ...resultado,
+        // O Desfazer fica na tela sem prazo: a escuta que a pessoa mudou nesse
+        // meio-tempo fica, e com ela a nota.
+        desfazer: () =>
+          banco.transaction('rw', tabelas, async () => {
+            const itens = await biblioteca.bulkGet(albuns)
+            await desfazer()
+            const ficaram = new Set(
+              (await escutas.bulkGet(novas.map((n) => n.id))).map(
+                (e) => e?.albumId,
+              ),
+            )
+            for (const item of itens)
+              if (item && ficaram.has(item.albumId)) await biblioteca.put(item)
+          }),
+      }
     },
 
     async editarEscuta(id, dados) {
