@@ -41,6 +41,10 @@ A entrega 7 do plano está na [0066](decisoes/0066-trazer-as-notas-de-outros-sit
 
 A entrega 8 do plano está na [0067](decisoes/0067-generos-decadas-neste-dia-e-ritmo.md): `/genero/:id`, `/decada/:ano` e as seções novas do Explorar. Não precisa de SQL. Os discos vêm de `public/paginas/` e de `src/dados/explorar.json`, gerados por `node scripts/gerar-explorar.mjs --guardar <pasta>` (perto de meia hora; com a pasta, continua de onde parou).
 
+### Conversar
+
+A entrega 9 do plano está na [0068](decisoes/0068-conversar.md): a conversa em `src/telas/album/ConversaDoDisco.tsx`, os Avisos e Em destaque na Comunidade e o gosto em comum na página da pessoa. Os comentários precisam do `supabase/conversar.sql` rodado no painel ([passo a passo](conta-no-supabase.md#os-comentários-por-disco)); o resto não.
+
 ## O que foi feito nesta sessão
 
 1. **Fase 9 promovida** (PR #76) e o push com o app fechado funcionando no Supabase. Os `grant ... to service_role` em `supabase/comunidade.sql` foram a correção (fbe3eff).

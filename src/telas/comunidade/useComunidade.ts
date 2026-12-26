@@ -18,8 +18,8 @@ import {
 } from '../../conta/comunidade'
 import { useConta } from '../../conta/useConta'
 import { useBanco } from '../../dados/contextoBanco'
-
-const RAIZ = 'comunidade'
+import { juntarAvisos } from '../../dominio/avisosDaComunidade'
+import { RAIZ, useAvisosDaConversa } from './useConversa'
 
 /** A comunidade de quem está dentro; null sem conta (os testes e o Dev). */
 export function useServicoDaComunidade(): ServicoDaComunidade | null {
@@ -47,6 +47,12 @@ export const useMinhasPublicacoes = () =>
 
 export const useDoDisco = (albumId: string) =>
   useConsulta(['disco', albumId], (c) => c.doDisco(albumId))
+
+export const useEmDestaque = () =>
+  useConsulta(['destaque'], (c) => c.emDestaque())
+
+export const useNotasDaPessoa = (id: string) =>
+  useConsulta(['notas', id], (c) => c.notasDaPessoa(id))
 
 export const useMostraCincoDiscos = () =>
   useConsulta(['mostra-cinco'], (c) => c.mostraCincoDiscos())
@@ -84,23 +90,43 @@ export function useFeed() {
   })
 }
 
-/**
- * As curtidas recebidas desde a última visita à Comunidade. A marca
- * (`curtidasVistasAte`) sincroniza: vistas num aparelho, vistas em todos.
- */
-export function useCurtidasNovas(): number {
-  const banco = useBanco()
-  const { data } = useCurtidasRecebidas()
-  const vistasAte = useLiveQuery(
-    async () => (await banco.configuracoes.get('curtidasVistasAte'))?.valor,
-    [banco],
+/** Os avisos, do mais novo; undefined enquanto carregam. */
+export function useAvisosDaComunidade() {
+  const curtidas = useCurtidasRecebidas()
+  const conversa = useAvisosDaConversa()
+  const avisos = useMemo(
+    () =>
+      // Só com os dois lados: abrir marca como visto até o mais novo, e o que
+      // faltasse nunca apareceria como novo.
+      curtidas.data && conversa.data
+        ? juntarAvisos(curtidas.data, conversa.data)
+        : undefined,
+    [curtidas.data, conversa.data],
   )
-  if (!data) return 0
-  const desde = typeof vistasAte === 'string' ? vistasAte : ''
-  return data.filter((c) => c.em > desde).length
+  return { avisos, isError: curtidas.isError || conversa.isError }
 }
 
-export function useMarcarCurtidasVistas() {
+/**
+ * Até onde os avisos já foram vistos. A marca (`curtidasVistasAte`)
+ * sincroniza: vistos num aparelho, vistos em todos. undefined enquanto lê.
+ */
+export function useAvisosVistosAte(): string | undefined {
+  const banco = useBanco()
+  return useLiveQuery(async () => {
+    const valor = (await banco.configuracoes.get('curtidasVistasAte'))?.valor
+    return typeof valor === 'string' ? valor : ''
+  }, [banco])
+}
+
+/** Quantos avisos chegaram desde a última vez que a pessoa os abriu. */
+export function useAvisosNovos(): number {
+  const { avisos } = useAvisosDaComunidade()
+  const vistosAte = useAvisosVistosAte()
+  if (!avisos || vistosAte === undefined) return 0
+  return avisos.filter((a) => a.em > vistosAte).length
+}
+
+export function useMarcarAvisosVistos() {
   const banco = useBanco()
   return useCallback(
     (ate: string) =>

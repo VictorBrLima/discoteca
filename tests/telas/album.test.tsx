@@ -34,6 +34,8 @@ import estudoOkComputer from '../fixtures/wikipedia/estudo-ok-computer.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
+import { ConversaFalsa } from '../dados/conversaFalsa'
+import type { ResenhaPublica } from '../../src/conta/comunidade'
 import { ANA, contaFalsa } from './contaFalsa'
 import { irPara, rotaAtual } from '../endereco'
 
@@ -2003,6 +2005,162 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
   })
 })
 
+describe('Conversa do disco (decisão 0068)', () => {
+  const BIA = { id: 'conta-bia', arroba: 'bia', nome: 'Bia Lima' }
+  const EU = { id: ANA.id, arroba: 'ana' }
+  const CAMPO = 'Comente este disco'
+  let comunidade: ComunidadeFalsa
+  let conversa: ConversaFalsa
+  beforeEach(async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    await registro.registrarEscuta(RETRATO, { data: '2026-12-01' })
+    comunidade = new ComunidadeFalsa(ANA.id)
+    comunidade.perfis.push(EU, BIA)
+    conversa = new ConversaFalsa()
+    conversa.conversas = [
+      {
+        id: 'c-1',
+        autor: BIA,
+        texto: 'O lado B é melhor.',
+        criadoEm: '2026-12-20T10:00:00.000Z',
+        curtidas: 1,
+        curti: false,
+        respostas: [
+          {
+            id: 'c-2',
+            autor: EU,
+            texto: 'Concordo.',
+            criadoEm: '2026-12-21T10:00:00.000Z',
+            curtidas: 0,
+            curti: false,
+          },
+        ],
+      },
+    ]
+  })
+  const abrirConversa = (resto = '') =>
+    abrirApp(
+      `/album/${OK_COMPUTER}?aba=comunidade${resto}`,
+      contaFalsa(ANA, comunidade, undefined, conversa).servico,
+    )
+
+  it('comenta, e o campo guarda o texto se o envio falhar', async () => {
+    const usuario = abrirConversa()
+    expect(await screen.findByText('2 comentários')).toBeInTheDocument()
+    const campo = screen.getByLabelText(CAMPO)
+    const botao = screen.getByRole('button', { name: 'Comentar' })
+    expect(botao).toBeDisabled()
+    await usuario.type(campo, 'Que disco.')
+    conversa.falhar = 'limite'
+    await usuario.click(botao)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'São até 20 comentários por hora.',
+    )
+    expect(campo).toHaveValue('Que disco.')
+    await usuario.click(botao)
+    expect(await screen.findByText('3 comentários')).toBeInTheDocument()
+    expect(campo).toHaveValue('')
+    expect(
+      screen.getAllByRole('article', { name: /^Comentário de/ })[0],
+    ).toHaveTextContent('Que disco.')
+  })
+
+  it('o primeiro comentário pede o @', async () => {
+    comunidade.perfis = [BIA]
+    const usuario = abrirConversa()
+    await usuario.type(await screen.findByLabelText(CAMPO), 'Oi.')
+    const botao = screen.getByRole('button', { name: 'Comentar' })
+    await waitFor(() => expect(botao).toBeEnabled())
+    await usuario.click(botao)
+    expect(conversa.conversas).toHaveLength(1)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Guardar e comentar' }),
+    )
+    expect(await screen.findByText('3 comentários')).toBeInTheDocument()
+    expect(comunidade.perfis).toHaveLength(2)
+  })
+
+  it('responde a uma resposta na mesma conversa, com o @ no campo', async () => {
+    const usuario = abrirConversa()
+    const abrir = await screen.findByRole('button', {
+      name: 'Responder a @ana',
+    })
+    await usuario.click(abrir)
+    const campo = screen.getByRole('textbox', {
+      name: 'Responder a @ana',
+    })
+    expect(campo).toHaveFocus()
+    expect(campo).toHaveValue('@ana ')
+    await usuario.type(campo, 'e o lado A?')
+    await usuario.click(screen.getByRole('button', { name: 'Responder' }))
+    expect(await screen.findByText('@ana e o lado A?')).toBeInTheDocument()
+    expect(conversa.conversas![0].respostas).toHaveLength(2)
+    expect(screen.queryByRole('textbox', { name: /^Responder a/ })).toBeNull()
+  })
+
+  it('curte e denuncia o dos outros; apaga só o próprio', async () => {
+    const usuario = abrirConversa()
+    const daBia = await screen.findByRole('article', {
+      name: 'Comentário de @bia',
+    })
+    expect(within(daBia).queryByRole('button', { name: /^Apagar/ })).toBeNull()
+    await usuario.click(
+      within(daBia).getByRole('button', {
+        name: 'Curtir o comentário de @bia',
+      }),
+    )
+    await waitFor(() => expect(conversa.conversas![0].curtidas).toBe(2))
+    await usuario.click(screen.getByRole('button', { name: 'Mais' }))
+    await usuario.click(screen.getByRole('button', { name: 'Denunciar' }))
+    await usuario.click(screen.getByRole('button', { name: 'Enviar denúncia' }))
+    expect(await screen.findByText('Denúncia enviada')).toBeInTheDocument()
+    expect(conversa.denuncias).toEqual([
+      { id: 'c-1', motivo: 'spam', detalhe: undefined },
+    ])
+    await usuario.click(screen.getByRole('button', { name: 'Fechar' }))
+
+    await usuario.click(
+      screen.getByRole('button', { name: 'Apagar o seu comentário' }),
+    )
+    await usuario.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Apagar',
+      }),
+    )
+    expect(await screen.findByText('1 comentário')).toBeInTheDocument()
+    expect(screen.queryByText('Concordo.')).toBeNull()
+  })
+
+  it('o apagado que tinha resposta deixa o lugar', async () => {
+    Object.assign(conversa.conversas![0], {
+      autor: undefined,
+      texto: undefined,
+    })
+    abrirConversa()
+    expect(
+      await screen.findByText('Este comentário foi apagado.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Concordo.')).toBeInTheDocument()
+    expect(screen.getByText('1 comentário')).toBeInTheDocument()
+  })
+
+  it('um aviso leva ao comentário', async () => {
+    abrirConversa('&comentario=c-2')
+    await waitFor(() =>
+      expect(
+        screen.getByRole('article', { name: 'Comentário de @ana' }),
+      ).toHaveFocus(),
+    )
+  })
+
+  it('sem o SQL no servidor, a aba segue sem a conversa', async () => {
+    conversa.conversas = null
+    abrirConversa()
+    await screen.findByText(/Ninguém publicou uma resenha/)
+    await waitFor(() => expect(screen.queryByLabelText(CAMPO)).toBeNull())
+  })
+})
+
 describe('Comunidade no álbum (Fase 9)', () => {
   const BIA = { id: 'conta-bia', arroba: 'bia', nome: 'Bia Lima' }
   let comunidade: ComunidadeFalsa
@@ -2074,6 +2232,24 @@ describe('Comunidade no álbum (Fase 9)', () => {
     )
     expect(comunidade.publicacoes[0].curti).toBe(true)
     expect(comunidade.publicacoes[0].curtidas).toBe(3)
+  })
+
+  it('três resenhas em destaque; as outras abrem com um toque', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-12-01' })
+    for (const n of [2, 3, 4])
+      comunidade.publicacoes.push({
+        ...(comunidade.publicacoes[0] as ResenhaPublica),
+        id: `p-${n}`,
+        publicadaEm: `2026-12-1${n}T10:00:00.000Z`,
+        resenha: `Resenha ${n}.`,
+      })
+    const usuario = abrirComConta(`/album/${OK_COMPUTER}?aba=comunidade`)
+    await screen.findByText('Um disco que envelheceu bem.')
+    expect(screen.queryByText('Resenha 2.')).toBeNull()
+    await usuario.click(
+      screen.getByRole('button', { name: 'Ver as 4 resenhas' }),
+    )
+    expect(screen.getByText('Resenha 2.')).toBeInTheDocument()
   })
 
   it('a primeira publicação pede o @ e publica a escuta', async () => {

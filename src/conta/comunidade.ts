@@ -3,6 +3,7 @@
 // comunidade de mentira.
 
 import type { ItemDeLista, Nota, RetratoDeAlbum } from '../dados/banco'
+import type { NotaPublicada } from '../dominio/gosto'
 
 export interface Perfil {
   id: string
@@ -152,10 +153,15 @@ export interface ServicoDaComunidade {
   tirar(tipo: TipoDaPublicacao, origemId: string): Promise<void>
   /** De quem eu sigo e as minhas, da mais nova; `antesDe` pagina. */
   feed(antesDe?: string): Promise<Publicacao[]>
+  /** As resenhas vêm da mais curtida. */
   doDisco(albumId: string): Promise<{
     numeros: NumerosDoDisco | null
     resenhas: ResenhaPublica[]
   }>
+  /** As resenhas mais curtidas dos últimos meses, de qualquer pessoa. */
+  emDestaque(): Promise<ResenhaPublica[]>
+  /** As notas que a pessoa publicou e eu posso ver, da mais nova. */
+  notasDaPessoa(id: string): Promise<NotaPublicada[]>
   daPessoa(arroba: string): Promise<PaginaDaPessoa | null>
   /** O servidor já sabe mostrar os cinco discos (perfil-e-listas.sql)? */
   mostraCincoDiscos(): Promise<boolean>

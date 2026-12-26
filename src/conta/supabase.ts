@@ -9,6 +9,7 @@ import type { Ambiente } from '../ambiente'
 import type { Mudanca, RegistroRemoto } from '../dominio/sincronizacao'
 import { guardarDestino, recolherDestino } from './destino'
 import { criarComunidade } from './supabaseComunidade'
+import { criarConversa } from './supabaseConversa'
 import { criarCorrecoes } from './supabaseCorrecoes'
 import { ErroDaConta, type ServicoDeConta, type Usuario } from './tipos'
 
@@ -209,6 +210,7 @@ export function criarServicoDeConta(
     },
 
     comunidade: criarComunidade(supabase, ambiente.nome),
+    conversa: criarConversa(supabase, ambiente.nome),
     correcoes: criarCorrecoes(supabase, ambiente.nome),
 
     servidor: {

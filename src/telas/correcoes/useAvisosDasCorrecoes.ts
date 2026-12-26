@@ -1,10 +1,12 @@
 import { useEuNasCorrecoes, useRespostasNovas } from '../../conta/useCorrecoes'
 import { contar } from '../../dominio/numeros'
+import { useQuantasDenuncias } from '../comunidade/useConversa'
 
 /** O que há de novo nas Correções, cada aviso com a aba dele. */
 export function useAvisosDasCorrecoes(): { para: string; texto: string }[] {
   const { data: eu } = useEuNasCorrecoes()
   const respostas = useRespostasNovas()
+  const denuncias = useQuantasDenuncias(eu)
   return [
     {
       n: respostas,
@@ -25,10 +27,10 @@ export function useAvisosDasCorrecoes(): { para: string; texto: string }[] {
       varios: 'pedidos para ser adm',
     },
     {
-      n: eu?.denuncias ?? 0,
+      n: denuncias,
       para: '/correcoes/denuncias',
-      um: 'publicação denunciada',
-      varios: 'publicações denunciadas',
+      um: 'denúncia sem resposta',
+      varios: 'denúncias sem resposta',
     },
   ]
     .filter(({ n }) => n > 0)

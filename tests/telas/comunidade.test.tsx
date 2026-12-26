@@ -137,18 +137,83 @@ describe('Comunidade (Fase 9)', () => {
         em: '2026-12-22T10:00:00.000Z',
       },
     ]
-    comConta('/comunidade')
-    const secao = await screen.findByRole('region', {
-      name: 'Curtiram o que você publicou',
-    })
-    expect(secao).toHaveTextContent(
-      '@bia curtiu a sua resenha de Clube da Esquina',
-    )
+    const usuario = comConta('/comunidade')
+    await usuario.click(await screen.findByRole('tab', { name: 'Avisos (1)' }))
+    expect(
+      await screen.findByRole('link', {
+        name: '@bia curtiu a sua resenha de Clube da Esquina',
+      }),
+    ).toHaveAttribute('href', '/comunidade/p-minha')
+    expect(screen.getByText('Novo')).toBeInTheDocument()
     await waitFor(async () =>
       expect((await banco.configuracoes.get('curtidasVistasAte'))?.valor).toBe(
         '2026-12-22T10:00:00.000Z',
       ),
     )
+    // A marca fica enquanto a pessoa lê; a contagem da aba, não.
+    await screen.findByRole('tab', { name: 'Avisos' })
+    expect(screen.getByText('Novo')).toBeInTheDocument()
+  })
+
+  it('em destaque, a resenha de um disco não ouvido chega trancada', async () => {
+    const usuario = comConta('/comunidade?aba=destaque')
+    expect(
+      await screen.findByText('A nota e a resenha abrem depois da sua escuta.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Cada faixa abre uma janela.')).toBeNull()
+    await criarRegistro(banco, { persistir: undefined }).registrarEscuta(
+      RETRATO,
+      { data: '2026-12-01' },
+    )
+    expect(
+      await screen.findByText('Cada faixa abre uma janela.'),
+    ).toBeInTheDocument()
+    // Sem curtida, a lista do Caio e o que ninguém curtiu ficam de fora.
+    expect(screen.queryByText('Para a estrada')).toBeNull()
+    await usuario.click(screen.getByRole('tab', { name: 'Seguindo' }))
+    expect(await screen.findByText('Nada por aqui ainda')).toBeInTheDocument()
+  })
+})
+
+describe('Gosto em comum (decisão 0068)', () => {
+  const disco = (n: number) => ({
+    ...RETRATO,
+    albumId: `g-${n}`,
+    titulo: `Disco ${n}`,
+  })
+  const NOTAS = [5, 5, 4, 4, 5] as const
+
+  it('compara as notas publicadas com as minhas', async () => {
+    const registro = criarRegistro(banco, { persistir: undefined })
+    for (const n of [1, 2, 3, 4]) await registro.darNota(disco(n), 5)
+    await registro.darNota(disco(5), 2)
+    comunidade.notas.set(
+      BIA.id,
+      NOTAS.map((nota, i) => ({ nota, retrato: disco(i + 1) })),
+    )
+    comConta('/pessoa/bia')
+    const gosto = await screen.findByRole('region', { name: 'Gosto em comum' })
+    // 100, 100, 60, 60 e 0.
+    expect(gosto).toHaveTextContent('64%')
+    expect(gosto).toHaveTextContent('nos 5 discos que vocês dois avaliaram')
+    expect(
+      within(gosto).getByRole('link', { name: /^Disco 5/ }),
+    ).toHaveTextContent('você 2 · @bia 5')
+  })
+
+  it('com poucos discos, diz quantos já são iguais', async () => {
+    await criarRegistro(banco, { persistir: undefined }).darNota(disco(1), 5)
+    comunidade.notas.set(BIA.id, [{ nota: 5, retrato: disco(1) }])
+    comConta('/pessoa/bia')
+    const gosto = await screen.findByRole('region', { name: 'Gosto em comum' })
+    expect(gosto).toHaveTextContent('Por enquanto, 1.')
+    expect(gosto).not.toHaveTextContent('%')
+  })
+
+  it('sem nota publicada, não fala do assunto', async () => {
+    comConta('/pessoa/bia')
+    await screen.findByRole('heading', { name: 'Publicações' })
+    expect(screen.queryByText('Gosto em comum')).toBeNull()
   })
 })
 

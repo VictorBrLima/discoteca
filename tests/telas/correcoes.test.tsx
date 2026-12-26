@@ -15,6 +15,7 @@ import { BancoDoUsuario } from '../../src/dados/banco'
 import { trilhaPeloId } from '../../src/dados/trilhas/catalogo'
 import { criarRoteador } from '../../src/rotas'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
+import { ConversaFalsa } from '../dados/conversaFalsa'
 import { CorrecoesFalsas } from '../dados/correcoesFalsas'
 import { irPara } from '../endereco'
 import { ANA, contaFalsa } from './contaFalsa'
@@ -217,6 +218,48 @@ describe('Correções (decisão 0063)', () => {
     expect(correcoes.respostas).toEqual([
       { publicacaoId: 'pub-1', motivo: 'Ofende.' },
     ])
+  })
+
+  it('a pessoa dona responde à denúncia de um comentário', async () => {
+    correcoes.papel = 'dono'
+    const conversa = new ConversaFalsa()
+    conversa.listaDeDenunciados = [
+      {
+        id: 'c-9',
+        albumId: 'g-clube',
+        ...RETRATO,
+        texto: 'Comentário denunciado',
+        autor: { id: 'conta-caio', arroba: 'caio' },
+        motivos: [{ motivo: 'spam' }],
+      },
+    ]
+    irPara('/correcoes/denuncias')
+    render(
+      <App
+        ambiente={ambienteDoModo('production')}
+        roteador={criarRoteador()}
+        banco={banco}
+        conta={contaFalsa(ANA, comunidade, correcoes, conversa).servico}
+      />,
+    )
+    const usuario = userEvent.setup()
+    expect(await screen.findByText('Comentário denunciado')).toBeInTheDocument()
+    expect(
+      screen.getByRole('tab', { name: 'Denúncias (1)' }),
+    ).toBeInTheDocument()
+    await usuario.click(
+      screen.getByRole('button', {
+        name: 'Tirar do ar o comentário de @caio em Clube da Esquina',
+      }),
+    )
+    await usuario.type(await screen.findByLabelText('Motivo'), 'Propaganda.')
+    await usuario.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Tirar do ar',
+      }),
+    )
+    expect(await screen.findByText('Nenhuma denúncia')).toBeInTheDocument()
+    expect(conversa.decisoes).toEqual([{ id: 'c-9', motivo: 'Propaganda.' }])
   })
 
   it('a Comunidade avisa o que espera', async () => {

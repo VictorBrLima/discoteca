@@ -16,6 +16,7 @@ import {
   type TipoDaPublicacao,
 } from '../../src/conta/comunidade'
 import type { RetratoDeAlbum } from '../../src/dados/banco'
+import type { NotaPublicada } from '../../src/dominio/gosto'
 
 export class ComunidadeFalsa implements ServicoDaComunidade {
   readonly eu: string
@@ -28,6 +29,8 @@ export class ComunidadeFalsa implements ServicoDaComunidade {
   curtidas: CurtidaRecebida[] = []
   /** Os cinco discos que cada pessoa mostra, por id. */
   cincoDiscos = new Map<string, RetratoDeAlbum[]>()
+  /** As notas publicadas de cada pessoa, por id. */
+  notas = new Map<string, NotaPublicada[]>()
   /** Antes do perfil-e-listas.sql: só dá para publicar para todos. */
   servidorAntigo = false
   numeros = new Map<string, NumerosDoDisco>()
@@ -109,6 +112,19 @@ export class ComunidadeFalsa implements ServicoDaComunidade {
           p.tipo === 'resenha' && p.albumId === albumId,
       ),
     }
+  }
+
+  async emDestaque() {
+    await this.conferir()
+    return this.visiveis()
+      .filter(
+        (p): p is ResenhaPublica => p.tipo === 'resenha' && p.curtidas > 0,
+      )
+      .sort((a, b) => b.curtidas - a.curtidas)
+  }
+
+  async notasDaPessoa(id: string) {
+    return this.notas.get(id) ?? []
   }
 
   async daPessoa(arroba: string) {
