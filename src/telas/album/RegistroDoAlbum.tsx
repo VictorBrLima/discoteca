@@ -128,6 +128,7 @@ export function RegistroDoAlbum({
             ouvindo={doUsuario.situacao === 'ouvindo'}
             liberada={liberada}
             disco={disco}
+            retrato={retrato}
             aoRegistrar={registrar}
           />
           <Faixas disco={{ id: albumId, data }} retrato={retrato} />

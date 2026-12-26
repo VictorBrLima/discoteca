@@ -752,7 +752,8 @@ grant execute on function
   public.decidir_denuncia(uuid, boolean, text)
   to authenticated;
 
--- Apagar a conta, agora com as correções (substitui a de comunidade.sql). As
+-- Apagar a conta, agora com as correções (substitui a de comunidade.sql; o
+-- conversar.sql traz uma cópia igual, para quem rodou esta antes dele). As
 -- aceitas ficam no disco, sem o nome e sem o comentário; o resto sai.
 create or replace function public.apagar_conta(p_ambiente text)
 returns void
@@ -771,6 +772,11 @@ begin
     and (p_ambiente = 'prd' or ambiente = p_ambiente);
   update public.correcoes set quem = null, comentario = null
   where quem = uid and (p_ambiente = 'prd' or ambiente = p_ambiente);
+  -- Os comentários, se o conversar.sql já rodou: some o texto, e as respostas
+  -- dos outros ficam.
+  if to_regprocedure('privado.apagar_conversa(uuid, text)') is not null then
+    perform privado.apagar_conversa(uid, p_ambiente);
+  end if;
   if p_ambiente = 'prd' then
     delete from auth.users where id = uid;
     return;

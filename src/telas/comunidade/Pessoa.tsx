@@ -18,6 +18,7 @@ import { contar } from '../../dominio/numeros'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Avatar } from './Avatar'
 import { CartaoDaPublicacao } from './CartaoDaPublicacao'
+import { GostoEmComum } from './GostoEmComum'
 import { useAcoesDaComunidade, useDaPessoa } from './useComunidade'
 
 export function Pessoa() {
@@ -145,6 +146,7 @@ export function Pessoa() {
         </p>
       ) : (
         <>
+          {!minha && <GostoEmComum pessoa={perfil} />}
           {data.cincoDiscos.length > 0 && (
             <section aria-labelledby="pessoa-cinco" className="mt-10">
               <h2

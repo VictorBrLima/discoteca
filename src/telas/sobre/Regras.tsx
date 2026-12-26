@@ -10,7 +10,7 @@ export function Regras() {
       abertura="A comunidade existe para falar de música e deixar os dados dos discos cada vez melhores. Discordar de um disco é parte da conversa; atacar uma pessoa não é."
       partes={[
         {
-          nome: 'Ao publicar',
+          nome: 'Ao publicar e comentar',
           itens: [
             'Escreva a sua opinião com as suas palavras. Um trecho de outra pessoa leva o crédito.',
             'Fale do disco, não de quem gosta dele. Ofensa, ameaça, assédio e discriminação saem do ar.',
@@ -38,8 +38,8 @@ export function Regras() {
         {
           nome: 'Quando algo passa do limite',
           itens: [
-            'Em Mais, numa publicação, você pode denunciar ou bloquear a pessoa. Quem publicou não fica sabendo quem denunciou.',
-            'Quem é responsável pela Discoteca lê as denúncias e decide se a publicação fica. Se ela sair do ar, o motivo aparece quando a pessoa tenta publicar de novo, e o registro continua no diário dela.',
+            'Em Mais, numa publicação ou num comentário, você pode denunciar ou bloquear a pessoa. Quem escreveu não fica sabendo quem denunciou.',
+            'Quem é responsável pela Discoteca lê as denúncias e decide se a publicação ou o comentário fica. Quando uma publicação sai do ar, o motivo aparece se a pessoa tentar publicar de novo, e o registro continua no diário dela. Quando é um comentário, o texto é apagado e o motivo chega nos avisos.',
             'Quem discordar de uma decisão pode pedir que ela seja revista, pelo contato no fim desta página.',
             <>
               O que a Discoteca guarda está em{' '}

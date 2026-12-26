@@ -116,7 +116,7 @@ Feito uma vez, depois dos passos da Fase 9 ([correcoes.md](correcoes.md), [0063]
 select privado.definir_dono('o_seu_arroba');
 ```
 
-Rodou `esquema.sql` ou `comunidade.sql` de novo? Rode `correcoes.sql` e `perfil-e-listas.sql` depois, nesta ordem. Para devolver uma publicação tirada do ar, apague a linha dela em `publicacoes_retiradas`, no Table Editor.
+Rodou `esquema.sql` ou `comunidade.sql` de novo? Rode `correcoes.sql`, `perfil-e-listas.sql` e `conversar.sql` depois, nesta ordem. Para devolver uma publicação tirada do ar, apague a linha dela em `publicacoes_retiradas`, no Table Editor.
 
 ## Quem vê cada publicação e os cinco discos
 
@@ -127,6 +127,16 @@ Feito uma vez, depois das correções ([0065](decisoes/0065-perfil-publico-lista
 3. No fim aparece "Pronto: quem vê cada publicação e os cinco discos no perfil".
 
 Vale para o QA e a produção, que dividem o servidor. Nada do que já está publicado muda: continua de todos. Pode rodar de novo.
+
+## Os comentários por disco
+
+Feito uma vez, depois das correções ([0068](decisoes/0068-conversar.md)). Não depende do `perfil-e-listas.sql`.
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/conversar.sql`](../supabase/conversar.sql) e clique em **Run**.
+2. O painel avisa que a consulta tem uma operação destrutiva: são a troca da view dos comentários e as funções que apagam o que a própria pessoa escreveu. Confirme.
+3. No fim aparece "Pronto: os comentários por disco".
+
+Vale para o QA e a produção, que dividem o servidor; a produção só mostra os comentários quando o app dela for promovido. Pode rodar de novo.
 
 ## Se algo der errado
 

@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAvisar } from '../componentes/avisos'
-import { baixarBackup, textoDoBackup } from '../componentes/baixarBackup'
+import { useBaixarBackup } from '../componentes/baixarBackup'
 import { BOTAO_SECUNDARIO } from '../componentes/estilos'
 import { IconeAlerta } from '../componentes/icones'
 import { useConta } from '../conta/useConta'
@@ -84,6 +84,7 @@ export function Configuracoes() {
   }, [banco])
   const [mensagem, setMensagem] = useState('')
   const avisar = useAvisar()
+  const baixarBackup = useBaixarBackup()
   const [exportando, setExportando] = useState(false)
 
   async function mudarSempreMostrar(valor: boolean) {
@@ -97,7 +98,7 @@ export function Configuracoes() {
   async function exportar() {
     setExportando(true)
     try {
-      setMensagem(textoDoBackup(await baixarBackup(banco)))
+      setMensagem(await baixarBackup())
     } catch {
       setMensagem('Não deu para exportar o backup. Tente de novo.')
     } finally {

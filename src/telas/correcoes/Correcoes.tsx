@@ -22,6 +22,7 @@ import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Adms } from './Adms'
 import { Denuncias } from './Denuncias'
 import { Fila } from './Fila'
+import { useQuantasDenuncias } from '../comunidade/useConversa'
 import { LinhaDaCorrecao } from './LinhaDaCorrecao'
 import { NaoCarregou } from './NaoCarregou'
 import { useFazer } from './useFazer'
@@ -33,6 +34,7 @@ export function Correcoes() {
   const conta = useConta()
   const { aba } = useParams()
   const { data: eu, isError } = useEuNasCorrecoes()
+  const denuncias = useQuantasDenuncias(eu)
 
   const abas: { id: Aba; nome: string }[] = [
     { id: 'suas', nome: 'As suas' },
@@ -44,7 +46,7 @@ export function Correcoes() {
           { id: 'adms' as const, nome: comNumero('Adms', eu.pedidos) },
           {
             id: 'denuncias' as const,
-            nome: comNumero('Denúncias', eu.denuncias),
+            nome: comNumero('Denúncias', denuncias),
           },
         ]
       : []),

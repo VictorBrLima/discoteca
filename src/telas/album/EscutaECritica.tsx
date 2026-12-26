@@ -5,6 +5,7 @@
 import { useSearchParams } from 'react-router'
 import { Abas } from '../../componentes/Abas'
 import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
+import type { RetratoDeAlbum } from '../../dados/banco'
 import { useServicoDaComunidade } from '../comunidade/useComunidade'
 import { ComunidadeDoDisco } from './ComunidadeDoDisco'
 import { Critica, CriticaTrancada } from './Critica'
@@ -23,6 +24,7 @@ export function EscutaECritica({
   ouvindo,
   liberada,
   disco,
+  retrato,
   aoRegistrar,
 }: {
   nota: EntradaDaNota
@@ -31,6 +33,7 @@ export function EscutaECritica({
   /** A crítica pode aparecer; undefined enquanto o banco lê. */
   liberada: boolean | undefined
   disco: DiscoDoEstudo
+  retrato: RetratoDeAlbum
   aoRegistrar: () => void
 }) {
   const { albumId, titulo } = nota
@@ -46,6 +49,8 @@ export function EscutaECritica({
 
   const endereco = (aba: Aba) => {
     const novos = new URLSearchParams(parametros)
+    // O comentário a que um aviso levou é só da primeira vez.
+    novos.delete('comentario')
     if (aba === 'escuta') novos.delete('aba')
     else novos.set('aba', aba)
     return `/album/${albumId}${novos.size > 0 ? `?${novos}` : ''}`
@@ -139,7 +144,7 @@ export function EscutaECritica({
           {naComunidade &&
             liberada !== undefined &&
             (liberada ? (
-              <ComunidadeDoDisco albumId={albumId} />
+              <ComunidadeDoDisco disco={retrato} />
             ) : (
               <CriticaTrancada
                 albumId={albumId}

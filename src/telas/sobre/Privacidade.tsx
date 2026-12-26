@@ -14,7 +14,7 @@ export function Privacidade() {
             'Sem conta, o catálogo só é lido. O que você escolhe no aparelho, como o tema, fica no navegador.',
             'Com conta: o seu e-mail e, se você entra com o Google, o nome e a foto que ele informa.',
             'O que você registra: escutas, notas, resenhas, favoritas, listas e jornadas. Fica no navegador e numa cópia na conta, para abrir em outros aparelhos.',
-            'Na comunidade: o seu @, quem você segue, o que curtiu, quem bloqueou, as denúncias que fez e as correções que sugeriu, com o link e o comentário.',
+            'Na comunidade: o seu @, quem você segue, o que curtiu, o que comentou, quem bloqueou, as denúncias que fez e as correções que sugeriu, com o link e o comentário.',
             'Com os avisos ligados, o endereço que o navegador cria para receber as notificações deste aparelho.',
             'Com o Spotify conectado, a permissão dele fica só no aparelho e não vai para o servidor da Discoteca.',
           ],
@@ -23,7 +23,9 @@ export function Privacidade() {
           nome: 'O que as outras pessoas veem',
           itens: [
             'Das suas escutas, notas, resenhas e listas, só o que você publicar. Você publica uma de cada vez, escolhe se todos veem ou só quem você segue, e pode tirar da comunidade quando quiser.',
-            'Ao publicar ou sugerir uma correção pela primeira vez, você escolhe um @. A partir daí, quem tem conta pode achar o seu @, o nome e a foto na busca de pessoas.',
+            'Os seus comentários nos discos aparecem, com o seu @, para todos os que têm conta, menos para quem você bloqueou. Você pode apagar cada um.',
+            'A comparação de gosto com outra pessoa usa só as notas que ela já deixou você ver.',
+            'Ao publicar, comentar ou sugerir uma correção pela primeira vez, você escolhe um @. A partir daí, quem tem conta pode achar o seu @, o nome e a foto na busca de pessoas.',
             'Os cinco discos do seu perfil só aparecem para os outros se você escolher mostrar.',
             'As suas sugestões de correção, com o link e o comentário, são lidas pelos adms de informações. As aceitas mostram o seu @ para quem tem conta.',
             'Os discos em alta somam as escutas de todas as contas, até as que ninguém publicou, sem dizer de quem são.',
@@ -43,13 +45,13 @@ export function Privacidade() {
           nome: 'O que você pode fazer',
           itens: [
             <>
-              Exportar tudo o que registrou, em{' '}
+              Exportar tudo o que registrou e comentou, em{' '}
               <Link to="/configuracoes" className={LINK}>
                 Configurações
               </Link>
               , na parte de Backup.
             </>,
-            'Apagar a conta, no mesmo lugar. Saem os seus registros, o que você publicou, as sugestões à espera e as recusadas. As correções aceitas ficam no disco, sem o seu nome.',
+            'Apagar a conta, no mesmo lugar. Saem os seus registros, o que você publicou e comentou, as sugestões à espera e as recusadas. As correções aceitas ficam no disco, sem o seu nome.',
             'Corrigir ou apagar cada registro a qualquer momento.',
           ],
         },

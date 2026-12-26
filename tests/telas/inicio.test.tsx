@@ -619,7 +619,9 @@ describe('Comunidade no Início (Fase 9)', () => {
     expect(
       await within(bloco).findByRole('link', { name: 'Para a estrada' }),
     ).toHaveAttribute('href', '/comunidade/p-lista')
-    expect(within(bloco).getByText('1 curtida nova')).toBeInTheDocument()
+    expect(
+      await within(bloco).findByRole('link', { name: '1 aviso novo' }),
+    ).toHaveAttribute('href', '/comunidade?aba=avisos')
   })
 
   it('sem conta, o bloco não aparece', async () => {

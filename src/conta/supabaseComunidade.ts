@@ -5,6 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Ambiente } from '../ambiente'
 import type { ItemDeLista, RetratoDeAlbum } from '../dados/banco'
+import { notaGuardadaValida } from '../dominio/registro'
 import {
   fotoPermitida,
   ErroDaComunidade,
@@ -38,7 +39,7 @@ interface LinhaDoPerfil {
   foto: string | null
 }
 
-const perfilDe = (l: LinhaDoPerfil): Perfil => ({
+export const perfilDe = (l: LinhaDoPerfil): Perfil => ({
   id: l.user_id,
   arroba: l.arroba,
   nome: l.nome ?? undefined,
@@ -101,11 +102,17 @@ function discosDe(guardados: unknown): RetratoDeAlbum[] | undefined {
 }
 
 /**
- * O servidor ainda não conhece a coluna ou a função: falta rodar o
- * perfil-e-listas.sql. O app segue como antes dele.
+ * O servidor ainda não conhece a coluna, a função ou a view: falta rodar o
+ * perfil-e-listas.sql ou o conversar.sql. O app segue como antes deles.
  */
-const servidorAntigo = (erro: { code?: string } | null) =>
-  ['PGRST202', 'PGRST204', '42703', '42883'].includes(erro?.code ?? '')
+export const servidorAntigo = (erro: { code?: string } | null) =>
+  ['PGRST202', 'PGRST204', 'PGRST205', '42703', '42883', '42P01'].includes(
+    erro?.code ?? '',
+  )
+
+/** O destaque olha para as publicações dos últimos dias. */
+const DIAS_DO_DESTAQUE = 90
+const EM_DESTAQUE = 20
 
 const CAMPOS_DO_PERFIL = 'user_id,arroba,nome,foto'
 
@@ -260,6 +267,7 @@ export function criarComunidade(
           q
             .eq('tipo', 'resenha')
             .eq('album_id', albumId)
+            .order('curtidas', { ascending: false })
             .order('publicado_em', { ascending: false })
             .limit(50),
         ),
@@ -284,6 +292,44 @@ export function criarComunidade(
             }
           : null,
       }
+    },
+
+    async emDestaque() {
+      const desde = new Date(Date.now() - DIAS_DO_DESTAQUE * 86_400_000)
+      const achadas = await publicacoes((q) =>
+        q
+          .eq('tipo', 'resenha')
+          .gt('curtidas', 0)
+          .gte('publicado_em', desde.toISOString())
+          .not('dados->>resenha', 'is', null)
+          .order('curtidas', { ascending: false })
+          .order('publicado_em', { ascending: false })
+          .limit(EM_DESTAQUE),
+      )
+      return (achadas as ResenhaPublica[]).filter((r) => r.resenha)
+    },
+
+    async notasDaPessoa(id) {
+      const { s } = await cliente()
+      const { data, error } = await s
+        .from('publicacoes_visiveis')
+        .select('nota:dados->nota,retrato:dados->retrato')
+        .eq('ambiente', ambiente)
+        .eq('tipo', 'resenha')
+        .eq('autor_id', id)
+        .not('dados->nota', 'is', null)
+        .order('publicado_em', { ascending: false })
+        // O máximo que o Supabase devolve por pedido.
+        .limit(1000)
+      if (error) falha(error)
+      return ((data ?? []) as { nota: unknown; retrato: unknown }[]).flatMap(
+        ({ nota, retrato }) => {
+          const [disco] = discosDe([retrato]) ?? []
+          return disco && notaGuardadaValida(nota)
+            ? [{ nota, retrato: disco }]
+            : []
+        },
+      )
     },
 
     async daPessoa(arroba) {

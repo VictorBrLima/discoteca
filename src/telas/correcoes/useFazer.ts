@@ -1,15 +1,25 @@
 import { useCallback, useState } from 'react'
 import { useAvisar } from '../../componentes/avisos'
 import { ErroDaCorrecao, type ServicoDeCorrecoes } from '../../conta/correcoes'
+import type { ServicoDaConversa } from '../../conta/conversa'
 import { useAcaoNasCorrecoes } from '../../conta/useCorrecoes'
+import { useAcaoNaConversa } from '../comunidade/useConversa'
 
 /** Um botão das Correções: faz, recarrega e avisa; nunca lança. */
-export function useFazer() {
-  const agir = useAcaoNasCorrecoes()
+export const useFazer = () =>
+  useFazerCom<ServicoDeCorrecoes>(useAcaoNasCorrecoes())
+
+/** O mesmo para um comentário denunciado. */
+export const useFazerNaConversa = () =>
+  useFazerCom<ServicoDaConversa>(useAcaoNaConversa())
+
+function useFazerCom<S>(
+  agir: (acao: (s: S) => Promise<void>) => Promise<void>,
+) {
   const avisar = useAvisar()
   const [ocupado, setOcupado] = useState(false)
   const fazer = useCallback(
-    async (acao: (s: ServicoDeCorrecoes) => Promise<void>, feito: string) => {
+    async (acao: (s: S) => Promise<void>, feito: string) => {
       setOcupado(true)
       try {
         await agir(acao)

@@ -2,7 +2,7 @@
 
 Roteiro e ciclo em [fase-1.md](fase-1.md#roteiro). Decisões desta fase em [0038](decisoes/0038-comunidade.md). Como configurar o servidor: [conta-no-supabase.md](conta-no-supabase.md#fase-9-a-comunidade).
 
-Quem vê cada publicação, os cinco discos na página da pessoa e as listas de discos vieram depois, na [0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md).
+Quem vê cada publicação, os cinco discos na página da pessoa e as listas de discos vieram depois, na [0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md). Os comentários por disco, os avisos, as resenhas em destaque e o gosto em comum estão na [0068](decisoes/0068-conversar.md).
 
 ## Problema
 
@@ -34,7 +34,7 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 3. Publico uma das minhas listas; quem abre vê as faixas, e cada faixa leva ao álbum na edição certa.
 4. Procuro uma pessoa pelo nome ou pelo @, abro a página dela e a sigo.
 5. Na Comunidade, vejo as resenhas e as listas de quem sigo, da mais nova, e carrego mais no fim.
-6. No Início, a coluna da direita mostra as três publicações mais novas e quantas curtidas novas recebi.
+6. No Início, a coluna da direita mostra as três publicações mais novas e quantos avisos novos tenho.
 7. Na aba Comunidade de um disco que já ouvi, vejo quantas resenhas há na Discoteca, a média e as resenhas.
 8. Nas Novidades, vejo os discos em alta na Discoteca na última semana.
 9. Curto uma resenha. Na Comunidade, vejo quem curtiu as minhas.
@@ -58,7 +58,7 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 
 ## Telas
 
-- **Comunidade (`/comunidade`):** De quem você segue (o feed), Encontrar pessoas e Curtiram o que você publicou. A entrada fica no Início (o título do bloco) e no Perfil; o topo já não tem espaço no celular.
+- **Comunidade (`/comunidade`):** três abas, Seguindo (o feed), Em destaque e Avisos; ao lado, Encontrar pessoas e Correções. A entrada fica no Início (o título do bloco) e no Perfil; o topo já não tem espaço no celular.
 - **Pessoa (`/pessoa/:arroba`):** a foto, o nome, o @, os seguidores, Seguir e Bloquear, e as publicações.
 - **Publicação (`/comunidade/:id`):** a lista com as faixas, ou a resenha com o disco.
 - **Álbum:** a terceira aba, Comunidade, só com conta.
@@ -68,9 +68,9 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 
 ## Fora do escopo
 
-- Comentários e respostas a resenhas.
+- Comentários em cada resenha: a conversa é do disco ([0068](decisoes/0068-conversar.md)).
 - Mensagens entre pessoas.
-- Notificação de curtidas e de novos seguidores (ficam no Início e na Comunidade).
+- Notificação de curtidas e de novos seguidores com o app fechado (as curtidas ficam no Início e na Comunidade).
 - Moderação pela interface: veio depois, com as correções ([correcoes.md](correcoes.md)).
 - Publicar em outras redes.
 

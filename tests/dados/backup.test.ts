@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { exportarBackup, guardarUltimaExportacao } from '../../src/dados/backup'
+import { lerBackup } from '../../src/dados/validarBackup'
 import { BancoDoUsuario, TABELAS } from '../../src/dados/banco'
 
 const RETRATO = {
@@ -21,6 +22,20 @@ afterEach(async () => {
 })
 
 describe('exportarBackup', () => {
+  it('leva uma cópia dos comentários, que a importação aceita', async () => {
+    const comentario = {
+      albumId: 'a',
+      titulo: 'Kid A',
+      artista: 'Radiohead',
+      texto: 'Que disco.',
+      resposta: false,
+      criadoEm: AGORA.toISOString(),
+    }
+    const { conteudo } = await exportarBackup(banco, AGORA, [comentario])
+    expect(JSON.parse(conteudo).comentarios).toEqual([comentario])
+    expect(() => lerBackup(conteudo)).not.toThrow()
+  })
+
   it('sem registros, todas as tabelas vazias, no formato da versão 1', async () => {
     const { nome, conteudo } = await exportarBackup(banco, AGORA)
 

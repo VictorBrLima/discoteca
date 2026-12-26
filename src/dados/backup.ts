@@ -1,6 +1,7 @@
 // O backup do usuário (fase-1.md, Backup; história 84): um JSON com todas as
 // tabelas do banco do usuário e nunca o cache, que mora em outro banco.
 
+import type { MeuComentario } from '../conta/conversa'
 import { hojeLocal } from '../dominio/registro'
 import { TABELAS, type BancoDoUsuario, type NomeDaTabela } from './banco'
 
@@ -13,6 +14,11 @@ export interface Backup {
   /** ISO 8601. */
   exportadoEm: string
   dados: Record<NomeDaTabela, unknown[]>
+  /**
+   * Os comentários da pessoa, que só existem no servidor (decisão 0068): uma
+   * cópia para ela, que a importação não lê.
+   */
+  comentarios?: MeuComentario[]
 }
 
 export interface ArquivoDeBackup {
@@ -27,6 +33,7 @@ export interface ArquivoDeBackup {
 export async function exportarBackup(
   banco: BancoDoUsuario,
   agora: Date = new Date(),
+  comentarios: MeuComentario[] = [],
 ): Promise<ArquivoDeBackup> {
   const exportadoEm = agora.toISOString()
   const tabelas = await banco.transaction('r', [...TABELAS], () =>
@@ -39,6 +46,7 @@ export async function exportarBackup(
     dados: Object.fromEntries(
       TABELAS.map((nome, i) => [nome, tabelas[i]]),
     ) as Backup['dados'],
+    ...(comentarios.length > 0 && { comentarios }),
   }
   return {
     nome: `discoteca-backup-${hojeLocal(agora)}.json`,

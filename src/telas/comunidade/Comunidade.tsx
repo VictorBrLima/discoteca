@@ -1,23 +1,35 @@
-// Comunidade (Fase 9, docs/fase-9.md): a timeline com o que publicam as
-// pessoas que você segue (e o que você publica), a busca de pessoas e as
-// curtidas que as suas publicações receberam.
+// Comunidade (Fase 9, docs/fase-9.md; decisão 0068), em três abas: o que
+// publicam as pessoas que você segue (e o que você publica), as resenhas em
+// destaque e os avisos. Ao lado, a busca de pessoas e as correções. A aba fica
+// no endereço (?aba=destaque ou ?aba=avisos).
 
 import { useEffect, useId, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { Abas } from '../../componentes/Abas'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { BOTAO_SECUNDARIO, CAMPO } from '../../componentes/estilos'
 import { Vazio } from '../../componentes/Vazio'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Avatar } from './Avatar'
+import { Avisos } from './Avisos'
 import { CartaoDaPublicacao } from './CartaoDaPublicacao'
 import { CorrecoesNaComunidade } from './CorrecoesNaComunidade'
+import { EmDestaque } from './EmDestaque'
 import {
+  useAvisosNovos,
   useBuscaDePessoas,
-  useCurtidasRecebidas,
   useFeed,
-  useMarcarCurtidasVistas,
   useServicoDaComunidade,
 } from './useComunidade'
+
+const ABAS = ['seguindo', 'destaque', 'avisos'] as const
+type Aba = (typeof ABAS)[number]
+
+const NOMES: Record<Aba, string> = {
+  seguindo: 'Seguindo',
+  destaque: 'Em destaque',
+  avisos: 'Avisos',
+}
 
 export function Comunidade() {
   useTituloDaPagina('Comunidade')
@@ -40,22 +52,61 @@ export function Comunidade() {
           />
         </div>
       ) : (
-        // No celular: a busca, o feed e as curtidas; na tela larga, o feed
-        // à esquerda e as outras duas na coluna da direita.
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-10 min-[1000px]:grid-cols-[minmax(0,1fr)_320px] min-[1000px]:grid-rows-[auto_1fr]">
-          <div className="min-[1000px]:col-start-2 min-[1000px]:row-start-1">
-            <EncontrarPessoas />
-          </div>
-          <div className="min-[1000px]:col-start-1 min-[1000px]:row-span-2 min-[1000px]:row-start-1">
-            <Timeline />
-          </div>
-          <div className="grid gap-10 min-[1000px]:col-start-2 min-[1000px]:row-start-2">
-            <CurtidasRecebidas />
-            <CorrecoesNaComunidade />
-          </div>
-        </div>
+        <AsAbas />
       )}
     </section>
+  )
+}
+
+function AsAbas() {
+  const [parametros] = useSearchParams()
+  const novos = useAvisosNovos()
+  const pedida = parametros.get('aba')
+  const atual = ABAS.find((a) => a === pedida) ?? 'seguindo'
+  return (
+    // No celular, a busca de pessoas e as correções ficam depois das abas.
+    <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-12 min-[1000px]:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="max-w-[44rem]">
+        <div className="border-b border-linha">
+          <Abas
+            rotulo="A comunidade"
+            atual={atual}
+            abas={ABAS.map((aba) => ({
+              id: aba,
+              nome:
+                aba === 'avisos' && novos > 0
+                  ? `${NOMES[aba]} (${novos})`
+                  : NOMES[aba],
+              endereco:
+                aba === 'seguindo' ? '/comunidade' : `/comunidade?aba=${aba}`,
+              idDaAba: `comunidade-aba-${aba}`,
+              idDoPainel: `comunidade-painel-${aba}`,
+            }))}
+          />
+        </div>
+        {ABAS.map((aba) => (
+          <div
+            key={aba}
+            role="tabpanel"
+            id={`comunidade-painel-${aba}`}
+            aria-labelledby={`comunidade-aba-${aba}`}
+            hidden={aba !== atual}
+          >
+            {aba !== atual ? null : aba === 'seguindo' ? (
+              <Timeline />
+            ) : aba === 'destaque' ? (
+              <EmDestaque />
+            ) : (
+              <Avisos />
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-10 min-[1000px]:pt-3">
+        <EncontrarPessoas />
+        <CorrecoesNaComunidade />
+      </div>
+    </div>
   )
 }
 
@@ -64,13 +115,7 @@ function Timeline() {
   const publicacoes = feed.data?.pages.flat() ?? []
 
   return (
-    <section aria-labelledby="timeline-titulo" className="max-w-[44rem]">
-      <h2
-        id="timeline-titulo"
-        className="border-b border-linha pb-2 tipo-titulo"
-      >
-        De quem você segue
-      </h2>
+    <>
       {feed.isPending ? (
         <EscolhendoODisco texto="Carregando…" className="py-8" />
       ) : feed.isError ? (
@@ -82,7 +127,11 @@ function Timeline() {
           <Vazio
             titulo="Nada por aqui ainda"
             texto="Siga pessoas para ver as resenhas e listas que elas publicam. As suas entram aqui também: use Publicar numa escuta do Álbum ou numa das suas listas."
-          />
+          >
+            <Link to="/comunidade?aba=destaque" className={BOTAO_SECUNDARIO}>
+              Ver as resenhas em destaque
+            </Link>
+          </Vazio>
         </div>
       ) : (
         <>
@@ -101,7 +150,7 @@ function Timeline() {
           )}
         </>
       )}
-    </section>
+    </>
   )
 }
 
@@ -164,49 +213,6 @@ function EncontrarPessoas() {
           </ul>
         )}
       </div>
-    </section>
-  )
-}
-
-function CurtidasRecebidas() {
-  const id = useId()
-  const { data } = useCurtidasRecebidas()
-  const marcar = useMarcarCurtidasVistas()
-  // Abrir a Comunidade marca como vistas as curtidas mostradas.
-  const maisNova = data?.[0]?.em
-  useEffect(() => {
-    if (maisNova) void marcar(maisNova)
-  }, [maisNova, marcar])
-  if (!data || data.length === 0) return null
-
-  return (
-    <section aria-labelledby={`${id}-titulo`}>
-      <h2
-        id={`${id}-titulo`}
-        className="border-b border-linha pb-2 tipo-titulo"
-      >
-        Curtiram o que você publicou
-      </h2>
-      <ul className="mt-2">
-        {data.slice(0, 8).map((c) => (
-          <li
-            key={`${c.publicacaoId}-${c.quem.arroba}`}
-            className="flex items-center gap-3 py-2"
-          >
-            <Avatar perfil={c.quem} className="size-8" />
-            <p className="min-w-0 text-sm">
-              <Link
-                to={`/pessoa/${c.quem.arroba}`}
-                className="font-semibold hover:underline"
-              >
-                @{c.quem.arroba}
-              </Link>{' '}
-              curtiu a sua {c.tipo === 'resenha' ? 'resenha de' : 'lista'}{' '}
-              <span className="font-semibold">{c.titulo}</span>
-            </p>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
