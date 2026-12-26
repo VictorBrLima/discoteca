@@ -14,6 +14,7 @@ import { fichaDoArtista, linksDoArtista } from '../../src/dominio/artista'
 import { paginasDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
+import albunsPorNome from '../fixtures/musicbrainz/albuns-por-nome.json'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import edicoes from '../fixtures/musicbrainz/edicoes-ok-computer.json'
@@ -93,7 +94,9 @@ describe('MusicBrainz', () => {
     expect(r.dado.media[0].tracks).toHaveLength(12)
     expect(r.dado.media[0].tracks?.[0].title).toBe('Airbag')
     expect(pedidos).toHaveLength(1)
-    expect(pedidos[0].searchParams.get('inc')).toBe('recordings')
+    expect(pedidos[0].searchParams.get('inc')).toBe(
+      'recordings labels artist-rels',
+    )
   })
 
   it('edições já carregadas abrem do cache, sem ir à rede', async () => {
@@ -497,7 +500,9 @@ describe('álbum no MusicBrainz (página mínima, F1-5)', () => {
 
     const r = await mb.album(OK_COMPUTER)
 
-    expect(pedidos[0].searchParams.get('inc')).toBe('artist-credits')
+    expect(pedidos[0].searchParams.get('inc')).toBe(
+      'artist-credits genres tags url-rels',
+    )
     expect(r.dado).toMatchObject({
       id: OK_COMPUTER,
       title: 'OK Computer',
@@ -532,5 +537,28 @@ describe('as gravações de um ISRC (Trazer as Curtidas)', () => {
 
   it('um código inválido não vira pedido', async () => {
     expect((await mb.gravacoesDoIsrc('x OR y')).dado).toEqual([])
+  })
+
+  it('albunsPorNome pergunta vários discos num pedido só', async () => {
+    let query = ''
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group', ({ request }) => {
+        query = new URL(request.url).searchParams.get('query') ?? ''
+        return HttpResponse.json(albunsPorNome)
+      }),
+    )
+    const { grupos, completo } = await mb.albunsPorNome([
+      { titulo: 'OK Computer', artistas: ['Radiohead'], anos: [1996, 1998] },
+      { titulo: 'Bremen', artistas: ['ハチ', 'Hachi'] },
+    ])
+    expect(query).toBe(
+      '(releasegroup:"ok computer" AND (artist:"radiohead") AND firstreleasedate:[1996 TO 1998-12-31]) OR (releasegroup:"bremen" AND (artist:"ハチ" OR artist:"hachi"))',
+    )
+    expect(completo).toBe(true)
+    expect(grupos.find((g) => g.title === 'OK Computer')).toMatchObject({
+      'first-release-date': '1997-05-21',
+      'artist-credit': [{ name: 'Radiohead' }],
+    })
+    expect(grupos[0]).not.toHaveProperty('releases')
   })
 })

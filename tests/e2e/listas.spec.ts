@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { trocarRede } from './rede.ts'
 
-const ALBUM = '/#/album/b1392450-e666-3926-a536-22c65f834433'
+const ALBUM = '/album/b1392450-e666-3926-a536-22c65f834433'
 
 test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
   page,
@@ -63,7 +63,9 @@ test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
   await page.goBack()
 
   await page.getByRole('button', { name: 'Apagar lista' }).click()
-  await expect(page.getByText('Nenhuma lista ainda')).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Nova lista de músicas' }),
+  ).toBeVisible()
   await page.keyboard.press('Control+z')
   await expect(page.getByRole('link', { name: /^Calmas/ })).toContainText(
     '2 faixas',

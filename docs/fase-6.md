@@ -12,7 +12,7 @@ A coluna do Início mostra o Em alta da semana e os lançamentos dos artistas qu
 
 ## Solução
 
-Uma página **Novidades** (`#/novidades`) e o botão **Seguir** na página do artista. A página reúne:
+Uma página **Novidades** (`/novidades`) e o botão **Seguir** na página do artista. A página reúne:
 - o Em alta do mundo e de quatro países;
 - os lançamentos e o Por vir dos seus artistas e de cada país;
 - Talvez você goste;
@@ -25,7 +25,7 @@ Uma página **Novidades** (`#/novidades`) e o botão **Seguir** na página do ar
 | --- | --- |
 | F6-1 Seguir | O botão Seguir no artista e a tabela `seguidos` (versão 4) |
 | F6-2 Em alta por país | O job diário que gera `dados/em-alta.json` a partir da Apple Music e do MusicBrainz |
-| F6-3 Novidades | A página `#/novidades` e os links no Início |
+| F6-3 Novidades | A página `/novidades` e os links no Início |
 
 ## Histórias de usuário
 
@@ -48,7 +48,7 @@ Uma página **Novidades** (`#/novidades`) e o botão **Seguir** na página do ar
 
 ## Telas
 
-- **Novidades (`#/novidades`):** o título em display e uma frase. Cada seção tem o título em Headline e a frase da fonte. Os recortes ficam numa linha de chips: Mundo e os países no Em alta, e Seus artistas e os países nos lançamentos e no Por vir. Os álbuns ficam em carrossel, como nas Recomendações. A seção dos seguidos é uma lista com Deixar de seguir e, embaixo, "Seguir ‹artista›" para os artistas das jornadas.
+- **Novidades (`/novidades`):** o título em display e uma frase. Cada seção tem o título em Headline e a frase da fonte. Os recortes ficam numa linha de chips: Mundo e os países no Em alta, e Seus artistas e os países nos lançamentos e no Por vir. Os álbuns ficam em carrossel, como nas Recomendações. A seção dos seguidos é uma lista com Deixar de seguir e, embaixo, "Seguir ‹artista›" para os artistas das jornadas.
 - **Artista:** o botão Seguir (`aria-pressed`) em "Seu registro".
 - **Início:** "Ver as novidades" no fim da coluna e no Início de quem ainda não registrou nada.
 

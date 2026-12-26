@@ -255,6 +255,15 @@ export function IconeBaixar({ className }: { className?: string }) {
   )
 }
 
+/** Compartilhar: a seta para cima, saindo da caixa. */
+export function IconeCompartilhar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 12v7.5h14V12" />
+    </Icone>
+  )
+}
+
 export function IconeReticencias({ className }: { className?: string }) {
   return (
     <Icone className={className}>

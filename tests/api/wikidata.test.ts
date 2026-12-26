@@ -122,7 +122,7 @@ describe('notas e prêmios de um álbum (F1-11, decisão 0027)', () => {
     expect(pedidos).toHaveLength(1)
     const consulta = new URL(pedidos[0].url).searchParams.get('query')!
     expect(consulta).toContain(`wdt:P436 "${WASTING_LIGHT}"`)
-    expect(consulta).toContain('wikibase:language "pt-br,pt,en"')
+    expect(consulta).toContain('wikibase:language "pt-br,pt,mul,en"')
     expect(dado).toHaveLength(6)
     expect(dado).toContainEqual({
       tipo: 'nota',

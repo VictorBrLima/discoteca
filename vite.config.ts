@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { PAGINAS_DA_PREVIA, paginasDaPrevia } from './scripts/previa/plugin.ts'
 import { ambienteDoModo } from './src/ambiente.ts'
 
 // O modo do Vite escolhe o ambiente (Dev, QA ou PRD); ver src/ambiente.ts.
@@ -84,8 +85,11 @@ export default defineConfig(({ mode }) => {
               'apple-touch-icon.png',
               '**/*latin*.woff2',
             ],
+            globIgnores: PAGINAS_DA_PREVIA,
           },
         }),
+      // Depois do PWA, que guarda só o index.html (decisão 0061).
+      mode !== 'test' && paginasDaPrevia(ambienteDoModo(mode)),
     ],
     test: {
       environment: 'jsdom',

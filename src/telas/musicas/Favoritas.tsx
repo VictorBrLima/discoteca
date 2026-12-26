@@ -9,7 +9,12 @@ import {
   useFavoritas,
   useListasDoUsuario,
 } from '../../dados/consultasDasListas'
-import { contarAsFaixas, faixasPorArtista } from '../../dominio/colecoes'
+import {
+  avisoDeCopia,
+  contarAsFaixas,
+  faixasPorArtista,
+  textoParaCopiar,
+} from '../../dominio/colecoes'
 import { mesmaFaixa } from '../../dominio/favoritas'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { BotaoCopiar } from './BotaoCopiar'
@@ -49,7 +54,10 @@ export function Favoritas() {
           {contarAsFaixas(emOrdem.length)} de{' '}
           {grupos.length === 1 ? '1 artista' : `${grupos.length} artistas`}
         </p>
-        <BotaoCopiar faixas={emOrdem} />
+        <BotaoCopiar
+          texto={textoParaCopiar(emOrdem)}
+          aviso={avisoDeCopia(emOrdem.length)}
+        />
       </div>
       {grupos.map(({ artistaId, artista, faixas }) => (
         <section

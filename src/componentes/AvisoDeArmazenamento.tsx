@@ -5,7 +5,7 @@
 
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router'
+import { useHref, useLocation, useNavigate } from 'react-router'
 import { useConta } from '../conta/useConta'
 import { useBanco } from '../dados/contextoBanco'
 import { useAvisar } from './avisos'
@@ -19,6 +19,8 @@ export function AvisoDeArmazenamento() {
   // Com conta, o servidor guarda tudo: não há o que perder.
   const temConta = useConta() !== null
   const { pathname } = useLocation()
+  const backup = useHref('/configuracoes')
+  const navegar = useNavigate()
   const antes = useRef<boolean>(undefined)
   const telaDoRegistro = useRef<string>(undefined)
   const recusada = useLiveQuery(
@@ -45,13 +47,17 @@ export function AvisoDeArmazenamento() {
           avisar({
             texto:
               'Este navegador pode apagar seus registros se faltar espaço.',
-            link: { texto: 'Fazer backup', href: '#/configuracoes' },
+            link: {
+              texto: 'Fazer backup',
+              href: backup,
+              aoAbrir: () => void navegar('/configuracoes'),
+            },
             duracao: DURACAO,
           })
       })
       // Sem conseguir marcar, não insiste: o alerta continua em Configurações.
       .catch(() => {})
-  }, [recusada, temConta, pathname, banco, avisar])
+  }, [recusada, temConta, pathname, banco, avisar, backup, navegar])
 
   return null
 }

@@ -12,6 +12,7 @@ import { useRegistro } from '../../dados/contextoBanco'
 import { useCriticaRevelada } from '../../dados/opiniao'
 import { EscutaECritica, ID_DA_ABA_CRITICA } from './EscutaECritica'
 import { Faixas } from './Faixas'
+import { InformacoesDoDisco } from './InformacoesDoDisco'
 import { JornadaLateral } from './JornadaLateral'
 import { ProximoDaJornada } from './ProximoDaJornada'
 import { SobreODisco } from './SobreODisco'
@@ -139,6 +140,9 @@ export function RegistroDoAlbum({
           />
         </div>
         {liberada && <SobreODisco disco={disco} />}
+        <InformacoesDoDisco
+          disco={{ id: albumId, titulo, artista: retrato.artista, data }}
+        />
       </div>
       {aberta && (
         <RegistrarEscuta

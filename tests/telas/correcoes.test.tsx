@@ -1,0 +1,261 @@
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { App } from '../../src/App'
+import { ambienteDoModo } from '../../src/ambiente'
+import type { CorrecaoNaFila } from '../../src/conta/correcoes'
+import type { Usuario } from '../../src/conta/tipos'
+import { BancoDoUsuario } from '../../src/dados/banco'
+import { trilhaPeloId } from '../../src/dados/trilhas/catalogo'
+import { criarRoteador } from '../../src/rotas'
+import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
+import { CorrecoesFalsas } from '../dados/correcoesFalsas'
+import { irPara } from '../endereco'
+import { ANA, contaFalsa } from './contaFalsa'
+
+const RETRATO = { titulo: 'Clube da Esquina', artista: 'Milton Nascimento' }
+const daBia: CorrecaoNaFila = {
+  id: 'c-bia',
+  albumId: 'g-clube',
+  retrato: RETRATO,
+  campo: 'genero',
+  valor: { nome: 'MPB' },
+  prova: 'https://exemplo.com/encarte',
+  estado: 'pendente',
+  criadaEm: '2026-12-20T10:00:00.000Z',
+  minha: false,
+  arroba: 'bia',
+}
+const minha: CorrecaoNaFila = {
+  ...daBia,
+  id: 'c-ana',
+  retrato: { titulo: 'Milagre dos Peixes', artista: 'Milton Nascimento' },
+  minha: true,
+  arroba: 'ana',
+}
+
+let banco: BancoDoUsuario
+let comunidade: ComunidadeFalsa
+let correcoes: CorrecoesFalsas
+
+beforeEach(async () => {
+  banco = new BancoDoUsuario(`teste-correcoes-${crypto.randomUUID()}`)
+  await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+  comunidade = new ComunidadeFalsa(ANA.id)
+  comunidade.perfis.push({ id: ANA.id, arroba: 'ana' })
+  correcoes = new CorrecoesFalsas()
+})
+afterEach(async () => {
+  cleanup()
+  await banco.delete()
+})
+
+function abrir(rota: string, dentro: Usuario | null = ANA) {
+  irPara(rota)
+  render(
+    <App
+      ambiente={ambienteDoModo('production')}
+      roteador={criarRoteador()}
+      banco={banco}
+      conta={contaFalsa(dentro, comunidade, correcoes).servico}
+    />,
+  )
+  return userEvent.setup()
+}
+
+describe('Correções (decisão 0063)', () => {
+  it('sem papel, só as suas: retirar a que espera e ler o motivo', async () => {
+    correcoes.todas = [
+      minha,
+      {
+        ...minha,
+        id: 'c-2',
+        estado: 'recusada',
+        motivo: 'O link não abre.',
+        decididaEm: '2026-12-22T10:00:00.000Z',
+      },
+      daBia,
+    ]
+    const usuario = abrir('/correcoes')
+    expect(await screen.findByText(/O link não abre\./)).toBeInTheDocument()
+    expect(screen.queryByRole('tab')).toBeNull()
+    expect(screen.queryByText('Clube da Esquina')).toBeNull()
+    // Ver a resposta a marca como vista.
+    await waitFor(async () =>
+      expect((await banco.configuracoes.get('correcoesVistasAte'))?.valor).toBe(
+        '2026-12-22T10:00:00.000Z',
+      ),
+    )
+    await usuario.click(
+      screen.getByRole('button', { name: /Retirar a sugestão/ }),
+    )
+    expect(await screen.findByText('Sugestão retirada.')).toBeInTheDocument()
+    expect(correcoes.todas.map((c) => c.id)).toEqual(['c-2', 'c-bia'])
+  })
+
+  it('com cinco aceitas, pede para ser adm', async () => {
+    correcoes.jaAceitas = 5
+    const usuario = abrir('/correcoes')
+    await usuario.click(
+      await screen.findByRole('button', {
+        name: 'Quero ser adm de informações',
+      }),
+    )
+    expect(await screen.findByText(/está à espera de resposta/)).toBeVisible()
+    expect(correcoes.pediu).toBe(true)
+  })
+
+  it('o adm recusa com motivo, aceita e não decide a própria', async () => {
+    correcoes.papel = 'adm'
+    correcoes.todas = [daBia, { ...daBia, id: 'c-3' }, minha]
+    const usuario = abrir('/correcoes/fila')
+    expect(await screen.findByText(/A sugestão é sua/)).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /Adms/ })).toBeNull()
+    const [recusar] = screen.getAllByRole('button', { name: /^Recusar/ })
+    await usuario.click(recusar!)
+    const dialogo = await screen.findByRole('dialog')
+    expect(
+      within(dialogo).getByRole('button', { name: 'Recusar' }),
+    ).toBeDisabled()
+    await usuario.type(within(dialogo).getByLabelText('Motivo'), 'Sem prova.')
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Recusar' }),
+    )
+    expect(await screen.findByText('Correção recusada.')).toBeInTheDocument()
+    expect(correcoes.todas[0]).toMatchObject({
+      estado: 'recusada',
+      motivo: 'Sem prova.',
+    })
+
+    await usuario.click(screen.getByRole('button', { name: /^Aceitar/ }))
+    await usuario.click(
+      await screen.findByRole('button', { name: /^Desfazer a/ }),
+    )
+    await usuario.type(await screen.findByLabelText('Motivo'), 'Errei.')
+    await usuario.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Desfazer',
+      }),
+    )
+    await waitFor(() => expect(correcoes.todas[1]!.estado).toBe('desfeita'))
+  })
+
+  it('outra pessoa respondeu antes: diz isso', async () => {
+    correcoes.papel = 'adm'
+    correcoes.todas = [daBia]
+    const usuario = abrir('/correcoes/fila')
+    const aceitar = await screen.findByRole('button', { name: /^Aceitar/ })
+    correcoes.falhar = 'ja-decidida'
+    await usuario.click(aceitar)
+    expect(await screen.findByText(/Outra pessoa já respondeu/)).toBeVisible()
+  })
+
+  it('quem é dono aceita pedidos, retira o papel e responde a denúncias', async () => {
+    correcoes.papel = 'dono'
+    correcoes.gente = [
+      {
+        perfil: { id: 'conta-bia', arroba: 'bia' },
+        pedido: 'p-1',
+        desde: '2026-12-20T10:00:00.000Z',
+        aceitas: 6,
+        recusadas: 1,
+        desfeitas: 0,
+      },
+    ]
+    correcoes.denunciadas = [
+      {
+        publicacao: {
+          id: 'pub-1',
+          tipo: 'resenha',
+          autor: { id: '', arroba: 'caio' },
+          publicadaEm: '',
+          curtidas: 0,
+          curti: false,
+          albumId: 'g-clube',
+          retrato: {
+            albumId: 'g-clube',
+            ...RETRATO,
+            artistaId: 'milton',
+            ano: 1972,
+          },
+          data: '2026-12-19',
+          resenha: 'Texto denunciado',
+        },
+        motivos: [{ motivo: 'ofensivo', detalhe: 'Xinga alguém' }],
+      },
+    ]
+    const usuario = abrir('/correcoes/adms')
+    expect(
+      await screen.findByText(/6 aceitas, 1 recusada, 0 desfeitas/),
+    ).toBeInTheDocument()
+    await usuario.click(
+      screen.getByRole('button', { name: 'Aceitar @bia como adm' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Retirar o papel de @bia' }),
+    )
+    await usuario.click(await screen.findByRole('button', { name: 'Retirar' }))
+    await waitFor(() => expect(correcoes.gente).toEqual([]))
+
+    await usuario.click(screen.getByRole('tab', { name: 'Denúncias (1)' }))
+    expect(await screen.findByText('Texto denunciado')).toBeInTheDocument()
+    expect(screen.getByText(/Xinga alguém/)).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: /^Tirar do ar/ }))
+    await usuario.type(await screen.findByLabelText('Motivo'), 'Ofende.')
+    await usuario.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Tirar do ar',
+      }),
+    )
+    expect(await screen.findByText('Nenhuma denúncia')).toBeInTheDocument()
+    expect(correcoes.respostas).toEqual([
+      { publicacaoId: 'pub-1', motivo: 'Ofende.' },
+    ])
+  })
+
+  it('a Comunidade avisa o que espera', async () => {
+    correcoes.papel = 'adm'
+    correcoes.todas = [daBia]
+    abrir('/comunidade')
+    expect(
+      await screen.findByRole('link', { name: '1 correção na fila' }),
+    ).toHaveAttribute('href', '/correcoes/fila')
+  })
+
+  it('o disco tirado some da trilha, até sem conta, e ela diz por quê', async () => {
+    const trilha = trilhaPeloId('mpb')!
+    const disco = trilha.discos[0]!
+    correcoes.todas = [
+      {
+        ...daBia,
+        albumId: disco.albumId,
+        campo: 'trilha',
+        valor: { trilhaId: 'mpb', trilha: 'MPB' },
+        estado: 'aceita',
+      },
+    ]
+    abrir('/trilhas/mpb', null)
+    expect(
+      await screen.findByText(/Fora da trilha por correção/),
+    ).toContainElement(screen.getByRole('link', { name: disco.titulo }))
+    expect(
+      screen.getByText(`0 de ${trilha.discos.length - 1} ouvidos`),
+    ).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/regras', 'Regras da comunidade'],
+    ['/privacidade', 'Privacidade'],
+  ])('%s abre sem conta', async (rota, titulo) => {
+    abrir(rota, null)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: titulo }),
+    ).toBeInTheDocument()
+  })
+})

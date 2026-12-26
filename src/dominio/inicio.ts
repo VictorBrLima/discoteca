@@ -3,7 +3,7 @@
 // busca de lançamentos. Tudo sem rede: as fontes ficam com as telas.
 
 import type { Escuta } from '../dados/banco'
-import { escutasEmOrdem } from './registro'
+import { comData, escutasEmOrdem, type EscutaComData } from './registro'
 
 /** Uma escuta com resenha, a mais nova primeiro. */
 export function ultimasResenhas(
@@ -109,4 +109,21 @@ export function inicioDosLancamentos(hoje: string): string {
   const data = new Date(`${hoje}T12:00:00Z`)
   data.setUTCDate(data.getUTCDate() - DIAS_DE_LANCAMENTO)
   return data.toISOString().slice(0, 10)
+}
+
+/**
+ * O que a pessoa ouviu neste dia e mês em outros anos, do mais recente ao mais
+ * antigo; cada disco aparece uma vez.
+ */
+export function ouvidosNesteDia(
+  escutas: readonly Escuta[],
+  hoje: string,
+): EscutaComData[] {
+  const vistos = new Set<string>()
+  return comData(escutasEmOrdem(escutas))
+    .filter(
+      ({ data }) =>
+        data.slice(4) === hoje.slice(4) && data.slice(0, 4) < hoje.slice(0, 4),
+    )
+    .filter((e) => !vistos.has(e.albumId) && vistos.add(e.albumId))
 }

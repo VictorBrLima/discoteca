@@ -13,15 +13,26 @@ import {
   BOTAO_PRIMARIO,
   BOTAO_SECUNDARIO,
   DIALOGO,
+  LINK,
 } from '../../componentes/estilos'
 import { IconeCoracao } from '../../componentes/icones'
-import type { MotivoDaDenuncia, Publicacao } from '../../conta/comunidade'
+import type {
+  ListaPublica,
+  MotivoDaDenuncia,
+  Publicacao,
+} from '../../conta/comunidade'
 import { useConta } from '../../conta/useConta'
 import { formatarData } from '../../dominio/datas'
-import { contar } from '../../dominio/numeros'
+import { tamanhoDaLista } from '../../dominio/colecoes'
 import { hojeLocal, textoDaNota } from '../../dominio/registro'
 import { Avatar } from './Avatar'
 import { useAcoesDaComunidade } from './useComunidade'
+
+/** Os três primeiros discos da lista, sem repetir a capa. */
+function capasDe({ discos, itens }: ListaPublica) {
+  const todos = discos ?? itens.map((i) => i.retrato.album)
+  return [...new Map(todos.map((d) => [d.albumId, d])).values()].slice(0, 3)
+}
 
 export function CartaoDaPublicacao({
   publicacao,
@@ -106,11 +117,11 @@ export function CartaoDaPublicacao({
           className="group flex items-center gap-4"
         >
           <span aria-hidden="true" className="flex flex-none -space-x-6">
-            {publicacao.itens.slice(0, 3).map((item) => (
+            {capasDe(publicacao).map((disco) => (
               <Capa
-                key={item.gravacaoId}
-                titulo={item.retrato.album.titulo}
-                releaseGroup={item.albumId}
+                key={disco.albumId}
+                titulo={disco.titulo}
+                releaseGroup={disco.albumId}
                 className="size-16 rounded-xs ring-2 ring-fundo"
               />
             ))}
@@ -120,7 +131,7 @@ export function CartaoDaPublicacao({
               {publicacao.nome}
             </span>
             <span className="block text-sm text-tinta-suave">
-              {contar(publicacao.itens.length, 'faixa', 'faixas')}
+              {tamanhoDaLista(publicacao)}
             </span>
           </span>
         </Link>
@@ -320,6 +331,13 @@ function DialogoDeDenuncia({
               </label>
             ))}
           </fieldset>
+          <p className="mt-2 text-sm text-tinta-suave">
+            Quem publicou não sabe quem denunciou. Veja as{' '}
+            <Link to="/regras" className={LINK}>
+              regras da comunidade
+            </Link>
+            .
+          </p>
           <label htmlFor={`${id}-detalhe`} className="mt-4 block tipo-rotulo">
             Detalhes (opcional)
           </label>

@@ -7,6 +7,7 @@ import {
   discosPorMes,
   formatarTempo,
   retrospectiva,
+  ritmoSemanal,
   tempoOuvido,
   type Duracao,
 } from '../../src/dominio/numeros'
@@ -206,5 +207,40 @@ describe('Retrospectiva (F3-2)', () => {
       artistaDoAno: null,
       mesMaisAtivo: null,
     })
+  })
+})
+
+describe('ritmo semanal (decisão 0067)', () => {
+  // 2026-12-26 é um sábado; a semana começa na segunda, dia 21.
+  const HOJE = '2026-12-26'
+
+  it('doze semanas, de segunda a domingo, com as vazias', () => {
+    const { semanas } = ritmoSemanal(
+      [
+        escuta('a', '2026-12-21'),
+        escuta('a', '2026-12-22'),
+        escuta('b', '2026-12-20'),
+        escuta('velho', '2026-10-04'),
+      ],
+      HOJE,
+    )
+    expect(semanas).toHaveLength(12)
+    expect(semanas[0].chave).toBe('2026-10-05')
+    expect(semanas.at(-1)).toEqual({
+      chave: '2026-12-21',
+      discos: 1,
+      escutas: 2,
+    })
+    expect(semanas.at(-2)?.discos).toBe(1)
+    expect(semanas.slice(0, 10).every((s) => s.discos === 0)).toBe(true)
+  })
+
+  it('a média conta desde a primeira escuta', () => {
+    const recentes = [escuta('a', '2026-12-14'), escuta('b', '2026-12-21')]
+    expect(ritmoSemanal(recentes, HOJE).media).toBe(1)
+    expect(
+      ritmoSemanal([...recentes, escuta('c', '2025-01-01')], HOJE).media,
+    ).toBeCloseTo(2 / 12)
+    expect(ritmoSemanal([], HOJE).media).toBe(0)
   })
 })

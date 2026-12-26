@@ -7,6 +7,10 @@ import {
   configuracaoDoAmbiente,
   criarServicoDeConta,
 } from './conta/supabase.ts'
+import {
+  acompanharEnderecoAntigo,
+  trocarEnderecoAntigo,
+} from './enderecoAntigo.ts'
 import { registrarApp } from './pwa/registrar.ts'
 import { criarRoteador } from './rotas.tsx'
 import { configuracaoDoSpotify, recolherRetorno } from './spotify/sessao.ts'
@@ -15,14 +19,17 @@ import { acompanharTema } from './tema.ts'
 acompanharTema()
 
 const ambiente = ambienteDoModo(import.meta.env.MODE)
+// Antes de tudo: um link de antes da decisão 0061 vira o de agora.
+trocarEnderecoAntigo(ambiente)
 // Antes da conta: a volta do Spotify também chega com ?code= (Fase 10).
 const spotify = configuracaoDoSpotify(ambiente)
-recolherRetorno(spotify)
+recolherRetorno(spotify, ambiente)
 // Antes do roteador: a conta limpa o erro que o login devolve no endereço.
 // A conta é obrigatória onde há servidor configurado (Fase 8, decisão 0037).
 const configuracao = configuracaoDoAmbiente()
 const conta = configuracao && criarServicoDeConta(ambiente, configuracao)
-const roteador = criarRoteador()
+const roteador = criarRoteador(ambiente.base)
+acompanharEnderecoAntigo((rota) => roteador.navigate(rota, { replace: true }))
 registrarApp()
 
 function desenhar() {

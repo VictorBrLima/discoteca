@@ -86,15 +86,17 @@ export async function importarBackup(
   banco: BancoDoUsuario,
   { dados, exportadoEm }: Backup,
 ): Promise<void> {
+  // Um backup antigo não pode voltar a mostrar os cinco discos (decisão 0065).
+  const ficam = [...DO_NAVEGADOR, 'vitrinePublica']
   await banco.transaction('rw', [...TABELAS], async () => {
     const doNavegador = (
-      await banco.configuracoes.bulkGet(DO_NAVEGADOR as never[])
+      await banco.configuracoes.bulkGet(ficam as never[])
     ).filter((c) => c !== undefined)
     for (const nome of TABELAS) {
       await banco.table(nome).clear()
       await banco.table(nome).bulkAdd(dados[nome])
     }
-    await banco.configuracoes.bulkDelete([...DO_NAVEGADOR] as never[])
+    await banco.configuracoes.bulkDelete(ficam as never[])
     await banco.configuracoes.bulkPut([
       ...doNavegador,
       { chave: 'ultimaExportacao', valor: exportadoEm },

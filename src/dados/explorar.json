@@ -1,0 +1,1966 @@
+{
+  "versao": "2026-12-26",
+  "generos": [
+    {
+      "id": "rock",
+      "nome": "rock",
+      "discos": 60
+    },
+    {
+      "id": "pop",
+      "nome": "pop",
+      "discos": 60
+    },
+    {
+      "id": "alternative-rock",
+      "nome": "alternative rock",
+      "discos": 60
+    },
+    {
+      "id": "hip-hop",
+      "nome": "hip hop",
+      "discos": 60
+    },
+    {
+      "id": "jazz",
+      "nome": "jazz",
+      "discos": 60
+    },
+    {
+      "id": "hard-rock",
+      "nome": "hard rock",
+      "discos": 60
+    },
+    {
+      "id": "pop-rock",
+      "nome": "pop rock",
+      "discos": 60
+    },
+    {
+      "id": "heavy-metal",
+      "nome": "heavy metal",
+      "discos": 60
+    },
+    {
+      "id": "indie-rock",
+      "nome": "indie rock",
+      "discos": 60
+    },
+    {
+      "id": "progressive-rock",
+      "nome": "progressive rock",
+      "discos": 60
+    },
+    {
+      "id": "electronic",
+      "nome": "electronic",
+      "discos": 60
+    },
+    {
+      "id": "synth-pop",
+      "nome": "synth-pop",
+      "discos": 60
+    },
+    {
+      "id": "alternative-metal",
+      "nome": "alternative metal",
+      "discos": 60
+    },
+    {
+      "id": "k-pop",
+      "nome": "k-pop",
+      "discos": 60
+    },
+    {
+      "id": "blues-rock",
+      "nome": "blues rock",
+      "discos": 60
+    },
+    {
+      "id": "new-wave",
+      "nome": "new wave",
+      "discos": 60
+    },
+    {
+      "id": "folk-rock",
+      "nome": "folk rock",
+      "discos": 60
+    },
+    {
+      "id": "art-rock",
+      "nome": "art rock",
+      "discos": 60
+    },
+    {
+      "id": "contemporary-r-and-b",
+      "nome": "contemporary r&b",
+      "discos": 60
+    },
+    {
+      "id": "dance-pop",
+      "nome": "dance-pop",
+      "discos": 60
+    },
+    {
+      "id": "thrash-metal",
+      "nome": "thrash metal",
+      "discos": 60
+    },
+    {
+      "id": "soul",
+      "nome": "soul",
+      "discos": 60
+    },
+    {
+      "id": "psychedelic-rock",
+      "nome": "psychedelic rock",
+      "discos": 60
+    },
+    {
+      "id": "country",
+      "nome": "country",
+      "discos": 60
+    },
+    {
+      "id": "indie-pop",
+      "nome": "indie pop",
+      "discos": 60
+    },
+    {
+      "id": "soft-rock",
+      "nome": "soft rock",
+      "discos": 60
+    },
+    {
+      "id": "electropop",
+      "nome": "electropop",
+      "discos": 60
+    },
+    {
+      "id": "grunge",
+      "nome": "grunge",
+      "discos": 60
+    },
+    {
+      "id": "death-metal",
+      "nome": "death metal",
+      "discos": 60
+    },
+    {
+      "id": "classical",
+      "nome": "classical",
+      "discos": 60
+    },
+    {
+      "id": "metal",
+      "nome": "metal",
+      "discos": 60
+    },
+    {
+      "id": "black-metal",
+      "nome": "black metal",
+      "discos": 60
+    },
+    {
+      "id": "hard-bop",
+      "nome": "hard bop",
+      "discos": 60
+    },
+    {
+      "id": "post-punk",
+      "nome": "post-punk",
+      "discos": 60
+    },
+    {
+      "id": "pop-rap",
+      "nome": "pop rap",
+      "discos": 60
+    },
+    {
+      "id": "folk",
+      "nome": "folk",
+      "discos": 60
+    },
+    {
+      "id": "art-pop",
+      "nome": "art pop",
+      "discos": 60
+    },
+    {
+      "id": "progressive-metal",
+      "nome": "progressive metal",
+      "discos": 60
+    },
+    {
+      "id": "punk",
+      "nome": "punk",
+      "discos": 60
+    },
+    {
+      "id": "pop-punk",
+      "nome": "pop punk",
+      "discos": 60
+    },
+    {
+      "id": "nu-metal",
+      "nome": "nu metal",
+      "discos": 60
+    },
+    {
+      "id": "blues",
+      "nome": "blues",
+      "discos": 60
+    },
+    {
+      "id": "reggae",
+      "nome": "reggae",
+      "discos": 60
+    },
+    {
+      "id": "disco",
+      "nome": "disco",
+      "discos": 60
+    },
+    {
+      "id": "mandopop",
+      "nome": "mandopop",
+      "discos": 60
+    },
+    {
+      "id": "r-and-b",
+      "nome": "r&b",
+      "discos": 60
+    },
+    {
+      "id": "downtempo",
+      "nome": "downtempo",
+      "discos": 60
+    },
+    {
+      "id": "funk",
+      "nome": "funk",
+      "discos": 60
+    },
+    {
+      "id": "punk-rock",
+      "nome": "punk rock",
+      "discos": 60
+    },
+    {
+      "id": "singer-songwriter",
+      "nome": "singer-songwriter",
+      "discos": 60
+    },
+    {
+      "id": "classic-rock",
+      "nome": "classic rock",
+      "discos": 60
+    },
+    {
+      "id": "alternative-pop",
+      "nome": "alternative pop",
+      "discos": 60
+    },
+    {
+      "id": "gothic-metal",
+      "nome": "gothic metal",
+      "discos": 60
+    },
+    {
+      "id": "trip-hop",
+      "nome": "trip hop",
+      "discos": 60
+    },
+    {
+      "id": "house",
+      "nome": "house",
+      "discos": 60
+    },
+    {
+      "id": "glam-rock",
+      "nome": "glam rock",
+      "discos": 60
+    },
+    {
+      "id": "melodic-death-metal",
+      "nome": "melodic death metal",
+      "discos": 60
+    },
+    {
+      "id": "britpop",
+      "nome": "britpop",
+      "discos": 60
+    },
+    {
+      "id": "country-rock",
+      "nome": "country rock",
+      "discos": 60
+    },
+    {
+      "id": "ambient",
+      "nome": "ambient",
+      "discos": 60
+    },
+    {
+      "id": "symphonic-metal",
+      "nome": "symphonic metal",
+      "discos": 60
+    },
+    {
+      "id": "dream-pop",
+      "nome": "dream pop",
+      "discos": 60
+    },
+    {
+      "id": "southern-rock",
+      "nome": "southern rock",
+      "discos": 60
+    },
+    {
+      "id": "power-metal",
+      "nome": "power metal",
+      "discos": 60
+    },
+    {
+      "id": "krautrock",
+      "nome": "krautrock",
+      "discos": 60
+    },
+    {
+      "id": "metalcore",
+      "nome": "metalcore",
+      "discos": 60
+    },
+    {
+      "id": "indie-folk",
+      "nome": "indie folk",
+      "discos": 60
+    },
+    {
+      "id": "bluegrass",
+      "nome": "bluegrass",
+      "discos": 60
+    },
+    {
+      "id": "trap",
+      "nome": "trap",
+      "discos": 60
+    },
+    {
+      "id": "christmas-music",
+      "nome": "christmas music",
+      "discos": 60
+    },
+    {
+      "id": "folk-pop",
+      "nome": "folk pop",
+      "discos": 60
+    },
+    {
+      "id": "gothic-rock",
+      "nome": "gothic rock",
+      "discos": 60
+    },
+    {
+      "id": "stoner-rock",
+      "nome": "stoner rock",
+      "discos": 60
+    },
+    {
+      "id": "alternative-r-and-b",
+      "nome": "alternative r&b",
+      "discos": 60
+    },
+    {
+      "id": "speed-metal",
+      "nome": "speed metal",
+      "discos": 60
+    },
+    {
+      "id": "latin",
+      "nome": "latin",
+      "discos": 60
+    },
+    {
+      "id": "ballad",
+      "nome": "ballad",
+      "discos": 60
+    },
+    {
+      "id": "jazz-fusion",
+      "nome": "jazz fusion",
+      "discos": 60
+    },
+    {
+      "id": "industrial",
+      "nome": "industrial",
+      "discos": 60
+    },
+    {
+      "id": "opera",
+      "nome": "opera",
+      "discos": 60
+    },
+    {
+      "id": "doom-metal",
+      "nome": "doom metal",
+      "discos": 60
+    },
+    {
+      "id": "celtic",
+      "nome": "celtic",
+      "discos": 60
+    },
+    {
+      "id": "electro",
+      "nome": "electro",
+      "discos": 60
+    },
+    {
+      "id": "industrial-metal",
+      "nome": "industrial metal",
+      "discos": 60
+    },
+    {
+      "id": "free-jazz",
+      "nome": "free jazz",
+      "discos": 60
+    },
+    {
+      "id": "shoegaze",
+      "nome": "shoegaze",
+      "discos": 60
+    },
+    {
+      "id": "pop-soul",
+      "nome": "pop soul",
+      "discos": 60
+    },
+    {
+      "id": "chamber-pop",
+      "nome": "chamber pop",
+      "discos": 60
+    },
+    {
+      "id": "post-rock",
+      "nome": "post-rock",
+      "discos": 60
+    },
+    {
+      "id": "grindcore",
+      "nome": "grindcore",
+      "discos": 60
+    },
+    {
+      "id": "ska",
+      "nome": "ska",
+      "discos": 60
+    },
+    {
+      "id": "arena-rock",
+      "nome": "arena rock",
+      "discos": 60
+    },
+    {
+      "id": "hardcore-hip-hop",
+      "nome": "hardcore hip hop",
+      "discos": 60
+    },
+    {
+      "id": "experimental",
+      "nome": "experimental",
+      "discos": 60
+    },
+    {
+      "id": "europop",
+      "nome": "europop",
+      "discos": 60
+    },
+    {
+      "id": "baroque-pop",
+      "nome": "baroque pop",
+      "discos": 60
+    },
+    {
+      "id": "rock-and-roll",
+      "nome": "rock and roll",
+      "discos": 60
+    },
+    {
+      "id": "heartland-rock",
+      "nome": "heartland rock",
+      "discos": 60
+    },
+    {
+      "id": "dance",
+      "nome": "dance",
+      "discos": 60
+    },
+    {
+      "id": "conscious-hip-hop",
+      "nome": "conscious hip hop",
+      "discos": 60
+    },
+    {
+      "id": "neo-soul",
+      "nome": "neo soul",
+      "discos": 60
+    },
+    {
+      "id": "country-pop",
+      "nome": "country pop",
+      "discos": 60
+    },
+    {
+      "id": "trance",
+      "nome": "trance",
+      "discos": 60
+    },
+    {
+      "id": "vocal-jazz",
+      "nome": "vocal jazz",
+      "discos": 60
+    },
+    {
+      "id": "gangsta-rap",
+      "nome": "gangsta rap",
+      "discos": 60
+    },
+    {
+      "id": "post-hardcore",
+      "nome": "post-hardcore",
+      "discos": 60
+    },
+    {
+      "id": "cool-jazz",
+      "nome": "cool jazz",
+      "discos": 60
+    },
+    {
+      "id": "neo-psychedelia",
+      "nome": "neo-psychedelia",
+      "discos": 60
+    },
+    {
+      "id": "rockabilly",
+      "nome": "rockabilly",
+      "discos": 60
+    },
+    {
+      "id": "modern-classical",
+      "nome": "modern classical",
+      "discos": 60
+    },
+    {
+      "id": "power-pop",
+      "nome": "power pop",
+      "discos": 60
+    },
+    {
+      "id": "contemporary-jazz",
+      "nome": "contemporary jazz",
+      "discos": 60
+    },
+    {
+      "id": "new-age",
+      "nome": "new age",
+      "discos": 60
+    },
+    {
+      "id": "jazz-rock",
+      "nome": "jazz rock",
+      "discos": 60
+    },
+    {
+      "id": "symphonic-rock",
+      "nome": "symphonic rock",
+      "discos": 60
+    },
+    {
+      "id": "euro-house",
+      "nome": "euro house",
+      "discos": 60
+    },
+    {
+      "id": "roots-reggae",
+      "nome": "roots reggae",
+      "discos": 60
+    },
+    {
+      "id": "experimental-rock",
+      "nome": "experimental rock",
+      "discos": 60
+    },
+    {
+      "id": "post-grunge",
+      "nome": "post-grunge",
+      "discos": 60
+    },
+    {
+      "id": "electro-house",
+      "nome": "electro house",
+      "discos": 60
+    },
+    {
+      "id": "city-pop",
+      "nome": "city pop",
+      "discos": 60
+    },
+    {
+      "id": "j-pop",
+      "nome": "j-pop",
+      "discos": 60
+    },
+    {
+      "id": "jangle-pop",
+      "nome": "jangle pop",
+      "discos": 60
+    },
+    {
+      "id": "idm",
+      "nome": "idm",
+      "discos": 60
+    },
+    {
+      "id": "funk-metal",
+      "nome": "funk metal",
+      "discos": 60
+    },
+    {
+      "id": "indietronica",
+      "nome": "indietronica",
+      "discos": 60
+    },
+    {
+      "id": "technical-death-metal",
+      "nome": "technical death metal",
+      "discos": 60
+    },
+    {
+      "id": "west-coast-hip-hop",
+      "nome": "west coast hip hop",
+      "discos": 60
+    },
+    {
+      "id": "big-band",
+      "nome": "big band",
+      "discos": 60
+    },
+    {
+      "id": "jazz-funk",
+      "nome": "jazz-funk",
+      "discos": 60
+    },
+    {
+      "id": "groove-metal",
+      "nome": "groove metal",
+      "discos": 60
+    },
+    {
+      "id": "garage-rock",
+      "nome": "garage rock",
+      "discos": 60
+    },
+    {
+      "id": "dub",
+      "nome": "dub",
+      "discos": 60
+    },
+    {
+      "id": "easy-listening",
+      "nome": "easy listening",
+      "discos": 60
+    },
+    {
+      "id": "alternative-dance",
+      "nome": "alternative dance",
+      "discos": 60
+    },
+    {
+      "id": "acid-rock",
+      "nome": "acid rock",
+      "discos": 60
+    },
+    {
+      "id": "big-beat",
+      "nome": "big beat",
+      "discos": 60
+    },
+    {
+      "id": "experimental-hip-hop",
+      "nome": "experimental hip hop",
+      "discos": 60
+    },
+    {
+      "id": "blue-eyed-soul",
+      "nome": "blue-eyed soul",
+      "discos": 60
+    },
+    {
+      "id": "progressive-pop",
+      "nome": "progressive pop",
+      "discos": 60
+    },
+    {
+      "id": "psychedelic-pop",
+      "nome": "psychedelic pop",
+      "discos": 60
+    },
+    {
+      "id": "afrobeat",
+      "nome": "afrobeat",
+      "discos": 60
+    },
+    {
+      "id": "electronica",
+      "nome": "electronica",
+      "discos": 60
+    },
+    {
+      "id": "jazz-pop",
+      "nome": "jazz pop",
+      "discos": 60
+    },
+    {
+      "id": "fado",
+      "nome": "fado",
+      "discos": 60
+    },
+    {
+      "id": "salsa",
+      "nome": "salsa",
+      "discos": 60
+    },
+    {
+      "id": "piano-rock",
+      "nome": "piano rock",
+      "discos": 53
+    },
+    {
+      "id": "emo",
+      "nome": "emo",
+      "discos": 60
+    },
+    {
+      "id": "east-coast-hip-hop",
+      "nome": "east coast hip hop",
+      "discos": 60
+    },
+    {
+      "id": "post-punk-revival",
+      "nome": "post-punk revival",
+      "discos": 60
+    },
+    {
+      "id": "glam-metal",
+      "nome": "glam metal",
+      "discos": 60
+    },
+    {
+      "id": "sophisti-pop",
+      "nome": "sophisti-pop",
+      "discos": 60
+    },
+    {
+      "id": "post-bop",
+      "nome": "post-bop",
+      "discos": 60
+    },
+    {
+      "id": "latin-pop",
+      "nome": "latin pop",
+      "discos": 60
+    },
+    {
+      "id": "gospel",
+      "nome": "gospel",
+      "discos": 60
+    },
+    {
+      "id": "aor",
+      "nome": "aor",
+      "discos": 60
+    },
+    {
+      "id": "kayokyoku",
+      "nome": "kayōkyoku",
+      "discos": 60
+    },
+    {
+      "id": "techno",
+      "nome": "techno",
+      "discos": 60
+    },
+    {
+      "id": "sludge-metal",
+      "nome": "sludge metal",
+      "discos": 60
+    },
+    {
+      "id": "mpb",
+      "nome": "mpb",
+      "discos": 60
+    },
+    {
+      "id": "chicago-blues",
+      "nome": "chicago blues",
+      "discos": 60
+    },
+    {
+      "id": "teen-pop",
+      "nome": "teen pop",
+      "discos": 60
+    },
+    {
+      "id": "flamenco",
+      "nome": "flamenco",
+      "discos": 60
+    },
+    {
+      "id": "contemporary-folk",
+      "nome": "contemporary folk",
+      "discos": 60
+    },
+    {
+      "id": "breakbeat",
+      "nome": "breakbeat",
+      "discos": 60
+    },
+    {
+      "id": "bossa-nova",
+      "nome": "bossa nova",
+      "discos": 60
+    },
+    {
+      "id": "melodic-black-metal",
+      "nome": "melodic black metal",
+      "discos": 60
+    },
+    {
+      "id": "contemporary-country",
+      "nome": "contemporary country",
+      "discos": 60
+    },
+    {
+      "id": "comedy",
+      "nome": "comedy",
+      "discos": 60
+    },
+    {
+      "id": "rap-rock",
+      "nome": "rap rock",
+      "discos": 60
+    },
+    {
+      "id": "acid-jazz",
+      "nome": "acid jazz",
+      "discos": 60
+    },
+    {
+      "id": "smooth-jazz",
+      "nome": "smooth jazz",
+      "discos": 60
+    },
+    {
+      "id": "alternative-punk",
+      "nome": "alternative punk",
+      "discos": 60
+    },
+    {
+      "id": "soul-jazz",
+      "nome": "soul jazz",
+      "discos": 60
+    },
+    {
+      "id": "symphonic-prog",
+      "nome": "symphonic prog",
+      "discos": 60
+    },
+    {
+      "id": "industrial-rock",
+      "nome": "industrial rock",
+      "discos": 60
+    },
+    {
+      "id": "baroque",
+      "nome": "baroque",
+      "discos": 60
+    },
+    {
+      "id": "new-jack-swing",
+      "nome": "new jack swing",
+      "discos": 60
+    },
+    {
+      "id": "swing",
+      "nome": "swing",
+      "discos": 60
+    },
+    {
+      "id": "ambient-pop",
+      "nome": "ambient pop",
+      "discos": 60
+    },
+    {
+      "id": "symphonic-black-metal",
+      "nome": "symphonic black metal",
+      "discos": 60
+    },
+    {
+      "id": "cloud-rap",
+      "nome": "cloud rap",
+      "discos": 60
+    },
+    {
+      "id": "dark-wave",
+      "nome": "dark wave",
+      "discos": 60
+    },
+    {
+      "id": "jazz-rap",
+      "nome": "jazz rap",
+      "discos": 60
+    },
+    {
+      "id": "roots-rock",
+      "nome": "roots rock",
+      "discos": 60
+    },
+    {
+      "id": "noise-rock",
+      "nome": "noise rock",
+      "discos": 60
+    },
+    {
+      "id": "classical-crossover",
+      "nome": "classical crossover",
+      "discos": 60
+    },
+    {
+      "id": "electric-blues",
+      "nome": "electric blues",
+      "discos": 60
+    },
+    {
+      "id": "progressive-house",
+      "nome": "progressive house",
+      "discos": 60
+    },
+    {
+      "id": "alternative-hip-hop",
+      "nome": "alternative hip hop",
+      "discos": 60
+    },
+    {
+      "id": "post-metal",
+      "nome": "post-metal",
+      "discos": 60
+    },
+    {
+      "id": "samba",
+      "nome": "samba",
+      "discos": 60
+    },
+    {
+      "id": "glam",
+      "nome": "glam",
+      "discos": 60
+    },
+    {
+      "id": "avant-garde-jazz",
+      "nome": "avant-garde jazz",
+      "discos": 60
+    },
+    {
+      "id": "funk-rock",
+      "nome": "funk rock",
+      "discos": 60
+    },
+    {
+      "id": "instrumental",
+      "nome": "instrumental",
+      "discos": 60
+    },
+    {
+      "id": "orchestral",
+      "nome": "orchestral",
+      "discos": 60
+    },
+    {
+      "id": "hardcore-punk",
+      "nome": "hardcore punk",
+      "discos": 60
+    },
+    {
+      "id": "musical",
+      "nome": "musical",
+      "discos": 60
+    },
+    {
+      "id": "garage-rock-revival",
+      "nome": "garage rock revival",
+      "discos": 60
+    },
+    {
+      "id": "space-rock",
+      "nome": "space rock",
+      "discos": 60
+    },
+    {
+      "id": "g-funk",
+      "nome": "g-funk",
+      "discos": 60
+    },
+    {
+      "id": "americana",
+      "nome": "americana",
+      "discos": 60
+    },
+    {
+      "id": "dance-rock",
+      "nome": "dance-rock",
+      "discos": 60
+    },
+    {
+      "id": "melodic-hardcore",
+      "nome": "melodic hardcore",
+      "discos": 60
+    },
+    {
+      "id": "eurodance",
+      "nome": "eurodance",
+      "discos": 60
+    },
+    {
+      "id": "emo-pop",
+      "nome": "emo pop",
+      "discos": 60
+    },
+    {
+      "id": "synthwave",
+      "nome": "synthwave",
+      "discos": 60
+    },
+    {
+      "id": "math-rock",
+      "nome": "math rock",
+      "discos": 60
+    },
+    {
+      "id": "rock-opera",
+      "nome": "rock opera",
+      "discos": 60
+    },
+    {
+      "id": "edm",
+      "nome": "edm",
+      "discos": 60
+    },
+    {
+      "id": "boom-bap",
+      "nome": "boom bap",
+      "discos": 60
+    },
+    {
+      "id": "psychedelic",
+      "nome": "psychedelic",
+      "discos": 60
+    },
+    {
+      "id": "lo-fi",
+      "nome": "lo-fi",
+      "discos": 60
+    },
+    {
+      "id": "latin-jazz",
+      "nome": "latin jazz",
+      "discos": 60
+    },
+    {
+      "id": "instrumental-rock",
+      "nome": "instrumental rock",
+      "discos": 60
+    },
+    {
+      "id": "atmospheric-black-metal",
+      "nome": "atmospheric black metal",
+      "discos": 60
+    },
+    {
+      "id": "alternative-country",
+      "nome": "alternative country",
+      "discos": 60
+    },
+    {
+      "id": "chamber-folk",
+      "nome": "chamber folk",
+      "discos": 60
+    },
+    {
+      "id": "dance-punk",
+      "nome": "dance-punk",
+      "discos": 60
+    },
+    {
+      "id": "neo-progressive-rock",
+      "nome": "neo-progressive rock",
+      "discos": 60
+    },
+    {
+      "id": "southern-hip-hop",
+      "nome": "southern hip hop",
+      "discos": 60
+    },
+    {
+      "id": "hyperpop",
+      "nome": "hyperpop",
+      "discos": 60
+    },
+    {
+      "id": "avant-garde-metal",
+      "nome": "avant-garde metal",
+      "discos": 60
+    },
+    {
+      "id": "acoustic-rock",
+      "nome": "acoustic rock",
+      "discos": 60
+    },
+    {
+      "id": "drum-and-bass",
+      "nome": "drum and bass",
+      "discos": 60
+    },
+    {
+      "id": "smooth-soul",
+      "nome": "smooth soul",
+      "discos": 60
+    },
+    {
+      "id": "rap-metal",
+      "nome": "rap metal",
+      "discos": 60
+    },
+    {
+      "id": "instrumental-jazz",
+      "nome": "instrumental jazz",
+      "discos": 60
+    },
+    {
+      "id": "art-punk",
+      "nome": "art punk",
+      "discos": 60
+    },
+    {
+      "id": "bebop",
+      "nome": "bebop",
+      "discos": 60
+    },
+    {
+      "id": "progressive-electronic",
+      "nome": "progressive electronic",
+      "discos": 60
+    },
+    {
+      "id": "ebm",
+      "nome": "ebm",
+      "discos": 60
+    },
+    {
+      "id": "progressive",
+      "nome": "progressive",
+      "discos": 60
+    },
+    {
+      "id": "noise",
+      "nome": "noise",
+      "discos": 60
+    },
+    {
+      "id": "ska-punk",
+      "nome": "ska punk",
+      "discos": 60
+    },
+    {
+      "id": "mod",
+      "nome": "mod",
+      "discos": 60
+    },
+    {
+      "id": "dubstep",
+      "nome": "dubstep",
+      "discos": 60
+    },
+    {
+      "id": "boogie-rock",
+      "nome": "boogie rock",
+      "discos": 58
+    },
+    {
+      "id": "afro-cuban-jazz",
+      "nome": "afro-cuban jazz",
+      "discos": 60
+    },
+    {
+      "id": "noise-pop",
+      "nome": "noise pop",
+      "discos": 60
+    },
+    {
+      "id": "new-romantic",
+      "nome": "new romantic",
+      "discos": 41
+    },
+    {
+      "id": "leftfield",
+      "nome": "leftfield",
+      "discos": 60
+    },
+    {
+      "id": "tango",
+      "nome": "tango",
+      "discos": 60
+    },
+    {
+      "id": "traditional-pop",
+      "nome": "traditional pop",
+      "discos": 60
+    },
+    {
+      "id": "avant-garde",
+      "nome": "avant-garde",
+      "discos": 60
+    },
+    {
+      "id": "comedy-rock",
+      "nome": "comedy rock",
+      "discos": 60
+    },
+    {
+      "id": "stoner-metal",
+      "nome": "stoner metal",
+      "discos": 60
+    },
+    {
+      "id": "slowcore",
+      "nome": "slowcore",
+      "discos": 60
+    },
+    {
+      "id": "nu-disco",
+      "nome": "nu disco",
+      "discos": 60
+    },
+    {
+      "id": "cumbia",
+      "nome": "cumbia",
+      "discos": 60
+    },
+    {
+      "id": "yacht-rock",
+      "nome": "yacht rock",
+      "discos": 43
+    },
+    {
+      "id": "dixieland",
+      "nome": "dixieland",
+      "discos": 60
+    },
+    {
+      "id": "electro-industrial",
+      "nome": "electro-industrial",
+      "discos": 60
+    },
+    {
+      "id": "heavy-psych",
+      "nome": "heavy psych",
+      "discos": 60
+    },
+    {
+      "id": "ambient-techno",
+      "nome": "ambient techno",
+      "discos": 60
+    },
+    {
+      "id": "neue-deutsche-harte",
+      "nome": "neue deutsche härte",
+      "discos": 37
+    },
+    {
+      "id": "doo-wop",
+      "nome": "doo-wop",
+      "discos": 60
+    },
+    {
+      "id": "bedroom-pop",
+      "nome": "bedroom pop",
+      "discos": 60
+    },
+    {
+      "id": "post-britpop",
+      "nome": "post-britpop",
+      "discos": 44
+    },
+    {
+      "id": "hi-nrg",
+      "nome": "hi-nrg",
+      "discos": 60
+    },
+    {
+      "id": "hip-house",
+      "nome": "hip house",
+      "discos": 60
+    },
+    {
+      "id": "sunshine-pop",
+      "nome": "sunshine pop",
+      "discos": 55
+    },
+    {
+      "id": "abstract-hip-hop",
+      "nome": "abstract hip hop",
+      "discos": 60
+    },
+    {
+      "id": "dancehall",
+      "nome": "dancehall",
+      "discos": 50
+    },
+    {
+      "id": "psychedelic-soul",
+      "nome": "psychedelic soul",
+      "discos": 57
+    },
+    {
+      "id": "political-hip-hop",
+      "nome": "political hip hop",
+      "discos": 60
+    },
+    {
+      "id": "progressive-trance",
+      "nome": "progressive trance",
+      "discos": 56
+    },
+    {
+      "id": "chillout",
+      "nome": "chillout",
+      "discos": 60
+    },
+    {
+      "id": "deathcore",
+      "nome": "deathcore",
+      "discos": 23
+    },
+    {
+      "id": "breaks",
+      "nome": "breaks",
+      "discos": 60
+    },
+    {
+      "id": "contemporary-christian",
+      "nome": "contemporary christian",
+      "discos": 54
+    },
+    {
+      "id": "proto-punk",
+      "nome": "proto-punk",
+      "discos": 36
+    },
+    {
+      "id": "deep-house",
+      "nome": "deep house",
+      "discos": 60
+    },
+    {
+      "id": "ethereal-wave",
+      "nome": "ethereal wave",
+      "discos": 60
+    },
+    {
+      "id": "vaporwave",
+      "nome": "vaporwave",
+      "discos": 60
+    },
+    {
+      "id": "club",
+      "nome": "club",
+      "discos": 60
+    },
+    {
+      "id": "dub-techno",
+      "nome": "dub techno",
+      "discos": 60
+    },
+    {
+      "id": "electroclash",
+      "nome": "electroclash",
+      "discos": 60
+    },
+    {
+      "id": "french-house",
+      "nome": "french house",
+      "discos": 60
+    },
+    {
+      "id": "punk-blues",
+      "nome": "punk blues",
+      "discos": 49
+    },
+    {
+      "id": "progressive-folk",
+      "nome": "progressive folk",
+      "discos": 45
+    },
+    {
+      "id": "folk-metal",
+      "nome": "folk metal",
+      "discos": 52
+    },
+    {
+      "id": "melodic-metalcore",
+      "nome": "melodic metalcore",
+      "discos": 26
+    },
+    {
+      "id": "synth-funk",
+      "nome": "synth funk",
+      "discos": 49
+    },
+    {
+      "id": "southern-soul",
+      "nome": "southern soul",
+      "discos": 54
+    },
+    {
+      "id": "dirty-south",
+      "nome": "dirty south",
+      "discos": 46
+    },
+    {
+      "id": "drone",
+      "nome": "drone",
+      "discos": 60
+    },
+    {
+      "id": "rage",
+      "nome": "rage",
+      "discos": 27
+    },
+    {
+      "id": "blackgaze",
+      "nome": "blackgaze",
+      "discos": 39
+    },
+    {
+      "id": "modal-jazz",
+      "nome": "modal jazz",
+      "discos": 35
+    },
+    {
+      "id": "horrorcore",
+      "nome": "horrorcore",
+      "discos": 35
+    },
+    {
+      "id": "reggaeton",
+      "nome": "reggaeton",
+      "discos": 34
+    },
+    {
+      "id": "chillwave",
+      "nome": "chillwave",
+      "discos": 60
+    },
+    {
+      "id": "emo-rap",
+      "nome": "emo rap",
+      "discos": 34
+    },
+    {
+      "id": "djent",
+      "nome": "djent",
+      "discos": 30
+    },
+    {
+      "id": "lounge",
+      "nome": "lounge",
+      "discos": 60
+    },
+    {
+      "id": "instrumental-hip-hop",
+      "nome": "instrumental hip hop",
+      "discos": 38
+    },
+    {
+      "id": "death-doom-metal",
+      "nome": "death-doom metal",
+      "discos": 21
+    },
+    {
+      "id": "dark-ambient",
+      "nome": "dark ambient",
+      "discos": 60
+    },
+    {
+      "id": "chiptune",
+      "nome": "chiptune",
+      "discos": 60
+    },
+    {
+      "id": "progressive-bluegrass",
+      "nome": "progressive bluegrass",
+      "discos": 32
+    },
+    {
+      "id": "boogie",
+      "nome": "boogie",
+      "discos": 60
+    },
+    {
+      "id": "samba-jazz",
+      "nome": "samba-jazz",
+      "discos": 37
+    },
+    {
+      "id": "garage-punk",
+      "nome": "garage punk",
+      "discos": 60
+    },
+    {
+      "id": "free-improvisation",
+      "nome": "free improvisation",
+      "discos": 43
+    },
+    {
+      "id": "technical-thrash-metal",
+      "nome": "technical thrash metal",
+      "discos": 23
+    },
+    {
+      "id": "christian-rock",
+      "nome": "christian rock",
+      "discos": 34
+    },
+    {
+      "id": "folk-punk",
+      "nome": "folk punk",
+      "discos": 44
+    },
+    {
+      "id": "country-gospel",
+      "nome": "country gospel",
+      "discos": 43
+    },
+    {
+      "id": "bolero",
+      "nome": "bolero",
+      "discos": 60
+    },
+    {
+      "id": "future-bass",
+      "nome": "future bass",
+      "discos": 46
+    },
+    {
+      "id": "atmospheric-sludge-metal",
+      "nome": "atmospheric sludge metal",
+      "discos": 33
+    },
+    {
+      "id": "tech-house",
+      "nome": "tech house",
+      "discos": 42
+    },
+    {
+      "id": "deconstructed-club",
+      "nome": "deconstructed club",
+      "discos": 50
+    },
+    {
+      "id": "guaguanco",
+      "nome": "guaguancó",
+      "discos": 60
+    },
+    {
+      "id": "mathcore",
+      "nome": "mathcore",
+      "discos": 26
+    },
+    {
+      "id": "concerto",
+      "nome": "concerto",
+      "discos": 39
+    },
+    {
+      "id": "darksynth",
+      "nome": "darksynth",
+      "discos": 21
+    },
+    {
+      "id": "industrial-hip-hop",
+      "nome": "industrial hip hop",
+      "discos": 43
+    },
+    {
+      "id": "plunderphonics",
+      "nome": "plunderphonics",
+      "discos": 43
+    },
+    {
+      "id": "spiritual-jazz",
+      "nome": "spiritual jazz",
+      "discos": 28
+    },
+    {
+      "id": "future-funk",
+      "nome": "future funk",
+      "discos": 60
+    },
+    {
+      "id": "glitch",
+      "nome": "glitch",
+      "discos": 60
+    },
+    {
+      "id": "latin-rock",
+      "nome": "latin rock",
+      "discos": 35
+    },
+    {
+      "id": "british-blues",
+      "nome": "british blues",
+      "discos": 23
+    },
+    {
+      "id": "acid-house",
+      "nome": "acid house",
+      "discos": 26
+    },
+    {
+      "id": "breakcore",
+      "nome": "breakcore",
+      "discos": 56
+    },
+    {
+      "id": "irish-folk",
+      "nome": "irish folk",
+      "discos": 22
+    },
+    {
+      "id": "delta-blues",
+      "nome": "delta blues",
+      "discos": 22
+    },
+    {
+      "id": "country-blues",
+      "nome": "country blues",
+      "discos": 29
+    },
+    {
+      "id": "piano-blues",
+      "nome": "piano blues",
+      "discos": 21
+    },
+    {
+      "id": "celtic-rock",
+      "nome": "celtic rock",
+      "discos": 27
+    },
+    {
+      "id": "no-wave",
+      "nome": "no wave",
+      "discos": 25
+    },
+    {
+      "id": "neoclassical-dark-wave",
+      "nome": "neoclassical dark wave",
+      "discos": 22
+    },
+    {
+      "id": "new-rave",
+      "nome": "new rave",
+      "discos": 26
+    },
+    {
+      "id": "berlin-school",
+      "nome": "berlin school",
+      "discos": 27
+    },
+    {
+      "id": "british-rhythm-and-blues",
+      "nome": "british rhythm & blues",
+      "discos": 20
+    },
+    {
+      "id": "folktronica",
+      "nome": "folktronica",
+      "discos": 25
+    },
+    {
+      "id": "experimental-electronic",
+      "nome": "experimental electronic",
+      "discos": 37
+    },
+    {
+      "id": "symphony",
+      "nome": "symphony",
+      "discos": 37
+    },
+    {
+      "id": "reggae-pop",
+      "nome": "reggae-pop",
+      "discos": 24
+    },
+    {
+      "id": "merengue",
+      "nome": "merengue",
+      "discos": 50
+    },
+    {
+      "id": "forro",
+      "nome": "forró",
+      "discos": 37
+    },
+    {
+      "id": "deep-soul",
+      "nome": "deep soul",
+      "discos": 22
+    },
+    {
+      "id": "italo-disco",
+      "nome": "italo-disco",
+      "discos": 20
+    },
+    {
+      "id": "psychedelic-folk",
+      "nome": "psychedelic folk",
+      "discos": 30
+    },
+    {
+      "id": "electronic-rock",
+      "nome": "electronic rock",
+      "discos": 27
+    },
+    {
+      "id": "nu-jazz",
+      "nome": "nu jazz",
+      "discos": 25
+    },
+    {
+      "id": "coldwave",
+      "nome": "coldwave",
+      "discos": 24
+    },
+    {
+      "id": "trap-edm",
+      "nome": "trap edm",
+      "discos": 25
+    },
+    {
+      "id": "glitch-hop",
+      "nome": "glitch hop",
+      "discos": 23
+    },
+    {
+      "id": "hypnagogic-pop",
+      "nome": "hypnagogic pop",
+      "discos": 25
+    },
+    {
+      "id": "barber-beats",
+      "nome": "barber beats",
+      "discos": 60
+    },
+    {
+      "id": "j-rock",
+      "nome": "j-rock",
+      "discos": 26
+    },
+    {
+      "id": "underground-hip-hop",
+      "nome": "underground hip hop",
+      "discos": 31
+    },
+    {
+      "id": "gothic",
+      "nome": "gothic",
+      "discos": 22
+    },
+    {
+      "id": "brutal-death-metal",
+      "nome": "brutal death metal",
+      "discos": 20
+    },
+    {
+      "id": "spoken-word",
+      "nome": "spoken word",
+      "discos": 27
+    },
+    {
+      "id": "slacker-rock",
+      "nome": "slacker rock",
+      "discos": 30
+    },
+    {
+      "id": "blackened-death-metal",
+      "nome": "blackened death metal",
+      "discos": 20
+    },
+    {
+      "id": "rumba",
+      "nome": "rumba",
+      "discos": 39
+    },
+    {
+      "id": "post-industrial",
+      "nome": "post-industrial",
+      "discos": 27
+    },
+    {
+      "id": "glitch-pop",
+      "nome": "glitch pop",
+      "discos": 32
+    },
+    {
+      "id": "math-pop",
+      "nome": "math pop",
+      "discos": 26
+    },
+    {
+      "id": "minimal-techno",
+      "nome": "minimal techno",
+      "discos": 37
+    },
+    {
+      "id": "grime",
+      "nome": "grime",
+      "discos": 26
+    },
+    {
+      "id": "sertanejo",
+      "nome": "sertanejo",
+      "discos": 14
+    },
+    {
+      "id": "jungle",
+      "nome": "jungle",
+      "discos": 27
+    },
+    {
+      "id": "neofolk",
+      "nome": "neofolk",
+      "discos": 21
+    },
+    {
+      "id": "axe",
+      "nome": "axé",
+      "discos": 14
+    },
+    {
+      "id": "midwest-emo",
+      "nome": "midwest emo",
+      "discos": 25
+    },
+    {
+      "id": "electropunk",
+      "nome": "electropunk",
+      "discos": 20
+    },
+    {
+      "id": "mambo",
+      "nome": "mambo",
+      "discos": 35
+    },
+    {
+      "id": "ambient-dub",
+      "nome": "ambient dub",
+      "discos": 34
+    },
+    {
+      "id": "rave",
+      "nome": "rave",
+      "discos": 20
+    },
+    {
+      "id": "anarcho-punk",
+      "nome": "anarcho-punk",
+      "discos": 24
+    },
+    {
+      "id": "descarga",
+      "nome": "descarga",
+      "discos": 30
+    },
+    {
+      "id": "avant-prog",
+      "nome": "avant-prog",
+      "discos": 20
+    },
+    {
+      "id": "psytrance",
+      "nome": "psytrance",
+      "discos": 22
+    },
+    {
+      "id": "drone-metal",
+      "nome": "drone metal",
+      "discos": 20
+    },
+    {
+      "id": "anti-folk",
+      "nome": "anti-folk",
+      "discos": 21
+    },
+    {
+      "id": "choro",
+      "nome": "choro",
+      "discos": 15
+    },
+    {
+      "id": "dance-punk-revival",
+      "nome": "dance-punk revival",
+      "discos": 21
+    },
+    {
+      "id": "desert-rock",
+      "nome": "desert rock",
+      "discos": 29
+    },
+    {
+      "id": "digicore",
+      "nome": "digicore",
+      "discos": 20
+    },
+    {
+      "id": "guaracha",
+      "nome": "guaracha",
+      "discos": 21
+    },
+    {
+      "id": "deep-techno",
+      "nome": "deep techno",
+      "discos": 20
+    },
+    {
+      "id": "broken-beat",
+      "nome": "broken beat",
+      "discos": 21
+    },
+    {
+      "id": "industrial-techno",
+      "nome": "industrial techno",
+      "discos": 26
+    }
+  ],
+  "decadas": [
+    1940,
+    1950,
+    1960,
+    1970,
+    1980,
+    1990,
+    2000,
+    2010,
+    2020
+  ]
+}

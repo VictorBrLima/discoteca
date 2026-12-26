@@ -8,7 +8,7 @@ import {
   type LinkDoArtista,
 } from '../../dominio/artista'
 import { formatarData } from '../../dominio/datas'
-import { nomeDoGenero } from '../../dominio/generos'
+import { NomesDosGeneros } from '../../componentes/NomeDoGenero'
 
 /** Pessoas nascem e morrem; bandas, orquestras e coros se formam e acabam. */
 const ehPessoa = (tipo?: string | null) =>
@@ -113,7 +113,7 @@ export function FichaDoArtista({ artista }: { artista: ArtistaMB }) {
     linhas.push([
       'Gêneros',
       <span key="generos" className="inline-block first-letter:uppercase">
-        {ficha.generos.map(nomeDoGenero).join(', ')}
+        <NomesDosGeneros nomes={ficha.generos} />
       </span>,
     ])
 

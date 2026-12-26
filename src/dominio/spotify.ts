@@ -43,14 +43,14 @@ export function linkColadoDa(
 export interface EscolhaDoLink {
   url: string
   /** Só `outra-edicao` pede aviso; `mesmo-disco` é o original em digital. */
-  origem: 'colado' | 'edicao' | 'mesmo-disco' | 'outra-edicao'
+  origem: 'colado' | 'comunidade' | 'edicao' | 'mesmo-disco' | 'outra-edicao'
   /** A edição de onde o link veio; em `outra-edicao`, é a do aviso. */
   edicao: EdicaoDoAlbum
 }
 
 /**
  * O link do botão "Ouvir no Spotify", nesta ordem: o colado para a edição
- * exibida; o do MusicBrainz da edição exibida; se a exibida for a original,
+ * exibida; o que a comunidade corrigiu; o do MusicBrainz da edição exibida; se a exibida for a original,
  * o do mesmo disco relançado ou, sem ele, o da edição mais antiga que tiver,
  * com a edição para o aviso. Sem nenhum, null: o botão nunca vira busca.
  */
@@ -60,11 +60,17 @@ export function escolherLinkDoBotao(album: {
   maisAntigaComLink: EdicaoDoAlbum | null
   /** O link colado para a edição exibida; cada edição guarda o seu (F1-7). */
   colado?: string | null
+  /** O link que uma correção aceita pôs na edição exibida (decisão 0063). */
+  corrigido?: string | null
 }): EscolhaDoLink | null {
   const { exibida, original, maisAntigaComLink } = album
 
   const colado = normalizarLinkSpotify(album.colado)
   if (colado) return { url: colado, origem: 'colado', edicao: exibida }
+
+  const corrigido = normalizarLinkSpotify(album.corrigido)
+  if (corrigido)
+    return { url: corrigido, origem: 'comunidade', edicao: exibida }
 
   if (exibida.link)
     return { url: exibida.link, origem: 'edicao', edicao: exibida }

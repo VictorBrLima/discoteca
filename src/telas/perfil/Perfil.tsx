@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
+import { CincoDiscos } from '../../componentes/CincoDiscos'
 import { Iniciais } from '../../componentes/Iniciais'
 import { Vazio } from '../../componentes/Vazio'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
@@ -13,7 +14,6 @@ import { useBiblioteca, useQueroOuvir } from '../../dados/consultasDaBiblioteca'
 import { useJornadas, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useBanco } from '../../dados/contextoBanco'
 import { formatarData } from '../../dominio/datas'
-import { nomeDoGenero } from '../../dominio/generos'
 import { contar } from '../../dominio/numeros'
 import {
   artistasFavoritos,
@@ -29,9 +29,11 @@ import {
 } from '../../dominio/perfil'
 import { comData, textoDaMedia } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { NomeDoGenero } from '../../componentes/NomeDoGenero'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
 import { EditarVitrine } from './EditarVitrine'
+import { QuemVeOsCinco } from './QuemVeOsCinco'
 
 /** O que o Perfil lê do banco de uma vez. */
 interface DadosDoPerfil {
@@ -225,25 +227,7 @@ function Vitrine({
         </button>
       }
     >
-      <ol className="grid grid-cols-5 gap-4 max-[480px]:grid-cols-3">
-        {discos.map((d) => (
-          <li key={d.albumId} className="relative min-w-0">
-            <Capa
-              titulo={d.titulo}
-              releaseGroup={d.albumId}
-              className="w-full"
-            />
-            <Link
-              to={`/album/${d.albumId}`}
-              className="mt-2 block font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
-            >
-              {d.titulo}
-            </Link>
-            <span className="block text-sm break-words text-tinta-suave">
-              {d.artista}
-            </span>
-          </li>
-        ))}
+      <CincoDiscos discos={discos}>
         {Array.from({ length: vagas }, (_, i) => (
           <li
             key={`vaga-${i}`}
@@ -251,7 +235,8 @@ function Vitrine({
             className="aspect-square rounded-[2px] border border-dashed border-contorno"
           />
         ))}
-      </ol>
+      </CincoDiscos>
+      {discos.length > 0 && <QuemVeOsCinco />}
       {discos.length === 0 && (
         <p className="mt-4 text-tinta-suave">
           Escolha até cinco discos que você já ouviu para dizer quem você é.
@@ -361,7 +346,7 @@ function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
               className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-center gap-4 max-[480px]:grid-cols-[minmax(0,1fr)] max-[480px]:gap-1.5"
             >
               <span className="font-semibold break-words first-letter:uppercase">
-                {nomeDoGenero(g.nome)}
+                <NomeDoGenero nome={g.nome} />
                 <span className="sr-only">
                   : {Math.round(g.relativo * 100)}% do primeiro
                 </span>

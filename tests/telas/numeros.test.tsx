@@ -16,11 +16,13 @@ import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { duracaoDaEdicao, faixasDaEdicao } from '../../src/dominio/faixas'
 import { formatarTempo } from '../../src/dominio/numeros'
+import { hojeLocal } from '../../src/dominio/registro'
 import { criarRoteador } from '../../src/rotas'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import faixasOkComputer from '../fixtures/musicbrainz/faixas-ok-computer.json'
 import { servidor } from '../msw/servidor'
+import { irPara } from '../endereco'
 
 const OK_COMPUTER = 'b1392450-e666-3926-a536-22c65f834433'
 const RH = artistaRadiohead.id
@@ -76,7 +78,7 @@ afterEach(async () => {
 })
 
 function abrir(hash: string) {
-  window.location.hash = hash
+  irPara(hash)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -112,20 +114,20 @@ async function escutas() {
 
 describe('Seus números (F3-1, docs/fase-3.md)', () => {
   it('sem escutas, diz o que vai aparecer ali', async () => {
-    abrir('#/numeros')
+    abrir('/numeros')
     expect(await screen.findByText('Ainda não há números')).toBeInTheDocument()
   })
 
   it('abre no ano mais recente e troca para Todos', async () => {
     await escutas()
-    const usuario = abrir('#/numeros')
+    const usuario = abrir('/numeros')
     const porMes = await screen.findByRole('region', { name: 'Discos por mês' })
     expect(
       within(porMes).getByText('2 discos ouvidos em 3 escutas.'),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Ver a retrospectiva de 2026' }),
-    ).toHaveAttribute('href', '#/retrospectiva/2026')
+    ).toHaveAttribute('href', '/retrospectiva/2026')
     await usuario.click(screen.getByRole('button', { name: /^Todos/ }))
     const porAno = await screen.findByRole('region', { name: 'Discos por ano' })
     expect(
@@ -138,7 +140,7 @@ describe('Seus números (F3-1, docs/fase-3.md)', () => {
 
   it('a tabela equivalente traz os valores de cada barra', async () => {
     await escutas()
-    abrir('#/numeros?ano=2026')
+    abrir('/numeros?ano=2026')
     const porMes = await screen.findByRole('region', { name: 'Discos por mês' })
     const tabela = within(porMes).getByRole('table', { hidden: true })
     const marco = within(tabela).getByRole('rowheader', {
@@ -150,7 +152,7 @@ describe('Seus números (F3-1, docs/fase-3.md)', () => {
 
   it('notas com a média e décadas dos discos', async () => {
     await escutas()
-    abrir('#/numeros?ano=2026')
+    abrir('/numeros?ano=2026')
     const notas = await screen.findByRole('region', { name: 'Suas notas' })
     expect(
       within(notas).getByText('Média 4,5 das escutas de 2026.'),
@@ -164,10 +166,20 @@ describe('Seus números (F3-1, docs/fase-3.md)', () => {
     ).toHaveTextContent('1')
   })
 
+  it('o ritmo das últimas semanas não muda com o ano', async () => {
+    await registro.registrarEscuta(OK, { data: hojeLocal(new Date()) })
+    await registro.registrarEscuta(KID, { data: '2020-03-01' })
+    abrir('/numeros?ano=2020')
+    const ritmo = await screen.findByRole('region', { name: 'Seu ritmo' })
+    expect(ritmo).toHaveTextContent(
+      'Nas últimas 12 semanas, em média 0,1 disco por semana.',
+    )
+  })
+
   it('soma o tempo ouvido pela duração da edição original', async () => {
     await registro.registrarEscuta(OK, { data: '2026-02-10' })
     await registro.registrarEscuta(OK, { data: '2026-03-02' })
-    abrir('#/numeros?ano=2026')
+    abrir('/numeros?ano=2026')
     const duracao = duracaoDaEdicao(faixasDaEdicao(faixasOkComputer))!
     const tempo = await screen.findByRole('region', { name: 'Tempo ouvido' })
     expect(
@@ -179,7 +191,7 @@ describe('Seus números (F3-1, docs/fase-3.md)', () => {
 describe('Retrospectiva (F3-2, docs/fase-3.md)', () => {
   it('mostra o ano: totais, disco e artista do ano, mês e resenhas', async () => {
     await escutas()
-    abrir('#/retrospectiva/2026')
+    abrir('/retrospectiva/2026')
     expect(
       await screen.findByRole('heading', {
         level: 1,
@@ -206,7 +218,7 @@ describe('Retrospectiva (F3-2, docs/fase-3.md)', () => {
 
   it('passa para o ano anterior e volta', async () => {
     await escutas()
-    const usuario = abrir('#/retrospectiva/2026')
+    const usuario = abrir('/retrospectiva/2026')
     await usuario.click(
       await screen.findByRole('link', { name: 'Ano anterior: 2025' }),
     )
@@ -224,7 +236,7 @@ describe('Retrospectiva (F3-2, docs/fase-3.md)', () => {
 
   it('um ano sem escutas não tem retrospectiva', async () => {
     await escutas()
-    abrir('#/retrospectiva/2019')
+    abrir('/retrospectiva/2019')
     expect(
       await screen.findByText('Nenhuma escuta neste ano'),
     ).toBeInTheDocument()
@@ -232,13 +244,13 @@ describe('Retrospectiva (F3-2, docs/fase-3.md)', () => {
 
   it('o Diário e o Perfil levam aos números e à retrospectiva', async () => {
     await escutas()
-    const usuario = abrir('#/diario')
+    const usuario = abrir('/diario')
     await usuario.click(await screen.findByRole('button', { name: /^2025/ }))
     expect(
       screen.getByRole('link', { name: 'Ver a retrospectiva de 2025' }),
-    ).toHaveAttribute('href', '#/retrospectiva/2025')
+    ).toHaveAttribute('href', '/retrospectiva/2025')
     expect(
       screen.getByRole('link', { name: 'Ver seus números' }),
-    ).toHaveAttribute('href', '#/numeros?ano=2025')
+    ).toHaveAttribute('href', '/numeros?ano=2025')
   })
 })

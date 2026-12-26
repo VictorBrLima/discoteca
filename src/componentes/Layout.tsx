@@ -85,7 +85,7 @@ export function Layout() {
         <a
           href="#conteudo"
           onClick={(evento) => {
-            // As rotas usam o #, então o atalho move o foco em vez de navegar.
+            // Só o foco muda: o endereço e o Voltar ficam como estavam.
             evento.preventDefault()
             conteudo.current?.focus()
           }}
@@ -145,8 +145,8 @@ export function Layout() {
                 para="/explorar"
                 nome="Explorar"
                 ativo={(visitante
-                  ? /^\/explorar$/
-                  : /^\/(explorar|trilhas|novidades|comunidade)(\/|$)/
+                  ? /^\/(explorar|genero|decada)(\/|$)/
+                  : /^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/
                 ).test(pathname)}
                 icone={<IconeExplorar />}
               />

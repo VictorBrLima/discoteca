@@ -5,7 +5,7 @@ Passo a passo para pôr no ar o servidor da Fase 8 ([fase-8.md](fase-8.md), [003
 ## 1. O projeto
 
 1. Crie uma conta em https://supabase.com (pode ser com o GitHub).
-2. **New project:** nome `discoteca`, uma senha forte (Senha: O3h9zTXPzSHJuHDo) para o banco (guarde-a; o app não precisa dela) e a região **South America (São Paulo)**.
+2. **New project:** nome `discoteca`, uma senha forte para o banco (guarde-a; o app não precisa dela) e a região **South America (São Paulo)**.
 3. Espere o projeto ficar pronto.
 
 ## 2. O banco
@@ -103,6 +103,30 @@ As chaves VAPID e o segredo da tarefa vêm num arquivo fora do repositório. Nun
 ### 10. O agendamento
 
 No **SQL Editor**, rode [`supabase/push.sql`](../supabase/push.sql) trocando `COLE_AQUI_O_SEGREDO` pelo mesmo `SEGREDO_DA_TAREFA`. Ele guarda o segredo no Vault e chama a função aos 40 minutos de cada hora. Para conferir: `select * from cron.job_run_details order by start_time desc limit 5;` e `select status_code, content from net._http_response order by created desc limit 5;` (200 com `{"enviados":…}` é o esperado).
+
+## As correções da comunidade
+
+Feito uma vez, depois dos passos da Fase 9 ([correcoes.md](correcoes.md), [0063](decisoes/0063-correcoes-da-comunidade.md)).
+
+1. Na Discoteca, escolha o seu @, se ainda não tem: ele é pedido ao publicar uma resenha ou ao tocar em Sugerir correção.
+2. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/correcoes.sql`](../supabase/correcoes.sql) e clique em **Run**.
+3. Numa consulta nova, rode a linha abaixo com o seu @. Ela diz que a Discoteca é sua, no QA e na produção:
+
+```sql
+select privado.definir_dono('o_seu_arroba');
+```
+
+Rodou `esquema.sql` ou `comunidade.sql` de novo? Rode `correcoes.sql` e `perfil-e-listas.sql` depois, nesta ordem. Para devolver uma publicação tirada do ar, apague a linha dela em `publicacoes_retiradas`, no Table Editor.
+
+## Quem vê cada publicação e os cinco discos
+
+Feito uma vez, depois das correções ([0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md)).
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/perfil-e-listas.sql`](../supabase/perfil-e-listas.sql) e clique em **Run**.
+2. O painel avisa que a consulta tem uma operação destrutiva: é a troca da view das publicações, que não guarda dados. Confirme.
+3. No fim aparece "Pronto: quem vê cada publicação e os cinco discos no perfil".
+
+Vale para o QA e a produção, que dividem o servidor. Nada do que já está publicado muda: continua de todos. Pode rodar de novo.
 
 ## Se algo der errado
 

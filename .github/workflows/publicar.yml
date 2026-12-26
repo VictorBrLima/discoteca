@@ -78,6 +78,9 @@ jobs:
           mkdir -p site/qa
           cp -r prd/dist/. site/
           cp -r qa/dist/. site/qa/
+          # O GitHub Pages só lê o 404.html da raiz, que atende os dois
+          # ambientes (decisão 0061); até a promoção, ele vem do QA.
+          [ -f site/404.html ] || cp site/qa/404.html site/404.html
 
       # O arquivo publicado antes fica como reserva: um push ou uma geração
       # que falha não apagam o Em alta por país do site.

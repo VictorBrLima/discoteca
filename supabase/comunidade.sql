@@ -1,7 +1,9 @@
 -- A comunidade (Fase 9, docs/fase-9.md, decisão 0038).
 -- Rode depois de esquema.sql, tudo de uma vez, no SQL Editor. Pode rodar de
 -- novo: cada comando substitui o anterior. Rodou esquema.sql de novo? Rode
--- este também, depois: ele troca a função apagar_conta.
+-- este também, depois: ele troca a função apagar_conta. E, depois deste,
+-- correcoes.sql, que a troca de novo e responde às denúncias. O último é
+-- perfil-e-listas.sql: se ele já rodou, este não desfaz o que ele mudou.
 --
 -- Publicar é guardar um ponteiro (publicacoes): o conteúdo vem do registro
 -- sincronizado (registros), por uma view que só mostra o que foi publicado.
@@ -66,7 +68,7 @@ create table if not exists public.bloqueios (
   check (quem <> bloqueado)
 );
 
--- As denúncias só são lidas no painel do Supabase (Table Editor).
+-- Quem denuncia só grava; a pessoa dona responde (correcoes.sql).
 create table if not exists public.denuncias (
   id uuid primary key default gen_random_uuid(),
   quem uuid not null default auth.uid()
@@ -105,6 +107,16 @@ as $$
 $$;
 
 -- Só se curte o que se vê: a publicação existe e ninguém bloqueou ninguém.
+-- Depois do perfil-e-listas.sql, a versão que vale é a de lá: esta, por não
+-- saber quem vê cada publicação, mostraria a todos o que é só de alguns.
+do $guarda$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'publicacoes'
+      and column_name = 'visibilidade'
+  ) then
+    execute $sql$
 create or replace function privado.pode_curtir(p_publicacao uuid)
 returns boolean
 language sql
@@ -119,6 +131,10 @@ as $$
       and not privado.ha_bloqueio(p.user_id, auth.uid())
   );
 $$;
+    $sql$;
+  end if;
+end;
+$guarda$;
 
 revoke all on function privado.ha_bloqueio(uuid, uuid),
   privado.pode_curtir(uuid) from public, anon;
@@ -239,6 +255,16 @@ create trigger ao_bloquear after insert on public.bloqueios
 -- O que foi publicado, com o conteúdo atual, o autor e as curtidas. Roda com
 -- os direitos do dono do banco (sem security_invoker), para ler em registros
 -- só a linha publicada; esconde quem bloqueou ou foi bloqueado.
+-- Depois do perfil-e-listas.sql, a versão que vale é a de lá: esta, por não
+-- saber quem vê cada publicação, mostraria a todos o que é só de alguns.
+do $guarda$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'publicacoes'
+      and column_name = 'visibilidade'
+  ) then
+    execute $sql$
 drop view if exists public.publicacoes_visiveis;
 create view public.publicacoes_visiveis as
 select
@@ -286,6 +312,10 @@ where auth.uid() is not null
 
 revoke all on public.publicacoes_visiveis from anon;
 grant select on public.publicacoes_visiveis to authenticated;
+    $sql$;
+  end if;
+end;
+$guarda$;
 
 -- As curtidas que as minhas publicações receberam, com quem curtiu.
 drop view if exists public.curtidas_recebidas;
@@ -376,6 +406,16 @@ grant select on public.numeros_dos_discos, public.em_alta_na_discoteca
 -- Resenhas e média: só das publicadas. Em alta: as escutas dos últimos 7
 -- dias de todas as contas, contadas por pessoa, sem nomes; no PRD, só discos
 -- com 2 pessoas ou mais, para um número não apontar ninguém.
+-- Depois do perfil-e-listas.sql, a versão que vale é a de lá: esta, por não
+-- saber quem vê cada publicação, mostraria a todos o que é só de alguns.
+do $guarda$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'publicacoes'
+      and column_name = 'visibilidade'
+  ) then
+    execute $sql$
 create or replace function public.recalcular_numeros()
 returns void
 language plpgsql
@@ -437,6 +477,10 @@ begin
   where posicao <= 10;
 end;
 $$;
+    $sql$;
+  end if;
+end;
+$guarda$;
 
 revoke execute on function public.recalcular_numeros() from public, anon,
   authenticated;

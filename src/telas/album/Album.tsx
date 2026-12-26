@@ -9,7 +9,13 @@ import { Capa } from '../../componentes/Capa'
 import { ComPontos } from '../../componentes/ComPontos'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { Esqueleto } from '../../componentes/Esqueleto'
-import { IconeCoracao, IconeReticencias } from '../../componentes/icones'
+import { ACAO_NA_FAIXA } from '../../componentes/estilos'
+import {
+  IconeCompartilhar,
+  IconeCoracao,
+  IconeReticencias,
+} from '../../componentes/icones'
+import { MenuDeListasDoDisco } from '../../componentes/MenuDeListas'
 import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
@@ -35,8 +41,10 @@ import { contarFaixas, type OpcaoDeEdicao } from '../../dominio/edicoes'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
+import { CompartilharDisco } from './CompartilharDisco'
 import { EdicaoExibida } from './EdicaoExibida'
 import { JornadaDoAlbum } from './JornadaDoAlbum'
+import { irParaOndeOuvir } from './irParaOndeOuvir'
 import { LinkDoSpotify } from './LinkDoSpotify'
 import { RegistroDoAlbum } from './RegistroDoAlbum'
 import { retratoDoAlbum } from './retratoDoAlbum'
@@ -322,7 +330,7 @@ function CabecalhoDoAlbum({
 }
 
 /**
- * O ♥ e a situação: na linha do Voltar; no celular, embaixo do título. Vêm
+ * O ♥, a situação, as listas e Compartilhar: na linha do Voltar; no celular, embaixo do título. Vêm
  * depois dele no documento, que é a ordem do celular.
  */
 function MarcasDoAlbum({
@@ -337,6 +345,8 @@ function MarcasDoAlbum({
   const { favoritar, guardarSituacao } = useAcoesDoDisco()
   const ultima = doUsuario?.escutas[0]
   const favorito = doUsuario?.favorito === true
+  const [parametros] = useSearchParams()
+  const [compartilhando, setCompartilhando] = useState(false)
   return (
     <div className="col-start-2 row-start-1 flex h-10 items-center gap-2 max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:row-start-auto">
       {doUsuario && (
@@ -366,6 +376,26 @@ function MarcasDoAlbum({
               aoAbrirEscuta({ modo: 'editar', retrato, escuta: ultima })
             }
           />
+          <MenuDeListasDoDisco retrato={retrato} />
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={`Compartilhar ${titulo}`}
+            title="Compartilhar"
+            onClick={() => setCompartilhando(true)}
+            className="relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:border-tinta hover:bg-superficie"
+          >
+            <IconeCompartilhar />
+          </button>
+          {compartilhando && (
+            <CompartilharDisco
+              retrato={retrato}
+              edicao={parametros.get('edicao')}
+              nota={doUsuario.nota}
+              resenha={ultima?.resenha}
+              aoFechar={() => setCompartilhando(false)}
+            />
+          )}
         </>
       )}
     </div>
@@ -450,19 +480,33 @@ function EdicaoEOuvir({
         />
       </div>
       {exibida && (
-        <div id="album-link" className={noCelular}>
-          <LinkDoSpotify
-            // Outra edição, outro link: o campo aberto fecha.
-            key={exibida.edicao.id}
-            titulo={disco.titulo}
-            edicao={{
-              albumId: disco.id,
-              edicaoId: exibida.edicao.id,
-              equivalentes: exibida.equivalentes,
-            }}
-            temLink={Boolean(lido.escolha)}
-            colado={Boolean(lido.colado)}
-          />
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-3">
+          <div id="album-link" className={`min-w-0 ${noCelular}`}>
+            <LinkDoSpotify
+              // Outra edição, outro link: o campo aberto fecha.
+              key={exibida.edicao.id}
+              titulo={disco.titulo}
+              edicao={{
+                albumId: disco.id,
+                edicaoId: exibida.edicao.id,
+                equivalentes: exibida.equivalentes,
+              }}
+              temLink={Boolean(lido.escolha)}
+              colado={Boolean(lido.colado)}
+            />
+          </div>
+          {/* Longe do botão do Spotify, que tem a linha dele (decisão 0064). */}
+          {lido.outrosLugares.length > 0 && (
+            <p className="text-sm">
+              <button
+                type="button"
+                onClick={irParaOndeOuvir}
+                className={ACAO_NA_FAIXA}
+              >
+                Outros lugares para ouvir
+              </button>
+            </p>
+          )}
         </div>
       )}
     </div>

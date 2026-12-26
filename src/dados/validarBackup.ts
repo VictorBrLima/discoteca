@@ -80,6 +80,11 @@ const retratoDeFaixa = objeto({
   posicao: texto,
   album: retratoDeAlbum,
 })
+/** Uma lista de discos (decisão 0065): cada disco uma vez só. */
+const discosDaListaValidos: Regra = (v) =>
+  lista(retratoDeAlbum)(v) &&
+  new Set((v as { albumId: string }[]).map((d) => d.albumId)).size ===
+    (v as unknown[]).length
 const nota = opcional(notaGuardadaValida)
 const criado = { criadoEm: instante }
 const alterado = { ...criado, alteradoEm: instante }
@@ -139,7 +144,12 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     ...alterado,
   },
   favoritas: faixa,
-  listas: { id, nome: texto, ...alterado },
+  listas: {
+    id,
+    nome: texto,
+    discos: opcional(discosDaListaValidos),
+    ...alterado,
+  },
   itensLista: { ...faixa, listaId: id },
   artistasQueroOuvir: { artistaId: id, retrato: texto, ...criado },
   linksSpotify: {
@@ -198,6 +208,7 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   avisoDeArmazenamento: (v) => typeof v === 'boolean',
   visaoDaBiblioteca: um('grade', 'lista'),
   vitrine: vitrineValida,
+  vitrinePublica: um('todos', 'seguidos', 'ninguem'),
   lancamentosAvisados: objeto({
     conferidoEm: instante,
     artistas: opcional(lista(id)),
@@ -217,6 +228,7 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   sincronizacao: objeto({ conta: id, recebidoAte: opcional(texto) }),
   boasVindas: (v) => v === true,
   curtidasVistasAte: instante,
+  correcoesVistasAte: instante,
   pushAtivo: (v) => typeof v === 'boolean',
   playlistsDoSpotify: mapa(
     objeto({

@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
 import type { ListaPublica, ResenhaPublica } from '../../src/conta/comunidade'
@@ -16,6 +17,8 @@ import { criarRegistro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
 import { ANA, contaFalsa } from './contaFalsa'
+import { servidor } from '../msw/servidor'
+import { irPara } from '../endereco'
 
 const BIA = { id: 'conta-bia', arroba: 'bia', nome: 'Bia Lima' }
 const CAIO = { id: 'conta-caio', arroba: 'caio_som' }
@@ -80,7 +83,7 @@ afterEach(async () => {
 })
 
 function abrir(hash: string, conta: ServicoDeConta | undefined = undefined) {
-  window.location.hash = hash
+  irPara(hash)
   render(
     <App
       ambiente={ambienteDoModo('production')}
@@ -97,7 +100,7 @@ const comConta = (hash: string) =>
 
 describe('Comunidade (Fase 9)', () => {
   it('sem conta, explica que a comunidade precisa dela', async () => {
-    abrir('#/comunidade')
+    abrir('/comunidade')
     expect(
       await screen.findByText('A comunidade precisa da conta'),
     ).toBeInTheDocument()
@@ -105,7 +108,7 @@ describe('Comunidade (Fase 9)', () => {
 
   it('o feed traz só quem você segue, e a busca leva à pessoa', async () => {
     comunidade.sigo.add(BIA.id)
-    const usuario = comConta('#/comunidade')
+    const usuario = comConta('/comunidade')
     expect(
       await screen.findByText('Cada faixa abre uma janela.'),
     ).toBeInTheDocument()
@@ -120,7 +123,7 @@ describe('Comunidade (Fase 9)', () => {
   })
 
   it('sem ninguém seguido, o feed explica como começar', async () => {
-    comConta('#/comunidade')
+    comConta('/comunidade')
     expect(await screen.findByText('Nada por aqui ainda')).toBeInTheDocument()
   })
 
@@ -134,7 +137,7 @@ describe('Comunidade (Fase 9)', () => {
         em: '2026-12-22T10:00:00.000Z',
       },
     ]
-    comConta('#/comunidade')
+    comConta('/comunidade')
     const secao = await screen.findByRole('region', {
       name: 'Curtiram o que você publicou',
     })
@@ -151,7 +154,7 @@ describe('Comunidade (Fase 9)', () => {
 
 describe('Pessoa (Fase 9)', () => {
   it('seguir e deixar de seguir', async () => {
-    const usuario = comConta('#/pessoa/bia')
+    const usuario = comConta('/pessoa/bia')
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Bia Lima' }),
     ).toBeInTheDocument()
@@ -171,14 +174,14 @@ describe('Pessoa (Fase 9)', () => {
   })
 
   it('bloquear esconde as publicações; desbloquear nas Configurações', async () => {
-    const usuario = comConta('#/pessoa/bia')
+    const usuario = comConta('/pessoa/bia')
     await screen.findByText('Cada faixa abre uma janela.')
     await usuario.click(screen.getByRole('button', { name: 'Bloquear' }))
     expect(await screen.findByText(/Você bloqueou @bia/)).toBeInTheDocument()
     expect(screen.queryByText('Cada faixa abre uma janela.')).toBeNull()
 
     cleanup()
-    const outra = comConta('#/configuracoes')
+    const outra = comConta('/configuracoes')
     const secao = await screen.findByRole('region', { name: 'Comunidade' })
     await outra.click(
       await within(secao).findByRole('button', { name: 'Desbloquear @bia' }),
@@ -190,7 +193,7 @@ describe('Pessoa (Fase 9)', () => {
   })
 
   it('um @ que ninguém usa', async () => {
-    comConta('#/pessoa/ninguem')
+    comConta('/pessoa/ninguem')
     expect(
       await screen.findByRole('heading', { name: 'Pessoa não encontrada' }),
     ).toBeInTheDocument()
@@ -199,18 +202,18 @@ describe('Pessoa (Fase 9)', () => {
 
 describe('Publicação aberta e denúncia (Fase 9)', () => {
   it('a lista publicada mostra as faixas, cada uma levando ao álbum', async () => {
-    comConta('#/comunidade/p-caio')
+    comConta('/comunidade/p-caio')
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Para a estrada' }),
     ).toBeInTheDocument()
     const faixas = screen.getByRole('list', { name: 'Faixas da lista' })
     expect(
       within(faixas).getByRole('link', { name: /Tudo que você podia ser/ }),
-    ).toHaveAttribute('href', '#/album/g-clube?edicao=ed-1&faixa=gr-1')
+    ).toHaveAttribute('href', '/album/g-clube?edicao=ed-1&faixa=gr-1')
   })
 
   it('denunciar pede o motivo e envia', async () => {
-    const usuario = comConta('#/comunidade/p-caio')
+    const usuario = comConta('/comunidade/p-caio')
     await screen.findByRole('heading', { level: 1, name: 'Para a estrada' })
     await usuario.click(screen.getByRole('button', { name: 'Mais' }))
     await usuario.click(screen.getByRole('button', { name: 'Denunciar' }))
@@ -232,36 +235,148 @@ describe('Publicação aberta e denúncia (Fase 9)', () => {
   })
 
   it('uma publicação que saiu da comunidade', async () => {
-    comConta('#/comunidade/nao-existe')
+    comConta('/comunidade/nao-existe')
     expect(
       await screen.findByRole('heading', { name: 'Publicação não encontrada' }),
     ).toBeInTheDocument()
   })
 })
 
-describe('Publicar uma lista (Fase 9)', () => {
-  it('com @ escolhido, publica e tira num toque', async () => {
+describe('Quem vê o que publico (decisão 0065)', () => {
+  const registroDaAna = () => criarRegistro(banco, { persistir: undefined })
+
+  it('publica para todos, fecha para quem segue e tira', async () => {
     comunidade.perfis.push({ id: ANA.id, arroba: 'ana' })
-    const registro = criarRegistro(banco, { persistir: undefined })
-    const { lista } = await registro.criarLista('Domingo', listaDoCaio.itens[0])
-    const usuario = comConta(`#/listas/${lista.id}`)
-    const botao = await screen.findByRole('button', {
-      name: 'Publicar a lista Domingo na comunidade',
-    })
-    await usuario.click(botao)
+    const { lista } = await registroDaAna().criarLista(
+      'Domingo',
+      listaDoCaio.itens[0],
+    )
+    const usuario = comConta(`/listas/${lista.id}`)
+    const escolher = async (botao: string, opcao: RegExp) => {
+      await usuario.click(await screen.findByRole('button', { name: botao }))
+      const painel = screen.getByRole('dialog', {
+        name: 'Quem vê a lista Domingo',
+      })
+      await usuario.click(within(painel).getByRole('button', { name: opcao }))
+    }
+    await escolher('Publicar a lista Domingo', /^Todos/)
     expect(
       await screen.findByText('Publicada na comunidade.'),
     ).toBeInTheDocument()
     expect(comunidade.minhas).toEqual([
-      expect.objectContaining({ tipo: 'lista', origemId: lista.id }),
+      expect.objectContaining({ origemId: lista.id, quemVe: 'todos' }),
     ])
-    await usuario.click(
-      await screen.findByRole('button', {
-        name: 'Publicar a lista Domingo na comunidade',
-        pressed: true,
-      }),
-    )
+    await escolher('Todos: quem vê a lista Domingo', /^Quem você segue/)
+    expect(
+      await screen.findByText('Publicada só para quem você segue.'),
+    ).toBeInTheDocument()
+    expect(comunidade.minhas).toEqual([
+      expect.objectContaining({ origemId: lista.id, quemVe: 'seguidos' }),
+    ])
+    await escolher('Quem você segue: quem vê a lista Domingo', /^Só você/)
     expect(await screen.findByText('Tirada da comunidade.')).toBeInTheDocument()
     expect(comunidade.minhas).toEqual([])
+  })
+
+  it('sem o SQL novo no servidor, não publica para todos no lugar', async () => {
+    comunidade.perfis.push({ id: ANA.id, arroba: 'ana' })
+    comunidade.servidorAntigo = true
+    const { lista } = await registroDaAna().criarListaDeDiscos(
+      'Da vida',
+      RETRATO,
+    )
+    const usuario = comConta(`/listas/${lista.id}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Publicar a lista Da vida' }),
+    )
+    await usuario.click(
+      screen.getByRole('button', { name: /^Quem você segue/ }),
+    )
+    expect(
+      await screen.findByText(/^O servidor ainda não sabe mostrar/),
+    ).toBeInTheDocument()
+    expect(comunidade.minhas).toEqual([])
+  })
+
+  it('os cinco discos começam só seus; mostrar pede o @', async () => {
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/artist/:mbid', () =>
+        HttpResponse.json({}, { status: 404 }),
+      ),
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json({ results: { bindings: [] } }),
+      ),
+    )
+    await registroDaAna().registrarEscuta(RETRATO, { data: '2026-12-01' })
+    await banco.configuracoes.put({
+      chave: 'vitrine',
+      valor: [RETRATO.albumId],
+    })
+    const usuario = comConta('/perfil')
+    expect(await screen.findByText('Agora só você vê.')).toBeInTheDocument()
+    await usuario.click(
+      screen.getByRole('button', {
+        name: 'Mostrar na comunidade os seus cinco discos',
+      }),
+    )
+    await usuario.click(screen.getByRole('button', { name: /^Todos/ }))
+    expect(await banco.configuracoes.get('vitrinePublica')).toBeUndefined()
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Guardar e mostrar' }),
+    )
+    expect(
+      await screen.findByRole('link', { name: 'sua página' }),
+    ).toBeInTheDocument()
+    expect((await banco.configuracoes.get('vitrinePublica'))?.valor).toBe(
+      'todos',
+    )
+    const botao = screen.getByRole('button', {
+      name: 'Todos: quem vê os seus cinco discos',
+    })
+    await waitFor(() => expect(botao).toHaveAttribute('aria-disabled', 'false'))
+    await usuario.click(botao)
+    await usuario.click(screen.getByRole('button', { name: /^Só você/ }))
+    expect(await screen.findByText('Agora só você vê.')).toBeInTheDocument()
+    // Fica guardado, e não apagado: um valor novo vence o de outro aparelho.
+    expect((await banco.configuracoes.get('vitrinePublica'))?.valor).toBe(
+      'ninguem',
+    )
+  })
+})
+
+describe('Discos na comunidade (decisão 0065)', () => {
+  it('a página da pessoa mostra os discos que ela escolheu mostrar', async () => {
+    comunidade.cincoDiscos.set(BIA.id, [RETRATO])
+    comConta('/pessoa/bia')
+    const discos = await screen.findByRole('region', {
+      name: 'Discos escolhidos',
+    })
+    expect(
+      within(discos).getByRole('link', { name: 'Clube da Esquina' }),
+    ).toHaveAttribute('href', '/album/g-clube')
+  })
+
+  it('sem escolher, a página não fala deles', async () => {
+    comConta('/pessoa/bia')
+    await screen.findByRole('heading', { name: 'Publicações' })
+    expect(screen.queryByText('Discos escolhidos')).toBeNull()
+  })
+
+  it('a lista de discos publicada mostra os discos na ordem', async () => {
+    comunidade.publicacoes.push({
+      ...listaDoCaio,
+      id: 'p-discos',
+      nome: 'Da vida',
+      itens: [],
+      discos: [{ ...RETRATO, albumId: 'g-2', titulo: 'Dois' }, RETRATO],
+    })
+    comConta('/comunidade/p-discos')
+    const discos = await screen.findByRole('list', { name: 'Discos da lista' })
+    expect(
+      within(discos)
+        .getAllByRole('link')
+        .map((l) => l.getAttribute('href')),
+    ).toEqual(['/album/g-2', '/album/g-clube'])
+    expect(screen.getAllByText('2 discos').length).toBeGreaterThan(0)
   })
 })

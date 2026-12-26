@@ -52,7 +52,7 @@ A Fase 1 entrega a base do hub em 16 entregas, de F1-1 a F1-16 (lista em [Decis�
 
 Ficam para as fases do Roteiro: Perfil (Fase 2); Analytics e retrospectiva anual (Fase 3); abas Participações, Prêmios da carreira e Estudo do artista, ranking da discografia, playlist “Melhores de” e ramificações ao completar um artista (Fase 4); trilhas de gênero (Fase 5); seguir artistas, Por vir, Em alta e Lançamentos por país, Talvez você goste e Saia da caixa (Fase 6; Em alta na semana, os lançamentos dos seus artistas e uma versão simples das recomendações entram na F1-16); app instalável (PWA), funcionamento offline completo e avisos (Fase 7); conta e sincronização entre aparelhos (Fase 8); comunidade, feed e compartilhamento de resenhas e listas (Fase 9); login do Spotify, curtir no Spotify, criar e atualizar playlists (Fase 10).
 
-Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY; busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
+Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY (a do Rate Your Music e do Last.fm é a [0066](decisoes/0066-trazer-as-notas-de-outros-sites.md)); busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
 
 ## Histórias de usuário
 
@@ -197,7 +197,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 | Decisão | Alternativa descartada | Motivo | Registro |
 | --- | --- | --- | --- |
 | Site estático no GitHub Pages, repositório público | GitHub Pro para Pages privado; serviço externo de previews | Custo; mais uma conta para manter | [0001](decisoes/0001-ambientes-e-github-pages.md) |
-| Rotas com `#` | `404.html` que redireciona para o app | Mais frágil | [0002](decisoes/0002-rotas-com-hash.md) |
+| Rotas com `#` (trocada pela [0061](decisoes/0061-enderecos-sem-hash-e-previa.md)) | `404.html` que redireciona para o app | Mais frágil | [0002](decisoes/0002-rotas-com-hash.md) |
 | Dados só no navegador até a Fase 8 | Servidor próprio desde a Fase 1 | O app continua estático e gratuito; o primeiro servidor só se justifica com conta e sincronização | Roteiro; [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md); [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md) |
 | Cada escuta é um registro próprio | Campos ouvido, nota e resenha por álbum, como no protótipo | Não sustenta diário por data, data retroativa nem re-escutas sem migração | [0003](decisoes/0003-escutas-e-ids-do-musicbrainz.md) |
 | Cache das APIs persistente no IndexedDB | Cache só em memória, como no protótipo | Com 1 req/s, cada recarga refaria todas as consultas | [0004](decisoes/0004-cache-persistente.md) |
@@ -263,22 +263,22 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   - a faixa “QA” no topo.
 - **Workflow:** um único workflow do GitHub Actions dispara em push para `main` ou `qa`. Ele faz checkout dos dois branches, gera os dois builds, põe o do QA na subpasta `qa/` e publica tudo junto no GitHub Pages.
 - **Fluxo de trabalho:** o pull request de cada issue vai para `qa`. Depois do merge, o dono do app testa no QA. A promoção `qa → main` é decisão dele.
-- **Rotas com `#`:** o GitHub Pages não serve rotas de aplicação de página única ([0002](decisoes/0002-rotas-com-hash.md)). As rotas:
+- **Rotas sem `#`** desde a [0061](decisoes/0061-enderecos-sem-hash-e-previa.md), que substituiu a [0002](decisoes/0002-rotas-com-hash.md). As rotas:
 
   | Rota | Tela |
   | --- | --- |
-  | `#/` | Início |
-  | `#/artista/<mbid>` | Artista, na aba escolhida pelas histórias 18 e 19 |
-  | `#/artista/<mbid>/<aba>` | Artista na aba `jornada`, `discografia` ou `visao-geral` |
-  | `#/album/<release-group>` | Álbum, na edição preferida ou na original |
-  | `#/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
-  | `#/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
-  | `#/ouvindo/<release-group>` | Ouvindo agora |
-  | `#/biblioteca` | Biblioteca |
-  | `#/minhas-musicas` | Minhas Músicas |
-  | `#/listas` e `#/listas/<id>` | Listas |
-  | `#/diario?ano=<ano>` | Diário |
-  | `#/configuracoes` | Configurações |
+  | `/` | Início |
+  | `/artista/<mbid>` | Artista, na aba escolhida pelas histórias 18 e 19 |
+  | `/artista/<mbid>/<aba>` | Artista na aba `jornada`, `discografia` ou `visao-geral` |
+  | `/album/<release-group>` | Álbum, na edição preferida ou na original |
+  | `/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
+  | `/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
+  | `/ouvindo/<release-group>` | Ouvindo agora |
+  | `/biblioteca` | Biblioteca |
+  | `/minhas-musicas` | Minhas Músicas |
+  | `/listas` e `/listas/<id>` | Listas |
+  | `/diario?ano=<ano>` | Diário |
+  | `/configuracoes` | Configurações |
 
 - **Sem protótipos HTML por tela:** a aprovação visual acontece no QA.
 

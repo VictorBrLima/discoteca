@@ -5,9 +5,11 @@
 
 import {
   conferirNomeDaLista,
+  LIMITE_DE_DISCOS_NA_LISTA,
   LIMITE_DO_NOME_DA_LISTA,
 } from '../dominio/colecoes'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
+import { moverNaLista } from '../dominio/perfil'
 import {
   diaValido,
   escutaAtualizaSuaNota,
@@ -73,6 +75,11 @@ export interface DiscoConhecido {
   nota?: Nota
 }
 
+/** Um disco que veio do arquivo de outro site (decisão 0066). */
+export interface DiscoTrazido extends DiscoConhecido {
+  resenha?: string
+}
+
 /** Como ficou o pedido de armazenamento persistente (configuração `persistencia`). */
 export type Persistencia = 'concedida' | 'recusada' | 'indisponivel'
 
@@ -110,6 +117,15 @@ export interface Registro {
   registrarConhecidos(
     discos: readonly DiscoConhecido[],
   ): Promise<{ quantos: number; desfazer: Desfazer }>
+  /**
+   * Os discos de outro site, de uma vez (decisão 0066): os ouvidos ganham uma
+   * escuta sem data, e os outros vão para o Quero ouvir. Nada do que já está
+   * aqui muda: nem um disco com escuta, nem Sua nota, nem uma situação.
+   */
+  trazerDiscos(
+    ouvidos: readonly DiscoTrazido[],
+    queroOuvir: readonly RetratoDeAlbum[],
+  ): Promise<{ ouvidos: number; queroOuvir: number; desfazer: Desfazer }>
   editarEscuta(id: string, dados: DadosDaEscuta): Promise<EscutaSalva>
   apagarEscuta(id: string): Promise<Desfazer>
   /** undefined tira a situação. */
@@ -174,6 +190,23 @@ export interface Registro {
   apagarLista(id: string): Promise<Desfazer>
   /** Põe a faixa no fim; uma gravação que já está na lista fica como está. */
   porNaLista(listaId: string, faixa: FaixaParaGuardar): Promise<Desfazer>
+  /** Uma lista de discos (decisão 0065), vazia ou já com um. */
+  criarListaDeDiscos(
+    nome: string,
+    disco?: RetratoDeAlbum,
+  ): Promise<{ lista: Lista; desfazer: Desfazer }>
+  /** Põe no fim da lista; os que já estão nela ficam onde estão. */
+  porDiscosNaLista(
+    listaId: string,
+    discos: readonly RetratoDeAlbum[],
+  ): Promise<Desfazer>
+  tirarDiscoDaLista(listaId: string, albumId: string): Promise<Desfazer>
+  /** Troca de lugar com o vizinho: -1 sobe, 1 desce. */
+  moverDiscoNaLista(
+    listaId: string,
+    albumId: string,
+    sentido: -1 | 1,
+  ): Promise<void>
   /** Cria a lista já com as faixas, nesta ordem (Melhores de, Fase 4). */
   criarListaComFaixas(
     nome: string,
@@ -246,6 +279,15 @@ export function criarRegistro(
     })
   }
 
+  /** As tabelas de `gravar`, e as do desfazer dele. */
+  const tabelas = [
+    escutas,
+    biblioteca,
+    banco.artistasQueroOuvir,
+    jornadas,
+    linksSpotify,
+  ]
+
   /** Grava numa transação e devolve o desfazer, que volta só o que ela mudou. */
   async function gravar<T>(
     mudar: (instante: string) => Promise<T>,
@@ -259,7 +301,6 @@ export function criarRegistro(
     },
   ): Promise<{ resultado: T; desfazer: Desfazer }> {
     const { artistasQueroOuvir: artistas } = banco
-    const tabelas = [escutas, biblioteca, artistas, jornadas, linksSpotify]
     const ler = async () => ({
       escutas: await escutas.bulkGet(chaves.escutas ?? []),
       biblioteca: await biblioteca.bulkGet(chaves.biblioteca ?? []),
@@ -326,6 +367,31 @@ export function criarRegistro(
       })
     return { resultado, desfazer }
   }
+
+  /** Muda os discos de uma lista de discos (decisão 0065). */
+  async function mudarDiscos(
+    listaId: string,
+    mudar: (atuais: RetratoDeAlbum[]) => RetratoDeAlbum[],
+  ): Promise<void> {
+    const alteradoEm = agora().toISOString()
+    await banco.transaction('rw', listas, async () => {
+      const atual = await listas.get(listaId)
+      // Outra aba pode ter apagado a lista.
+      if (!atual?.discos) throw new RecusaDoRegistro(LISTA_SUMIU)
+      await listas.put({ ...atual, discos: mudar(atual.discos), alteradoEm })
+    })
+    garantirPersistencia()
+  }
+
+  /** O desfazer de uma mudança nos discos: sem a lista, nada a desfazer. */
+  const desfazerDiscos =
+    (
+      listaId: string,
+      mudar: (atuais: RetratoDeAlbum[]) => RetratoDeAlbum[],
+    ): Desfazer =>
+    async () => {
+      if (await listas.get(listaId)) await mudarDiscos(listaId, mudar)
+    }
 
   /** Muda o item do álbum na biblioteca; sem marca nenhuma, ele sai dela. */
   async function mudarItem(
@@ -504,6 +570,72 @@ export function criarRegistro(
         },
       )
       return { quantos: resultado, desfazer }
+    },
+
+    async trazerDiscos(ouvidos, queroOuvir) {
+      for (const { nota, resenha } of ouvidos) validar({ nota, resenha })
+      const novas = ouvidos.map((disco) => ({ ...disco, id: novoId() }))
+      const albuns = [
+        ...new Set([
+          ...ouvidos.map((d) => d.retrato.albumId),
+          ...queroOuvir.map((r) => r.albumId),
+        ]),
+      ]
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          const total = { ouvidos: 0, queroOuvir: 0 }
+          for (const { id, retrato: trazido, nota, resenha } of novas) {
+            const { albumId } = trazido
+            if (await escutas.where('albumId').equals(albumId).count()) continue
+            const item = await biblioteca.get(albumId)
+            const retrato = item?.retrato ?? trazido
+            const escuta: Escuta = {
+              id,
+              albumId,
+              ...camposDaEscuta({ nota, resenha }),
+              retrato,
+              criadoEm: instante,
+              alteradoEm: instante,
+            }
+            await escutas.add(escuta)
+            if (item?.nota === undefined) await seguirSuaNota(escuta, instante)
+            total.ouvidos++
+          }
+          for (const trazido of queroOuvir) {
+            const { albumId } = trazido
+            if (await escutas.where('albumId').equals(albumId).count()) continue
+            const item = await biblioteca.get(albumId)
+            if (item?.situacao) continue
+            await mudarItem(item?.retrato ?? trazido, instante, (atual) => ({
+              ...atual,
+              situacao: 'quero-ouvir',
+            }))
+            total.queroOuvir++
+          }
+          return total
+        },
+        {
+          escutas: novas.map((n) => n.id),
+          biblioteca: albuns,
+        },
+      )
+      return {
+        ...resultado,
+        // O Desfazer fica na tela sem prazo: a escuta que a pessoa mudou nesse
+        // meio-tempo fica, e com ela a nota.
+        desfazer: () =>
+          banco.transaction('rw', tabelas, async () => {
+            const itens = await biblioteca.bulkGet(albuns)
+            await desfazer()
+            const ficaram = new Set(
+              (await escutas.bulkGet(novas.map((n) => n.id))).map(
+                (e) => e?.albumId,
+              ),
+            )
+            for (const item of itens)
+              if (item && ficaram.has(item.albumId)) await biblioteca.put(item)
+          }),
+      }
     },
 
     async editarEscuta(id, dados) {
@@ -818,8 +950,15 @@ export function criarRegistro(
       })
       return () =>
         banco.transaction('rw', listas, async () => {
-          if ((await listas.get(id))?.alteradoEm === alteradoEm)
-            await listas.put(antes)
+          const atual = await listas.get(id)
+          if (atual?.alteradoEm === alteradoEm) await listas.put(antes)
+          // Numa lista de discos, a ordem pode ter mudado depois do nome.
+          else if (atual?.discos && atual.nome === nome)
+            await listas.put({
+              ...atual,
+              nome: antes.nome,
+              alteradoEm: agora().toISOString(),
+            })
         })
     },
 
@@ -889,6 +1028,66 @@ export function criarRegistro(
         })
       return { lista, desfazer }
     },
+
+    async criarListaDeDiscos(texto, disco) {
+      const instante = agora().toISOString()
+      const lista: Lista = {
+        id: novoId(),
+        nome: nomeParaGuardar(texto),
+        discos: disco ? [disco] : [],
+        criadoEm: instante,
+        alteradoEm: instante,
+      }
+      await listas.add(lista)
+      garantirPersistencia()
+      const desfazer = () =>
+        banco.transaction('rw', listas, async () => {
+          // Renomeada ou com outro disco, a lista já é de uma ação nova.
+          if ((await listas.get(lista.id))?.alteradoEm === instante)
+            await listas.delete(lista.id)
+        })
+      return { lista, desfazer }
+    },
+
+    async porDiscosNaLista(listaId, discos) {
+      let novos: RetratoDeAlbum[] = []
+      await mudarDiscos(listaId, (atuais) => {
+        const nela = new Set(atuais.map((d) => d.albumId))
+        novos = discos.filter((d) => !nela.has(d.albumId))
+        if (atuais.length + novos.length > LIMITE_DE_DISCOS_NA_LISTA)
+          throw new RecusaDoRegistro(
+            `Uma lista tem até ${LIMITE_DE_DISCOS_NA_LISTA} discos.`,
+          )
+        return [...atuais, ...novos]
+      })
+      // Tira só os que entraram agora: a ordem pode ter mudado depois.
+      const postos = new Set(novos.map((d) => d.albumId))
+      return desfazerDiscos(listaId, (atuais) =>
+        atuais.filter((d) => !postos.has(d.albumId)),
+      )
+    },
+
+    async tirarDiscoDaLista(listaId, albumId) {
+      let lugar = -1
+      let tirado: RetratoDeAlbum | undefined
+      await mudarDiscos(listaId, (atuais) => {
+        lugar = atuais.findIndex((d) => d.albumId === albumId)
+        tirado = atuais[lugar]
+        return atuais.filter((d) => d.albumId !== albumId)
+      })
+      // Volta ao lugar de antes, sem mexer no que mudou depois.
+      return desfazerDiscos(listaId, (atuais) =>
+        !tirado || atuais.some((d) => d.albumId === albumId)
+          ? atuais
+          : atuais.toSpliced(lugar, 0, tirado),
+      )
+    },
+
+    moverDiscoNaLista: (listaId, albumId, sentido) =>
+      mudarDiscos(listaId, (atuais) => {
+        const i = atuais.findIndex((d) => d.albumId === albumId)
+        return i === -1 ? atuais : moverNaLista(atuais, i, sentido)
+      }),
 
     async alternarSeguir(artistaId, nome) {
       const { seguidos } = banco
@@ -992,7 +1191,14 @@ export function criarRegistro(
 
     async atualizarRetratos(retratos) {
       const { favoritas, anotacoes } = banco
-      const tabelas = [escutas, biblioteca, favoritas, anotacoes, itensLista]
+      const tabelas = [
+        escutas,
+        biblioteca,
+        favoritas,
+        anotacoes,
+        listas,
+        itensLista,
+      ]
       const porAlbum = new Map(retratos.map((r) => [r.albumId, r]))
       await banco.transaction('rw', tabelas, async () => {
         for (const retrato of retratos) {
@@ -1015,6 +1221,13 @@ export function criarRegistro(
           .filter((item) => porAlbum.has(item.albumId))
           .modify((item) => {
             item.retrato.album = porAlbum.get(item.albumId)!
+          })
+        await listas
+          .filter(
+            (l) => l.discos?.some((d) => porAlbum.has(d.albumId)) === true,
+          )
+          .modify((l) => {
+            l.discos = l.discos!.map((d) => porAlbum.get(d.albumId) ?? d)
           })
       })
     },

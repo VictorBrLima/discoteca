@@ -4,13 +4,12 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useAvisar } from '../../componentes/avisos'
+import { ACAO_NA_FAIXA } from '../../componentes/estilos'
 import { IconeAlerta } from '../../componentes/icones'
 import { useRegistro } from '../../dados/contextoBanco'
 import { useExigirConta } from '../../conta/useVisitante'
 import { textoDaFalha, type EdicaoDoLink } from '../../dados/registro'
 
-const TEXTO =
-  'relative min-h-6 font-semibold text-tinta underline decoration-contorno/60 decoration-1 hover:decoration-destaque after:absolute after:-inset-x-1 after:-inset-y-2.5'
 const BOTAO =
   'inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold transition-colors'
 
@@ -89,7 +88,7 @@ export function LinkDoSpotify({
           onClick={() => {
             if (!exigirConta('guardar o link')) setAberto(true)
           }}
-          className={TEXTO}
+          className={ACAO_NA_FAIXA}
         >
           {colado ? 'Trocar' : temLink ? 'Corrigir o link' : 'Colar o link'}
         </button>
@@ -98,7 +97,7 @@ export function LinkDoSpotify({
             type="button"
             aria-label="Remover o link colado"
             onClick={() => void tirar()}
-            className={TEXTO}
+            className={ACAO_NA_FAIXA}
           >
             Remover
           </button>

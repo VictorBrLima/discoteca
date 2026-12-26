@@ -15,6 +15,7 @@ export type TipoDeDado =
   | 'wikidata'
   | 'indice'
   | 'novidades'
+  | 'explorar'
 
 const DIA = 24 * 60 * 60 * 1000
 
@@ -32,6 +33,8 @@ export const VALIDADE: Record<TipoDeDado, number> = {
   indice: Infinity,
   // Em alta e lançamentos mudam com a semana (F1-16, decisão 0032).
   novidades: DIA / 2,
+  // As páginas de gênero, de década e o Neste dia (decisão 0067).
+  explorar: 7 * DIA,
 }
 
 interface Resposta {

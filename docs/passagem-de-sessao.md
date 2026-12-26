@@ -17,6 +17,30 @@ Os PRs #78 a #94 já estão em produção, com as decisões [0058](decisoes/0058
 
 - #4, #5, #6, #13 e #23 são antigas (Fase 1, Wikidata, npm audit do vite-plugin-pwa). Pergunte ao usuário antes de fechar ou mexer.
 
+### Endereços e imagem para compartilhar
+
+As decisões [0061](decisoes/0061-enderecos-sem-hash-e-previa.md) (endereços sem `#`, com prévia) e [0062](decisoes/0062-imagem-para-compartilhar.md) (imagem para compartilhar um disco) são a entrega 3 do plano. As páginas com prévia só existem na build (`scripts/previa/`); o `npm run dev` abre qualquer endereço sem elas.
+
+### Correções da comunidade
+
+A entrega 4 do plano está em [correcoes.md](correcoes.md) e na [0063](decisoes/0063-correcoes-da-comunidade.md). Precisa do `supabase/correcoes.sql` rodado no painel; sem ele, o app funciona como antes, só sem as correções.
+
+### Página do álbum completa
+
+A entrega 5 do plano está na [0064](decisoes/0064-pagina-do-album-completa.md): a ficha, os outros streamings, o link das críticas e a regra nova do Spotify. Não precisa de SQL.
+
+### Perfil público, listas de discos e quem vê
+
+A entrega 6 do plano está na [0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md). Precisa do `supabase/perfil-e-listas.sql` rodado no painel ([passo a passo](conta-no-supabase.md#quem-vê-cada-publicação-e-os-cinco-discos)); sem ele, só dá para publicar para todos, e os cinco discos não aparecem para os outros.
+
+### Trazer as notas de outros sites
+
+A entrega 7 do plano está na [0066](decisoes/0066-trazer-as-notas-de-outros-sites.md): `/importar`, com `src/dominio/importacao.ts`, `src/dados/trazerNotas.ts` e `src/telas/importar/`. Não precisa de SQL. Falta conferir com um arquivo de verdade do Rate Your Music.
+
+### Gêneros, décadas, "Neste dia" e o ritmo
+
+A entrega 8 do plano está na [0067](decisoes/0067-generos-decadas-neste-dia-e-ritmo.md): `/genero/:id`, `/decada/:ano` e as seções novas do Explorar. Não precisa de SQL. Os discos vêm de `public/paginas/` e de `src/dados/explorar.json`, gerados por `node scripts/gerar-explorar.mjs --guardar <pasta>` (perto de meia hora; com a pasta, continua de onde parou).
+
 ## O que foi feito nesta sessão
 
 1. **Fase 9 promovida** (PR #76) e o push com o app fechado funcionando no Supabase. Os `grant ... to service_role` em `supabase/comunidade.sql` foram a correção (fbe3eff).

@@ -2,7 +2,12 @@
 // 0025): os grupos por artista, o texto copiado e o nome da lista. Funções
 // puras; quem grava é src/dados.
 
-import type { ItemDeLista, Lista, RetratoDeFaixa } from '../dados/banco'
+import type {
+  ItemDeLista,
+  Lista,
+  RetratoDeAlbum,
+  RetratoDeFaixa,
+} from '../dados/banco'
 import { compararDatas } from './datas'
 import { lancamentoDe } from './registro'
 import { compararNomes } from './texto'
@@ -60,6 +65,11 @@ export function textoParaCopiar(faixas: readonly FaixaDeColecao[]): string {
     .join('\n')
 }
 
+/** "Artista — Disco", um por linha, na ordem recebida. */
+export function discosParaCopiar(discos: readonly RetratoDeAlbum[]): string {
+  return discos.map((d) => `${d.artista} — ${d.titulo}`).join('\n')
+}
+
 /** "Nenhuma faixa", "1 faixa", "12 faixas". */
 export function contarAsFaixas(quantas: number): string {
   if (quantas === 0) return 'Nenhuma faixa'
@@ -73,6 +83,34 @@ export function itensEmOrdem(itens: readonly ItemDeLista[]): ItemDeLista[] {
     a.criadoEm === b.criadoEm ? 0 : a.criadoEm < b.criadoEm ? -1 : 1,
   )
 }
+
+/** Uma lista de discos (decisão 0065), com os discos nela mesma. */
+export type ListaDeDiscos = Lista & { discos: RetratoDeAlbum[] }
+
+export const ehDeDiscos = (lista: Lista): lista is ListaDeDiscos =>
+  lista.discos !== undefined
+
+/** Quantos discos cabem numa lista: ela sobe inteira a cada mudança. */
+export const LIMITE_DE_DISCOS_NA_LISTA = 300
+
+/** "1 faixa copiada." ou "2 faixas copiadas." */
+export const avisoDeCopia = (quantas: number) =>
+  `${contarAsFaixas(quantas)} ${quantas === 1 ? 'copiada' : 'copiadas'}.`
+
+/** "Nenhum disco", "1 disco", "12 discos". */
+export function contarOsDiscos(quantos: number): string {
+  if (quantos === 0) return 'Nenhum disco'
+  return quantos === 1 ? '1 disco' : `${quantos} discos`
+}
+
+/** O tamanho de uma lista publicada: "12 discos" ou "12 faixas". */
+export const tamanhoDaLista = (lista: {
+  discos?: readonly unknown[]
+  itens: readonly unknown[]
+}): string =>
+  lista.discos
+    ? contarOsDiscos(lista.discos.length)
+    : contarAsFaixas(lista.itens.length)
 
 /** Em ordem alfabética; as de nome igual, da mais antiga à mais nova. */
 export function listasEmOrdem(listas: readonly Lista[]): Lista[] {

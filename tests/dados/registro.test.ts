@@ -95,6 +95,35 @@ describe('registrarEscuta', () => {
     expect(await banco.biblioteca.count()).toBe(0)
   })
 
+  it('trazerDiscos não muda nada do que já está aqui', async () => {
+    const outro = (albumId: string) => ({ ...OK_COMPUTER, albumId })
+    await registro.darNota(OK_COMPUTER, 2)
+    await registro.registrarEscuta(outro('ouvido'), { data: '2026-12-01' })
+    await registro.definirSituacao(outro('ouvindo'), 'ouvindo')
+    const { ouvidos, queroOuvir, desfazer } = await registro.trazerDiscos(
+      [
+        { retrato: OK_COMPUTER, nota: 5, resenha: 'Imenso.' },
+        { retrato: outro('ouvido'), nota: 1 },
+        { retrato: outro('novo'), nota: 4 },
+      ],
+      [outro('ouvido'), outro('ouvindo'), outro('desejo')],
+    )
+    expect({ ouvidos, queroOuvir }).toEqual({ ouvidos: 2, queroOuvir: 1 })
+    expect(await suaNota()).toBe(2)
+    expect((await banco.biblioteca.get('novo'))?.nota).toBe(4)
+    expect((await banco.biblioteca.get('ouvindo'))?.situacao).toBe('ouvindo')
+    expect((await banco.biblioteca.get('desejo'))?.situacao).toBe('quero-ouvir')
+
+    // A escuta que a pessoa mudou antes de desfazer fica, com a nota.
+    const doNovo = (await banco.escutas.where({ albumId: 'novo' }).first())!
+    await registro.editarEscuta(doNovo.id, { data: '2026-12-02', nota: 4 })
+    await desfazer()
+    expect(await banco.escutas.count()).toBe(2)
+    expect((await banco.biblioteca.get('novo'))?.nota).toBe(4)
+    expect(await suaNota()).toBe(2)
+    expect(await banco.biblioteca.get('desejo')).toBeUndefined()
+  })
+
   it('a mais recente com nota atualiza Sua nota; desfazer volta as duas', async () => {
     await registro.darNota(OK_COMPUTER, 3)
     const { desfazer } = await registro.registrarEscuta(OK_COMPUTER, {

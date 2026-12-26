@@ -112,6 +112,11 @@ export interface AnotacaoDaFaixa {
 export interface Lista {
   id: string
   nome: string
+  /**
+   * Só numa lista de discos (decisão 0065): os discos, na ordem da pessoa. Sem
+   * o campo, é uma lista de faixas, que ficam em `itensLista`.
+   */
+  discos?: RetratoDeAlbum[]
   criadoEm: string
   alteradoEm: string
 }
@@ -177,6 +182,8 @@ export interface Configuracao {
     | 'avisoDeArmazenamento'
     | 'visaoDaBiblioteca'
     | 'vitrine'
+    // Quem vê a vitrine na página da pessoa, além dela; ausente, ninguém.
+    | 'vitrinePublica'
     // Fase 7: os avisos de lançamento e a notificação do sistema.
     | 'lancamentosAvisados'
     | 'notificarLancamentos'
@@ -186,6 +193,7 @@ export interface Configuracao {
     // Fase 9: até quando as curtidas recebidas foram vistas; e se este
     // aparelho recebe o push com o app fechado.
     | 'curtidasVistasAte'
+    | 'correcoesVistasAte'
     | 'pushAtivo'
     // Fase 10: a playlist de cada lista (vai com a pessoa); o que este
     // aparelho já levou às Curtidas e a última versão de cada playlist.
@@ -197,6 +205,8 @@ export interface Configuracao {
     // As Curtidas do Spotify já trazidas (vai com a pessoa, decisão 0042).
     | 'spotifyTrazidas'
   valor: unknown
+  /** Quando a escolha mudou; sem ele, vale a hora em que sobe à conta. */
+  alteradoEm?: string
 }
 
 /** A ordem que o usuário deu à discografia ao completar (Fase 4, ranking). */
