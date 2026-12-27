@@ -35,6 +35,31 @@ typography:
     fontWeight: 800
     lineHeight: 0.88
     letterSpacing: "-0.005em"
+  display-compact:
+    fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.1rem, 1.4rem + 3.5vw, 4.2rem)"
+    fontWeight: 800
+    lineHeight: 0.88
+  intro-opening:
+    fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
+    fontSize: "clamp(3.1rem, 1.6rem + 5vw, 5.6rem)"
+    fontWeight: 800
+    lineHeight: 1.02
+  intro-scene:
+    fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.6rem, 1.4rem + 3.8vw, 5rem)"
+    fontWeight: 700
+    lineHeight: 1
+  intro-section:
+    fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
+    fontSize: "clamp(2.2rem, 1.5rem + 2.4vw, 3.6rem)"
+    fontWeight: 700
+    lineHeight: 1
+  logo:
+    fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
+    fontSize: "22px"
+    fontWeight: 800
+    lineHeight: 1
   headline:
     fontFamily: "Big Shoulders Display, Arial Narrow, sans-serif"
     fontSize: "clamp(1.75rem, 1.4rem + 1vw, 2.25rem)"
@@ -227,6 +252,7 @@ As fontes entram no app como pacotes locais, não por CDN: o site é estático e
 
 ### Hierarchy
 - **Display** (800, clamp(3rem, 2rem + 5vw, 6rem), 0,88, caixa alta): título do disco e do artista na faixa cobalto; "Continue sua jornada". Um por tela.
+- **Display compacto** (800, clamp(2.1rem, 1.4rem + 3.5vw, 4.2rem), 0,88, caixa alta): o título do Início e o do álbum, ao lado de uma coluna.
 - **Headline** (700, clamp(1.75rem, 1.4rem + 1vw, 2.25rem), 1, caixa alta): títulos de seção (Discografia, Quero ouvir, Sobre o disco, Músicas mais populares).
 - **Numeral** (700, 48px, 1): o ano do disco e as notas do cabeçalho do Artista. No celular, 36px.
 - **Title** (600, 18px, 1,3): títulos de bloco dentro de colunas e diálogos (Ficha, Lançamentos).
@@ -234,6 +260,8 @@ As fontes entram no app como pacotes locais, não por CDN: o site é estático e
 - **Label** (600, 15px, 1,3): rótulos de campo, nomes em listas, abas (16px).
 - **Small** (400, 14px): metadados, contagens, notas de rodapé, em tinta suave.
 - **Data** (400, 12px, mono, 0,02em): selo, número de catálogo e atalhos de teclado.
+- **Página inicial sem conta:** a única tela com uma escala de cartaz própria, porque conta uma história em vez de servir ao uso. Abertura e números da crítica (800, clamp(3.1rem, 1.6rem + 5vw, 5.6rem)), títulos das cenas presas (700, clamp(2.6rem, 1.4rem + 3.8vw, 5rem)) e títulos das seções (700, clamp(2.2rem, 1.5rem + 2.4vw, 3.6rem)); a frase ocupa a largura da janela, até 6rem. Numa janela baixa, os títulos descem para o menor do Display compacto ou do Headline. Os números de apoio (ano, notas, meses da estante) e o botão final têm tamanhos próprios, na letra de cartaz. O texto usa a escala de cima: 18px no texto de apresentação, 16px no corpo, 14px nas notas de rodapé e 12px nos meses.
+- **Logotipo** (800, 22px; 18px no celular): é uma marca, e não texto.
 
 ### Named Rules
 **The Poster Scale Rule.** Big Shoulders só em títulos e números. Nunca em parágrafos, botões, rótulos ou listas.
@@ -275,7 +303,7 @@ As fontes entram no app como pacotes locais, não por CDN: o site é estático e
 - **Novidades** (Fase 6, [fase-6.md](docs/fase-6.md)): o título em display e uma frase; cada seção com o título em Headline, a frase da fonte em texto suave e, quando há recortes, a linha de chips (sem contagem). Os álbuns ficam no carrossel das Recomendações: quatro e meio à vista, dois e meio abaixo de 48rem e um e meio abaixo de 28rem, com a posição num selo pequeno no canto da capa no Em alta. Os seguidos ficam numa lista de linhas com o nome (link) e "Deixar de seguir" em botão secundário; os artistas das jornadas ficam em botões "Seguir ‹artista›". Na página do artista, "Seguir" é um botão secundário com o mais; seguindo, fica preenchido e com o visto (`aria-pressed`), como o Quero ouvir.
 - **App instalável e avisos** (Fase 7, [fase-7.md](docs/fase-7.md)): as faixas do topo (sem internet, versão nova) seguem a faixa do QA, em superfície com a linha embaixo, o ícone de traço em tinta suave e o texto pequeno; "Atualizar agora" é um botão com o sublinhado mostarda. O ícone do app é o favicon: o selo de sulcos em creme e mostarda sobre cobalto, com uma versão de fundo cheio para os ícones recortados. O selo de discos novos fica ao lado de "Ver as novidades": uma pílula de contorno com o texto em semibold ("1 disco novo"), nunca só cor. Nas Novidades, "Saiu desde sua última visita" usa o mesmo carrossel das outras seções, com a data em texto suave.
 - **Conta** (Fase 8, [fase-8.md](docs/fase-8.md)): sem conta, o catálogo abre com Início, Explorar, Trilhas e Novidades no menu e o botão primário Entrar no canto do topo; guardar algo abre o Entrar num diálogo, com o motivo no título ("Crie a conta para guardar sua nota") e "Agora não" no fim. Nas telas pessoais, o Entrar ocupa o conteúdo, com o topo do app ([0060](docs/decisoes/0060-catalogo-aberto-sem-conta.md)). À esquerda, "Entrar" em cartaz, a frase em Label e a regra dos dados com o cadeado; à direita (abaixo de 900px, embaixo), um cartão de superfície com 26rem: "Entrar com o Google" (secundário, largura total), a linha "ou com o e-mail", o campo e o primário "Receber o código". O código é um campo com letras afastadas. Erros ficam embaixo do campo, com o ícone de alerta e o texto em semibold. As boas-vindas são três páginas de até 44rem, com o título em cartaz e, embaixo de uma linha fina, "1 de 3", Voltar (fantasma) e Continuar (primário, à direita); a última é "Disco por disco", com "Ir para o Início". Em Configurações, "Sua conta" vem primeiro: a foto redonda de 48px (ou as iniciais), o nome e o e-mail, a situação da sincronização em texto suave e os botões Sincronizar agora e Sair, com "Apagar a conta" em texto na cor de erro. No Perfil, a foto de 40px e o nome abaixo do título.
-- **Início sem conta** ([0069](docs/decisoes/0069-pagina-inicial-sem-conta.md)): uma página que conta a história com a rolagem, sempre no tema escuro, com a abertura, a crítica e o fechamento em cobalto. O topo tem 72px e é dela: as partes da página, a busca do app (que cresce de 340 para 460px, escurece o resto e sugere quatro artistas e três álbuns), Entrar e Criar conta; até 900px, a busca e o menu viram botões de 44px. Títulos em Big Shoulders de 2,2 a 3,6rem, e até 5rem nas cenas. Quatro trechos ficam presos à janela enquanto a página rola (a frase, o disco, a estante e a comunidade), cada um com "Pular esta parte" no canto e, nos que têm passos, os pontos. Com menos movimento, nada fica preso: tudo aparece em sequência, pronto.
+- **Início sem conta** ([0069](docs/decisoes/0069-pagina-inicial-sem-conta.md), encurtado na [0073](docs/decisoes/0073-pagina-inicial-mais-curta.md)): uma página que conta a história com a rolagem, em perto de 12 telas, sempre no tema escuro, com a abertura, a crítica e o fechamento em cobalto. O topo tem 72px e é dela: Explorar, Trilhas e Novidades, com o mesmo sentido do resto do app, a busca (que cresce de 340 para 460px, escurece o resto e sugere quatro artistas e três álbuns), Entrar e Criar conta; até 900px, a busca e o menu viram botões de 44px. Quatro trechos ficam presos à janela enquanto a página rola (a frase, o disco, a estante com o ano e a comunidade), cada um com "Pular esta parte" no canto e, nos que têm passos, os pontos. Na crítica, a nota ocupa a linha toda e os outros três fatos a dividem em colunas (uma até 900px). As lombadas da estante têm nove cores escuras próprias, no lugar das capas, com o texto em papel. Com menos movimento, nada fica preso: tudo aparece em sequência, pronto.
 - **Pontos de quebra:** 1180px (colunas laterais descem), 1000px (jornada lateral vira fileira), 760px (celular), 480px (listas sem coluna de números).
 - **Listas que rolam por dentro:** faixas (10 à vista), resenhas da jornada, histórico de escutas e linha do tempo. A página não cresce por causa delas.
 

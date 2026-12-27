@@ -97,7 +97,7 @@ function discoDasTrilhas(titulo: string): DiscoDeExemplo {
   return disco
 }
 
-/** Os discos do ano de exemplo e da fileira da Comunidade. */
+/** Os discos do ano de exemplo. */
 export const COLECAO: readonly DiscoDeExemplo[] = [
   ...DISCOS_DAS_TRILHAS,
   OBRA[3],
@@ -131,14 +131,6 @@ export const PUBLICACOES: readonly {
     texto:
       '“Na primeira vez achei que era só barulho. Na terceira, achei a melodia.”',
     capas: [discoDasTrilhas('Loveless')],
-  },
-  {
-    quem: 'Téo',
-    fez: 'ouviu',
-    titulo: 'Da lama ao caos',
-    nota: 4.5,
-    texto: '“Entrei pela trilha de MPB e saí procurando maracatu.”',
-    capas: [discoDasTrilhas('Da lama ao caos')],
   },
   {
     quem: 'Caio',

@@ -17,7 +17,7 @@ interface Disco {
 }
 
 /** Quem pediu para gastar menos dados não paga pelo que talvez não abra. */
-const economiza = () =>
+export const economiza = () =>
   (navigator as { connection?: { saveData?: boolean } }).connection
     ?.saveData === true || navigator.onLine === false
 

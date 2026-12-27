@@ -69,6 +69,18 @@ function erroDe(erro: unknown): ErroDaConta {
   return new ErroDaConta('outro', message)
 }
 
+/** QA e PRD ficam na mesma origem: cada um guarda a sua sessão. */
+const chaveDaSessaoDe = ({ nome }: Ambiente) => `discoteca-${nome}-sessao`
+
+/** Sem abrir a biblioteca da conta: há uma sessão guardada neste navegador? */
+export function temSessaoGuardada(ambiente: Ambiente): boolean {
+  try {
+    return localStorage.getItem(chaveDaSessaoDe(ambiente)) !== null
+  } catch {
+    return false
+  }
+}
+
 export function criarServicoDeConta(
   ambiente: Ambiente,
   { url, chave }: ConfiguracaoDaConta,
@@ -93,8 +105,7 @@ export function criarServicoDeConta(
       ? (doHash.get('error_description') ?? doHash.get('error'))
       : null)
 
-  // QA e PRD ficam na mesma origem: cada um guarda a sua sessão.
-  const chaveDaSessao = `discoteca-${ambiente.nome}-sessao`
+  const chaveDaSessao = chaveDaSessaoDe(ambiente)
 
   let cliente: Promise<SupabaseClient> | undefined
   function supabase(): Promise<SupabaseClient> {

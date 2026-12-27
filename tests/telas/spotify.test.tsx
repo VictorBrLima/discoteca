@@ -171,11 +171,12 @@ describe('Configurações › Spotify', () => {
       criadoEm: AGORA,
     })
     const usuario = abrirApp('/configuracoes')
-    await usuario.click(
-      await screen.findByRole('checkbox', {
-        name: 'Levar todas as listas como playlists',
-      }),
-    )
+    // Desligada até o banco responder; antes disso, o toque não vale.
+    const todas = await screen.findByRole('checkbox', {
+      name: 'Levar todas as listas como playlists',
+    })
+    await waitFor(() => expect(todas).toBeEnabled())
+    await usuario.click(todas)
     expect(
       await screen.findByText('As listas estão no Spotify.'),
     ).toBeInTheDocument()

@@ -1716,7 +1716,7 @@ describe('Na época e o estudo (histórias 55, 56 e 61 a 63, decisão 0028)', ()
     expect(bloco).toHaveTextContent(
       'FormaçãoColin Greenwood, Ed O’Brien, Jonny Greenwood, Philip Selway e Thom Yorke',
     )
-    expect(bloco).toHaveTextContent('Desde The Bends3 anos')
+    expect(bloco).toHaveTextContent('Desde The Bends2 anos')
     expect(bloco.querySelector('p')!.textContent.length).toBeGreaterThan(80)
     expect(
       within(bloco).getByRole('link', { name: 'Ler o estudo completo' }),
@@ -1839,7 +1839,13 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     await usuario.click(
       await screen.findByRole('link', { name: 'Ouvindo agora' }),
     )
-    expect(rotaAtual()).toBe(`${OUVINDO}?edicao=${faixasOknotok.id}`)
+    await waitFor(() =>
+      expect(rotaAtual()).toBe(`${OUVINDO}?edicao=${faixasOknotok.id}`),
+    )
+    // O título do Álbum é igual e só sai quando a tela nova chega.
+    await waitFor(() =>
+      expect(document.title).toBe('Ouvindo OK Computer · Discoteca'),
+    )
     expect(
       await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
     ).toBeInTheDocument()

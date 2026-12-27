@@ -10,6 +10,7 @@ import type {
 } from '../../src/api/indice.ts'
 import type { GravacaoDaBuscaMB } from '../../src/api/musicbrainz.ts'
 import { anoDe } from '../../src/dominio/datas.ts'
+import { comDataCerta } from '../../src/dominio/datasCorrigidas.ts'
 import { agruparMusicas } from '../../src/dominio/musicas.ts'
 import { normalizar } from '../../src/dominio/texto.ts'
 import { tipoDeLancamento } from '../../src/dominio/tipos.ts'
@@ -88,7 +89,7 @@ export function montarAlbuns(
   grupos: readonly GrupoMB[],
   limite = QUANTIDADE,
 ): AlbumDoIndice[] {
-  const porId = new Map(grupos.map((g) => [g.id, g]))
+  const porId = new Map(grupos.map((g) => [g.id, comDataCerta(g)]))
   const albuns: AlbumDoIndice[] = []
   const vistos = new Set<string>()
   for (const [i, item] of ranking.entries()) {

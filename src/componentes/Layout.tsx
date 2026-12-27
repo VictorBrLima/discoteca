@@ -1,10 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type ReactNode,
+} from 'react'
 import {
   Link,
   NavLink,
   Outlet,
   useLocation,
   useMatches,
+  useNavigation,
   type Params,
 } from 'react-router'
 import { ContextoDaIntencao } from '../conta/useAoEntrar'
@@ -14,8 +21,9 @@ import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
 import { usePushAoAbrir } from '../pwa/usePushAoAbrir'
 import { useSpotifyAoAbrir } from '../dados/useSpotifyAoAbrir'
 import { PARA_COMECAR_O_DIARIO } from '../telas/apresentacao/irPara'
-import { TopoDaApresentacao } from '../telas/apresentacao/Topo'
+import { TopoDaApresentacao } from '../telas/apresentacao/porDemanda'
 import { prenderNoEscuro } from '../tema'
+import { Chegando } from '../telas/NaoAbriu'
 import { useDepoisDoLogin } from '../telas/conta/useDepoisDoLogin'
 import { AvisoDeArmazenamento } from './AvisoDeArmazenamento'
 import { Busca } from './busca/Busca'
@@ -76,6 +84,7 @@ export function Layout() {
   usePushAoAbrir()
   useSpotifyAoAbrir()
   const pendente = useDepoisDoLogin()
+  const abrindo = useNavigation().state !== 'idle'
 
   // Ao trocar de tela, o foco vai para o título dela: quem usa leitor de tela
   // ouve onde chegou, e o Tab recomeça do conteúdo novo. Na primeira tela o
@@ -105,16 +114,20 @@ export function Layout() {
           >
             Pular para o conteúdo
           </a>
+          {abrindo && <Chegando />}
           <FaixaQA />
           <FaixasDoApp />
           {apresentacao ? (
-            <TopoDaApresentacao
-              aoEntrar={() => apresentacao.pedirConta()}
-              aoCriarConta={() =>
-                apresentacao.pedirConta(PARA_COMECAR_O_DIARIO)
-              }
-              etiqueta={faixaQA && <EtiquetaQA />}
-            />
+            // O lugar do topo já fica guardado.
+            <Suspense fallback={<div className="h-[72px]" />}>
+              <TopoDaApresentacao
+                aoEntrar={() => apresentacao.pedirConta()}
+                aoCriarConta={() =>
+                  apresentacao.pedirConta(PARA_COMECAR_O_DIARIO)
+                }
+                etiqueta={faixaQA && <EtiquetaQA />}
+              />
+            </Suspense>
           ) : (
             <header
               ref={topo}

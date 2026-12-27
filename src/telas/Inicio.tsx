@@ -1,5 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { Link } from 'react-router'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
@@ -11,8 +18,8 @@ import { useJornadas } from '../dados/consultasDaJornada'
 import { useSeguidos } from '../dados/consultasDosSeguidos'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
-import { Apresentacao } from './apresentacao/Apresentacao'
 import { PARA_COMECAR_O_DIARIO } from './apresentacao/irPara'
+import { Apresentacao } from './apresentacao/porDemanda'
 import { BuscarUmArtista } from './BuscarUmArtista'
 import {
   ContinueSuaJornada,
@@ -69,36 +76,43 @@ export function Inicio() {
     seguidos === undefined ||
     escutas === undefined
 
-  // O Layout leva o foco ao título quando a tela abre. Se o banco ainda estava
-  // lendo, o foco passa do título provisório para o definitivo.
-  useEffect(() => {
-    if (lendo || !focoNoProvisorio.current) return
+  // O Layout leva o foco ao título quando a tela abre. Se o banco, ou a página
+  // de quem não tem conta, ainda não chegou, o foco passa do título provisório
+  // para o definitivo.
+  const passarOFoco = useCallback(() => {
+    if (!focoNoProvisorio.current) return
     focoNoProvisorio.current = false
     document.getElementById('inicio-titulo')?.focus()
-  }, [lendo])
+  }, [])
+  useEffect(() => {
+    if (!lendo && !visitante) passarOFoco()
+  }, [lendo, visitante, passarOFoco])
+  const provisorio = (
+    <h1
+      tabIndex={-1}
+      className="sr-only"
+      onFocus={() => {
+        focoNoProvisorio.current = true
+      }}
+      onBlur={() => {
+        focoNoProvisorio.current = false
+      }}
+    >
+      Início
+    </h1>
+  )
 
   // Sem conta, a página que conta o que é a Discoteca (decisão 0069).
   if (visitante)
     return (
-      <Apresentacao
-        aoCriarConta={() => visitante.pedirConta(PARA_COMECAR_O_DIARIO)}
-      />
+      <Suspense fallback={provisorio}>
+        <Apresentacao
+          aoCriarConta={() => visitante.pedirConta(PARA_COMECAR_O_DIARIO)}
+        />
+        <AoChegar acao={passarOFoco} />
+      </Suspense>
     )
-  if (lendo)
-    return (
-      <h1
-        tabIndex={-1}
-        className="sr-only"
-        onFocus={() => {
-          focoNoProvisorio.current = true
-        }}
-        onBlur={() => {
-          focoNoProvisorio.current = false
-        }}
-      >
-        Início
-      </h1>
-    )
+  if (lendo) return provisorio
   const emAndamento = jornadas.filter(
     (j): j is JornadaEmAndamento => j.proximo !== null,
   )
@@ -170,6 +184,12 @@ export function Inicio() {
       />
     </>
   )
+}
+
+/** Dentro de um Suspense: avisa quando o que ele esperava entrou na tela. */
+function AoChegar({ acao }: { acao: () => void }) {
+  useEffect(acao, [acao])
+  return null
 }
 
 /**

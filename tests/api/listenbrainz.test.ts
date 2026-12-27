@@ -81,6 +81,15 @@ describe('ListenBrainz: Primeiras impressões', () => {
     })
   })
 
+  it('o álbum mais ouvido sai com o ano certo quando a fonte erra (decisão 0072)', async () => {
+    const theBends = {
+      release_group_mbid: 'b8048f24-c026-3398-b23a-b5e50716cbc7',
+      release_group: { name: 'The Bends', date: '1994-11-29' },
+    }
+    servidor.use(http.get(URL_ALBUNS, () => HttpResponse.json([theBends])))
+    expect((await lb.albumMaisOuvido(RADIOHEAD)).dado?.ano).toBe(1995)
+  })
+
   it('as escutas de várias gravações vêm num pedido só, por POST, e ficam no cache', async () => {
     const corpos: unknown[] = []
     servidor.use(

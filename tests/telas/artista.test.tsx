@@ -424,8 +424,8 @@ describe('Visão geral (decisão 0017)', () => {
     // Cada capa diz a posição na carreira, a mesma do Nº da Discografia (F4).
     expect(discos.map((d) => d.getAttribute('aria-label'))).toEqual([
       'Pablo Honey, disco 1, 1993',
-      // O primeiro lançamento foi no Japão, em dezembro de 1994.
-      'The Bends, disco 2, 1994',
+      // A fonte diz 1994, a data de uma promocional (decisão 0072).
+      'The Bends, disco 2, 1995',
       'OK Computer, disco 3, 1997',
       'Kid A, disco 4, 2000',
       'Amnesiac, disco 5, 2001',
@@ -514,6 +514,7 @@ describe('Visão geral (decisão 0017)', () => {
 
   it('sem discos de estúdio, diz isso e leva à Discografia', async () => {
     const usuario = abrirApp(`/artista/${BEYONCE}`)
+    await screen.findByRole('tabpanel', { name: 'Visão geral' })
 
     expect(
       await within(painel()).findByText(
@@ -536,6 +537,7 @@ describe('Visão geral (decisão 0017)', () => {
       ),
     )
     abrirApp(`/artista/${RADIOHEAD}`)
+    await screen.findByRole('tabpanel', { name: 'Visão geral' })
 
     expect(await within(painel()).findByRole('alert')).toHaveTextContent(
       'A Discoteca não conseguiu acessar',
@@ -573,7 +575,7 @@ describe('Discografia (histórias 21 a 25)', () => {
     ).toEqual(['Nº', 'Disco', 'Ano', 'Situação', 'Sua nota'])
     expect(linhas(t)).toEqual([
       ['1', 'Pablo Honey', '1993'],
-      ['2', 'The Bends', '1994'],
+      ['2', 'The Bends', '1995'],
       ['3', 'OK Computer', '1997'],
       ['4', 'Kid A', '2000'],
       ['5', 'Amnesiac', '2001'],
@@ -720,6 +722,7 @@ describe('Biografia (decisão 0017)', () => {
       ),
     )
     abrirApp(`/artista/${RADIOHEAD}/biografia`)
+    await screen.findByRole('tabpanel', { name: 'Biografia' })
 
     expect(
       await within(painel()).findByText(/^Radiohead are an English rock band/),
@@ -728,6 +731,7 @@ describe('Biografia (decisão 0017)', () => {
 
   it('o artigo da Wikipedia em português, com as seções e sem referências', async () => {
     abrirApp(`/artista/${RADIOHEAD}/biografia`)
+    await screen.findByRole('tabpanel', { name: 'Biografia' })
 
     expect(
       await within(painel()).findByText(/^Radiohead é uma banda britânica/),
@@ -752,6 +756,7 @@ describe('Biografia (decisão 0017)', () => {
 
   it('credita a Wikipedia e a licença, com link para o artigo', async () => {
     abrirApp(`/artista/${RADIOHEAD}/biografia`)
+    await screen.findByRole('tabpanel', { name: 'Biografia' })
     await within(painel()).findByText(/^Radiohead é uma banda britânica/)
 
     expect(
@@ -782,6 +787,7 @@ describe('Biografia (decisão 0017)', () => {
       ),
     )
     abrirApp(`/artista/${RADIOHEAD}/biografia`)
+    await screen.findByRole('tabpanel', { name: 'Biografia' })
 
     expect(
       await within(painel()).findByText(/^Radiohead are an English rock band/),
@@ -800,6 +806,7 @@ describe('Biografia (decisão 0017)', () => {
       ),
     )
     abrirApp(`/artista/${RADIOHEAD}/biografia`)
+    await screen.findByRole('tabpanel', { name: 'Biografia' })
 
     expect(
       await within(painel()).findByText(
@@ -810,6 +817,7 @@ describe('Biografia (decisão 0017)', () => {
 
   it('o índice "Nesta página" leva o foco ao título da seção (F6)', async () => {
     const usuario = abrirApp(`/artista/${RADIOHEAD}/biografia`)
+    await screen.findByRole('tabpanel', { name: 'Biografia' })
     await within(painel()).findByText(/^Radiohead é uma banda britânica/)
 
     const indice = within(painel()).getByRole('navigation', {
@@ -834,6 +842,7 @@ describe('Biografia (decisão 0017)', () => {
 
   it('Voltar ao topo, no fim do artigo, leva o foco de volta às abas (F6)', async () => {
     const usuario = abrirApp(`/artista/${RADIOHEAD}/biografia`)
+    await screen.findByRole('tabpanel', { name: 'Biografia' })
     await within(painel()).findByText(/^Radiohead é uma banda britânica/)
 
     await usuario.click(

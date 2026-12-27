@@ -6,14 +6,16 @@ import { ambienteDoModo } from './ambiente.ts'
 import {
   configuracaoDoAmbiente,
   criarServicoDeConta,
+  temSessaoGuardada,
 } from './conta/supabase.ts'
 import {
   acompanharEnderecoAntigo,
   trocarEnderecoAntigo,
 } from './enderecoAntigo.ts'
 import { registrarApp } from './pwa/registrar.ts'
-import { criarRoteador } from './rotas.tsx'
+import { adiantarTelas, criarRoteador } from './rotas.tsx'
 import { configuracaoDoSpotify, recolherRetorno } from './spotify/sessao.ts'
+import { adiantarApresentacao } from './telas/apresentacao/porDemanda.ts'
 import { acompanharTema } from './tema.ts'
 
 acompanharTema()
@@ -28,6 +30,12 @@ recolherRetorno(spotify, ambiente)
 // A conta é obrigatória onde há servidor configurado (Fase 8, decisão 0037).
 const configuracao = configuracaoDoAmbiente()
 const conta = configuracao && criarServicoDeConta(ambiente, configuracao)
+if (
+  conta &&
+  location.pathname === ambiente.base &&
+  !temSessaoGuardada(ambiente)
+)
+  adiantarApresentacao()
 const roteador = criarRoteador(ambiente.base)
 acompanharEnderecoAntigo((rota) => roteador.navigate(rota, { replace: true }))
 registrarApp()
@@ -53,3 +61,5 @@ const fonteDosTitulos = document.fonts
   .catch(() => undefined)
 const limite = new Promise((resolver) => setTimeout(resolver, 800))
 void Promise.race([fonteDosTitulos, limite]).then(desenhar)
+// Depois da primeira tela e do que ela baixa, para não disputar a rede.
+window.addEventListener('load', () => setTimeout(adiantarTelas, 1500))

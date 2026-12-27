@@ -43,7 +43,7 @@ test('da busca ao próximo disco, e de volta pelo Início', async ({ page }) => 
 
   // O registro fica no navegador: recarregar não perde nada.
   await page.reload()
-  await expect(inicio.getByText('1994 · Disco 2 de 9')).toBeVisible()
+  await expect(inicio.getByText('1995 · Disco 2 de 9')).toBeVisible()
   expect(semResposta).toEqual([])
 })
 

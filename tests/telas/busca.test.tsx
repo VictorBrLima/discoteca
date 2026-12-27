@@ -453,7 +453,7 @@ describe('busca (F1-5)', () => {
     await usuario.type(campo, 'nirvana')
     await usuario.click(await screen.findByRole('option', { name: /Nirvana/ }))
 
-    expect(rotaAtual()).toBe(`/artista/${NIRVANA}`)
+    await waitFor(() => expect(rotaAtual()).toBe(`/artista/${NIRVANA}`))
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
 
@@ -464,7 +464,7 @@ describe('busca (F1-5)', () => {
     await usuario.type(campo, '÷')
     await usuario.click(await screen.findByRole('option', { name: /^÷,/ }))
 
-    expect(rotaAtual()).toBe(`/album/${DIVIDE}`)
+    await waitFor(() => expect(rotaAtual()).toBe(`/album/${DIVIDE}`))
   })
 
   it('Enter abre o primeiro resultado da aba ativa (15)', async () => {
@@ -473,7 +473,7 @@ describe('busca (F1-5)', () => {
     await screen.findByRole('option', { name: /Radiohead/ })
     await usuario.keyboard('{Enter}')
 
-    expect(rotaAtual()).toBe(`/artista/${RADIOHEAD}`)
+    await waitFor(() => expect(rotaAtual()).toBe(`/artista/${RADIOHEAD}`))
   })
 
   it('setas escolhem o resultado, Enter abre o escolhido e Esc fecha o menu', async () => {
