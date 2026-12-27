@@ -99,12 +99,14 @@ describe('progressoDaTrilha', () => {
 describe('textos', () => {
   it('nomeia as décadas', () => {
     expect(nomeDaDecada(1950)).toBe('Anos 50')
-    expect(nomeDaDecada(1900)).toBe('Anos 00')
+    expect(nomeDaDecada(1900)).toBe('Anos 1900')
     expect(nomeDaDecada(2000)).toBe('Anos 2000')
     expect(nomeDaDecada(2010)).toBe('Anos 2010')
   })
 
   it('resume a trilha', () => {
-    expect(resumoDaTrilha(trilha)).toBe('4 discos, dos anos 80 aos 2000')
+    expect(resumoDaTrilha(trilha)).toBe(
+      '4 discos, dos anos\u00a080 aos anos\u00a02000',
+    )
   })
 })

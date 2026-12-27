@@ -173,9 +173,15 @@ describe('página da trilha', () => {
     const usuario = abrir('/trilhas/mpb')
     await usuario.click(
       await screen.findByRole('button', {
-        name: `Tirar ${SEGUNDO.titulo} da trilha`,
+        name: `Mais opções de ${SEGUNDO.titulo}`,
       }),
     )
+    expect(
+      screen.getByRole('menuitem', {
+        name: `Aprofundar em ${SEGUNDO.artista}`,
+      }),
+    ).toHaveFocus()
+    await usuario.keyboard('{ArrowDown}{Enter}')
     const tirados = within(
       await screen.findByRole('region', { name: 'Tirados da trilha' }),
     )

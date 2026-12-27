@@ -206,7 +206,14 @@ export function MenuDeSituacao({
         }`}
       >
         <MarcaDaSituacao situacao={situacao} />
-        {naFaixa && !situacao ? 'Marcar situação' : nome}
+        {naFaixa && !situacao ? (
+          // Até 340px, só "Situação": os quatro botões cabem numa linha.
+          <span className="inline-block first-letter:uppercase">
+            <span className="max-[340px]:hidden">Marcar </span>situação
+          </span>
+        ) : (
+          nome
+        )}
         {/* Em telas muito estreitas, o lugar da seta é da nota. */}
         <IconeAbrir className="size-4 text-tinta-suave max-[380px]:hidden" />
       </button>

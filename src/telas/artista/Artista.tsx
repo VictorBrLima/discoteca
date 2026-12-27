@@ -5,6 +5,7 @@ import { ErroApi } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { LINK } from '../../componentes/estilos'
 import { Esqueleto } from '../../componentes/Esqueleto'
 import { FotoComoLP } from '../../componentes/FotoComoLP'
 import { IconeAbrir, IconeMais, IconeVisto } from '../../componentes/icones'
@@ -147,8 +148,38 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
               (aviso || <Biografia mbid={mbid} artista={lido} />)}
           </div>
         ))}
+        <CreditoDaFoto mbid={mbid} />
       </div>
     </>
+  )
+}
+
+function useFotoDoArtista(mbid: string) {
+  const { wikidata } = useFontesDaBusca()
+  return useQuery({
+    queryKey: ['foto-do-artista', mbid],
+    queryFn: ({ signal }) => wikidata.fotosDosArtistas([mbid], { signal }),
+    // Sem foto, o LP mostra as iniciais: a falha não vira aviso.
+    retry: false,
+  })
+}
+
+/** A licença das fotos pede o autor: o link leva à página que o diz. */
+function CreditoDaFoto({ mbid }: { mbid: string }) {
+  const arquivo = useFotoDoArtista(mbid).data?.dado.get(mbid)
+  if (!arquivo) return null
+  return (
+    <p className="mt-12 text-sm text-tinta-suave">
+      Foto do artista:{' '}
+      <a
+        href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(arquivo.replaceAll(' ', '_'))}`}
+        target="_blank"
+        rel="noreferrer"
+        className={`${LINK} py-[3px]`}
+      >
+        autor e licença no Wikimedia Commons
+      </a>
+    </p>
   )
 }
 
@@ -189,12 +220,7 @@ function CabecalhoDoArtista({
   aba,
 }: PropsDoCabecalho) {
   const { wikidata } = useFontesDaBusca()
-  const fotos = useQuery({
-    queryKey: ['foto-do-artista', mbid],
-    queryFn: ({ signal }) => wikidata.fotosDosArtistas([mbid], { signal }),
-    // Sem foto, o LP mostra as iniciais: a falha não vira aviso.
-    retry: false,
-  })
+  const fotos = useFotoDoArtista(mbid)
   const foto = fotos.data?.dado.get(mbid)
   // A do MusicBrainz vem em inglês; sem uma em português, a linha some.
   const lida = useQuery({

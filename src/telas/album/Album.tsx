@@ -350,7 +350,7 @@ function MarcasDoAlbum({
   const [parametros] = useSearchParams()
   const [compartilhando, setCompartilhando] = useState(false)
   return (
-    <div className="col-start-2 row-start-1 flex h-10 items-center gap-2 max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:row-start-auto">
+    <div className="col-start-2 row-start-1 flex min-h-10 flex-wrap items-center gap-2 max-[340px]:gap-1.5 max-[760px]:col-span-full max-[760px]:col-start-1 max-[760px]:row-start-auto">
       {doUsuario && (
         <>
           <button

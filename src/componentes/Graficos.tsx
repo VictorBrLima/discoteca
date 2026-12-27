@@ -4,6 +4,8 @@
 // "Ver como tabela": a dica enriquece, nunca é o único caminho.
 
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { LINK } from './estilos'
 
 export interface Dado {
   chave: string
@@ -14,6 +16,8 @@ export interface Dado {
   valor: number
   /** O texto do valor: "3 discos". */
   valorEmTexto: string
+  /** A página do item, com o link na tabela. */
+  para?: string
 }
 
 /** Colunas verticais: meses, anos, notas. */
@@ -94,7 +98,7 @@ export function Barras({ dados }: { dados: readonly Dado[] }) {
           key={d.chave}
           className="group relative grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-3 max-[480px]:grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)]"
         >
-          <span className="truncate text-sm font-semibold first-letter:uppercase">
+          <span className="text-sm leading-snug font-semibold break-words first-letter:uppercase">
             {d.rotulo}
           </span>
           <span className="flex min-w-0 items-center gap-2">
@@ -186,7 +190,15 @@ export function CartaoDoGrafico({
                   className="border-b border-linha last:border-0"
                 >
                   <th scope="row" className="py-1.5 text-left font-normal">
-                    {d.rotulo}
+                    <span className="inline-block first-letter:uppercase">
+                      {d.para ? (
+                        <Link to={d.para} className={`${LINK} py-[3px]`}>
+                          {d.rotulo}
+                        </Link>
+                      ) : (
+                        d.rotulo
+                      )}
+                    </span>
                   </th>
                   <td className="py-1.5 text-right tabular-nums">
                     {d.valor.toLocaleString('pt-BR')}

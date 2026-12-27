@@ -11,6 +11,7 @@ import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { IconeVisto } from '../../componentes/icones'
 import { LinhaDasDecadas } from '../../componentes/LinhaDasDecadas'
 import { idDaDecada, TITULO_DA_DECADA } from '../../componentes/tituloDaDecada'
+import { MenuDeAcoes } from '../../componentes/MenuDeAcoes'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
 import {
@@ -435,7 +436,7 @@ function DiscoNaTrilha({
         <h3 className="tipo-titulo break-words">
           <Link
             to={`/album/${disco.albumId}`}
-            className="underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+            className="py-0.5 underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
           >
             {disco.titulo}
           </Link>
@@ -443,7 +444,7 @@ function DiscoNaTrilha({
         <p className="mt-0.5">
           <Link
             to={`/artista/${disco.artistaId}`}
-            className="hover:text-destaque"
+            className="py-[3px] hover:text-destaque"
           >
             {disco.artista}
           </Link>
@@ -470,21 +471,16 @@ function DiscoNaTrilha({
               Registrar escuta
             </button>
           )}
-          <Link
-            to={`/artista/${disco.artistaId}/jornada`}
-            aria-label={`Aprofundar em ${disco.artista}`}
-            className={TERCIARIO}
-          >
-            Aprofundar
-          </Link>
-          <button
-            type="button"
-            onClick={aoTirar}
-            aria-label={`Tirar ${disco.titulo} da trilha`}
-            className={`${TERCIARIO} text-tinta-suave hover:text-tinta`}
-          >
-            Tirar da trilha
-          </button>
+          <MenuDeAcoes
+            titulo={disco.titulo}
+            acoes={[
+              {
+                nome: `Aprofundar em ${disco.artista}`,
+                para: `/artista/${disco.artistaId}/jornada`,
+              },
+              { nome: 'Tirar da trilha', escolher: aoTirar },
+            ]}
+          />
         </div>
       </div>
     </li>

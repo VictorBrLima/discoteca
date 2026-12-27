@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { Barras, CartaoDoGrafico, type Dado } from '../../componentes/Graficos'
 import { LINK } from '../../componentes/estilos'
 import type { Escuta } from '../../dados/banco'
+import { generoPeloNome } from '../../dados/explorar'
 import { nomeDoGenero } from '../../dominio/generos'
 import {
   contar,
@@ -14,6 +15,7 @@ import {
   discosOuvidos,
   generosFavoritos,
 } from '../../dominio/perfil'
+import { nomeDaDecada } from '../../dominio/trilhas'
 import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
 import { useDuracoes } from './useDuracoes'
 
@@ -22,7 +24,7 @@ import { useDuracoes } from './useDuracoes'
 export function Decadas({ escutas }: { escutas: Escuta[] }) {
   const dados: Dado[] = decadas(escutas).map(({ decada, discos }) => ({
     chave: String(decada),
-    rotulo: decada === null ? 'Sem data' : `Anos ${decada}`,
+    rotulo: decada === null ? 'Sem data' : nomeDaDecada(decada),
     valor: discos,
     valorEmTexto: contar(discos, 'disco', 'discos'),
   }))
@@ -39,6 +41,11 @@ export function Decadas({ escutas }: { escutas: Escuta[] }) {
   )
 }
 
+function enderecoDoGenero(nome: string): string | undefined {
+  const genero = generoPeloNome(nome)
+  return genero && `/genero/${genero.id}`
+}
+
 export function Generos({ escutas }: { escutas: Escuta[] }) {
   const artistas = artistasMaisOuvidos(escutas)
   // A mesma consulta da página do artista e do Perfil.
@@ -46,6 +53,7 @@ export function Generos({ escutas }: { escutas: Escuta[] }) {
   const dados: Dado[] = generosFavoritos(artistas, generos).map((g) => ({
     chave: g.nome,
     rotulo: nomeDoGenero(g.nome),
+    para: enderecoDoGenero(g.nome),
     valor: Math.round(g.peso * 10) / 10,
     valorEmTexto: `peso ${g.peso.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`,
   }))

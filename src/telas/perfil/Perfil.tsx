@@ -322,11 +322,26 @@ function FotoDoArtista({ nome, foto }: { nome: string; foto?: string }) {
 function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
   // A mesma consulta da página do artista: o que já foi aberto vem do cache.
   const { generos, lidos } = useGenerosDosArtistas(artistas)
-  const favoritos = generosFavoritos(artistas, generos)
+  // Só os primeiros: o gráfico inteiro é de Seus números (decisão 0075).
+  const favoritos = generosFavoritos(artistas, generos, 3)
   const faltam = lidos < artistas.length
 
   return (
-    <Secao id="generos-titulo" titulo="Gêneros favoritos">
+    <Secao
+      id="generos-titulo"
+      titulo="Gêneros favoritos"
+      acao={
+        favoritos.length > 0 && (
+          <Link
+            to="/numeros?ano=todos"
+            aria-label="Ver todos os gêneros em Seus números"
+            className={LINK}
+          >
+            Ver todos
+          </Link>
+        )
+      }
+    >
       <p
         role="status"
         aria-live={faltam ? 'off' : 'polite'}
@@ -339,23 +354,21 @@ function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
             : 'Pelos gêneros dos artistas que você mais ouve, do MusicBrainz.'}
       </p>
       {favoritos.length > 0 && (
-        <ol className="flex flex-col gap-3">
-          {favoritos.map((g) => (
+        <ol className="flex flex-col gap-2">
+          {favoritos.map((g, i) => (
             <li
               key={g.nome}
-              className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-center gap-4 max-[480px]:grid-cols-[minmax(0,1fr)] max-[480px]:gap-1.5"
+              className="flex items-baseline gap-3 font-semibold"
             >
-              <span className="font-semibold break-words first-letter:uppercase">
-                <NomeDoGenero nome={g.nome} />
-                <span className="sr-only">
-                  : {Math.round(g.relativo * 100)}% do primeiro
-                </span>
-              </span>
               <span
                 aria-hidden="true"
-                className="block h-3 rounded-[2px] bg-destaque"
-                style={{ width: `${Math.max(4, g.relativo * 100)}%` }}
-              />
+                className="w-4 flex-none text-tinta-suave tabular-nums"
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0 break-words first-letter:uppercase">
+                <NomeDoGenero nome={g.nome} />
+              </span>
             </li>
           ))}
         </ol>

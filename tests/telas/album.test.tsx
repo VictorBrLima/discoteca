@@ -1590,9 +1590,12 @@ describe('Crítica no álbum (histórias 52 a 60, decisão 0027)', () => {
         name: 'Ler a crítica de Album of the Year',
       }),
     ).toHaveAttribute('href', 'https://www.albumoftheyear.org/album/362')
-    const paraLer = (await screen.findByText('Para ler')).nextElementSibling!
-    expect(paraLer).toHaveTextContent('Pitchfork')
-    expect(paraLer).not.toHaveTextContent('AllMusic')
+    // As fontes chegam aos poucos, e a lista muda até a última.
+    await waitFor(() => {
+      const paraLer = screen.getByText('Para ler').nextElementSibling
+      expect(paraLer).toHaveTextContent('Pitchfork')
+      expect(paraLer).not.toHaveTextContent('AllMusic')
+    })
   })
 
   it('a reescuta não troca de aba', async () => {

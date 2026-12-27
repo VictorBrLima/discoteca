@@ -25,7 +25,7 @@ import { nomeDoGenero } from '../../dominio/generos'
 import { nomeDoMes } from '../../dominio/datas'
 import { contar } from '../../dominio/numeros'
 import { retratoDoDisco } from '../../dominio/registro'
-import { nomeDaDecada, type Trilha } from '../../dominio/trilhas'
+import { decadaNaFrase, nomeDaDecada, type Trilha } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Discos } from '../biblioteca/Discos'
 import { CartaoDaTrilha } from '../trilhas/CartaoDaTrilha'
@@ -116,7 +116,7 @@ export function PaginaDaDecada() {
       key={ano}
       arquivo={`decada-${ano}`}
       titulo={nomeDaDecada(decada)}
-      deQue={`dos anos ${nomeDaDecada(decada).replace('Anos ', '')}`}
+      deQue={`dos ${decadaNaFrase(decada)}`}
     >
       {(discos) => (
         <>

@@ -1,0 +1,121 @@
+// As ações de menor peso de uma linha (decisão 0075): um botão "···" que abre
+// um menu, no padrão do WAI-ARIA, como o da situação. Cada opção leva a uma
+// tela (`para`) ou faz algo (`escolher`).
+
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { Link } from 'react-router'
+import { IconeReticencias } from './icones'
+import { usePainelFlutuante } from './posicaoFlutuante'
+
+export type Acao = { nome: string } & (
+  { para: string } | { escolher: () => void }
+)
+
+const OPCAO =
+  'flex min-h-11 w-full items-center px-3 py-1.5 text-left text-sm font-semibold no-underline hover:bg-superficie-elevada focus:bg-superficie-elevada focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-destaque'
+
+export function MenuDeAcoes({
+  titulo,
+  acoes,
+}: {
+  /** De quem são as ações, para o nome acessível. */
+  titulo: string
+  acoes: readonly Acao[]
+}) {
+  const painel = usePainelFlutuante()
+  const id = useId()
+  const itens = useRef<(HTMLElement | null)[]>([])
+  const nome = `Mais opções de ${titulo}`
+
+  const { aberto } = painel
+  useEffect(() => {
+    if (aberto) itens.current[0]?.focus()
+  }, [aberto])
+
+  function teclarNoMenu(evento: KeyboardEvent) {
+    const atual = itens.current.indexOf(document.activeElement as never)
+    const ultimo = acoes.length - 1
+    const destino: Record<string, number> = {
+      ArrowDown: atual === ultimo ? 0 : atual + 1,
+      ArrowUp: atual <= 0 ? ultimo : atual - 1,
+      Home: 0,
+      End: ultimo,
+    }
+    if (evento.key in destino) {
+      evento.preventDefault()
+      itens.current[destino[evento.key]]?.focus()
+    } else if (evento.key === ' ') {
+      // O link não responde ao espaço, que um item de menu ativa.
+      evento.preventDefault()
+      itens.current[atual]?.click()
+    } else if (evento.key === 'Escape') {
+      evento.preventDefault()
+      painel.fechar()
+    } else if (evento.key === 'Tab') {
+      painel.fechar()
+    }
+  }
+
+  return (
+    <div ref={painel.embrulho} onBlur={painel.sairDoFoco} className="flex">
+      <button
+        ref={painel.botao}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={aberto}
+        aria-controls={aberto ? id : undefined}
+        aria-label={nome}
+        title="Mais opções"
+        onClick={painel.alternar}
+        onKeyDown={(evento) => {
+          if (evento.key !== 'ArrowDown' || aberto) return
+          evento.preventDefault()
+          painel.alternar()
+        }}
+        className={`inline-flex size-11 items-center justify-center rounded-md transition-colors hover:bg-superficie-elevada hover:text-tinta ${aberto ? 'bg-superficie-elevada text-tinta' : 'text-tinta-suave'}`}
+      >
+        <IconeReticencias />
+      </button>
+      {aberto && (
+        <div
+          ref={painel.painel}
+          id={id}
+          role="menu"
+          aria-label={nome}
+          style={painel.posicao}
+          onKeyDown={teclarNoMenu}
+          className="z-55 max-w-72 min-w-52 rounded-md border border-linha bg-superficie py-1 shadow-menu"
+        >
+          {acoes.map((acao, i) => {
+            const comum = {
+              ref: (el: HTMLElement | null) => {
+                itens.current[i] = el
+              },
+              role: 'menuitem',
+              tabIndex: -1,
+              className: OPCAO,
+            }
+            return 'para' in acao ? (
+              <Link key={acao.nome} to={acao.para} {...comum}>
+                {acao.nome}
+              </Link>
+            ) : (
+              <button
+                key={acao.nome}
+                type="button"
+                {...comum}
+                onClick={() => {
+                  // Antes da ação, que pode levar o foco a outro lugar.
+                  painel.fechar()
+                  acao.escolher()
+                }}
+              >
+                {acao.nome}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

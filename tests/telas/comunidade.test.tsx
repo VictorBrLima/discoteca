@@ -156,7 +156,10 @@ describe('Comunidade (Fase 9)', () => {
     )
     // A marca fica enquanto a pessoa lê; a contagem da aba, não.
     await screen.findByRole('tab', { name: 'Avisos' })
-    expect(screen.getByRole('link', { name: 'Explorar' })).toBeInTheDocument()
+    // A barra lê a marca por conta própria, e pode mudar logo depois da aba.
+    expect(
+      await screen.findByRole('link', { name: 'Explorar' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('Novo')).toBeInTheDocument()
   })
 
