@@ -40,7 +40,8 @@ export function Biografia({ mbid, artista }: Props) {
   else if (consulta.data === null)
     conteudo = (
       <p className="text-tinta-suave">
-        A Wikipedia não tem um artigo sobre {artista?.name ?? 'este artista'}.
+        A Discoteca ainda não tem uma biografia de{' '}
+        {artista?.name ?? 'este artista'}.
       </p>
     )
   else

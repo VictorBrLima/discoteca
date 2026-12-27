@@ -51,7 +51,7 @@ Os dados ficam presos ao navegador em que foram registrados. O celular e o compu
 - **Sair:** antes, uma rodada; depois dela, nenhuma outra grava no navegador. Se ela falhar, a Discoteca pergunta, porque sair apaga a cópia deste navegador e o que não subiu se perde. Sair vale só para este navegador.
 - **Apagar a conta:** com confirmação. No PRD, apaga tudo e a conta. No QA (e no Dev), apaga só os dados daquele ambiente, e a conta continua. Se o pedido falhar, a sincronização continua ligada.
 - **Ambientes:** Dev, QA e PRD usam o mesmo projeto do Supabase e a mesma conta, com os dados separados pela coluna `ambiente`. Cada ambiente guarda a própria sessão no navegador.
-- **Boas-vindas:** depois da primeira rodada da sessão, se a conta ainda não as viu. Abrir já conta como visto (`configuracoes.boasVindas`), e a marca sincroniza: o outro aparelho não as mostra de novo.
+- **Boas-vindas:** depois da primeira rodada da sessão, se a conta ainda não as viu. Abrir já conta como visto (`configuracoes.boasVindas`), e a marca sincroniza: o outro aparelho não as mostra de novo. Se a pessoa criou a conta para fazer algo, a tela conclui o que ela tocou, e as boas-vindas ficam para a próxima visita ([0070](decisoes/0070-concluir-depois-do-login-e-textos-da-discoteca.md)).
 
 ## Telas
 

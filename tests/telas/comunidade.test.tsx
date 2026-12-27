@@ -358,7 +358,7 @@ describe('Quem vê o que publico (decisão 0065)', () => {
       screen.getByRole('button', { name: /^Quem você segue/ }),
     )
     expect(
-      await screen.findByText(/^O servidor ainda não sabe mostrar/),
+      await screen.findByText(/^A Discoteca ainda não consegue mostrar/),
     ).toBeInTheDocument()
     expect(comunidade.minhas).toEqual([])
   })

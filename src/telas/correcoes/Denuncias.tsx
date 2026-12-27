@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { BOTAO_FANTASMA, BOTAO_SECUNDARIO } from '../../componentes/estilos'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { TextoDaResenha } from '../../componentes/TextoDaResenha'
 import { Vazio } from '../../componentes/Vazio'
 import type { MotivoDaDenuncia, Publicacao } from '../../conta/comunidade'
@@ -12,7 +13,6 @@ import type { ComentarioDenunciado } from '../../conta/conversa'
 import type { PublicacaoDenunciada } from '../../conta/correcoes'
 import { useDenuncias } from '../../conta/useCorrecoes'
 import { useComentariosDenunciados } from '../comunidade/useConversa'
-import { NaoCarregou } from './NaoCarregou'
 import { PedirMotivo } from './PedirMotivo'
 import { useFazer, useFazerNaConversa } from './useFazer'
 
@@ -26,9 +26,13 @@ const nomeDa = (p: Publicacao) =>
   p.tipo === 'resenha' ? `resenha de ${p.retrato.titulo}` : `lista ${p.nome}`
 
 export function Denuncias() {
-  const { data: publicacoes, isError } = useDenuncias()
+  const consulta = useDenuncias()
+  const { data: publicacoes, isError } = consulta
   const comentarios = useComentariosDenunciados()
-  if (isError || comentarios.isError) return <NaoCarregou />
+  if (isError || comentarios.isError)
+    return (
+      <NaoCarregou oQue="as denúncias" consultas={[consulta, comentarios]} />
+    )
   if (!publicacoes || !comentarios.data)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
   if (publicacoes.length === 0 && comentarios.data.length === 0)

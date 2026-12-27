@@ -28,16 +28,19 @@ interface Props {
 /** Sem conta, pede a conta antes de a pessoa escrever a resenha. */
 export function RegistrarEscuta(props: Props) {
   return useVisitante() ? (
-    <PedirConta aoFechar={props.aoFechar} />
+    <PedirConta retrato={props.aberto.retrato} aoFechar={props.aoFechar} />
   ) : (
     <DialogoLigado {...props} />
   )
 }
 
-function PedirConta({ aoFechar }: Pick<Props, 'aoFechar'>) {
+function PedirConta({
+  retrato,
+  aoFechar,
+}: Pick<Props, 'aoFechar'> & { retrato: RetratoDeAlbum }) {
   const exigirConta = useExigirConta()
   useEffect(() => {
-    exigirConta('registrar sua escuta')
+    exigirConta('registrar sua escuta', { tipo: 'escuta', retrato })
     aoFechar()
     // Só ao abrir: o aoFechar muda a cada render de quem o passa.
     // eslint-disable-next-line react-hooks/exhaustive-deps

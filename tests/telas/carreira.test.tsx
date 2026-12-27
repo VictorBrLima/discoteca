@@ -206,7 +206,7 @@ describe('aba Carreira (F4-1)', () => {
     abrir()
     expect(
       await screen.findByText(
-        'O Wikidata não tem prêmios registrados para este artista.',
+        'A Discoteca não tem prêmios registrados para este artista.',
       ),
     ).toBeInTheDocument()
   })

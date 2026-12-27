@@ -128,7 +128,7 @@ export function Faixas({
         />
       ) : exibida === null || (discos && todas.length === 0) ? (
         <p className="text-tinta-suave">
-          O MusicBrainz não tem as faixas desta edição.
+          A Discoteca não tem as faixas desta edição.
         </p>
       ) : discos && guardadas && colecoes && anotacoes ? (
         <ListaDeFaixas

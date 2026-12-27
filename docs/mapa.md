@@ -24,12 +24,13 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Explorar, gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067 |
 | Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035 |
 | App instalável, avisos | `telas/AppEAvisos.tsx` | `pwa/`, `sw.ts` | fase-7; 0036 |
-| Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060 |
+| Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060, 0070 |
 | Comunidade | `telas/comunidade/`, `telas/album/{ComunidadeDoDisco,ConversaDoDisco}.tsx` | `conta/{comunidade,conversa}.ts`, `supabase/` | fase-9; 0038, 0065, 0068 |
 | Correções | `telas/correcoes/` | `conta/correcoes.ts`, `dominio/correcoes.ts` | [correcoes.md](correcoes.md); 0063 |
 | Spotify conectado | `telas/SpotifyNasConfiguracoes.tsx` | `spotify/`, `dados/spotify.ts`, `dominio/curtidas.ts` | fase-10, [spotify.md](spotify.md); 0039, 0042 |
 | Trazer notas de outros sites | `telas/importar/` | `dominio/{importacao,csv}.ts`, `dados/trazerNotas.ts` | 0066 |
 | Compartilhar, endereços, prévia | `telas/album/CompartilharDisco.tsx` | `dominio/cartaz.ts`, `enderecos.ts`, `scripts/previa/` | 0061 (substitui a 0002), 0062 |
+| Privacidade, Regras, De onde vêm os dados | `telas/sobre/` | `api/erros.ts` (as mensagens de falha) | 0070 |
 | Backup | `telas/ImportarBackup.tsx` | `dados/{backup,validarBackup}.ts` | fase-1 "Diário e backup"; 0030 |
 | Fontes externas e cache | | `api/` | fase-1 "Camadas"; 0004, 0014, 0022 |
 | Visual | `index.css`, `componentes/` | `tema.ts` | [DESIGN.md](../DESIGN.md), a seção do componente |

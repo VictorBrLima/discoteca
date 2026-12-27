@@ -4,6 +4,7 @@
 
 import { useRef, useState } from 'react'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { textoDaMedia } from '../../dominio/registro'
@@ -25,16 +26,15 @@ export function ComunidadeDoDisco({ disco }: { disco: RetratoDeAlbum }) {
 }
 
 function ResenhasDoDisco({ albumId }: { albumId: string }) {
-  const { data, isPending, isError } = useDoDisco(albumId)
+  const consulta = useDoDisco(albumId)
+  const { data, isPending, isError } = consulta
   const [todas, setTodas] = useState(false)
   const caixa = useRef<HTMLDivElement>(null)
   if (isPending)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
   if (isError)
     return (
-      <p className="text-tinta-suave">
-        Não deu para carregar a comunidade. Confira a conexão e tente de novo.
-      </p>
+      <NaoCarregou oQue="as resenhas" consultas={[consulta]} className="" />
     )
   const { numeros, resenhas } = data
   return (

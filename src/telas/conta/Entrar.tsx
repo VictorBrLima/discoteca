@@ -35,7 +35,7 @@ function mensagemDo(erro: unknown): string {
     case 'sem-rede':
       return 'Sem internet. Para entrar, a Discoteca precisa de conexão.'
     case 'servidor':
-      return 'O servidor da Discoteca não respondeu. Tente de novo em alguns instantes.'
+      return 'A Discoteca não respondeu. Tente de novo em alguns instantes.'
     default:
       return 'Não deu para entrar. Tente de novo.'
   }
@@ -310,8 +310,8 @@ export function DialogoDeEntrar({
         {para ? `Crie a conta para ${para}` : 'Entrar ou criar a conta'}
       </h2>
       <p className="mt-2 text-tinta-suave">
-        É grátis, e quem já tem conta entra do mesmo jeito. Depois, você volta
-        para esta página.
+        É grátis, e quem já tem conta entra do mesmo jeito. Depois, você{' '}
+        {para ? 'continua de onde parou' : 'volta para esta página'}.
       </p>
       <div className="mt-6">
         <FormularioDeEntrar servico={servico} loginFalhou={loginFalhou} />

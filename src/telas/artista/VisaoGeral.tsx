@@ -110,7 +110,7 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
       ) : estudio.length === 0 ? (
         <div className="max-w-[60ch]">
           <p>
-            O MusicBrainz não lista discos de estúdio
+            A Discoteca não tem discos de estúdio
             {nome ? ` de ${nome}` : ''}.
           </p>
           <Link

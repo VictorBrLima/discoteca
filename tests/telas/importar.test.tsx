@@ -192,7 +192,7 @@ describe('Trazer as suas notas (decisão 0066)', () => {
     await escolher(usuario, linha('Radiohead', 'Kid A', 2000, 8))
 
     const aviso = await screen.findByText(
-      'O MusicBrainz não respondeu sobre 1 disco.',
+      'A Discoteca não conseguiu procurar 1 disco.',
     )
     await usuario.click(
       within(aviso.parentElement!).getByRole('button', {

@@ -345,8 +345,8 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     | Tipo | Mensagem |
     | --- | --- |
     | `sem-rede` | “Sem internet. Mostrando o que já estava salvo.” |
-    | `fora` | “<fonte> não respondeu. Tente de novo em alguns minutos.” |
-    | `limite` | “Muitas consultas seguidas. Aguarde alguns segundos.” |
+    | `fora` | “A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.” ([0070](decisoes/0070-concluir-depois-do-login-e-textos-da-discoteca.md)) |
+    | `limite` | “Muitos pedidos seguidos. Aguarde alguns segundos.” |
 
     Sem nada em cache, `sem-rede` não promete o que estava salvo: “Sem internet.” e, abaixo, “Este conteúdo ainda não foi salvo neste aparelho.”
 

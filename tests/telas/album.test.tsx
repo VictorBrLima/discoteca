@@ -13,6 +13,7 @@ import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import { guardarIntencao, type Intencao } from '../../src/conta/intencao'
 import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
@@ -185,7 +186,7 @@ describe('página do álbum', () => {
     abrirApp(`/album/${OK_COMPUTER}`)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
+      'A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.',
     )
   })
 
@@ -1312,7 +1313,7 @@ describe('faixas (histórias 33, 38 e 39)', () => {
       'Original (MiniDisc, 1997) · sem link',
     )
     expect(
-      await screen.findByText('O MusicBrainz não tem as faixas desta edição.'),
+      await screen.findByText('A Discoteca não tem as faixas desta edição.'),
     ).toBeInTheDocument()
   })
 })
@@ -1736,7 +1737,7 @@ describe('Na época e o estudo (histórias 55, 56 e 61 a 63, decisão 0028)', ()
     expect(bloco).not.toHaveTextContent('Formação')
     expect(within(bloco).queryByRole('link')).not.toBeInTheDocument()
     expect(
-      screen.getByText('A Wikipedia ainda não tem um artigo sobre este disco.'),
+      screen.getByText('A Discoteca ainda não tem um estudo deste disco.'),
     ).toBeInTheDocument()
   })
 
@@ -2002,6 +2003,50 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
       screen.getByRole('link', { name: 'Voltar para OK Computer' }),
     )
     await waitFor(() => expect(soltar).toHaveBeenCalled())
+  })
+})
+
+describe('Concluir depois do login (decisão 0070)', () => {
+  const voltarDoLogin = (intencao: Intencao) => {
+    irPara(`/album/${OK_COMPUTER}`)
+    guardarIntencao(ambienteDoModo('production'), intencao)
+    return abrirApp(`/album/${OK_COMPUTER}`, contaFalsa(ANA).servico)
+  }
+  beforeEach(async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+  })
+
+  it('a nota tocada fica guardada, com o Desfazer', async () => {
+    const usuario = voltarDoLogin({
+      tipo: 'nota',
+      albumId: OK_COMPUTER,
+      nota: 4.5,
+    })
+    expect(
+      await screen.findByText('Sua nota de OK Computer: 4,5.'),
+    ).toBeInTheDocument()
+    expect((await banco.biblioteca.get(OK_COMPUTER))?.nota).toBe(4.5)
+    await usuario.click(screen.getByRole('button', { name: 'Desfazer' }))
+    await waitFor(async () =>
+      expect((await banco.biblioteca.get(OK_COMPUTER))?.nota).toBeUndefined(),
+    )
+  })
+
+  it('o ♥ de quem já o tinha na conta continua', async () => {
+    await registro.alternarFavorito(RETRATO)
+    voltarDoLogin({ tipo: 'favorito', retrato: RETRATO })
+    expect(
+      await screen.findByText('OK Computer já está nos seus favoritos.'),
+    ).toBeInTheDocument()
+    expect((await banco.biblioteca.get(OK_COMPUTER))?.favorito).toBe(true)
+  })
+
+  it('quem já tinha ouvido registra uma reescuta', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-12-01' })
+    voltarDoLogin({ tipo: 'escuta', retrato: RETRATO })
+    expect(
+      await screen.findByRole('dialog', { name: /^Registrar reescuta/ }),
+    ).toBeInTheDocument()
   })
 })
 
@@ -2574,13 +2619,13 @@ describe('Ficha e onde ouvir no Álbum (decisão 0064)', () => {
     abrirApp(`/album/${OK_COMPUTER}`)
     expect(
       await within(await ficha()).findByText(
-        'O MusicBrainz não tem a ficha deste disco.',
+        'A Discoteca não tem a ficha deste disco.',
       ),
     ).toBeInTheDocument()
     expect(screen.queryByText('Outros lugares para ouvir')).toBeNull()
   })
 
-  it('sem resposta, a ficha não diz que o MusicBrainz não tem', async () => {
+  it('sem resposta, a ficha não diz que a Discoteca não tem', async () => {
     servidor.use(
       http.get('https://musicbrainz.org/ws/2/release', () =>
         HttpResponse.json({}, { status: 400 }),
@@ -2592,7 +2637,7 @@ describe('Ficha e onde ouvir no Álbum (decisão 0064)', () => {
     abrirApp(`/album/${OK_COMPUTER}`)
     expect(
       await within(await ficha()).findByText(
-        'Não deu para buscar a ficha agora.',
+        'A Discoteca não conseguiu buscar a ficha agora.',
       ),
     ).toBeInTheDocument()
   })

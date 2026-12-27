@@ -223,10 +223,10 @@ export function Busca({
 
   function textoDoStatus(): string {
     if (buscandoRemotos) {
-      if (!demorando) return 'Buscando no MusicBrainz…'
+      if (!demorando) return 'Buscando…'
       return resultados.length > 0
         ? 'Está demorando. Os resultados locais continuam aqui.'
-        : 'Está demorando. A busca no MusicBrainz continua.'
+        : 'Está demorando. A busca continua.'
     }
     const n = resultados.length
     return `${n} ${n === 1 ? 'resultado' : 'resultados'}`

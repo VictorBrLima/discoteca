@@ -121,7 +121,9 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
       name: 'Gêneros favoritos',
     })
     expect(
-      await within(generos).findByText(/Pelos gêneros que o MusicBrainz dá/),
+      await within(generos).findByText(
+        /Pelos gêneros dos artistas que você mais ouve/,
+      ),
     ).toBeInTheDocument()
     expect(within(generos).getAllByRole('listitem').length).toBeGreaterThan(0)
   })

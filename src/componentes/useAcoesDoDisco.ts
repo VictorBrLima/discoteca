@@ -1,6 +1,7 @@
 import type { RetratoDeAlbum, SituacaoGuardada } from '../dados/banco'
+import { useAoEntrar } from '../conta/useAoEntrar'
 import { useExigirConta } from '../conta/useVisitante'
-import { useRegistro } from '../dados/contextoBanco'
+import { useBanco, useRegistro } from '../dados/contextoBanco'
 import { useAvisar } from './avisos'
 
 /**
@@ -8,16 +9,24 @@ import { useAvisar } from './avisos'
  * Discografia e a página do Álbum fazem o mesmo (decisão 0019).
  */
 export function useAcoesDoDisco() {
+  const banco = useBanco()
   const registro = useRegistro()
   const avisar = useAvisar()
   const exigirConta = useExigirConta()
 
-  return {
+  const acoes = {
     async guardarSituacao(
       retrato: RetratoDeAlbum,
       situacao: SituacaoGuardada | undefined,
     ) {
-      if (exigirConta('guardar a situação do disco')) return
+      if (
+        exigirConta('guardar a situação do disco', {
+          tipo: 'situacao',
+          retrato,
+          situacao,
+        })
+      )
+        return
       try {
         await registro.definirSituacao(retrato, situacao)
       } catch {
@@ -26,7 +35,8 @@ export function useAcoesDoDisco() {
     },
 
     async favoritar(retrato: RetratoDeAlbum) {
-      if (exigirConta('guardar seus favoritos')) return
+      if (exigirConta('guardar seus favoritos', { tipo: 'favorito', retrato }))
+        return
       try {
         const { favorito, desfazer } = await registro.alternarFavorito(retrato)
         avisar({
@@ -41,4 +51,21 @@ export function useAcoesDoDisco() {
       }
     },
   }
+
+  useAoEntrar('situacao', ({ retrato, situacao }) => {
+    void acoes.guardarSituacao(retrato, situacao)
+  })
+  useAoEntrar('favorito', ({ retrato }) => {
+    // Alternar tiraria o ♥ de quem já o tinha na conta.
+    void banco.biblioteca
+      .get(retrato.albumId)
+      .catch(() => undefined)
+      .then((item) =>
+        item?.favorito
+          ? avisar({ texto: `${retrato.titulo} já está nos seus favoritos.` })
+          : acoes.favoritar(retrato),
+      )
+  })
+
+  return acoes
 }

@@ -123,7 +123,7 @@ function EscolherDisco({
       ? buscandoRemotos
         ? 'Buscando…'
         : erroRemoto
-          ? 'A busca não respondeu agora. Tente de novo.'
+          ? 'A Discoteca não conseguiu buscar agora. Tente de novo.'
           : 'Nenhum disco com esse nome.'
       : undefined
 

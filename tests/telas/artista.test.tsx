@@ -249,7 +249,7 @@ describe('cabeçalho do artista (F1-6)', () => {
     abrirApp(`/artista/${RADIOHEAD}`)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
+      'A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.',
     )
     // O nome guardado e a saída (decisão 0053).
     expect(
@@ -517,7 +517,7 @@ describe('Visão geral (decisão 0017)', () => {
 
     expect(
       await within(painel()).findByText(
-        'O MusicBrainz não lista discos de estúdio de Beyoncé.',
+        'A Discoteca não tem discos de estúdio de Beyoncé.',
       ),
     ).toBeInTheDocument()
     await usuario.click(
@@ -538,7 +538,7 @@ describe('Visão geral (decisão 0017)', () => {
     abrirApp(`/artista/${RADIOHEAD}`)
 
     expect(await within(painel()).findByRole('alert')).toHaveTextContent(
-      'MusicBrainz não respondeu.',
+      'A Discoteca não conseguiu acessar',
     )
     expect(await titulo()).toBeInTheDocument()
   })
@@ -671,7 +671,7 @@ describe('Discografia (histórias 21 a 25)', () => {
 
     expect(
       await screen.findByText(
-        'O MusicBrainz não lista discos oficiais de Beyoncé.',
+        'A Discoteca não tem discos oficiais de Beyoncé.',
       ),
     ).toBeInTheDocument()
     expect(
@@ -701,7 +701,7 @@ describe('Discografia (histórias 21 a 25)', () => {
 
     expect(
       await screen.findByText(
-        'O MusicBrainz lista 700 lançamentos oficiais; a Discoteca lê só 600, e algum disco pode ficar de fora.',
+        'São 700 lançamentos oficiais; a Discoteca mostra só 600, e algum disco pode ficar de fora.',
       ),
     ).toBeInTheDocument()
   })
@@ -803,7 +803,7 @@ describe('Biografia (decisão 0017)', () => {
 
     expect(
       await within(painel()).findByText(
-        'A Wikipedia não tem um artigo sobre Radiohead.',
+        'A Discoteca ainda não tem uma biografia de Radiohead.',
       ),
     ).toBeInTheDocument()
   })

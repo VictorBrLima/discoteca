@@ -140,7 +140,7 @@ export function FichaDoArtista({ artista }: { artista: ArtistaMB }) {
           </dl>
         ) : (
           <p className="text-tinta-suave">
-            O MusicBrainz ainda não tem dados deste artista.
+            A Discoteca ainda não tem dados deste artista.
           </p>
         )}
       </section>

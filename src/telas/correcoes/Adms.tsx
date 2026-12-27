@@ -6,20 +6,21 @@ import { Link } from 'react-router'
 import { Confirmar } from '../../componentes/Confirmar'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { BOTAO_FANTASMA, BOTAO_SECUNDARIO } from '../../componentes/estilos'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import type { PessoaDasCorrecoes } from '../../conta/correcoes'
 import { usePessoasDasCorrecoes } from '../../conta/useCorrecoes'
 import { formatarData } from '../../dominio/datas'
 import { contar } from '../../dominio/numeros'
 import { hojeLocal } from '../../dominio/registro'
 import { Avatar } from '../comunidade/Avatar'
-import { NaoCarregou } from './NaoCarregou'
 import { useFazer } from './useFazer'
 
 export function Adms() {
-  const { data, isError } = usePessoasDasCorrecoes()
+  const consulta = usePessoasDasCorrecoes()
+  const { data, isError } = consulta
   const { fazer, ocupado } = useFazer()
   const [retirando, setRetirando] = useState<PessoaDasCorrecoes>()
-  if (isError) return <NaoCarregou />
+  if (isError) return <NaoCarregou oQue="os adms" consultas={[consulta]} />
   if (!data) return <EscolhendoODisco texto="Carregando…" className="py-8" />
   const pedidos = data.filter((p) => p.pedido)
   const adms = data.filter((p) => !p.pedido)

@@ -1,5 +1,6 @@
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -77,6 +78,15 @@ describe('Início sem conta (decisão 0069)', () => {
         '/artista/a74b1b7f-71a5-4011-9441-d0b5e4122711',
       ),
     )
+  })
+
+  it('sem a capa da abertura, ficam as iniciais, e não o ícone de imagem quebrada (F1)', async () => {
+    await abrir()
+    const disco = document.querySelector('.toca .lp')!
+    expect(disco.querySelectorAll('image')).toHaveLength(2)
+    fireEvent.error(disco.querySelector('image')!)
+    expect(disco.querySelectorAll('image')).toHaveLength(0)
+    expect(disco.querySelector('.estojo text')).toHaveTextContent('M')
   })
 
   it('Esc fecha a busca e devolve o foco a quem a abriu', async () => {

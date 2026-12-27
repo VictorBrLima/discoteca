@@ -56,6 +56,7 @@ export function ComunidadeNaConta() {
           { para: '/correcoes', nome: 'Suas correções' },
           { para: '/regras', nome: 'Regras da comunidade' },
           { para: '/privacidade', nome: 'Privacidade' },
+          { para: '/fontes', nome: 'De onde vêm os dados' },
         ].map(({ para, nome }) => (
           <Link
             key={para}

@@ -7,6 +7,7 @@ import { useEffect, useId, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Abas } from '../../componentes/Abas'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { BOTAO_SECUNDARIO, CAMPO } from '../../componentes/estilos'
 import { Vazio } from '../../componentes/Vazio'
 import { useTituloDaPagina } from '../../tituloDaPagina'
@@ -119,9 +120,7 @@ function Timeline() {
       {feed.isPending ? (
         <EscolhendoODisco texto="Carregando…" className="py-8" />
       ) : feed.isError ? (
-        <p className="mt-4 text-tinta-suave">
-          Não deu para carregar a comunidade. Confira a conexão e volte aqui.
-        </p>
+        <NaoCarregou oQue="a comunidade" consultas={[feed]} />
       ) : publicacoes.length === 0 ? (
         <div className="mt-4">
           <Vazio

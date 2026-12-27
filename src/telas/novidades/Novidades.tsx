@@ -307,7 +307,7 @@ function EmAlta() {
   let conteudo: ReactNode
   let fonte: string
   if (recorte === 'mundo') {
-    fonte = 'Os álbuns mais ouvidos da semana no ListenBrainz.'
+    fonte = 'Os álbuns mais ouvidos da semana.'
     const albuns = mundo.data?.dado.albuns
     conteudo = mundo.isError ? (
       <Estado>Não deu para ver o que está em alta agora.</Estado>
@@ -329,7 +329,7 @@ function EmAlta() {
       />
     )
   } else {
-    fonte = `Os álbuns mais tocados na Apple Music ${no ?? 'em cada país'}${
+    fonte = `Os álbuns mais tocados ${no ?? 'em cada país'}${
       paises.data ? `. ${textoDaAtualizacao(paises.data.geradoEm)}.` : '.'
     }`
     conteudo = paises.isError ? (
@@ -440,10 +440,10 @@ function ListaDoRecorte({
   const vazio = porVir
     ? recorte === 'seus'
       ? 'Nenhum álbum anunciado dos seus artistas por enquanto.'
-      : `Nenhum álbum anunciado ${no} no MusicBrainz por enquanto.`
+      : `Nenhum álbum anunciado ${no} por enquanto.`
     : recorte === 'seus'
       ? 'Nenhum álbum novo dos seus artistas por enquanto.'
-      : `Nenhum álbum novo ${no} no MusicBrainz.`
+      : `Nenhum álbum novo ${no} por enquanto.`
   return (
     <Secao titulo={titulo} texto={texto(recorte, no)}>
       <Recortes
@@ -458,7 +458,7 @@ function ListaDoRecorte({
           álbuns dos seus artistas aqui.
         </Estado>
       ) : consulta.isError ? (
-        <Estado>Não deu para buscar no MusicBrainz agora.</Estado>
+        <Estado>A Discoteca não conseguiu buscar os álbuns agora.</Estado>
       ) : !consulta.data ? (
         <EsqueletoDoCarrossel />
       ) : consulta.data.length === 0 ? (
@@ -488,7 +488,7 @@ function Lancamentos({
       texto={(recorte, no) =>
         recorte === 'seus'
           ? 'Álbuns dos últimos quatro meses de quem você segue, ouviu ou acompanha numa jornada.'
-          : `Álbuns lançados ${no} no último mês, pelo MusicBrainz.`
+          : `Álbuns lançados ${no} no último mês.`
       }
       artistas={artistas}
       desde={(recorte) =>
@@ -516,7 +516,7 @@ function PorVir({
       texto={(recorte, no) =>
         recorte === 'seus'
           ? 'Álbuns com data marcada dos seus artistas, o mais próximo primeiro.'
-          : `Álbuns com data marcada ${no}, pelo MusicBrainz.`
+          : `Álbuns com data marcada ${no}.`
       }
       artistas={artistas}
       desde={() => somarDias(hoje, 1)}

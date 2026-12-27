@@ -193,7 +193,8 @@ export function Configuracoes() {
         <p className="mt-4">
           Um arquivo JSON com tudo o que você registrou: escutas, notas,
           resenhas, situações, ♥, listas, jornadas e os artistas que quer ouvir.
-          O cache das consultas não entra.
+          As capas e os dados dos discos não entram: a Discoteca os busca de
+          novo.
         </p>
         {estado && (
           <p className="mt-2 text-tinta-suave">

@@ -2,6 +2,7 @@
 // arquivo, esperar a Discoteca achar os discos, conferir e só então gravar.
 
 import { useEffect, useRef, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import {
   BOTAO_PRIMARIO,
@@ -139,8 +140,12 @@ function EscolherArquivo({
       )}
       <p className="mt-3 text-sm text-tinta-suave">
         O arquivo é lido no seu navegador e não é enviado. Só o título, o
-        artista e o ano de cada disco vão ao MusicBrainz, para achar o disco
-        certo.
+        artista e o ano de cada disco saem dele, para achar o disco certo, como
+        explica a{' '}
+        <Link to="/privacidade" className={LINK}>
+          Privacidade
+        </Link>
+        .
       </p>
 
       <h2 className="mt-12 tipo-headline max-[760px]:mt-10">Rate Your Music</h2>
@@ -209,9 +214,8 @@ function Procurando({
             {contar(total, 'disco', 'discos')}
           </p>
           <p className="mt-4">
-            O MusicBrainz responde um pedido por segundo: num arquivo grande,
-            leva alguns minutos. Dá para usar o app enquanto isso, só não o
-            feche.
+            A Discoteca procura um disco por segundo: num arquivo grande, leva
+            alguns minutos. Dá para usar o app enquanto isso, só não o feche.
           </p>
         </>
       )}

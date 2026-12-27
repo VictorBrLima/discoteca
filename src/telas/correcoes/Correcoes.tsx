@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router'
 import { Abas } from '../../componentes/Abas'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { BOTAO_FANTASMA, LINK } from '../../componentes/estilos'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { Vazio } from '../../componentes/Vazio'
 import { Voltar } from '../../componentes/Voltar'
 import {
@@ -24,7 +25,6 @@ import { Denuncias } from './Denuncias'
 import { Fila } from './Fila'
 import { useQuantasDenuncias } from '../comunidade/useConversa'
 import { LinhaDaCorrecao } from './LinhaDaCorrecao'
-import { NaoCarregou } from './NaoCarregou'
 import { useFazer } from './useFazer'
 
 type Aba = 'suas' | 'fila' | 'adms' | 'denuncias'
@@ -33,7 +33,8 @@ export function Correcoes() {
   useTituloDaPagina('Correções')
   const conta = useConta()
   const { aba } = useParams()
-  const { data: eu, isError } = useEuNasCorrecoes()
+  const consulta = useEuNasCorrecoes()
+  const { data: eu, isError } = consulta
   const denuncias = useQuantasDenuncias(eu)
 
   const abas: { id: Aba; nome: string }[] = [
@@ -79,7 +80,11 @@ export function Correcoes() {
           />
         </div>
       ) : isError ? (
-        <NaoCarregou />
+        <NaoCarregou
+          oQue="as correções"
+          consultas={[consulta]}
+          className="mt-6"
+        />
       ) : !eu ? (
         <EscolhendoODisco texto="Carregando…" className="py-8" />
       ) : (
@@ -123,7 +128,8 @@ export function Correcoes() {
 const comNumero = (nome: string, n: number) => (n > 0 ? `${nome} (${n})` : nome)
 
 function AsSuas({ eu }: { eu: EuNasCorrecoes }) {
-  const { data, isError } = useMinhasCorrecoes()
+  const consulta = useMinhasCorrecoes()
+  const { data, isError } = consulta
   const { fazer, ocupado } = useFazer()
   const marcar = useMarcarRespostasVistas()
   // Abrir a lista marca as respostas mostradas como vistas.
@@ -136,7 +142,8 @@ function AsSuas({ eu }: { eu: EuNasCorrecoes }) {
   }, [maisNova, marcar])
 
   let lista: ReactNode
-  if (isError) lista = <NaoCarregou />
+  if (isError)
+    lista = <NaoCarregou oQue="as suas sugestões" consultas={[consulta]} />
   else if (!data)
     lista = <EscolhendoODisco texto="Carregando…" className="py-8" />
   else if (data.length === 0)

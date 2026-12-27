@@ -12,6 +12,8 @@ import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import { guardarIntencao } from '../../src/conta/intencao'
+import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario, type ModoDaJornada } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { discosDaDiscografia } from '../../src/dominio/discografia'
@@ -28,6 +30,7 @@ import edicoesSurferRosa from '../fixtures/musicbrainz/edicoes-surfer-rosa.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
 import { irPara } from '../endereco'
+import { ANA, contaFalsa } from './contaFalsa'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const PABLO_HONEY = 'cd76f76b-ff15-3784-a71d-4da3078a6851'
@@ -96,7 +99,7 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrir(aba = '') {
+function abrir(aba = '', conta?: ServicoDeConta) {
   irPara(`/artista/${RADIOHEAD}${aba}`)
   const cliente = criarCliente({
     cache,
@@ -108,6 +111,7 @@ function abrir(aba = '') {
       ambiente={ambienteDoModo('production')}
       roteador={criarRoteador()}
       banco={banco}
+      conta={conta}
       busca={{
         indice: criarIndice({
           cliente,
@@ -483,6 +487,26 @@ describe('trocar de modo e parar (história 27, decisão 0021)', () => {
     expect(screen.queryByText(/^Modo Completo/)).not.toBeInTheDocument()
   })
 
+  it('quem entrou para começar e já tinha a jornada pode pará-la (decisão 0070)', async () => {
+    await comecar()
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    irPara(`/artista/${RADIOHEAD}/jornada`)
+    guardarIntencao(ambienteDoModo('production'), {
+      tipo: 'jornada',
+      modo: 'completo',
+    })
+    const usuario = abrir('/jornada', contaFalsa(ANA).servico)
+    const parar = await screen.findByRole('button', { name: 'Parar jornada' })
+    // Recolhida: a sincronização terminou.
+    await waitFor(() =>
+      expect(localStorage.getItem('discoteca-prd-intencao')).toBeNull(),
+    )
+    await usuario.click(parar)
+    await screen.findByRole('button', { name: 'Começar jornada' })
+    await screen.findByText(/^Jornada de Radiohead parada/)
+    expect(await banco.jornadas.count()).toBe(0)
+  })
+
   it('Parar jornada tira o progresso; Desfazer devolve', async () => {
     await comecar()
     await ouvir(PABLO_HONEY)
@@ -780,7 +804,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     abrir()
     expect(
       await within(await coluna()).findByText(
-        'O MusicBrainz não tem o link deste disco no Spotify.',
+        'A Discoteca não tem o link deste disco no Spotify.',
       ),
     ).toBeInTheDocument()
     expect(
