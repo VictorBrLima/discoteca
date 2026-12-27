@@ -9,6 +9,8 @@ import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { IconeVisto } from '../../componentes/icones'
+import { LinhaDasDecadas } from '../../componentes/LinhaDasDecadas'
+import { idDaDecada, TITULO_DA_DECADA } from '../../componentes/tituloDaDecada'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
 import {
@@ -38,8 +40,6 @@ const PRIMARIO =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover'
 const TERCIARIO =
   'inline-flex min-h-11 items-center rounded-md px-3 font-semibold no-underline transition-colors hover:bg-superficie-elevada'
-
-const idDaDecada = (decada: number) => `trilha-decada-${decada}`
 
 export function Trilha() {
   const { id = '' } = useParams()
@@ -158,7 +158,7 @@ function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
                   <h2
                     id={idDaDecada(d.decada)}
                     tabIndex={-1}
-                    className="tipo-headline outline-none"
+                    className={TITULO_DA_DECADA}
                   >
                     {nomeDaDecada(d.decada)}
                   </h2>
@@ -337,55 +337,20 @@ function CabecalhoDaTrilha({
             </div>
           </div>
         )}
-        {lida && <LinhaDasDecadas lida={lida} trilhaCompleta={completa} />}
+        {lida && (
+          <LinhaDasDecadas
+            rotulo="Décadas da trilha"
+            decadas={lida.progresso.decadas.map((d) => ({
+              decada: d.decada,
+              resumo: `${d.ouvidos} de ${d.discos.length}`,
+              completa: d.ouvidos === d.discos.length,
+            }))}
+            contornoForte={completa}
+            className="col-span-full mt-2"
+          />
+        )}
       </div>
     </section>
-  )
-}
-
-/** As décadas em linha: cada uma leva ao seu trecho da trilha. */
-function LinhaDasDecadas({
-  lida,
-  trilhaCompleta,
-}: {
-  lida: TrilhaLida
-  trilhaCompleta: boolean
-}) {
-  function ir(decada: number) {
-    const titulo = document.getElementById(idDaDecada(decada))
-    titulo?.scrollIntoView({ block: 'start' })
-    titulo?.focus({ preventScroll: true })
-  }
-  return (
-    <nav aria-label="Décadas da trilha" className="col-span-full mt-2">
-      <ol className="-mx-1 flex gap-2 overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {lida.progresso.decadas.map((d) => {
-          const completa = d.ouvidos === d.discos.length
-          return (
-            <li key={d.decada} className="flex-none">
-              <button
-                type="button"
-                onClick={() => ir(d.decada)}
-                className={`flex min-h-11 flex-col items-start rounded-md border px-3 py-1.5 text-left transition-colors ${
-                  // Na mostarda, o contorno a 45% ficaria abaixo de 3:1.
-                  trilhaCompleta
-                    ? 'border-contorno hover:border-tinta'
-                    : 'border-contorno/45 hover:border-contorno'
-                }`}
-              >
-                <span className="flex items-center gap-1.5 font-semibold">
-                  {completa && <IconeVisto className="size-4" />}
-                  {nomeDaDecada(d.decada)}
-                </span>
-                <span className="text-xs tabular-nums">
-                  {d.ouvidos} de {d.discos.length}
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-    </nav>
   )
 }
 

@@ -138,6 +138,10 @@ describe('Comunidade (Fase 9)', () => {
       },
     ]
     const usuario = comConta('/comunidade')
+    // De qualquer tela, o número está na barra, em Explorar (decisão 0074).
+    expect(
+      await screen.findByRole('link', { name: 'Explorar, 1 aviso novo' }),
+    ).toHaveAttribute('href', '/explorar')
     await usuario.click(await screen.findByRole('tab', { name: 'Avisos (1)' }))
     expect(
       await screen.findByRole('link', {
@@ -152,6 +156,7 @@ describe('Comunidade (Fase 9)', () => {
     )
     // A marca fica enquanto a pessoa lê; a contagem da aba, não.
     await screen.findByRole('tab', { name: 'Avisos' })
+    expect(screen.getByRole('link', { name: 'Explorar' })).toBeInTheDocument()
     expect(screen.getByText('Novo')).toBeInTheDocument()
   })
 

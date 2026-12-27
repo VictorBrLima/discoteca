@@ -20,10 +20,12 @@ import { useAmbiente } from '../contextoAmbiente'
 import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
 import { usePushAoAbrir } from '../pwa/usePushAoAbrir'
 import { useSpotifyAoAbrir } from '../dados/useSpotifyAoAbrir'
+import { contar } from '../dominio/numeros'
 import { PARA_COMECAR_O_DIARIO } from '../telas/apresentacao/irPara'
 import { TopoDaApresentacao } from '../telas/apresentacao/porDemanda'
 import { prenderNoEscuro } from '../tema'
 import { Chegando } from '../telas/NaoAbriu'
+import { useAvisosNovos } from '../telas/comunidade/useComunidade'
 import { useDepoisDoLogin } from '../telas/conta/useDepoisDoLogin'
 import { AvisoDeArmazenamento } from './AvisoDeArmazenamento'
 import { Busca } from './busca/Busca'
@@ -167,15 +169,16 @@ export function Layout() {
                     className="min-[760px]:max-[1000px]:hidden"
                   />
                   {/* As trilhas, as Novidades e a Comunidade (decisão 0058). */}
-                  <LinkDoTopo
-                    para="/explorar"
-                    nome="Explorar"
-                    ativo={(visitante
-                      ? /^\/(explorar|genero|decada)(\/|$)/
-                      : /^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/
-                    ).test(pathname)}
-                    icone={<IconeExplorar />}
-                  />
+                  {visitante ? (
+                    <LinkDoTopo
+                      para="/explorar"
+                      nome="Explorar"
+                      ativo={/^\/(explorar|genero|decada)(\/|$)/.test(pathname)}
+                      icone={<IconeExplorar />}
+                    />
+                  ) : (
+                    <ExplorarComAvisos pathname={pathname} />
+                  )}
                   {visitante ? (
                     <>
                       <LinkDoTopo
@@ -313,6 +316,21 @@ function AtalhoDoTopo({
   )
 }
 
+/** A Comunidade fica em Explorar: o número dos avisos novos vai com ele. */
+function ExplorarComAvisos({ pathname }: { pathname: string }) {
+  return (
+    <LinkDoTopo
+      para="/explorar"
+      nome="Explorar"
+      ativo={/^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/.test(
+        pathname,
+      )}
+      icone={<IconeExplorar />}
+      novos={useAvisosNovos()}
+    />
+  )
+}
+
 /** Uma tela principal: no topo, o nome; na barra do celular, ícone e nome. */
 function LinkDoTopo({
   para,
@@ -320,6 +338,7 @@ function LinkDoTopo({
   curto = nome,
   ativo,
   icone,
+  novos = 0,
   className = '',
 }: {
   para: string
@@ -328,12 +347,18 @@ function LinkDoTopo({
   curto?: string
   ativo: boolean
   icone: ReactNode
+  /** Quantos avisos novos esperam lá dentro. */
+  novos?: number
   className?: string
 }) {
   return (
     <Link
       to={para}
-      aria-label={nome}
+      aria-label={
+        novos > 0
+          ? `${nome}, ${contar(novos, 'aviso novo', 'avisos novos')}`
+          : nome
+      }
       aria-current={ativo ? 'page' : undefined}
       className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:min-w-0 max-[760px]:flex-col max-[760px]:gap-1 min-[760px]:px-3 ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque max-[760px]:after:top-0 max-[760px]:after:bottom-auto' : 'text-tinta-suave'} ${className}`}
     >
@@ -342,6 +367,12 @@ function LinkDoTopo({
       <span className="min-[1000px]:hidden max-[760px]:text-xs max-[760px]:leading-none">
         {curto}
       </span>
+      {novos > 0 && (
+        // No celular, no canto do ícone; no topo, depois do nome.
+        <span className="min-w-5 rounded-full bg-primario px-1.5 text-center text-xs leading-5 font-semibold text-primario-tinta tabular-nums max-[760px]:absolute max-[760px]:top-1 max-[760px]:left-[calc(50%+6px)] max-[760px]:min-w-[18px] max-[760px]:px-1 max-[760px]:leading-[18px] min-[760px]:ml-1.5">
+          {novos > 9 ? '9+' : novos}
+        </span>
+      )}
     </Link>
   )
 }

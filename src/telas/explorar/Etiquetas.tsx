@@ -18,9 +18,17 @@ export function Etiquetas({
   )
 }
 
-export function Etiqueta({ para, nome }: { para: string; nome: string }) {
+export function Etiqueta({
+  para,
+  nome,
+  className,
+}: {
+  para: string
+  nome: string
+  className?: string
+}) {
   return (
-    <li>
+    <li className={className}>
       <Link
         to={para}
         className="inline-flex min-h-11 items-center rounded-md border border-contorno/60 px-3.5 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie"
@@ -31,11 +39,21 @@ export function Etiqueta({ para, nome }: { para: string; nome: string }) {
   )
 }
 
-export function EtiquetaDoGenero({ id }: { id: string }) {
+export function EtiquetaDoGenero({
+  id,
+  className,
+}: {
+  id: string
+  className?: string
+}) {
   const genero = generoPeloId(id)
   return (
     genero && (
-      <Etiqueta para={`/genero/${id}`} nome={nomeDoGenero(genero.nome)} />
+      <Etiqueta
+        para={`/genero/${id}`}
+        nome={nomeDoGenero(genero.nome)}
+        className={className}
+      />
     )
   )
 }

@@ -125,6 +125,18 @@ describe('Explorar (decisão 0067)', () => {
     ).toHaveAttribute('href', '/decada/1970')
   })
 
+  it('as trilhas vêm antes dos gêneros (decisão 0074)', async () => {
+    abrir('/explorar')
+    const trilhas = await screen.findByRole('region', {
+      name: 'Trilhas de gênero',
+    })
+    const generos = screen.getByRole('region', { name: 'Gêneros' })
+    expect(
+      trilhas.compareDocumentPosition(generos) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('neste dia traz os discos da data, com há quantos anos', async () => {
     const ano = Number(HOJE.slice(0, 4))
     paginas[`dia-${HOJE.slice(5, 7)}`] = [
@@ -183,6 +195,24 @@ describe('página do gênero', () => {
         screen.getByRole('region', { name: 'Gêneros próximos' }),
       ).getByRole('link', { name: 'pop' }),
     ).toHaveAttribute('href', '/genero/pop')
+  })
+
+  it('a linha das décadas leva ao trecho, com o foco no título', async () => {
+    paginas['genero-rock'] = [
+      disco('1', '1969-09-26'),
+      disco('2', '1973-03-01'),
+      disco('3', '1975'),
+    ]
+    const usuario = abrir('/genero/rock')
+    const linha = within(
+      await screen.findByRole('navigation', { name: 'Décadas do gênero' }),
+    )
+    expect(linha.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Anos 601 disco',
+      'Anos 702 discos',
+    ])
+    await usuario.click(linha.getByRole('button', { name: /^Anos 70/ }))
+    expect(screen.getByRole('heading', { name: 'Anos 70' })).toHaveFocus()
   })
 
   it('sem resposta, avisa e tenta de novo', async () => {

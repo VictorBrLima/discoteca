@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Capa } from '../componentes/Capa'
+import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from '../componentes/estilos'
 import { IconeMais } from '../componentes/icones'
 import {
   RegistrarEscuta,
@@ -18,12 +19,19 @@ const RESULTADOS = 8
  * O botão do topo da coluna do Início (F1-16, decisão 0032). No celular ele
  * fica no alto da coluna principal: as duas posições abrem o mesmo diálogo.
  */
-export function BotaoRegistrarUmaEscuta({ aoTocar }: { aoTocar: () => void }) {
+export function BotaoRegistrarUmaEscuta({
+  aoTocar,
+  primario,
+}: {
+  aoTocar: () => void
+  /** Falso com o Ouvir no Spotify das jornadas à vista: um amarelo por tela. */
+  primario: boolean
+}) {
   return (
     <button
       type="button"
       onClick={aoTocar}
-      className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-primario px-[18px] tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover"
+      className={`${primario ? BOTAO_PRIMARIO : BOTAO_SECUNDARIO} min-h-12 w-full justify-center`}
     >
       <IconeMais className="size-5" />
       Registrar escuta
