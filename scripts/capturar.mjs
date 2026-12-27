@@ -6,6 +6,8 @@
 //   --larguras 390,1280      as larguras das capturas (o padrão)
 //   --temas escuro           escuro, claro ou os dois: claro,escuro
 //   --inteira                a página inteira, e não só a primeira tela
+//   --visitante              como quem não tem conta (o Início é outro)
+//   --movimento              sem pedir menos movimento
 //   --clicar "Críticas"      toca antes no botão, aba ou link com esse nome
 //   --pasta scripts/saida/capturas
 // Saída: uma linha por captura, com o arquivo e o que passou da largura.
@@ -27,6 +29,8 @@ const { values: opcoes, positionals } = parseArgs({
     larguras: { type: 'string', default: '390,1280' },
     temas: { type: 'string', default: 'escuro' },
     inteira: { type: 'boolean', default: false },
+    visitante: { type: 'boolean', default: false },
+    movimento: { type: 'boolean', default: false },
     clicar: { type: 'string' },
     pasta: { type: 'string', default: 'scripts/saida/capturas' },
   },
@@ -52,6 +56,11 @@ for (const nome of [
   'SPOTIFY_CLIENT_ID',
 ])
   process.env[`VITE_${nome}`] = ''
+// Um servidor que não existe basta: sem sessão guardada, ninguém está dentro.
+if (opcoes.visitante) {
+  process.env.VITE_SUPABASE_URL = 'http://localhost:9'
+  process.env.VITE_SUPABASE_CHAVE = 'captura'
+}
 
 mkdirSync(opcoes.pasta, { recursive: true })
 const servidor = await createServer({
@@ -77,7 +86,7 @@ async function capturar(base, endereco, tema, largura) {
     viewport: { width: largura, height: largura < 700 ? 844 : 900 },
     colorScheme: tema === 'claro' ? 'light' : 'dark',
     locale: 'pt-BR',
-    reducedMotion: 'reduce',
+    reducedMotion: opcoes.movimento ? 'no-preference' : 'reduce',
   })
   try {
     const page = await contexto.newPage()

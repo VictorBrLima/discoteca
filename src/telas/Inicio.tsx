@@ -11,6 +11,8 @@ import { useJornadas } from '../dados/consultasDaJornada'
 import { useSeguidos } from '../dados/consultasDosSeguidos'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
+import { Apresentacao } from './apresentacao/Apresentacao'
+import { PARA_COMECAR_O_DIARIO } from './apresentacao/irPara'
 import { BuscarUmArtista } from './BuscarUmArtista'
 import {
   ContinueSuaJornada,
@@ -75,6 +77,13 @@ export function Inicio() {
     document.getElementById('inicio-titulo')?.focus()
   }, [lendo])
 
+  // Sem conta, a página que conta o que é a Discoteca (decisão 0069).
+  if (visitante)
+    return (
+      <Apresentacao
+        aoCriarConta={() => visitante.pedirConta(PARA_COMECAR_O_DIARIO)}
+      />
+    )
   if (lendo)
     return (
       <h1
@@ -100,18 +109,6 @@ export function Inicio() {
   const lembrete = lembrar && <LembreteDeBackup />
   // Sem nada registrado, o ritual explicado; na Fase 8, a última página das
   // boas-vindas depois do cadastro (decisão 0032).
-  // Sem conta, a mesma apresentação (decisão 0060).
-  if (visitante)
-    return (
-      <DiscoPorDisco>
-        <div className="mt-12">
-          <TrilhasNoInicio />
-        </div>
-        <p className="mt-10 text-tinta-suave">
-          O que está em alta e o que acabou de sair: <LinkDasNovidades />
-        </p>
-      </DiscoPorDisco>
-    )
   if (escutas.length === 0 && jornadas.length === 0)
     return (
       <>

@@ -92,7 +92,8 @@ export function EstrelasInterativas({
   aoMudar: (nota: Nota | undefined) => void
   /** id do texto que dá nome ao slider ("Sua nota", "Nota desta escuta"). */
   rotuladoPor: string
-  tamanho?: 18 | 36
+  /** 48 é o da página inicial sem conta. */
+  tamanho?: 18 | 36 | 48
 }) {
   // A prévia segue o mouse; o valor só muda no toque.
   const [previa, setPrevia] = useState<Nota | undefined>()

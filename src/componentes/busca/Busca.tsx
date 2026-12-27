@@ -5,6 +5,7 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react'
 import { useNavigate } from 'react-router'
 import { useRegistro } from '../../dados/contextoBanco'
@@ -19,6 +20,10 @@ import { useBusca } from './useBusca'
 
 /** O id do campo, para o Início levar o foco até ele (botão Buscar um artista). */
 export const ID_DO_CAMPO_DA_BUSCA = 'campo-da-busca'
+
+/** O menu embaixo do campo, com os resultados ou as sugestões. */
+const MENU =
+  'absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[1100px]:left-0 max-[1100px]:right-auto max-[760px]:right-0 max-[760px]:w-auto'
 
 const ABAS: Array<{ aba: Aba; rotulo: string; vazio: string }> = [
   {
@@ -71,7 +76,18 @@ function retratoDe(resultado: ResultadoDaBusca): RetratoDaBusca {
  * um combobox com o menu de resultados embaixo, em abas. Setas escolhem,
  * Enter abre o escolhido (ou o primeiro) e Esc fecha.
  */
-export function Busca() {
+export function Busca({
+  sugestoes,
+  aoMudar,
+  aoLado,
+}: {
+  /** O que aparece antes da primeira letra, no lugar das abas vazias. */
+  sugestoes?: readonly ResultadoDaBusca[]
+  /** O menu de resultados abriu ou fechou. */
+  aoMudar?: (aberta: boolean) => void
+  /** Um botão ao lado do campo; o foco nele não fecha o menu. */
+  aoLado?: ReactNode
+} = {}) {
   const navegar = useNavigate()
   const registro = useRegistro()
   const id = useId()
@@ -114,9 +130,23 @@ export function Busca() {
     return () => document.removeEventListener('keydown', teclar)
   }, [])
 
+  const avisar = useRef(aoMudar)
+  useEffect(() => {
+    avisar.current = aoMudar
+  })
+  const estavaAberto = useRef(aberto)
+  useEffect(() => {
+    if (estavaAberto.current === aberto) return
+    estavaAberto.current = aberto
+    avisar.current?.(aberto)
+  }, [aberto])
+
   const idDaLinha = (i: number) => `${id}-linha-${i}`
   const temTexto = texto.trim() !== ''
   const mostrarLista = aberto && temTexto
+  const sugerindo = aberto && !temTexto && sugestoes !== undefined
+  /** As linhas à vista, na ordem das setas. */
+  const linhas = sugerindo ? sugestoes : resultados
 
   function abrir(resultado: ResultadoDaBusca | undefined) {
     if (!resultado) return
@@ -144,18 +174,19 @@ export function Busca() {
       case 'ArrowUp': {
         evento.preventDefault()
         setAberto(true)
-        if (resultados.length === 0) return
+        if (linhas.length === 0) return
         const passo = evento.key === 'ArrowDown' ? 1 : -1
         setAtiva((i) => {
-          if (i < 0) return passo > 0 ? 0 : resultados.length - 1
-          return (i + passo + resultados.length) % resultados.length
+          if (i < 0) return passo > 0 ? 0 : linhas.length - 1
+          return (i + passo + linhas.length) % linhas.length
         })
         return
       }
       case 'Enter':
-        if (!mostrarLista) return
+        // Uma sugestão só abre se foi escolhida.
+        if (!mostrarLista && !(sugerindo && ativa >= 0)) return
         evento.preventDefault()
-        abrir(resultados[ativa >= 0 ? ativa : 0])
+        abrir(linhas[ativa >= 0 ? ativa : 0])
         return
       case 'Escape':
         if (!aberto) return
@@ -204,161 +235,230 @@ export function Busca() {
   const abaAtual = ABAS.find((a) => a.aba === aba)!
 
   return (
-    <div ref={caixa} onBlur={aoSairDaCaixa} className="relative w-full">
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        focusable="false"
-        className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 fill-none stroke-tinta-suave"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      >
-        <circle cx="11" cy="11" r="6.5" />
-        <path d="m16 16 4 4" />
-      </svg>
-      <input
-        ref={campo}
-        id={ID_DO_CAMPO_DA_BUSCA}
-        type="search"
-        role="combobox"
-        aria-label="Buscar artistas, álbuns e músicas"
-        aria-expanded={mostrarLista}
-        aria-controls={idDaLista}
-        aria-autocomplete="list"
-        aria-activedescendant={
-          mostrarLista && ativa >= 0 ? idDaLinha(ativa) : undefined
-        }
-        aria-keyshortcuts="/"
-        placeholder="Buscar artistas, álbuns e músicas"
-        autoComplete="off"
-        spellCheck={false}
-        value={texto}
-        onChange={(evento) => {
-          setTexto(evento.target.value)
-          setAberto(true)
-          // Texto novo: nenhuma linha escolhida.
-          setAtiva(-1)
-        }}
-        onFocus={() => {
-          setUsada(true)
-          setAberto(true)
-        }}
-        onKeyDown={aoTeclarNoCampo}
-        className="peer h-10 w-full rounded-md border border-contorno bg-superficie pr-3.5 pl-10 text-tinta placeholder:text-tinta-suave focus:border-destaque [&::-webkit-search-cancel-button]:hidden"
-      />
+    <div ref={caixa} onBlur={aoSairDaCaixa} className="contents">
+      <div className="relative w-full">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+          className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 fill-none stroke-tinta-suave"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        >
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4 4" />
+        </svg>
+        <input
+          ref={campo}
+          id={ID_DO_CAMPO_DA_BUSCA}
+          type="search"
+          role="combobox"
+          aria-label="Buscar artistas, álbuns e músicas"
+          aria-expanded={mostrarLista || sugerindo}
+          aria-controls={idDaLista}
+          aria-autocomplete="list"
+          aria-activedescendant={
+            (mostrarLista || sugerindo) && ativa >= 0
+              ? idDaLinha(ativa)
+              : undefined
+          }
+          aria-keyshortcuts="/"
+          placeholder="Buscar artistas, álbuns e músicas"
+          autoComplete="off"
+          spellCheck={false}
+          value={texto}
+          onChange={(evento) => {
+            setTexto(evento.target.value)
+            setAberto(true)
+            // Texto novo: nenhuma linha escolhida.
+            setAtiva(-1)
+          }}
+          onFocus={() => {
+            setUsada(true)
+            setAberto(true)
+          }}
+          onKeyDown={aoTeclarNoCampo}
+          className="peer h-10 w-full rounded-md border border-contorno bg-superficie pr-3.5 pl-10 text-ellipsis text-tinta placeholder:text-tinta-suave focus:border-destaque [&::-webkit-search-cancel-button]:hidden"
+        />
 
-      {/* O atalho, só com o campo vazio e onde há teclado. */}
-      <kbd
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded-sm border border-contorno/60 px-1.5 font-sans text-xs leading-5 text-tinta-suave min-[1181px]:pointer-fine:peer-placeholder-shown:block peer-focus:hidden!"
-      >
-        /
-      </kbd>
+        {/* O atalho, só com o campo vazio e onde há teclado. */}
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded-sm border border-contorno/60 px-1.5 font-sans text-xs leading-5 text-tinta-suave min-[1181px]:pointer-fine:peer-placeholder-shown:block peer-focus:hidden!"
+        >
+          /
+        </kbd>
 
-      {aberto && (
-        <div className="absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[1100px]:left-0 max-[1100px]:right-auto max-[760px]:right-0 max-[760px]:w-auto">
-          <div
-            role="tablist"
-            aria-label="Tipo de resultado"
-            className="sticky top-0 z-10 flex gap-6 border-b border-linha bg-superficie px-4"
-          >
-            {ABAS.map((item, i) => (
-              <button
-                key={item.aba}
-                ref={(botao) => {
-                  abasRef.current[i] = botao
-                }}
-                type="button"
-                role="tab"
-                aria-selected={item.aba === aba}
-                aria-controls={idDaLista}
-                tabIndex={item.aba === aba ? 0 : -1}
-                onClick={() => trocarDeAba(item.aba)}
-                onKeyDown={aoTeclarNasAbas}
-                className={`-mb-px border-b-2 py-3 text-base font-semibold ${
-                  item.aba === aba
-                    ? 'border-destaque text-tinta'
-                    : 'border-transparent text-tinta-suave hover:text-tinta'
-                }`}
-              >
-                {item.rotulo}
-              </button>
-            ))}
+        {sugerindo && (
+          <div data-menu-da-busca className={`${MENU} p-2`}>
+            <Sugestoes
+              idDaLista={idDaLista}
+              idDaLinha={idDaLinha}
+              sugestoes={sugestoes}
+              ativa={ativa}
+              aoEscolher={abrir}
+            />
           </div>
+        )}
 
-          <div className="p-2">
-            {!temTexto && (
-              <p className="px-3 py-4 tipo-pequeno text-tinta-suave">
-                {abaAtual.vazio}
-              </p>
-            )}
-
-            {mostrarLista && (
-              <ul
-                id={idDaLista}
-                role="listbox"
-                aria-label={abaAtual.rotulo}
-                className="flex flex-col gap-0.5"
-              >
-                {resultados.map((resultado, i) => (
-                  <LinhaDeResultado
-                    key={resultado.mbid}
-                    id={idDaLinha(i)}
-                    resultado={resultado}
-                    ativa={i === ativa}
-                    aoEscolher={() => abrir(resultado)}
-                  />
-                ))}
-              </ul>
-            )}
-
-            {/* Um só status, sempre na página: o texto muda e o leitor de tela
-                o anuncia. Enquanto o MusicBrainz responde, fica visível. */}
-            <p
-              role="status"
-              className={
-                mostrarLista && buscandoRemotos
-                  ? 'px-3 pt-1 pb-2 tipo-pequeno text-tinta-suave'
-                  : 'sr-only'
-              }
+        {aberto && !sugerindo && (
+          <div data-menu-da-busca className={MENU}>
+            <div
+              role="tablist"
+              aria-label="Tipo de resultado"
+              className="sticky top-0 z-10 flex gap-6 border-b border-linha bg-superficie px-4"
             >
-              {mostrarLista ? textoDoStatus() : ''}
-            </p>
-
-            {mostrarLista && buscandoRemotos && <Esqueleto />}
-
-            {mostrarLista && erroRemoto && (
-              <p
-                role="status"
-                className="m-1 mt-2 flex items-center gap-3 rounded-md border border-erro px-3 py-2.5 tipo-pequeno"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  focusable="false"
-                  className="size-5 flex-none fill-none stroke-erro"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
+              {ABAS.map((item, i) => (
+                <button
+                  key={item.aba}
+                  ref={(botao) => {
+                    abasRef.current[i] = botao
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={item.aba === aba}
+                  aria-controls={idDaLista}
+                  tabIndex={item.aba === aba ? 0 : -1}
+                  onClick={() => trocarDeAba(item.aba)}
+                  onKeyDown={aoTeclarNasAbas}
+                  className={`-mb-px border-b-2 py-3 text-base font-semibold ${
+                    item.aba === aba
+                      ? 'border-destaque text-tinta'
+                      : 'border-transparent text-tinta-suave hover:text-tinta'
+                  }`}
                 >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7.5v5.5M12 16.5v.01" />
-                </svg>
-                {erroRemoto.message}
-              </p>
-            )}
+                  {item.rotulo}
+                </button>
+              ))}
+            </div>
 
-            {mostrarLista &&
-              !buscandoRemotos &&
-              !erroRemoto &&
-              resultados.length === 0 && (
+            <div className="p-2">
+              {!temTexto && (
                 <p className="px-3 py-4 tipo-pequeno text-tinta-suave">
-                  Nada encontrado para “{texto.trim()}”.
+                  {abaAtual.vazio}
                 </p>
               )}
+
+              {mostrarLista && (
+                <ul
+                  id={idDaLista}
+                  role="listbox"
+                  aria-label={abaAtual.rotulo}
+                  className="flex flex-col gap-0.5"
+                >
+                  {resultados.map((resultado, i) => (
+                    <LinhaDeResultado
+                      key={resultado.mbid}
+                      id={idDaLinha(i)}
+                      resultado={resultado}
+                      ativa={i === ativa}
+                      aoEscolher={() => abrir(resultado)}
+                    />
+                  ))}
+                </ul>
+              )}
+
+              {/* Um só status, sempre na página: o texto muda e o leitor de tela
+                o anuncia. Enquanto o MusicBrainz responde, fica visível. */}
+              <p
+                role="status"
+                className={
+                  mostrarLista && buscandoRemotos
+                    ? 'px-3 pt-1 pb-2 tipo-pequeno text-tinta-suave'
+                    : 'sr-only'
+                }
+              >
+                {mostrarLista ? textoDoStatus() : ''}
+              </p>
+
+              {mostrarLista && buscandoRemotos && <Esqueleto />}
+
+              {mostrarLista && erroRemoto && (
+                <p
+                  role="status"
+                  className="m-1 mt-2 flex items-center gap-3 rounded-md border border-erro px-3 py-2.5 tipo-pequeno"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                    className="size-5 flex-none fill-none stroke-erro"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7.5v5.5M12 16.5v.01" />
+                  </svg>
+                  {erroRemoto.message}
+                </p>
+              )}
+
+              {mostrarLista &&
+                !buscandoRemotos &&
+                !erroRemoto &&
+                resultados.length === 0 && (
+                  <p className="px-3 py-4 tipo-pequeno text-tinta-suave">
+                    Nada encontrado para “{texto.trim()}”.
+                  </p>
+                )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
+      {aoLado}
     </div>
+  )
+}
+
+/** Por onde começar, para quem abriu a busca sem saber o quê. */
+function Sugestoes({
+  idDaLista,
+  idDaLinha,
+  sugestoes,
+  ativa,
+  aoEscolher,
+}: {
+  idDaLista: string
+  idDaLinha: (i: number) => string
+  sugestoes: readonly ResultadoDaBusca[]
+  ativa: number
+  aoEscolher: (resultado: ResultadoDaBusca) => void
+}) {
+  return (
+    <>
+      <p className="px-3 pt-2 tipo-titulo">Por qual artista você começa?</p>
+      <p className="px-3 pt-0.5 pb-1.5 text-[15px] text-tinta-suave">
+        Grátis. A conta só é pedida na hora de guardar.
+      </p>
+      <div id={idDaLista} role="listbox" aria-label="Sugestões">
+        {ABAS.filter(({ aba }) => sugestoes.some((s) => s.aba === aba)).map(
+          ({ aba, rotulo }) => (
+            <div key={aba} role="group" aria-label={rotulo}>
+              <p
+                aria-hidden="true"
+                className="px-3 pt-2 pb-1 tipo-rotulo text-tinta-suave"
+              >
+                {rotulo}
+              </p>
+              <ul role="presentation">
+                {sugestoes.map(
+                  (sugestao, i) =>
+                    sugestao.aba === aba && (
+                      <LinhaDeResultado
+                        key={sugestao.mbid}
+                        id={idDaLinha(i)}
+                        resultado={sugestao}
+                        ativa={i === ativa}
+                        aoEscolher={() => aoEscolher(sugestao)}
+                      />
+                    ),
+                )}
+              </ul>
+            </div>
+          ),
+        )}
+      </div>
+    </>
   )
 }
 
