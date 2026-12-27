@@ -171,15 +171,21 @@ describe('Novidades (Fase 6)', () => {
     ).toBeInTheDocument()
   })
 
-  it('Lançamentos: sem artistas, explica; no Brasil, só álbuns de estúdio, sem repetir', async () => {
+  it('Lançamentos: sem artistas, abre no Brasil, só com álbuns de estúdio, sem repetir', async () => {
     const usuario = abrir('/novidades')
     const lancamentos = await secao('Lançamentos')
-    expect(lancamentos.getByText(/Siga um artista/)).toBeInTheDocument()
-    await usuario.click(lancamentos.getByRole('button', { name: 'Brasil' }))
+    expect(lancamentos.getByRole('button', { name: 'Brasil' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     expect(
       await lancamentos.findByRole('link', { name: 'Álbum de Dezembro' }),
     ).toHaveAttribute('href', '/album/g-lancado')
     expect(lancamentos.getAllByRole('listitem')).toHaveLength(1)
+    await usuario.click(
+      lancamentos.getByRole('button', { name: 'Seus artistas' }),
+    )
+    expect(lancamentos.getByText(/Siga um artista/)).toBeInTheDocument()
     expect(lancamentos.queryByText('Ao Vivo em Algum Lugar')).toBeNull()
   })
 

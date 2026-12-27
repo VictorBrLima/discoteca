@@ -2,7 +2,7 @@
 // discos-chave, por década, na ordem de lançamento. A trilha é um arquivo de
 // dados curado; o progresso sai das escutas, como na jornada por artista.
 
-import { anoDe, compararDatas } from './datas'
+import { anoDe, compararDatas } from './datas.ts'
 
 export interface FonteDaTrilha {
   nome: string
@@ -51,10 +51,19 @@ export interface ProgressoDaTrilha {
   escondidos: DiscoDaTrilha[]
 }
 
-/** "Anos 80"; a partir de 2000, "Anos 2000". */
+/**
+ * "Anos 80"; fora do século 20, e em 1900, com os quatro algarismos: "Anos
+ * 2000". É a única forma do app (decisão 0075).
+ */
 export function nomeDaDecada(decada: number): string {
-  return decada < 2000 ? `Anos ${decada % 100 || '00'}` : `Anos ${decada}`
+  return decada > 1900 && decada < 2000
+    ? `Anos ${decada % 100}`
+    : `Anos ${decada}`
 }
+
+/** "anos 80", no meio da frase. */
+export const decadaNaFrase = (decada: number): string =>
+  nomeDaDecada(decada).toLowerCase()
 
 /** Os discos na ordem de lançamento; no mesmo dia, a ordem do arquivo. */
 export function discosEmOrdem(trilha: Trilha): DiscoDaTrilha[] {
@@ -94,16 +103,15 @@ export function progressoDaTrilha(
   }
 }
 
-/** "18 discos, dos anos 80 aos 2020". */
+/** "18 discos, dos anos 80 aos anos 2020". */
 export function resumoDaTrilha(trilha: Trilha): string {
   const decadas = trilha.discos.map((d) => d.decada)
   const de = Math.min(...decadas)
   const ate = Math.max(...decadas)
-  const nome = (d: number) => nomeDaDecada(d).replace('Anos ', '')
   const discos = `${trilha.discos.length} discos`
   return de === ate
-    ? `${discos}, dos anos ${nome(de)}`
-    : `${discos}, dos anos ${nome(de)} aos ${nome(ate)}`
+    ? `${discos}, dos ${decadaNaFrase(de)}`
+    : `${discos}, dos ${decadaNaFrase(de)} aos ${decadaNaFrase(ate)}`
 }
 
 /**

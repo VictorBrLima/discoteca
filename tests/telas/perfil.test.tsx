@@ -125,7 +125,12 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
         /Pelos gêneros dos artistas que você mais ouve/,
       ),
     ).toBeInTheDocument()
-    expect(within(generos).getAllByRole('listitem').length).toBeGreaterThan(0)
+    expect(within(generos).getAllByRole('listitem')).toHaveLength(3)
+    expect(
+      within(generos).getByRole('link', {
+        name: 'Ver todos os gêneros em Seus números',
+      }),
+    ).toHaveAttribute('href', '/numeros?ano=todos')
   })
 
   it('escolhe, reordena e tira discos da vitrine', async () => {

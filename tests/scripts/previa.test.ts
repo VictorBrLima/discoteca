@@ -59,7 +59,7 @@ describe('páginas com prévia (decisão 0061)', () => {
 
   it('o gênero sai com o nome em português', () => {
     expect(pagina('genero/progressive-rock').titulo).toBe('Rock progressivo')
-    expect(pagina('decada/1970').titulo).toBe('Discos dos anos 1970')
+    expect(pagina('decada/1970').titulo).toBe('Discos dos anos 70')
   })
 
   it('o disco mostra o nome, o artista, o ano e a capa', () => {

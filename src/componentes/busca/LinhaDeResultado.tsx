@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Capa } from '../Capa'
 import { Iniciais } from '../Iniciais'
 import {
+  descricaoDoResultado,
   enderecoDaFoto,
   nomeAcessivel,
   type ResultadoDaBusca,
@@ -16,6 +17,7 @@ interface Props {
 
 /** Linha de resultado de busca do DESIGN.md: imagem de 44px, nome e metadado. */
 export function LinhaDeResultado({ resultado, id, ativa, aoEscolher }: Props) {
+  const descricao = descricaoDoResultado(resultado)
   return (
     <li
       id={id}
@@ -45,9 +47,9 @@ export function LinhaDeResultado({ resultado, id, ativa, aoEscolher }: Props) {
       <span className="min-w-0 flex-1">
         <span className="block truncate tipo-rotulo">
           {resultado.nome}
-          {resultado.aba === 'artistas' && resultado.desambiguacao && (
+          {descricao && (
             <span className="ml-1.5 font-normal text-tinta-suave">
-              ({resultado.desambiguacao})
+              ({descricao})
             </span>
           )}
         </span>

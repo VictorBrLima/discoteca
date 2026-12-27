@@ -119,7 +119,7 @@ function Ficha({ disco }: { disco: Disco }) {
       artistas.map(({ id, nome }, i) => (
         <span key={id}>
           {i > 0 && ', '}
-          <Link to={`/artista/${id}`} className={LINK}>
+          <Link to={`/artista/${id}`} className={`${LINK} py-[3px]`}>
             {nome}
           </Link>
         </span>
@@ -158,7 +158,7 @@ function Ficha({ disco }: { disco: Disco }) {
             <>
               {/* A licença dos gêneros e das tags pede o crédito. */}
               {creditar && 'Gêneros e tags do MusicBrainz. '}
-              <Link to="/fontes" className={LINK}>
+              <Link to="/fontes" className={`${LINK} py-[3px]`}>
                 De onde vêm os dados
               </Link>
             </>

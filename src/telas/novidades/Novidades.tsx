@@ -427,7 +427,10 @@ function ListaDoRecorte({
   ate: string
   porVir: boolean
 }) {
-  const [recorte, setRecorte] = useState<Recorte>('seus')
+  // Sem artistas ainda, "Seus artistas" abriria vazio (decisão 0075).
+  const [recorte, setRecorte] = useState<Recorte>(
+    artistas.length > 0 ? 'seus' : 'BR',
+  )
   const consulta = useAlbunsDoRecorte(
     recorte,
     artistas,

@@ -10,7 +10,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | --- | --- | --- | --- |
 | Início | `telas/Inicio.tsx`, `telas/ColunaDoInicio.tsx` e os blocos soltos em `telas/` | `dominio/inicio.ts` | fase-1 "Início"; 0032, 0043, 0051, 0074 |
 | Início sem conta | `telas/apresentacao/` (`rolagem.ts` guia as cenas; os exemplos, em `exemplos.ts`) | | 0069, 0073 |
-| Busca | `componentes/busca/` | `dominio/busca.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031 |
+| Busca | `componentes/busca/` | `dominio/{busca,descricaoDoArtista}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075 |
 | Artista | `telas/artista/` | `dominio/{artista,discografia,biografia,carreira}.ts` | fase-1 "Artista", fase-4; 0017, 0023, 0041, 0046, 0052, 0054, 0057 |
 | Jornada | `telas/artista/{Jornada,SuaJornada,EscolhaDoModo}.tsx`, `telas/album/JornadaDoAlbum.tsx` | `dominio/jornada.ts`, `dados/consultasDaJornada.ts` | fase-1 "Jornada"; 0021, 0040, 0050, 0051, 0056 |
 | Álbum | `telas/album/` | `dominio/{edicoes,faixas,fichaDoDisco,ondeOuvir}.ts`, `dados/consultasDoAlbum.ts` | fase-1 "Álbum"; 0020, 0024, 0046, 0047, 0055, 0064, 0074 |
@@ -19,10 +19,10 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Ouvindo agora | `telas/ouvindo/` | `dominio/faixas.ts` | 0029, 0047, 0048 |
 | Biblioteca, Diário | `telas/biblioteca/`, `telas/diario/` | `dominio/{biblioteca,diario}.ts` | 0026, 0030 |
 | Minhas Músicas e listas | `telas/musicas/` | `dados/consultasDasListas.ts`, `dominio/musicas.ts` | 0025, 0065 |
-| Perfil, Números | `telas/perfil/`, `telas/numeros/` | `dominio/{perfil,numeros}.ts` | fase-2, fase-3; 0065 |
-| Trilhas | `telas/trilhas/` | `dados/trilhas/`, `dominio/trilhas.ts` | fase-5; 0034, 0044, 0059 |
+| Perfil, Números | `telas/perfil/`, `telas/numeros/` | `dominio/{perfil,numeros}.ts` | fase-2, fase-3; 0065, 0075 |
+| Trilhas | `telas/trilhas/` | `dados/trilhas/`, `dominio/trilhas.ts` | fase-5; 0034, 0044, 0059, 0075 |
 | Explorar, gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074 |
-| Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035 |
+| Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035, 0075 |
 | App instalável, avisos | `telas/AppEAvisos.tsx` | `pwa/`, `sw.ts` | fase-7; 0036 |
 | Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060, 0070 |
 | Comunidade | `telas/comunidade/`, `telas/album/{ComunidadeDoDisco,ConversaDoDisco}.tsx` | `conta/{comunidade,conversa}.ts`, `supabase/` | fase-9; 0038, 0065, 0068, 0074 |

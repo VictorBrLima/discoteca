@@ -160,7 +160,7 @@ describe('Seus números (F3-1, docs/fase-3.md)', () => {
     const decadas = screen.getByRole('region', { name: 'Décadas' })
     expect(
       within(decadas).getByRole('rowheader', {
-        name: 'Anos 1990',
+        name: 'Anos 90',
         hidden: true,
       }).nextElementSibling,
     ).toHaveTextContent('1')

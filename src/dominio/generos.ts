@@ -87,8 +87,9 @@ const SIGLAS: ReadonlySet<string> = new Set([
  * o mostra no começo da linha põe a maiúscula (`first-letter:uppercase`).
  */
 export function nomeDoGenero(nome: string): string {
-  const traduzido = NOMES[nome.toLowerCase()]
-  if (traduzido) return traduzido
+  const chave = nome.toLowerCase()
+  // Só as chaves daqui: a palavra "constructor" acharia a do objeto.
+  if (Object.hasOwn(NOMES, chave)) return NOMES[chave]
   return nome
     .split(' ')
     .map((palavra) =>

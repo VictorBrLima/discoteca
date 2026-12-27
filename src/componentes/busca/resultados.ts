@@ -3,6 +3,7 @@
 
 import type { AlbumDaBuscaMB, ArtistaDaBuscaMB } from '../../api/musicbrainz'
 import { anoDe } from '../../dominio/datas'
+import { descricaoDoArtistaNaBusca } from '../../dominio/descricaoDoArtista'
 import { chaveDaMusica } from '../../dominio/musicas'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { juntar, metaDoArtista } from '../metaDoArtista'
@@ -154,11 +155,20 @@ export function albunsDoMusicBrainz(
     }))
 }
 
+/** A descrição que diferencia o artista, em português (decisão 0075). */
+export function descricaoDoResultado(
+  resultado: ResultadoDaBusca,
+): string | undefined {
+  return resultado.aba === 'artistas' && resultado.desambiguacao
+    ? descricaoDoArtistaNaBusca(resultado.desambiguacao, resultado.meta)
+    : undefined
+}
+
 /** O nome acessível da linha: nome, desambiguação e metadado. */
 export function nomeAcessivel(resultado: ResultadoDaBusca): string {
   const partes = [resultado.nome]
-  if (resultado.aba === 'artistas' && resultado.desambiguacao)
-    partes.push(resultado.desambiguacao)
+  const descricao = descricaoDoResultado(resultado)
+  if (descricao) partes.push(descricao)
   if (resultado.meta) partes.push(resultado.meta)
   return partes.join(', ')
 }

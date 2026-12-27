@@ -4,6 +4,7 @@
 // WhatsApp, as redes e o Google leem sem rodar o app.
 
 import { nomeDoGenero } from '../../src/dominio/generos.ts'
+import { decadaNaFrase } from '../../src/dominio/trilhas.ts'
 
 /** O que se vê de um link antes de abri-lo. */
 export interface Previa {
@@ -153,8 +154,8 @@ export function paginasComPrevia(
     ...explorar.decadas.map((decada): Previa => ({
       rota: `decada/${decada}`,
       arquivo: `decada/${decada}.html`,
-      titulo: `Discos dos anos ${decada}`,
-      descricao: `Os discos mais conhecidos dos anos ${decada}, na ordem em que saíram.`,
+      titulo: `Discos dos ${decadaNaFrase(decada)}`,
+      descricao: `Os discos mais conhecidos dos ${decadaNaFrase(decada)}, na ordem em que saíram.`,
       tipo: 'website',
     })),
     ...albuns.values(),
