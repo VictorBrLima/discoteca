@@ -436,7 +436,7 @@ function DiscoNaTrilha({
         <h3 className="tipo-titulo break-words">
           <Link
             to={`/album/${disco.albumId}`}
-            className="underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+            className="py-0.5 underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
           >
             {disco.titulo}
           </Link>
@@ -444,7 +444,7 @@ function DiscoNaTrilha({
         <p className="mt-0.5">
           <Link
             to={`/artista/${disco.artistaId}`}
-            className="hover:text-destaque"
+            className="py-[3px] hover:text-destaque"
           >
             {disco.artista}
           </Link>

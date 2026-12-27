@@ -105,6 +105,8 @@ describe('textos', () => {
   })
 
   it('resume a trilha', () => {
-    expect(resumoDaTrilha(trilha)).toBe('4 discos, dos anos 80 aos anos 2000')
+    expect(resumoDaTrilha(trilha)).toBe(
+      '4 discos, dos anos\u00a080 aos anos\u00a02000',
+    )
   })
 })

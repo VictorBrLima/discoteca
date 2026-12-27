@@ -109,9 +109,11 @@ export function resumoDaTrilha(trilha: Trilha): string {
   const de = Math.min(...decadas)
   const ate = Math.max(...decadas)
   const discos = `${trilha.discos.length} discos`
+  // Sem quebra entre "anos" e o número.
+  const nome = (d: number) => decadaNaFrase(d).replace(' ', '\u00a0')
   return de === ate
-    ? `${discos}, dos ${decadaNaFrase(de)}`
-    : `${discos}, dos ${decadaNaFrase(de)} aos ${decadaNaFrase(ate)}`
+    ? `${discos}, dos ${nome(de)}`
+    : `${discos}, dos ${nome(de)} aos ${nome(ate)}`
 }
 
 /**
