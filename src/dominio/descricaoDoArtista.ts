@@ -179,6 +179,8 @@ function lerFormula(texto: string) {
         (deQue && ` de ${deQue}`) +
         (fazem && ` que ${fazem}`),
     }
+  // "toca piano música clássica" pede outra frase: fica como veio.
+  if (/^(?:toca|compõe trilhas)/.test(verbos.at(-1) ?? '') && deQue) return null
   const frase = [fazem, deQue].filter(Boolean).join(' ')
   return frase ? { origem, frase } : null
 }
@@ -199,11 +201,11 @@ export function descricaoDoArtistaNaBusca(
 ): string | undefined {
   // O MusicBrainz escreve com o hífen tipográfico (U+2010).
   const texto = original.replace(/\u2010/g, '-').trim()
-  const antes = /^(?:formerly|fka) (.+)$/i.exec(texto)
+  const antes = /^(?:formerly|fka) (?!(?:of|known|a|the) )(.+)$/i.exec(texto)
   if (antes) return `antes ${antes[1]}`
 
   const [, comNome, nome] = COM_NOME.exec(texto) ?? []
-  const [, comLugar, lugar] = /^(.+?),? from (\p{Lu}.+)$/u.exec(texto) ?? []
+  const [, comLugar, lugar] = /^([^,]+) from (\p{Lu}.+)$/u.exec(texto) ?? []
   const lida = lerFormula(comNome ?? comLugar ?? texto)
   if (!lida) return original
 

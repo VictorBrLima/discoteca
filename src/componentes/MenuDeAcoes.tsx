@@ -44,6 +44,10 @@ export function MenuDeAcoes({
     if (evento.key in destino) {
       evento.preventDefault()
       itens.current[destino[evento.key]]?.focus()
+    } else if (evento.key === ' ') {
+      // O link não responde ao espaço, que um item de menu ativa.
+      evento.preventDefault()
+      itens.current[atual]?.click()
     } else if (evento.key === 'Escape') {
       evento.preventDefault()
       painel.fechar()
