@@ -9,7 +9,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Área | Telas | Regras e dados | Especificação e decisões |
 | --- | --- | --- | --- |
 | Início | `telas/Inicio.tsx`, `telas/ColunaDoInicio.tsx` e os blocos soltos em `telas/` | `dominio/inicio.ts` | fase-1 "Início"; 0032, 0043, 0051 |
-| Início sem conta | `telas/apresentacao/` (`rolagem.ts` guia as cenas; os exemplos, em `exemplos.ts`) | | 0069 |
+| Início sem conta | `telas/apresentacao/` (`rolagem.ts` guia as cenas; os exemplos, em `exemplos.ts`) | | 0069, 0073 |
 | Busca | `componentes/busca/` | `dominio/busca.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031 |
 | Artista | `telas/artista/` | `dominio/{artista,discografia,biografia,carreira}.ts` | fase-1 "Artista", fase-4; 0017, 0023, 0041, 0046, 0052, 0054, 0057 |
 | Jornada | `telas/artista/{Jornada,SuaJornada,EscolhaDoModo}.tsx`, `telas/album/JornadaDoAlbum.tsx` | `dominio/jornada.ts`, `dados/consultasDaJornada.ts` | fase-1 "Jornada"; 0021, 0040, 0050, 0051, 0056 |
@@ -32,7 +32,8 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Compartilhar, endereços, prévia | `telas/album/CompartilharDisco.tsx` | `dominio/cartaz.ts`, `enderecos.ts`, `scripts/previa/` | 0061 (substitui a 0002), 0062 |
 | Privacidade, Regras, De onde vêm os dados | `telas/sobre/` | `api/erros.ts` (as mensagens de falha) | 0070 |
 | Backup | `telas/ImportarBackup.tsx` | `dados/{backup,validarBackup}.ts` | fase-1 "Diário e backup"; 0030 |
-| Fontes externas e cache | | `api/` | fase-1 "Camadas"; 0004, 0014, 0022 |
+| Telas sob demanda, falha ao abrir | `telas/NaoAbriu.tsx`, `telas/apresentacao/porDemanda.ts` | `rotas.tsx` | 0071 |
+| Fontes externas e cache | | `api/`, `dominio/datasCorrigidas.ts` | fase-1 "Camadas"; 0004, 0014, 0022, 0072 |
 | Visual | `index.css`, `componentes/` | `tema.ts` | [DESIGN.md](../DESIGN.md), a seção do componente |
 
 ## Por tarefa

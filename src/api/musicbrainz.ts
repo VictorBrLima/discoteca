@@ -1,6 +1,7 @@
 // Consultas ao MusicBrainz. Os tipos trazem só os campos que o app usa;
 // as regras sobre eles (edição original, reedição) ficam em src/dominio.
 
+import { comDataCerta } from '../dominio/datasCorrigidas'
 import { agruparMusicas, type MusicaDaBusca } from '../dominio/musicas'
 import type { Cliente, Pedido, Resultado } from './cliente'
 
@@ -434,7 +435,12 @@ export function criarMusicBrainz(cliente: Cliente) {
             offset: String(offset),
           }),
         })
-        todas.push(...pagina.dado.releases)
+        todas.push(
+          ...pagina.dado.releases.map((e) => {
+            const grupo = e['release-group']
+            return grupo ? { ...e, 'release-group': comDataCerta(grupo) } : e
+          }),
+        )
         vencido ||= pagina.vencido
         erro ??= pagina.erro
         offset += pagina.dado.releases.length
@@ -488,7 +494,10 @@ export function criarMusicBrainz(cliente: Cliente) {
           limit: String(LIMITE_DA_BUSCA),
         }),
       })
-      return { ...r, dado: r.dado['release-groups'] ?? [] }
+      return {
+        ...r,
+        dado: (r.dado['release-groups'] ?? []).map(comDataCerta),
+      }
     },
 
     /**
@@ -514,7 +523,7 @@ export function criarMusicBrainz(cliente: Cliente) {
           return { count, 'release-groups': grupos.map(resumirGrupo) }
         },
       })
-      const grupos = r.dado['release-groups'] ?? []
+      const grupos = (r.dado['release-groups'] ?? []).map(comDataCerta)
       return { grupos, completo: (r.dado.count ?? 0) <= grupos.length }
     },
 
@@ -688,7 +697,7 @@ export function criarMusicBrainz(cliente: Cliente) {
           }),
         })
         const lidos = pagina.dado['release-groups']
-        grupos.push(...lidos)
+        grupos.push(...lidos.map(comDataCerta))
         total = pagina.dado['release-group-count']
         vencido ||= pagina.vencido
         erro ??= pagina.erro
@@ -700,8 +709,8 @@ export function criarMusicBrainz(cliente: Cliente) {
     },
 
     /** O álbum (release group) pelo MBID: crédito, gêneros, tags e links. */
-    album(id: string, opcoes: Opcoes = {}): Promise<Resultado<AlbumMB>> {
-      return cliente.obter<AlbumMB>({
+    async album(id: string, opcoes: Opcoes = {}): Promise<Resultado<AlbumMB>> {
+      const r = await cliente.obter<AlbumMB>({
         ...opcoes,
         fonte: 'MusicBrainz',
         // Dado do álbum, como as edições: 30 dias (fase-1.md, cache).
@@ -710,6 +719,7 @@ export function criarMusicBrainz(cliente: Cliente) {
           inc: 'artist-credits genres tags url-rels',
         }),
       })
+      return { ...r, dado: comDataCerta(r.dado) }
     },
 
     /**
@@ -759,7 +769,7 @@ export function criarMusicBrainz(cliente: Cliente) {
           }),
         })
         const lidos = pagina.dado['release-groups'] ?? []
-        grupos.push(...lidos)
+        grupos.push(...lidos.map(comDataCerta))
         vencido ||= pagina.vencido
         erro ??= pagina.erro
         if (

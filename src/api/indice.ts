@@ -4,7 +4,7 @@
 
 import type { Cache } from './cache'
 import type { Musica } from '../dominio/musicas'
-import explorar from '../dados/explorar.json'
+import { versao as versaoDoExplorar } from '../dados/explorar.json'
 import type { DiscoDoExplorar } from '../dominio/explorar'
 import type { EmAltaPorPais } from '../dominio/novidades'
 import type { Cliente } from './cliente'
@@ -135,7 +135,7 @@ export function criarIndice({
         fonte: 'Discoteca',
         // A versão troca a cópia guardada quando os dados são gerados de novo.
         url: new URL(
-          `${base}paginas/${pagina}.json?v=${explorar.versao}`,
+          `${base}paginas/${pagina}.json?v=${versaoDoExplorar}`,
           document.baseURI,
         ).href,
         tipo: 'explorar',

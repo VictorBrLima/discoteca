@@ -5,18 +5,18 @@ import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { IconeFechar } from '../../componentes/icones'
 import { Logotipo } from '../../componentes/Logotipo'
 import { SUGESTOES } from './exemplos'
-import { abrirABusca, irParaAParte, type Parte } from './irPara'
+import { abrirABusca } from './irPara'
 
-const PARTES: readonly [Parte, string][] = [
-  ['trilhas', 'Trilhas'],
-  ['comunidade', 'Comunidade'],
-  ['diario', 'Diário'],
-  ['spotify', 'Spotify'],
-]
+/** As mesmas telas, com os mesmos nomes, do menu do resto do app. */
+const TELAS = [
+  ['/explorar', 'Explorar'],
+  ['/trilhas', 'Trilhas'],
+  ['/novidades', 'Novidades'],
+] as const
 
 /**
- * O topo da página inicial sem conta: as partes dela, a busca do app, que
- * sugere por onde começar, e a conta. No celular, a busca e o menu abrem por
+ * O topo da página inicial sem conta: o catálogo, a busca do app, que sugere
+ * por onde começar, e a conta. No celular, a busca e o menu abrem por
  * botões.
  */
 export function TopoDaApresentacao({
@@ -69,26 +69,6 @@ export function TopoDaApresentacao({
     else (document.activeElement as HTMLElement | null)?.blur()
   }
 
-  function linkDaParte(
-    [parte, nome]: readonly [Parte, string],
-    classe: string,
-  ) {
-    return (
-      <a
-        key={parte}
-        href={`#${parte}`}
-        onClick={(evento) => {
-          evento.preventDefault()
-          setMenu(false)
-          irParaAParte(parte, 'smooth')
-        }}
-        className={`no-underline ${classe}`}
-      >
-        {nome}
-      </a>
-    )
-  }
-
   return (
     <>
       <header
@@ -104,17 +84,21 @@ export function TopoDaApresentacao({
           >
             <Logotipo className="text-[22px]! max-[360px]:text-[18px]!" />
           </Link>
-          {etiqueta}
+          {/* No celular estreito não cabe; a faixa do QA já diz o ambiente. */}
+          <span className="flex-none max-[400px]:hidden">{etiqueta}</span>
           <nav
             aria-label="Principal"
             className="flex gap-[26px] max-[1000px]:gap-4 max-[900px]:hidden"
           >
-            {PARTES.map((parte) =>
-              linkDaParte(
-                parte,
-                'leading-[44px] tipo-rotulo text-tinta-suave hover:text-tinta',
-              ),
-            )}
+            {TELAS.map(([para, nome]) => (
+              <Link
+                key={para}
+                to={para}
+                className="tipo-rotulo leading-[44px] text-tinta-suave no-underline hover:text-tinta"
+              >
+                {nome}
+              </Link>
+            ))}
           </nav>
           <div
             className="campo-da-busca"
@@ -204,15 +188,18 @@ export function TopoDaApresentacao({
         <nav
           id={idDoMenu}
           hidden={!menu}
-          aria-label="Partes da página"
+          aria-label="Menu"
           className="absolute inset-x-0 top-full grid border-b border-contorno bg-fundo px-4 pt-2 pb-4 shadow-menu hidden:hidden min-[901px]:hidden"
         >
-          {[...PARTES, ['perguntas', 'Perguntas'] as const].map((parte) =>
-            linkDaParte(
-              parte,
-              'border-b border-linha text-[17px] leading-[52px] font-semibold',
-            ),
-          )}
+          {TELAS.map(([para, nome]) => (
+            <Link
+              key={para}
+              to={para}
+              className="border-b border-linha text-lg leading-[52px] font-semibold no-underline"
+            >
+              {nome}
+            </Link>
+          ))}
           <button
             type="button"
             aria-haspopup="dialog"
@@ -222,7 +209,7 @@ export function TopoDaApresentacao({
               setMenu(false)
               aoEntrar()
             }}
-            className="text-left text-[17px] leading-[52px] font-semibold"
+            className="text-left text-lg leading-[52px] font-semibold"
           >
             Entrar
           </button>

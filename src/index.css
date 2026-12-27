@@ -198,7 +198,23 @@
     )
     var(--superficie-elevada);
   background-size: 250% 100%;
-  border-radius: 3px;
+  border-radius: 4px;
+}
+/* A tela pedida ainda vem: só aparece se passar de um instante (0071). */
+@utility chegando {
+  @apply esqueleto;
+  animation:
+    esqueleto 1.5s linear infinite,
+    chegando 0.2s 0.25s both;
+  height: 4px;
+  inset: 0 0 auto;
+  position: fixed;
+  z-index: 60;
+}
+@keyframes chegando {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes esqueleto {
   from {

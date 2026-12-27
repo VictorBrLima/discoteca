@@ -49,7 +49,7 @@ export const Frase = memo(function Frase({
     <div
       ref={trecho}
       className="preso"
-      style={{ '--curso': '250svh' } as React.CSSProperties}
+      style={{ '--curso': '150svh' } as React.CSSProperties}
     >
       <div className="fixo">
         <PeDoTrecho para="obra" />

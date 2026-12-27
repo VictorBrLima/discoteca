@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -180,8 +181,7 @@ describe('Início sem conta (decisão 0069)', () => {
   it('o menu do celular fecha pelo mesmo botão e com Esc', async () => {
     const { usuario } = await abrir()
     const botao = screen.getByRole('button', { name: 'Menu' })
-    const menu = () =>
-      screen.queryByRole('navigation', { name: 'Partes da página' })
+    const menu = () => screen.queryByRole('navigation', { name: 'Menu' })
     await usuario.click(botao)
     expect(menu()).toBeInTheDocument()
     await usuario.click(botao)
@@ -190,6 +190,39 @@ describe('Início sem conta (decisão 0069)', () => {
     await usuario.keyboard('{Escape}')
     expect(menu()).toBeNull()
     expect(botao).toHaveFocus()
+  })
+
+  it('o topo e o menu levam às telas do catálogo, com o nome delas (F9)', async () => {
+    const { usuario, roteador } = await abrir()
+    await usuario.click(screen.getByRole('button', { name: 'Menu' }))
+    for (const nome of ['Principal', 'Menu'])
+      expect(
+        within(screen.getByRole('navigation', { name: nome }))
+          .getAllByRole('link')
+          .map((link) => [link.textContent, link.getAttribute('href')]),
+      ).toEqual([
+        ['Explorar', '/explorar'],
+        ['Trilhas', '/trilhas'],
+        ['Novidades', '/novidades'],
+      ])
+    await usuario.click(
+      within(screen.getByRole('navigation', { name: 'Principal' })).getByRole(
+        'link',
+        { name: 'Trilhas' },
+      ),
+    )
+    await screen.findByRole('heading', { level: 1, name: /Trilhas/ })
+    expect(roteador.state.location.pathname).toBe('/trilhas')
+  })
+
+  it('de volta ao Início, o foco vai ao título da página', async () => {
+    const { roteador } = await abrir()
+    await act(() => roteador.navigate('/privacidade'))
+    await screen.findByRole('heading', { level: 1, name: 'Privacidade' })
+    await act(() => roteador.navigate('/'))
+    await waitFor(() =>
+      expect(document.getElementById('inicio-titulo')).toHaveFocus(),
+    )
   })
 
   it('fica no escuro mesmo com o tema claro escolhido, que volta ao sair', async () => {

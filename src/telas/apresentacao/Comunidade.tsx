@@ -2,7 +2,7 @@ import { useRef, useState, type FocusEventHandler } from 'react'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { IconeCoracao } from '../../componentes/icones'
 import { textoDaMedia } from '../../dominio/registro'
-import { COLECAO, OK_COMPUTER, PUBLICACOES } from './exemplos'
+import { OK_COMPUTER, PUBLICACOES } from './exemplos'
 import { CapaDoExemplo, PeDoTrecho } from './partes'
 import {
   aceitarToque,
@@ -10,19 +10,17 @@ import {
   suave,
   trazerAoFocar,
   trocarFalas,
-  useEntrada,
   useTrechoPreso,
 } from './rolagem'
 import type { Experiencia } from './useExperiencia'
 
-const CORTES = [0.56, 0.79]
+const CORTES = [0.7]
 /** As publicações e, por cima, a de quem visita. */
 const CARTAS = PUBLICACOES.length + 1
 /** O ponto da cena em que a carta i é a da vez. */
 const pontoDaCarta = (i: number) => Math.min(1, (i + 0.2) / (CARTAS - 0.4))
-const FILEIRAS = [COLECAO.slice(0, 22), COLECAO.slice(18)]
 
-/** Seguir, descobrir por listas e publicar; a última carta é a de quem visita. */
+/** Descobrir pelos outros e publicar; a última carta é a de quem visita. */
 export function Comunidade({
   experiencia,
   semMovimento,
@@ -31,21 +29,8 @@ export function Comunidade({
   semMovimento: boolean
 }) {
   const trecho = useRef<HTMLDivElement>(null)
-  const passando = useRef<HTMLDivElement>(null)
   const [vez, setVez] = useState(0)
 
-  // As duas fileiras de capas andam em sentidos opostos com a rolagem.
-  useEntrada(
-    passando,
-    (elemento) => {
-      const andou =
-        (elemento.getBoundingClientRect().top - window.innerHeight) * 0.45
-      const [uma, outra] = elemento.children as HTMLCollectionOf<HTMLElement>
-      uma.style.transform = `translateX(${-260 + andou}px)`
-      outra.style.transform = `translateX(${-560 - andou}px)`
-    },
-    semMovimento,
-  )
   const { irAte } = useTrechoPreso(
     trecho,
     (p) => {
@@ -58,76 +43,56 @@ export function Comunidade({
   )
 
   return (
-    <section id="comunidade" className="chao pb-0!">
-      <div className="conteudo pb-10">
-        <h2 tabIndex={-1}>Disco bom a gente conta para alguém</h2>
-      </div>
-      <div ref={passando} className="passando" aria-hidden="true">
-        {FILEIRAS.map((discos, i) => (
-          <div key={i}>
-            {discos.map((disco) => (
-              <CapaDoExemplo key={disco.id} disco={disco} />
-            ))}
-          </div>
-        ))}
-      </div>
-      <div
-        ref={trecho}
-        className="preso"
-        style={{ '--curso': '240svh' } as React.CSSProperties}
-      >
-        <div className="fixo">
-          <PeDoTrecho passos={3} vez={vez} para="diario" />
-          <div className="cena cena-da-comunidade conteudo">
-            <div className="falas">
-              <div className="fala">
-                <h2>Siga quem escuta como você</h2>
-                <p className="subtitulo">
-                  Ou quem escuta tudo ao contrário. É assim que se chega num
-                  disco que você nunca abriria.
-                </p>
-              </div>
-              <div className="fala">
-                <h2>Descubra por listas</h2>
-                <p className="subtitulo">
-                  Feitas por gente, para uma tarde, uma viagem, uma pia cheia de
-                  louça.
-                </p>
-              </div>
-              <div className="fala">
-                <h2>Publique só o que quiser</h2>
-                <p className="subtitulo">
-                  Suas notas, resenhas e listas começam privadas. Em cada uma,
-                  você escolhe: só você, quem você segue ou todos.
-                </p>
-              </div>
-            </div>
-            <div>
-              <p className="mb-3.5 text-sm text-tinta-suave max-[900px]:mb-8">
-                Exemplo: pessoas e resenhas inventadas.
+    <div
+      ref={trecho}
+      id="comunidade"
+      className="preso chao"
+      style={{ '--curso': '150svh' } as React.CSSProperties}
+    >
+      <div className="fixo">
+        <PeDoTrecho passos={2} vez={vez} para="perguntas" />
+        <div className="cena cena-da-comunidade conteudo">
+          <div className="falas">
+            <div className="fala">
+              <h2 tabIndex={-1}>Disco bom a gente conta para alguém</h2>
+              <p className="subtitulo">
+                Siga quem escuta como você, ou quem escuta tudo ao contrário, e
+                descubra discos pelas resenhas e pelas listas.
               </p>
-              <div className="pilha">
-                {PUBLICACOES.map((publicacao, i) => (
-                  <Carta
-                    key={publicacao.titulo}
-                    publicacao={publicacao}
-                    aoFocar={(evento) =>
-                      trazerAoFocar(evento, irAte, pontoDaCarta(i))
-                    }
-                  />
-                ))}
-                <SuaCarta
-                  experiencia={experiencia}
+            </div>
+            <div className="fala">
+              <h2>Publique só o que quiser</h2>
+              <p className="subtitulo">
+                Suas notas, resenhas e listas começam privadas. Em cada uma,
+                você escolhe: só você, quem você segue ou todos.
+              </p>
+            </div>
+          </div>
+          <div>
+            <p className="mb-3.5 text-sm text-tinta-suave max-[900px]:mb-8">
+              Exemplo: pessoas e resenhas inventadas.
+            </p>
+            <div className="pilha">
+              {PUBLICACOES.map((publicacao, i) => (
+                <Carta
+                  key={publicacao.titulo}
+                  publicacao={publicacao}
                   aoFocar={(evento) =>
-                    trazerAoFocar(evento, irAte, pontoDaCarta(CARTAS - 1))
+                    trazerAoFocar(evento, irAte, pontoDaCarta(i))
                   }
                 />
-              </div>
+              ))}
+              <SuaCarta
+                experiencia={experiencia}
+                aoFocar={(evento) =>
+                  trazerAoFocar(evento, irAte, pontoDaCarta(CARTAS - 1))
+                }
+              />
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 

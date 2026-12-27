@@ -6,6 +6,7 @@ import type {
   DiscoDoExplorar,
   IndiceDoExplorar,
 } from '../../src/dominio/explorar.ts'
+import { comDataCerta } from '../../src/dominio/datasCorrigidas.ts'
 import { idDoGenero } from '../../src/dominio/explorar.ts'
 
 /** O release group da busca do MusicBrainz, com as etiquetas. */
@@ -109,7 +110,9 @@ export function entraNasPaginas(grupo: GrupoComEtiquetas): boolean {
 }
 
 export const decadaDoGrupo = (grupo: GrupoComEtiquetas): number =>
-  Math.floor(Number(grupo['first-release-date']?.slice(0, 4)) / 10) * 10
+  Math.floor(
+    Number(comDataCerta(grupo)['first-release-date']?.slice(0, 4)) / 10,
+  ) * 10
 
 function doGrupo(
   grupo: GrupoComEtiquetas,
@@ -118,7 +121,7 @@ function doGrupo(
 ): Pesado | null {
   if (!entraNasPaginas(grupo)) return null
   const creditos = grupo['artist-credit'] ?? []
-  const data = grupo['first-release-date'] ?? ''
+  const data = comDataCerta(grupo)['first-release-date'] ?? ''
   return {
     id: grupo.id,
     titulo: grupo.title,

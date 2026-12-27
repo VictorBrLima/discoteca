@@ -20,7 +20,7 @@
     scroll-margin-top: var(--topo);
   }
   section {
-    padding-block: clamp(56px, 7.5vw, 104px);
+    padding-block: clamp(48px, 6vw, 80px);
   }
   h2 {
     font: 700 clamp(2.2rem, 1.5rem + 2.4vw, 3.6rem) / 1 var(--font-cartaz);
@@ -33,7 +33,7 @@
   }
   .subtitulo {
     color: var(--tinta-suave);
-    font-size: 17px;
+    font-size: 16px;
     margin-top: 14px;
     max-width: 36em;
   }
@@ -157,8 +157,8 @@
     transition: opacity 0.6s;
   }
   .toca .barra {
-    background: #5063c4;
-    border-radius: 2px;
+    background: var(--sulco-apagado);
+    border-radius: 4px;
     height: 4px;
     margin-top: 14px;
     overflow: hidden;
@@ -340,7 +340,7 @@
   .palco .mesa {
     background: var(--superficie-elevada);
     border: 1px solid var(--linha);
-    border-radius: 10px;
+    border-radius: 6px;
   }
   .palco :is(.vinil, .estojo) {
     padding: 9%;
@@ -366,23 +366,32 @@
     background: var(--cobalto);
   }
   .fatos {
-    margin-top: 56px;
+    display: grid;
+    gap: 0 clamp(24px, 4vw, 56px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: clamp(28px, 3vw, 40px);
   }
   .fato {
-    align-items: center;
+    align-content: start;
     border-top: 1px solid var(--linha);
     display: grid;
-    gap: 8px clamp(24px, 5vw, 80px);
+    gap: 10px;
+    padding-block: clamp(20px, 2.4vw, 32px);
+  }
+  /* A nota de quem visita ocupa a linha toda; os outros fatos a dividem. */
+  .fato:first-child {
+    align-items: center;
+    column-gap: clamp(24px, 5vw, 80px);
+    grid-column: 1 / -1;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    padding-block: clamp(24px, 3.4vw, 44px);
   }
   .fato .grande {
     clip-path: inset(-10% calc((1 - var(--t, 1)) * 100%) -10% 0);
-    font: 800 clamp(3.4rem, 1.6rem + 7vw, 8rem) / 0.95 var(--font-cartaz);
+    font: 800 clamp(3.1rem, 1.6rem + 5vw, 5.6rem) / 1 var(--font-cartaz);
     text-transform: uppercase;
   }
   .fato p {
-    font-size: 18px;
+    font-size: 16px;
     margin-top: 6px;
     max-width: 34em;
   }
@@ -397,7 +406,7 @@
   }
   .barra-de-nota i {
     background: var(--tinta);
-    border-radius: 2px;
+    border-radius: 4px;
     height: 10px;
     transition: width 0.7s var(--ease-saida);
   }
@@ -409,7 +418,15 @@
     text-align: right;
   }
 
-  /* A estante de uma trilha. */
+  /* A estante: a trilha e, no lugar dela, o ano. */
+  .paineis {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .painel {
+    align-self: center;
+    grid-area: 1 / 1;
+  }
   .estante {
     align-items: end;
     display: grid;
@@ -431,8 +448,8 @@
   }
   .lombadas button {
     align-items: center;
-    border-radius: 2px 2px 0 0;
-    color: #fff;
+    border-radius: 4px 4px 0 0;
+    color: var(--tinta);
     display: flex;
     flex: 1 0 38px;
     font: 600 15px / 1.2 var(--font-sans);
@@ -474,23 +491,7 @@
     min-height: 6em;
   }
 
-  /* A comunidade: as capas que passam e a pilha de publicações. */
-  .passando {
-    display: grid;
-    gap: 12px;
-    overflow: hidden;
-    padding-block: 8px;
-  }
-  .passando div {
-    display: flex;
-    gap: 12px;
-    width: max-content;
-    will-change: transform;
-  }
-  .passando .capa {
-    flex: none;
-    width: clamp(84px, 11vw, 150px);
-  }
+  /* A comunidade: a pilha de publicações. */
   .pilha {
     height: min(50svh, 380px);
     position: relative;
@@ -523,7 +524,7 @@
     font-size: 14px;
   }
   .carta h3 {
-    font-size: 21px;
+    font-size: 18px;
     margin-top: 2px;
   }
   .carta h3 b {
@@ -533,7 +534,7 @@
   .carta p {
     -webkit-box-orient: vertical;
     display: -webkit-box;
-    font-size: clamp(17px, 1.5vw, 21px);
+    font-size: 18px;
     -webkit-line-clamp: 4;
     line-height: 1.45;
     margin-top: 12px;
@@ -544,13 +545,13 @@
     -webkit-line-clamp: 2;
   }
 
-  /* O ano: as capas caem em pilhas, uma por mês. */
+  /* O ano: as capas caem em pilhas, uma por mês, sem passar da janela. */
   .ano-de-exemplo {
     align-items: end;
     display: grid;
     gap: clamp(4px, 1.1vw, 16px);
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    margin-top: 44px;
+    margin-top: clamp(20px, 4svh, 36px);
   }
   .ano-de-exemplo > div {
     display: grid;
@@ -558,7 +559,7 @@
   }
   .ano-de-exemplo .capa {
     margin: auto;
-    max-width: 64px;
+    max-width: min(64px, max(24px, (100svh - 420px) / 7));
     opacity: var(--o, 1);
     transform: translateY(calc((1 - var(--o, 1)) * -90px));
   }
@@ -567,43 +568,6 @@
     font-size: 14px;
     margin-top: 6px;
     text-align: center;
-  }
-
-  /* O que toca no Spotify e o que fica aqui. */
-  .do-spotify {
-    align-items: center;
-    display: grid;
-    gap: clamp(32px, 6vw, 88px);
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  }
-  .ponte {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: 1fr 1fr;
-  }
-  .lado {
-    background: var(--superficie);
-    border: 1px solid var(--linha);
-    border-radius: 6px;
-    overflow: hidden;
-    padding: 18px;
-  }
-  .lado h3 {
-    margin-bottom: 10px;
-  }
-  .lado li {
-    align-items: center;
-    border-top: 1px solid var(--linha);
-    display: flex;
-    font-size: 15px;
-    gap: 10px;
-    height: 52px;
-    justify-content: space-between;
-    line-height: 1.25;
-  }
-  .lado .vem {
-    opacity: var(--o, 1);
-    transform: translateX(calc((1 - var(--o, 1)) * -70%));
   }
 
   .perguntas {
@@ -623,7 +587,7 @@
   .comece {
     align-items: baseline;
     background: var(--destaque);
-    border-radius: 12px;
+    border-radius: 6px;
     color: var(--primario-tinta);
     display: inline-flex;
     font: 600 clamp(1.35rem, 1.1rem + 1vw, 2rem) / 1.1 var(--font-sans);
@@ -661,7 +625,7 @@
 
   @media (min-width: 1200px) {
     .subtitulo {
-      font-size: 20px;
+      font-size: 18px;
     }
   }
 
@@ -680,9 +644,9 @@
   @media (max-width: 900px) {
     .abertura > .conteudo,
     .cena,
-    .fato,
+    .fatos,
+    .fato:first-child,
     .estante,
-    .do-spotify,
     .perguntas {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -748,7 +712,7 @@
     #trilhas h2 {
       font-size: 2.1rem;
     }
-    #trilhas .subtitulo {
+    .painel:first-child .subtitulo {
       display: none;
     }
     .lombadas {
@@ -786,20 +750,10 @@
       min-height: 0;
     }
     .carta p {
-      font-size: 17px;
+      font-size: 16px;
     }
     .ano-de-exemplo small {
-      font-size: 13px;
-    }
-    .ponte {
-      gap: 8px;
-    }
-    .lado {
-      padding: 12px;
-    }
-    .lado h3 {
-      font-size: 16px;
-      min-height: 2.7em;
+      font-size: 12px;
     }
     .comece {
       flex-wrap: wrap;
@@ -839,9 +793,6 @@
     .toca .capa-da-abertura {
       display: none;
     }
-    .ano-de-exemplo small {
-      font-size: 11px;
-    }
   }
 
   @media (max-width: 900px) and (max-height: 720px) {
@@ -852,7 +803,7 @@
       min-height: 250px;
     }
     .fala h2 {
-      font-size: 2rem;
+      font-size: 2.1rem;
     }
     .fala .subtitulo {
       font-size: 16px;
@@ -873,7 +824,7 @@
       line-height: 1.35;
     }
     #trilhas h2 {
-      font-size: 1.8rem;
+      font-size: 1.75rem;
     }
     .lombadas {
       --altura: 180px;
@@ -895,6 +846,13 @@
     }
   }
 
+  /* Os dois gêneros quebram em duas linhas: a estante cede a altura. */
+  @media (max-width: 380px) and (max-height: 720px) {
+    .lombadas {
+      --altura: 140px;
+    }
+  }
+
   /* Menos movimento: as cenas viram uma página comum, tudo à vista. */
   &.sem-movimento {
     .preso {
@@ -912,7 +870,10 @@
     .falas {
       gap: 36px;
     }
-    .fala {
+    .paineis {
+      gap: 72px;
+    }
+    :is(.fala, .painel) {
       grid-area: auto;
     }
     .pilha {

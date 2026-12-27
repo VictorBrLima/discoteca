@@ -283,7 +283,7 @@ describe('com jornada (histórias 19 e 28)', () => {
     ).toBeInTheDocument()
     expect(
       await visaoGeral.findByRole('link', {
-        name: 'The Bends, disco 2, 1994, próximo da jornada',
+        name: 'The Bends, disco 2, 1995, próximo da jornada',
       }),
     ).toHaveTextContent('Próximo da jornada')
   })

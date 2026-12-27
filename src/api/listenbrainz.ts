@@ -4,6 +4,7 @@
 // cache.
 
 import { anoDe } from '../dominio/datas'
+import { comDataCerta } from '../dominio/datasCorrigidas'
 import { normalizar } from '../dominio/texto'
 import type { Cliente, Pedido, Resultado } from './cliente'
 
@@ -100,7 +101,12 @@ function resumirAlbum(resposta: unknown): AlbumPopular | null {
   return {
     id: primeiro.release_group_mbid,
     titulo: primeiro.release_group.name,
-    ano: anoDe(primeiro.release_group.date),
+    ano: anoDe(
+      comDataCerta({
+        id: primeiro.release_group_mbid,
+        'first-release-date': primeiro.release_group.date,
+      })['first-release-date'],
+    ),
   }
 }
 

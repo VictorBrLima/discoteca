@@ -16,7 +16,7 @@ import {
 import type { Experiencia } from './useExperiencia'
 
 /** Onde uma fala dá lugar à outra. */
-const CORTES = [0.27, 0.5, 0.74]
+const CORTES = [0.44, 0.74]
 /** O ponto da cena em que as estrelas estão à vista. */
 const PONTO_DA_NOTA = 0.55
 
@@ -72,26 +72,21 @@ export function CenaDoDisco({
       ref={trecho}
       id="cena-do-disco"
       className="preso chao"
-      style={{ '--curso': '290svh' } as React.CSSProperties}
+      style={{ '--curso': '190svh' } as React.CSSProperties}
     >
       <div className="fixo">
-        <PeDoTrecho passos={4} vez={vez} para="abre" />
+        <PeDoTrecho passos={3} vez={vez} para="abre" />
         <div className="cena conteudo">
           <div className="falas">
-            <div className="fala">
-              <h2>Tire o disco da capa</h2>
-              <p className="subtitulo">
-                Agora é a vez de OK Computer, o terceiro da fila do Radiohead.
-              </p>
-            </div>
             <div
               className="fala"
-              onFocus={(evento) => trazerAoFocar(evento, irAte, 0.4)}
+              onFocus={(evento) => trazerAoFocar(evento, irAte, 0.3)}
             >
               <h2>Ouça do começo ao fim</h2>
               <p className="subtitulo">
-                Um toque abre o disco no Spotify. A crítica espera a sua
-                opinião.
+                Agora é a vez de OK Computer, o terceiro da fila do Radiohead.
+                Um toque abre o disco no Spotify; a nota, a resenha e as
+                favoritas ficam na Discoteca.
               </p>
               <a
                 href={OK_COMPUTER.spotify}
@@ -127,7 +122,7 @@ export function CenaDoDisco({
                 />
                 <span
                   aria-hidden="true"
-                  className="min-w-[1.6em] font-cartaz text-[44px] leading-none font-bold"
+                  className="min-w-[1.6em] font-cartaz text-[48px] leading-none font-bold"
                 >
                   {textoDaNota}
                 </span>
@@ -167,7 +162,7 @@ export function CenaDoDisco({
                 onBlur={() => {
                   if (!resenha.trim()) experiencia.escrever(null)
                 }}
-                className="mt-[18px] block h-[116px] w-full max-w-[30em] resize-none rounded-md border border-contorno bg-superficie p-3.5 text-[17px] max-[900px]:mt-3 max-[900px]:h-[104px]"
+                className="mt-[18px] block h-[116px] w-full max-w-[30em] resize-none rounded-md border border-contorno bg-superficie p-3.5 max-[900px]:mt-3 max-[900px]:h-[104px]"
               />
               <div className="mt-1.5 flex max-w-[32em] justify-between text-sm text-tinta-suave">
                 <span>

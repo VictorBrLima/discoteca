@@ -217,7 +217,7 @@ export function TocaDiscos({ semMovimento }: { semMovimento: boolean }) {
             <small className="block text-sm text-tinta-suave">
               Faixa {faixa + 1} de {FAIXAS}
             </small>
-            <strong className="block text-[19px] leading-tight font-semibold">
+            <strong className="block text-[18px] leading-tight font-semibold">
               {METEORA.faixas[faixa]}
             </strong>
             <span className="text-tinta-suave max-[900px]:text-sm">

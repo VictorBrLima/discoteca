@@ -9,7 +9,7 @@ import './apresentacao.css'
 import { CenaDoDisco } from './CenaDoDisco'
 import { Comunidade } from './Comunidade'
 import { Estante } from './Estante'
-import { AnoDeExemplo, FicaNaDiscoteca, Fim, Perguntas } from './FimDaPagina'
+import { Fim, Perguntas } from './FimDaPagina'
 import { Frase } from './Frase'
 import { HistoriaAberta } from './HistoriaAberta'
 import { abrirABusca } from './irPara'
@@ -51,7 +51,7 @@ function Historia({
             <h1 id="inicio-titulo" tabIndex={-1}>
               Disco por disco, do primeiro ao último
             </h1>
-            <p className="mt-[22px] mb-7 max-w-[36em] text-[19px] max-[900px]:mt-4 max-[900px]:mb-5 max-[900px]:text-[17px]">
+            <p className="mt-[22px] mb-7 max-w-[36em] text-[18px] max-[900px]:mt-4 max-[900px]:mb-5 max-[900px]:text-base">
               Escolha um artista e ouça a obra na ordem em que saiu. Dê a sua
               nota antes de ver a da crítica e guarde tudo no seu diário.
             </p>
@@ -93,8 +93,6 @@ function Historia({
       />
       <Estante semMovimento={semMovimento} />
       <Comunidade experiencia={experiencia} semMovimento={semMovimento} />
-      <AnoDeExemplo semMovimento={semMovimento} />
-      <FicaNaDiscoteca semMovimento={semMovimento} />
       <Perguntas />
       <Fim />
     </div>

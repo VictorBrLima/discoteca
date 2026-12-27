@@ -1,38 +1,28 @@
 import { createBrowserRouter } from 'react-router'
+import { economiza } from './componentes/useAdiantarDiscos'
 import { Layout, type ManejoDaRota } from './componentes/Layout'
-import { Album } from './telas/album/Album'
-import { Estudo } from './telas/album/Estudo'
-import { Artista } from './telas/artista/Artista'
-import { Diario } from './telas/diario/Diario'
-import { Biblioteca } from './telas/biblioteca/Biblioteca'
-import { Configuracoes } from './telas/Configuracoes'
-import { Importar } from './telas/importar/Importar'
-import { Comunidade } from './telas/comunidade/Comunidade'
-import { Pessoa } from './telas/comunidade/Pessoa'
-import { Publicada } from './telas/comunidade/Publicada'
-import { BoasVindas } from './telas/conta/BoasVindas'
 import { SoComConta } from './telas/conta/SoComConta'
-import { Correcoes } from './telas/correcoes/Correcoes'
-import { Fontes } from './telas/sobre/Fontes'
-import { Privacidade } from './telas/sobre/Privacidade'
-import { Regras } from './telas/sobre/Regras'
-import { Explorar } from './telas/explorar/Explorar'
-import { PaginaDaDecada, PaginaDoGenero } from './telas/explorar/Paginas'
 import { Inicio } from './telas/Inicio'
-import { Lista } from './telas/musicas/Lista'
-import { MinhasMusicas } from './telas/musicas/MinhasMusicas'
-import { Ouvindo } from './telas/ouvindo/Ouvindo'
-import { Perfil } from './telas/perfil/Perfil'
-import { Numeros } from './telas/numeros/Numeros'
-import { Retrospectiva } from './telas/numeros/Retrospectiva'
+import { Chegando, NaoAbriu } from './telas/NaoAbriu'
 import { NaoEncontrada } from './telas/NaoEncontrada'
-import { Novidades } from './telas/novidades/Novidades'
-import { Trilha } from './telas/trilhas/Trilha'
-import { Trilhas } from './telas/trilhas/Trilhas'
+
+const abrirArtista = () => import('./telas/artista/Artista')
+const abrirAlbum = () => import('./telas/album/Album')
+
+/**
+ * As duas telas a que quase todo toque leva, baixadas com o app já na tela,
+ * para abrirem na hora (decisão 0055). Se falhar, a rota pede de novo.
+ */
+export function adiantarTelas(): void {
+  if (economiza()) return
+  for (const abrir of [abrirArtista, abrirAlbum]) abrir().catch(() => undefined)
+}
 
 // Rotas sem # (decisão 0061): as telas conhecidas têm um arquivo com prévia
 // (scripts/previa), e o 404.html leva as outras ao app.
 // A lista completa de rotas da Fase 1 está em docs/fase-1.md.
+// Cada tela chega quando é aberta (decisão 0071); só o Início de quem tem conta
+// vem no arquivo do app. Com o app já visitado, o service worker as guardou.
 // O roteador lê a URL ao ser criado, por isso é criado fora do React
 // (em main.tsx) e de novo em cada teste.
 export function criarRoteador(base = '/') {
@@ -40,78 +30,219 @@ export function criarRoteador(base = '/') {
     [
       {
         Component: Layout,
+        ErrorBoundary: NaoAbriu,
+        // Só na chegada, enquanto a tela pedida não vem.
+        HydrateFallback: Chegando,
         children: [
-          { index: true, Component: Inicio },
           {
-            path: 'artista/:mbid/:aba?',
-            Component: Artista,
-            // O cabeçalho em faixa ocupa a largura toda; trocar de aba não é
-            // trocar de tela (o foco fica na aba).
-            handle: {
-              larguraTotal: true,
-              tela: ({ mbid }) => `artista/${mbid}`,
-            } satisfies ManejoDaRota,
-          },
-          {
-            path: 'album/:id',
-            Component: Album,
-            handle: { larguraTotal: true } satisfies ManejoDaRota,
-          },
-          { path: 'album/:id/estudo', Component: Estudo },
-          { path: 'explorar', Component: Explorar },
-          { path: 'genero/:id', Component: PaginaDoGenero },
-          { path: 'decada/:ano', Component: PaginaDaDecada },
-          { path: 'trilhas', Component: Trilhas },
-          {
-            path: 'trilhas/:id',
-            Component: Trilha,
-            handle: { larguraTotal: true } satisfies ManejoDaRota,
-          },
-          { path: 'novidades', Component: Novidades },
-          { path: 'regras', Component: Regras },
-          { path: 'privacidade', Component: Privacidade },
-          { path: 'fontes', Component: Fontes },
-          {
-            // O que é da pessoa e a Comunidade; o resto abre para todos.
-            Component: SoComConta,
+            // Dentro do Layout: numa falha, o menu continua à mão.
+            ErrorBoundary: NaoAbriu,
             children: [
+              { index: true, Component: Inicio },
               {
-                path: 'ouvindo/:id',
-                Component: Ouvindo,
-                handle: { telaFixa: true } satisfies ManejoDaRota,
+                path: 'artista/:mbid/:aba?',
+                lazy: async () => ({
+                  Component: (await abrirArtista()).Artista,
+                }),
+                // O cabeçalho em faixa ocupa a largura toda; trocar de aba não é
+                // trocar de tela (o foco fica na aba).
+                handle: {
+                  larguraTotal: true,
+                  tela: ({ mbid }) => `artista/${mbid}`,
+                } satisfies ManejoDaRota,
               },
-              { path: 'diario', Component: Diario },
-              { path: 'biblioteca', Component: Biblioteca },
               {
-                // Uma tela com duas abas: trocar de aba não a monta de novo.
-                Component: MinhasMusicas,
-                children: ['minhas-musicas', 'listas'].map((path) => ({
-                  path,
-                  // Quem desenha a aba é a tela; sem isto, o roteador avisa no console.
-                  element: null,
-                  handle: {
-                    tela: () => 'minhas-musicas',
-                  } satisfies ManejoDaRota,
-                })),
+                path: 'album/:id',
+                lazy: async () => ({ Component: (await abrirAlbum()).Album }),
+                handle: { larguraTotal: true } satisfies ManejoDaRota,
               },
-              { path: 'listas/:id', Component: Lista },
-              { path: 'perfil', Component: Perfil },
-              { path: 'numeros', Component: Numeros },
-              { path: 'retrospectiva/:ano', Component: Retrospectiva },
-              { path: 'comunidade', Component: Comunidade },
-              { path: 'comunidade/:id', Component: Publicada },
-              { path: 'pessoa/:arroba', Component: Pessoa },
               {
-                path: 'correcoes/:aba?',
-                Component: Correcoes,
-                handle: { tela: () => 'correcoes' } satisfies ManejoDaRota,
+                path: 'album/:id/estudo',
+                lazy: async () => ({
+                  Component: (await import('./telas/album/Estudo')).Estudo,
+                }),
               },
-              { path: 'configuracoes', Component: Configuracoes },
-              { path: 'importar', Component: Importar },
-              { path: 'boas-vindas', Component: BoasVindas },
+              {
+                path: 'explorar',
+                lazy: async () => ({
+                  Component: (await import('./telas/explorar/Explorar'))
+                    .Explorar,
+                }),
+              },
+              {
+                path: 'genero/:id',
+                lazy: async () => ({
+                  Component: (await import('./telas/explorar/Paginas'))
+                    .PaginaDoGenero,
+                }),
+              },
+              {
+                path: 'decada/:ano',
+                lazy: async () => ({
+                  Component: (await import('./telas/explorar/Paginas'))
+                    .PaginaDaDecada,
+                }),
+              },
+              {
+                path: 'trilhas',
+                lazy: async () => ({
+                  Component: (await import('./telas/trilhas/Trilhas')).Trilhas,
+                }),
+              },
+              {
+                path: 'trilhas/:id',
+                lazy: async () => ({
+                  Component: (await import('./telas/trilhas/Trilha')).Trilha,
+                }),
+                handle: { larguraTotal: true } satisfies ManejoDaRota,
+              },
+              {
+                path: 'novidades',
+                lazy: async () => ({
+                  Component: (await import('./telas/novidades/Novidades'))
+                    .Novidades,
+                }),
+              },
+              {
+                path: 'regras',
+                lazy: async () => ({
+                  Component: (await import('./telas/sobre/Regras')).Regras,
+                }),
+              },
+              {
+                path: 'privacidade',
+                lazy: async () => ({
+                  Component: (await import('./telas/sobre/Privacidade'))
+                    .Privacidade,
+                }),
+              },
+              {
+                path: 'fontes',
+                lazy: async () => ({
+                  Component: (await import('./telas/sobre/Fontes')).Fontes,
+                }),
+              },
+              {
+                // O que é da pessoa e a Comunidade; o resto abre para todos.
+                Component: SoComConta,
+                children: [
+                  {
+                    path: 'ouvindo/:id',
+                    lazy: async () => ({
+                      Component: (await import('./telas/ouvindo/Ouvindo'))
+                        .Ouvindo,
+                    }),
+                    handle: { telaFixa: true } satisfies ManejoDaRota,
+                  },
+                  {
+                    path: 'diario',
+                    lazy: async () => ({
+                      Component: (await import('./telas/diario/Diario')).Diario,
+                    }),
+                  },
+                  {
+                    path: 'biblioteca',
+                    lazy: async () => ({
+                      Component: (await import('./telas/biblioteca/Biblioteca'))
+                        .Biblioteca,
+                    }),
+                  },
+                  {
+                    // Uma tela com duas abas: trocar de aba não a monta de novo.
+                    lazy: async () => ({
+                      Component: (await import('./telas/musicas/MinhasMusicas'))
+                        .MinhasMusicas,
+                    }),
+                    children: ['minhas-musicas', 'listas'].map((path) => ({
+                      path,
+                      // Quem desenha a aba é a tela; sem isto, o roteador avisa no console.
+                      element: null,
+                      handle: {
+                        tela: () => 'minhas-musicas',
+                      } satisfies ManejoDaRota,
+                    })),
+                  },
+                  {
+                    path: 'listas/:id',
+                    lazy: async () => ({
+                      Component: (await import('./telas/musicas/Lista')).Lista,
+                    }),
+                  },
+                  {
+                    path: 'perfil',
+                    lazy: async () => ({
+                      Component: (await import('./telas/perfil/Perfil')).Perfil,
+                    }),
+                  },
+                  {
+                    path: 'numeros',
+                    lazy: async () => ({
+                      Component: (await import('./telas/numeros/Numeros'))
+                        .Numeros,
+                    }),
+                  },
+                  {
+                    path: 'retrospectiva/:ano',
+                    lazy: async () => ({
+                      Component: (await import('./telas/numeros/Retrospectiva'))
+                        .Retrospectiva,
+                    }),
+                  },
+                  {
+                    path: 'comunidade',
+                    lazy: async () => ({
+                      Component: (await import('./telas/comunidade/Comunidade'))
+                        .Comunidade,
+                    }),
+                  },
+                  {
+                    path: 'comunidade/:id',
+                    lazy: async () => ({
+                      Component: (await import('./telas/comunidade/Publicada'))
+                        .Publicada,
+                    }),
+                  },
+                  {
+                    path: 'pessoa/:arroba',
+                    lazy: async () => ({
+                      Component: (await import('./telas/comunidade/Pessoa'))
+                        .Pessoa,
+                    }),
+                  },
+                  {
+                    path: 'correcoes/:aba?',
+                    lazy: async () => ({
+                      Component: (await import('./telas/correcoes/Correcoes'))
+                        .Correcoes,
+                    }),
+                    handle: { tela: () => 'correcoes' } satisfies ManejoDaRota,
+                  },
+                  {
+                    path: 'configuracoes',
+                    lazy: async () => ({
+                      Component: (await import('./telas/Configuracoes'))
+                        .Configuracoes,
+                    }),
+                  },
+                  {
+                    path: 'importar',
+                    lazy: async () => ({
+                      Component: (await import('./telas/importar/Importar'))
+                        .Importar,
+                    }),
+                  },
+                  {
+                    path: 'boas-vindas',
+                    lazy: async () => ({
+                      Component: (await import('./telas/conta/BoasVindas'))
+                        .BoasVindas,
+                    }),
+                  },
+                ],
+              },
+              { path: '*', Component: NaoEncontrada },
             ],
           },
-          { path: '*', Component: NaoEncontrada },
         ],
       },
     ],

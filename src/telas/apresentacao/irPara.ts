@@ -1,14 +1,7 @@
 import { ID_DO_CAMPO_DA_BUSCA } from '../../componentes/busca/Busca'
 
-/** As partes da página a que o topo e os saltos levam. */
-export type Parte =
-  | 'obra'
-  | 'abre'
-  | 'trilhas'
-  | 'comunidade'
-  | 'diario'
-  | 'spotify'
-  | 'perguntas'
+/** As partes da página a que os saltos levam. */
+export type Parte = 'obra' | 'abre' | 'trilhas' | 'comunidade' | 'perguntas'
 
 /**
  * Leva a uma parte da página e põe o foco no título dela. O endereço e o
