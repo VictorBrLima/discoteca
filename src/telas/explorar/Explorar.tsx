@@ -2,7 +2,7 @@
 // Novidades, a Comunidade, o que saiu neste dia, as trilhas, os gêneros e as
 // décadas.
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { IconeSeta } from '../../componentes/icones'
@@ -14,6 +14,7 @@ import { nomeDoGenero } from '../../dominio/generos'
 import { compararNomes } from '../../dominio/texto'
 import { nomeDaDecada } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { AvisosNovos } from '../comunidade/AvisosNovos'
 import { useServicoDaComunidade } from '../comunidade/useComunidade'
 import { CartaoDaTrilha } from '../trilhas/CartaoDaTrilha'
 import { Etiqueta, EtiquetaDoGenero, Etiquetas } from './Etiquetas'
@@ -21,8 +22,11 @@ import { NesteDia } from './NesteDia'
 
 /** Quantas trilhas a tela mostra; o resto fica na página delas. */
 const TRILHAS_A_VISTA = 6
+/** No celular, uma embaixo da outra, elas esconderiam o resto. */
+const TRILHAS_NO_CELULAR = 3
 /** Quantos gêneros aparecem antes de Ver todos, os mais conhecidos primeiro. */
 const GENEROS_A_VISTA = 24
+const GENEROS_NO_CELULAR = 8
 
 export function Explorar() {
   useTituloDaPagina('Explorar')
@@ -39,8 +43,8 @@ export function Explorar() {
         Explorar
       </h1>
       <p className="mt-3 max-w-[60ch] text-tinta-suave">
-        O que ouvir agora: um gênero, uma década, o que acabou de sair e o que
-        outras pessoas estão ouvindo.
+        O que ouvir agora: uma trilha, um gênero, uma década, o que acabou de
+        sair e o que outras pessoas estão ouvindo.
       </p>
 
       <ul className="mt-10 border-t border-linha max-[760px]:mt-8">
@@ -58,9 +62,34 @@ export function Explorar() {
             para="/comunidade"
             nome="Comunidade"
             texto="As resenhas e as listas que as pessoas publicaram."
-          />
+          >
+            {!visitante && <AvisosNovos />}
+          </Porta>
         )}
       </ul>
+
+      <section aria-labelledby="explorar-trilhas" className="mt-12">
+        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
+          <h2 id="explorar-trilhas" className="tipo-headline">
+            Trilhas de gênero
+          </h2>
+          <Link to="/trilhas" className={LINK}>
+            Ver todas as trilhas
+          </Link>
+        </div>
+        {lidas && (
+          <ul className="grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
+            {lidas.slice(0, TRILHAS_A_VISTA).map((lida, i) => (
+              <li
+                key={lida.trilha.id}
+                className={i < TRILHAS_NO_CELULAR ? '' : 'max-[760px]:hidden'}
+              >
+                <CartaoDaTrilha lida={lida} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <NesteDia />
 
@@ -75,26 +104,6 @@ export function Explorar() {
             <Etiqueta key={d} para={`/decada/${d}`} nome={nomeDaDecada(d)} />
           ))}
         </Etiquetas>
-      </section>
-
-      <section aria-labelledby="explorar-trilhas" className="mt-12">
-        <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
-          <h2 id="explorar-trilhas" className="tipo-headline">
-            Trilhas de gênero
-          </h2>
-          <Link to="/trilhas" className={LINK}>
-            Ver todas as trilhas
-          </Link>
-        </div>
-        {lidas && (
-          <ul className="grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
-            {lidas.slice(0, TRILHAS_A_VISTA).map((lida) => (
-              <li key={lida.trilha.id}>
-                <CartaoDaTrilha lida={lida} />
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
     </div>
   )
@@ -114,8 +123,14 @@ function Generos() {
         Gêneros
       </h2>
       <Etiquetas rotulo="Gêneros">
-        {generos.map((g) => (
-          <EtiquetaDoGenero key={g.id} id={g.id} />
+        {generos.map((g, i) => (
+          <EtiquetaDoGenero
+            key={g.id}
+            id={g.id}
+            className={
+              todos || i < GENEROS_NO_CELULAR ? '' : 'max-[760px]:hidden'
+            }
+          />
         ))}
       </Etiquetas>
       {EXPLORAR.generos.length > GENEROS_A_VISTA && (
@@ -138,22 +153,28 @@ function Porta({
   para,
   nome,
   texto,
+  children,
 }: {
   para: string
   nome: string
   texto: string
+  /** Ao lado do nome. */
+  children?: ReactNode
 }) {
   return (
     <li className="relative flex items-center gap-4 border-b border-linha py-5 transition-colors hover:bg-superficie">
       <div className="min-w-0 flex-1">
-        <h2 className="tipo-headline">
-          <Link
-            to={para}
-            className="no-underline after:absolute after:inset-0 hover:underline"
-          >
-            {nome}
-          </Link>
-        </h2>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <h2 className="tipo-headline">
+            <Link
+              to={para}
+              className="no-underline after:absolute after:inset-0 hover:underline"
+            >
+              {nome}
+            </Link>
+          </h2>
+          {children}
+        </div>
         <p className="mt-1 max-w-[60ch] text-tinta-suave">{texto}</p>
       </div>
       <IconeSeta className="size-5 flex-none rotate-180 text-tinta-suave" />

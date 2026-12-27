@@ -161,7 +161,10 @@ export function Inicio() {
             <SuaDiscoteca />
           )}
           <div className="min-[1000px]:hidden">
-            <BotaoRegistrarUmaEscuta aoTocar={() => setBuscando(true)} />
+            <BotaoRegistrarUmaEscuta
+              aoTocar={() => setBuscando(true)}
+              primario={emAndamento.length === 0}
+            />
           </div>
           {fileiras('')}
           <UltimasResenhas escutas={escutas} />
@@ -175,6 +178,7 @@ export function Inicio() {
           escutas={escutas}
           jornadas={jornadas}
           aoRegistrar={() => setBuscando(true)}
+          registrarPrimario={emAndamento.length === 0}
         />
       </div>
       <RegistrarUmDisco

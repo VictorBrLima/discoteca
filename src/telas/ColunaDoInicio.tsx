@@ -34,10 +34,12 @@ export function ColunaDoInicio({
   escutas,
   jornadas,
   aoRegistrar,
+  registrarPrimario,
 }: {
   escutas: readonly Escuta[]
   jornadas: readonly { artistaId: string }[]
   aoRegistrar: () => void
+  registrarPrimario: boolean
 }) {
   const coluna = useColunaFixa()
   const seguidos = useSeguidos()
@@ -49,7 +51,10 @@ export function ColunaDoInicio({
     >
       {/* Abaixo de 1000px a coluna desce para o fim: o botão vai para o topo. */}
       <div className="max-[1000px]:hidden">
-        <BotaoRegistrarUmaEscuta aoTocar={aoRegistrar} />
+        <BotaoRegistrarUmaEscuta
+          aoTocar={aoRegistrar}
+          primario={registrarPrimario}
+        />
       </div>
       <ComunidadeNoInicio />
       <NesteDia escutas={escutas} />

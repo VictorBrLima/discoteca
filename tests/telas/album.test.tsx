@@ -1264,6 +1264,34 @@ describe('faixas (histórias 33, 38 e 39)', () => {
     ).toHaveLength(11)
   })
 
+  // Quem corta é o CSS do computador; no celular aparecem todas (decisão 0074).
+  const cortadas = async () =>
+    (await linhas()).filter((li) =>
+      li.closest(String.raw`.min-\[760px\]\:hidden`),
+    )
+
+  it('uma edição longa mostra 12 faixas e o botão que abre o resto', async () => {
+    const usuario = abrirApp(`/album/${OK_COMPUTER}?edicao=${OKNOTOK}`)
+    const botao = await screen.findByRole('button', {
+      name: 'Ver as 23 faixas',
+    })
+    expect(await cortadas()).toHaveLength(11)
+    await usuario.click(botao)
+    expect(await cortadas()).toHaveLength(0)
+    await usuario.click(
+      screen.getByRole('button', { name: 'Ver só as 12 primeiras' }),
+    )
+    expect(await cortadas()).toHaveLength(11)
+  })
+
+  it('a faixa do endereço não fica atrás do botão', async () => {
+    abrirApp(
+      `/album/${OK_COMPUTER}?edicao=${OKNOTOK}&faixa=${LIFT.recording.id}`,
+    )
+    await screen.findByText('Lift')
+    expect(await cortadas()).toHaveLength(0)
+  })
+
   it('?faixa= destaca a faixa e a traz à vista uma vez só', async () => {
     const rolar = vi.spyOn(Element.prototype, 'scrollIntoView')
     const usuario = abrirApp(

@@ -9,6 +9,8 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { Esqueleto } from '../../componentes/Esqueleto'
+import { LinhaDasDecadas } from '../../componentes/LinhaDasDecadas'
+import { idDaDecada, TITULO_DA_DECADA } from '../../componentes/tituloDaDecada'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Voltar } from '../../componentes/Voltar'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
@@ -21,6 +23,7 @@ import {
 } from '../../dominio/explorar'
 import { nomeDoGenero } from '../../dominio/generos'
 import { nomeDoMes } from '../../dominio/datas'
+import { contar } from '../../dominio/numeros'
 import { retratoDoDisco } from '../../dominio/registro'
 import { nomeDaDecada, type Trilha } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
@@ -56,8 +59,20 @@ export function PaginaDoGenero() {
     >
       {(discos) => {
         const vizinhos = generosNaPagina(discos, id)
+        const decadas = emTrechos(discos, 'decada')
         return (
           <>
+            {/* Dezenas de telas no celular: o atalho vem antes de tudo. */}
+            {decadas.length > 1 && (
+              <LinhaDasDecadas
+                rotulo="Décadas do gênero"
+                decadas={decadas.map((d) => ({
+                  decada: d.inicio,
+                  resumo: contar(d.discos.length, 'disco', 'discos'),
+                }))}
+                className="-my-2"
+              />
+            )}
             {trilha && <TrilhaDoGenero trilha={trilha} />}
             {vizinhos.length > 0 && (
               <section aria-labelledby="generos-proximos">
@@ -265,11 +280,13 @@ function Trechos({
   const registro = useRegistroDosDiscos(discos.map((d) => d.id))
   return emTrechos(discos, por).map(({ inicio, discos: doTrecho }) => {
     const nome = por === 'decada' ? nomeDaDecada(inicio) : String(inicio)
+    const id = por === 'decada' ? idDaDecada(inicio) : `ano-${inicio}`
     return (
-      <section key={inicio} aria-labelledby={`trecho-${inicio}`}>
+      <section key={inicio} aria-labelledby={id}>
         <h2
-          id={`trecho-${inicio}`}
-          className="mb-5 border-b border-linha pb-3 tipo-headline"
+          id={id}
+          tabIndex={-1}
+          className={`mb-5 border-b border-linha pb-3 ${TITULO_DA_DECADA}`}
         >
           {nome}
         </h2>

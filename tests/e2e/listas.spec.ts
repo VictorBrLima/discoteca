@@ -33,6 +33,7 @@ test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
   await page
     .getByRole('combobox', { name: 'Edição exibida' })
     .selectOption({ label: 'Edição especial (digital, 2017), 23 faixas' })
+  await faixas.getByRole('button', { name: 'Ver as 23 faixas' }).click()
   await faixas.getByRole('button', { name: 'Favoritar Lift' }).click()
   await faixas.getByRole('button', { name: 'Listas de Lift' }).click()
   await page.getByRole('checkbox', { name: 'Calmas' }).click()

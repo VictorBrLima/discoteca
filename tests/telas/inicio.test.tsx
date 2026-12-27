@@ -524,6 +524,18 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     expect(await emAlta.findAllByRole('listitem')).toHaveLength(10)
   })
 
+  it('Registrar escuta só é amarelo sem jornada em andamento', async () => {
+    const botoes = () =>
+      screen.findAllByRole('button', { name: 'Registrar escuta' })
+    await comResenha()
+    abrir()
+    for (const botao of await botoes()) expect(botao).toHaveClass('bg-primario')
+    await comecarRadiohead()
+    await screen.findByRole('region', { name: 'Continue sua jornada' })
+    for (const botao of await botoes())
+      expect(botao).not.toHaveClass('bg-primario')
+  })
+
   it('o botão acha o disco e abre o registro de escuta', async () => {
     servidor.use(
       http.get('https://musicbrainz.org/ws/2/release-group', () =>

@@ -4,15 +4,11 @@
 
 import { Link } from 'react-router'
 import type { Publicacao } from '../../conta/comunidade'
-import { contar } from '../../dominio/numeros'
 import { LINK } from '../../componentes/estilos'
 import { useAvisosDasCorrecoes } from '../correcoes/useAvisosDasCorrecoes'
 import { Avatar } from './Avatar'
-import {
-  useAvisosNovos,
-  useFeed,
-  useServicoDaComunidade,
-} from './useComunidade'
+import { AvisosNovos } from './AvisosNovos'
+import { useFeed, useServicoDaComunidade } from './useComunidade'
 
 const NO_INICIO = 3
 
@@ -23,7 +19,6 @@ export function ComunidadeNoInicio() {
 
 function Bloco() {
   const { data, isError } = useFeed()
-  const novos = useAvisosNovos()
   const avisos = useAvisosDasCorrecoes()
   const publicacoes = data?.pages[0]?.slice(0, NO_INICIO)
   return (
@@ -35,14 +30,7 @@ function Bloco() {
         <Link to="/comunidade" className="hover:underline">
           Comunidade
         </Link>
-        {novos > 0 && (
-          <Link
-            to="/comunidade?aba=avisos"
-            className="relative ml-auto rounded-full bg-primario px-2 text-sm font-semibold text-primario-tinta tabular-nums after:absolute after:-inset-3 hover:bg-primario-hover"
-          >
-            {contar(novos, 'aviso novo', 'avisos novos')}
-          </Link>
-        )}
+        <AvisosNovos className="ml-auto" />
       </h2>
       {avisos.map((a) => (
         <p key={a.para} className="mt-3 text-sm font-semibold">
