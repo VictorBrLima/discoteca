@@ -103,7 +103,7 @@ export function HistoriaAberta({
             </p>
           </Fato>
         </div>
-        <p className="nota-de-rodape">Fontes: Wikipedia e Wikidata.</p>
+        <p className="nota-de-rodape">Fonte: Wikipedia.</p>
         <button
           type="button"
           onClick={abrirABusca}

@@ -160,7 +160,7 @@ function EmAlta() {
   })
   const dado = consulta.data?.dado
   return (
-    <Bloco titulo="Em alta na semana" nota="Os mais ouvidos no ListenBrainz.">
+    <Bloco titulo="Em alta na semana" nota="Os mais ouvidos no mundo.">
       {consulta.isError ? (
         <p className="mt-3 text-sm text-tinta-suave">
           Não deu para ver o que está em alta agora.

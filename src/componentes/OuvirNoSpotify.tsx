@@ -91,7 +91,7 @@ export function OuvirNoSpotify({
     return (
       <p className={FRASE}>
         {exibida === original
-          ? 'O MusicBrainz não tem o link deste disco no Spotify.'
+          ? 'A Discoteca não tem o link deste disco no Spotify.'
           : noAlbum
             ? 'Esta edição não tem link no Spotify.'
             : 'A edição que você escolheu não tem link no Spotify.'}

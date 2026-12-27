@@ -1,4 +1,5 @@
 import type { Favorita } from '../dados/banco'
+import { useAoEntrar } from '../conta/useAoEntrar'
 import { useExigirConta } from '../conta/useVisitante'
 import { useRegistro } from '../dados/contextoBanco'
 import type { FaixaParaGuardar } from '../dados/registro'
@@ -13,11 +14,14 @@ export function useAlternarFavorita() {
   const avisar = useAvisar()
   const exigirConta = useExigirConta()
 
-  return async (
+  const alternar = async (
     faixa: FaixaParaGuardar,
     dadas: readonly Favorita[] | undefined,
   ): Promise<boolean> => {
-    if (exigirConta('guardar suas faixas favoritas')) return false
+    if (
+      exigirConta('guardar suas faixas favoritas', { tipo: 'favorita', faixa })
+    )
+      return false
     const { titulo } = faixa.retrato
     try {
       const desfazer = dadas
@@ -37,4 +41,11 @@ export function useAlternarFavorita() {
       return false
     }
   }
+
+  // Dar o ♥ de novo a quem já o tinha não muda nada.
+  useAoEntrar('favorita', ({ faixa }) => {
+    void alternar(faixa, undefined)
+  })
+
+  return alternar
 }

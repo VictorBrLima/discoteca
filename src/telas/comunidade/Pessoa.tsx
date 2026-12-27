@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { CincoDiscos } from '../../componentes/CincoDiscos'
 import { useAvisar } from '../../componentes/avisos'
 import {
@@ -24,7 +25,8 @@ import { useAcoesDaComunidade, useDaPessoa } from './useComunidade'
 export function Pessoa() {
   const { arroba = '' } = useParams()
   useTituloDaPagina(`@${arroba}`)
-  const { data, isPending, isError } = useDaPessoa(arroba)
+  const consulta = useDaPessoa(arroba)
+  const { data, isPending, isError } = consulta
   const acoes = useAcoesDaComunidade()
   const eu = useConta()?.usuario.id
   const avisar = useAvisar()
@@ -39,12 +41,7 @@ export function Pessoa() {
     )
   if (isPending)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
-  if (isError)
-    return (
-      <p className="text-tinta-suave">
-        Não deu para carregar. Confira a conexão e tente de novo.
-      </p>
-    )
+  if (isError) return <NaoCarregou oQue="este perfil" consultas={[consulta]} />
   if (!data)
     return (
       <NaoEncontrado

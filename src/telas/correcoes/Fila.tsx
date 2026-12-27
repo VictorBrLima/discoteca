@@ -5,13 +5,13 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { BOTAO_FANTASMA, BOTAO_SECUNDARIO } from '../../componentes/estilos'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { Vazio } from '../../componentes/Vazio'
 import type { CorrecaoNaFila } from '../../conta/correcoes'
 import {
   useCorrecoesDecididas,
   useFilaDeCorrecoes,
 } from '../../conta/useCorrecoes'
-import { NaoCarregou } from './NaoCarregou'
 import { LinhaDaCorrecao } from './LinhaDaCorrecao'
 import { PedirMotivo } from './PedirMotivo'
 import { useFazer } from './useFazer'
@@ -44,7 +44,8 @@ export function Fila() {
     correcao: CorrecaoNaFila
   }>()
 
-  if (fila.isError || decididas.isError) return <NaoCarregou />
+  if (fila.isError || decididas.isError)
+    return <NaoCarregou oQue="a fila" consultas={[fila, decididas]} />
   if (!fila.data || !decididas.data)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
 

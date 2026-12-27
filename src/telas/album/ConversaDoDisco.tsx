@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { Confirmar } from '../../componentes/Confirmar'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { BOTAO_FANTASMA } from '../../componentes/estilos'
 import { TextoDaResenha } from '../../componentes/TextoDaResenha'
 import type { Comentario, Conversa } from '../../conta/conversa'
@@ -25,7 +26,8 @@ import {
 const ID_DO_TITULO = 'album-conversa-titulo'
 
 export function ConversaDoDisco({ disco }: { disco: RetratoDeAlbum }) {
-  const { data, isPending, isError } = useConversaDoDisco(disco.albumId)
+  const consulta = useConversaDoDisco(disco.albumId)
+  const { data, isPending, isError } = consulta
   const agir = useAcaoNaConversa()
   const avisar = useAvisar()
   const lista = useRef<HTMLUListElement>(null)
@@ -80,10 +82,11 @@ export function ConversaDoDisco({ disco }: { disco: RetratoDeAlbum }) {
       {isPending ? (
         <EscolhendoODisco texto="Carregando…" className="py-8" />
       ) : isError ? (
-        <p className="mt-6 text-tinta-suave">
-          Não deu para carregar os comentários. Confira a conexão e tente de
-          novo.
-        </p>
+        <NaoCarregou
+          oQue="os comentários"
+          consultas={[consulta]}
+          className="mt-6"
+        />
       ) : (
         <ul ref={lista} aria-label="Comentários" className="mt-6">
           {data.map((c) => (

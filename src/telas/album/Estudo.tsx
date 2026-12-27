@@ -44,7 +44,7 @@ export function Estudo() {
     return (
       <NaoEncontrado
         titulo="Álbum não encontrado"
-        texto="O MusicBrainz não conhece este endereço de álbum."
+        texto="A Discoteca não tem um álbum neste endereço."
       />
     )
   return (
@@ -95,7 +95,7 @@ function Conteudo({ id, titulo }: { id: string; titulo: string }) {
   if (consulta.data === null)
     return (
       <p className="text-tinta-suave">
-        A Wikipedia ainda não tem um artigo sobre este disco.
+        A Discoteca ainda não tem um estudo deste disco.
       </p>
     )
   const { idioma, titulo: artigo, estudo } = consulta.data

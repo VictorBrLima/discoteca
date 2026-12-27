@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { IconeAlerta } from '../../componentes/icones'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { Vazio } from '../../componentes/Vazio'
 import type { AvisoDaComunidade } from '../../dominio/avisosDaComunidade'
 import { formatarData } from '../../dominio/datas'
@@ -18,14 +19,10 @@ import {
 } from './useComunidade'
 
 export function Avisos() {
-  const { avisos, isError } = useAvisosDaComunidade()
+  const { avisos, consultas } = useAvisosDaComunidade()
   const vistosAte = useAvisosVistosAte()
-  if (isError)
-    return (
-      <p className="mt-4 text-tinta-suave">
-        Não deu para carregar os avisos. Confira a conexão e volte aqui.
-      </p>
-    )
+  if (consultas.some((c) => c.isError))
+    return <NaoCarregou oQue="os avisos" consultas={consultas} />
   if (!avisos || vistosAte === undefined)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
   if (avisos.length === 0)

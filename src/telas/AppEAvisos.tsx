@@ -48,7 +48,7 @@ export function AppEAvisos() {
       await banco.configuracoes.put({ chave: 'pushAtivo', valor: push })
       if (push) {
         setMensagem(
-          'Ligada. O servidor da Discoteca avisa dos lançamentos, mesmo com o app fechado.',
+          'Ligada. A Discoteca avisa dos lançamentos, mesmo com o app fechado.',
         )
         return
       }

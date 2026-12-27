@@ -15,6 +15,7 @@ import {
 } from '../../componentes/RegistrarEscuta'
 import { useJornada, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
+import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe } from '../../dominio/datas'
@@ -102,7 +103,7 @@ export function JornadaNaVisaoGeral({ mbid, nome }: Props) {
     convidou.current = jornada === null
   }, [jornada])
 
-  if (jornada !== null) return null
+  if (jornada !== null) return jornada && <JaComecada />
   // Sem a discografia, a grade logo abaixo já diz que está carregando, que
   // falhou ou que não há discos.
   return data && data.discos.length > 0 && nome !== undefined ? (
@@ -113,6 +114,16 @@ export function JornadaNaVisaoGeral({ mbid, nome }: Props) {
       titulo={titulo}
     />
   ) : null
+}
+
+/**
+ * Quem entrou para começar a jornada e já a tinha na conta: não há o que
+ * concluir. Sem isto, parar a jornada a começaria de novo (decisão 0070).
+ */
+function JaComecada() {
+  useAoEntrar('jornada', () => {})
+  useAoEntrar('conhecidos', () => {})
+  return null
 }
 
 /** A aba Jornada. */
@@ -126,6 +137,7 @@ export function Jornada({ mbid, nome }: Props) {
       // O disco da vez, a linha do tempo e, antes da primeira escuta, as
       // Primeiras impressões; o modo em uma linha (decisão 0052).
       <div className="flex min-w-0 flex-col gap-12">
+        <JaComecada />
         <div className="flex flex-col gap-3">
           {jornada.proximo ? (
             <DiscoDaVez
@@ -182,7 +194,7 @@ function SemJornada({ mbid, nome, titulo }: Props & { titulo: RefDoTitulo }) {
   if (consulta.data.discos.length === 0)
     return (
       <p className="text-tinta-suave">
-        O MusicBrainz não lista discos oficiais de {nome}.
+        A Discoteca não tem discos oficiais de {nome}.
       </p>
     )
   return (
@@ -237,6 +249,14 @@ function ComecarJornada({
   const doUsuario = useRegistroDosDiscos(doModo.map((d) => d.id))
   const [marcando, setMarcando] = useState(false)
   const exigirConta = useExigirConta()
+  useAoEntrar('jornada', (intencao) => {
+    setEscolhido(intencao.modo)
+    void comecar(intencao.modo)
+  })
+  useAoEntrar('conhecidos', (intencao) => {
+    setEscolhido(intencao.modo)
+    setMarcando(true)
+  })
   if (!modo) return null
   const naoOuvidos = doModo.filter(
     (d) => doUsuario?.get(d.id)?.situacao !== 'ouvido',
@@ -271,7 +291,8 @@ function ComecarJornada({
         <button
           type="button"
           onClick={() => {
-            if (!exigirConta('começar a jornada')) void comecar(modo)
+            if (!exigirConta('começar a jornada', { tipo: 'jornada', modo }))
+              void comecar(modo)
           }}
           className={PRIMARIO}
         >
@@ -281,7 +302,9 @@ function ComecarJornada({
           <button
             type="button"
             onClick={() => {
-              if (!exigirConta('marcar o que você já ouviu')) setMarcando(true)
+              const intencao = { tipo: 'conhecidos', modo } as const
+              if (!exigirConta('marcar o que você já ouviu', intencao))
+                setMarcando(true)
             }}
             className={SECUNDARIO}
           >
@@ -289,7 +312,7 @@ function ComecarJornada({
           </button>
         )}
       </div>
-      {marcando && (
+      {marcando && doUsuario && (
         <DialogoDosConhecidos
           artistaId={mbid}
           nome={nome}

@@ -4,6 +4,7 @@
 // desfeito, a tela volta ao que o banco tem, e não a um valor lembrado.
 
 import { useEffect, useRef, useState } from 'react'
+import { useAoEntrar } from '../conta/useAoEntrar'
 import { useExigirConta } from '../conta/useVisitante'
 import type { Nota } from '../dados/banco'
 import type { Desfazer } from '../dados/registro'
@@ -59,7 +60,8 @@ export function useNotaNoToque({
   }
 
   async function mudar(nova: Nota | undefined) {
-    if (exigirConta('guardar sua nota')) return
+    if (exigirConta('guardar sua nota', { tipo: 'nota', albumId, nota: nova }))
+      return
     const daVez = desfazeres.current
     setValor(nova)
     setGravando((n) => n + 1)
@@ -80,6 +82,11 @@ export function useNotaNoToque({
       setGravando((n) => n - 1)
     }
   }
+
+  useAoEntrar('nota', (intencao) => {
+    if (intencao.albumId !== albumId) return false
+    void mudar(intencao.nota)
+  })
 
   return { valor, mudar, recomecar }
 }

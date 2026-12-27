@@ -298,7 +298,7 @@ describe('busca (F1-5)', () => {
 
     expect(
       await screen.findByText(
-        'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
+        'A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.',
       ),
     ).toBeInTheDocument()
     expect(screen.getByRole('option', { name: /Radiohead/ })).toBeVisible()
@@ -310,7 +310,7 @@ describe('busca (F1-5)', () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
 
-    const aviso = await screen.findByText('Buscando no MusicBrainz…')
+    const aviso = await screen.findByText('Buscando…')
     expect(aviso).toHaveAttribute('role', 'status')
     expect(screen.getByRole('option', { name: /Radiohead/ })).toBeVisible()
   })

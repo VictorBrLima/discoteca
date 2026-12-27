@@ -10,11 +10,13 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useAmbiente } from '../contextoAmbiente'
 import { ContextoRegistro, useBanco, useRegistro } from '../dados/contextoBanco'
 import { registroDeVisita } from '../dados/registroDeVisita'
 import { limparDadosDoNavegador } from '../dados/sincronizacao'
 import { cancelarOPush } from '../pwa/push'
 import { DialogoDeEntrar } from '../telas/conta/Entrar'
+import { guardarIntencao, type Intencao } from './intencao'
 import { Sincronizador } from './sincronizador'
 import type { ServicoDeConta, Usuario } from './tipos'
 import { ContextoConta, type Conta } from './useConta'
@@ -46,6 +48,7 @@ function ComConta({
   servico: ServicoDeConta
   children: ReactNode
 }) {
+  const ambiente = useAmbiente()
   const banco = useBanco()
   const registro = useRegistro()
   const [sessao, setSessao] = useState<Sessao>({ carregando: true })
@@ -119,7 +122,13 @@ function ComConta({
     [banco, servico, sincronizador, usuario],
   )
 
-  const pedirConta = useCallback((para?: string) => setPedido({ para }), [])
+  const pedirConta = useCallback(
+    (para?: string, intencao?: Intencao) => {
+      guardarIntencao(ambiente, intencao)
+      setPedido({ para })
+    },
+    [ambiente],
+  )
   const visitante = useMemo<Visitante | null>(
     () => (conta ? null : { servico, pedirConta }),
     [conta, servico, pedirConta],
@@ -142,7 +151,10 @@ function ComConta({
             <DialogoDeEntrar
               servico={servico}
               {...pedido}
-              aoFechar={() => setPedido(undefined)}
+              aoFechar={() => {
+                guardarIntencao(ambiente, undefined)
+                setPedido(undefined)
+              }}
             />
           )}
         </ContextoRegistro>

@@ -161,8 +161,8 @@ function Pagina({
           <>
             {children(consulta.data)}
             <p className="max-w-[60ch] text-sm text-tinta-suave">
-              Escolhidos pelo número de edições no MusicBrainz e pelos mais
-              ouvidos no ListenBrainz, em {nomeDoMes(`${ano}-${mes}`)} de {ano}.
+              Escolhidos entre os mais ouvidos e os que tiveram mais edições, em{' '}
+              {nomeDoMes(`${ano}-${mes}`)} de {ano}.
             </p>
           </>
         ) : consulta.error ? (

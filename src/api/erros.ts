@@ -12,14 +12,15 @@ export type Fonte =
 
 export type TipoErro = 'sem-rede' | 'fora' | 'limite'
 
-function mensagem(tipo: TipoErro, fonte: Fonte): string {
+/** Em nome da Discoteca: quem lê não sabe das fontes (decisão 0070). */
+function mensagem(tipo: TipoErro): string {
   switch (tipo) {
     case 'sem-rede':
       return 'Sem internet. Mostrando o que já estava salvo.'
     case 'fora':
-      return `${fonte} não respondeu. Tente de novo em alguns minutos.`
+      return 'A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.'
     case 'limite':
-      return 'Muitas consultas seguidas. Aguarde alguns segundos.'
+      return 'Muitos pedidos seguidos. Aguarde alguns segundos.'
   }
 }
 
@@ -30,7 +31,7 @@ export class ErroApi extends Error {
   readonly status?: number
 
   constructor(tipo: TipoErro, fonte: Fonte, status?: number) {
-    super(mensagem(tipo, fonte))
+    super(mensagem(tipo))
     this.name = 'ErroApi'
     this.tipo = tipo
     this.fonte = fonte

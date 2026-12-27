@@ -333,10 +333,10 @@ function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
         className="mb-4 min-h-6 text-sm text-tinta-suave"
       >
         {faltam
-          ? `Lendo os gêneros no MusicBrainz: ${lidos} de ${artistas.length} artistas.`
+          ? `Lendo os gêneros: ${lidos} de ${artistas.length} artistas.`
           : favoritos.length === 0
-            ? 'O MusicBrainz ainda não tem gêneros para os artistas que você ouve.'
-            : 'Pelos gêneros que o MusicBrainz dá aos artistas que você mais ouve.'}
+            ? 'A Discoteca ainda não tem gêneros para os artistas que você ouve.'
+            : 'Pelos gêneros dos artistas que você mais ouve, do MusicBrainz.'}
       </p>
       {favoritos.length > 0 && (
         <ol className="flex flex-col gap-3">

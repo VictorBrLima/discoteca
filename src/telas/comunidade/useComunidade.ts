@@ -103,7 +103,7 @@ export function useAvisosDaComunidade() {
         : undefined,
     [curtidas.data, conversa.data],
   )
-  return { avisos, isError: curtidas.isError || conversa.isError }
+  return { avisos, consultas: [curtidas, conversa] }
 }
 
 /**

@@ -15,9 +15,11 @@ import {
   RegistrarEscuta,
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
+import { useEscutaAoEntrar } from '../../componentes/useEscutaAoEntrar'
 import { Sulcos } from '../../componentes/Sulcos'
 import { Voltar } from '../../componentes/Voltar'
 import { useTrilhaLida, type TrilhaLida } from '../../dados/consultasDasTrilhas'
+import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { trilhaPeloId } from '../../dados/trilhas/catalogo'
@@ -61,9 +63,9 @@ function useAcoesDaTrilha(trilha: TrilhaDeGenero) {
   const avisar = useAvisar()
   const exigirConta = useExigirConta()
   const falhou = () => avisar({ texto: 'Não deu para guardar. Tente de novo.' })
-  return {
+  const acoes = {
     comecar: () => {
-      if (exigirConta('começar a trilha')) return
+      if (exigirConta('começar a trilha', { tipo: 'trilha' })) return
       void registro.comecarTrilha(trilha.id).catch(falhou)
     },
     parar: () =>
@@ -74,7 +76,13 @@ function useAcoesDaTrilha(trilha: TrilhaDeGenero) {
         )
         .catch(falhou),
     esconder: (disco: DiscoDaTrilha) => {
-      if (exigirConta('ajustar a trilha')) return
+      if (
+        exigirConta('ajustar a trilha', {
+          tipo: 'tirar-da-trilha',
+          albumId: disco.albumId,
+        })
+      )
+        return
       void registro
         .esconderDaTrilha(trilha.id, disco.albumId)
         .then((desfazer) =>
@@ -88,12 +96,21 @@ function useAcoesDaTrilha(trilha: TrilhaDeGenero) {
         .then(() => avisar({ texto: `${disco.titulo} voltou à trilha.` }))
         .catch(falhou),
   }
+
+  useAoEntrar('trilha', () => acoes.comecar())
+  useAoEntrar('tirar-da-trilha', ({ albumId }) => {
+    const disco = trilha.discos.find((d) => d.albumId === albumId)
+    if (disco) acoes.esconder(disco)
+  })
+
+  return acoes
 }
 
 function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
   const lida = useTrilhaLida(trilha)
   const acoes = useAcoesDaTrilha(trilha)
   const [aberta, setAberta] = useState<EscutaAberta>()
+  useEscutaAoEntrar(setAberta)
   const registrar = (disco: DiscoDaTrilha) =>
     setAberta({
       modo: 'registrar',

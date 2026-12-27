@@ -25,7 +25,7 @@ export function SobreODisco({ disco }: { disco: DiscoDoEstudo }) {
   else if (consulta.data === null)
     conteudo = (
       <p className="text-tinta-suave">
-        A Wikipedia ainda não tem um artigo sobre este disco.
+        A Discoteca ainda não tem um estudo deste disco.
       </p>
     )
   else {

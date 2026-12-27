@@ -95,6 +95,6 @@ function textoDoErro(erro: unknown): string {
   if (motivo === 'retirada')
     return `Esta publicação saiu do ar por uma denúncia: ${(erro as Error).message}`
   if (motivo === 'servidor-antigo')
-    return 'O servidor ainda não sabe mostrar só para quem você segue. Nada mudou.'
+    return 'A Discoteca ainda não consegue mostrar só para quem você segue. Nada mudou.'
   return 'Não deu para mudar a publicação. Tente de novo.'
 }

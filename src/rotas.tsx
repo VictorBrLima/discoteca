@@ -13,6 +13,7 @@ import { Publicada } from './telas/comunidade/Publicada'
 import { BoasVindas } from './telas/conta/BoasVindas'
 import { SoComConta } from './telas/conta/SoComConta'
 import { Correcoes } from './telas/correcoes/Correcoes'
+import { Fontes } from './telas/sobre/Fontes'
 import { Privacidade } from './telas/sobre/Privacidade'
 import { Regras } from './telas/sobre/Regras'
 import { Explorar } from './telas/explorar/Explorar'
@@ -69,6 +70,7 @@ export function criarRoteador(base = '/') {
           { path: 'novidades', Component: Novidades },
           { path: 'regras', Component: Regras },
           { path: 'privacidade', Component: Privacidade },
+          { path: 'fontes', Component: Fontes },
           {
             // O que é da pessoa e a Comunidade; o resto abre para todos.
             Component: SoComConta,

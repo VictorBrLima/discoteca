@@ -24,7 +24,7 @@ export function Regras() {
             'Dê um link que prove: o encarte, o site do artista ou da gravadora, uma entrevista, uma crítica publicada.',
             'Na crítica, coloque só o link e a nota. Copiar o texto de outro site não vale.',
             'Corrija o que é fato. O gosto fica na resenha.',
-            'O nome, a data, as faixas, os créditos e a capa se corrigem no MusicBrainz, de onde eles vêm.',
+            'O nome, a data, as faixas, os créditos e a capa se corrigem na enciclopédia aberta de onde eles vêm. Sugerir correção traz os links.',
           ],
         },
         {

@@ -7,6 +7,7 @@ import { useAvisar } from '../../componentes/avisos'
 import { ACAO_NA_FAIXA } from '../../componentes/estilos'
 import { IconeAlerta } from '../../componentes/icones'
 import { useRegistro } from '../../dados/contextoBanco'
+import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
 import { textoDaFalha, type EdicaoDoLink } from '../../dados/registro'
 
@@ -31,6 +32,7 @@ export function LinkDoSpotify({
   const exigirConta = useExigirConta()
   const id = useId()
   const [aberto, setAberto] = useState(false)
+  useAoEntrar('link', () => setAberto(true))
   const [texto, setTexto] = useState('')
   const [erro, setErro] = useState<string>()
   const campo = useRef<HTMLInputElement>(null)
@@ -86,7 +88,8 @@ export function LinkDoSpotify({
           type="button"
           aria-label={colado ? 'Trocar o link colado' : undefined}
           onClick={() => {
-            if (!exigirConta('guardar o link')) setAberto(true)
+            if (!exigirConta('guardar o link', { tipo: 'link' }))
+              setAberto(true)
           }}
           className={ACAO_NA_FAIXA}
         >

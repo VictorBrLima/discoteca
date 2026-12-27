@@ -7,6 +7,7 @@ import {
   useMatches,
   type Params,
 } from 'react-router'
+import { ContextoDaIntencao } from '../conta/useAoEntrar'
 import { useVisitante } from '../conta/useVisitante'
 import { useAmbiente } from '../contextoAmbiente'
 import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
@@ -15,7 +16,7 @@ import { useSpotifyAoAbrir } from '../dados/useSpotifyAoAbrir'
 import { PARA_COMECAR_O_DIARIO } from '../telas/apresentacao/irPara'
 import { TopoDaApresentacao } from '../telas/apresentacao/Topo'
 import { prenderNoEscuro } from '../tema'
-import { useBoasVindasDepoisDoCadastro } from '../telas/conta/useBoasVindas'
+import { useDepoisDoLogin } from '../telas/conta/useDepoisDoLogin'
 import { AvisoDeArmazenamento } from './AvisoDeArmazenamento'
 import { Busca } from './busca/Busca'
 import { ID_DA_BARRA } from './posicaoFlutuante'
@@ -74,7 +75,7 @@ export function Layout() {
   useConferenciaAoAbrir()
   usePushAoAbrir()
   useSpotifyAoAbrir()
-  useBoasVindasDepoisDoCadastro()
+  const pendente = useDepoisDoLogin()
 
   // Ao trocar de tela, o foco vai para o título dela: quem usa leitor de tela
   // ouve onde chegou, e o Tab recomeça do conteúdo novo. Na primeira tela o
@@ -89,172 +90,176 @@ export function Layout() {
 
   return (
     <ContextoCaminho value={caminho}>
-      <div
-        className={`min-h-dvh ${manejo?.telaFixa ? 'tela-fixa:flex tela-fixa:h-dvh tela-fixa:flex-col tela-fixa:overflow-hidden' : ''}`}
-      >
-        <a
-          href="#conteudo"
-          onClick={(evento) => {
-            // Só o foco muda: o endereço e o Voltar ficam como estavam.
-            evento.preventDefault()
-            conteudo.current?.focus()
-          }}
-          className="sr-only z-[60] rounded-md bg-primario tipo-rotulo text-primario-tinta focus:not-sr-only focus:px-4 focus:py-2 focus:fixed focus:top-3 focus:left-3"
+      <ContextoDaIntencao value={pendente}>
+        <div
+          className={`min-h-dvh ${manejo?.telaFixa ? 'tela-fixa:flex tela-fixa:h-dvh tela-fixa:flex-col tela-fixa:overflow-hidden' : ''}`}
         >
-          Pular para o conteúdo
-        </a>
-        <FaixaQA />
-        <FaixasDoApp />
-        {apresentacao ? (
-          <TopoDaApresentacao
-            aoEntrar={() => apresentacao.pedirConta()}
-            aoCriarConta={() => apresentacao.pedirConta(PARA_COMECAR_O_DIARIO)}
-            etiqueta={faixaQA && <EtiquetaQA />}
-          />
-        ) : (
-          <header
-            ref={topo}
-            // Pelo `top`, e não por transform, que prenderia a barra do pé a ele.
-            // Com o foco dentro, na busca, ele volta.
-            className={`sticky top-0 z-50 border-b border-linha bg-fundo transition-[top] duration-200 motion-reduce:transition-none ${topoEscondido ? 'max-[760px]:not-has-[[data-no-topo]:focus-within]:-top-40' : ''}`}
+          <a
+            href="#conteudo"
+            onClick={(evento) => {
+              // Só o foco muda: o endereço e o Voltar ficam como estavam.
+              evento.preventDefault()
+              conteudo.current?.focus()
+            }}
+            className="sr-only z-[60] rounded-md bg-primario tipo-rotulo text-primario-tinta focus:not-sr-only focus:px-4 focus:py-2 focus:fixed focus:top-3 focus:left-3"
           >
-            <div className="conteudo flex min-h-[68px] items-center gap-x-4 max-[760px]:flex-wrap gap-y-3 py-3.5">
-              <Link
-                to="/"
-                aria-label="Discoteca, Início"
-                data-no-topo
-                className="inline-flex rounded-sm py-1"
-              >
-                <Logotipo />
-              </Link>
-              {faixaQA && <EtiquetaQA />}
-              {/* No celular, a busca desce para uma segunda linha, de largura total. */}
-              <div
-                data-no-topo
-                className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none"
-              >
-                <Busca />
-              </div>
-              <nav
-                id={ID_DA_BARRA}
-                aria-label="Principal"
-                className={`${visitante ? 'max-[760px]:grid-cols-4' : 'max-[760px]:grid-cols-5'} flex flex-none items-center gap-1 max-[760px]:fixed max-[760px]:inset-x-0 max-[760px]:bottom-0 max-[760px]:z-50 max-[760px]:grid max-[760px]:h-(--barra) max-[760px]:items-stretch max-[760px]:gap-0 max-[760px]:border-t max-[760px]:border-linha max-[760px]:bg-fundo max-[760px]:px-1 max-[760px]:pb-[env(safe-area-inset-bottom,0px)]`}
-              >
-                {/* Entre a barra do celular e a tela larga, o nome tiraria espaço
+            Pular para o conteúdo
+          </a>
+          <FaixaQA />
+          <FaixasDoApp />
+          {apresentacao ? (
+            <TopoDaApresentacao
+              aoEntrar={() => apresentacao.pedirConta()}
+              aoCriarConta={() =>
+                apresentacao.pedirConta(PARA_COMECAR_O_DIARIO)
+              }
+              etiqueta={faixaQA && <EtiquetaQA />}
+            />
+          ) : (
+            <header
+              ref={topo}
+              // Pelo `top`, e não por transform, que prenderia a barra do pé a ele.
+              // Com o foco dentro, na busca, ele volta.
+              className={`sticky top-0 z-50 border-b border-linha bg-fundo transition-[top] duration-200 motion-reduce:transition-none ${topoEscondido ? 'max-[760px]:not-has-[[data-no-topo]:focus-within]:-top-40' : ''}`}
+            >
+              <div className="conteudo flex min-h-[68px] items-center gap-x-4 max-[760px]:flex-wrap gap-y-3 py-3.5">
+                <Link
+                  to="/"
+                  aria-label="Discoteca, Início"
+                  data-no-topo
+                  className="inline-flex rounded-sm py-1"
+                >
+                  <Logotipo />
+                </Link>
+                {faixaQA && <EtiquetaQA />}
+                {/* No celular, a busca desce para uma segunda linha, de largura total. */}
+                <div
+                  data-no-topo
+                  className="ml-auto w-full max-w-[460px] max-[760px]:order-last max-[760px]:max-w-none"
+                >
+                  <Busca />
+                </div>
+                <nav
+                  id={ID_DA_BARRA}
+                  aria-label="Principal"
+                  className={`${visitante ? 'max-[760px]:grid-cols-4' : 'max-[760px]:grid-cols-5'} flex flex-none items-center gap-1 max-[760px]:fixed max-[760px]:inset-x-0 max-[760px]:bottom-0 max-[760px]:z-50 max-[760px]:grid max-[760px]:h-(--barra) max-[760px]:items-stretch max-[760px]:gap-0 max-[760px]:border-t max-[760px]:border-linha max-[760px]:bg-fundo max-[760px]:px-1 max-[760px]:pb-[env(safe-area-inset-bottom,0px)]`}
+                >
+                  {/* Entre a barra do celular e a tela larga, o nome tiraria espaço
                 da busca, e o logotipo leva ao Início. */}
-                <LinkDoTopo
-                  para="/"
-                  nome="Início"
-                  ativo={pathname === '/'}
-                  icone={<IconeInicio />}
-                  className="min-[760px]:max-[1000px]:hidden"
-                />
-                {/* As trilhas, as Novidades e a Comunidade (decisão 0058). */}
-                <LinkDoTopo
-                  para="/explorar"
-                  nome="Explorar"
-                  ativo={(visitante
-                    ? /^\/(explorar|genero|decada)(\/|$)/
-                    : /^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/
-                  ).test(pathname)}
-                  icone={<IconeExplorar />}
-                />
-                {visitante ? (
-                  <>
-                    <LinkDoTopo
-                      para="/trilhas"
-                      nome="Trilhas"
-                      ativo={/^\/trilhas(\/|$)/.test(pathname)}
-                      icone={<IconeLista />}
-                    />
-                    <LinkDoTopo
-                      para="/novidades"
-                      nome="Novidades"
-                      ativo={pathname === '/novidades'}
-                      icone={<IconeMusica />}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <LinkDoTopo
-                      para="/biblioteca"
-                      nome="Biblioteca"
-                      ativo={pathname === '/biblioteca'}
-                      icone={<IconeBiblioteca />}
-                    />
-                    <LinkDoTopo
-                      para="/diario"
-                      nome="Diário"
-                      ativo={pathname === '/diario'}
-                      icone={<IconeDiario />}
-                    />
-                    {/* Um link só para as Favoritas e as Listas (decisão 0025). */}
-                    <LinkDoTopo
-                      para="/minhas-musicas"
-                      nome="Minhas Músicas"
-                      curto="Músicas"
-                      ativo={
-                        pathname === '/minhas-musicas' ||
-                        /^\/listas(\/|$)/.test(pathname)
-                      }
-                      icone={<IconeMusica />}
-                    />
-                  </>
-                )}
-              </nav>
-              {/* O Perfil (Fase 2) e as Configurações são só o ícone, para não
+                  <LinkDoTopo
+                    para="/"
+                    nome="Início"
+                    ativo={pathname === '/'}
+                    icone={<IconeInicio />}
+                    className="min-[760px]:max-[1000px]:hidden"
+                  />
+                  {/* As trilhas, as Novidades e a Comunidade (decisão 0058). */}
+                  <LinkDoTopo
+                    para="/explorar"
+                    nome="Explorar"
+                    ativo={(visitante
+                      ? /^\/(explorar|genero|decada)(\/|$)/
+                      : /^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/
+                    ).test(pathname)}
+                    icone={<IconeExplorar />}
+                  />
+                  {visitante ? (
+                    <>
+                      <LinkDoTopo
+                        para="/trilhas"
+                        nome="Trilhas"
+                        ativo={/^\/trilhas(\/|$)/.test(pathname)}
+                        icone={<IconeLista />}
+                      />
+                      <LinkDoTopo
+                        para="/novidades"
+                        nome="Novidades"
+                        ativo={pathname === '/novidades'}
+                        icone={<IconeMusica />}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <LinkDoTopo
+                        para="/biblioteca"
+                        nome="Biblioteca"
+                        ativo={pathname === '/biblioteca'}
+                        icone={<IconeBiblioteca />}
+                      />
+                      <LinkDoTopo
+                        para="/diario"
+                        nome="Diário"
+                        ativo={pathname === '/diario'}
+                        icone={<IconeDiario />}
+                      />
+                      {/* Um link só para as Favoritas e as Listas (decisão 0025). */}
+                      <LinkDoTopo
+                        para="/minhas-musicas"
+                        nome="Minhas Músicas"
+                        curto="Músicas"
+                        ativo={
+                          pathname === '/minhas-musicas' ||
+                          /^\/listas(\/|$)/.test(pathname)
+                        }
+                        icone={<IconeMusica />}
+                      />
+                    </>
+                  )}
+                </nav>
+                {/* O Perfil (Fase 2) e as Configurações são só o ícone, para não
                 apertar os links de texto (decisões 0033 e 0058). */}
-              <div
-                data-no-topo
-                className="-ml-3 flex flex-none max-[760px]:-mr-2.5 max-[760px]:ml-auto"
-              >
-                {visitante ? (
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={() => visitante.pedirConta()}
-                    className={`ml-3 max-[760px]:mr-2.5 ${BOTAO_PRIMARIO}`}
-                  >
-                    Entrar
-                  </button>
-                ) : (
-                  <>
-                    <AtalhoDoTopo
-                      para="/perfil"
-                      nome="Perfil"
-                      icone={<IconePessoa />}
-                    />
-                    <AtalhoDoTopo
-                      para="/configuracoes"
-                      nome="Configurações"
-                      icone={<IconeEngrenagem />}
-                    />
-                  </>
-                )}
+                <div
+                  data-no-topo
+                  className="-ml-3 flex flex-none max-[760px]:-mr-2.5 max-[760px]:ml-auto"
+                >
+                  {visitante ? (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => visitante.pedirConta()}
+                      className={`ml-3 max-[760px]:mr-2.5 ${BOTAO_PRIMARIO}`}
+                    >
+                      Entrar
+                    </button>
+                  ) : (
+                    <>
+                      <AtalhoDoTopo
+                        para="/perfil"
+                        nome="Perfil"
+                        icone={<IconePessoa />}
+                      />
+                      <AtalhoDoTopo
+                        para="/configuracoes"
+                        nome="Configurações"
+                        icone={<IconeEngrenagem />}
+                      />
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
-          </header>
-        )}
-        {/* No celular, o espaço no fim deixa a última linha subir acima de
+            </header>
+          )}
+          {/* No celular, o espaço no fim deixa a última linha subir acima de
             dois avisos, que ocupam a largura toda. */}
-        <main
-          ref={conteudo}
-          id="conteudo"
-          tabIndex={-1}
-          className={
-            naApresentacao
-              ? 'outline-none'
-              : `outline-none max-[760px]:pb-[calc(11rem+var(--barra))] ${
-                  manejo?.larguraTotal
-                    ? 'pb-16'
-                    : `conteudo pt-12 pb-16 max-[760px]:pt-8 ${manejo?.telaFixa ? 'tela-fixa:min-h-0 tela-fixa:w-full tela-fixa:flex-1 tela-fixa:overflow-y-auto tela-fixa:pt-6 tela-fixa:pb-0' : ''}`
-                }`
-          }
-        >
-          <Outlet />
-          <AvisoDeArmazenamento />
-        </main>
-      </div>
+          <main
+            ref={conteudo}
+            id="conteudo"
+            tabIndex={-1}
+            className={
+              naApresentacao
+                ? 'outline-none'
+                : `outline-none max-[760px]:pb-[calc(11rem+var(--barra))] ${
+                    manejo?.larguraTotal
+                      ? 'pb-16'
+                      : `conteudo pt-12 pb-16 max-[760px]:pt-8 ${manejo?.telaFixa ? 'tela-fixa:min-h-0 tela-fixa:w-full tela-fixa:flex-1 tela-fixa:overflow-y-auto tela-fixa:pt-6 tela-fixa:pb-0' : ''}`
+                  }`
+            }
+          >
+            <Outlet />
+            <AvisoDeArmazenamento />
+          </main>
+        </div>
+      </ContextoDaIntencao>
     </ContextoCaminho>
   )
 }

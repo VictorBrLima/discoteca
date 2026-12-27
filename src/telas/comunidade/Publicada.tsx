@@ -4,6 +4,7 @@
 
 import { useParams } from 'react-router'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Vazio } from '../../componentes/Vazio'
 import { Voltar } from '../../componentes/Voltar'
@@ -18,7 +19,8 @@ const COMUNIDADE = { para: '/comunidade', nome: 'Comunidade' }
 
 export function Publicada() {
   const { id = '' } = useParams()
-  const { data, isPending, isError } = usePublicacao(id)
+  const consulta = usePublicacao(id)
+  const { data, isPending, isError } = consulta
   const acoes = useAcoesDaComunidade()
   useTituloDaPagina(
     data
@@ -39,12 +41,7 @@ export function Publicada() {
     )
   if (isPending)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
-  if (isError)
-    return (
-      <p className="text-tinta-suave">
-        Não deu para carregar. Confira a conexão e tente de novo.
-      </p>
-    )
+  if (isError) return <NaoCarregou oQue="a publicação" consultas={[consulta]} />
   if (!data)
     return (
       <NaoEncontrado

@@ -219,7 +219,7 @@ export function SugerirCorrecao({
             {consulta.isError
               ? 'As edições não carregaram'
               : lido
-                ? 'O MusicBrainz só tem uma edição'
+                ? 'A Discoteca só tem uma edição'
                 : 'Buscando as edições…'}
           </option>
         )}
@@ -449,7 +449,7 @@ function textoDoErro(erro: unknown): string {
     case 'repetida':
       return 'Você já sugeriu isso neste disco, e a sugestão está à espera.'
     case 'invalida':
-      return 'O servidor não aceitou um dos campos. Confira os links e tente de novo.'
+      return 'A Discoteca não aceitou um dos campos. Confira os links e tente de novo.'
     default:
       return 'Não deu para enviar. Tente de novo.'
   }
@@ -465,9 +465,9 @@ function NoMusicBrainz({
   return (
     <div className="mt-5">
       <p className="text-tinta-suave">
-        Estes dados vêm do MusicBrainz, uma enciclopédia aberta de música.
-        Corrija lá, com uma conta grátis: a Discoteca mostra a mudança depois, e
-        ela vale para todos os sites que usam os mesmos dados.
+        Estes dados vêm de uma enciclopédia aberta de música, que qualquer
+        pessoa edita. Corrija lá, com uma conta grátis: a Discoteca mostra a
+        mudança depois. Cada link abre a página certa, em inglês.
       </p>
       <ul className="mt-2">
         {paginasDoMusicBrainz(albumId, edicaoId).map(({ nome, url }) => (

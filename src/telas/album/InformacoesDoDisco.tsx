@@ -13,6 +13,7 @@ import { nomeDoPais } from '../../componentes/metaDoArtista'
 import { consultaDoAlbum } from '../../componentes/useConhecido'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
+import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
 import { textoNoDisco } from '../../dominio/correcoes'
 import { anoDe, formatarData } from '../../dominio/datas'
@@ -77,6 +78,9 @@ function Ficha({ disco }: { disco: Disco }) {
   const generos = genero ? [genero] : generosDoDisco(lido ?? {})
   const tags =
     daComunidade.length > 0 ? daComunidade : lido ? tagsDoDisco(lido) : []
+  const creditar =
+    (!genero && generos.length > 0) ||
+    (daComunidade.length === 0 && tags.length > 0)
   const { gravadoras = [], creditos = [] } = daEdicao.data ?? {}
   const formato = edicao && formatoDa(edicao)
   const daTela = [
@@ -150,11 +154,19 @@ function Ficha({ disco }: { disco: Disco }) {
         <EsqueletoDeTexto texto="Buscando a ficha…" />
       ) : (
         <p className="mt-3 text-sm text-tinta-suave">
-          {linhas.length > 0
-            ? 'Dados do MusicBrainz.'
-            : falhou
-              ? 'Não deu para buscar a ficha agora.'
-              : 'O MusicBrainz não tem a ficha deste disco.'}
+          {linhas.length > 0 ? (
+            <>
+              {/* A licença dos gêneros e das tags pede o crédito. */}
+              {creditar && 'Gêneros e tags do MusicBrainz. '}
+              <Link to="/fontes" className={LINK}>
+                De onde vêm os dados
+              </Link>
+            </>
+          ) : falhou ? (
+            'A Discoteca não conseguiu buscar a ficha agora.'
+          ) : (
+            'A Discoteca não tem a ficha deste disco.'
+          )}
         </p>
       )}
     </section>
@@ -205,7 +217,7 @@ function OndeOuvir({ disco }: { disco: Disco }) {
         })}
       </ul>
       <p className="mt-3 text-sm text-tinta-suave">
-        Links diretos do MusicBrainz. Algum pode não abrir no seu país.
+        Links diretos para o disco. Algum pode não abrir no seu país.
       </p>
     </section>
   )
@@ -217,7 +229,11 @@ function Correcoes({ disco }: { disco: Disco }) {
   const exigirConta = useExigirConta()
   const comunidade = useAcoesDaComunidade()
   const perfil = useMeuPerfil()
-  const [aberto, setAberto] = useState<'perfil' | 'correcao'>()
+  const [aberto, setAberto] = useState<'pedida' | 'perfil' | 'correcao'>()
+  useAoEntrar('corrigir', () => setAberto('pedida'))
+  // Logo depois do login, ainda se lê se a pessoa já tem o @.
+  if (aberto === 'pedida' && !perfil.isPending)
+    setAberto(perfil.data === null ? 'perfil' : 'correcao')
   return (
     <>
       {todas.length > 0 && (
@@ -250,7 +266,7 @@ function Correcoes({ disco }: { disco: Disco }) {
         // Sem saber se a pessoa já tem o @, espera.
         disabled={comunidade !== null && perfil.isPending}
         onClick={() => {
-          if (exigirConta('sugerir correções')) return
+          if (exigirConta('sugerir correções', { tipo: 'corrigir' })) return
           setAberto(perfil.data === null ? 'perfil' : 'correcao')
         }}
         className={`mt-4 ${BOTAO_SECUNDARIO}`}

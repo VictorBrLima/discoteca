@@ -45,7 +45,7 @@ export function Ouvindo() {
     return (
       <NaoEncontrado
         titulo="Álbum não encontrado"
-        texto="O MusicBrainz não conhece este endereço de álbum."
+        texto="A Discoteca não tem um álbum neste endereço."
       />
     )
   if (consulta.error instanceof ErroApi)

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { enderecoDaCapa } from '../../componentes/busca/resultados'
 import { IconeTocar } from '../../componentes/icones'
+import { iniciais, matiz } from '../../dominio/capa'
 import { METEORA } from './exemplos'
 import { CapaDoExemplo } from './partes'
 
@@ -10,6 +11,7 @@ const ESPERA_DA_CAPA_MS = 1500
 
 const FAIXAS = METEORA.faixas.length
 const CAPA = enderecoDaCapa(METEORA.id, 500)
+const MATIZ = matiz(METEORA.titulo)
 const raioDaFaixa = (i: number) => 200 - i * 10.5
 
 /** O centro do disco, o eixo do braço e o comprimento dele, no desenho. */
@@ -54,6 +56,8 @@ export function TocaDiscos({ semMovimento }: { semMovimento: boolean }) {
   const [girando, setGirando] = useState(!semMovimento)
   const [aVista, setAVista] = useState(false)
   const [faixa, setFaixa] = useState(0)
+  // O <image> do SVG mostraria o ícone de imagem quebrada.
+  const [semCapa, setSemCapa] = useState(false)
   const rodando = aberto && girando && aVista
 
   const abrir = useCallback(async (vale: () => boolean) => {
@@ -132,20 +136,53 @@ export function TocaDiscos({ semMovimento }: { semMovimento: boolean }) {
             <clipPath id="selo-da-abertura">
               <circle cx={CENTRO} cy={CENTRO} r="58" />
             </clipPath>
-            <image
-              href={CAPA}
-              x="157"
-              y="157"
-              width="116"
-              height="116"
-              clipPath="url(#selo-da-abertura)"
-            />
+            <circle cx={CENTRO} cy={CENTRO} r="58" fill="#e3b23c" />
+            {!semCapa && (
+              <image
+                href={CAPA}
+                x="157"
+                y="157"
+                width="116"
+                height="116"
+                clipPath="url(#selo-da-abertura)"
+                onError={() => setSemCapa(true)}
+              />
+            )}
           </g>
           <circle cx={CENTRO} cy={CENTRO} r="6" fill="#2f45b5" />
         </g>
         <g className="estojo">
           <rect x="1" y="1" width="428" height="428" rx="4" fill="#16130f" />
-          <image href={CAPA} x="3" y="3" width="424" height="424" />
+          {/* Por baixo da capa, a gerada com as iniciais, como em Iniciais. */}
+          <linearGradient id="capa-da-abertura" x2="1" y2="1">
+            <stop stopColor={`hsl(${MATIZ} 45% 20%)`} />
+            <stop offset="1" stopColor={`hsl(${MATIZ + 50} 50% 28%)`} />
+          </linearGradient>
+          <rect
+            x="3"
+            y="3"
+            width="424"
+            height="424"
+            fill="url(#capa-da-abertura)"
+          />
+          <text
+            x="40"
+            y="388"
+            fontSize="144"
+            className="fill-papel font-cartaz font-extrabold"
+          >
+            {iniciais(METEORA.titulo)}
+          </text>
+          {!semCapa && (
+            <image
+              href={CAPA}
+              x="3"
+              y="3"
+              width="424"
+              height="424"
+              onError={() => setSemCapa(true)}
+            />
+          )}
           <path
             d="M12 3v424"
             stroke="#fff"

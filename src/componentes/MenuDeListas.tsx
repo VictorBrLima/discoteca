@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ItemDeLista, Lista, RetratoDeAlbum } from '../dados/banco'
 import { useListasDoUsuario } from '../dados/consultasDasListas'
 import { useRegistro } from '../dados/contextoBanco'
+import { useAoEntrar } from '../conta/useAoEntrar'
 import { useExigirConta } from '../conta/useVisitante'
 import {
   textoDaFalha,
@@ -23,6 +24,8 @@ const MUDA = ['faixa-na-lista']
 
 /** O que o painel mostra e faz, para uma faixa ou para um disco. */
 interface Props {
+  /** O id da gravação ou do álbum. */
+  de: string
   titulo: string
   /** Em ordem alfabética. */
   listas: readonly Lista[]
@@ -53,6 +56,7 @@ export function MenuDeListas({
   const registro = useRegistro()
   return (
     <Menu
+      de={faixa.gravacaoId}
       titulo={faixa.retrato.titulo}
       listas={listas}
       nelas={new Set(itens.map((i) => i.listaId))}
@@ -79,6 +83,7 @@ export function MenuDeListasDoDisco({ retrato }: { retrato: RetratoDeAlbum }) {
   return (
     <Menu
       naFaixa
+      de={albumId}
       titulo={titulo}
       listas={colecoes.deDiscos}
       nelas={new Set(nelas.map((l) => l.id))}
@@ -96,10 +101,14 @@ function Menu({
   /** No cabeçalho em faixa, com contorno, como os botões ao lado. */
   naFaixa?: boolean
 }) {
-  const { titulo } = props
+  const { de, titulo } = props
   const painel = usePainelFlutuante()
   const exigirConta = useExigirConta()
   const quantas = props.nelas.size
+  useAoEntrar('listas', (intencao) => {
+    if (intencao.de !== de) return false
+    if (!painel.aberto) painel.alternar()
+  })
 
   return (
     <div ref={painel.embrulho} onBlur={painel.sairDoFoco} className="flex">
@@ -110,7 +119,8 @@ function Menu({
         aria-expanded={painel.aberto}
         aria-label={textoDoBotao(titulo, quantas)}
         onClick={() => {
-          if (!exigirConta('montar suas listas')) painel.alternar()
+          if (!exigirConta('montar suas listas', { tipo: 'listas', de }))
+            painel.alternar()
         }}
         title={naFaixa ? 'Suas listas de discos' : undefined}
         className={

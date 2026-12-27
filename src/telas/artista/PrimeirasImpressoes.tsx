@@ -47,7 +47,7 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
         Primeiras impressões
       </h2>
       <p className="mt-2 mb-5 text-tinta-suave">
-        O que mais se ouve deste artista no ListenBrainz.
+        O que mais se ouve deste artista.
       </p>
       <div className="flex flex-wrap items-start gap-x-12 gap-y-8">
         {faixas.length > 0 && (

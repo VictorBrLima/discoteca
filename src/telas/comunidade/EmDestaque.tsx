@@ -3,20 +3,17 @@
 // vem primeiro.
 
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { Vazio } from '../../componentes/Vazio'
 import { useDiscosLiberados } from '../../dados/opiniao'
 import { CartaoDaPublicacao } from './CartaoDaPublicacao'
 import { useEmDestaque } from './useComunidade'
 
 export function EmDestaque() {
-  const { data, isError } = useEmDestaque()
+  const consulta = useEmDestaque()
+  const { data, isError } = consulta
   const liberados = useDiscosLiberados((data ?? []).map((r) => r.albumId))
-  if (isError)
-    return (
-      <p className="mt-4 text-tinta-suave">
-        Não deu para carregar as resenhas. Confira a conexão e volte aqui.
-      </p>
-    )
+  if (isError) return <NaoCarregou oQue="as resenhas" consultas={[consulta]} />
   if (!data || !liberados)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
   if (data.length === 0)

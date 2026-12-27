@@ -83,7 +83,7 @@ export function ConferirDiscos({
         {semResposta.length > 0 && (
           <div className="mt-4 rounded-md border border-sulco-atual px-5 py-4">
             <p>
-              O MusicBrainz não respondeu sobre {discos(semResposta.length)}.
+              A Discoteca não conseguiu procurar {discos(semResposta.length)}.
             </p>
             <button
               type="button"
@@ -295,8 +295,8 @@ function NaoAchados({ discos: lista }: { discos: readonly DiscoDoArquivo[] }) {
           : `${lista.length.toLocaleString('pt-BR')} discos que a Discoteca não achou`}
       </summary>
       <p className="mt-1 max-w-[60ch] text-tinta-suave">
-        O título ou o artista está escrito de outro jeito no MusicBrainz, ou o
-        disco não está lá. Dá para procurar cada um na busca e registrar.
+        O título ou o artista está escrito de outro jeito na Discoteca, ou ela
+        não tem o disco. Dá para procurar cada um na busca e registrar.
       </p>
       <ul className="mt-3 space-y-1">
         {lista.map((d, i) => (

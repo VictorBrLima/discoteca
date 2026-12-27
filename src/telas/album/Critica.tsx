@@ -8,6 +8,7 @@ import { EsqueletoDeTexto } from '../../componentes/Esqueleto'
 import { useAvisar } from '../../componentes/avisos'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { Confirmar } from '../../componentes/Confirmar'
+import { Link } from 'react-router'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { IconeCadeado } from '../../componentes/icones'
@@ -87,10 +88,12 @@ export function Critica({
       {soParaLer.length > 0 && <Fontes titulo="Para ler" fontes={soParaLer} />}
       {premios.length > 0 && <Premios premios={premios} />}
       <p className="mt-6 text-sm text-tinta-suave">
-        {criticas.length > 0
-          ? 'Crítica e prêmios do Wikidata, do MusicBrainz e da comunidade'
-          : 'Crítica e prêmios do Wikidata e do MusicBrainz'}
-        {publico.data && '; público do MusicBrainz'}.
+        {criticas.length > 0 && 'Parte da crítica veio da comunidade. '}
+        {/* A licença das notas pede o crédito. */}
+        {publico.data && 'Nota do público do MusicBrainz. '}
+        <Link to="/fontes" className={LINK}>
+          De onde vêm os dados
+        </Link>
       </p>
     </>
   )

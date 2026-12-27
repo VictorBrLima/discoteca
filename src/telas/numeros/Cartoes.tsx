@@ -57,9 +57,9 @@ export function Generos({ escutas }: { escutas: Escuta[] }) {
       resumo={
         <span role="status" aria-live={faltam ? 'off' : 'polite'}>
           {faltam
-            ? `Lendo os gêneros no MusicBrainz: ${lidos} de ${artistas.length} artistas.`
+            ? `Lendo os gêneros: ${lidos} de ${artistas.length} artistas.`
             : dados.length === 0
-              ? 'O MusicBrainz ainda não tem gêneros para estes artistas.'
+              ? 'A Discoteca ainda não tem gêneros para estes artistas.'
               : 'O peso soma os discos ouvidos de cada artista do gênero.'}
         </span>
       }
@@ -90,9 +90,9 @@ export function TempoOuvido({ escutas }: { escutas: Escuta[] }) {
           ? `${discos.length - faltam} de ${contar(discos.length, 'disco', 'discos')}.`
           : [
               semDuracao > 0 &&
-                `${contar(semDuracao, 'disco ficou', 'discos ficaram')} de fora: o MusicBrainz não tem a duração.`,
+                `${contar(semDuracao, 'disco ficou', 'discos ficaram')} de fora: a Discoteca não tem a duração.`,
               falharam > 0 &&
-                `${contar(falharam, 'disco não respondeu', 'discos não responderam')} agora.`,
+                `${contar(falharam, 'disco não carregou', 'discos não carregaram')} agora.`,
             ]
               .filter(Boolean)
               .join(' ')}

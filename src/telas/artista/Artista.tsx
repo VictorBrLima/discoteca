@@ -19,8 +19,9 @@ import type { ArtistaConhecido } from '../../dados/conhecidos'
 import { useNomeDoArtista } from '../../dados/consultasDoNome'
 import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { useSegue } from '../../dados/consultasDosSeguidos'
+import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
-import { useRegistro } from '../../dados/contextoBanco'
+import { useBanco, useRegistro } from '../../dados/contextoBanco'
 import { useCaminho } from '../../componentes/caminho'
 import type { DiscoDaDiscografia } from '../../dominio/jornada'
 import { useTituloDaPagina } from '../../tituloDaPagina'
@@ -82,7 +83,7 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
       <div className="conteudo pt-12 max-[760px]:pt-8">
         <NaoEncontrado
           titulo="Artista não encontrado"
-          texto="O MusicBrainz não conhece este endereço de artista."
+          texto="A Discoteca não tem um artista neste endereço."
         />
       </div>
     )
@@ -352,6 +353,14 @@ function SeuRegistro({
   const avisar = useAvisar()
   const segue = useSegue(mbid)
   const exigirConta = useExigirConta()
+  const banco = useBanco()
+  // Alternar tiraria a marca de quem já a tinha na conta.
+  useAoEntrar('conhecer', () => {
+    void banco.artistasQueroOuvir.get(mbid).then((ja) => ja || alternar())
+  })
+  useAoEntrar('seguir', () => {
+    void banco.seguidos.get(mbid).then((ja) => ja || seguir())
+  })
   // Quem está na jornada já conhece o artista (decisão 0053). Se já estava
   // marcado, o botão fica até sair da página: dá para desmarcar e voltar atrás.
   const [estavaMarcado, setEstavaMarcado] = useState(false)
@@ -361,14 +370,15 @@ function SeuRegistro({
   const podeQuerer = estavaMarcado || !comJornada
 
   function alternar() {
-    if (exigirConta('guardar quem você quer conhecer')) return
+    if (exigirConta('guardar quem você quer conhecer', { tipo: 'conhecer' }))
+      return
     registro
       .alternarArtistaQueroOuvir(mbid, nome)
       .catch(() => avisar({ texto: 'Não deu para guardar. Tente de novo.' }))
   }
 
   function seguir() {
-    if (exigirConta(`seguir ${nome}`)) return
+    if (exigirConta(`seguir ${nome}`, { tipo: 'seguir' })) return
     registro
       .alternarSeguir(mbid, nome)
       .then(({ seguindo, desfazer }) =>

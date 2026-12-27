@@ -20,6 +20,7 @@ import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
 import type { EscutaAberta } from '../../componentes/RegistrarEscuta'
+import { useEscutaAoEntrar } from '../../componentes/useEscutaAoEntrar'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
 import {
   consultaDoAlbum,
@@ -81,6 +82,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
   const registro = useRegistro()
   // O diálogo de escuta abre pela situação da faixa e pelo registro abaixo.
   const [aberta, setAberta] = useState<EscutaAberta>()
+  useEscutaAoEntrar(setAberta)
 
   // O retrato guardado com cada registro segue o MusicBrainz de agora. Num
   // disco de vários artistas, ele pode ter vindo da página de outro deles, e
@@ -95,7 +97,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
       <div className="conteudo pt-12 max-[760px]:pt-8">
         <NaoEncontrado
           titulo="Álbum não encontrado"
-          texto="O MusicBrainz não conhece este endereço de álbum."
+          texto="A Discoteca não tem um álbum neste endereço."
         />
       </div>
     )

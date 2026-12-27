@@ -263,6 +263,7 @@ export const Fim = memo(function Fim() {
             Comunidade
           </a>
           <LinkDoRodape para="/privacidade" nome="Privacidade" />
+          <LinkDoRodape para="/fontes" nome="De onde vêm os dados" />
           <details className="basis-full">
             <summary className="w-fit cursor-pointer py-2.5 leading-6">
               Créditos das fotos
@@ -284,7 +285,7 @@ export const Fim = memo(function Fim() {
                   )
                 </span>
               ))}
-              . Capas do Cover Art Archive.
+              .
             </p>
           </details>
         </div>

@@ -6,7 +6,7 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
 import type { CorrecaoNaFila } from '../../src/conta/correcoes'
@@ -145,6 +145,29 @@ describe('Correções (decisão 0063)', () => {
       }),
     )
     await waitFor(() => expect(correcoes.todas[1]!.estado).toBe('desfeita'))
+  })
+
+  it('se a lista falha, tenta de novo ali mesmo (F8)', async () => {
+    correcoes.todas = [minha]
+    const minhas = vi
+      .spyOn(correcoes, 'minhas')
+      .mockRejectedValue(new Error('fora'))
+    const usuario = abrir('/correcoes')
+    const aviso = await screen.findByRole('alert')
+    expect(aviso).toHaveTextContent(
+      'A Discoteca não conseguiu abrir as suas sugestões agora.',
+    )
+    const botao = within(aviso).getByRole('button', { name: 'Tentar de novo' })
+    await usuario.click(botao)
+    await waitFor(() => expect(minhas).toHaveBeenCalledTimes(2))
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Correções' }),
+    ).toHaveFocus()
+    const deNovo = await screen.findByRole('button', { name: 'Tentar de novo' })
+    minhas.mockRestore()
+    await usuario.click(deNovo)
+    expect(await screen.findByText('Milagre dos Peixes')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('outra pessoa respondeu antes: diz isso', async () => {
@@ -295,6 +318,7 @@ describe('Correções (decisão 0063)', () => {
   it.each([
     ['/regras', 'Regras da comunidade'],
     ['/privacidade', 'Privacidade'],
+    ['/fontes', 'De onde vêm os dados'],
   ])('%s abre sem conta', async (rota, titulo) => {
     abrir(rota, null)
     expect(

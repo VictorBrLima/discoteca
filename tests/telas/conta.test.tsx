@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   render,
   screen,
@@ -23,6 +24,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   cleanup()
+  localStorage.clear()
   vi.restoreAllMocks()
   await banco.delete()
 })
@@ -333,12 +335,8 @@ describe('Sem conta (decisão 0060)', () => {
     expect(screen.queryByLabelText(/Resenha/)).toBeNull()
   })
 
-  it('entrar pelo diálogo mantém a tela, e o registro passa a valer', async () => {
-    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
-    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
-    const comecar = () => screen.findByRole('button', { name: /^Começar/ })
-    const titulo = await screen.findByRole('heading', { level: 1, name: 'MPB' })
-    await usuario.click(await comecar())
+  /** Pelo código do e-mail, no diálogo que já está aberto. */
+  async function entrar(usuario: ReturnType<typeof userEvent.setup>) {
     await usuario.type(screen.getByLabelText('E-mail'), 'ana@exemplo.com')
     await usuario.click(
       screen.getByRole('button', { name: 'Receber o código' }),
@@ -349,10 +347,74 @@ describe('Sem conta (decisão 0060)', () => {
         name: 'Entrar',
       }),
     )
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(titulo).toBeInTheDocument()
-    await usuario.click(await comecar())
+  }
+
+  it('entrar conclui o que a pessoa tocou, na mesma tela (decisão 0070)', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'MPB' })
+    await usuario.click(await screen.findByRole('button', { name: /^Começar/ }))
+    await entrar(usuario)
     await waitFor(async () => expect(await banco.trilhas.count()).toBe(1))
+    expect(titulo).toBeInTheDocument()
+    // As boas-vindas ficam para a próxima visita.
+    expect(await banco.configuracoes.get('boasVindas')).toBeUndefined()
+  })
+
+  it('criar a conta para registrar a escuta abre a escuta, e não as boas-vindas', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
+    const [registrar] = await screen.findAllByRole('button', {
+      name: /^Registrar escuta/,
+    })
+    await usuario.click(registrar!)
+    await entrar(usuario)
+    const dialogo = await screen.findByRole('dialog', {
+      name: /^Registrar escuta/,
+    })
+    // Nada é registrado sem a pessoa salvar.
+    expect(await banco.escutas.count()).toBe(0)
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(async () => expect(await banco.escutas.count()).toBe(1))
+    expect(screen.getByRole('heading', { level: 1, name: 'MPB' })).toBeVisible()
+  })
+
+  it('na volta do Google, que recarrega o app, também conclui', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
+    await usuario.click(await screen.findByRole('button', { name: /^Começar/ }))
+    cleanup()
+    abrirApp(contaFalsa(ANA).servico, '/trilhas/mpb')
+    await waitFor(async () => expect(await banco.trilhas.count()).toBe(1))
+  })
+
+  it('com duas abas, conclui na que está à vista', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
+    await usuario.click(await screen.findByRole('button', { name: /^Começar/ }))
+    cleanup()
+    const aba = vi
+      .spyOn(document, 'visibilityState', 'get')
+      .mockReturnValue('hidden')
+    const { servico, servidor } = contaFalsa(ANA)
+    const receber = vi.spyOn(servidor, 'receber')
+    abrirApp(servico, '/trilhas/mpb')
+    await screen.findByRole('button', { name: /^Começar/ })
+    await waitFor(() => expect(receber).toHaveBeenCalled())
+    expect(await banco.trilhas.count()).toBe(0)
+    aba.mockReturnValue('visible')
+    act(() => void document.dispatchEvent(new Event('visibilitychange')))
+    await waitFor(async () => expect(await banco.trilhas.count()).toBe(1))
+  })
+
+  it('depois de "Agora não", entrar não conclui nada', async () => {
+    const usuario = abrirApp(contaFalsa().servico, '/trilhas/mpb')
+    await usuario.click(await screen.findByRole('button', { name: /^Começar/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Agora não' }))
+    cleanup()
+    abrirApp(contaFalsa(ANA).servico, '/trilhas/mpb')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /^Boas-vindas/ }),
+    ).toBeInTheDocument()
+    expect(await banco.trilhas.count()).toBe(0)
   })
 
   it('o login que falhou volta com o motivo', async () => {
