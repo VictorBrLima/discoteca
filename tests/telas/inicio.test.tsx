@@ -703,19 +703,20 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     )
   })
 
-  it('Registrar escuta só é amarelo sem jornada em andamento', async () => {
-    const botoes = () =>
-      screen.findAllByRole('button', { name: 'Registrar escuta' })
+  it('o Registrar fica no topo, sem outro no corpo do Início', async () => {
     await comResenha()
-    abrir()
-    for (const botao of await botoes()) expect(botao).toHaveClass('bg-primario')
     await comecarRadiohead()
+    abrir()
     await screen.findByRole('region', { name: 'Continue sua jornada' })
-    for (const botao of await botoes())
-      expect(botao).not.toHaveClass('bg-primario')
+    expect(screen.getAllByRole('button', { name: /^Registrar/ })).toEqual([
+      within(screen.getByRole('navigation', { name: 'Principal' })).getByRole(
+        'button',
+        { name: 'Registrar' },
+      ),
+    ])
   })
 
-  it('o botão acha o disco e abre o registro de escuta', async () => {
+  it('o Registrar do topo acha o disco e abre o registro de escuta', async () => {
     servidor.use(
       http.get('https://musicbrainz.org/ws/2/release-group', () =>
         HttpResponse.json(buscaOkComputer),
@@ -727,10 +728,9 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     )
     await comResenha()
     const usuario = abrir()
-    const [botao] = await screen.findAllByRole('button', {
-      name: 'Registrar escuta',
-    })
-    await usuario.click(botao)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar' }),
+    )
     await usuario.type(
       screen.getByLabelText('Qual disco você ouviu?'),
       'ok computer',

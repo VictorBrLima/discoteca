@@ -6,7 +6,7 @@ A crítica por aplicação (28 dez 2026) deu ao computador a menor nota do site.
 
 ## Decisão
 
-- **Registrar fica no topo de toda tela,** em amarelo cheio, com o disco com um + no selo. Num disco ou em Ouvindo agora, já abre nele.
+- **Registrar fica no topo de toda tela,** em amarelo cheio, com o disco com um + no selo. Num disco ou em Ouvindo agora, já abre nele. O botão do Início saiu (pedido da usuária, no mesmo dia): seriam dois para a mesma coisa.
 - **Nas telas, Registrar escuta tem contorno e texto na cor de destaque** (pedido da usuária, no mesmo dia: destacado em todas), ao lado do Escutar, que segue cheio. Quando a escuta é a ação da vez, como num disco em Ouvindo, ele também é cheio.
 - **Os dois diálogos são os do celular:** "Na sua vez", a capa do disco, Trocar, o X no lugar de Cancelar e Salvar escuta na largura toda. Só a folha que sobe do pé é do celular; no computador, o foco já abre no campo.
 - **O disco com um + é o símbolo de registrar em toda largura,** também na reescuta.
@@ -16,4 +16,3 @@ A crítica por aplicação (28 dez 2026) deu ao computador a menor nota do site.
 ## Limite aceito
 
 - Entre 760 e 900px (tablet em pé), Perfil e Configurações seguem só com o ícone, e até 1100px o nome de Registrar desce para baixo do ícone: com tudo escrito, a busca sumiria.
-- O botão Registrar escuta do Início continua, com o mesmo símbolo.

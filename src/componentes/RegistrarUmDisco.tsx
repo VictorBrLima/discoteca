@@ -1,6 +1,6 @@
 // Registrar uma escuta a partir de qualquer tela (decisões 0093 e 0096): o
-// topo do computador, a barra do celular e o botão do Início pedem, e o Layout, com este provedor, mostra a
-// escolha do disco e depois o diálogo de escuta.
+// topo do computador e a barra do celular pedem, e o Layout, com este provedor,
+// mostra a escolha do disco e depois o diálogo de escuta.
 
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -24,43 +24,16 @@ import { retratoDoAlbum } from '../telas/album/retratoDoAlbum'
 import { useFontesDaBusca } from './busca/fontes'
 import { useBusca } from './busca/useBusca'
 import { Capa } from './Capa'
-import { BOTAO_PRIMARIO, BOTAO_REGISTRAR, FECHAR_DIALOGO } from './estilos'
+import { FECHAR_DIALOGO } from './estilos'
 import { FOLHA_NO_CELULAR, tocouFora } from './folha'
 import { IconeBuscar, IconeFechar, IconeRegistrar } from './icones'
 import { RegistrarEscuta, type EscutaAberta } from './RegistrarEscuta'
-import {
-  ContextoDoRegistroDeEscuta,
-  useRegistroDeEscuta,
-  type Troca,
-} from './registroDeEscuta'
+import { ContextoDoRegistroDeEscuta, type Troca } from './registroDeEscuta'
 import { useCelular } from './useCelular'
 import { modoDoRegistro, useEscutaAoEntrar } from './useEscutaAoEntrar'
 
 /** Quantos álbuns a lista do diálogo mostra. */
 const RESULTADOS = 8
-
-/**
- * O botão do topo da coluna do Início (F1-16, decisão 0032). Abaixo de 1000px
- * ele fica no alto da coluna principal; no celular, é o do meio da barra.
- */
-export function BotaoRegistrarUmaEscuta({
-  primario,
-}: {
-  /** Falso com o Escutar das jornadas à vista: aí o contorno, e não o cheio. */
-  primario: boolean
-}) {
-  const registro = useRegistroDeEscuta()
-  return (
-    <button
-      type="button"
-      onClick={() => registro?.escolherDisco()}
-      className={`${primario ? BOTAO_PRIMARIO : BOTAO_REGISTRAR} min-h-12 w-full justify-center`}
-    >
-      <IconeRegistrar />
-      Registrar escuta
-    </button>
-  )
-}
 
 /** Guarda os dois diálogos, fora das telas que os pedem. */
 export function ProvedorDoRegistroDeEscuta({

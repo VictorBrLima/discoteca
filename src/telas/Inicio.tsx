@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Suspense, useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { BotaoRegistrarUmaEscuta } from '../componentes/RegistrarUmDisco'
 import { useCelular } from '../componentes/useCelular'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
@@ -158,10 +157,6 @@ export function Inicio() {
           ) : (
             <SuaDiscoteca />
           )}
-          {/* No celular, o Registrar fica na barra (decisão 0093). */}
-          <div className="max-[760px]:hidden min-[1000px]:hidden">
-            <BotaoRegistrarUmaEscuta primario={emAndamento.length === 0} />
-          </div>
           {naCapa && lembrete}
           {fileiras('')}
           <UltimasResenhas escutas={escutas} />
@@ -171,11 +166,7 @@ export function Inicio() {
             <JornadasCompletas jornadas={completas} />
           )}
         </div>
-        <ColunaDoInicio
-          escutas={escutas}
-          jornadas={jornadas}
-          registrarPrimario={emAndamento.length === 0}
-        />
+        <ColunaDoInicio escutas={escutas} jornadas={jornadas} />
       </div>
     </>
   )
