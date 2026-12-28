@@ -50,7 +50,7 @@ test('da busca ao próximo disco, e de volta pelo Início', async ({ page }) => 
   expect(semResposta).toEqual([])
 })
 
-// Decisão 0106: um nome longo não estica o cartão nem desalinha os botões.
+// Decisão 0108: um nome longo não estica o cartão nem desalinha os botões.
 test('um disco de nome longo ocupa duas linhas no Início', async ({ page }) => {
   await trocarRede(page)
   const longo =

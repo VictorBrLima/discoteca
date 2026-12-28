@@ -1,4 +1,4 @@
-# 0106. Nomes em duas linhas nos cartões
+# 0108. Nomes em duas linhas nos cartões
 
 28 dez 2026 · aceita · muda a [0103](0103-busca-com-pagina-de-resultados.md), em que o Melhor resultado tinha três linhas
 

@@ -308,7 +308,7 @@
   text-transform: uppercase;
   text-wrap: balance;
 }
-/* Um título em cartaz num cartão: duas linhas e reticências (decisão 0106).
+/* Um título em cartaz num cartão: duas linhas e reticências (decisão 0108).
    Com a entrelinha das outras, o corte levaria o acento da primeira linha e
    deixaria à vista o da terceira. */
 @utility cartaz-em-duas-linhas {

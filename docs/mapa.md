@@ -42,7 +42,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Catálogo no servidor | `componentes/{Capa.tsx,useCapa.ts}` | `api/{catalogo,capas,pacote}.ts`, `supabase/catalogo.sql`, `scripts/funcao-catalogo/` (a função; `npm run gerar-funcao`) | 0077 |
 | Foto do artista | `componentes/{FotoEnquadrada,FotoDoArtista,FotoComoLP,FotoNaFaixa}.tsx` | `componentes/enquadramento.ts`, `dados/enquadramentos.json` | 0076, 0081, 0095 |
 | Discos da Apple, primeira visita | `componentes/{Capa,SeloDaApple,EscolhendoODisco}.tsx`, `telas/album/DiscoQueEntrou.tsx` | `api/{apple,comLoja}.ts`, `dominio/loja.ts`, `dados/discosQueEntraram.ts` | 0080 |
-| Visual | `index.css`, `componentes/` | `tema.ts` | [DESIGN.md](../DESIGN.md), a seção do componente; 0106 (nomes em duas linhas) |
+| Visual | `index.css`, `componentes/` | `tema.ts` | [DESIGN.md](../DESIGN.md), a seção do componente; 0108 (nomes em duas linhas) |
 
 ## Por tarefa
 
