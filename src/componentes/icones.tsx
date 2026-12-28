@@ -257,6 +257,15 @@ export function IconeMusica({ className }: { className?: string }) {
   )
 }
 
+/** Um pódio: a lista que é um ranking. */
+export function IconeRanking({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M3 20v-7h6M15 16h6v4M9 20V6h6v14M2 20h20" />
+    </Icone>
+  )
+}
+
 /** Duas linhas: a alça que arrasta uma linha da lista. */
 export function IconeAlca({ className }: { className?: string }) {
   return (

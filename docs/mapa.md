@@ -20,7 +20,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Ouvindo agora | `telas/ouvindo/` | `dominio/faixas.ts` | 0029, 0047, 0048 |
 | Barra do celular e registro de escuta | `componentes/{Layout,RegistrarUmDisco,RegistrarEscuta,DialogoDeEscuta}.tsx`, `componentes/useCelular.ts` | `dominio/naSuaVez.ts` | 0019, 0032, 0082, 0093 |
 | Biblioteca (abas no celular em `DaBiblioteca.tsx`), Diário | `telas/biblioteca/`, `telas/diario/` | `dominio/{biblioteca,diario}.ts` | 0026, 0030, 0093 |
-| Minhas Músicas e listas | `telas/musicas/` (pôr na lista, em `adicionar/`) | `dados/consultasDasListas.ts`, `dominio/{colecoes,musicas}.ts` | 0025, 0065, 0083, 0090 |
+| Minhas Músicas e listas | `telas/musicas/` (pôr na lista, em `adicionar/`) | `dados/consultasDasListas.ts`, `dominio/{colecoes,musicas}.ts` | 0025, 0065, 0083, 0090, 0092 |
 | Perfil, Números | `telas/perfil/`, `telas/numeros/` | `dominio/{perfil,numeros}.ts` | fase-2, fase-3; 0065, 0075 |
 | Trilhas | `telas/trilhas/` | `dados/trilhas/`, `dominio/trilhas.ts` | fase-5; 0034, 0044, 0059, 0075, 0084 |
 | Explorar (no celular, `Buscar.tsx`), gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074, 0082, 0093 |

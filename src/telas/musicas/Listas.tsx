@@ -11,11 +11,10 @@ import { Vazio } from '../../componentes/Vazio'
 import type { ItemDeLista, Lista } from '../../dados/banco'
 import { useListasDoUsuario } from '../../dados/consultasDasListas'
 import {
-  contarAsFaixas,
-  contarOsDiscos,
   discosDaLista,
   ehDeDiscos,
   listasEmOrdem,
+  tamanhoDaLista,
 } from '../../dominio/colecoes'
 import { MosaicoDaLista } from './MosaicoDaLista'
 import { NovaLista } from './NovaLista'
@@ -132,9 +131,10 @@ function CartaoDaLista({
         {lista.nome}
       </span>{' '}
       <span className="block text-sm text-tinta-suave">
-        {deDiscos
-          ? contarOsDiscos(lista.discos.length)
-          : contarAsFaixas(itens.filter((i) => i.listaId === lista.id).length)}
+        {tamanhoDaLista({
+          ...lista,
+          itens: itens.filter((i) => i.listaId === lista.id),
+        })}
       </span>
     </Link>
   )
