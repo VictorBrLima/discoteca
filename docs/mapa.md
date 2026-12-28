@@ -25,7 +25,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Perfil, Números | `telas/perfil/`, `telas/numeros/` | `dominio/{perfil,numeros}.ts` | fase-2, fase-3; 0065, 0075 |
 | Trilhas | `telas/trilhas/` | `dados/trilhas/`, `dominio/trilhas.ts` | fase-5; 0034, 0044, 0059, 0075, 0084, 0095 |
 | Buscar (a página, em `/explorar`), gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074, 0082, 0093, 0098 |
-| Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035, 0075, 0098 |
+| Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035, 0075, 0098, 0104 |
 | App instalável, avisos | `telas/{AppEAvisos,ConviteParaInstalar}.tsx`, `componentes/useAtalhoDoIcone.ts` | `pwa/`, `sw.ts`, `api/{conexao,salvos}.ts`; o manifesto em `vite.config.ts` | fase-7; 0036, 0099 |
 | Configurações | `telas/{Configuracoes,SecaoDasConfiguracoes}.tsx`; cada seção na sua área | `dados/opiniao.ts`, `tema.ts` | 0053, 0087 |
 | Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060, 0070 |

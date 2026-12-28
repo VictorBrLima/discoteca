@@ -9,15 +9,16 @@ import { useSeguidos } from '../dados/consultasDosSeguidos'
 import { formatarData } from '../dominio/datas'
 import { haQuantosAnos } from '../dominio/explorar'
 import { inicioDosLancamentos, ouvidosNesteDia } from '../dominio/inicio'
-import { artistasDasNovidades, umPorArtista } from '../dominio/novidades'
+import { artistasDasNovidades } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
 import { ComunidadeNoInicio } from './comunidade/ComunidadeNoInicio'
 import { LinkDasNovidades } from './novidades/LinkDasNovidades'
+import { MUNDO, useEmAlta } from './novidades/useEmAlta'
 
 /** Quantos lançamentos a coluna mostra. */
 const LANCAMENTOS = 5
 /** Quantos discos do Em alta a coluna mostra. */
-const EM_ALTA = 5
+const EM_ALTA = 6
 /** Quantas escutas de outros anos ela lembra. */
 const NESTE_DIA = 3
 /** A distância do topo fixo, em px, quando a coluna cabe na tela. */
@@ -26,7 +27,7 @@ const DO_TOPO = 96
 const DO_FIM = 24
 
 /**
- * A coluna da direita do Início (F1-16, decisão 0032): a Comunidade (Fase 9), Em alta no Brasil e os lançamentos dos seus artistas. Rola com a
+ * A coluna da direita do Início (F1-16, decisão 0032): a Comunidade (Fase 9), Em alta e os lançamentos dos seus artistas. Rola com a
  * página até o fim dela aparecer e então para, até o fim do Início.
  */
 export function ColunaDoInicio({
@@ -89,29 +90,35 @@ function useColunaFixa() {
 function Bloco({
   titulo,
   nota,
+  aoLado,
   children,
 }: {
   titulo: string
   nota?: string
+  /** O que fica na linha do título, à direita. */
+  aoLado?: ReactNode
   children: ReactNode
 }) {
   const id = `coluna-${titulo.toLowerCase().replaceAll(' ', '-')}`
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="border-b border-linha pb-2 tipo-titulo">
-        {titulo}
-      </h2>
+      <div className="flex items-center justify-between gap-3 border-b border-linha pb-2">
+        <h2 id={id} className="tipo-titulo">
+          {titulo}
+        </h2>
+        {aoLado}
+      </div>
       {children}
       {nota && <p className="mt-3 text-sm text-tinta-suave">{nota}</p>}
     </section>
   )
 }
 
-function Carregando() {
+function Carregando({ quantas = 5 }: { quantas?: number }) {
   return (
     <div className="mt-4">
       <p className="sr-only">Carregando…</p>
-      <EsqueletoDeLinhas quantas={5} />
+      <EsqueletoDeLinhas quantas={quantas} />
     </div>
   )
 }
@@ -144,41 +151,47 @@ function NesteDia({ escutas }: { escutas: readonly Escuta[] }) {
   )
 }
 
-/** Os do Brasil, como a página Novidades abre (decisão 0098). */
+const RECORTES_DO_EM_ALTA = [
+  { id: 'br', nome: 'Brasil' },
+  { id: MUNDO, nome: 'Mundo' },
+] as const
+type RecorteDoEmAlta = (typeof RECORTES_DO_EM_ALTA)[number]['id']
+
+const NOTA_DO_EM_ALTA: Record<RecorteDoEmAlta, string> = {
+  br: 'Os álbuns mais tocados da semana na Apple Music que a Discoteca tem, um por artista ou grupo.',
+  [MUNDO]:
+    'Os álbuns mais ouvidos da semana por quem usa o ListenBrainz, um por artista ou grupo.',
+}
+
+/** Abre no Brasil, como a página Novidades (decisões 0098 e 0104). */
 function EmAlta() {
-  const { indice } = useFontesDaBusca()
-  const consulta = useQuery({
-    queryKey: ['em-alta-por-pais'],
-    queryFn: ({ signal }) => indice.emAltaPorPais({ signal }),
-    staleTime: Infinity,
-  })
-  const albuns = umPorArtista(
-    consulta.data?.paises.find((p) => p.codigo === 'br')?.albuns ?? [],
-  ).slice(0, EM_ALTA)
+  const [recorte, setRecorte] = useState<RecorteDoEmAlta>('br')
+  const { albuns, falhou } = useEmAlta(recorte)
   return (
     <Bloco
-      titulo="Em alta no Brasil"
-      nota="Os álbuns mais tocados da semana na Apple Music, um por artista ou grupo."
+      titulo="Em alta"
+      nota={NOTA_DO_EM_ALTA[recorte]}
+      aoLado={<BrasilOuMundo atual={recorte} aoEscolher={setRecorte} />}
     >
-      {consulta.isPending ? (
-        <Carregando />
-      ) : albuns.length === 0 ? (
+      {!albuns && !falhou ? (
+        <Carregando quantas={EM_ALTA} />
+      ) : !albuns?.length ? (
         <p className="mt-3 text-sm text-tinta-suave">
           Não deu para ver o que está em alta agora.
         </p>
       ) : (
         <ol className="mt-2">
-          {albuns.map((album) => (
+          {albuns.slice(0, EM_ALTA).map((album) => (
             <Linha
-              key={album.albumId}
+              key={album.id}
               posicao={album.posicao}
-              para={`/album/${album.albumId}`}
+              para={`/album/${album.id}`}
               titulo={album.titulo}
               meta={album.artista}
               imagem={
                 <Capa
                   titulo={album.titulo}
-                  releaseGroup={album.albumId}
+                  releaseGroup={album.id}
                   className="size-11 flex-none"
                 />
               }
@@ -187,6 +200,39 @@ function EmAlta() {
         </ol>
       )}
     </Bloco>
+  )
+}
+
+/** O escolhido fica em mostarda nos dois temas (decisão 0104). */
+function BrasilOuMundo({
+  atual,
+  aoEscolher,
+}: {
+  atual: RecorteDoEmAlta
+  aoEscolher: (recorte: RecorteDoEmAlta) => void
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Recorte do Em alta"
+      className="flex flex-none rounded-full bg-superficie"
+    >
+      {RECORTES_DO_EM_ALTA.map(({ id, nome }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={id === atual}
+          onClick={() => aoEscolher(id)}
+          className={`min-h-9 rounded-full border px-3 text-sm font-semibold transition-colors max-[760px]:min-h-11 max-[760px]:px-4 ${
+            id === atual
+              ? 'border-estrela-contorno bg-mostarda text-vinil'
+              : 'border-transparent text-tinta-suave hover:text-tinta'
+          }`}
+        >
+          {nome}
+        </button>
+      ))}
+    </div>
   )
 }
 
