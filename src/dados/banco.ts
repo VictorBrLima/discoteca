@@ -256,6 +256,11 @@ export interface JornadaPropria {
   montada?: true
   /** Que ordem é esta: "do mais fácil ao mais difícil". */
   fraseDaOrdem?: string
+  /**
+   * Começada pelo link de outra pessoa (decisão 0107): é uma cópia, que não se
+   * edita, e o link que se passa adiante é o de quem criou.
+   */
+  de?: { codigo: string; autor: string }
   criadoEm: string
   alteradoEm: string
 }

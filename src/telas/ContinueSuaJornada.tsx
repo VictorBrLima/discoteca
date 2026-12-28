@@ -52,8 +52,11 @@ function CardDaJornada({
   /** Uma jornada só ocupa a largura toda, com a capa maior. */
   sozinho: boolean
 }) {
-  const { para, nome, proximo, posicao, total, criadaPorVoce } = jornada
+  const { para, nome, proximo, posicao, total, criadaPorVoce, autor } = jornada
   const ano = anoDe(proximo.data)
+  const credito = autor
+    ? `Jornada de ${autor}`
+    : criadaPorVoce && 'Criada por você'
   return (
     <li
       className={`flex flex-none snap-start flex-col ${sozinho ? 'w-full' : 'w-[calc((100%-3rem)/2.5)] @max-[36rem]:w-[calc((100%-1.5rem)/1.2)]'}`}
@@ -99,7 +102,7 @@ function CardDaJornada({
               .filter((parte) => parte !== null)
               .join(' · ')}
           </p>
-          {criadaPorVoce && <p className="mt-1 text-sm">Criada por você</p>}
+          {credito && <p className="mt-1 text-sm break-words">{credito}</p>}
         </div>
         {/* Num card estreito, o botão ocupa a linha toda, embaixo da capa. */}
         <div

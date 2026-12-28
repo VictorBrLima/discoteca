@@ -39,7 +39,7 @@ export function useDepoisDoLogin(): IntencaoPendente | null {
     [banco],
   )
   const navegar = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const levou = useRef(false)
   const aVista = useSyncExternalStore(ouvirAba, abaAVista)
   const [pendente, setPendente] = useState<
@@ -60,8 +60,8 @@ export function useDepoisDoLogin(): IntencaoPendente | null {
     if (vistas !== false || levou.current) return
     levou.current = true
     if (pathname !== '/boas-vindas')
-      void navegar('/boas-vindas', { state: { de: pathname } })
-  }, [ambiente, conta, primeira, aVista, vistas, pathname, navegar])
+      void navegar('/boas-vindas', { state: { de: pathname + search } })
+  }, [ambiente, conta, primeira, aVista, vistas, pathname, search, navegar])
 
   // Quem saiu da tela, ou da conta, desistiu.
   const vale =

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   corDaCapa,
+  gradeDasCapas,
   luminancia,
   nomeDoArquivo,
   quebrarEmLinhas,
@@ -98,5 +99,33 @@ describe('cor da capa (decisão 0094)', () => {
 
   it('uma capa em preto e branco não tem cor', () => {
     expect(corDaCapa(pontos([199, [90, 90, 90]], [1, [200, 0, 0]]))).toBeNull()
+  })
+})
+
+describe('as capas do cartaz da jornada (decisão 0107)', () => {
+  it('oito em duas fileiras de quatro; quatro, em duas de duas', () => {
+    expect(gradeDasCapas(8, 400, 400, 0)).toEqual({
+      colunas: 4,
+      linhas: 2,
+      lado: 100,
+      capas: 8,
+    })
+    expect(gradeDasCapas(4, 400, 400, 0)).toMatchObject({
+      colunas: 2,
+      linhas: 2,
+    })
+  })
+
+  it('encolhe até caberem todas; depois, mostra as que cabem', () => {
+    expect(gradeDasCapas(20, 400, 300, 0)).toMatchObject({
+      colunas: 6,
+      linhas: 4,
+      capas: 20,
+    })
+    expect(gradeDasCapas(100, 400, 300, 0)).toMatchObject({
+      colunas: 8,
+      linhas: 6,
+      capas: 48,
+    })
   })
 })

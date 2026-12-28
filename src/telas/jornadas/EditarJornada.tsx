@@ -3,6 +3,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import {
+  Navigate,
   useBeforeUnload,
   useBlocker,
   useNavigate,
@@ -56,6 +57,8 @@ function Edicao({ id }: { id: string }) {
   useTituloDaPagina(lida === null ? 'Jornada não encontrada' : 'Editar jornada')
   if (lida === undefined) return <h1 className="sr-only">Editar jornada</h1>
   if (lida === null) return <JornadaNaoEncontrada />
+  // A de outra pessoa não se edita: o crédito e a ordem deixariam de ser dela.
+  if (lida.jornada.de) return <Navigate to={`/jornadas/${id}`} replace />
   return <Formulario titulo="Editar jornada" inicial={lida.jornada} id={id} />
 }
 

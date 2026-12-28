@@ -21,7 +21,7 @@ Numa tabela própria (`jornadasProprias`, versão 8 do banco), que vai com a con
 
 ## Fica para depois
 
-1. Compartilhar: o link, a página de quem recebe sem conta e a imagem.
+1. Compartilhar: o link, a página de quem recebe sem conta e a imagem. Feito na [0107](0107-link-das-jornadas.md).
 2. O Público geral, na busca e na página dos artistas, com Denunciar.
 
 ## Descartado

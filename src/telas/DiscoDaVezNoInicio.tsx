@@ -39,7 +39,7 @@ export function DiscoDaVezNoInicio({
 }
 
 function Capona({ jornada }: { jornada: JornadaEmAndamento }) {
-  const { para, nome, proximo, posicao, total, criadaPorVoce } = jornada
+  const { para, nome, proximo, posicao, total, criadaPorVoce, autor } = jornada
   const ano = anoDe(proximo.data)
   // A capa da Apple não se corta (decisão 0086): fica inteira, no centro.
   const larga = !ehDaLoja(proximo.id)
@@ -91,7 +91,11 @@ function Capona({ jornada }: { jornada: JornadaEmAndamento }) {
           <b className="font-semibold text-tinta">
             Disco {posicao} de {total}
           </b>{' '}
-          {criadaPorVoce ? 'da jornada que você criou' : 'da sua jornada'}
+          {autor
+            ? `da jornada de ${autor}`
+            : criadaPorVoce
+              ? 'da jornada que você criou'
+              : 'da sua jornada'}
         </p>
         <Escutar disco={proximo} />
       </div>
