@@ -167,4 +167,4 @@ A carga inicial leva perto de um dia, sozinha; a fila cresce no começo, porque 
 - **A função responde 401:** o segredo do `push.sql` não é o `SEGREDO_DA_TAREFA` das Edge Functions. Rode o `push.sql` de novo com o certo.
 - **A função responde 500 com "permission denied for table":** o `comunidade.sql` que rodou é anterior aos direitos da `service_role`. Rode a versão atual de novo.
 - **A função responde 500 com "MusicBrainz 503":** o MusicBrainz recusou por excesso; a próxima hora tenta de novo.
-- **Nenhum aviso chega:** confira se a notificação está ligada em Configurações › App e avisos no aparelho, com a conta dentro, e se a tabela `inscricoes_push` tem uma linha para ele.
+- **Nenhum aviso chega:** confira se a notificação está ligada em Configurações › Preferências › App e avisos no aparelho, com a conta dentro, e se a tabela `inscricoes_push` tem uma linha para ele.

@@ -278,7 +278,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   | `/minhas-musicas` | Minhas Músicas |
   | `/listas` e `/listas/<id>` | Listas |
   | `/diario?ano=<ano>` | Diário |
-  | `/configuracoes` | Configurações |
+  | `/configuracoes` e `/configuracoes/<aba>` | Configurações, na aba `preferencias`, `conexoes` ou `backup`; sem aba, Conta ([0083](decisoes/0083-configuracoes-em-abas.md)) |
 
 - **Sem protótipos HTML por tela:** a aprovação visual acontece no QA.
 

@@ -25,21 +25,16 @@ import {
 } from '../dados/vindaDasCurtidas'
 import { useSpotify } from '../spotify/useSpotify'
 import { ErroDoSpotify } from '../spotify/erros'
+import { SecaoDasConfiguracoes } from './SecaoDasConfiguracoes'
 
 export function SpotifyNasConfiguracoes() {
   const spotify = useSpotify()
   if (!spotify.disponivel) return null
 
   return (
-    <section
-      aria-labelledby="spotify-titulo"
-      className="mt-12 max-w-[60ch] max-[760px]:mt-10"
-    >
-      <h2 id="spotify-titulo" className="tipo-headline">
-        Spotify
-      </h2>
+    <SecaoDasConfiguracoes id="spotify-titulo" titulo="Spotify">
       {spotify.conectado ? <Conectado /> : <Desconectado />}
-    </section>
+    </SecaoDasConfiguracoes>
   )
 }
 
@@ -48,7 +43,7 @@ function Desconectado() {
   const [indo, setIndo] = useState(false)
   return (
     <>
-      <p className="mt-4">
+      <p>
         Conecte sua conta para levar as suas favoritas às Músicas Curtidas e as
         listas como playlists, e para trazer as suas Curtidas como favoritas.
       </p>
@@ -266,7 +261,7 @@ function Conectado() {
 
   return (
     <>
-      <p className="mt-4">
+      <p>
         {conta.data
           ? `Conectado como ${conta.data.nome}.`
           : conta.error instanceof ErroDoSpotify

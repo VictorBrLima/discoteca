@@ -45,13 +45,13 @@ export function Privacidade() {
           nome: 'O que você pode fazer',
           itens: [
             <>
-              Exportar tudo o que registrou e comentou, em{' '}
-              <Link to="/configuracoes" className={LINK}>
-                Configurações
-              </Link>
-              , na parte de Backup.
+              Exportar tudo o que registrou e comentou, na aba{' '}
+              <Link to="/configuracoes/backup" className={LINK}>
+                Backup
+              </Link>{' '}
+              das Configurações.
             </>,
-            'Apagar a conta, no mesmo lugar. Saem os seus registros, o que você publicou e comentou, as sugestões à espera e as recusadas. As correções aceitas ficam no disco, sem o seu nome.',
+            'Apagar a conta, na aba Conta das Configurações. Saem os seus registros, o que você publicou e comentou, as sugestões à espera e as recusadas. As correções aceitas ficam no disco, sem o seu nome.',
             'Corrigir ou apagar cada registro a qualquer momento.',
           ],
         },

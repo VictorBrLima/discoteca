@@ -218,11 +218,14 @@ export function criarRoteador(base = '/') {
                     handle: { tela: () => 'correcoes' } satisfies ManejoDaRota,
                   },
                   {
-                    path: 'configuracoes',
+                    path: 'configuracoes/:aba?',
                     lazy: async () => ({
                       Component: (await import('./telas/Configuracoes'))
                         .Configuracoes,
                     }),
+                    handle: {
+                      tela: () => 'configuracoes',
+                    } satisfies ManejoDaRota,
                   },
                   {
                     path: 'importar',

@@ -74,9 +74,9 @@ export function ImportarBackup() {
 
   return (
     <>
-      <p className="mt-8">
-        Para voltar um backup, escolha o arquivo exportado por aqui. Ele
-        substitui tudo o que está neste navegador.
+      <p>
+        Escolha o arquivo exportado por aqui. Ele substitui tudo o que está
+        neste navegador.
       </p>
       <input
         ref={arquivo}
