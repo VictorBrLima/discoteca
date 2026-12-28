@@ -31,7 +31,9 @@ export function MusicasDaBusca({
   const { musicbrainz } = useFontesDaBusca()
   const anotar = useAnotarAbertura()
   // Achar a faixa no disco leva um instante: o ♥ responde antes.
-  const [guardando, setGuardando] = useState<ReadonlySet<string>>(new Set())
+  const [guardando, setGuardando] = useState<ReadonlyMap<string, boolean>>(
+    new Map(),
+  )
 
   async function aoAlternar(musica: ResultadoDeMusica) {
     const { chave } = musica
@@ -40,7 +42,7 @@ export function MusicasDaBusca({
       gravacaoId: musica.mbid,
       chave,
     })
-    setGuardando((antes) => new Set(antes).add(chave))
+    setGuardando((antes) => new Map(antes).set(chave, dadas.length === 0))
     try {
       await alternar(
         // Para tirar, basta o ♥ que já existe.
@@ -51,7 +53,7 @@ export function MusicasDaBusca({
       avisar({ texto: 'Não deu para guardar o ♥. Tente de novo.' })
     } finally {
       setGuardando((antes) => {
-        const depois = new Set(antes)
+        const depois = new Map(antes)
         depois.delete(chave)
         return depois
       })
@@ -72,7 +74,9 @@ export function MusicasDaBusca({
           }).length > 0
         return (
           <li
-            key={musica.mbid}
+            // Sem o ♥, a mesma música pode vir de outra gravação: a linha e o
+            // foco ficam.
+            key={musica.chave}
             className="relative flex min-h-15 items-center gap-3 rounded-md py-1.5 hover:bg-superficie"
           >
             <Capa
@@ -97,7 +101,7 @@ export function MusicasDaBusca({
             <span className="relative z-1 flex-none">
               <CoracaoDaFaixa
                 titulo={musica.nome}
-                marcado={marcada !== guardando.has(musica.chave)}
+                marcado={guardando.get(musica.chave) ?? marcada}
                 aoAlternar={() => void aoAlternar(musica)}
               />
             </span>

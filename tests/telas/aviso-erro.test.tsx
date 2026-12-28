@@ -66,10 +66,7 @@ describe('aviso de erro (história 89)', () => {
       />,
     )
     const alerta = screen.getByRole('alert')
-    expect(alerta).toHaveTextContent('Sem internet.')
-    expect(alerta).toHaveTextContent(
-      'Este conteúdo ainda não foi salvo neste aparelho.',
-    )
+    expect(alerta).toHaveTextContent('Sem internet: conecte-se para abrir')
     expect(alerta).not.toHaveTextContent('Mostrando o que já estava salvo')
   })
 })

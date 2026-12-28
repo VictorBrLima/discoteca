@@ -70,6 +70,8 @@ export interface Mistura {
   certo: boolean
   buscando: boolean
   demorando: boolean
+  semInternet: boolean
+  conferindoSalvos: boolean
   erro: ErroApi | null
   /** Repete só o que falhou. */
   tentarDeNovo: () => void
@@ -185,6 +187,8 @@ export function useMistura(
   const albuns = useBusca(texto, 'albuns', ativa, opcoes('albuns'))
   const musicas = useBusca(texto, 'musicas', ativa, opcoes('musicas'))
 
+  const { semInternet } = artistas
+
   const daPessoa = useColecoesDaPessoa(consulta, ativa)
   const parado = useTextoParado(textoLimpo)
   const procurado = ativa ? normalizar(parado) : ''
@@ -207,9 +211,10 @@ export function useMistura(
 
   const mistura = useMemo(() => {
     if (!ativa || !consulta) return { emOrdem: [], trilhas: [] }
-    const pelaTrilha = DISCOS_DAS_TRILHAS.filter(
-      (d) => qualidadeDoNome(consulta, { nome: d.titulo }) !== null,
-    ).map(albumDaTrilha)
+    // Sem internet, só o que cada tipo já conferiu que abre (decisão 0099).
+    const pelaTrilha = (semInternet ? [] : DISCOS_DAS_TRILHAS)
+      .filter((d) => qualidadeDoNome(consulta, { nome: d.titulo }) !== null)
+      .map(albumDaTrilha)
     const trilhasPeloNome = TRILHAS.filter(
       (t) => qualidadeDoNome(consulta, t) !== null,
     )
@@ -244,7 +249,7 @@ export function useMistura(
     if (textoLimpo.length >= LETRAS_PARA_RELACIONAR) {
       if (melhor?.aba === 'artistas') {
         const dele = (item: { artistaMbid?: string }) =>
-          item.artistaMbid === melhor.mbid
+          !semInternet && item.artistaMbid === melhor.mbid
         const discos = [
           ...itens.albuns.map((a) => ({ ...a, doUsuario: true })),
           ...(dadosDoIndice?.albuns ?? []),
@@ -252,7 +257,7 @@ export function useMistura(
           .filter(dele)
           .map(albumDoIndice)
         const doTrilho = DISCOS_DAS_TRILHAS.filter(
-          (d) => d.artistaId === melhor.mbid,
+          (d) => !semInternet && d.artistaId === melhor.mbid,
         ).map(albumDaTrilha)
         const faixas = [
           ...itens.musicas.map((m) => ({ ...m, doUsuario: true })),
@@ -313,6 +318,7 @@ export function useMistura(
   }, [
     ativa,
     consulta,
+    semInternet,
     textoLimpo,
     artistas.resultados,
     albuns.resultados,
@@ -343,6 +349,8 @@ export function useMistura(
     certo,
     buscando: tipos.some((t) => t.buscandoRemotos),
     demorando: tipos.some((t) => t.demorando),
+    semInternet,
+    conferindoSalvos: tipos.some((t) => t.conferindoSalvos),
     erro: tipos.find((t) => t.erroRemoto)?.erroRemoto ?? null,
     tentarDeNovo() {
       for (const tipo of tipos) if (tipo.erroRemoto) tipo.tentarDeNovo()

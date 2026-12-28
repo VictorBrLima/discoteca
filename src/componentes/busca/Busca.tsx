@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router'
+import { useVisitante } from '../../conta/useVisitante'
 import { useFavoritas } from '../../dados/consultasDasListas'
 import { itensDaMusica } from '../../dominio/colecoes'
 import { variar } from '../../dominio/relevancia'
@@ -21,7 +22,7 @@ import {
   paraOrdenar,
   type AchadoDaBusca,
 } from './achados'
-import { AvisoDeFalha } from './AvisoDeFalha'
+import { AvisoDeFalha, SemInternet } from './AvisoDeFalha'
 import { LinhaDeResultado } from './LinhaDeResultado'
 import type { Aba, ResultadoDaBusca } from './resultados'
 import { enderecoDosResultados, textoDosResultados } from './enderecos'
@@ -54,11 +55,24 @@ const VER_TUDO = 'ver-tudo'
 
 const comTipo = (achado: AchadoDaBusca) => ({ ...paraOrdenar(achado), achado })
 
-/** A busca da página Buscar, no celular, com as últimas aberturas. */
-export function BuscaDaPagina() {
+/**
+ * A busca da página Buscar, no celular, com as últimas aberturas ou, para quem
+ * ainda não abriu nada, por onde começar.
+ */
+export function BuscaDaPagina({
+  paraComecar,
+}: {
+  paraComecar: readonly ResultadoDaBusca[]
+}) {
   const recentes = useBuscasRecentes()
+  const temRecentes = recentes !== undefined && recentes.length > 0
   return (
-    <Busca naPagina sugestoes={recentes.length > 0 ? recentes : undefined} />
+    <Busca
+      naPagina
+      recentes={temRecentes}
+      // Vazia até o banco responder: uma lista não pisca no lugar da outra.
+      sugestoes={recentes ? (temRecentes ? recentes : paraComecar) : []}
+    />
   )
 }
 
@@ -71,12 +85,15 @@ export function BuscaDaPagina() {
  */
 export function Busca({
   sugestoes,
+  recentes = false,
   aoMudar,
   aoLado,
   naPagina = false,
 }: {
   /** O que aparece antes da primeira letra. */
   sugestoes?: readonly ResultadoDaBusca[]
+  /** As sugestões são as últimas aberturas, e não um convite. */
+  recentes?: boolean
   /** O menu de resultados abriu ou fechou. */
   aoMudar?: (aberta: boolean) => void
   /** Um botão ao lado do campo; o foco nele não fecha o menu. */
@@ -105,13 +122,17 @@ export function Busca({
   // Pela chave, e não pelo lugar: um resultado novo pode entrar acima dela.
   const [escolhida, setEscolhida] = useState<string | null>(null)
 
-  const { emOrdem, buscando, demorando, erro, tentarDeNovo } = useMistura(
-    texto,
-    usada && aberto,
-    {
-      dispensaAFonte: 'certo',
-    },
-  )
+  const {
+    emOrdem,
+    buscando,
+    demorando,
+    erro,
+    semInternet,
+    conferindoSalvos,
+    tentarDeNovo,
+  } = useMistura(texto, usada && aberto, {
+    dispensaAFonte: 'certo',
+  })
   const resultados = useMemo(
     () => variar(emOrdem.map(comTipo), LIMITE_DA_LISTA).map((c) => c.achado),
     [emOrdem],
@@ -194,11 +215,13 @@ export function Busca({
   const temTexto = texto.trim() !== ''
   const mostrarLista = aberto && temTexto
   const sugerindo = aberto && !temTexto && sugestoes !== undefined
+  // Sem internet, a página não teria mais do que está aqui.
+  const comVerTudo = mostrarLista && !semInternet
   /** As linhas à vista, na ordem das setas; a última leva à página. */
   const linhas: readonly AchadoDaBusca[] = sugerindo ? sugestoes : resultados
   const chaves = [
     ...linhas.map(chaveDoAchado),
-    ...(mostrarLista ? [VER_TUDO] : []),
+    ...(comVerTudo ? [VER_TUDO] : []),
   ]
   const ativa = escolhida === null ? -1 : chaves.indexOf(escolhida)
   const idDaLinha = (i: number) => `${id}-linha-${i}`
@@ -371,7 +394,7 @@ export function Busca({
             className={naPagina ? MENU_NA_PAGINA : `${MENU} p-2`}
           >
             <Sugestoes
-              recentes={naPagina}
+              recentes={recentes}
               idDaLista={idDaLista}
               idDaLinha={idDaLinha}
               sugestoes={sugestoes}
@@ -388,6 +411,7 @@ export function Busca({
             className={naPagina ? MENU_NA_PAGINA : MENU}
           >
             <div className="p-2">
+              {semInternet && <SemInternet className="px-3 py-2.5" />}
               <ul
                 id={idDaLista}
                 role="listbox"
@@ -405,25 +429,27 @@ export function Busca({
                     aoEscolher={() => abrir(resultado)}
                   />
                 ))}
-                <li
-                  id={idDaLinha(resultados.length)}
-                  role="option"
-                  aria-selected={ativa === resultados.length}
-                  onMouseDown={(evento) => evento.preventDefault()}
-                  onClick={verTudo}
-                  className={`relative mt-2 flex min-h-13 cursor-pointer items-center gap-3 rounded-md border px-3 py-1.5 tipo-rotulo before:absolute before:inset-x-3 before:-top-[5px] before:h-px before:bg-linha ${
-                    ativa === resultados.length
-                      ? 'border-destaque bg-superficie-elevada'
-                      : 'border-transparent hover:bg-superficie-elevada'
-                  }`}
-                >
-                  <span className="grid size-11 flex-none place-items-center">
-                    <IconeBuscar className="size-5" />
-                  </span>
-                  <span className="min-w-0 truncate">
-                    Ver tudo sobre “{texto.trim()}”
-                  </span>
-                </li>
+                {comVerTudo && (
+                  <li
+                    id={idDaLinha(resultados.length)}
+                    role="option"
+                    aria-selected={ativa === resultados.length}
+                    onMouseDown={(evento) => evento.preventDefault()}
+                    onClick={verTudo}
+                    className={`relative mt-2 flex min-h-13 cursor-pointer items-center gap-3 rounded-md border px-3 py-1.5 tipo-rotulo before:absolute before:inset-x-3 before:-top-[5px] before:h-px before:bg-linha ${
+                      ativa === resultados.length
+                        ? 'border-destaque bg-superficie-elevada'
+                        : 'border-transparent hover:bg-superficie-elevada'
+                    }`}
+                  >
+                    <span className="grid size-11 flex-none place-items-center">
+                      <IconeBuscar className="size-5" />
+                    </span>
+                    <span className="min-w-0 truncate">
+                      Ver tudo sobre “{texto.trim()}”
+                    </span>
+                  </li>
+                )}
               </ul>
 
               {/* Um só status, sempre na página: o texto muda e o leitor de tela
@@ -449,11 +475,16 @@ export function Busca({
                 />
               )}
 
-              {!buscando && !erro && resultados.length === 0 && (
-                <p className="px-3 py-4 tipo-pequeno text-tinta-suave">
-                  Nada encontrado para “{texto.trim()}”.
-                </p>
-              )}
+              {!buscando &&
+                !erro &&
+                !conferindoSalvos &&
+                resultados.length === 0 && (
+                  <p className="px-3 py-4 tipo-pequeno text-tinta-suave">
+                    {semInternet
+                      ? `Nada salvo neste aparelho para “${texto.trim()}”.`
+                      : `Nada encontrado para “${texto.trim()}”.`}
+                  </p>
+                )}
             </div>
           </div>
         )}
@@ -480,6 +511,8 @@ function Sugestoes({
   ativa: number
   aoEscolher: (resultado: ResultadoDaBusca) => void
 }) {
+  const visitante = useVisitante()
+  if (sugestoes.length === 0) return null
   if (recentes)
     return (
       <>
@@ -498,39 +531,44 @@ function Sugestoes({
         </ul>
       </>
     )
+  const grupos = GRUPOS.filter(({ aba }) =>
+    sugestoes.some((s) => s.aba === aba),
+  )
   return (
     <>
       <p className="px-3 pt-2 tipo-titulo">Por qual artista você começa?</p>
-      <p className="px-3 pt-0.5 pb-1.5 text-[15px] text-tinta-suave">
-        Grátis. A conta só é pedida na hora de guardar.
-      </p>
+      {visitante && (
+        <p className="px-3 pt-0.5 pb-1.5 text-[15px] text-tinta-suave">
+          Grátis. A conta só é pedida na hora de guardar.
+        </p>
+      )}
       <div id={idDaLista} role="listbox" aria-label="Sugestões">
-        {GRUPOS.filter(({ aba }) => sugestoes.some((s) => s.aba === aba)).map(
-          ({ aba, rotulo }) => (
-            <div key={aba} role="group" aria-label={rotulo}>
+        {grupos.map(({ aba, rotulo }) => (
+          <div key={aba} role="group" aria-label={rotulo}>
+            {grupos.length > 1 && (
               <p
                 aria-hidden="true"
                 className="px-3 pt-2 pb-1 tipo-rotulo text-tinta-suave"
               >
                 {rotulo}
               </p>
-              <ul role="presentation">
-                {sugestoes.map(
-                  (sugestao, i) =>
-                    sugestao.aba === aba && (
-                      <LinhaDeResultado
-                        key={sugestao.mbid}
-                        id={idDaLinha(i)}
-                        resultado={sugestao}
-                        ativa={i === ativa}
-                        aoEscolher={() => aoEscolher(sugestao)}
-                      />
-                    ),
-                )}
-              </ul>
-            </div>
-          ),
-        )}
+            )}
+            <ul role="presentation">
+              {sugestoes.map(
+                (sugestao, i) =>
+                  sugestao.aba === aba && (
+                    <LinhaDeResultado
+                      key={sugestao.mbid}
+                      id={idDaLinha(i)}
+                      resultado={sugestao}
+                      ativa={i === ativa}
+                      aoEscolher={() => aoEscolher(sugestao)}
+                    />
+                  ),
+              )}
+            </ul>
+          </div>
+        ))}
       </div>
     </>
   )

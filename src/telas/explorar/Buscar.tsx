@@ -19,6 +19,7 @@ import {
 } from '../../dados/trilhas/catalogo'
 import { discosEmOrdem } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { ARTISTAS_PARA_COMECAR } from '../artistasParaComecar'
 import { AvisosNovos } from '../comunidade/AvisosNovos'
 import { useServicoDaComunidade } from '../comunidade/useComunidade'
 import { TITULO_DO_EM_ALTA } from '../novidades/emAlta'
@@ -47,7 +48,7 @@ export function Buscar() {
       {celular ? (
         // Aberta, a busca cobre a tela toda, com a barra.
         <div className="sticky top-(--topo) z-10 -mx-4 mt-2 min-h-18 bg-fundo px-4 py-3 transition-[top] duration-200 has-[[data-busca-aberta]]:z-60 motion-reduce:transition-none">
-          <BuscaDaPagina />
+          <BuscaDaPagina paraComecar={ARTISTAS_PARA_COMECAR} />
         </div>
       ) : (
         <p className="mt-3 mb-8 max-w-[60ch] text-tinta-suave">

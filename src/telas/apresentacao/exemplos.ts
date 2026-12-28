@@ -5,6 +5,7 @@
 import type { ResultadoDaBusca } from '../../componentes/busca/resultados'
 import { TRILHAS } from '../../dados/trilhas/catalogo'
 import { discosEmOrdem } from '../../dominio/trilhas'
+import { ARTISTAS_PARA_COMECAR } from '../artistasParaComecar'
 
 export interface DiscoDeExemplo {
   id: string
@@ -151,34 +152,9 @@ export const PUBLICACOES: readonly {
  * MusicBrainz, no lugar do país e do tipo dos resultados.
  */
 export const SUGESTOES: readonly ResultadoDaBusca[] = [
-  {
-    aba: 'artistas',
-    mbid: 'a74b1b7f-71a5-4011-9441-d0b5e4122711',
-    nome: 'Radiohead',
-    meta: 'Rock alternativo, Reino Unido',
-    foto: 'RadioheadO2211125 composite.jpg',
-  },
-  {
-    aba: 'artistas',
-    mbid: '1bfa27e3-0376-4206-a772-4586e25a64f5',
-    nome: 'Milton Nascimento',
-    meta: 'MPB, Brasil',
-    foto: 'Milton do Nascimento (1972).tif',
-  },
-  {
-    aba: 'artistas',
-    mbid: 'fc63a914-272d-4b95-9221-61adcce6f793',
-    nome: 'Gal Costa',
-    meta: 'MPB e Tropicália, Brasil',
-    foto: 'Gal Costa Tom Brasil (46108513412).jpg',
-  },
-  {
-    aba: 'artistas',
-    mbid: '5b11f4ce-a62d-471e-81fc-a69a8278c7da',
-    nome: 'Nirvana',
-    meta: 'Grunge, Estados Unidos',
-    foto: 'Nirvana around 1992.jpg',
-  },
+  ...['Radiohead', 'Milton Nascimento', 'Gal Costa', 'Nirvana'].map((nome) =>
+    ARTISTAS_PARA_COMECAR.find((a) => a.nome === nome)!,
+  ),
   {
     aba: 'albuns',
     mbid: discoDasTrilhas('Construção').id,

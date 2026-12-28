@@ -2,9 +2,9 @@
 // mais importante no alto e uma seção para cada tipo. O filtro mostra um tipo
 // só, com todos os achados dele.
 
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { AvisoDeFalha } from '../../componentes/busca/AvisoDeFalha'
+import { AvisoDeFalha, SemInternet } from '../../componentes/busca/AvisoDeFalha'
 import {
   chaveDoAchado,
   semRepetir,
@@ -31,6 +31,7 @@ import { Vazio } from '../../componentes/Vazio'
 import { useVisitante } from '../../conta/useVisitante'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { useServicoDaComunidade } from '../comunidade/useComunidade'
+import { ARTISTAS_PARA_COMECAR } from '../artistasParaComecar'
 import { CartaoDoAchado } from './CartaoDoAchado'
 import { MelhorResultado } from './MelhorResultado'
 import { MusicasDaBusca } from './MusicasDaBusca'
@@ -62,6 +63,16 @@ export function Resultados() {
   const celular = useCelular()
   useTituloDaPagina(texto ? `Resultados para “${texto}”` : 'Buscar')
 
+  // No celular, os chips rolam para o lado: o marcado fica à vista.
+  const chips = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const linha = chips.current
+    const marcado = linha?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (linha && marcado)
+      linha.scrollLeft =
+        marcado.offsetLeft - (linha.clientWidth - marcado.offsetWidth) / 2
+  }, [filtro, texto])
+
   function filtrar(id?: Filtro) {
     const novos = new URLSearchParams({ q: texto })
     if (id) novos.set('tipo', id)
@@ -81,15 +92,16 @@ export function Resultados() {
       </h1>
       {celular && (
         <div className="sticky top-(--topo) z-10 -mx-4 min-h-18 bg-fundo px-4 py-3 transition-[top] duration-200 has-[[data-busca-aberta]]:z-60 motion-reduce:transition-none">
-          <BuscaDaPagina />
+          <BuscaDaPagina paraComecar={ARTISTAS_PARA_COMECAR} />
         </div>
       )}
       {texto ? (
         <>
           <div
+            ref={chips}
             role="group"
             aria-label="O que mostrar"
-            className={`${LINHA_DE_CHIPS} min-[761px]:mt-4`}
+            className={`relative ${LINHA_DE_CHIPS} min-[761px]:mt-4`}
           >
             <Chip
               nome="Tudo"
@@ -175,6 +187,7 @@ function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
 
   const avisos = (
     <>
+      {mistura.semInternet && <SemInternet className="mt-8" />}
       {erro && (
         <AvisoDeFalha
           texto={erro.message}
@@ -264,7 +277,13 @@ function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
     )
   }
 
-  if (!chegando && emOrdem.length === 0 && !erro && !falhouAComunidade)
+  if (
+    !chegando &&
+    emOrdem.length === 0 &&
+    !erro &&
+    !falhouAComunidade &&
+    !mistura.semInternet
+  )
     return (
       <div className="mt-8">
         {status}

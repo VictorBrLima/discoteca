@@ -2,6 +2,7 @@
 // primeira volta logo: o MusicBrainz recusa por lotação e costuma aceitar um
 // segundo depois (decisão 0077).
 
+import { semInternet } from './conexao'
 import { erroDaFalha, erroDaResposta, ErroApi, type Fonte } from './erros'
 import { dormir } from './tempo'
 
@@ -55,8 +56,9 @@ export async function comTentativas(
     } catch (causa) {
       const erro = erroDaFalha(fonte, causa)
       // Só a falha de rede vale nova tentativa; cancelamento e erros
-      // desconhecidos sobem direto.
-      if (!(erro instanceof ErroApi) || ultima) throw erro
+      // desconhecidos sobem direto. Com o aparelho sem conexão, insistir só
+      // atrasa a mensagem (decisão 0099).
+      if (!(erro instanceof ErroApi) || ultima || semInternet()) throw erro
     }
 
     if (resposta) {

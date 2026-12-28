@@ -1,6 +1,7 @@
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -160,6 +161,52 @@ describe('Conta (Fase 8)', () => {
     )
   })
 
+  it('no topo, a foto da conta; quando ela não carrega, a primeira letra do nome', async () => {
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    const { servico } = contaFalsa({
+      ...ANA,
+      foto: 'https://exemplo.com/a.jpg',
+    })
+    const usuario = abrirApp(servico, '/perfil')
+
+    const botao = await screen.findByRole('button', {
+      name: 'Perfil e configurações',
+    })
+    fireEvent.error(botao.querySelector('img')!)
+    expect(botao.querySelector('img')).toBeNull()
+    expect(botao).toHaveTextContent(/^A$/)
+
+    await usuario.click(botao)
+    expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Perfil' })).toHaveFocus()
+  })
+
+  it('as boas-vindas do celular convidam a instalar, e quem segue sem isso não vê o convite de novo', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (Android 16; Mobile; rv:147.0) Gecko/147.0 Firefox/147.0',
+    )
+    const { servico } = contaFalsa(ANA)
+    const usuario = abrirApp(servico, '/boas-vindas')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Continuar' }),
+    )
+
+    // O Firefox não tem o botão de instalar do Chrome.
+    expect(
+      screen.getByRole('link', { name: 'Baixar o app (.apk)' }),
+    ).toHaveAttribute('href', '/discoteca/app/discoteca.apk')
+    expect(
+      screen.getByText(/é só ir em Configurações, na aba Preferências/),
+    ).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Continuar' }))
+    await waitFor(async () =>
+      expect(
+        (await banco.configuracoes.get('conviteParaInstalar'))?.valor,
+      ).toBe('dispensado'),
+    )
+  })
+
   it('nas Configurações: quem está dentro, a sincronização e Sair, que limpa o navegador', async () => {
     await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
     const { servico } = contaFalsa(ANA)
@@ -283,7 +330,9 @@ describe('Sem conta (decisão 0060)', () => {
     expect(
       menu.getAllByRole('link').map((l) => l.getAttribute('aria-label')),
     ).toEqual(['Início', 'Buscar', 'Trilhas', 'Novidades'])
-    expect(screen.queryByRole('link', { name: 'Perfil' })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Perfil e configurações' }),
+    ).toBeNull()
 
     await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
     expect(

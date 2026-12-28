@@ -49,13 +49,15 @@ export async function atualizarApp(): Promise<void> {
   await atualizar?.(true)
 }
 
-/** Abre o pedido de instalação do navegador. */
-export async function instalarApp(): Promise<void> {
+/** Abre o pedido de instalação do navegador; diz se a pessoa aceitou. */
+export async function instalarApp(): Promise<boolean> {
   const pedido = estado.instalacao
-  if (!pedido) return
+  if (!pedido) return false
   await pedido.prompt()
   const { outcome } = await pedido.userChoice
-  mudar({ instalacao: undefined, instalado: outcome === 'accepted' })
+  const instalado = outcome === 'accepted'
+  mudar({ instalacao: undefined, instalado })
+  return instalado
 }
 
 export function useApp(): Estado {

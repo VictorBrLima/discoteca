@@ -1,4 +1,4 @@
-import { IconeAlerta } from '../icones'
+import { IconeAlerta, IconeSemRede } from '../icones'
 import { TentarDeNovo } from './BotaoDaBusca'
 
 /** A busca que falhou, nas sugestões e na página de resultados. */
@@ -21,5 +21,18 @@ export function AvisoDeFalha({
       </p>
       <TentarDeNovo aoTocar={aoTentar} />
     </div>
+  )
+}
+
+/** Sem internet, a busca só mostra o que abre assim (decisão 0099). */
+export function SemInternet({ className = '' }: { className?: string }) {
+  return (
+    <p
+      role="status"
+      className={`flex items-center gap-2 tipo-pequeno whitespace-nowrap text-tinta-suave max-[360px]:text-[13px] ${className}`}
+    >
+      <IconeSemRede />
+      Sem internet: conecte-se para buscar
+    </p>
   )
 }

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ErroApi, naoExisteNaFonte } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
@@ -14,6 +14,7 @@ import {
   IconeCoracao,
   IconeReticencias,
 } from '../../componentes/icones'
+import { MenuDeAcoes } from '../../componentes/MenuDeAcoes'
 import { MenuDeListasDoDisco } from '../../componentes/MenuDeListas'
 import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
@@ -33,6 +34,7 @@ import {
   useAlbumConhecido,
 } from '../../componentes/useConhecido'
 import { Escutar } from '../../componentes/Escutar'
+import { useCelular } from '../../componentes/useCelular'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import { useOndeOuvir } from '../../componentes/useOndeOuvir'
 import { TelaSemResposta } from '../../componentes/TelaSemResposta'
@@ -45,7 +47,8 @@ import {
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useCorrecoesDoDisco } from '../../conta/useCorrecoes'
 import { comDataDaComunidade } from '../../dominio/completarArtista'
-import { useVisitante } from '../../conta/useVisitante'
+import { useAoEntrar } from '../../conta/useAoEntrar'
+import { useExigirConta, useVisitante } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
 import { contarFaixas, type OpcaoDeEdicao } from '../../dominio/edicoes'
@@ -57,7 +60,7 @@ import { CompartilharDisco } from './CompartilharDisco'
 import { DiscoQueEntrou } from './DiscoQueEntrou'
 import { EdicaoExibida } from './EdicaoExibida'
 import { JornadaDoAlbum } from './JornadaDoAlbum'
-import { LinkDoSpotify } from './LinkDoSpotify'
+import { ID_DO_BOTAO_DO_LINK, LinkDoSpotify } from './LinkDoSpotify'
 import { RegistroDoAlbum } from './RegistroDoAlbum'
 import { retratoDoAlbum } from './retratoDoAlbum'
 
@@ -233,6 +236,62 @@ function LinhaDoCelular({
 /** No celular, por cima da margem do conteúdo, e some na cor da faixa. */
 const FAIXA_DA_CAPA = `max-[760px]:row-start-1 ${SANGRA} ${SOME_NO_PE}`
 
+const ID_DO_MENU = 'album-menu'
+
+/**
+ * O campo de colar o link do Spotify. No celular ele mora no painel do "···";
+ * no computador, um menu o abre (decisão 0096), e a linha dele só fica à vista
+ * quando importa: um link colado pela pessoa, ou nenhum lugar para escutar.
+ */
+function useCampoDoLink(edicao: string | undefined, importa: boolean) {
+  const celular = useCelular()
+  const exigirConta = useExigirConta()
+  // Preso à edição: na outra, o link é outro, e o campo fecha.
+  const [abertoEm, setAbertoEm] = useState<string>()
+  if (edicao && abertoEm !== undefined && abertoEm !== edicao)
+    setAbertoEm(undefined)
+  const aberto = edicao !== undefined && abertoEm === edicao
+  // Quem volta do login chega antes das edições: o pedido espera por elas.
+  const [aoChegar, setAoChegar] = useState(false)
+  useAoEntrar('link', () => setAoChegar(true))
+  if (aoChegar && edicao) {
+    setAoChegar(false)
+    setAbertoEm(edicao)
+  }
+
+  // Fechado pela pessoa, o foco volta ao botão que abriu o campo, se ele ainda
+  // existe. Trocar de edição também o fecha, e o foco fica no seletor.
+  const devolver = useRef(false)
+  useEffect(() => {
+    if (aberto || !devolver.current) return
+    devolver.current = false
+    document
+      .getElementById(
+        document.getElementById(ID_DO_BOTAO_DO_LINK)
+          ? ID_DO_BOTAO_DO_LINK
+          : ID_DO_MENU,
+      )
+      ?.focus()
+  }, [aberto])
+
+  return {
+    // Quem lê a edição por conta própria pode já estar na outra.
+    abertoNa: (outra: string) => aberto && outra === edicao,
+    aVista: celular || aberto || importa,
+    aoMudar(abrir: boolean) {
+      devolver.current = !abrir
+      setAbertoEm(abrir ? edicao : undefined)
+    },
+    abrirPeloMenu() {
+      if (!exigirConta('guardar o link', { tipo: 'link' })) setAbertoEm(edicao)
+    },
+    aoTirar: () =>
+      document
+        .getElementById(celular ? ID_DO_BOTAO_DO_LINK : ID_DO_MENU)
+        ?.focus(),
+  }
+}
+
 /** Cabeçalho em faixa do DESIGN.md: Voltar, a capa, o título e a edição. */
 function CabecalhoDoAlbum({
   id,
@@ -269,6 +328,11 @@ function CabecalhoDoAlbum({
   // No celular, a capa vai de ponta a ponta, com os botões por cima dela
   // (decisão 0086). A da Apple não se corta nem se cobre: fica inteira.
   const larga = !ehDaLoja(id)
+  const celular = useCelular()
+  const link = useCampoDoLink(
+    lido?.exibida?.edicao.id,
+    Boolean(lido?.colado) || (lugares.length === 0 && !procurando),
+  )
   // No celular, a edição e o link ficam atrás do "···" (decisão 0052). Já
   // vêm abertos quando importam: outra edição na tela, ou nenhum link.
   const [mostrar, setMostrar] = useState<boolean>()
@@ -315,7 +379,7 @@ function CabecalhoDoAlbum({
               aria-controls="album-edicao album-link"
               aria-label="Edição e link do Spotify"
               onClick={() => setMostrar(!mostrarEdicao)}
-              className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[760px]:hidden ${mostrarEdicao || larga ? 'bg-superficie' : ''} ${mostrarEdicao ? 'border-tinta' : ''}`}
+              className={`relative inline-flex size-10 max-[760px]:size-11 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] max-[760px]:after:inset-0 hover:bg-superficie min-[760px]:hidden ${mostrarEdicao || larga ? 'bg-superficie' : ''} ${mostrarEdicao ? 'border-tinta' : ''}`}
             >
               <IconeReticencias />
             </button>
@@ -396,13 +460,30 @@ function CabecalhoDoAlbum({
           <MarcasDoAlbum
             retrato={retratoDoAlbum(id, album)}
             aoAbrirEscuta={aoAbrirEscuta}
-          />
+          >
+            {!celular && lido?.exibida && (
+              <MenuDeAcoes
+                naFaixa
+                idDoBotao={ID_DO_MENU}
+                titulo={album.title}
+                acoes={[
+                  {
+                    nome: lido.escolha
+                      ? 'Corrigir o link do Spotify'
+                      : 'Colar o link do Spotify',
+                    escolher: link.abrirPeloMenu,
+                  },
+                ]}
+              />
+            )}
+          </MarcasDoAlbum>
         )}
         {album && disco && (
           <EdicaoEOuvir
             disco={disco}
             retrato={retratoDoAlbum(id, album)}
             mostrarEdicao={mostrarEdicao}
+            link={link}
           />
         )}
         {jornada && <JornadaDoAlbum jornada={jornada} albumId={id} />}
@@ -418,9 +499,12 @@ function CabecalhoDoAlbum({
 function MarcasDoAlbum({
   retrato,
   aoAbrirEscuta,
+  children,
 }: {
   retrato: RetratoDeAlbum
   aoAbrirEscuta: (escuta: EscutaAberta) => void
+  /** O menu "···", no fim da linha. */
+  children?: ReactNode
 }) {
   const { albumId, titulo } = retrato
   const doUsuario = useRegistroDosDiscos([albumId])?.get(albumId)
@@ -430,7 +514,7 @@ function MarcasDoAlbum({
   const [parametros] = useSearchParams()
   const [compartilhando, setCompartilhando] = useState(false)
   return (
-    <div className="col-start-2 row-start-1 flex min-h-10 flex-wrap items-center gap-2 max-[340px]:gap-1.5 max-[760px]:col-start-1 max-[760px]:row-start-auto max-[760px]:justify-center">
+    <div className="col-start-2 row-start-1 flex min-h-10 max-[760px]:min-h-11 flex-wrap items-center gap-2 max-[340px]:gap-1.5 max-[760px]:col-start-1 max-[760px]:row-start-auto max-[760px]:justify-center">
       {doUsuario && (
         <>
           <button
@@ -438,7 +522,7 @@ function MarcasDoAlbum({
             aria-pressed={favorito}
             aria-label={`Favoritar o álbum ${titulo}`}
             onClick={() => void favoritar(retrato)}
-            className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:border-tinta hover:bg-superficie ${favorito ? 'text-coracao' : ''}`}
+            className={`relative inline-flex size-10 max-[760px]:size-11 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] max-[760px]:after:inset-0 hover:border-tinta hover:bg-superficie ${favorito ? 'text-coracao' : ''}`}
           >
             <IconeCoracao marcado={favorito} />
           </button>
@@ -465,7 +549,7 @@ function MarcasDoAlbum({
             aria-label={`Compartilhar ${titulo}`}
             title="Compartilhar"
             onClick={() => setCompartilhando(true)}
-            className="relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:border-tinta hover:bg-superficie"
+            className="relative inline-flex size-10 max-[760px]:size-11 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] max-[760px]:after:inset-0 hover:border-tinta hover:bg-superficie"
           >
             <IconeCompartilhar />
           </button>
@@ -478,6 +562,7 @@ function MarcasDoAlbum({
               aoFechar={() => setCompartilhando(false)}
             />
           )}
+          {children}
         </>
       )}
     </div>
@@ -489,11 +574,13 @@ function EdicaoEOuvir({
   disco,
   retrato,
   mostrarEdicao,
+  link,
 }: {
   disco: { id: string; titulo: string; data?: string | null }
   retrato: RetratoDeAlbum
   /** No celular; em telas maiores, a edição está sempre à mostra. */
   mostrarEdicao: boolean
+  link: ReturnType<typeof useCampoDoLink>
 }) {
   const noCelular = mostrarEdicao ? '' : 'max-[760px]:hidden'
   // Um amarelo por vez (decisão 0052): ouvindo, o de Registrar escuta;
@@ -562,7 +649,7 @@ function EdicaoEOuvir({
           semApple={naApple !== null}
         />
       </div>
-      {exibida && (
+      {exibida && link.aVista && (
         <div id="album-link" className={`min-w-0 ${noCelular}`}>
           <LinkDoSpotify
             // Outra edição, outro link: o campo aberto fecha.
@@ -575,6 +662,9 @@ function EdicaoEOuvir({
             }}
             temLink={Boolean(lido.escolha)}
             colado={Boolean(lido.colado)}
+            aberto={link.abertoNa(exibida.edicao.id)}
+            aoMudar={link.aoMudar}
+            aoTirar={link.aoTirar}
           />
         </div>
       )}

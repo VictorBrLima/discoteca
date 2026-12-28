@@ -61,7 +61,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 1. Como ouvinte, quero buscar artistas, álbuns e músicas num só campo, para chegar a qualquer coisa a partir da tela inicial.
 2. Como ouvinte, quero ver resultados desde a primeira letra digitada, sem aviso de mínimo de letras: os resultados locais aparecem em até 100 ms após cada tecla, para a busca parecer instantânea.
 3. Como ouvinte, quero que a busca tolere erros de digitação e acentos, para achar “Beyoncé” digitando “Beyonce” ou “Beyonse”. Nos resultados do MusicBrainz, vale a tolerância da busca dele.
-4. Como ouvinte, quero alternar entre as abas Artistas, Álbuns e Músicas no menu da busca, com Artistas aberta por padrão.
+4. Como ouvinte, quero ver uma lista só, com artistas, discos, músicas, trilhas, jornadas, listas e pessoas, o mais importante para o que escrevi primeiro ([0102](decisoes/0102-busca-com-pagina-de-resultados.md)).
 5. Como ouvinte, quero que os artistas, álbuns e músicas que já fazem parte da minha história (jornadas, escutas, ♥, buscas anteriores) apareçam primeiro, para reencontrá-los rápido.
 6. Como ouvinte, quero que os resultados do MusicBrainz entrem abaixo dos que já estão na tela, sem que os itens já mostrados pulem de lugar.
 7. Como ouvinte, quero que a busca continue funcionando com os resultados locais quando o MusicBrainz estiver ocupado ou fora.
@@ -72,7 +72,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 12. Como ouvinte, quero que versões ao vivo, remixes, demos e regravações de outros artistas fiquem escondidas nos resultados de músicas.
 13. Como ouvinte, quero que clicar numa música abra o álbum original com a faixa destacada e visível, pronta para o ♥.
 14. Como ouvinte, quero que clicar num álbum abra a página do álbum, com atalho para o artista, e que uma escuta registrada ali conte na minha jornada com esse artista, se eu tiver uma.
-15. Como ouvinte, quero que Enter abra o primeiro resultado da aba ativa.
+15. Como ouvinte, quero que Enter abra uma página com tudo sobre o que escrevi, com um filtro para cada tipo ([0102](decisoes/0102-busca-com-pagina-de-resultados.md)).
 
 ### Artista
 
@@ -379,7 +379,7 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
 - **Camada local:** o índice e os itens do usuário. Os itens do usuário são:
   - artistas com jornada ou Quero ouvir;
   - discos com escuta, situação, Sua nota ou ♥;
-  - faixas com ♥ ([0025](decisoes/0025-listas-e-minhas-musicas.md)), na aba Músicas;
+  - faixas com ♥ ([0025](decisoes/0025-listas-e-minhas-musicas.md));
   - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado. Cada um guarda o que a linha mostrava (nome, ano e artista ou país e tipo, foto), um por resultado, e a busca lembra os 100 mais recentes.
   - Um item do usuário que também está no índice ganha os dados de lá (país, tipo, foto); um disco com registro mostra o ano e o artista do registro.
 - **Comparação tolerante:**
@@ -388,26 +388,26 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
   - caso de aceite: “Beyonse” e “Beyonce” acham “Beyoncé”;
   - não usa biblioteca: 3000 itens cabem no limite de 100 ms.
 - **Camada MusicBrainz:**
-  - consultada depois de 0,2 s sem digitação, só para a aba ativa e só para o texto mais recente;
+  - consultada depois de 0,2 s sem digitação, só para o texto mais recente e, nas sugestões, só se nada daqui responde pelo nome ([0102](decisoes/0102-busca-com-pagina-de-resultados.md));
   - as buscas antigas saem da fila;
-  - trocar de aba consulta aquele tipo;
-  - traz até 25 resultados, que entram abaixo dos locais sem deslocá-los, com linhas de esqueleto enquanto chegam;
-  - enquanto ela não responde, um aviso acima do esqueleto diz “Buscando no MusicBrainz…”; depois de 6 s, “Está demorando. Os resultados locais continuam aqui.” O leitor de tela anuncia os dois;
+  - na página de resultados, cada filtro consulta só o tipo dele;
+  - traz até 25 resultados, com linhas de esqueleto enquanto chegam;
+  - enquanto ela não responde, um aviso acima do esqueleto diz “Buscando…”; depois de 6 s, “Está demorando. Os resultados locais continuam aqui.” O leitor de tela anuncia os dois;
   - resultados com um MBID já mostrado são descartados;
   - artistas de propósito especial do MusicBrainz (`[unknown]`, `[no artist]`, Various Artists e outros, que catalogam discos sem artista definido) ficam fora dos resultados.
-- **Abas:** Artistas (padrão) | Álbuns | Músicas. Enter abre o primeiro resultado da aba ativa.
-- **Ordem dos resultados:**
+- **Uma lista só, com o tipo em cada linha,** até oito; Enter abre a página de resultados ([0102](decisoes/0102-busca-com-pagina-de-resultados.md)).
+- **Ordem dentro de cada tipo** (entre eles, vale a da [0102](decisoes/0102-busca-com-pagina-de-resultados.md)):
   1. itens do usuário;
   2. relevância: a nota `score` da busca do MusicBrainz e, para itens locais, a qualidade do casamento;
   3. popularidade: a posição no índice. Itens que só vieram do MusicBrainz não têm popularidade e mantêm a ordem dele.
-- **O que cada aba mostra:**
+- **O que cada tipo mostra:**
   - **Artistas:** foto ou iniciais, nome, país • tipo, desambiguação.
   - **Álbuns:** capa, nome, ano • artista; só discos originais. Clicar abre a página do álbum.
   - **Músicas (F1-15, [0031](decisoes/0031-aba-musicas.md)):** cada música uma vez, com a capa do álbum de origem, o nome e “álbum • artista”. Clicar abre o álbum na edição mais antiga, com a faixa destacada.
     - Ficam escondidas as gravações ao vivo, remixes, demos e outras versões, e as de outro artista com o mesmo título e menos de 10% das escutas da mais ouvida.
     - As regravações do próprio artista vêm depois das originais; entre iguais no casamento, a mais ouvida vem antes (escutas do ListenBrainz, num pedido só).
     - O texto pode trazer o artista junto do título (“creep tlc”).
-- **O texto é o nome de um disco ([0078](decisoes/0078-busca-pelo-nome-do-disco.md)):** a aba Artistas traz quem o gravou, com “Disco: …” na linha, e a aba Músicas, as faixas da edição original na ordem do disco. Entram antes dos resultados só parecidos, sem deslocar o que já está na tela.
+- **O texto é o nome de um disco ([0078](decisoes/0078-busca-pelo-nome-do-disco.md)):** os artistas trazem quem o gravou, com “Disco: …” na linha, e as músicas, as faixas da edição original na ordem do disco. Entram antes dos resultados só parecidos, sem deslocar o que já está na tela.
 - **Sem selo de faixa explícita:** o MusicBrainz não fornece esse dado.
 
 ### Regras de domínio

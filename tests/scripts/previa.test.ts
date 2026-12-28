@@ -45,6 +45,7 @@ describe('páginas com prévia (decisão 0061)', () => {
   it('uma por disco, artista e trilha, sem repetir', () => {
     expect(paginas.map((p) => p.arquivo)).toEqual([
       'explorar.html',
+      'buscar.html',
       'novidades.html',
       'trilhas/index.html',
       'trilhas/indie.html',

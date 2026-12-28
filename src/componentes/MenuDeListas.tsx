@@ -9,32 +9,15 @@ import { useListasDoUsuario } from '../dados/consultasDasListas'
 import { useRegistro } from '../dados/contextoBanco'
 import { useAoEntrar } from '../conta/useAoEntrar'
 import { useExigirConta } from '../conta/useVisitante'
-import {
-  textoDaFalha,
-  type Desfazer,
-  type FaixaParaGuardar,
-} from '../dados/registro'
+import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { useAvisar } from './avisos'
 import { FormularioDaLista } from './FormularioDaLista'
 import { IconeLista, IconeMais, IconeNaLista } from './icones'
 import { usePainelFlutuante } from './posicaoFlutuante'
+import { useListasDaFaixa, type PropsDasListas } from './useListasDaFaixa'
 
 /** Um aviso de lista por vez, como no ♥ de faixa: em série, eles cobririam a tela. */
 const MUDA = ['faixa-na-lista']
-
-/** O que o painel mostra e faz, para uma faixa ou para um disco. */
-interface Props {
-  /** O id da gravação ou do álbum. */
-  de: string
-  titulo: string
-  /** Em ordem alfabética. */
-  listas: readonly Lista[]
-  /** Os ids das listas em que o item já está. */
-  nelas: ReadonlySet<string>
-  porNela: (lista: Lista) => Promise<Desfazer>
-  tirarDela: (lista: Lista) => Promise<Desfazer>
-  criarCom: (nome: string) => Promise<{ lista: Lista; desfazer: Desfazer }>
-}
 
 function textoDoBotao(titulo: string, quantas: number): string {
   const onde =
@@ -53,22 +36,7 @@ export function MenuDeListas({
   /** Os itens desta faixa, em todas as listas. */
   itens: readonly ItemDeLista[]
 }) {
-  const registro = useRegistro()
-  return (
-    <Menu
-      de={faixa.gravacaoId}
-      titulo={faixa.retrato.titulo}
-      listas={listas}
-      nelas={new Set(itens.map((i) => i.listaId))}
-      porNela={(lista) => registro.porNaLista(lista.id, faixa)}
-      tirarDela={(lista) =>
-        registro.tirarDaLista(
-          itens.filter((i) => i.listaId === lista.id).map((i) => i.id),
-        )
-      }
-      criarCom={(nome) => registro.criarLista(nome, faixa)}
-    />
-  )
+  return <Menu {...useListasDaFaixa(faixa, listas, itens)} />
 }
 
 /** O mesmo painel no cabeçalho do Álbum, com as listas de discos. */
@@ -97,7 +65,7 @@ export function MenuDeListasDoDisco({ retrato }: { retrato: RetratoDeAlbum }) {
 function Menu({
   naFaixa = false,
   ...props
-}: Props & {
+}: PropsDasListas & {
   /** No cabeçalho em faixa, com contorno, como os botões ao lado. */
   naFaixa?: boolean
 }) {
@@ -125,7 +93,7 @@ function Menu({
         title={naFaixa ? 'Suas listas de discos' : undefined}
         className={
           naFaixa
-            ? `relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:border-tinta hover:bg-superficie ${quantas > 0 ? 'bg-superficie' : ''}`
+            ? `relative inline-flex size-10 max-[760px]:size-11 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] max-[760px]:after:inset-0 hover:border-tinta hover:bg-superficie ${quantas > 0 ? 'bg-superficie' : ''}`
             : `inline-flex size-11 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${quantas > 0 ? 'text-destaque' : 'text-tinta-suave hover:text-tinta'}`
         }
       >
@@ -162,14 +130,14 @@ function Menu({
   )
 }
 
-function ListasDoMenu({
+export function ListasDoMenu({
   titulo,
   listas,
   nelas,
   porNela,
   tirarDela,
   criarCom,
-}: Props) {
+}: PropsDasListas) {
   const avisar = useAvisar()
   // Sem lista nenhuma, o campo já vem aberto: é a única coisa a fazer.
   const [criando, setCriando] = useState(false)

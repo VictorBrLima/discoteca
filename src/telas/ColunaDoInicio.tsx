@@ -13,7 +13,6 @@ import { artistasDasNovidades, umPorArtista } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
 import { ComunidadeNoInicio } from './comunidade/ComunidadeNoInicio'
 import { LinkDasNovidades } from './novidades/LinkDasNovidades'
-import { BotaoRegistrarUmaEscuta } from '../componentes/RegistrarUmDisco'
 
 /** Quantos lançamentos a coluna mostra. */
 const LANCAMENTOS = 5
@@ -27,18 +26,15 @@ const DO_TOPO = 96
 const DO_FIM = 24
 
 /**
- * A coluna da direita do Início (F1-16, decisão 0032): o registro de uma
- * escuta, a Comunidade (Fase 9), Em alta no Brasil e os lançamentos dos seus artistas. Rola com a
+ * A coluna da direita do Início (F1-16, decisão 0032): a Comunidade (Fase 9), Em alta no Brasil e os lançamentos dos seus artistas. Rola com a
  * página até o fim dela aparecer e então para, até o fim do Início.
  */
 export function ColunaDoInicio({
   escutas,
   jornadas,
-  registrarPrimario,
 }: {
   escutas: readonly Escuta[]
   jornadas: readonly { artistaId: string }[]
-  registrarPrimario: boolean
 }) {
   const coluna = useColunaFixa()
   const seguidos = useSeguidos()
@@ -48,10 +44,6 @@ export function ColunaDoInicio({
       aria-label="Novidades"
       className="grid content-start gap-10 self-start min-[1000px]:sticky"
     >
-      {/* Abaixo de 1000px a coluna desce para o fim: o botão vai para o topo. */}
-      <div className="max-[1000px]:hidden">
-        <BotaoRegistrarUmaEscuta primario={registrarPrimario} />
-      </div>
       <ComunidadeNoInicio />
       <NesteDia escutas={escutas} />
       <EmAlta />

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { CartaoDoGrafico, Colunas, type Dado } from '../../componentes/Graficos'
+import { Voltar } from '../../componentes/Voltar'
 import { Vazio } from '../../componentes/Vazio'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import type { Escuta } from '../../dados/banco'
@@ -38,10 +39,11 @@ export function Numeros() {
   const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
   return (
     <section aria-labelledby="numeros-titulo">
+      <Voltar acima={{ para: '/perfil', nome: 'Perfil' }} />
       <h1
         id="numeros-titulo"
         tabIndex={-1}
-        className="tipo-display outline-none"
+        className="mt-6 tipo-display outline-none"
       >
         Seus números
       </h1>
