@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import { BOTAO_SECUNDARIO } from '../componentes/estilos'
 import { IconeBaixar } from '../componentes/icones'
+import { PassosDoIphone } from '../componentes/PassosDoIphone'
 import { guardarNotificacao, useNotificacaoLigada } from '../dados/avisos'
 import { useBanco } from '../dados/contextoBanco'
 import {
@@ -12,7 +13,8 @@ import {
   ligarConferenciaPeriodica,
 } from '../pwa/conferenciaPeriodica'
 import { cancelarOPush, inscreverNoPush } from '../pwa/push'
-import { instalarApp, useApp } from '../pwa/registrar'
+import { useJeitoDeInstalar } from '../pwa/instalar'
+import { instalarApp } from '../pwa/registrar'
 import { useServicoDaComunidade } from './comunidade/useComunidade'
 import { SecaoDasConfiguracoes } from './SecaoDasConfiguracoes'
 
@@ -20,7 +22,7 @@ export function AppEAvisos() {
   const banco = useBanco()
   const ligada = useNotificacaoLigada()
   const comunidade = useServicoDaComunidade()
-  const { instalacao, instalado } = useApp()
+  const jeito = useJeitoDeInstalar()
   const [mensagem, setMensagem] = useState('')
 
   async function mudar(ligar: boolean) {
@@ -69,11 +71,11 @@ export function AppEAvisos() {
         Instalada, a Discoteca abre pela tela inicial, em tela cheia, e funciona
         sem internet com o que você já abriu.
       </p>
-      {instalado ? (
+      {jeito === null ? (
         <p className="mt-2 text-tinta-suave">
           A Discoteca já está instalada neste aparelho.
         </p>
-      ) : instalacao ? (
+      ) : jeito === 'botao' ? (
         <button
           type="button"
           onClick={() => void instalarApp()}
@@ -82,6 +84,8 @@ export function AppEAvisos() {
           <IconeBaixar />
           Instalar a Discoteca
         </button>
+      ) : jeito === 'iphone' ? (
+        <PassosDoIphone className="mt-3" />
       ) : (
         <p className="mt-2 text-tinta-suave">
           Para instalar, use o menu do navegador: no Chrome, "Instalar app"; no

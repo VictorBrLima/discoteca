@@ -396,6 +396,12 @@ function edicoesDoAlbum(edicoes, dataDoAlbum, preferida, corrigida) {
 function edicaoExibida(album, id) {
 	return album.seletor.find((o) => id != null && o.equivalentes.includes(id)) ?? album.original;
 }
+// src/api/conexao.ts
+/**
+* O aparelho se diz sem internet. Às vezes ele erra, com a conexão
+* funcionando: serve para não insistir, nunca para deixar de tentar.
+*/
+const semInternet = () => typeof navigator !== "undefined" && navigator.onLine === false;
 // src/api/tempo.ts
 /**
 * Espera `ms` milissegundos. Se o sinal for cancelado antes, rejeita com o
@@ -451,7 +457,7 @@ async function comTentativas(fonte, fazer, { signal, esperaBaseMs = 1e3 } = {}) 
 			resposta = await fazer();
 		} catch (causa) {
 			const erro = erroDaFalha(fonte, causa);
-			if (!(erro instanceof ErroApi) || ultima) throw erro;
+			if (!(erro instanceof ErroApi) || ultima || semInternet()) throw erro;
 		}
 		if (resposta) {
 			if (resposta.ok) return resposta;

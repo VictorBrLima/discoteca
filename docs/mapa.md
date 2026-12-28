@@ -25,7 +25,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Trilhas | `telas/trilhas/` | `dados/trilhas/`, `dominio/trilhas.ts` | fase-5; 0034, 0044, 0059, 0075, 0084, 0095 |
 | Explorar (no celular, `Buscar.tsx`), gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074, 0082, 0093 |
 | Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035, 0075 |
-| App instalável, avisos | `telas/AppEAvisos.tsx` | `pwa/`, `sw.ts` | fase-7; 0036 |
+| App instalável, avisos | `telas/{AppEAvisos,ConviteParaInstalar}.tsx`, `componentes/useAtalhoDoIcone.ts` | `pwa/`, `sw.ts`, `api/{conexao,salvos}.ts`; o manifesto em `vite.config.ts` | fase-7; 0036, 0099 |
 | Configurações | `telas/{Configuracoes,SecaoDasConfiguracoes}.tsx`; cada seção na sua área | `dados/opiniao.ts`, `tema.ts` | 0053, 0087 |
 | Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060, 0070 |
 | Comunidade | `telas/comunidade/`, `telas/album/{ComunidadeDoDisco,ConversaDoDisco}.tsx` | `conta/{comunidade,conversa}.ts`, `supabase/` | fase-9; 0038, 0065, 0068, 0074 |
@@ -54,6 +54,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Mexer no servidor | `supabase/*.sql`, `bash scripts/testar-sql.sh`; o passo a passo do painel em [conta-no-supabase.md](conta-no-supabase.md) |
 | Conferir as trilhas no MusicBrainz | `scripts/resolver-trilhas.mjs` |
 | Pôr no centro o rosto de fotos novas de artistas | `scripts/enquadrar-fotos.py` (Python; perto de uma foto por segundo) |
+| Refazer as imagens da instalação e os ícones dos atalhos | `scripts/imagens-do-app.mjs` |
 | Refazer as páginas de gênero e década | `scripts/gerar-explorar.mjs` (perto de meia hora) |
 | Entregar: commit, PR, revisão, segredos | [passagem-de-sessao.md](passagem-de-sessao.md) |
 

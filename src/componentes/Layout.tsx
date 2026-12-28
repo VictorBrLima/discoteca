@@ -53,6 +53,7 @@ import { FaixasDoApp } from './FaixasDoApp'
 import { Logotipo } from './Logotipo'
 import { useRegistroDeEscuta } from './registroDeEscuta'
 import { ProvedorDoRegistroDeEscuta } from './RegistrarUmDisco'
+import { useAtalhoDoIcone } from './useAtalhoDoIcone'
 import { useCelular } from './useCelular'
 
 // Topo fixo do DESIGN.md, com a busca (F1-5), as telas principais e as
@@ -127,6 +128,7 @@ export function Layout() {
     <ContextoCaminho value={caminho}>
       <ContextoDaIntencao value={pendente}>
         <ProvedorDoRegistroDeEscuta>
+          <AtalhoDoIcone />
           <div
             // Sem o topo à vista, o que fica preso embaixo dele sobe (`--topo`).
             className={`min-h-dvh ${topoEscondido ? 'max-[760px]:not-has-[[data-no-topo]:focus-within]:[--topo:0px]' : ''} ${manejo?.telaFixa ? 'tela-fixa:flex tela-fixa:h-dvh tela-fixa:flex-col tela-fixa:overflow-hidden' : ''}`}
@@ -254,6 +256,12 @@ export function Layout() {
       </ContextoDaIntencao>
     </ContextoCaminho>
   )
+}
+
+/** Dentro do provedor, que abre o registro de escuta. */
+function AtalhoDoIcone() {
+  useAtalhoDoIcone()
+  return null
 }
 
 /** A faixa do QA some ao rolar; a etiqueta fica no topo fixo. */

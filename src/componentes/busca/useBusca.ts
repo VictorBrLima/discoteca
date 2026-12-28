@@ -2,7 +2,7 @@
 // responde a cada tecla; o MusicBrainz entra depois de 0,2 s sem digitação,
 // só para a aba ativa e só para o texto mais recente, abaixo dos locais.
 
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ErroApi } from '../../api'
 import {
@@ -15,6 +15,7 @@ import {
 } from '../../dominio/busca'
 import { normalizar } from '../../dominio/texto'
 import { chaveDaMusica, ordenarMusicas } from '../../dominio/musicas'
+import { useConectado } from '../../pwa/conexao'
 import {
   useFontesDaBusca,
   type AlbumDoUsuario,
@@ -48,6 +49,10 @@ const paraComparar = <T extends MusicaDoUsuario>(musica: T) => ({
   comArtista: true,
 })
 
+/** A página que a linha abre: a de uma música é a do disco. */
+const paginaDe = (r: ResultadoDaBusca) =>
+  r.aba === 'musicas' ? r.albumMbid : r.mbid
+
 /** Pausa na digitação antes de consultar o MusicBrainz. */
 export const PAUSA_MS = 200
 /** Resultados locais por aba; os do MusicBrainz vêm abaixo, até 25. */
@@ -63,6 +68,13 @@ export interface EstadoDaBusca {
   erroRemoto: ErroApi | null
   /** O MusicBrainz passou do tempo do aviso de demora sem responder. */
   demorando: boolean
+  /**
+   * O aparelho está sem conexão (decisão 0099): só aparece o que abre sem ela,
+   * e a busca não diz que está esperando nem que falhou.
+   */
+  semInternet: boolean
+  /** Ainda não se sabe o que abre sem internet: não é hora de dizer "nada". */
+  conferindoSalvos: boolean
 }
 
 /**
@@ -80,8 +92,12 @@ export function useBusca(
     listenbrainz,
     wikidata,
     catalogo,
+    salvos,
     avisoDeDemoraMs = AVISO_DE_DEMORA_MS,
   } = useFontesDaBusca()
+  const semInternet = !useConectado()
+  // Sem internet, o corte vem depois de saber quais estão salvos.
+  const limite = semInternet ? Infinity : LIMITE_LOCAIS
   const itensDoUsuario = useItensDoUsuario()
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const textoLimpo = texto.trim()
@@ -90,7 +106,8 @@ export function useBusca(
     queryKey: ['indice'],
     queryFn: () => indice.obter(),
     enabled: ativa,
-    staleTime: Infinity,
+    // null é um download que falhou: tenta de novo quando a conexão volta.
+    staleTime: (lida) => (lida.state.data ? Infinity : 0),
   })
 
   // O item do usuário que também está no índice ganha os dados de lá (país,
@@ -127,22 +144,22 @@ export function useBusca(
         consulta,
         doUsuario.artistas,
         dadosDoIndice?.artistas ?? [],
-        LIMITE_LOCAIS,
+        limite,
       ).map(artistaDoIndice)
     if (aba === 'musicas')
       return resultadosLocais<MusicaDoUsuario & { doUsuario?: boolean }>(
         consulta,
         doUsuario.musicas,
         musicasDoIndice,
-        LIMITE_LOCAIS,
+        limite,
       ).map(musicaParaMostrar)
     return resultadosLocais<AlbumDoUsuario & { doUsuario?: boolean }>(
       consulta,
       doUsuario.albuns,
       dadosDoIndice?.albuns ?? [],
-      LIMITE_LOCAIS,
+      limite,
     ).map(albumDoIndice)
-  }, [consulta, aba, dadosDoIndice, doUsuario, musicasDoIndice])
+  }, [consulta, aba, dadosDoIndice, doUsuario, musicasDoIndice, limite])
 
   // O texto só vai ao MusicBrainz depois da pausa.
   const [textoEstavel, setTextoEstavel] = useState(textoLimpo)
@@ -216,8 +233,10 @@ export function useBusca(
           textoDoCatalogo,
         )
       ).map(resultadoDoCatalogo),
+    // Sem internet, viria vazia, e o vazio ficaria valendo depois da volta.
     enabled:
       ativa &&
+      !semInternet &&
       catalogo !== undefined &&
       aba !== 'musicas' &&
       textoDoCatalogo.length >= 2,
@@ -333,7 +352,7 @@ export function useBusca(
     enabled: mbidsSemFoto.length > 0,
     staleTime: Infinity,
   })
-  const resultados = useMemo(
+  const comFotos = useMemo(
     () =>
       fotos
         ? semFotos.map((r) => {
@@ -344,6 +363,28 @@ export function useBusca(
     [semFotos, fotos],
   )
 
+  const { data: abremAgora, isPlaceholderData: abriamAntes } = useQuery({
+    queryKey: ['salvos', aba, comFotos.map(paginaDe)],
+    queryFn: () =>
+      salvos!(aba === 'artistas' ? 'artista' : 'album', comFotos.map(paginaDe)),
+    enabled: semInternet && salvos !== undefined && comFotos.length > 0,
+    // A lista não pisca a cada letra.
+    placeholderData: keepPreviousData,
+  })
+  const conferindoSalvos =
+    semInternet &&
+    salvos !== undefined &&
+    comFotos.length > 0 &&
+    (abremAgora === undefined || abriamAntes)
+  const resultados = useMemo(() => {
+    if (!semInternet || !salvos) return comFotos
+    // O que a fonte respondeu fica: o aparelho pode ter errado sobre a conexão.
+    const daFonte = new Set(remotos?.map((r) => r.mbid))
+    return comFotos
+      .filter((r) => daFonte.has(r.mbid) || abremAgora?.has(paginaDe(r)))
+      .slice(0, LIMITE_REMOTOS)
+  }, [semInternet, salvos, comFotos, remotos, abremAgora])
+
   // Um pedido tirado da fila por um mais novo não é erro para a tela.
   const erroDaBusca =
     emDia && remota.error instanceof ErroApi ? remota.error : null
@@ -353,6 +394,7 @@ export function useBusca(
     (daDiscoteca.length === 0 && pelosNomes.length === 0 ? discos.erro : null)
 
   const buscandoRemotos =
+    !semInternet &&
     ativa &&
     textoLimpo !== '' &&
     (discos.buscando || (!erroRemoto && (!emDia || !remota.data)))
@@ -370,7 +412,9 @@ export function useBusca(
   return {
     resultados,
     buscandoRemotos,
-    erroRemoto,
+    erroRemoto: semInternet ? null : erroRemoto,
     demorando: buscandoRemotos && demorouEm === chave,
+    semInternet,
+    conferindoSalvos,
   }
 }

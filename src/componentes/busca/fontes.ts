@@ -10,6 +10,7 @@ import {
   indice,
   listenbrainz,
   musicbrainz,
+  salvos,
   wikidata,
   wikipedia,
 } from '../../api'
@@ -24,6 +25,7 @@ import type {
 } from '../../api/indice'
 import type { ListenBrainz } from '../../api/listenbrainz'
 import type { MusicBrainz } from '../../api/musicbrainz'
+import type { Salvos } from '../../api/salvos'
 import type { Wikidata } from '../../api/wikidata'
 import type { Wikipedia } from '../../api/wikipedia'
 
@@ -82,6 +84,8 @@ export interface FontesDaBusca {
   apple?: Pick<Apple, 'capa'> & Partial<Pick<Apple, 'porCodigo'>>
   /** Onde está a capa de cada disco; sem isto, no Cover Art Archive. */
   capas?: Capas
+  /** Quais artistas e discos abrem sem internet (decisão 0099). */
+  salvos?: Salvos
   /**
    * Depois de quanto tempo sem resposta do MusicBrainz o aviso passa a dizer
    * que está demorando; padrão de 6 s. Os testes usam um tempo curto.
@@ -98,6 +102,7 @@ const PADRAO: FontesDaBusca = {
   catalogo,
   capas,
   apple,
+  salvos,
 }
 
 export const ContextoBusca = createContext<FontesDaBusca>(PADRAO)

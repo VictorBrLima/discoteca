@@ -45,7 +45,8 @@ A Discoteca só abre com internet e pelo navegador, e um disco novo de quem a pe
   - O toque abre as Novidades.
 - **Dados:** os avisos e a escolha da notificação ficam em `configuracoes` (`lancamentosAvisados` e `notificarLancamentos`). São do navegador: entram no backup, mas a importação não os troca.
 - **Sem internet:**
-  - O cliente das APIs serve na hora o que está guardado, mesmo vencido, com a faixa de aviso de dado antigo. Sem nada guardado, ainda tenta a rede, porque o navegador às vezes se diz sem internet com a conexão funcionando.
+  - O cliente das APIs serve na hora o que está guardado, mesmo vencido, com a faixa de aviso de dado antigo. Sem nada guardado, ainda tenta a rede, uma vez só, porque o navegador às vezes se diz sem internet com a conexão funcionando.
+  - Uma tela que não foi salva diz isso logo e abre sozinha quando a conexão volta; a busca mostra o que está salvo ([0099](decisoes/0099-aplicativo-instalado.md)).
   - O app guarda as capas e fotos já vistas (até 200, por 90 dias), servindo a guardada e atualizando por trás.
   - Uma conferência com a rede falhando não conta: a próxima tentativa não espera as 6 horas.
 - **Versão nova:** o app só troca de versão quando a pessoa toca em "Atualizar agora".
@@ -56,7 +57,8 @@ A Discoteca só abre com internet e pelo navegador, e um disco novo de quem a pe
 - **Configurações › App e avisos:**
   - "Instalar a Discoteca", quando o navegador oferece, ou como instalar pelo menu;
   - a caixa "Avisar dos lançamentos com notificação", com a explicação e a mensagem do resultado.
-- **Início:** "Ver as novidades", com o selo "1 disco novo".
+- **Início:** "Ver as novidades", com o selo "1 disco novo"; depois da segunda escuta, no celular, o convite para instalar.
+- **Ícone do app:** segurar abre Registrar escuta ou Buscar.
 - **Novidades:** "Saiu desde sua última visita", antes do Em alta.
 
 ## Fora do escopo
