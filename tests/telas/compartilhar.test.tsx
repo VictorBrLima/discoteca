@@ -149,6 +149,30 @@ describe('compartilhar um disco (decisões 0062 e 0094)', () => {
     expect(text).toBe(`${location.origin}/discoteca/album/d1`)
   })
 
+  it('onde o navegador só manda texto, manda o link', async () => {
+    const share = vi.fn(async (_: ShareData) => {})
+    Object.assign(navigator, { share, canShare: () => false })
+    const usuario = abrir()
+    await usuario.click(screen.getByRole('button', { name: 'Enviar link…' }))
+    expect(share).toHaveBeenCalledWith({
+      title: 'OK Computer',
+      url: `${location.origin}/discoteca/album/d1`,
+    })
+  })
+
+  it('onde o navegador não manda nada, leva o link ao WhatsApp', () => {
+    abrir()
+    const endereco = new URL(
+      screen
+        .getByRole<HTMLAnchorElement>('link', { name: 'Link no WhatsApp' })
+        .getAttribute('href')!,
+    )
+    expect(endereco.hostname).toBe('wa.me')
+    expect(endereco.searchParams.get('text')).toBe(
+      `OK Computer, de Radiohead: ${location.origin}/discoteca/album/d1`,
+    )
+  })
+
   it('sem conseguir desenhar, avisa e o link continua', async () => {
     vi.mocked(pintarCartaz).mockRejectedValueOnce(new Error('sem canvas'))
     abrir()
