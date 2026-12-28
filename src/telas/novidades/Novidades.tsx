@@ -35,7 +35,6 @@ import {
   saiaDaCaixa,
   somarDias,
   textoDaAtualizacao,
-  umPorArtista,
 } from '../../dominio/novidades'
 import { contar } from '../../dominio/numeros'
 import { hojeLocal } from '../../dominio/registro'
@@ -49,6 +48,7 @@ import {
 } from '../CarrosselDeAlbuns'
 import { Recomendados } from '../Recomendados'
 import { TITULO_DO_EM_ALTA } from './emAlta'
+import { MUNDO, useEmAlta } from './useEmAlta'
 import {
   useEmAltaNaDiscoteca,
   useServicoDaComunidade,
@@ -290,7 +290,7 @@ const RECORTES_DO_EM_ALTA = [
     id: p.codigo.toLowerCase(),
     nome: p.nome,
   })),
-  { id: 'mundo', nome: 'Mundo' },
+  { id: MUNDO, nome: 'Mundo' },
 ] as const
 
 function EmAlta() {
@@ -303,98 +303,17 @@ function EmAlta() {
     titulo?.scrollIntoView({ block: 'start' })
     titulo?.focus({ preventScroll: true })
   }, [direto])
-  const { listenbrainz, indice, wikidata } = useFontesDaBusca()
   const [recorte, setRecorte] = useState<string>('br')
-  const mundo = useQuery({
-    queryKey: ['em-alta'],
-    queryFn: ({ signal }) => listenbrainz.emAltaNaSemana({ signal }),
-    staleTime: Infinity,
-    enabled: recorte === 'mundo',
-  })
-  const deQuem = [
-    ...new Set(mundo.data?.dado.albuns.flatMap((a) => a.artistaId ?? []) ?? []),
-  ]
-  // Para os discos de um grupo e os dos integrantes contarem como um.
-  const grupos = useQuery({
-    queryKey: ['grupos', deQuem],
-    queryFn: async ({ signal }) =>
-      (await wikidata.gruposDosArtistas(deQuem, { signal })).dado,
-    staleTime: Infinity,
-    enabled: deQuem.length > 0,
-  })
-  const paises = useQuery({
-    queryKey: ['em-alta-por-pais'],
-    queryFn: ({ signal }) => indice.emAltaPorPais({ signal }),
-    staleTime: Infinity,
-    retry: false,
-    enabled: recorte !== 'mundo',
-  })
-  const pais = paises.data?.paises.find((p) => p.codigo === recorte)
+  const { albuns, falhou, geradoEm } = useEmAlta(recorte)
+  const noMundo = recorte === MUNDO
   const no = PAISES_DOS_LANCAMENTOS.find(
     (p) => p.codigo.toLowerCase() === recorte,
   )?.no
-
-  let conteudo: ReactNode
-  let fonte: string
-  if (recorte === 'mundo') {
-    fonte =
-      'Os álbuns mais ouvidos da semana por quem usa o ListenBrainz, um por artista ou grupo.'
-    const albuns = mundo.data?.dado.albuns
-    conteudo = mundo.isError ? (
-      <Estado>Não deu para ver o que está em alta agora.</Estado>
-    ) : !albuns || grupos.isLoading ? (
-      <EsqueletoDoCarrossel />
-    ) : albuns.length === 0 ? (
-      <Estado>A lista da semana ainda não saiu.</Estado>
-    ) : (
-      <CarrosselDeAlbuns
-        key={recorte}
-        anterior="Álbuns anteriores"
-        proximo="Mais álbuns em alta"
-        itens={umPorArtista(
-          albuns.map((a, i) => ({
-            ...a,
-            posicao: i + 1,
-            grupos: a.artistaId ? grupos.data?.get(a.artistaId) : undefined,
-          })),
-        )
-          .slice(0, POR_LISTA)
-          .map(({ id, titulo, artista, posicao }) => ({
-            id,
-            titulo,
-            artista,
-            posicao,
-          }))}
-      />
-    )
-  } else {
-    fonte = `Os álbuns mais tocados na Apple Music ${no}, um por artista ou grupo.${
-      paises.data ? ` ${textoDaAtualizacao(paises.data.geradoEm)}.` : ''
-    }`
-    conteudo = paises.isError ? (
-      <Estado>
-        O ranking por país de hoje ainda não está disponível. Tente mais tarde.
-      </Estado>
-    ) : !paises.data ? (
-      <EsqueletoDoCarrossel />
-    ) : !pais || pais.albuns.length === 0 ? (
-      <Estado>O ranking {no} não veio hoje.</Estado>
-    ) : (
-      <CarrosselDeAlbuns
-        key={recorte}
-        anterior="Álbuns anteriores"
-        proximo="Mais álbuns em alta"
-        itens={umPorArtista(pais.albuns)
-          .slice(0, POR_LISTA)
-          .map((a) => ({
-            id: a.albumId,
-            titulo: a.titulo,
-            artista: a.artista,
-            posicao: a.posicao,
-          }))}
-      />
-    )
-  }
+  const fonte = noMundo
+    ? 'Os álbuns mais ouvidos da semana por quem usa o ListenBrainz, um por artista ou grupo.'
+    : `Os álbuns mais tocados na Apple Music ${no} que a Discoteca tem, um por artista ou grupo.${
+        geradoEm ? ` ${textoDaAtualizacao(geradoEm)}.` : ''
+      }`
   return (
     <Secao idDoTitulo={TITULO_DO_EM_ALTA} titulo="Em alta" texto={fonte}>
       <Recortes
@@ -403,7 +322,28 @@ function EmAlta() {
         atual={recorte}
         aoEscolher={setRecorte}
       />
-      {conteudo}
+      {falhou ? (
+        <Estado>
+          {noMundo
+            ? 'Não deu para ver o que está em alta agora.'
+            : 'O ranking por país de hoje ainda não está disponível. Tente mais tarde.'}
+        </Estado>
+      ) : !albuns ? (
+        <EsqueletoDoCarrossel />
+      ) : albuns.length === 0 ? (
+        <Estado>
+          {noMundo
+            ? 'A lista da semana ainda não saiu.'
+            : `O ranking ${no} não veio hoje.`}
+        </Estado>
+      ) : (
+        <CarrosselDeAlbuns
+          key={recorte}
+          anterior="Álbuns anteriores"
+          proximo="Mais álbuns em alta"
+          itens={albuns.slice(0, POR_LISTA)}
+        />
+      )}
     </Secao>
   )
 }
