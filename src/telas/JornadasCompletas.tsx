@@ -1,9 +1,7 @@
 import { Link } from 'react-router'
 import { Sulcos } from '../componentes/Sulcos'
-import type { JornadaLida } from '../dados/consultasDaJornada'
-import { enderecoDaAba } from './artista/abas'
-import { nomeDoModo, textoDoProgresso } from './artista/textosDaJornada'
 import { BuscarUmArtista } from './BuscarUmArtista'
+import type { JornadaCompleta } from './jornadasDoInicio'
 
 /**
  * As jornadas sem próximo disco (decisão 0021): uma lista abaixo dos cards de
@@ -13,7 +11,7 @@ export function JornadasCompletas({
   jornadas,
   telaToda = false,
 }: {
-  jornadas: readonly JornadaLida[]
+  jornadas: readonly JornadaCompleta[]
   telaToda?: boolean
 }) {
   const titulo =
@@ -22,19 +20,19 @@ export function JornadasCompletas({
     <ul className="grid grid-cols-3 gap-x-6 max-[1180px]:grid-cols-2 max-[760px]:grid-cols-1">
       {jornadas.map((jornada) => (
         <li
-          key={jornada.artistaId}
+          key={jornada.para}
           className="flex min-w-0 items-center gap-4 border-b border-linha py-3"
         >
           <Sulcos discos={jornada.estados} tamanho={48} className="flex-none" />
           <div className="min-w-0">
             <Link
-              to={enderecoDaAba(jornada.artistaId, 'jornada')}
+              to={jornada.para}
               className="inline-flex min-h-6 items-center font-semibold break-words no-underline hover:underline"
             >
               {jornada.nome}
             </Link>
             <p className="text-sm text-tinta-suave tabular-nums">
-              {nomeDoModo(jornada.modo)} · {textoDoProgresso(jornada)}
+              {jornada.detalhe}
             </p>
           </div>
         </li>

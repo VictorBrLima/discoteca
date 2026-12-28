@@ -297,6 +297,17 @@ export function IconeBaixar({ className }: { className?: string }) {
   )
 }
 
+/** Os seis pontos de onde se pega algo para arrastar. */
+export function IconePegar({ className }: { className?: string }) {
+  return (
+    <Icone className={className} preenchido>
+      {[6, 12, 18].map((y) => (
+        <path key={y} d={`M8.6 ${y}h.01M15.4 ${y}h.01`} strokeWidth="3.4" />
+      ))}
+    </Icone>
+  )
+}
+
 /** Compartilhar: a seta para cima, saindo da caixa. */
 export function IconeCompartilhar({ className }: { className?: string }) {
   return (

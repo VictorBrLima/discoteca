@@ -39,7 +39,7 @@ it('sem o arquivo da tela, recarrega uma vez, e depois só oferece tentar de nov
   const falha = 'Failed to fetch dynamically imported module: /assets/x.js'
   const { unmount } = abrirComFalha(falha)
   await screen.findByRole('heading', { name: 'Esta tela não abriu' })
-  // O recarregamento sai de um efeito, que pode rodar depois do título.
+  // O recarregamento vem num efeito, que pode rodar depois de o título aparecer.
   await waitFor(() => expect(recarregar).toHaveBeenCalledTimes(1))
   unmount()
 

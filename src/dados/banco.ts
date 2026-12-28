@@ -3,7 +3,7 @@
 // ambiente (decisão 0011). Cada mudança de esquema é uma versão nova do Dexie,
 // com teste.
 
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Transaction } from 'dexie'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
 import type { Modo } from '../dominio/tipos'
 
@@ -226,6 +226,36 @@ export interface TrilhaGuardada {
   alteradoEm: string
 }
 
+/** Um disco de uma jornada criada pela pessoa (decisão 0089). */
+export interface DiscoDaJornadaPropria extends RetratoDeAlbum {
+  /** Por que este disco. */
+  motivo?: string
+}
+
+/** Uma jornada criada pela pessoa, com discos de vários artistas. */
+export interface JornadaPropria {
+  id: string
+  nome: string
+  /** Para quem é. */
+  descricao?: string
+  /**
+   * Na ordem da pessoa, que fica guardada também quando a jornada mostra a de
+   * lançamento.
+   */
+  discos: DiscoDaJornadaPropria[]
+  /** Qual das duas ordens a jornada segue. */
+  ordem: 'lancamento' | 'propria'
+  /**
+   * A pessoa já montou a ordem de `discos`. Não dá para saber comparando com a
+   * de lançamento: uma data corrigida depois mudaria a resposta.
+   */
+  montada?: true
+  /** Que ordem é esta: "do mais fácil ao mais difícil". */
+  fraseDaOrdem?: string
+  criadoEm: string
+  alteradoEm: string
+}
+
 /** Um artista seguido (Fase 6): os lançamentos dele aparecem nas Novidades. */
 export interface ArtistaSeguido {
   artistaId: string
@@ -279,6 +309,7 @@ export const TABELAS = [
   'trilhas',
   'seguidos',
   'anotacoes',
+  'jornadasProprias',
 ] as const
 
 export type NomeDaTabela = (typeof TABELAS)[number]
@@ -299,6 +330,7 @@ export class BancoDoUsuario extends Dexie {
   trilhas!: EntityTable<TrilhaGuardada, 'trilhaId'>
   seguidos!: EntityTable<ArtistaSeguido, 'artistaId'>
   anotacoes!: EntityTable<AnotacaoDaFaixa, 'gravacaoId'>
+  jornadasProprias!: EntityTable<JornadaPropria, 'id'>
   espelho!: EntityTable<EspelhoDoRegistro, 'id'>
   faixasSpotify!: EntityTable<FaixaNoSpotify, 'gravacaoId'>
 
@@ -334,14 +366,20 @@ export class BancoDoUsuario extends Dexie {
     // cima das anotações vindas de outro aparelho.
     this.version(7)
       .stores({ anotacoes: 'gravacaoId, albumId' })
-      .upgrade((tx) =>
-        tx
-          .table<Configuracao, string>('configuracoes')
-          .where('chave')
-          .equals('sincronizacao')
-          .modify((guardada) => {
-            delete (guardada.valor as { recebidoAte?: string }).recebidoAte
-          }),
-      )
+      .upgrade(receberTudoDeNovo)
+    // As jornadas criadas pela pessoa (decisão 0089), pelo mesmo motivo.
+    this.version(8)
+      .stores({ jornadasProprias: 'id' })
+      .upgrade(receberTudoDeNovo)
   }
 }
+
+/** Esquece até onde este navegador já recebeu da conta. */
+const receberTudoDeNovo = (tx: Transaction) =>
+  tx
+    .table<Configuracao, string>('configuracoes')
+    .where('chave')
+    .equals('sincronizacao')
+    .modify((guardada) => {
+      delete (guardada.valor as { recebidoAte?: string }).recebidoAte
+    })
