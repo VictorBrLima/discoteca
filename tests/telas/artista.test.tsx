@@ -941,9 +941,11 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
     await usuario.click(
       screen.getByRole('menuitem', { name: 'Ouvido: registrar a escuta' }),
     )
-    const dialogo = screen.getByRole('dialog', { name: 'Registrar escuta' })
+    const dialogo = await screen.findByRole('dialog', {
+      name: 'Registrar escuta',
+    })
     await usuario.click(
-      within(dialogo).getByRole('slider', { name: 'Nota desta escuta' }),
+      within(dialogo).getByRole('slider', { name: 'Sua nota' }),
     )
     await usuario.keyboard('{End}')
     await usuario.click(
@@ -1009,7 +1011,7 @@ describe('registro pela Discografia (F1-7, decisão 0019)', () => {
     await usuario.click(
       screen.getByRole('menuitem', { name: 'Editar a última escuta' }),
     )
-    const dialogo = screen.getByRole('dialog', { name: 'Editar escuta' })
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar escuta' })
     expect(within(dialogo).getByLabelText('Quando você ouviu')).toHaveValue(
       '2026-11-20',
     )

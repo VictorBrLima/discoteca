@@ -245,7 +245,22 @@ describe('página da década', () => {
     ]
     const usuario = abrir('/decada/1970')
     await screen.findByRole('region', { name: '1970' })
+    const anos = within(
+      screen.getByRole('navigation', { name: 'Anos da década' }),
+    )
+    expect(anos.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      '19701 disco',
+      '19712 discos',
+      '19793 discos',
+    ])
+    await usuario.click(anos.getByRole('button', { name: /^1979/ }))
+    expect(screen.getByRole('heading', { name: '1979' })).toHaveFocus()
+
     await usuario.click(screen.getByRole('button', { name: 'Soul, 3' }))
+    // Um ano só: não há para onde pular.
+    expect(
+      screen.queryByRole('navigation', { name: 'Anos da década' }),
+    ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('region', { name: '1970' }),
     ).not.toBeInTheDocument()

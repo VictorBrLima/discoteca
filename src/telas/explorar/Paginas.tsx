@@ -9,7 +9,7 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { Esqueleto } from '../../componentes/Esqueleto'
-import { LinhaDasDecadas } from '../../componentes/LinhaDasDecadas'
+import { LinhaDeAtalhos } from '../../componentes/LinhaDeAtalhos'
 import { idDaDecada, TITULO_DA_DECADA } from '../../componentes/tituloDaDecada'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Voltar } from '../../componentes/Voltar'
@@ -59,20 +59,14 @@ export function PaginaDoGenero() {
     >
       {(discos) => {
         const vizinhos = generosNaPagina(discos, id)
-        const decadas = emTrechos(discos, 'decada')
         return (
           <>
             {/* Dezenas de telas no celular: o atalho vem antes de tudo. */}
-            {decadas.length > 1 && (
-              <LinhaDasDecadas
-                rotulo="Décadas do gênero"
-                decadas={decadas.map((d) => ({
-                  decada: d.inicio,
-                  resumo: contar(d.discos.length, 'disco', 'discos'),
-                }))}
-                className="-my-2"
-              />
-            )}
+            <AtalhosDosTrechos
+              rotulo="Décadas do gênero"
+              discos={discos}
+              por="decada"
+            />
             {trilha && <TrilhaDoGenero trilha={trilha} />}
             {vizinhos.length > 0 && (
               <section aria-labelledby="generos-proximos">
@@ -241,6 +235,9 @@ function DiscosDaDecada({ discos }: { discos: DiscoDoExplorar[] }) {
   const atual = generos.find((g) => g.id === pedido)?.id
   const mudar = (genero?: string) =>
     mudarParametros(genero ? { genero } : {}, { replace: true })
+  const mostrados = atual
+    ? discos.filter((d) => d.generos.includes(atual))
+    : discos
   return (
     <>
       <div role="group" aria-label="Gênero" className={LINHA_DE_CHIPS}>
@@ -260,27 +257,49 @@ function DiscosDaDecada({ discos }: { discos: DiscoDoExplorar[] }) {
           />
         ))}
       </div>
-      <Trechos
-        discos={
-          atual ? discos.filter((d) => d.generos.includes(atual)) : discos
-        }
-        por="ano"
-      />
+      <AtalhosDosTrechos rotulo="Anos da década" discos={mostrados} por="ano" />
+      <Trechos discos={mostrados} por="ano" />
     </>
   )
 }
 
-function Trechos({
+type Divisao = 'decada' | 'ano'
+
+const nomeDoTrecho = (inicio: number, por: Divisao) =>
+  por === 'decada' ? nomeDaDecada(inicio) : String(inicio)
+const idDoTrecho = (inicio: number, por: Divisao) =>
+  por === 'decada' ? idDaDecada(inicio) : `ano-${inicio}`
+
+/** Um atalho para cada trecho; com um trecho só, nenhum. */
+function AtalhosDosTrechos({
+  rotulo,
   discos,
   por,
 }: {
+  rotulo: string
   discos: DiscoDoExplorar[]
-  por: 'decada' | 'ano'
+  por: Divisao
 }) {
+  const trechos = emTrechos(discos, por)
+  if (trechos.length < 2) return null
+  return (
+    <LinhaDeAtalhos
+      rotulo={rotulo}
+      atalhos={trechos.map(({ inicio, discos: doTrecho }) => ({
+        id: idDoTrecho(inicio, por),
+        nome: nomeDoTrecho(inicio, por),
+        resumo: contar(doTrecho.length, 'disco', 'discos'),
+      }))}
+      className="-my-2"
+    />
+  )
+}
+
+function Trechos({ discos, por }: { discos: DiscoDoExplorar[]; por: Divisao }) {
   const registro = useRegistroDosDiscos(discos.map((d) => d.id))
   return emTrechos(discos, por).map(({ inicio, discos: doTrecho }) => {
-    const nome = por === 'decada' ? nomeDaDecada(inicio) : String(inicio)
-    const id = por === 'decada' ? idDaDecada(inicio) : `ano-${inicio}`
+    const nome = nomeDoTrecho(inicio, por)
+    const id = idDoTrecho(inicio, por)
     return (
       <section key={inicio} aria-labelledby={id}>
         <h2

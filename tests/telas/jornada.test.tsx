@@ -329,7 +329,9 @@ describe('marcar como ouvido (história 29)', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
 
     expect(await titulo('OK Computer')).toBeInTheDocument()
     expect(await coluna()).toHaveTextContent('Disco 3 de 9 · 1 ouvido')
@@ -346,7 +348,9 @@ describe('marcar como ouvido (história 29)', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
 
     const completa = within(await painel('Jornada'))
     await waitFor(() =>
@@ -574,7 +578,9 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
     await within(await painel('Jornada')).findByRole('heading', {
       name: 'The Bends',
     })
@@ -649,7 +655,9 @@ describe('linha do tempo na aba Jornada', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
     await titulo('The Bends')
     expect(
       (await linha()).getByRole('link', { current: 'step' }),
@@ -743,7 +751,9 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
     await titulo('The Bends')
     // Sem passar por "Buscando o link".
     expect(
