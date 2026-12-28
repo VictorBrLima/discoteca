@@ -18,19 +18,17 @@ export function SuaJornada({
   mbid,
   jornada,
   comEscutar,
-  className,
 }: {
   mbid: string
   jornada: JornadaLida
   comEscutar: boolean
-  className: string
 }) {
   const { proximo, seguinte, estados } = jornada
   return (
     <ColunaDaJornada
       estados={estados}
       // O fio termina na base do LP, e o que passar dela fica na linha que sobra.
-      className={`min-[1181px]:row-end-5 min-[1181px]:mb-4 max-[1180px]:mt-2 min-[761px]:max-[1180px]:[&>p:not([role])]:col-[2/-1] ${className}`}
+      className="min-[1181px]:row-end-5 min-[1181px]:mb-4 max-[1180px]:mt-2 max-[1180px]:[&>p:not([role])]:col-[2/-1]"
       rotulo={rotuloDosSulcos(jornada)}
       acao={
         proximo &&
@@ -39,7 +37,7 @@ export function SuaJornada({
             disco={proximo}
             seguinte={seguinte}
             estreito
-            className="col-span-full min-[761px]:max-[1180px]:col-span-1"
+            className="min-[1181px]:col-span-full"
           />
         )
       }
@@ -57,5 +55,39 @@ export function SuaJornada({
         <ComPontos texto={textoDoProgresso(jornada)} />
       </p>
     </ColunaDaJornada>
+  )
+}
+
+/** A jornada na Visão geral do celular (decisão 0094): uma linha, sem os sulcos. */
+export function SuaJornadaNoCelular({
+  mbid,
+  jornada,
+}: {
+  mbid: string
+  jornada: JornadaLida
+}) {
+  const { proximo, seguinte } = jornada
+  return (
+    <aside
+      aria-labelledby="sua-jornada-titulo"
+      className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t border-contorno/55 pt-3.5"
+    >
+      <div className="min-w-0">
+        <h2 id="sua-jornada-titulo" className="sr-only">
+          Sua jornada
+        </h2>
+        <Link
+          to={proximo ? `/album/${proximo.id}` : enderecoDaAba(mbid, 'jornada')}
+          replace={!proximo}
+          className={LINK}
+        >
+          {proximo ? proximo.titulo : 'Jornada completa'}
+        </Link>
+        <p className="mt-0.5 text-sm text-tinta-suave tabular-nums">
+          <ComPontos texto={textoDoProgresso(jornada)} />
+        </p>
+      </div>
+      {proximo && <Escutar disco={proximo} seguinte={seguinte} curto />}
+    </aside>
   )
 }

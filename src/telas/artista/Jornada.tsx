@@ -9,11 +9,11 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
 import { Escutar } from '../../componentes/Escutar'
-import { IconeRegistrar } from '../../componentes/icones'
 import {
   RegistrarEscuta,
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
+import { useCelular } from '../../componentes/useCelular'
 import { useJornada, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useAoEntrar } from '../../conta/useAoEntrar'
@@ -29,6 +29,7 @@ import {
 import { hojeLocal, retratoDoDisco } from '../../dominio/registro'
 import type { Modo } from '../../dominio/tipos'
 import { DialogoDosConhecidos } from './DialogoDosConhecidos'
+import { DiscoEntreOsVizinhos } from './DiscoEntreOsVizinhos'
 import { EscolhaDoModo } from './EscolhaDoModo'
 import { LinhaDoTempo } from './LinhaDoTempo'
 import { PrimeirasImpressoes } from './PrimeirasImpressoes'
@@ -367,56 +368,62 @@ function DiscoDaVez({
   titulo: RefDoTitulo
 }) {
   const [aberta, setAberta] = useState<EscutaAberta>()
+  const celular = useCelular()
+  const registrar = () =>
+    setAberta({
+      modo: 'registrar',
+      retrato: retratoDoDisco(disco, jornada.nome, jornada.artistaId),
+    })
   return (
-    <section
-      aria-labelledby="jornada-titulo"
-      className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-7 gap-y-5 rounded-md border-2 border-sulco-atual bg-superficie p-6 max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:p-4"
-    >
-      <Capa
-        key={disco.id}
-        titulo={disco.titulo}
-        releaseGroup={disco.id}
-        className="row-span-2 w-full max-[760px]:row-span-1"
-      />
-      {/* Ao marcar como ouvido, o leitor de tela diz qual é o próximo. */}
-      <div
-        aria-live="polite"
-        className="min-w-0 self-end max-[760px]:self-center"
-      >
-        <TituloDaJornada titulo={titulo}>{disco.titulo}</TituloDaJornada>
-        <p className="mt-3 text-tinta-suave tabular-nums">
-          {metaDoDisco(disco, jornada)}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-start gap-3 max-[760px]:col-span-full">
-        <Escutar disco={disco} seguinte={jornada.seguinte} />
-        <button
-          type="button"
-          onClick={() =>
-            setAberta({
-              modo: 'registrar',
-              retrato: retratoDoDisco(disco, jornada.nome, jornada.artistaId),
-            })
-          }
-          className={`gap-2.5 ${SECUNDARIO}`}
+    <>
+      {celular ? (
+        <DiscoEntreOsVizinhos
+          jornada={jornada}
+          disco={disco}
+          meta={metaDoDisco(disco, jornada)}
+          titulo={titulo}
+          aoRegistrar={registrar}
+        />
+      ) : (
+        <section
+          aria-labelledby="jornada-titulo"
+          className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-7 gap-y-5 rounded-md border-2 border-sulco-atual bg-superficie p-6"
         >
-          <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
-          Registrar escuta
-        </button>
-        <Link
-          to={`/album/${disco.id}`}
-          className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold no-underline transition-colors hover:bg-superficie-elevada"
-        >
-          Abrir disco
-        </Link>
-      </div>
+          <Capa
+            key={disco.id}
+            titulo={disco.titulo}
+            releaseGroup={disco.id}
+            className="row-span-2 w-full"
+          />
+          {/* Ao marcar como ouvido, o leitor de tela diz qual é o próximo. */}
+          <div aria-live="polite" className="min-w-0 self-end">
+            <TituloDaJornada titulo={titulo}>{disco.titulo}</TituloDaJornada>
+            <p className="mt-3 text-tinta-suave tabular-nums">
+              {metaDoDisco(disco, jornada)}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-start gap-3">
+            <Escutar disco={disco} seguinte={jornada.seguinte} />
+            <button type="button" onClick={registrar} className={SECUNDARIO}>
+              Registrar escuta
+            </button>
+            <Link
+              to={`/album/${disco.id}`}
+              className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold no-underline transition-colors hover:bg-superficie-elevada"
+            >
+              Abrir disco
+            </Link>
+          </div>
+        </section>
+      )}
+      {/* Fora dos dois: virar o celular não perde o que se escreve. */}
       {aberta && (
         <RegistrarEscuta
           aberto={aberta}
           aoFechar={() => setAberta(undefined)}
         />
       )}
-    </section>
+    </>
   )
 }
 

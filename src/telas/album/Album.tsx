@@ -19,6 +19,12 @@ import { MenuDeSituacao } from '../../componentes/MenuDeSituacao'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import type { EscutaAberta } from '../../componentes/RegistrarEscuta'
 import { useEscutaAoEntrar } from '../../componentes/useEscutaAoEntrar'
+import {
+  CAPA_LARGA,
+  SANGRA,
+  SOME_NO_PE,
+  TITULO_LONGO,
+} from '../../componentes/pontaAPonta'
 import { SeloAVista } from '../../componentes/seloAVista'
 import { SeloDaApple } from '../../componentes/SeloDaApple'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
@@ -225,14 +231,7 @@ function LinhaDoCelular({
 }
 
 /** No celular, por cima da margem do conteúdo, e some na cor da faixa. */
-const FAIXA_DA_CAPA =
-  "max-[760px]:relative max-[760px]:row-start-1 max-[760px]:-mx-[clamp(16px,3.4vw,48px)] max-[760px]:after:absolute max-[760px]:after:inset-x-0 max-[760px]:after:bottom-0 max-[760px]:after:h-14 max-[760px]:after:bg-linear-to-b max-[760px]:after:from-transparent max-[760px]:after:to-[var(--faixa-fundo)] max-[760px]:after:content-['']"
-/** Mais baixa que larga, para o nome e o Escutar subirem. */
-const CAPA_LARGA =
-  'max-[760px]:aspect-auto max-[760px]:h-[min(87vw,45svh)] max-[760px]:rounded-none'
-
-/** Acima disto, o título passa ao display compacto, para caber na faixa. */
-const TITULO_LONGO = 24
+const FAIXA_DA_CAPA = `max-[760px]:row-start-1 ${SANGRA} ${SOME_NO_PE}`
 
 /** Cabeçalho em faixa do DESIGN.md: Voltar, a capa, o título e a edição. */
 function CabecalhoDoAlbum({

@@ -25,10 +25,13 @@ export function MenuDeAcoes({
   titulo,
   acoes,
   alca,
+  naFaixa = false,
 }: {
   /** De quem são as ações, para o nome acessível. */
   titulo: string
   acoes: readonly Acao[]
+  /** Com contorno e fundo, para se ler por cima de uma foto. */
+  naFaixa?: boolean
   /** O botão também arrasta a linha (decisão 0090); o toque abre o menu. */
   alca?: {
     nome: string
@@ -92,7 +95,7 @@ export function MenuDeAcoes({
           evento.preventDefault()
           painel.alternar()
         }}
-        className={`inline-flex size-11 items-center justify-center rounded-md transition-colors hover:bg-superficie-elevada hover:text-tinta ${aberto ? 'bg-superficie-elevada text-tinta' : 'text-tinta-suave'} ${alca ? 'cursor-grab touch-none active:cursor-grabbing' : ''}`}
+        className={`inline-flex items-center justify-center rounded-md transition-colors hover:text-tinta ${naFaixa ? `relative size-10 border bg-superficie text-tinta after:absolute after:-inset-[3px] ${aberto ? 'border-tinta' : 'border-contorno'}` : `size-11 hover:bg-superficie-elevada ${aberto ? 'bg-superficie-elevada text-tinta' : 'text-tinta-suave'}`} ${alca ? 'cursor-grab touch-none active:cursor-grabbing' : ''}`}
       >
         {alca?.icone ?? <IconeReticencias />}
       </button>

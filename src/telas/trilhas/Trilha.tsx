@@ -19,7 +19,9 @@ import {
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
 import { useEscutaAoEntrar } from '../../componentes/useEscutaAoEntrar'
+import { SANGRA, SOME_NO_PE } from '../../componentes/pontaAPonta'
 import { Sulcos } from '../../componentes/Sulcos'
+import { useCelular } from '../../componentes/useCelular'
 import { Voltar } from '../../componentes/Voltar'
 import { useTrilhaLida, type TrilhaLida } from '../../dados/consultasDasTrilhas'
 import { useAoEntrar } from '../../conta/useAoEntrar'
@@ -30,6 +32,7 @@ import { anoDe } from '../../dominio/datas'
 import type { EstadoNaJornada } from '../../dominio/jornada'
 import { retratoDoDisco } from '../../dominio/registro'
 import {
+  discosEmOrdem,
   nomeDaDecada,
   resumoDaTrilha,
   type DiscoDaTrilha,
@@ -277,6 +280,7 @@ function CabecalhoDaTrilha({
   lida: TrilhaLida | undefined
   aoComecar: () => void
 }) {
+  const celular = useCelular()
   const estados: EstadoNaJornada[] = lida
     ? lida.progresso.decadas.flatMap((d) =>
         d.discos.map((disco) =>
@@ -301,11 +305,12 @@ function CabecalhoDaTrilha({
       aria-labelledby="trilha-titulo"
       className={completa ? 'faixa-completa' : 'faixa'}
     >
-      <div className="conteudo grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-12 gap-y-4 pt-4 pb-2 max-[760px]:grid-cols-[minmax(0,1fr)]">
-        <div className="col-span-full">
-          <Voltar />
+      <div className="conteudo grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-12 gap-y-4 pt-4 pb-2 max-[760px]:grid-cols-[minmax(0,1fr)] max-[760px]:pt-0">
+        <div className="col-span-full max-[760px]:z-10 max-[760px]:col-start-1 max-[760px]:row-start-1 max-[760px]:self-start max-[760px]:pt-4">
+          <Voltar sobreACapa />
         </div>
-        <div className="min-w-0">
+        {celular && <MosaicoNoAlto trilha={lida?.trilha ?? trilha} />}
+        <div className="min-w-0 max-[760px]:-mt-8 max-[760px]:text-center max-[760px]:z-10">
           <h1
             id="trilha-titulo"
             tabIndex={-1}
@@ -313,12 +318,26 @@ function CabecalhoDaTrilha({
           >
             {trilha.nome}
           </h1>
-          <p className="mt-3 max-w-[60ch]">{trilha.descricao}</p>
-          <p className="mt-1 text-tinta-suave">
-            {resumoDaTrilha(lida?.trilha ?? trilha)}
+          <p className="mt-3 max-w-[60ch] max-[760px]:mx-auto">
+            {trilha.descricao}
           </p>
+          {/* No celular, o progresso toma o lugar do resumo. */}
+          {celular && lida?.guardada ? (
+            <p className="mt-2 font-semibold tabular-nums">
+              {completa ? `Trilha completa · ${progresso}` : progresso}
+            </p>
+          ) : (
+            <p className="mt-1 text-tinta-suave max-[760px]:mt-2">
+              {resumoDaTrilha(lida?.trilha ?? trilha)}
+            </p>
+          )}
         </div>
-        {lida && (
+        {lida && celular && !lida.guardada && (
+          <button type="button" onClick={aoComecar} className={PRIMARIO}>
+            Começar a trilha
+          </button>
+        )}
+        {lida && !celular && (
           <div className="flex items-center gap-4">
             <Sulcos discos={estados} tamanho={88} />
             <div>
@@ -357,6 +376,32 @@ function CabecalhoDaTrilha({
   )
 }
 
+const NO_MOSAICO = 8
+
+/** Oito capas da trilha, de ponta a ponta; uma trilha curta as repete. */
+function MosaicoNoAlto({ trilha }: { trilha: TrilhaDeGenero }) {
+  const discos = discosEmOrdem(trilha)
+  if (discos.length === 0) return null
+  return (
+    <div
+      aria-hidden="true"
+      className={`col-start-1 row-start-1 grid grid-cols-4 ${SANGRA} ${SOME_NO_PE}`}
+    >
+      {Array.from({ length: NO_MOSAICO }, (_, i) => {
+        const { albumId, titulo } = discos[i % discos.length]
+        return (
+          <Capa
+            key={i}
+            titulo={titulo}
+            releaseGroup={albumId}
+            className="w-full rounded-none"
+          />
+        )
+      })}
+    </div>
+  )
+}
+
 function metaDoDisco(disco: DiscoDaTrilha): string {
   return [anoDe(disco.data), disco.subgenero].filter(Boolean).join(' · ')
 }
@@ -387,7 +432,7 @@ function DiscoDaVez({
   return (
     <section
       aria-label="Disco da vez"
-      className="grid grid-cols-[200px_minmax(0,1fr)] gap-x-7 gap-y-5 rounded-md border-2 border-sulco-atual bg-superficie p-6 max-[760px]:grid-cols-[104px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:p-4"
+      className="grid grid-cols-[200px_minmax(0,1fr)] gap-x-7 gap-y-5 rounded-md border-2 border-sulco-atual bg-superficie p-6 max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:rounded-none max-[760px]:border-0 max-[760px]:bg-transparent max-[760px]:p-0 max-[340px]:grid-cols-[96px_minmax(0,1fr)]"
     >
       <Capa
         key={disco.albumId}
@@ -404,7 +449,6 @@ function DiscoDaVez({
         <PorqueEFonte disco={disco} className="mt-3 max-[760px]:hidden" />
       </div>
       <div className="flex flex-col gap-4 max-[760px]:col-span-full">
-        <PorqueEFonte disco={disco} className="min-[760px]:hidden" />
         <div className="flex flex-wrap items-start gap-3">
           <Escutar
             disco={{
@@ -416,14 +460,18 @@ function DiscoDaVez({
           <button
             type="button"
             onClick={() => aoRegistrar(disco)}
-            className={BOTAO_SECUNDARIO}
+            className={`${BOTAO_SECUNDARIO} max-[760px]:min-h-12 max-[760px]:w-full max-[760px]:justify-center`}
           >
             <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
             Registrar escuta
           </button>
+          <PorqueEFonte
+            disco={disco}
+            className="mt-1 w-full min-[760px]:hidden"
+          />
           <Link
             to={`/artista/${disco.artistaId}/jornada`}
-            className={TERCIARIO}
+            className={`${TERCIARIO} max-[760px]:-ml-3`}
           >
             Aprofundar em {disco.artista}
           </Link>
