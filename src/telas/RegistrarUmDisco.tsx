@@ -24,7 +24,7 @@ export function BotaoRegistrarUmaEscuta({
   primario,
 }: {
   aoTocar: () => void
-  /** Falso com o Ouvir no Spotify das jornadas à vista: um amarelo por tela. */
+  /** Falso com o Escutar das jornadas à vista: um amarelo por tela. */
   primario: boolean
 }) {
   return (

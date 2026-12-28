@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import { ComPontos } from '../../componentes/ComPontos'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
-import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import { Escutar } from '../../componentes/Escutar'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
 import { anoDe } from '../../dominio/datas'
 import { enderecoDaAba } from '../artista/abas'
@@ -76,7 +76,7 @@ export function ProximoDaJornada({
             </div>
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
-            <OuvirNoSpotify disco={proximo} seguinte={seguinte} />
+            <Escutar disco={proximo} seguinte={seguinte} />
             <Link
               to={`/album/${proximo.id}`}
               className={`${BOTAO_SECUNDARIO} no-underline`}

@@ -22,7 +22,7 @@ export function LinkDoSpotify({
 }: {
   titulo: string
   edicao: EdicaoDoLink
-  /** O botão Ouvir no Spotify está na tela. */
+  /** O disco tem link do Spotify. */
   temLink: boolean
   /** O link em uso foi colado pelo usuário. */
   colado: boolean

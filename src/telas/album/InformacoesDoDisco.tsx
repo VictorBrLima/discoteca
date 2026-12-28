@@ -28,7 +28,6 @@ import {
 import { DialogoDoPerfil } from '../comunidade/DialogoDoPerfil'
 import { useAcoesDaComunidade, useMeuPerfil } from '../comunidade/useComunidade'
 import { SugerirCorrecao } from '../correcoes/SugerirCorrecao'
-import { ID_DE_ONDE_OUVIR } from './irParaOndeOuvir'
 
 interface Disco {
   id: string
@@ -186,12 +185,8 @@ function OndeOuvir({ disco }: { disco: Disco }) {
   )
   if (lugares.length === 0) return null
   return (
-    <section aria-labelledby={ID_DE_ONDE_OUVIR} className="min-w-0">
-      <h3
-        id={ID_DE_ONDE_OUVIR}
-        tabIndex={-1}
-        className="mb-2 scroll-mt-28 tipo-titulo outline-none"
-      >
+    <section aria-labelledby="onde-ouvir" className="min-w-0">
+      <h3 id="onde-ouvir" className="mb-2 tipo-titulo">
         Outros lugares para ouvir
       </h3>
       <ul>

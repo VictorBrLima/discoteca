@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { ComPontos } from '../../componentes/ComPontos'
 import { ColunaDaJornada } from '../../componentes/ColunaDaJornada'
-import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import { Escutar } from '../../componentes/Escutar'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
 import { enderecoDaAba } from './abas'
 import { rotuloDosSulcos, textoDoProgresso } from './textosDaJornada'
@@ -11,18 +11,18 @@ const LINK =
 
 /**
  * Sua jornada no cabeçalho do artista (história 28), em todas as abas: os
- * sulcos, o disco da vez e o Spotify, que na aba Jornada já está no card do
+ * sulcos, o disco da vez e o Escutar, que na aba Jornada já está no card do
  * disco.
  */
 export function SuaJornada({
   mbid,
   jornada,
-  comSpotify,
+  comEscutar,
   className,
 }: {
   mbid: string
   jornada: JornadaLida
-  comSpotify: boolean
+  comEscutar: boolean
   className: string
 }) {
   const { proximo, seguinte, estados } = jornada
@@ -30,16 +30,16 @@ export function SuaJornada({
     <ColunaDaJornada
       estados={estados}
       // O fio termina na base do LP, e o que passar dela fica na linha que sobra.
-      className={`min-[1181px]:row-end-5 min-[1181px]:mb-4 max-[1180px]:mt-2 max-[1180px]:[&>p:not([role])]:col-[2/-1] ${className}`}
+      className={`min-[1181px]:row-end-5 min-[1181px]:mb-4 max-[1180px]:mt-2 min-[761px]:max-[1180px]:[&>p:not([role])]:col-[2/-1] ${className}`}
       rotulo={rotuloDosSulcos(jornada)}
       acao={
         proximo &&
-        comSpotify && (
-          <OuvirNoSpotify
+        comEscutar && (
+          <Escutar
             disco={proximo}
             seguinte={seguinte}
-            curtoNoCelular
-            className="col-span-full max-[1180px]:col-span-1"
+            estreito
+            className="col-span-full min-[761px]:max-[1180px]:col-span-1"
           />
         )
       }

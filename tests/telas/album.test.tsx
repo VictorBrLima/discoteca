@@ -50,6 +50,8 @@ let banco: BancoDoUsuario
 let registro: Registro
 
 beforeEach(() => {
+  // Quem já usa o Spotify: o botão vai direto a ele (decisão 0086).
+  localStorage.setItem('discoteca-ouvir', 'Spotify')
   cache = new Cache('teste-artista-e-album')
   banco = new BancoDoUsuario(`teste-album-usuario-${crypto.randomUUID()}`)
   registro = criarRegistro(banco, { persistir: undefined })
@@ -91,6 +93,7 @@ beforeEach(() => {
   )
 })
 afterEach(async () => {
+  localStorage.removeItem('discoteca-ouvir')
   await cache.apagarTudo()
   await banco.delete()
 })
@@ -232,10 +235,10 @@ const seletor = async () => {
 }
 const escolhida = async () => (await seletor()).selectedOptions[0].textContent
 const botao = () =>
-  screen.findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
+  screen.findByRole('link', { name: 'Escutar no Spotify: OK Computer' })
 const esperarLink = (url: string) =>
   waitFor(async () => expect(await botao()).toHaveAttribute('href', url))
-// O botão lê o banco à parte e pode chegar depois do Ouvir no Spotify.
+// O botão lê o banco à parte e pode chegar depois do Escutar.
 const corrigir = () =>
   screen.findByRole('button', { name: 'Corrigir o link do Spotify' })
 const preferida = async () =>
@@ -328,7 +331,7 @@ describe('cabeçalho do álbum (história 33)', () => {
   })
 })
 
-describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
+describe('edição e Escutar no Spotify (histórias 34 a 36)', () => {
   it('abre na original, com o link do mesmo disco em digital e sem aviso', async () => {
     abrirApp(`/album/${OK_COMPUTER}`)
 
@@ -1915,7 +1918,7 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
       expect(within(faixas).getAllByRole('listitem')).toHaveLength(23),
     )
     expect(
-      screen.getByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+      screen.getByRole('link', { name: 'Escutar no Spotify: OK Computer' }),
     ).toBeInTheDocument()
     await usuario.click(
       within(faixas).getByRole('button', { name: 'Favoritar Lucky' }),
@@ -2553,7 +2556,7 @@ describe('Correções no Álbum (decisão 0063)', () => {
     abrirApp(`/album/${OK_COMPUTER}`, servico)
     expect(
       await screen.findByRole('link', {
-        name: 'Ouvir no Spotify: OK Computer',
+        name: 'Escutar no Spotify: OK Computer',
       }),
     ).toBeInTheDocument()
     expect(
@@ -2611,7 +2614,7 @@ describe('Correções no Álbum (decisão 0063)', () => {
     expect(screen.queryByText('9/10')).toBeNull()
     await waitFor(() =>
       expect(
-        screen.getByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+        screen.getByRole('link', { name: 'Escutar no Spotify: OK Computer' }),
       ).toHaveAttribute('href', NOVO),
     )
 
@@ -2628,7 +2631,7 @@ describe('Escutar em qualquer streaming (decisão 0086)', () => {
   const escutar = () =>
     screen.findByRole('button', { name: 'Escutar OK Computer' })
   const lista = () => screen.findByRole('dialog', { name: /^Escutar OK/ })
-  afterEach(() => localStorage.removeItem('discoteca-ouvir'))
+  beforeEach(() => localStorage.removeItem('discoteca-ouvir'))
 
   it('a lista traz o Spotify, os três principais e os outros atrás de "Mais"', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
@@ -2637,10 +2640,10 @@ describe('Escutar em qualquer streaming (decisão 0086)', () => {
       .getAllByRole('link', { hidden: true })
       .map((l) => l.getAttribute('aria-label')?.replace(/,.*/, ''))
     expect(nomes.slice(0, 4)).toEqual([
-      'Ouvir no Spotify',
-      'Ouvir no Apple Music',
-      'Ouvir no Deezer',
-      'Ouvir no YouTube Music',
+      'Escutar no Spotify',
+      'Escutar no Apple Music',
+      'Escutar no Deezer',
+      'Escutar no YouTube Music',
     ])
     expect(within(await lista()).getByText(/^Mais \d+:/)).toHaveTextContent(
       'Tidal',
@@ -2651,16 +2654,12 @@ describe('Escutar em qualquer streaming (decisão 0086)', () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
     await usuario.click(await escutar())
     await usuario.click(
-      within(await lista()).getByRole('link', { name: 'Ouvir no Deezer' }),
+      within(await lista()).getByRole('link', { name: 'Escutar no Deezer' }),
     )
     expect(screen.queryByRole('dialog')).toBeNull()
-    // No computador, o Deezer já estava à vista, com o Spotify em cima.
-    const doDeezer = screen.getAllByRole('link', {
-      name: 'Ouvir no Deezer: OK Computer',
-    })
-    expect(doDeezer).toHaveLength(2)
-    expect(doDeezer[0]).toHaveTextContent('Ouvir no Deezer')
-    expect(await botao()).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Escutar no Deezer: OK Computer' }),
+    ).toHaveTextContent('Escutar no Deezer')
     expect(localStorage.getItem('discoteca-ouvir')).toBe('Deezer')
 
     await usuario.click(
@@ -2714,7 +2713,7 @@ describe('Escutar em qualquer streaming (decisão 0086)', () => {
     // Um lugar só: o botão vai direto, sem lista.
     expect(
       await screen.findByRole('link', {
-        name: 'Ouvir no Apple Music: OK Computer',
+        name: 'Escutar no Apple Music: OK Computer',
       }),
     ).toHaveAttribute('href', 'https://geo.music.apple.com/album/1097861387')
     expect(screen.queryByRole('button', { name: /^Escutar/ })).toBeNull()
@@ -2807,17 +2806,10 @@ describe('Ficha e onde ouvir no Álbum (decisão 0064)', () => {
     ).toBeInTheDocument()
   })
 
-  it('do cabeçalho aos outros streamings, com o link direto e sem o Spotify', async () => {
-    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    const titulo = await screen.findByRole('heading', {
-      name: 'Outros lugares para ouvir',
-    })
-    await usuario.click(
-      screen.getByRole('button', { name: /^Mais \d+ lugares para ouvir$/ }),
-    )
-    expect(titulo).toHaveFocus()
+  it('a lista dos outros streamings tem o link direto e não traz o Spotify', async () => {
+    abrirApp(`/album/${OK_COMPUTER}`)
     const lista = within(
-      screen.getByRole('region', { name: 'Outros lugares para ouvir' }),
+      await screen.findByRole('region', { name: 'Outros lugares para ouvir' }),
     )
     expect(
       lista.getByRole('link', { name: 'Ouvir OK Computer no Deezer' }),

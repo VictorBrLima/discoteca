@@ -1,24 +1,21 @@
-// Escutar (decisão 0086): o disco em todos os streamings onde ele está, sempre
-// por link direto. No computador, os botões ficam à vista, com o Spotify numa
-// linha só dele. No celular, um botão só: na primeira vez, abre a lista;
-// depois, vai direto ao último serviço usado, e a seta mostra os outros.
+// Escutar (decisões 0086 e 0091): o disco em todos os streamings onde ele está,
+// sempre por link direto, em toda tela que convida a ouvir. Na primeira vez, o
+// botão abre a lista; depois, vai direto ao último serviço usado, e a seta
+// mostra os outros.
 
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { avisoDaEdicao } from '../../componentes/avisoDaEdicao'
-import { Capa } from '../../componentes/Capa'
-import { ACAO_NA_FAIXA } from '../../componentes/estilos'
-import {
-  IconeAbrir,
-  IconeFechar,
-  IconeForaDoApp,
-  IconeTocar,
-} from '../../componentes/icones'
-import { useOndeOuvir } from '../../componentes/useOndeOuvir'
-import { anoDe } from '../../dominio/datas'
-import { separarLugares, type LugarParaOuvir } from '../../dominio/ondeOuvir'
-import { lembrarServico, useServicoLembrado } from '../../servicoDeOuvir'
-import { irParaOndeOuvir } from './irParaOndeOuvir'
+import { anoDe } from '../dominio/datas'
+import { separarLugares, type LugarParaOuvir } from '../dominio/ondeOuvir'
+import { lembrarServico, useServicoLembrado } from '../servicoDeOuvir'
+import { avisoDaEdicao } from './avisoDaEdicao'
+import { useFontesDaBusca } from './busca/fontes'
+import { Capa } from './Capa'
+import { ACAO_NA_FAIXA } from './estilos'
+import { IconeAbrir, IconeFechar, IconeForaDoApp, IconeTocar } from './icones'
+import { useApareceu } from './useApareceu'
+import { useOndeOuvir } from './useOndeOuvir'
 
 interface Disco {
   id: string
@@ -26,31 +23,53 @@ interface Disco {
   data?: string | null
 }
 
-const FRASE = 'basis-full text-sm text-tinta-suave max-[760px]:text-center'
-const NO_CELULAR = 'min-[760px]:hidden'
-const NO_COMPUTADOR = 'max-[760px]:hidden'
+/** As frases ocupam a linha toda, na grade do cabeçalho e na fila da aba. */
+const FRASE = 'col-span-full basis-full text-sm text-tinta-suave'
 
 export function Escutar({
   disco,
   pedida,
-  secundario,
+  seguinte,
+  secundario = false,
   semApple = false,
+  estreito = false,
+  className = '',
 }: {
   disco: Disco
-  /** A edição do endereço (`?edicao=`), se houver. */
-  pedida: string | null
+  /** Na página do álbum: a edição do endereço (`?edicao=`), ou null. */
+  pedida?: string | null
+  /** O próximo depois deste: os links dele ficam prontos antes da vez. */
+  seguinte?: { id: string } | null
   /** Só contorno, quando o amarelo da tela é de outra ação. */
-  secundario: boolean
+  secundario?: boolean
   /** O selo da Apple, logo abaixo, já leva a ela (decisão 0080). */
   semApple?: boolean
+  /** Numa coluna fina, sem o ícone, para o nome do serviço caber. */
+  estreito?: boolean
+  /** Lugar do botão na grade de quem o usa. */
+  className?: string
 }) {
-  const { consulta, lido, procurando, ...todos } = useOndeOuvir(disco, pedida)
+  // A loja da Apple aceita poucos pedidos por minuto: num carrossel, só os
+  // discos que chegam à tela a procuram.
+  const [apareceu, aoMontar] = useApareceu()
+  const { consulta, lido, procurando, ...todos } = useOndeOuvir(
+    disco,
+    pedida,
+    true,
+    apareceu,
+  )
   const lugares = todos.lugares.filter(
     (l) => !semApple || l.servico !== 'Apple Music',
   )
+  // Só depois dos links deste: a fila do MusicBrainz atende um por segundo.
+  const { musicbrainz } = useFontesDaBusca()
+  const idSeguinte = seguinte?.id ?? ''
+  useQuery({
+    queryKey: ['edicoes', idSeguinte],
+    queryFn: ({ signal }) => musicbrainz.edicoes(idSeguinte, { signal }),
+    enabled: idSeguinte !== '' && consulta.isSuccess,
+  })
   const lembrado = useServicoLembrado()
-  // No computador, a ordem dos botões não muda debaixo do mouse.
-  const [aoAbrir] = useState(lembrado)
   const [aberta, setAberta] = useState(false)
   const gatilho = useRef<HTMLButtonElement>(null)
   // Escolher na lista troca o botão que a abriu: o foco vai ao que ficou.
@@ -59,10 +78,6 @@ export function Escutar({
     if (aberta) jaAbriu.current = true
     else if (jaAbriu.current) gatilho.current?.focus()
   }, [aberta])
-  const cores = secundario
-    ? 'border border-contorno text-tinta hover:border-tinta hover:bg-superficie'
-    : 'bg-primario text-primario-tinta hover:bg-primario-hover'
-  const botao = `inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 font-semibold no-underline transition-colors max-[760px]:min-h-12 max-[760px]:flex-1 ${cores}`
 
   if (consulta.error)
     return (
@@ -78,11 +93,14 @@ export function Escutar({
       </p>
     )
 
-  if (!lido || (lugares.length === 0 && procurando))
+  // Quem usa a Apple espera por ela: o botão não troca debaixo do dedo.
+  const faltaADeSempre = lembrado === 'Apple Music' && !semApple
+  if (!lido || (procurando && (lugares.length === 0 || faltaADeSempre)))
     return (
       <p
+        ref={aoMontar}
         role="status"
-        className="inline-flex min-h-11 items-center justify-center rounded-md border border-dashed border-contorno px-4 text-sm text-tinta-suave max-[760px]:min-h-12 max-[760px]:w-full"
+        className={`inline-flex min-h-11 items-center justify-center rounded-md border border-dashed border-contorno px-4 text-sm text-tinta-suave max-[760px]:min-h-12 max-[760px]:w-full ${className}`}
       >
         Buscando onde escutar…
       </p>
@@ -94,82 +112,78 @@ export function Escutar({
       <p className={FRASE}>
         {lido.exibida === lido.original
           ? 'A Discoteca não tem um link para escutar este disco.'
-          : 'Esta edição não tem link para escutar.'}
+          : pedida === undefined
+            ? 'A edição que você escolheu não tem link para escutar.'
+            : 'Esta edição não tem link para escutar.'}
       </p>
     )
   }
 
-  const usado = lugares.find((l) => l.servico === lembrado)
-  // O Spotify pede uma linha só dele, e por isso, tendo link, é sempre o de
-  // cima no computador: os outros estão à vista, a um toque também.
-  const [primeiro] = lugares
-  const noComputador =
-    primeiro.servico === 'Spotify'
-      ? primeiro
-      : (lugares.find((l) => l.servico === aoAbrir) ?? primeiro)
-  const noCelular = lugares.length === 1 ? primeiro : usado
-
-  const link = (lugar: LugarParaOuvir, onde = '') => (
-    <a
-      href={lugar.url}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`Ouvir no ${lugar.servico}: ${disco.titulo}`}
-      onClick={() => lembrarServico(lugar.servico)}
-      className={`${botao} ${onde}`}
-    >
-      <IconeTocar className="size-[18px]" />
-      Ouvir no {lugar.servico}
-    </a>
-  )
-  const aviso = (lugar: LugarParaOuvir, onde = '') =>
-    lugar.outraEdicao && (
-      <p className={`${FRASE} ${onde}`}>{avisoDaEdicao(lugar.outraEdicao)}</p>
-    )
-  const iguais = noCelular === noComputador
+  const direto =
+    lugares.length === 1
+      ? lugares[0]
+      : lugares.find((l) => l.servico === lembrado)
+  const cores = secundario
+    ? 'border border-contorno text-tinta hover:border-tinta hover:bg-superficie'
+    : 'bg-primario text-primario-tinta hover:bg-primario-hover'
+  const parte = `inline-flex min-h-11 items-center justify-center rounded-md transition-colors max-[760px]:min-h-12 ${cores}`
+  const principal = `${parte} min-w-0 flex-1 gap-2 ${estreito ? 'px-2' : 'px-4'} py-0.5 text-center leading-tight font-semibold no-underline`
 
   return (
     <>
-      <div className="flex gap-0.5 max-[760px]:w-full">
-        {link(noComputador, iguais ? '' : NO_COMPUTADOR)}
-        {noCelular && !iguais && link(noCelular, NO_CELULAR)}
-        {!noCelular && (
+      <div
+        ref={aoMontar}
+        className={`flex gap-0.5 max-[760px]:w-full ${className}`}
+      >
+        {direto ? (
+          <a
+            href={direto.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Escutar no ${direto.servico}: ${disco.titulo}`}
+            onClick={() => lembrarServico(direto.servico)}
+            className={principal}
+          >
+            {!estreito && <IconeTocar className="size-[18px] flex-none" />}
+            {/* Num lugar estreito, quebra só antes do serviço. */}
+            <span className="min-w-0">
+              Escutar <span className="inline-block">no {direto.servico}</span>
+            </span>
+          </a>
+        ) : (
           <button
             ref={gatilho}
             type="button"
             aria-haspopup="dialog"
             aria-label={`Escutar ${disco.titulo}`}
             onClick={() => setAberta(true)}
-            className={`${botao} ${NO_CELULAR}`}
+            className={principal}
           >
-            <IconeTocar className="size-[18px]" />
+            {!estreito && <IconeTocar className="size-[18px] flex-none" />}
             Escutar
           </button>
         )}
-        {noCelular && lugares.length > 1 && (
+        {direto && lugares.length > 1 && (
           <button
             ref={gatilho}
             type="button"
             aria-haspopup="dialog"
             aria-label={`Escutar ${disco.titulo} em outro lugar`}
             onClick={() => setAberta(true)}
-            className={`inline-flex min-h-12 w-13 flex-none items-center justify-center rounded-md transition-colors ${cores} ${NO_CELULAR}`}
+            className={`${parte} w-11 flex-none max-[760px]:w-13`}
           >
             <IconeAbrir className="size-5" />
           </button>
         )}
       </div>
-      {aviso(noComputador, iguais ? '' : NO_COMPUTADOR)}
-      {noCelular && !iguais && aviso(noCelular, NO_CELULAR)}
-      <OutrosNoComputador
-        disco={disco}
-        lugares={lugares.filter((l) => l !== noComputador)}
-      />
+      {direto?.outraEdicao && (
+        <p className={FRASE}>{avisoDaEdicao(direto.outraEdicao)}</p>
+      )}
       {aberta && (
         <Lista
           disco={disco}
           lugares={lugares}
-          noBotao={noCelular?.servico}
+          noBotao={direto?.servico}
           comCapa={!semApple}
           aoFechar={() => setAberta(false)}
         />
@@ -185,52 +199,7 @@ function edicaoDoLink({ outraEdicao }: LugarParaOuvir): string | undefined {
   return `${outraEdicao.marca ?? 'Outra edição'}${ano ? ` de ${ano}` : ''}`
 }
 
-function OutrosNoComputador({
-  disco,
-  lugares,
-}: {
-  disco: Disco
-  lugares: readonly LugarParaOuvir[]
-}) {
-  if (lugares.length === 0) return null
-  const { principais, outros } = separarLugares(lugares)
-  return (
-    <div
-      className={`flex basis-full flex-wrap items-center gap-2 ${NO_COMPUTADOR}`}
-    >
-      <span className="mr-1 text-sm text-tinta-suave">Ou em</span>
-      {principais.map((lugar) => {
-        const edicao = edicaoDoLink(lugar)
-        return (
-          <a
-            key={lugar.servico}
-            href={lugar.url}
-            target="_blank"
-            rel="noreferrer"
-            title={edicao}
-            aria-label={`Ouvir no ${lugar.servico}: ${disco.titulo}${edicao ? `, ${edicao}` : ''}`}
-            onClick={() => lembrarServico(lugar.servico)}
-            className="inline-flex min-h-11 items-center rounded-md border border-contorno/60 px-4 tipo-rotulo no-underline transition-colors hover:border-tinta hover:bg-superficie"
-          >
-            {lugar.servico}
-          </a>
-        )
-      })}
-      {outros.length > 0 && (
-        <button
-          type="button"
-          aria-label={`Mais ${outros.length} ${outros.length === 1 ? 'lugar' : 'lugares'} para ouvir`}
-          onClick={irParaOndeOuvir}
-          className={`text-sm ${ACAO_NA_FAIXA}`}
-        >
-          Mais {outros.length}
-        </button>
-      )}
-    </div>
-  )
-}
-
-/** A lista do celular, presa no pé da tela. */
+/** A lista: no celular, presa no pé da tela; no computador, no centro. */
 function Lista({
   disco,
   lugares,
@@ -264,7 +233,7 @@ function Lista({
               href={lugar.url}
               target="_blank"
               rel="noreferrer"
-              aria-label={`Ouvir no ${lugar.servico}${edicao ? `, ${edicao}` : ''}`}
+              aria-label={`Escutar no ${lugar.servico}${edicao ? `, ${edicao}` : ''}`}
               onClick={() => {
                 lembrarServico(lugar.servico)
                 dialogo.current?.close()
@@ -300,7 +269,7 @@ function Lista({
         // Só o fundo é o próprio dialog: o conteúdo o cobre inteiro.
         if (evento.target === dialogo.current) dialogo.current.close()
       }}
-      className="mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-md border-t border-linha bg-superficie text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]"
+      className="mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-md border-t border-linha min-[760px]:m-auto min-[760px]:w-[min(420px,calc(100vw-32px))] min-[760px]:rounded-md min-[760px]:border bg-superficie text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]"
     >
       <div className="px-4 pt-4 pb-[max(20px,env(safe-area-inset-bottom))]">
         <div className="mb-3 flex items-center gap-3">

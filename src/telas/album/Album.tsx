@@ -26,6 +26,7 @@ import {
   consultaDoAlbum,
   useAlbumConhecido,
 } from '../../componentes/useConhecido'
+import { Escutar } from '../../componentes/Escutar'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import { useOndeOuvir } from '../../componentes/useOndeOuvir'
 import { TelaSemResposta } from '../../componentes/TelaSemResposta'
@@ -47,7 +48,6 @@ import { nomeDoTipo } from '../artista/nomesDosTipos'
 import { CompartilharDisco } from './CompartilharDisco'
 import { DiscoQueEntrou } from './DiscoQueEntrou'
 import { EdicaoExibida } from './EdicaoExibida'
-import { Escutar } from './Escutar'
 import { JornadaDoAlbum } from './JornadaDoAlbum'
 import { LinkDoSpotify } from './LinkDoSpotify'
 import { RegistroDoAlbum } from './RegistroDoAlbum'
@@ -481,7 +481,7 @@ function MarcasDoAlbum({
   )
 }
 
-/** O seletor, Escutar ao lado e o link colado (decisões 0024 e 0086). */
+/** O seletor, Escutar ao lado e o link colado (decisões 0024, 0086 e 0091). */
 function EdicaoEOuvir({
   disco,
   retrato,
@@ -540,7 +540,7 @@ function EdicaoEOuvir({
 
   return (
     <div className="col-start-2 row-start-3 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 max-[760px]:col-start-1 max-[760px]:row-start-auto">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 max-[760px]:[&>p]:text-center">
         {!consulta.error && (
           <div id="album-edicao" className={`contents ${noCelular}`}>
             <EdicaoExibida

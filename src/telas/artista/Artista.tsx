@@ -377,7 +377,7 @@ function CabecalhoDoArtista({
           <SuaJornada
             mbid={mbid}
             jornada={jornada}
-            comSpotify={aba !== 'jornada'}
+            comEscutar={aba !== 'jornada'}
             className={some}
           />
         )}

@@ -9,26 +9,29 @@ const NENHUM: LugarParaOuvir[] = []
 /**
  * Todos os streamings com o link direto do disco na tela (decisão 0086), com
  * o Spotify primeiro. Sem o link da Apple no MusicBrainz, procura o disco na
- * loja dela pelo código de barras. Só na página do Álbum: a loja aceita cerca
- * de 20 pedidos por minuto.
+ * loja dela pelo código de barras. A loja aceita cerca de 20 pedidos por
+ * minuto: uma tela com muitos discos segura os que não estão à vista.
  */
 export function useOndeOuvir(
   disco: { id: string; data?: string | null },
   pedida?: string | null,
   /** Falso segura o pedido, para outro passar na frente na fila. */
   ativa = true,
+  /** Falso segura só a procura na loja da Apple. */
+  naTela = true,
 ) {
   const { apple } = useFontesDaBusca()
   const { consulta, lido } = useEdicaoDoAlbum(disco, pedida, ativa)
   const codigos = lido?.codigos ?? []
   const titulo = lido?.exibida?.edicao.title ?? ''
+  const faltaProcurar =
+    apple?.porCodigo !== undefined &&
+    codigos.length > 0 &&
+    !lido?.outrosLugares.some((l) => l.servico === 'Apple Music')
   const naLoja = useQuery({
     queryKey: ['na-loja', ...codigos],
     queryFn: ({ signal }) => apple!.porCodigo!(codigos, titulo, { signal }),
-    enabled:
-      apple?.porCodigo !== undefined &&
-      codigos.length > 0 &&
-      !lido?.outrosLugares.some((l) => l.servico === 'Apple Music'),
+    enabled: faltaProcurar && naTela,
     // A falha não vira aviso: os outros links continuam valendo.
     retry: false,
   })
@@ -50,6 +53,7 @@ export function useOndeOuvir(
       naLoja.data == null ? null : enderecoNaLoja('album', naLoja.data),
     ),
     /** A loja ainda pode ter o que falta. */
-    procurando: naLoja.isLoading,
+    procurando:
+      naLoja.isLoading || (faltaProcurar && !naTela && naLoja.isPending),
   }
 }
