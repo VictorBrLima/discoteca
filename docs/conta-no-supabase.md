@@ -116,6 +116,8 @@ Feito uma vez, depois dos passos da Fase 9 ([correcoes.md](correcoes.md), [0063]
 select privado.definir_dono('o_seu_arroba');
 ```
 
+Rodou `correcoes.sql` antes de 28/12/2026? Rode-o de novo, inteiro, para completar os artistas ([0088](decisoes/0088-completar-o-artista.md)); o que já foi sugerido continua lá.
+
 Rodou `esquema.sql` ou `comunidade.sql` de novo? Rode `correcoes.sql`, `perfil-e-listas.sql` e `conversar.sql` depois, nesta ordem. Para devolver uma publicação tirada do ar, apague a linha dela em `publicacoes_retiradas`, no Table Editor.
 
 ## Quem vê cada publicação e os cinco discos
@@ -167,4 +169,4 @@ A carga inicial leva perto de um dia, sozinha; a fila cresce no começo, porque 
 - **A função responde 401:** o segredo do `push.sql` não é o `SEGREDO_DA_TAREFA` das Edge Functions. Rode o `push.sql` de novo com o certo.
 - **A função responde 500 com "permission denied for table":** o `comunidade.sql` que rodou é anterior aos direitos da `service_role`. Rode a versão atual de novo.
 - **A função responde 500 com "MusicBrainz 503":** o MusicBrainz recusou por excesso; a próxima hora tenta de novo.
-- **Nenhum aviso chega:** confira se a notificação está ligada em Configurações › App e avisos no aparelho, com a conta dentro, e se a tabela `inscricoes_push` tem uma linha para ele.
+- **Nenhum aviso chega:** confira se a notificação está ligada em Configurações › Preferências › App e avisos no aparelho, com a conta dentro, e se a tabela `inscricoes_push` tem uma linha para ele.

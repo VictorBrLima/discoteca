@@ -324,3 +324,12 @@ export function IconeReticencias({ className }: { className?: string }) {
     </Icone>
   )
 }
+
+export function IconeCamera({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M3 8h4l1.6-2.5h6.8L17 8h4v11H3z" />
+      <circle cx="12" cy="13" r="3.6" />
+    </Icone>
+  )
+}

@@ -110,7 +110,12 @@ describe('Início sem conta (decisão 0069)', () => {
         name: 'Escolher um artista',
       })[0]
       const criar = screen.getByRole('button', { name: 'Criar conta' })
-      const vigia = vigias.find((v) => v.alvo === escolher)!
+      // O efeito que liga o observador pode vir depois do primeiro desenho.
+      const vigia = await waitFor(() => {
+        const achado = vigias.find((v) => v.alvo === escolher)
+        expect(achado).toBeDefined()
+        return achado!
+      })
       expect(escolher).toHaveClass('bg-primario')
       expect(criar).not.toHaveClass('bg-primario')
       act(() => vigia.avisar(false))

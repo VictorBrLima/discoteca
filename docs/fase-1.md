@@ -279,7 +279,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   | `/listas` e `/listas/<id>` | Listas |
   | `/jornadas/nova`, `/jornadas/<id>` e `/jornadas/<id>/editar` | Jornadas criadas pela pessoa ([0089](decisoes/0089-jornadas-proprias.md)) |
   | `/diario?ano=<ano>` | Diário |
-  | `/configuracoes` | Configurações |
+  | `/configuracoes` e `/configuracoes/<aba>` | Configurações, na aba `preferencias`, `conexoes` ou `backup`; sem aba, Conta ([0087](decisoes/0087-configuracoes-em-abas.md)) |
 
 - **Sem protótipos HTML por tela:** a aprovação visual acontece no QA.
 
