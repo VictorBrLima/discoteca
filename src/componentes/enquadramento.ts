@@ -1,4 +1,4 @@
-// Onde está o rosto em cada foto de artista (decisão 0079). A tabela sai de
+// Onde está o rosto em cada foto de artista (decisão 0081). A tabela sai de
 // scripts/enquadrar-fotos.py e só é baixada quando a primeira foto aparece.
 
 import { useEffect, useState } from 'react'

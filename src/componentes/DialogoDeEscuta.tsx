@@ -28,6 +28,7 @@ export function DialogoDeEscuta({
   modo,
   retrato,
   inicial,
+  umaNotaSo,
   podeSemDia = false,
   hoje,
   aoSalvar,
@@ -36,8 +37,10 @@ export function DialogoDeEscuta({
 }: {
   modo: ModoDoDialogo
   retrato: RetratoDeAlbum
-  /** Na edição, a escuta como está. */
+  /** Na edição, a escuta como está; numa nota só, a que o disco já tem. */
   inicial?: { data?: string; nota?: Nota; resenha?: string }
+  /** Até a primeira reescuta, a nota da escuta é Sua nota (decisão 0082). */
+  umaNotaSo: boolean
   /** Oferece "Já conhecia, não sei o dia": só a primeira escuta do disco. */
   podeSemDia?: boolean
   /** AAAA-MM-DD; o dia padrão e o limite da data. */
@@ -57,7 +60,7 @@ export function DialogoDeEscuta({
   // edição, trocar o dia é um motivo comum para abrir, e o campo já vem.
   const [trocandoODia, setTrocandoODia] = useState(modo === 'editar')
   const campoDoDia = useRef<HTMLInputElement>(null)
-  const [semDia, setSemDia] = useState(!!inicial && !inicial.data)
+  const [semDia, setSemDia] = useState(modo === 'editar' && !inicial?.data)
   const [nota, setNota] = useState<Nota | undefined>(inicial?.nota)
   const [resenha, setResenha] = useState(inicial?.resenha ?? '')
   const [erro, setErro] = useState<string>()
@@ -200,7 +203,7 @@ export function DialogoDeEscuta({
 
           <div className={ampliada ? 'hidden' : 'grid gap-1.5'}>
             <span id={`${id}-nota`} className="font-semibold">
-              Nota desta escuta
+              {umaNotaSo ? 'Sua nota' : 'Nota desta escuta'}
             </span>
             <div className="flex items-center gap-3">
               <EstrelasInterativas
@@ -217,9 +220,12 @@ export function DialogoDeEscuta({
                 {nota === undefined ? 'Sem nota' : textoDaNota(nota)}
               </output>
             </div>
-            <p className="text-sm text-tinta-suave">
-              Se esta for a escuta mais recente, a nota vira Sua nota do disco.
-            </p>
+            {!umaNotaSo && (
+              <p className="text-sm text-tinta-suave">
+                Se esta for a escuta mais recente, a nota vira Sua nota do
+                disco.
+              </p>
+            )}
           </div>
 
           <div className="grid gap-1.5">

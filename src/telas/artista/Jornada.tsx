@@ -188,7 +188,11 @@ function SemJornada({ mbid, nome, titulo }: Props & { titulo: RefDoTitulo }) {
     return (
       <section aria-labelledby="jornada-titulo">
         <TituloDaJornada titulo={titulo}>Comece a jornada</TituloDaJornada>
-        <EscolhendoODisco texto="Carregando os discos…" className="py-10" />
+        <EscolhendoODisco
+          texto="Carregando os discos…"
+          pedido={{ tipo: 'artista', id: mbid }}
+          className="py-10"
+        />
       </section>
     )
   if (consulta.data.discos.length === 0)

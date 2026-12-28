@@ -1,4 +1,4 @@
-"""Acha o rosto nas fotos dos artistas e grava o corte de cada uma (decisão 0079).
+"""Acha o rosto nas fotos dos artistas e grava o corte de cada uma (decisão 0081).
 
 Uso:   python3 -m venv /tmp/rosto-venv
        /tmp/rosto-venv/bin/pip install opencv-python-headless==5.1.0 numpy

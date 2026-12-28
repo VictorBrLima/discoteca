@@ -36,7 +36,7 @@ if (typeof Element !== 'undefined') {
   Element.prototype.scrollIntoView ??= () => {}
 }
 
-// A tabela dos rostos (decisão 0079) muda a cada rodada do script: aqui ela é
+// A tabela dos rostos (decisão 0081) muda a cada rodada do script: aqui ela é
 // vazia, e chega antes, para a foto aparecer já no primeiro desenho.
 vi.mock('../src/dados/enquadramentos.json', () => ({ default: {} }))
 beforeAll(carregarEnquadramentos)

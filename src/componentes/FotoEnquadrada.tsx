@@ -18,7 +18,7 @@ interface Props {
 const LARGURA_MAXIMA = 1280
 
 /**
- * A foto do artista com o rosto no meio (decisão 0079). Sem o corte dela, vale
+ * A foto do artista com o rosto no meio (decisão 0081). Sem o corte dela, vale
  * a parte de cima, onde o rosto costuma estar numa foto em pé.
  */
 export function FotoEnquadrada({

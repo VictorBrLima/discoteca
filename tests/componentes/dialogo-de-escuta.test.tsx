@@ -28,6 +28,7 @@ function abrir(props: Partial<Props> = {}) {
       modo="registrar"
       retrato={OK_COMPUTER}
       hoje={HOJE}
+      umaNotaSo={false}
       {...acoes}
       {...props}
     />,
@@ -186,6 +187,17 @@ describe('DialogoDeEscuta, reescuta e edição', () => {
     abrir({ modo: 'reescuta' })
 
     expect(dialogo()).toHaveAccessibleName('Registrar reescuta')
+  })
+
+  it('até a primeira reescuta, a nota é Sua nota, sem explicação', () => {
+    abrir({ umaNotaSo: true, inicial: { nota: 4 } })
+
+    expect(screen.getByRole('slider', { name: 'Sua nota' })).toHaveAttribute(
+      'aria-valuetext',
+      '4 de 5 estrelas',
+    )
+    expect(screen.queryByText(/a nota vira Sua nota/)).not.toBeInTheDocument()
+    expect(screen.getByText('Hoje')).toBeInTheDocument()
   })
 
   const EDICAO = {

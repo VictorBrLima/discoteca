@@ -5,6 +5,7 @@
 import { useCallback, useRef } from 'react'
 import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { useVigiarAAbertura } from './aberturaAVista'
 import './apresentacao.css'
 import { CenaDoDisco } from './CenaDoDisco'
 import { Comunidade } from './Comunidade'
@@ -39,6 +40,8 @@ function Historia({
   aoCriarConta: () => void
 }) {
   const experiencia = useExperiencia()
+  const escolher = useRef<HTMLButtonElement>(null)
+  useVigiarAAbertura(escolher)
   const irANota = useRef(() => {})
   const guardarIrANota = useCallback((ir: () => void) => {
     irANota.current = ir
@@ -57,6 +60,7 @@ function Historia({
             </p>
             <div className="flex flex-wrap gap-3">
               <button
+                ref={escolher}
                 type="button"
                 onClick={abrirABusca}
                 className={BOTAO_PRIMARIO}

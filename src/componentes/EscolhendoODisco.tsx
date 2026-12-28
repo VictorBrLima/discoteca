@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import type { PedidoDePacote } from '../api/catalogo'
+import { usePrimeiraVisita } from './usePrimeiraVisita'
 
 /** Depois do texto que diz o que está chegando, uma de cada vez. */
 const FRASES = [
@@ -10,6 +12,18 @@ const FRASES = [
 ]
 const TROCA = 2400
 
+/** No lugar das frases, para quem chega antes de todo mundo (0080). */
+const NA_PRIMEIRA_VISITA = {
+  artista: [
+    'Você é a primeira pessoa a abrir este artista na Discoteca.',
+    'Estamos reunindo os discos. Pode levar alguns segundos.',
+  ],
+  album: [
+    'Você é a primeira pessoa a abrir este disco na Discoteca.',
+    'Estamos reunindo as informações. Pode levar alguns segundos.',
+  ],
+} as const
+
 /**
  * A espera (DESIGN.md, Carregamento): um LP sai de uma capa, gira e entra na
  * outra. Só aparece depois de meio segundo, para não piscar no que chega
@@ -17,10 +31,13 @@ const TROCA = 2400
  */
 export function EscolhendoODisco({
   texto,
+  pedido,
   className = '',
 }: {
   /** O que está chegando: "Carregando as faixas…". */
   texto: string
+  /** O artista ou o disco que se espera: diz se é a primeira visita. */
+  pedido?: PedidoDePacote
   className?: string
 }) {
   const [vez, setVez] = useState(0)
@@ -28,6 +45,8 @@ export function EscolhendoODisco({
     const relogio = setInterval(() => setVez((v) => v + 1), TROCA)
     return () => clearInterval(relogio)
   }, [])
+  const primeira = usePrimeiraVisita(pedido)
+  const aviso = primeira && pedido ? NA_PRIMEIRA_VISITA[pedido.tipo] : null
   const visivel = vez === 0 ? texto : FRASES[(vez - 1) % FRASES.length]
 
   return (
@@ -35,7 +54,7 @@ export function EscolhendoODisco({
       className={`grid justify-items-center gap-4 motion-safe:animate-chegada ${className}`}
     >
       <p role="status" className="sr-only">
-        {texto}
+        {aviso?.join(' ') ?? texto}
       </p>
       <svg
         viewBox="0 0 232 76"
@@ -73,13 +92,23 @@ export function EscolhendoODisco({
         <CapaDaEspera x={2} fundo="fill-cobalto" traco="stroke-papel" />
         <CapaDaEspera x={158} fundo="fill-papel" traco="stroke-vinil" />
       </svg>
-      <p
-        key={vez}
-        aria-hidden="true"
-        className="text-center text-sm font-semibold text-tinta-suave motion-safe:animate-aviso"
-      >
-        {visivel}
-      </p>
+      {aviso ? (
+        <div
+          aria-hidden="true"
+          className="max-w-[34ch] text-center text-sm text-balance text-tinta-suave motion-safe:animate-aviso"
+        >
+          <p className="font-semibold text-tinta">{aviso[0]}</p>
+          <p className="mt-1">{aviso[1]}</p>
+        </div>
+      ) : (
+        <p
+          key={vez}
+          aria-hidden="true"
+          className="text-center text-sm font-semibold text-tinta-suave motion-safe:animate-aviso"
+        >
+          {visivel}
+        </p>
+      )}
     </div>
   )
 }

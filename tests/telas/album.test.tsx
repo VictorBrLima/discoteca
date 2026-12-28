@@ -306,7 +306,7 @@ describe('cabeçalho do álbum (história 33)', () => {
       await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
     ).toBeInTheDocument()
     expect(
-      await screen.findByText('Sua opinião de agora', { exact: false }),
+      await screen.findByRole('slider', { name: 'Sua nota' }),
     ).toBeInTheDocument()
     expect(await screen.findByText('Paranoid Android')).toBeInTheDocument()
     expect(
@@ -912,6 +912,52 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     await waitFor(() => expect(historico).toHaveTextContent('Primeira escuta'))
   })
 
+  it('até a primeira reescuta há uma nota só: o histórico não a repete, e o diálogo a traz', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-03-02', nota: 4.5 })
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
+    const historico = await regiao('Suas escutas')
+    await waitFor(() => expect(historico).toHaveTextContent('2 mar 2026'))
+    expect(historico).not.toHaveTextContent('4,5')
+    expect(
+      screen.queryByText('Sua opinião de agora', { exact: false }),
+    ).not.toBeInTheDocument()
+
+    await usuario.click(
+      within(historico).getByRole('button', {
+        name: 'Editar a escuta de 2 mar 2026',
+      }),
+    )
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar escuta' })
+    await usuario.click(
+      within(dialogo).getByRole('slider', { name: 'Sua nota' }),
+    )
+    await usuario.keyboard('{End}{ArrowLeft}')
+    expect(
+      within(dialogo).getByRole('slider', { name: 'Sua nota' }),
+    ).toHaveAttribute('aria-valuetext', '4,5 de 5 estrelas')
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Cancelar' }),
+    )
+
+    // Na reescuta, a nota é a do dia: começa vazia.
+    await usuario.click(
+      screen.getByRole('button', { name: 'Registrar reescuta' }),
+    )
+    const reescuta = await screen.findByRole('dialog', {
+      name: 'Registrar reescuta',
+    })
+    expect(
+      within(reescuta).getByRole('slider', { name: 'Nota desta escuta' }),
+    ).toHaveAttribute('aria-valuetext', 'Sem nota')
+    await usuario.click(
+      within(reescuta).getByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(() => expect(historico).toHaveTextContent('4,5'))
+    expect(
+      screen.getByText('Sua opinião de agora', { exact: false }),
+    ).toBeInTheDocument()
+  })
+
   it('o histórico mostra a mais recente primeiro, com a nota e a resenha de cada dia', async () => {
     await registro.registrarEscuta(RETRATO, {
       data: '2026-03-02',
@@ -1264,32 +1310,13 @@ describe('faixas (histórias 33, 38 e 39)', () => {
     ).toHaveLength(11)
   })
 
-  // Quem corta é o CSS do computador; no celular aparecem todas (decisão 0074).
-  const cortadas = async () =>
-    (await linhas()).filter((li) =>
-      li.closest(String.raw`.min-\[760px\]\:hidden`),
-    )
-
-  it('uma edição longa mostra 12 faixas e o botão que abre o resto', async () => {
-    const usuario = abrirApp(`/album/${OK_COMPUTER}?edicao=${OKNOTOK}`)
-    const botao = await screen.findByRole('button', {
-      name: 'Ver as 23 faixas',
-    })
-    expect(await cortadas()).toHaveLength(11)
-    await usuario.click(botao)
-    expect(await cortadas()).toHaveLength(0)
-    await usuario.click(
-      screen.getByRole('button', { name: 'Ver só as 12 primeiras' }),
-    )
-    expect(await cortadas()).toHaveLength(11)
-  })
-
-  it('a faixa do endereço não fica atrás do botão', async () => {
-    abrirApp(
-      `/album/${OK_COMPUTER}?edicao=${OKNOTOK}&faixa=${LIFT.recording.id}`,
-    )
+  it('uma edição longa traz todas as faixas, sem botão para abrir o resto', async () => {
+    abrirApp(`/album/${OK_COMPUTER}?edicao=${OKNOTOK}`)
     await screen.findByText('Lift')
-    expect(await cortadas()).toHaveLength(0)
+    expect(await linhas()).toHaveLength(23)
+    expect(
+      screen.queryByRole('button', { name: /^Ver (as|só as) \d+/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('?faixa= destaca a faixa e a traz à vista uma vez só', async () => {

@@ -15,6 +15,9 @@
 // Só Radiohead e OK Computer têm respostas gravadas:
 //   /artista/a74b1b7f-71a5-4011-9441-d0b5e4122711
 //   /album/b1392450-e666-3926-a536-22c65f834433
+// e o Alberto Salgado e o Tutorial de Ebó, da Apple (sem as capas):
+//   /artista/68b2a83f-6a7c-4a90-bee8-028784ab59c9
+//   /album/a991e000-0001-4000-8000-001760245004
 
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'

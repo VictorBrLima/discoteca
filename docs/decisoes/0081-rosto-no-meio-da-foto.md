@@ -1,4 +1,4 @@
-# 0079. O rosto do artista no meio da foto
+# 0081. O rosto do artista no meio da foto
 
 28 dez 2026 · aceita · completa a [0046](0046-cabecalhos-e-termos-do-mockup.md) e a [0076](0076-fotos-e-discos-recomendados.md)
 

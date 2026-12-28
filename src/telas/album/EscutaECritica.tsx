@@ -5,7 +5,7 @@
 import { useSearchParams } from 'react-router'
 import { Abas } from '../../componentes/Abas'
 import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
-import type { RetratoDeAlbum } from '../../dados/banco'
+import type { Escuta, RetratoDeAlbum } from '../../dados/banco'
 import { useServicoDaComunidade } from '../comunidade/useComunidade'
 import { ComunidadeDoDisco } from './ComunidadeDoDisco'
 import { Critica, CriticaTrancada } from './Critica'
@@ -20,7 +20,7 @@ type Aba = 'escuta' | 'critica' | 'comunidade'
 
 export function EscutaECritica({
   nota,
-  jaOuviu,
+  escutas,
   ouvindo,
   liberada,
   disco,
@@ -28,7 +28,7 @@ export function EscutaECritica({
   aoRegistrar,
 }: {
   nota: EntradaDaNota
-  jaOuviu: boolean
+  escutas: readonly Escuta[]
   ouvindo: boolean
   /** A crítica pode aparecer; undefined enquanto o banco lê. */
   liberada: boolean | undefined
@@ -105,7 +105,7 @@ export function EscutaECritica({
       >
         <SuaEscuta
           nota={nota}
-          jaOuviu={jaOuviu}
+          escutas={escutas}
           ouvindo={ouvindo}
           aoRegistrar={aoRegistrar}
         />
