@@ -298,7 +298,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   - **Outras fontes:** Wikipedia, Wikidata, ListenBrainz e Cover Art Archive não passam por essa fila, mas usam o mesmo cache e a mesma política de nova tentativa. O ListenBrainz tem fila própria, também de 1 req/s, porque o limite dele é o mesmo ([0014](decisoes/0014-identificacao-no-navegador.md)).
   - **Nova tentativa:**
     - até 4 tentativas para 503, 429, outros 5xx e erro de rede;
-    - a espera é de 3 s × número da tentativa, ou o tempo do `Retry-After` quando ele vier;
+    - a espera é de 1 s, 3 s e 6 s ([0077](decisoes/0077-catalogo-no-servidor.md)), ou o tempo do `Retry-After` quando ele vier;
     - cada nova tentativa volta à fila;
     - é a política de `scripts/levantamento-spotify.mjs`;
     - o TanStack Query roda com `retry: false`, para não multiplicar as tentativas.

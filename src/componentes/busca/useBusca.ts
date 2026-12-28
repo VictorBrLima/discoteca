@@ -10,6 +10,7 @@ import {
   prepararConsulta,
   resultadosLocais,
 } from '../../dominio/busca'
+import { normalizar } from '../../dominio/texto'
 import { chaveDaMusica, ordenarMusicas } from '../../dominio/musicas'
 import {
   useFontesDaBusca,
@@ -24,6 +25,7 @@ import {
   artistaDoIndice,
   artistasDoMusicBrainz,
   musicaParaMostrar,
+  resultadoDoCatalogo,
   type Aba,
   type ResultadoDaBusca,
 } from './resultados'
@@ -72,6 +74,7 @@ export function useBusca(
     musicbrainz,
     listenbrainz,
     wikidata,
+    catalogo,
     avisoDeDemoraMs = AVISO_DE_DEMORA_MS,
   } = useFontesDaBusca()
   const itensDoUsuario = useItensDoUsuario()
@@ -196,13 +199,36 @@ export function useBusca(
       consultada.state.data?.provisoria ? 0 : Infinity,
   })
 
+  // O que a Discoteca já guardou no servidor chega antes do MusicBrainz e fica
+  // acima dele (decisão 0077). Falhou: a busca segue sem isto.
+  const textoDoCatalogo = normalizar(textoEstavel)
+  const guardada = useQuery({
+    queryKey: ['busca-guardada', aba, textoDoCatalogo],
+    queryFn: async () =>
+      (
+        await catalogo!.buscar(
+          aba === 'artistas' ? 'artista' : 'album',
+          textoDoCatalogo,
+        )
+      ).map(resultadoDoCatalogo),
+    enabled:
+      ativa &&
+      catalogo !== undefined &&
+      aba !== 'musicas' &&
+      textoDoCatalogo.length >= 2,
+    staleTime: Infinity,
+  })
+
   // Resposta de um texto anterior não entra: só a do texto da tela.
   const emDia = textoEstavel === textoLimpo
   const remotos = emDia ? remota.data?.resultados : undefined
-  const semFotos = useMemo(
-    () => (remotos ? acrescentarRemotos(locais, remotos) : locais),
-    [locais, remotos],
-  )
+  const guardados = emDia ? guardada.data : undefined
+  const semFotos = useMemo(() => {
+    const daDiscoteca = guardados
+      ? acrescentarRemotos(locais, guardados)
+      : locais
+    return remotos ? acrescentarRemotos(daDiscoteca, remotos) : daDiscoteca
+  }, [locais, guardados, remotos])
 
   // Depois que o MusicBrainz responde, uma consulta ao Wikidata busca a foto
   // dos artistas que não a têm. Falhou: ficam as iniciais, sem aviso.

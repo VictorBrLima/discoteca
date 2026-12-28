@@ -53,6 +53,8 @@ export function Recomendados({
       )
     : []
   const idsDosArtistas = recomendacoes.map((r) => r.artista.id)
+  // A lista que vem do servidor já traz os discos (decisão 0077).
+  const jaVieram = recomendacoes.every((r) => r.artista.disco !== undefined)
   const consultaDosDiscos = useQuery({
     queryKey: ['discos-recomendados', idsDosArtistas],
     queryFn: ({ signal }) =>
@@ -61,14 +63,21 @@ export function Recomendados({
         { wikidata, listenbrainz },
         { signal },
       ),
-    enabled: idsDosArtistas.length > 0,
+    enabled: idsDosArtistas.length > 0 && !jaVieram,
     staleTime: Infinity,
     // Marcar um dos recomendados troca só ele: os outros discos ficam.
     placeholderData: keepPreviousData,
   })
-  const discos = consultaDosDiscos.data
+  const discos = jaVieram
+    ? new Map(
+        recomendacoes.flatMap(({ artista }) =>
+          artista.disco ? [[artista.id, artista.disco] as const] : [],
+        ),
+      )
+    : consultaDosDiscos.data
   const escolhendo =
-    consultaDosDiscos.isLoading || consultaDosDiscos.isPlaceholderData
+    !jaVieram &&
+    (consultaDosDiscos.isLoading || consultaDosDiscos.isPlaceholderData)
   // Quem não tem disco aparece com a foto.
   const { fotos, carregando: buscandoFotos } = useFotosDosArtistas(
     escolhendo ? [] : idsDosArtistas.filter((id) => !discos?.has(id)),

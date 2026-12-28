@@ -5,6 +5,7 @@
 
 import { normalizar } from '../dominio/texto'
 import type { Cliente, Pedido, Resultado } from './cliente'
+import type { DiscoConhecido } from './wikidata'
 
 const BASE = 'https://api.listenbrainz.org/1/popularity'
 const ESTATISTICAS = 'https://api.listenbrainz.org/1/stats/sitewide'
@@ -55,6 +56,11 @@ export interface EmAltaNaSemana {
 export interface ArtistaParecido {
   id: string
   nome: string
+  /**
+   * O disco que os Recomendados mostram, quando a lista vem do servidor da
+   * Discoteca (decisão 0077); null se o artista não tem álbum conhecido.
+   */
+  disco?: DiscoConhecido | null
 }
 
 /** Os mais ouvidos da semana com id no MusicBrainz, sem repetir. */
@@ -203,6 +209,7 @@ export function criarListenBrainz(cliente: Cliente) {
         ...opcoes,
         fonte: 'ListenBrainz',
         tipo: 'listenbrainz',
+        pacote: { tipo: 'artista', id: artista },
         url: `${PARECIDOS}?artist_mbids=${artista}&algorithm=${ALGORITMO}`,
         resumir: (resposta) =>
           (resposta as Array<{ artist_mbid: string; name: string }>)

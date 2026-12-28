@@ -109,9 +109,11 @@ function servirFotos(resposta: () => Response) {
 function abrirApp({
   arquivo = ARQUIVO,
   avisoDeDemoraMs,
+  catalogo,
 }: {
   arquivo?: string
   avisoDeDemoraMs?: number
+  catalogo?: FontesDaBusca['catalogo']
 } = {}) {
   irPara('/')
   const cliente = criarCliente({
@@ -126,6 +128,7 @@ function abrirApp({
     wikipedia: criarWikipedia(cliente),
     listenbrainz: criarListenBrainz(cliente),
     avisoDeDemoraMs,
+    catalogo,
   }
   render(
     <App
@@ -165,6 +168,34 @@ describe('busca (F1-5)', () => {
     ).toHaveLength(1)
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
+    ).toBeInTheDocument()
+  })
+
+  it('os nomes guardados no servidor aparecem sem esperar o MusicBrainz (0077)', async () => {
+    servirMB('artist', () => new Response(null, { status: 503 }))
+    const { usuario, campo } = abrirApp({
+      catalogo: {
+        buscar: async (tipo, texto) =>
+          tipo === 'artista' && texto === 'nacao zu'
+            ? [
+                {
+                  id: 'nacao-zumbi',
+                  nome: 'Nação Zumbi',
+                  artista: null,
+                  ano: null,
+                  pais: 'BR',
+                  tipo_do_artista: 'Group',
+                  desambiguacao: null,
+                },
+              ]
+            : [],
+      },
+    })
+    await usuario.type(campo, 'Nação Zu')
+    expect(
+      await screen.findByRole('option', {
+        name: 'Nação Zumbi, Brasil • Banda',
+      }),
     ).toBeInTheDocument()
   })
 

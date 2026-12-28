@@ -25,7 +25,7 @@ describe('Cache', () => {
     await cache.guardar('url-discografia', 'discografia', {
       titulos: ['OK Computer'],
     })
-    expect(await cache.ler('url-discografia')).toEqual({
+    expect(await cache.ler('url-discografia')).toMatchObject({
       dado: { titulos: ['OK Computer'] },
       vencido: false,
     })
@@ -42,7 +42,7 @@ describe('Cache', () => {
   it('o dado vencido continua guardado, para servir quando a rede falha', async () => {
     await cache.guardar('url-busca', 'busca', 'resultado')
     vi.setSystemTime(Date.now() + 30 * DIA)
-    expect(await cache.ler('url-busca')).toEqual({
+    expect(await cache.ler('url-busca')).toMatchObject({
       dado: 'resultado',
       vencido: true,
     })
@@ -64,14 +64,24 @@ describe('Cache', () => {
       indice: Infinity,
       novidades: 0.5,
       explorar: 7,
+      capa: 30,
     })
+  })
+
+  it('lê várias de uma vez, só as que estão no prazo', async () => {
+    await cache.guardar('a', 'busca', 1)
+    vi.setSystemTime(Date.now() + 2 * DIA)
+    await cache.guardar('b', 'busca', null)
+    expect(await cache.lerVarias(['a', 'b', 'c'])).toEqual(
+      new Map([['b', null]]),
+    )
   })
 
   it('guardar de novo renova o prazo', async () => {
     await cache.guardar('url-busca', 'busca', 'antigo')
     vi.setSystemTime(Date.now() + 2 * DIA)
     await cache.guardar('url-busca', 'busca', 'novo')
-    expect(await cache.ler('url-busca')).toEqual({
+    expect(await cache.ler('url-busca')).toMatchObject({
       dado: 'novo',
       vencido: false,
     })
@@ -80,7 +90,7 @@ describe('Cache', () => {
   it('o índice de busca nunca vence: é trocado quando sai uma versão nova', async () => {
     await cache.guardar('url-indice', 'indice', 'índice')
     vi.setSystemTime(Date.now() + 3650 * DIA)
-    expect(await cache.ler('url-indice')).toEqual({
+    expect(await cache.ler('url-indice')).toMatchObject({
       dado: 'índice',
       vencido: false,
     })
