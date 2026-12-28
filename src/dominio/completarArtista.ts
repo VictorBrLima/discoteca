@@ -1,4 +1,4 @@
-// Completar o artista (docs/correcoes.md, decisão 0083): o que falta na página
+// Completar o artista (docs/correcoes.md, decisão 0088): o que falta na página
 // dele e o que a comunidade já completou. O que foi aceito preenche o vazio:
 // quando a fonte passa a ter o dado, vale o dela.
 

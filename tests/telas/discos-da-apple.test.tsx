@@ -241,7 +241,7 @@ it('num artista que já está guardado, a espera não fala em primeira visita', 
   soltar()
 })
 
-describe('completar o artista (decisão 0083)', () => {
+describe('completar o artista (decisão 0088)', () => {
   let comunidade: ComunidadeFalsa
   let correcoes: CorrecoesFalsas
   const PROVA = 'https://exemplo.com/entrevista'

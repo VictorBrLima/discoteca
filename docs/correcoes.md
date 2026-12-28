@@ -12,7 +12,7 @@ Entrega 4 do plano. Decisões na [0063](decisoes/0063-correcoes-da-comunidade.md
 
 ## Completar um artista
 
-Decisão [0083](decisoes/0083-completar-o-artista.md). A página de um artista sem foto, sem biografia ou com discos da loja sem data confirmada termina, em todas as abas, com um convite. Ele leva a `/completar/:mbid`, a lista do que falta; cada parte abre uma tela curta (`/completar/:mbid/:parte`) e é enviada sozinha, com o link que a prova, para a mesma Fila. A pessoa pode ir de uma parte à outra com Pular.
+Decisão [0088](decisoes/0088-completar-o-artista.md). A página de um artista sem foto, sem biografia ou com discos da loja sem data confirmada termina, em todas as abas, com um convite. Ele leva a `/completar/:mbid`, a lista do que falta; cada parte abre uma tela curta (`/completar/:mbid/:parte`) e é enviada sozinha, com o link que a prova, para a mesma Fila. A pessoa pode ir de uma parte à outra com Pular.
 
 | Parte | O que se envia | Onde aparece |
 | --- | --- | --- |

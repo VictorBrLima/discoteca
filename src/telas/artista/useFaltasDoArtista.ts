@@ -19,7 +19,7 @@ const PARTE_DO_CAMPO: Partial<Record<Correcao['campo'], Parte>> = {
 }
 
 /**
- * O que falta na página do artista e o que já foi enviado (decisão 0083).
+ * O que falta na página do artista e o que já foi enviado (decisão 0088).
  * undefined enquanto não se sabe. `buscar` lê também a biografia; sem ele,
  * só conta o que a página já leu, sem nenhum pedido a mais.
  */

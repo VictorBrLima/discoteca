@@ -5,7 +5,7 @@ import { IconeVisto } from '../../componentes/icones'
 import { faltasEmFrase, pedeConvite } from '../../dominio/completarArtista'
 import { useFaltasDoArtista } from './useFaltasDoArtista'
 
-/** No fim da página, em todas as abas: o que falta e o convite (0083). */
+/** No fim da página, em todas as abas: o que falta e o convite (0088). */
 export function ConviteParaCompletar({ artista }: { artista: ArtistaMB }) {
   const lido = useFaltasDoArtista(artista.id, artista)
   if (!lido || !pedeConvite(lido.faltas)) return null

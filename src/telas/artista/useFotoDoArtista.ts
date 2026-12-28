@@ -4,7 +4,7 @@ import { useFotosDaComunidade } from '../../conta/useCorrecoes'
 
 /**
  * A foto do artista: a da fonte ou, sem ela, a que a comunidade enviou
- * (decisão 0083).
+ * (decisão 0088).
  */
 export function useFotoDoArtista(mbid: string) {
   const { wikidata } = useFontesDaBusca()

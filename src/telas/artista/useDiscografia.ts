@@ -29,7 +29,7 @@ export function useDiscografia(mbid: string, ativa = true) {
           ).dado,
       }),
     select: (r) => ({
-      // A data que a comunidade confirmou, num disco da loja (decisão 0083).
+      // A data que a comunidade confirmou, num disco da loja (decisão 0088).
       discos: discosDaDiscografia(
         r.dado.daLoja
           ? comDatasDaComunidade(r.dado.grupos, (id) => doDisco(id).data)

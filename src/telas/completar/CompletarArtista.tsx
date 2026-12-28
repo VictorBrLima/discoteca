@@ -1,4 +1,4 @@
-// Completar um artista (docs/correcoes.md, decisão 0083): a lista do que falta
+// Completar um artista (docs/correcoes.md, decisão 0088): a lista do que falta
 // e, numa tela curta, cada parte, que vai sozinha para a fila dos adms.
 
 import { useQuery } from '@tanstack/react-query'

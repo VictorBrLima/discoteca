@@ -9,7 +9,7 @@ export type EstadoDaCorrecao = 'pendente' | 'aceita' | 'recusada' | 'desfeita'
 export type NovaCorrecao = Correcao & {
   /** O disco ou, num campo `artista_*`, o artista. */
   albumId: string
-  /** De quem são as informações, ao completar um artista (decisão 0083). */
+  /** De quem são as informações, ao completar um artista (decisão 0088). */
   artistaId?: string
   retrato: { titulo: string; artista: string }
   /**

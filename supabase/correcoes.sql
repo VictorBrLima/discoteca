@@ -48,7 +48,7 @@ create table if not exists public.correcoes (
   decidida_por uuid references auth.users (id) on delete set null,
   decidida_em timestamptz
 );
--- Completar o artista (decisão 0083). À parte, para quem já tinha a tabela.
+-- Completar o artista (decisão 0088). À parte, para quem já tinha a tabela.
 alter table public.correcoes
   -- De quem são as informações, para a fila as juntar.
   add column if not exists artista_id text check (

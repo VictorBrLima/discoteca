@@ -32,7 +32,7 @@ export function useFotosDosArtistas(ids: readonly string[]) {
     // Marcar mais um artista não apaga as fotos que já estão na tela.
     placeholderData: keepPreviousData,
   })
-  // A da comunidade só entra onde a fonte não tem nenhuma (decisão 0083).
+  // A da comunidade só entra onde a fonte não tem nenhuma (decisão 0088).
   const fotos =
     daComunidade.size > 0 ? new Map([...daComunidade, ...(data ?? [])]) : data
   return { fotos, carregando: isLoading }

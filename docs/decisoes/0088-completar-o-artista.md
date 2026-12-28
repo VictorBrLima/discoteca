@@ -1,4 +1,4 @@
-# 0083. Completar o artista dentro da Discoteca
+# 0088. Completar o artista dentro da Discoteca
 
 28 dez 2026 · aceita · completa a [0063](0063-correcoes-da-comunidade.md) e a [0080](0080-discos-da-apple-para-quem-esta-vazio.md)
 

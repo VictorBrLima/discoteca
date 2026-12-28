@@ -38,7 +38,7 @@ interface MapaDeCorrecoes {
   /** O servidor respondeu: dá para sugerir. */
   ligado: boolean
   doDisco(albumId: string): CorrecoesDoDisco
-  /** O que a comunidade completou de um artista (decisão 0083). */
+  /** O que a comunidade completou de um artista (decisão 0088). */
   doArtista(mbid: string): DadosDaComunidade
   fora: ReadonlyMap<string, ReadonlySet<string>>
 }

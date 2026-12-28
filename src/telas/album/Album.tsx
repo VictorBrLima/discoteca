@@ -78,7 +78,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
   })
   const lido = consulta.data?.dado
   const daFonte = lido ?? conhecido ?? undefined
-  // Num disco da loja, a data que a comunidade confirmou (decisão 0083).
+  // Num disco da loja, a data que a comunidade confirmou (decisão 0088).
   const { data } = useCorrecoesDoDisco(id)
   const album = daFonte && comDataDaComunidade(daFonte, data)
   const naoExiste =

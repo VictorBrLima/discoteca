@@ -171,7 +171,7 @@ export function LinhaDaCorrecao(props: Props) {
   )
 }
 
-/** O que uma pessoa enviou de um artista, cada informação à parte (0083). */
+/** O que uma pessoa enviou de um artista, cada informação à parte (0088). */
 export function InformacoesDoArtista<T extends MinhaCorrecao>({
   correcoes,
   quem,

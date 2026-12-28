@@ -167,7 +167,7 @@ select teste.igual('a dona continua', papel, 'dono') from public.eu_nas_correcoe
 select teste.entrar(2);
 select teste.igual('deixou de ser adm', papel, null) from public.eu_nas_correcoes('qa');
 
--- Completar o artista (decisão 0083).
+-- Completar o artista (decisão 0088).
 reset role;
 create function teste.completar(campo text, valor jsonb, foto text default null,
   prova text default 'https://exemplo.com/prova', disco text default null)

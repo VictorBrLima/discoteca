@@ -42,7 +42,7 @@ export function Biografia({ mbid, artista }: Props) {
       <EscolhendoODisco texto="Carregando a biografia…" className="py-10" />
     )
   else if (consulta.data === null && bio)
-    // Sem artigo, a que alguém escreveu aqui (decisão 0083).
+    // Sem artigo, a que alguém escreveu aqui (decisão 0088).
     conteudo = (
       <div className="max-w-[68ch]">
         {bio.texto.split('\n\n').map((paragrafo, i) => (

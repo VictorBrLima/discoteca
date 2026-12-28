@@ -27,7 +27,7 @@ export type Correcao =
   | { campo: 'trilha'; valor: { trilhaId: string; trilha: string } }
   | CorrecaoDoArtista
 
-/** O que se completa na página do artista (decisão 0083). */
+/** O que se completa na página do artista (decisão 0088). */
 export type CorrecaoDoArtista =
   | { campo: 'artista_foto'; valor: ValorDaFoto }
   | { campo: 'artista_bio'; valor: { texto: string } }
