@@ -130,6 +130,15 @@ export function criarRoteador(base = '/') {
                 }),
               },
               {
+                // O link de uma jornada própria, com o código em `ver` (0107).
+                path: 'jornada',
+                lazy: async () => ({
+                  Component: (await import('./telas/jornadas/JornadaDoLink'))
+                    .JornadaDoLink,
+                }),
+                handle: { larguraTotal: true } satisfies ManejoDaRota,
+              },
+              {
                 // O que é da pessoa e a Comunidade; o resto abre para todos.
                 Component: SoComConta,
                 children: [

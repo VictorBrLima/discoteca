@@ -2,6 +2,8 @@
 // linhas, corta com reticências e escolhe o tamanho; quem mede é o canvas. A
 // cor do fundo sai dos pontos da capa.
 
+import { emEndereco } from './texto'
+
 /** A largura de um texto, em pixels, na fonte em uso. */
 export type Medir = (texto: string) => number
 
@@ -112,6 +114,42 @@ export function textoNaAltura(
   }
 }
 
+export interface GradeDasCapas {
+  colunas: number
+  linhas: number
+  lado: number
+  /** Quantas cabem; menos que todas, a última vira "+12". */
+  capas: number
+}
+
+const MAXIMO_DE_COLUNAS = 8
+
+/** As capas numa grade, com o maior lado em que cabem todas. */
+export function gradeDasCapas(
+  quantas: number,
+  largura: number,
+  altura: number,
+  vao: number,
+): GradeDasCapas {
+  const ladoCom = (colunas: number) => (largura - (colunas - 1) * vao) / colunas
+  // Com poucas, capas maiores; de sete em diante, fileiras de quatro ou mais.
+  const minimo = quantas <= 4 ? 2 : quantas <= 6 ? 3 : 4
+  for (let colunas = minimo; colunas <= MAXIMO_DE_COLUNAS; colunas++) {
+    const lado = ladoCom(colunas)
+    const linhas = Math.ceil(quantas / colunas)
+    if (linhas * (lado + vao) - vao <= altura)
+      return { colunas, linhas, lado, capas: quantas }
+  }
+  const lado = ladoCom(MAXIMO_DE_COLUNAS)
+  const linhas = Math.max(1, Math.floor((altura + vao) / (lado + vao)))
+  return {
+    colunas: MAXIMO_DE_COLUNAS,
+    linhas,
+    lado,
+    capas: linhas * MAXIMO_DE_COLUNAS,
+  }
+}
+
 export type Cor = readonly [r: number, g: number, b: number]
 
 /** A luminância do WCAG, de 0 a 1. */
@@ -174,11 +212,5 @@ export function corDaCapa(pontos: ArrayLike<number>): Cor | null {
 
 /** "ok-computer.png": o nome do arquivo baixado. */
 export function nomeDoArquivo(titulo: string): string {
-  const nome = titulo
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-  return `${nome || 'disco'}.png`
+  return `${emEndereco(titulo) || 'disco'}.png`
 }

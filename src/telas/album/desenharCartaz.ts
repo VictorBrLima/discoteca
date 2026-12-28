@@ -22,26 +22,26 @@ export const ALTURA = 1920
 export type Modelo = 'capa' | 'nota' | 'resenha'
 export type Fundo = 'cor' | 'degrade' | 'cobalto' | 'vinil'
 
-const MARGEM = 84
+export const MARGEM = 84
 const RODAPE = 156
-const UTIL = LARGURA - MARGEM * 2
+export const UTIL = LARGURA - MARGEM * 2
 /** Os Stories põem o nome da pessoa por cima do alto da imagem. */
 const TOPO = 176
 const LINHA_DO_TITULO = 0.92
 const LINHA_DA_RESENHA = 1.28
 
 // A imagem é uma só, qualquer que seja o tema: as cores fixas do DESIGN.md.
-const COBALTO = '#2f45b5'
-const MOSTARDA = '#e3b23c'
-const VINIL = '#16130f'
+export const COBALTO = '#2f45b5'
+export const MOSTARDA = '#e3b23c'
+export const VINIL = '#16130f'
 const SULCO = '#3a342b'
-const PAPEL = '#f2efe8'
+export const PAPEL = '#f2efe8'
 /** O fundo de uma capa em preto e branco. */
 const SEM_COR = '#4f473b'
 
-const cartaz = (tamanho: number) =>
+export const fonteDeCartaz = (tamanho: number) =>
   `800 ${tamanho}px "Big Shoulders Display", "Arial Narrow", sans-serif`
-const texto = (tamanho: number, peso = 400) =>
+export const fonteDeTexto = (tamanho: number, peso = 400) =>
   `${peso} ${tamanho}px "Schibsted Grotesk", system-ui, sans-serif`
 
 export interface DadosDoCartaz {
@@ -111,9 +111,15 @@ export function fundoEmCss(fundo: Fundo, cores: CoresDaCapa): string {
 async function carregarFontes(dados: DadosDoCartaz) {
   const { titulo, artista, resenha = '' } = dados
   await Promise.all([
-    document.fonts.load(cartaz(100), `${titulo.toUpperCase()}Discoteca0,5`),
-    document.fonts.load(texto(40, 600), `${titulo}${artista}${resenha}…`),
-    document.fonts.load(texto(40), '0 ·'),
+    document.fonts.load(
+      fonteDeCartaz(100),
+      `${titulo.toUpperCase()}Discoteca0,5`,
+    ),
+    document.fonts.load(
+      fonteDeTexto(40, 600),
+      `${titulo}${artista}${resenha}…`,
+    ),
+    document.fonts.load(fonteDeTexto(40), '0 ·'),
   ]).catch(() => undefined)
 }
 
@@ -131,7 +137,7 @@ function desenharFundo(
   c.fillRect(0, 0, LARGURA, ALTURA)
 }
 
-function desenharCapa(
+export function desenharCapa(
   c: CanvasRenderingContext2D,
   capa: HTMLImageElement | null,
   titulo: string,
@@ -155,7 +161,7 @@ function desenharCapa(
   c.fillStyle = fundo
   c.fillRect(x, y, lado, lado)
   c.fillStyle = PAPEL
-  c.font = cartaz(lado * 0.34)
+  c.font = fonteDeCartaz(lado * 0.34)
   c.fillText(iniciais(titulo), x + lado * 0.09, y + lado * 0.9)
 }
 
@@ -214,7 +220,7 @@ function desenharEstrelas(
     c.restore()
   }
   c.fillStyle = PAPEL
-  c.font = cartaz(tamanho * 1.05)
+  c.font = fonteDeCartaz(tamanho * 1.05)
   c.fillText(textoDaNota(nota), MARGEM + passo * 5 + 18, y + tamanho * 0.87)
 }
 
@@ -225,7 +231,7 @@ function desenharRodape(c: CanvasRenderingContext2D, site: string) {
   c.fillRect(0, topo, LARGURA, RODAPE)
   c.fillStyle = SULCO
   c.fillRect(0, topo, LARGURA, 2)
-  c.font = cartaz(60)
+  c.font = fonteDeCartaz(60)
   c.fillStyle = PAPEL
   c.fillText('DISCO', MARGEM, base)
   let x = MARGEM + c.measureText('DISCO').width + 15
@@ -236,7 +242,7 @@ function desenharRodape(c: CanvasRenderingContext2D, site: string) {
   x += 15
   c.fillStyle = PAPEL
   c.fillText('TECA', x, base)
-  c.font = texto(32)
+  c.font = fonteDeTexto(32)
   c.fillStyle = '#a89f90'
   c.textAlign = 'right'
   c.fillText(site, LARGURA - MARGEM, base - 5)
@@ -264,10 +270,10 @@ export async function pintarCartaz(
   /** O artista e o ano numa linha; o nome longo cede o lugar ao ano. */
   const creditos = (x: number, y: number, largura: number, corpo: number) => {
     const doAno = ano === null ? '' : ` · ${ano}`
-    const forte = texto(corpo, 600)
+    const forte = fonteDeTexto(corpo, 600)
     const [nome = ''] = quebrarEmLinhas(
       artista,
-      largura - medirCom(texto(corpo))(doAno),
+      largura - medirCom(fonteDeTexto(corpo))(doAno),
       medirCom(forte),
       1,
     )
@@ -275,7 +281,7 @@ export async function pintarCartaz(
     c.font = forte
     c.fillText(nome, x, y)
     const fim = x + c.measureText(nome).width
-    c.font = texto(corpo)
+    c.font = fonteDeTexto(corpo)
     c.fillText(doAno, fim, y)
   }
   /** O título em cartaz e os créditos; devolve onde acabam. */
@@ -284,11 +290,11 @@ export async function pintarCartaz(
       titulo.toUpperCase(),
       [174, 150, 128, 108, 90, 76],
       UTIL,
-      (t) => medirCom(cartaz(t)),
+      (t) => medirCom(fonteDeCartaz(t)),
       3,
     )
     c.fillStyle = PAPEL
-    c.font = cartaz(tamanho)
+    c.font = fonteDeCartaz(tamanho)
     let y = topo
     for (const linha of linhas) {
       y += tamanho * LINHA_DO_TITULO
@@ -313,7 +319,7 @@ export async function pintarCartaz(
     const x = MARGEM + lado + 40
     const largura = LARGURA - MARGEM - x
     desenharCapa(c, capa, titulo, MARGEM, TOPO, lado)
-    const fonte = texto(50, 600)
+    const fonte = fonteDeTexto(50, 600)
     const linhas = quebrarEmLinhas(titulo, largura, medirCom(fonte), 2)
     let y = TOPO + (lado - linhas.length * 60 - 62) / 2 - 12
     c.fillStyle = PAPEL
@@ -329,10 +335,10 @@ export async function pintarCartaz(
       UTIL,
       ALTURA - RODAPE - 72 - daNota - topo,
       LINHA_DA_RESENHA,
-      (t) => medirCom(texto(t, 600)),
+      (t) => medirCom(fonteDeTexto(t, 600)),
     )
     c.fillStyle = PAPEL
-    c.font = texto(resenha.tamanho, 600)
+    c.font = fonteDeTexto(resenha.tamanho, 600)
     const passo = resenha.tamanho * LINHA_DA_RESENHA
     resenha.linhas.forEach((linha, i) =>
       c.fillText(linha, MARGEM, topo + resenha.tamanho * 0.95 + i * passo),

@@ -47,6 +47,7 @@ describe('páginas com prévia (decisão 0061)', () => {
       'explorar.html',
       'buscar.html',
       'novidades.html',
+      'jornada.html',
       'trilhas/index.html',
       'trilhas/indie.html',
       'genero/progressive-rock.html',
@@ -56,6 +57,11 @@ describe('páginas com prévia (decisão 0061)', () => {
       'artista/a1.html',
       'artista/a2.html',
     ])
+  })
+
+  it('a dos links de jornada fica fora do Google (decisão 0107)', () => {
+    expect(marcasDaPrevia(pagina('jornada'), PRD)).toContain('noindex')
+    expect(marcasDaPrevia(pagina('explorar'), PRD)).not.toContain('noindex')
   })
 
   it('o gênero sai com o nome em português', () => {

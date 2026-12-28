@@ -11,6 +11,7 @@ import { guardarDestino, recolherDestino } from './destino'
 import { criarComunidade } from './supabaseComunidade'
 import { criarConversa } from './supabaseConversa'
 import { criarCorrecoes } from './supabaseCorrecoes'
+import { criarJornadas } from './supabaseJornadas'
 import { ErroDaConta, type ServicoDeConta, type Usuario } from './tipos'
 
 /** O endereço e a chave pública do projeto; sem eles, o app fica sem conta. */
@@ -223,6 +224,7 @@ export function criarServicoDeConta(
     comunidade: criarComunidade(supabase, ambiente.nome),
     conversa: criarConversa(supabase, ambiente.nome),
     correcoes: criarCorrecoes(supabase, ambiente.nome),
+    jornadas: criarJornadas(supabase, ambiente.nome),
 
     servidor: {
       async enviar(mudancas: Mudanca[]) {

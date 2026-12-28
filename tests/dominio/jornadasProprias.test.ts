@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import type { DiscoDaJornadaPropria } from '../../src/dados/banco'
 import {
   alternarDisco,
+  codigoDoLink,
   conferirJornada,
   levarAoLugar,
   porLancamento,
   progressoDaJornadaPropria,
   resumoDosDiscos,
+  rotaDoLink,
   textoDaOrdem,
 } from '../../src/dominio/jornadasProprias'
 import { discosDaDiscografia } from '../../src/dominio/discografia'
@@ -188,5 +190,24 @@ describe('conferir a jornada antes de guardar', () => {
         discos: [RAIO_X, { ...NO, motivo: 'a'.repeat(281) }],
       }),
     ).toMatchObject({ onde: 'ordem' })
+  })
+})
+
+describe('o link da jornada (decisão 0107)', () => {
+  const codigo = '0123456789abcdef0123456789abcdef'
+
+  it('leva o nome para se ler e o código para valer', () => {
+    const rota = rotaDoLink('Rap nacional: o começo!', codigo)
+    expect(rota).toBe(`/jornada?ver=rap-nacional-o-comeco-${codigo}`)
+    expect(
+      codigoDoLink(new URLSearchParams(rota.split('?')[1]).get('ver')),
+    ).toBe(codigo)
+    expect(rotaDoLink('日本', codigo)).toBe(`/jornada?ver=${codigo}`)
+  })
+
+  it('cortado ou sem código, não é um link', () => {
+    expect(codigoDoLink(null)).toBeNull()
+    expect(codigoDoLink(codigo.slice(1))).toBeNull()
+    expect(codigoDoLink(`rap${codigo}`)).toBeNull()
   })
 })

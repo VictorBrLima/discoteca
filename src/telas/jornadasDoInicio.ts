@@ -4,6 +4,7 @@
 import type { JornadaLida } from '../dados/consultasDaJornada'
 import type { JornadaPropriaLida } from '../dados/consultasDasJornadasProprias'
 import type { EstadoNaJornada } from '../dominio/jornada'
+import { creditoDaJornada } from '../dominio/jornadasProprias'
 import { lancamentoDe } from '../dominio/registro'
 import { enderecoDaAba } from './artista/abas'
 import { nomeDoModo, textoDoProgresso } from './artista/textosDaJornada'
@@ -16,6 +17,8 @@ export interface JornadaEmAndamento {
   posicao: number
   total: number
   criadaPorVoce: boolean
+  /** De quem é a que começou por um link (decisão 0107). */
+  autor?: string
 }
 
 export interface JornadaCompleta {
@@ -71,7 +74,8 @@ export function jornadasDoInicio(
         },
         posicao,
         total,
-        criadaPorVoce: true,
+        criadaPorVoce: !jornada.de,
+        autor: jornada.de?.autor,
         mexidaEm,
       })
     else
@@ -79,7 +83,7 @@ export function jornadasDoInicio(
         para,
         nome,
         estados,
-        detalhe: `Criada por você · ${ouvidos} de ${total} ouvidos`,
+        detalhe: `${creditoDaJornada(jornada)} · ${ouvidos} de ${total} ouvidos`,
         mexidaEm,
       })
   }
