@@ -227,7 +227,7 @@ function TituloDaJornada({
       ref={titulo}
       id="jornada-titulo"
       tabIndex={-1}
-      className="tipo-headline break-words outline-none"
+      className="cartaz-em-duas-linhas tipo-headline break-words outline-none"
     >
       {children}
     </h2>

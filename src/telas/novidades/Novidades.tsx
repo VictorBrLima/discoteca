@@ -585,7 +585,7 @@ function QuemVoceSegue({
             >
               <Link
                 to={`/artista/${s.artistaId}`}
-                className="min-w-0 font-semibold break-words hover:text-destaque"
+                className="line-clamp-2 min-w-0 font-semibold break-words hover:text-destaque"
               >
                 {s.nome}
               </Link>

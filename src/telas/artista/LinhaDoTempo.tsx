@@ -150,7 +150,7 @@ function Parada({
             className={`mb-1 w-full transition-opacity ${ouvido || atual ? '' : 'opacity-50 group-hover:opacity-100 group-focus-visible:opacity-100'}`}
           />
         </span>
-        <span className="line-clamp-3 text-[15px] leading-tight font-semibold break-words">
+        <span className="line-clamp-2 text-[15px] leading-tight font-semibold break-words">
           {disco.titulo}
         </span>{' '}
         {embaixo && (

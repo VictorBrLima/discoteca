@@ -122,10 +122,10 @@ function Item({
             />
           </span>
         )}
-        <span className="block leading-snug font-semibold break-words group-hover:underline">
+        <span className="line-clamp-2 leading-snug font-semibold break-words group-hover:underline">
           {nome}
         </span>{' '}
-        <span className="mt-0.5 block text-sm break-words text-tinta-suave">
+        <span className="mt-0.5 line-clamp-2 text-sm break-words text-tinta-suave">
           {detalhe}
         </span>
       </Link>
