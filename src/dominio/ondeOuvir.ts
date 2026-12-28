@@ -117,7 +117,7 @@ export interface LugarParaOuvir {
   outraEdicao?: EdicaoDoAlbum
 }
 
-/** Os que têm botão no cabeçalho; os outros ficam em "Mais" (decisão 0083). */
+/** Os que têm botão no cabeçalho; os outros ficam em "Mais" (decisão 0086). */
 const PRINCIPAIS = new Set([
   'Spotify',
   'Apple Music',

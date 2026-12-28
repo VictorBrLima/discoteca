@@ -7,7 +7,7 @@ import { useEdicaoDoAlbum } from './useEdicaoDoAlbum'
 const NENHUM: LugarParaOuvir[] = []
 
 /**
- * Todos os streamings com o link direto do disco na tela (decisão 0083), com
+ * Todos os streamings com o link direto do disco na tela (decisão 0086), com
  * o Spotify primeiro. Sem o link da Apple no MusicBrainz, procura o disco na
  * loja dela pelo código de barras. Só na página do Álbum: a loja aceita cerca
  * de 20 pedidos por minuto.

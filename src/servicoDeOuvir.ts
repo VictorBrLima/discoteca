@@ -1,4 +1,4 @@
-// O último streaming que a pessoa usou (decisão 0083): o botão de escutar vai
+// O último streaming que a pessoa usou (decisão 0086): o botão de escutar vai
 // direto a ele. É deste aparelho, como o tema (src/tema.ts), porque cada um tem
 // os apps que tem: não entra no backup nem na sincronização.
 

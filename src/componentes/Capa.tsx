@@ -19,7 +19,7 @@ interface Props {
   /** A imagem de 500px, para a capa que passa de 125px na tela. */
   grande?: boolean
   /**
-   * No celular, de ponta a ponta (decisão 0083): cortada em cima e embaixo, e
+   * No celular, de ponta a ponta (decisão 0086): cortada em cima e embaixo, e
    * com a imagem de 1200px por cima, que uma tela densa precisa.
    */
   larga?: boolean

@@ -1,4 +1,4 @@
-# 0083. Escutar em qualquer streaming e a capa de ponta a ponta
+# 0086. Escutar em qualquer streaming e a capa de ponta a ponta
 
 28 dez 2026 · aceita · muda em parte a [0024](0024-pagina-do-album.md), a [0052](0052-artista-album-e-jornada-sem-repeticao.md), a [0064](0064-pagina-do-album-completa.md) e o princípio do link do Spotify
 

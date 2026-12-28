@@ -2624,7 +2624,7 @@ describe('Correções no Álbum (decisão 0063)', () => {
   })
 })
 
-describe('Escutar em qualquer streaming (decisão 0083)', () => {
+describe('Escutar em qualquer streaming (decisão 0086)', () => {
   const escutar = () =>
     screen.findByRole('button', { name: 'Escutar OK Computer' })
   const lista = () => screen.findByRole('dialog', { name: /^Escutar OK/ })

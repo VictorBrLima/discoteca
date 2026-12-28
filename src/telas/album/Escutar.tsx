@@ -1,4 +1,4 @@
-// Escutar (decisão 0083): o disco em todos os streamings onde ele está, sempre
+// Escutar (decisão 0086): o disco em todos os streamings onde ele está, sempre
 // por link direto. No computador, os botões ficam à vista, com o Spotify numa
 // linha só dele. No celular, um botão só: na primeira vez, abre a lista;
 // depois, vai direto ao último serviço usado, e a seta mostra os outros.

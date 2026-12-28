@@ -162,7 +162,7 @@ export function criarApple(cliente: Cliente, cache: Cache) {
 
     /**
      * O disco com um destes códigos de barras; null se a loja não o tem
-     * (decisão 0083). O título confere o código, que às vezes vem trocado.
+     * (decisão 0086). O título confere o código, que às vezes vem trocado.
      */
     async porCodigo(
       codigos: readonly string[],

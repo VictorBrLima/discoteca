@@ -124,7 +124,7 @@ describe('ondeOuvir (decisão 0064)', () => {
   })
 })
 
-describe('Escutar (decisão 0083)', () => {
+describe('Escutar (decisão 0086)', () => {
   const comCodigo = (
     id: string,
     date: string,

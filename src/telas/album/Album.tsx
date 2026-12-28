@@ -264,7 +264,7 @@ function CabecalhoDoAlbum({
     pronto,
   )
   // No celular, a capa vai de ponta a ponta, com os botões por cima dela
-  // (decisão 0083). A da Apple não se corta nem se cobre: fica inteira.
+  // (decisão 0086). A da Apple não se corta nem se cobre: fica inteira.
   const larga = !ehDaLoja(id)
   // No celular, a edição e o link ficam atrás do "···" (decisão 0052). Já
   // vêm abertos quando importam: outra edição na tela, ou nenhum link.
@@ -481,7 +481,7 @@ function MarcasDoAlbum({
   )
 }
 
-/** O seletor, Escutar ao lado e o link colado (decisões 0024 e 0083). */
+/** O seletor, Escutar ao lado e o link colado (decisões 0024 e 0086). */
 function EdicaoEOuvir({
   disco,
   retrato,

@@ -69,7 +69,7 @@ export function useEdicaoDoAlbum(
       escolha,
       /** Os outros streamings (decisão 0064). */
       outrosLugares: exibida ? ondeOuvir(naTela(exibida)) : [],
-      /** Para achar o disco na loja da Apple (decisão 0083). */
+      /** Para achar o disco na loja da Apple (decisão 0086). */
       codigos: exibida ? codigosDeBarras(naTela(exibida)) : [],
       /**
        * As opções em que o botão não teria o que abrir. Se são todas, a lista
