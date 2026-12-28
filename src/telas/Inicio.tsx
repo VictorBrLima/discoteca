@@ -5,6 +5,7 @@ import { useCelular } from '../componentes/useCelular'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useVisitante } from '../conta/useVisitante'
+import { useAmbiente } from '../contextoAmbiente'
 import { useBanco } from '../dados/contextoBanco'
 import { useLembreteDeBackup } from '../dados/useLembreteDeBackup'
 import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
@@ -13,6 +14,8 @@ import { useJornadasProprias } from '../dados/consultasDasJornadasProprias'
 import { useSeguidos } from '../dados/consultasDosSeguidos'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
+import { comoApp } from './abertura/estado'
+import { InicioDoApp } from './abertura/InicioDoApp'
 import { PARA_COMECAR_O_DIARIO } from './apresentacao/irPara'
 import { Apresentacao } from './apresentacao/porDemanda'
 import { ARTISTAS_PARA_COMECAR } from './artistasParaComecar'
@@ -62,6 +65,7 @@ export function Inicio() {
   const banco = useBanco()
   const visitante = useVisitante()
   const celular = useCelular()
+  const ambiente = useAmbiente()
   const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
   const focoNoProvisorio = useRef(false)
   // Tudo junto: nada pode entrar depois e empurrar a tela.
@@ -99,7 +103,10 @@ export function Inicio() {
     </h1>
   )
 
-  // Sem conta, a página que conta o que é a Discoteca (decisão 0069).
+  // Sem conta, a página que conta o que é a Discoteca (decisão 0069); no app
+  // instalado, que já a contou na abertura, um Início curto (decisão 0105).
+  if (visitante && celular && comoApp(ambiente))
+    return <InicioDoApp visitante={visitante} />
   if (visitante)
     return (
       <Suspense fallback={provisorio}>

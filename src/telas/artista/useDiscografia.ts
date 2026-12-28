@@ -1,4 +1,9 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryFunctionContext,
+} from '@tanstack/react-query'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
 import { comDatasDaComunidade } from '../../dominio/completarArtista'
@@ -10,25 +15,36 @@ import { discosDaDiscografia } from '../../dominio/discografia'
  * pode passar dos discos lidos (LIMITE_DA_DISCOGRAFIA).
  */
 export function useDiscografia(mbid: string, ativa = true) {
+  const consulta = useConsultaDaDiscografia()
+  return useQuery({ ...consulta(mbid), enabled: ativa })
+}
+
+/** As discografias de vários artistas, na ordem dos MBIDs. */
+export function useDiscografias(mbids: readonly string[]) {
+  const consulta = useConsultaDaDiscografia()
+  return useQueries({ queries: mbids.map(consulta) })
+}
+
+function useConsultaDaDiscografia() {
   const { musicbrainz } = useFontesDaBusca()
   const consultas = useQueryClient()
   const { doDisco } = useMapaDeCorrecoes()
-  return useQuery({
+  const ler = (mbid: string, signal: AbortSignal) =>
+    musicbrainz.discografia(mbid, {
+      signal,
+      // O mesmo pedido da página do artista, que pode já ter saído.
+      artista: async () =>
+        (
+          await consultas.ensureQueryData({
+            queryKey: ['artista', mbid],
+            queryFn: ({ signal }) => musicbrainz.artista(mbid, { signal }),
+          })
+        ).dado,
+    })
+  return (mbid: string) => ({
     queryKey: ['discografia', mbid],
-    enabled: ativa,
-    queryFn: ({ signal }) =>
-      musicbrainz.discografia(mbid, {
-        signal,
-        // O mesmo pedido da página do artista, que pode já ter saído.
-        artista: async () =>
-          (
-            await consultas.ensureQueryData({
-              queryKey: ['artista', mbid],
-              queryFn: ({ signal }) => musicbrainz.artista(mbid, { signal }),
-            })
-          ).dado,
-      }),
-    select: (r) => ({
+    queryFn: ({ signal }: QueryFunctionContext) => ler(mbid, signal),
+    select: (r: Awaited<ReturnType<typeof ler>>) => ({
       // A data que a comunidade confirmou, num disco da loja (decisão 0088).
       discos: discosDaDiscografia(
         r.dado.daLoja

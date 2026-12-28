@@ -1,5 +1,7 @@
 import { memo, useRef, type ReactNode } from 'react'
 import { PeDoTrecho } from './partes'
+import { alturaDoSelo } from './alturaDoSelo'
+import { PartesDaMarca } from './PartesDaMarca'
 import { entre, misturar, suave, useTrechoPreso } from './rolagem'
 
 /** Cada palavra acende sozinha com a rolagem. */
@@ -79,32 +81,7 @@ export const Frase = memo(function Frase({
                   aria-label="Discoteca"
                   className="marca"
                 >
-                  <svg
-                    viewBox="0 0 100 52"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    aria-hidden="true"
-                  >
-                    <path
-                      pathLength="1"
-                      d="M3 50A47 47 0 0 1 97 50A47 47 0 0 1 3 50"
-                      strokeWidth="4"
-                    />
-                    <path
-                      pathLength="1"
-                      d="M17 50A33 33 0 0 1 83 50A33 33 0 0 1 17 50"
-                      strokeWidth="2.8"
-                    />
-                    <path
-                      pathLength="1"
-                      d="M30 50A20 20 0 0 1 70 50A20 20 0 0 1 30 50"
-                      strokeWidth="2.8"
-                    />
-                  </svg>
-                  <span>Disco</span>
-                  <i />
-                  <span>Teca</span>
+                  <PartesDaMarca />
                 </span>
               </span>
             </p>
@@ -114,15 +91,6 @@ export const Frase = memo(function Frase({
     </div>
   )
 })
-
-/** A altura do selo, de 1 (no centro do disco) a 0: cai e pinga duas vezes. */
-function alturaDoSelo(t: number): number {
-  const pingo = (inicio: number, fim: number, altura: number) =>
-    altura * (1 - ((2 * (t - inicio)) / (fim - inicio) - 1) ** 2)
-  if (t < 0.46) return 1 - (t / 0.46) ** 2
-  if (t < 0.78) return pingo(0.46, 0.78, 0.3)
-  return pingo(0.78, 1, 0.1)
-}
 
 /**
  * Uma coisa de cada vez: o disco vem rolando, para no lugar, se fecha em
