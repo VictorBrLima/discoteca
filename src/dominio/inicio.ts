@@ -86,6 +86,18 @@ export function recomendar(
   return recomendacoes
 }
 
+/** O de mais escutas; no empate ou sem escutas, o primeiro da lista. */
+export function maisOuvido<T extends { id: string }>(
+  discos: readonly T[],
+  escutas: ReadonlyMap<string, number>,
+): T | undefined {
+  const de = (disco: T) => escutas.get(disco.id) ?? 0
+  return discos.reduce<T | undefined>(
+    (melhor, disco) => (melhor && de(melhor) >= de(disco) ? melhor : disco),
+    undefined,
+  )
+}
+
 /** Quantos artistas entram na busca de lançamentos: a consulta tem limite. */
 export const ARTISTAS_DOS_LANCAMENTOS = 25
 

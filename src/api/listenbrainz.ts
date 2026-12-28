@@ -3,8 +3,6 @@
 // traz tudo o que o artista gravou (mais de 1 MB); só o resumo vai para o
 // cache.
 
-import { anoDe } from '../dominio/datas'
-import { comDataCerta } from '../dominio/datasCorrigidas'
 import { normalizar } from '../dominio/texto'
 import type { Cliente, Pedido, Resultado } from './cliente'
 
@@ -26,23 +24,11 @@ interface GravacaoLB {
   release_name?: string | null
 }
 
-interface AlbumLB {
-  release_group_mbid: string
-  release_group: { name: string; date?: string | null }
-}
-
 export interface FaixaPopular {
   /** A gravação no MusicBrainz. */
   id: string
   titulo: string
   disco: string | null
-}
-
-export interface AlbumPopular {
-  /** O release group no MusicBrainz. */
-  id: string
-  titulo: string
-  ano: number | null
 }
 
 type Opcoes = Pick<Pedido, 'prioridade' | 'signal'>
@@ -93,21 +79,6 @@ function resumirFaixas(resposta: unknown): FaixaPopular[] {
     })
   }
   return [...porTitulo.values()]
-}
-
-function resumirAlbum(resposta: unknown): AlbumPopular | null {
-  const [primeiro] = resposta as AlbumLB[]
-  if (!primeiro) return null
-  return {
-    id: primeiro.release_group_mbid,
-    titulo: primeiro.release_group.name,
-    ano: anoDe(
-      comDataCerta({
-        id: primeiro.release_group_mbid,
-        'first-release-date': primeiro.release_group.date,
-      })['first-release-date'],
-    ),
-  }
 }
 
 export function criarListenBrainz(cliente: Cliente) {
@@ -240,18 +211,33 @@ export function criarListenBrainz(cliente: Cliente) {
       })
     },
 
-    /** null quando o ListenBrainz não tem álbum do artista. */
-    albumMaisOuvido(
-      artista: string,
+    /**
+     * As escutas de cada álbum, num pedido só. O endereço que dava os álbuns
+     * mais ouvidos de um artista passou a exigir chave (decisão 0076).
+     */
+    async escutasDosAlbuns(
+      albuns: readonly string[],
       opcoes: Opcoes = {},
-    ): Promise<Resultado<AlbumPopular | null>> {
-      return cliente.obter({
+    ): Promise<Resultado<Map<string, number>>> {
+      const r = await cliente.obter<Array<[string, number]>>({
         ...opcoes,
         fonte: 'ListenBrainz',
         tipo: 'listenbrainz',
-        url: `${BASE}/top-release-groups-for-artist/${artista}`,
-        resumir: resumirAlbum,
+        url: `${BASE}/release-group`,
+        corpo: { release_group_mbids: albuns },
+        resumir: (resposta) =>
+          (
+            resposta as Array<{
+              release_group_mbid: string
+              total_listen_count: number | null
+            }>
+          ).flatMap((a) =>
+            a.total_listen_count
+              ? [[a.release_group_mbid, a.total_listen_count]]
+              : [],
+          ),
       })
+      return { ...r, dado: new Map(r.dado) }
     },
   }
 }

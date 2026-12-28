@@ -1,9 +1,7 @@
-import { useState } from 'react'
 import { Capa } from '../Capa'
-import { Iniciais } from '../Iniciais'
+import { FotoDoArtista } from '../FotoDoArtista'
 import {
   descricaoDoResultado,
-  enderecoDaFoto,
   nomeAcessivel,
   type ResultadoDaBusca,
 } from './resultados'
@@ -35,7 +33,12 @@ export function LinhaDeResultado({ resultado, id, ativa, aoEscolher }: Props) {
       }`}
     >
       {resultado.aba === 'artistas' ? (
-        <FotoDoArtista nome={resultado.nome} foto={resultado.foto} />
+        <FotoDoArtista
+          nome={resultado.nome}
+          foto={resultado.foto}
+          rotulo={`Foto de ${resultado.nome}`}
+          className="size-11"
+        />
       ) : (
         <CapaDoAlbum
           nome={resultado.nome}
@@ -60,23 +63,6 @@ export function LinhaDeResultado({ resultado, id, ativa, aoEscolher }: Props) {
         )}
       </span>
     </li>
-  )
-}
-
-function FotoDoArtista({ nome, foto }: { nome: string; foto?: string }) {
-  const [falhou, setFalhou] = useState(false)
-  if (!foto || falhou)
-    return <Iniciais texto={nome} rotulo={nome} redondo className="size-11" />
-  return (
-    <img
-      src={enderecoDaFoto(foto)}
-      alt={`Foto de ${nome}`}
-      width={44}
-      height={44}
-      loading="lazy"
-      onError={() => setFalhou(true)}
-      className="size-11 flex-none rounded-full bg-superficie-elevada object-cover"
-    />
   )
 }
 

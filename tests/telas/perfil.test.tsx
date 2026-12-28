@@ -102,6 +102,37 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
     ).toBeInTheDocument()
   })
 
+  it('o artista favorito aparece com a foto, no endereço do Commons', async () => {
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json({
+          results: {
+            bindings: [
+              {
+                mbid: { value: RH },
+                foto: {
+                  value:
+                    'http://commons.wikimedia.org/wiki/Special:FilePath/Radiohead%202016.jpg',
+                },
+              },
+            ],
+          },
+        }),
+      ),
+    )
+    await tresDiscos()
+    abrir()
+    const artistas = await screen.findByRole('region', {
+      name: 'Artistas favoritos',
+    })
+    await waitFor(() =>
+      expect(artistas.querySelector('img')).toHaveAttribute(
+        'src',
+        'https://commons.wikimedia.org/wiki/Special:FilePath/Radiohead%202016.jpg?width=112',
+      ),
+    )
+  })
+
   it('mostra os números, o artista favorito e os gêneros', async () => {
     await tresDiscos()
     abrir()

@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -40,7 +46,8 @@ let banco: BancoDoUsuario
 let registro: Registro
 
 beforeEach(() => {
-  cache = new Cache('teste-inicio')
+  // Um por teste: a resposta que chega depois do fim não vaza para o seguinte.
+  cache = new Cache(`teste-inicio-${crypto.randomUUID()}`)
   banco = new BancoDoUsuario(`teste-inicio-usuario-${crypto.randomUUID()}`)
   registro = criarRegistro(banco, { persistir: undefined })
   servidor.use(
@@ -71,9 +78,8 @@ beforeEach(() => {
     http.get('https://labs.api.listenbrainz.org/similar-artists/json', () =>
       HttpResponse.json(parecidosRadiohead),
     ),
-    http.get(
-      'https://api.listenbrainz.org/1/popularity/top-release-groups-for-artist/:id',
-      () => HttpResponse.json([]),
+    http.post('https://api.listenbrainz.org/1/popularity/release-group', () =>
+      HttpResponse.json([]),
     ),
   )
 })
@@ -81,6 +87,36 @@ afterEach(async () => {
   await cache.apagarTudo()
   await banco.delete()
 })
+
+/** As fotos por artista e os discos ([artista, disco, título]) do Wikidata. */
+function responderWikidata({
+  fotos = {},
+  discos = [],
+}: {
+  fotos?: Record<string, string>
+  discos?: [string, string, string][]
+}) {
+  servidor.use(
+    http.get('https://query.wikidata.org/sparql', ({ request }) => {
+      const consulta = new URL(request.url).searchParams.get('query') ?? ''
+      const bindings = consulta.includes('wd:Q482994')
+        ? discos.map(([artista, disco, titulo]) => ({
+            artista: { value: artista },
+            disco: { value: disco },
+            titulo: { value: titulo },
+          }))
+        : Object.entries(fotos)
+            .filter(([id]) => consulta.includes(id))
+            .map(([id, arquivo]) => ({
+              mbid: { value: id },
+              foto: {
+                value: `http://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}`,
+              },
+            }))
+      return HttpResponse.json({ results: { bindings } })
+    }),
+  )
+}
 
 function abrir(hash = '/', conta?: ServicoDeConta) {
   irPara(hash)
@@ -382,6 +418,25 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
     expect(artistas[1]).toHaveAttribute('href', '/artista/id-Björk')
   })
 
+  it('Quero conhecer mostra a foto de cada artista; sem ela, as iniciais', async () => {
+    responderWikidata({ fotos: { 'id-Björk': 'Björk em 2015.jpg' } })
+    await registro.alternarArtistaQueroOuvir('id-Björk', 'Björk')
+    await registro.alternarArtistaQueroOuvir('id-Air', 'Air')
+    abrir()
+    const links = await fileira('Quero conhecer')
+    const imagem = (nome: string) =>
+      links.getByRole('link', { name: `${nome} Artista` }).querySelector('img')
+    await waitFor(() =>
+      expect(imagem('Björk')?.src).toContain(
+        encodeURIComponent('Björk em 2015.jpg'),
+      ),
+    )
+    expect(imagem('Air')).toBeNull()
+    // A foto que não carrega dá lugar às iniciais.
+    fireEvent.error(imagem('Björk')!)
+    expect(imagem('Björk')).toBeNull()
+  })
+
   it('só com artistas, a fileira dos discos não aparece', async () => {
     await registro.alternarArtistaQueroOuvir('id-Björk', 'Björk')
     abrir()
@@ -522,6 +577,38 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
       screen.getByRole('region', { name: 'Em alta na semana' }),
     )
     expect(await emAlta.findAllByRole('listitem')).toHaveLength(10)
+  })
+
+  it('recomendados: o disco mais ouvido de cada artista; sem disco, a foto dele', async () => {
+    const NIRVANA = '5b11f4ce-a62d-471e-81fc-a69a8278c7da'
+    const segundo = parecidosRadiohead.find((a) => a.artist_mbid !== NIRVANA)!
+    responderWikidata({
+      discos: [
+        [NIRVANA, 'bleach', 'Bleach'],
+        [NIRVANA, 'nevermind', 'Nevermind (álbum)'],
+      ],
+      fotos: { [segundo.artist_mbid]: 'Outro artista.jpg' },
+    })
+    servidor.use(
+      http.post('https://api.listenbrainz.org/1/popularity/release-group', () =>
+        HttpResponse.json([
+          { release_group_mbid: 'bleach', total_listen_count: 10 },
+          { release_group_mbid: 'nevermind', total_listen_count: 90 },
+        ]),
+      ),
+    )
+    await comResenha()
+    abrir()
+    const bloco = within(
+      await screen.findByRole('region', { name: 'Recomendados para você' }),
+    )
+    expect(
+      await bloco.findByRole('link', { name: 'Nevermind' }),
+    ).toHaveAttribute('href', '/album/nevermind')
+    const outro = bloco.getByRole('link', { name: segundo.name }).closest('li')!
+    await waitFor(() =>
+      expect(outro.querySelector('img')?.src).toContain('Outro%20artista.jpg'),
+    )
   })
 
   it('Registrar escuta só é amarelo sem jornada em andamento', async () => {

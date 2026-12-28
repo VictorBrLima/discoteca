@@ -1,16 +1,18 @@
-import { useQueries } from '@tanstack/react-query'
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
 import { Carrossel } from '../componentes/Carrossel'
-import { Iniciais } from '../componentes/Iniciais'
+import { FotoDoArtista } from '../componentes/FotoDoArtista'
+import { useFotosDosArtistas } from '../componentes/useFotosDosArtistas'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
 import type { Escuta } from '../dados/banco'
+import { discosRecomendados } from '../dados/discosRecomendados'
 import { artistasDeReferencia, recomendar } from '../dominio/inicio'
 
 /**
  * Discos de artistas parecidos com os que você ouviu e avaliou bem (F1-16,
  * decisão 0032): os parecidos vêm do ListenBrainz Labs, e o disco de cada um
- * é o mais ouvido no ListenBrainz. A versão completa fica para a Fase 6.
+ * é o mais ouvido (decisão 0076). Sem disco, fica a foto do artista.
  */
 export function Recomendados({
   escutas,
@@ -29,7 +31,7 @@ export function Recomendados({
   quantas?: number
   referenciasMax?: number
 }) {
-  const { listenbrainz } = useFontesDaBusca()
+  const { listenbrainz, wikidata } = useFontesDaBusca()
   const referencias = artistasDeReferencia(escutas, referenciasMax)
   const parecidos = useQueries({
     queries: referencias.map((r) => ({
@@ -50,14 +52,27 @@ export function Recomendados({
         quantas,
       )
     : []
-  const albuns = useQueries({
-    queries: recomendacoes.map((r) => ({
-      queryKey: ['album-mais-ouvido', r.artista.id],
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        listenbrainz.albumMaisOuvido(r.artista.id, { signal }),
-      staleTime: Infinity,
-    })),
+  const idsDosArtistas = recomendacoes.map((r) => r.artista.id)
+  const consultaDosDiscos = useQuery({
+    queryKey: ['discos-recomendados', idsDosArtistas],
+    queryFn: ({ signal }) =>
+      discosRecomendados(
+        idsDosArtistas,
+        { wikidata, listenbrainz },
+        { signal },
+      ),
+    enabled: idsDosArtistas.length > 0,
+    staleTime: Infinity,
+    // Marcar um dos recomendados troca só ele: os outros discos ficam.
+    placeholderData: keepPreviousData,
   })
+  const discos = consultaDosDiscos.data
+  const escolhendo =
+    consultaDosDiscos.isLoading || consultaDosDiscos.isPlaceholderData
+  // Quem não tem disco aparece com a foto.
+  const { fotos, carregando: buscandoFotos } = useFotosDosArtistas(
+    escolhendo ? [] : idsDosArtistas.filter((id) => !discos?.has(id)),
+  )
 
   if (referencias.length === 0) return null
   // Uma referência que falhou pode ser a que traria as recomendações.
@@ -88,8 +103,8 @@ export function Recomendados({
           anterior="Recomendações anteriores"
           proximo="Mais recomendações"
         >
-          {recomendacoes.map(({ artista, porque }, i) => {
-            const album = albuns[i]?.data?.dado
+          {recomendacoes.map(({ artista, porque }) => {
+            const album = discos?.get(artista.id)
             return (
               // Dois e meio à vista; um e meio abaixo de 36rem de coluna; quatro e
               // meio a partir de 64rem (as Novidades, na largura toda).
@@ -105,9 +120,12 @@ export function Recomendados({
                       className="w-full"
                     />
                   ) : (
-                    <Iniciais
-                      texto={artista.nome}
+                    <FotoDoArtista
+                      nome={artista.nome}
+                      foto={fotos?.get(artista.id)}
+                      largura={500}
                       redondo={false}
+                      carregando={escolhendo || buscandoFotos}
                       className="aspect-square w-full"
                     />
                   )}

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
 import { EsqueletoDeLinhas } from '../componentes/Esqueleto'
-import { Iniciais } from '../componentes/Iniciais'
+import { FotoDoArtista } from '../componentes/FotoDoArtista'
+import { useFotosDosArtistas } from '../componentes/useFotosDosArtistas'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
 import type { Escuta } from '../dados/banco'
 import { useSeguidos } from '../dados/consultasDosSeguidos'
@@ -164,6 +165,7 @@ function EmAlta() {
     staleTime: Infinity,
   })
   const dado = consulta.data?.dado
+  const { fotos } = useFotosDosArtistas(dado?.artistas.map((a) => a.id) ?? [])
   return (
     <Bloco titulo="Em alta na semana" nota="Os mais ouvidos no mundo.">
       {consulta.isError ? (
@@ -210,9 +212,9 @@ function EmAlta() {
                 para={`/artista/${artista.id}`}
                 titulo={artista.nome}
                 imagem={
-                  <Iniciais
-                    texto={artista.nome}
-                    redondo
+                  <FotoDoArtista
+                    nome={artista.nome}
+                    foto={fotos?.get(artista.id)}
                     className="size-11 flex-none text-sm"
                   />
                 }
