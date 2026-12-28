@@ -169,6 +169,30 @@ export function criarRoteador(base = '/') {
                     }),
                   },
                   {
+                    path: 'jornadas/nova',
+                    lazy: async () => ({
+                      Component: (
+                        await import('./telas/jornadas/EditarJornada')
+                      ).NovaJornada,
+                    }),
+                  },
+                  {
+                    path: 'jornadas/:id',
+                    lazy: async () => ({
+                      Component: (await import('./telas/jornadas/Jornada'))
+                        .JornadaPropria,
+                    }),
+                    handle: { larguraTotal: true } satisfies ManejoDaRota,
+                  },
+                  {
+                    path: 'jornadas/:id/editar',
+                    lazy: async () => ({
+                      Component: (
+                        await import('./telas/jornadas/EditarJornada')
+                      ).EditarJornada,
+                    }),
+                  },
+                  {
                     path: 'perfil',
                     lazy: async () => ({
                       Component: (await import('./telas/perfil/Perfil')).Perfil,
@@ -218,11 +242,22 @@ export function criarRoteador(base = '/') {
                     handle: { tela: () => 'correcoes' } satisfies ManejoDaRota,
                   },
                   {
-                    path: 'configuracoes',
+                    path: 'completar/:mbid/:parte?',
+                    lazy: async () => ({
+                      Component: (
+                        await import('./telas/completar/CompletarArtista')
+                      ).CompletarArtista,
+                    }),
+                  },
+                  {
+                    path: 'configuracoes/:aba?',
                     lazy: async () => ({
                       Component: (await import('./telas/Configuracoes'))
                         .Configuracoes,
                     }),
+                    handle: {
+                      tela: () => 'configuracoes',
+                    } satisfies ManejoDaRota,
                   },
                   {
                     path: 'importar',

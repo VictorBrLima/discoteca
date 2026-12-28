@@ -118,15 +118,15 @@ function abrirApp(
 
 describe('Configurações › Spotify', () => {
   it('sem o Client ID no build, o Spotify não aparece', async () => {
-    abrirApp('/configuracoes', false)
-    await screen.findByRole('heading', { name: 'App e avisos' })
+    abrirApp('/configuracoes/conexoes', false)
+    await screen.findByRole('heading', { name: 'Outros sites' })
     expect(
       screen.queryByRole('heading', { name: 'Spotify' }),
     ).not.toBeInTheDocument()
   })
 
   it('desconectado, oferece a conexão e explica o limite do modo pessoal', async () => {
-    abrirApp('/configuracoes')
+    abrirApp('/configuracoes/conexoes')
     expect(
       await screen.findByRole('button', { name: 'Conectar ao Spotify' }),
     ).toBeInTheDocument()
@@ -136,7 +136,7 @@ describe('Configurações › Spotify', () => {
   it('conectado, leva as favoritas às Curtidas e desconecta só aqui', async () => {
     conectar()
     await banco.favoritas.add({ ...faixa, id: 'f1', criadoEm: AGORA })
-    const usuario = abrirApp('/configuracoes')
+    const usuario = abrirApp('/configuracoes/conexoes')
     expect(await screen.findByText('Conectado como Ana.')).toBeInTheDocument()
 
     await usuario.click(
@@ -148,6 +148,12 @@ describe('Configurações › Spotify', () => {
       await screen.findByText('1 faixa foi para as Curtidas.'),
     ).toBeInTheDocument()
     expect(api.salvar).toHaveBeenCalledWith([URI])
+
+    // O resultado continua lá depois de passar por outra aba (decisão 0087).
+    await usuario.click(screen.getByRole('tab', { name: 'Backup' }))
+    expect(screen.getByText('1 faixa foi para as Curtidas.')).not.toBeVisible()
+    await usuario.click(screen.getByRole('tab', { name: 'Conexões' }))
+    expect(screen.getByText('1 faixa foi para as Curtidas.')).toBeVisible()
 
     await usuario.click(screen.getByRole('button', { name: 'Desconectar' }))
     expect(
@@ -170,7 +176,7 @@ describe('Configurações › Spotify', () => {
       listaId: 'l1',
       criadoEm: AGORA,
     })
-    const usuario = abrirApp('/configuracoes')
+    const usuario = abrirApp('/configuracoes/conexoes')
     // Desligada até o banco responder; antes disso, o toque não vale.
     const todas = await screen.findByRole('checkbox', {
       name: 'Levar todas as listas como playlists',
@@ -201,7 +207,7 @@ describe('Configurações › Trazer as Curtidas', () => {
         adicionadaEm: AGORA,
       },
     ])
-    const usuario = abrirApp('/configuracoes')
+    const usuario = abrirApp('/configuracoes/conexoes')
     await usuario.click(
       await screen.findByRole('button', { name: 'Trazer as Curtidas' }),
     )
@@ -234,7 +240,7 @@ describe('Configurações › Trazer as Curtidas, saindo da tela', () => {
     ])
     let responder = () => {}
     const espera = new Promise<void>((r) => (responder = r))
-    const usuario = abrirApp('/configuracoes', true, async () => {
+    const usuario = abrirApp('/configuracoes/conexoes', true, async () => {
       await espera
       return { dado: [], vencido: false }
     })
@@ -251,7 +257,7 @@ describe('Configurações › Trazer as Curtidas, saindo da tela', () => {
     await waitFor(() =>
       expect(screen.queryByText('1 de 2')).not.toBeInTheDocument(),
     )
-    irPara('/configuracoes')
+    irPara('/configuracoes/conexoes')
     expect(await screen.findByText('1 de 2')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Trazer as Curtidas' }),
@@ -328,7 +334,7 @@ describe('tokens de outra conta da Discoteca', () => {
         usuario: 'outra-conta',
       }),
     )
-    abrirApp('/configuracoes')
+    abrirApp('/configuracoes/conexoes')
     expect(
       await screen.findByRole('button', { name: 'Conectar ao Spotify' }),
     ).toBeInTheDocument()

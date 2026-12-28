@@ -18,11 +18,16 @@ export interface BioDoArtista {
  * português ou, sem ele, em inglês (história 62), em texto puro. null quando
  * não há artigo. Só roda quando a aba Biografia monta.
  */
-export function useBiografia(mbid: string, artista?: ArtistaMB) {
+export function useBiografia(
+  mbid: string,
+  artista?: ArtistaMB,
+  /** Falso lê só o que a aba já buscou. */
+  ativa = true,
+) {
   const { wikidata, wikipedia } = useFontesDaBusca()
   return useQuery({
     queryKey: ['biografia', mbid],
-    enabled: artista !== undefined,
+    enabled: ativa && artista !== undefined,
     queryFn: async ({ signal }): Promise<BioDoArtista | null> => {
       const qid = artista ? wikidataDoArtista(artista) : null
       if (!qid) return null

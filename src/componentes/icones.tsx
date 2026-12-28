@@ -288,6 +288,17 @@ export function IconeBaixar({ className }: { className?: string }) {
   )
 }
 
+/** Os seis pontos de onde se pega algo para arrastar. */
+export function IconePegar({ className }: { className?: string }) {
+  return (
+    <Icone className={className} preenchido>
+      {[6, 12, 18].map((y) => (
+        <path key={y} d={`M8.6 ${y}h.01M15.4 ${y}h.01`} strokeWidth="3.4" />
+      ))}
+    </Icone>
+  )
+}
+
 /** Compartilhar: a seta para cima, saindo da caixa. */
 export function IconeCompartilhar({ className }: { className?: string }) {
   return (
@@ -301,6 +312,15 @@ export function IconeReticencias({ className }: { className?: string }) {
   return (
     <Icone className={className}>
       <path strokeWidth="3" d="M5 12h.01M12 12h.01M19 12h.01" />
+    </Icone>
+  )
+}
+
+export function IconeCamera({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M3 8h4l1.6-2.5h6.8L17 8h4v11H3z" />
+      <circle cx="12" cy="13" r="3.6" />
     </Icone>
   )
 }

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { ErroApi, naoExisteNaFonte } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
@@ -22,6 +22,9 @@ import type { ArtistaConhecido } from '../../dados/conhecidos'
 import { useNomeDoArtista } from '../../dados/consultasDoNome'
 import { useRegistroDoArtista } from '../../dados/consultasDoRegistro'
 import { useSegue } from '../../dados/consultasDosSeguidos'
+import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
+import type { DadosDaComunidade } from '../../dominio/completarArtista'
+import { enderecoDaProva } from '../../dominio/correcoes'
 import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
 import { useBanco, useRegistro } from '../../dados/contextoBanco'
@@ -33,12 +36,14 @@ import { ABAS, abaDoEndereco, idDaAba, idDoPainel, type Aba } from './abas'
 import { AbasDoArtista } from './AbasDoArtista'
 import { Biografia } from './Biografia'
 import { Carreira } from './Carreira'
+import { ConviteParaCompletar } from './ConviteParaCompletar'
 import { Discografia } from './Discografia'
 import { Jornada } from './Jornada'
 import { NotasDoArtista } from './NotasDoArtista'
 import { resumoDosDiscos } from './resumoDosDiscos'
 import { SuaJornada } from './SuaJornada'
 import { useDiscografia } from './useDiscografia'
+import { useFotoDoArtista } from './useFotoDoArtista'
 import { useDiscosQueEntraram } from './useDiscosQueEntraram'
 import { VisaoGeral } from './VisaoGeral'
 
@@ -156,6 +161,7 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
                 (aviso || <Biografia mbid={mbid} artista={lido} />)}
             </div>
           ))}
+          {lido && <ConviteParaCompletar artista={lido} />}
           <CreditoDaFoto mbid={mbid} />
         </div>
       </SeloAVista>
@@ -186,20 +192,12 @@ function DiscosDaApple({ pagina, nome }: { pagina: string; nome?: string }) {
   )
 }
 
-function useFotoDoArtista(mbid: string) {
-  const { wikidata } = useFontesDaBusca()
-  return useQuery({
-    queryKey: ['foto-do-artista', mbid],
-    queryFn: ({ signal }) => wikidata.fotosDosArtistas([mbid], { signal }),
-    // Sem foto, o LP mostra as iniciais: a falha não vira aviso.
-    retry: false,
-  })
-}
-
 /** A licença das fotos pede o autor: o link leva à página que o diz. */
 function CreditoDaFoto({ mbid }: { mbid: string }) {
-  const arquivo = useFotoDoArtista(mbid).data?.dado.get(mbid)
-  if (!arquivo) return null
+  const { daFonte: arquivo, foto } = useFotoDoArtista(mbid)
+  const { doArtista } = useMapaDeCorrecoes()
+  if (!foto) return null
+  if (!arquivo) return <CreditoDaComunidade foto={doArtista(mbid).foto} />
   return (
     <p className="mt-12 text-sm text-tinta-suave">
       Foto do artista:{' '}
@@ -211,6 +209,38 @@ function CreditoDaFoto({ mbid }: { mbid: string }) {
       >
         autor e licença no Wikimedia Commons
       </a>
+    </p>
+  )
+}
+
+/** A foto que alguém enviou: de quem ela é e com que licença. */
+function CreditoDaComunidade({ foto }: { foto: DadosDaComunidade['foto'] }) {
+  if (!foto) return null
+  const licenca = foto.url && enderecoDaProva(foto.url)
+  return (
+    <p className="mt-12 text-sm break-words text-tinta-suave">
+      Foto do artista: {foto.credito}
+      {licenca && (
+        <>
+          ,{' '}
+          <a
+            href={licenca}
+            target="_blank"
+            rel="noreferrer nofollow ugc"
+            className={`${LINK} py-[3px]`}
+          >
+            com licença livre
+          </a>
+        </>
+      )}
+      {foto.arroba && (
+        <>
+          . Enviada por{' '}
+          <Link to={`/pessoa/${foto.arroba}`} className={`${LINK} py-[3px]`}>
+            @{foto.arroba}
+          </Link>
+        </>
+      )}
     </p>
   )
 }
@@ -252,8 +282,7 @@ function CabecalhoDoArtista({
   aba,
 }: PropsDoCabecalho) {
   const { wikidata } = useFontesDaBusca()
-  const fotos = useFotoDoArtista(mbid)
-  const foto = fotos.data?.dado.get(mbid)
+  const { foto, carregando: buscandoFoto } = useFotoDoArtista(mbid)
   // A do MusicBrainz vem em inglês; sem uma em português, a linha some.
   const lida = useQuery({
     queryKey: ['descricao-do-artista', mbid],
@@ -326,7 +355,7 @@ function CabecalhoDoArtista({
             nome={artista?.name ?? ''}
             foto={foto}
             largura={LARGURA_DO_LP}
-            carregando={!artista || fotos.isPending}
+            carregando={!artista || buscandoFoto}
           />
         </div>
         <div className="min-w-0">

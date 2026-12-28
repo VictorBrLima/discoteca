@@ -198,3 +198,7 @@ export function wikidataDoArtista(
   }
   return null
 }
+
+/** Pessoas nascem e morrem; bandas, orquestras e coros se formam e acabam. */
+export const ehPessoa = (tipo?: string | null): boolean =>
+  tipo === 'Person' || tipo === 'Character'

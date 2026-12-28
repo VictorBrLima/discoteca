@@ -35,7 +35,9 @@ export function Importar() {
 
   return (
     <section aria-labelledby="importar-titulo">
-      <Voltar acima={{ para: '/configuracoes', nome: 'Configurações' }} />
+      <Voltar
+        acima={{ para: '/configuracoes/conexoes', nome: 'Configurações' }}
+      />
       <h1
         id="importar-titulo"
         tabIndex={-1}

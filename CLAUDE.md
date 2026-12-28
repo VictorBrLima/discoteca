@@ -21,7 +21,7 @@ Cada passo relê a conversa inteira, então o que entra nela é pago de novo at�
 
 ## Princípios
 
-- **Ordem de lançamento original, sempre.** Remasters e reedições ficam agrupados dentro do disco original e nunca alteram a linha do tempo.
+- **Ordem de lançamento original, sempre.** Remasters e reedições ficam agrupados dentro do disco original e nunca alteram a linha do tempo. A exceção é a jornada criada pela pessoa: começa na ordem de lançamento, pode ter outra, e a tela diz qual é ([0089](docs/decisoes/0089-jornadas-proprias.md)).
 - **Discos originais por padrão.** Disco original é o primeiro lançamento de cada álbum de estúdio, sem versões deluxe, ao vivo ou remaster. EPs, singles, coletâneas, ao vivo e remixes aparecem só com o filtro ligado.
 - **Um toque leva ao álbum certo no Spotify.** Link direto para a edição exibida (por padrão, a original), nunca uma busca.
 - **Os dados são do usuário.** Até a Fase 7 ficam só no navegador (IndexedDB via Dexie), com backup exportável. A partir da Fase 8, guardar qualquer coisa exige conta, e o catálogo abre para leitura sem ela ([0060](docs/decisoes/0060-catalogo-aberto-sem-conta.md)): o servidor guarda os dados e os sincroniza entre o app e o site, sem perder o que já estava no navegador, e exportar e apagar a conta ficam sempre disponíveis ([0018](docs/decisoes/0018-conta-obrigatoria-na-fase-8.md)). A comunidade é opcional, interna e não publica em outras redes.

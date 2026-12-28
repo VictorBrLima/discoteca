@@ -326,7 +326,7 @@ function ExplorarComAvisos({ pathname }: { pathname: string }) {
     <LinkDoTopo
       para="/explorar"
       nome="Explorar"
-      ativo={/^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/.test(
+      ativo={/^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes|jornadas)(\/|$)/.test(
         pathname,
       )}
       icone={<IconeExplorar />}

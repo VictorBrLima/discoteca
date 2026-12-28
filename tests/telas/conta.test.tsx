@@ -171,6 +171,10 @@ describe('Conta (Fase 8)', () => {
     expect(screen.getByText('Ana Souza')).toBeInTheDocument()
     expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
     expect(await screen.findByText(/^Tudo sincronizado às/)).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Conta' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
 
     await usuario.click(screen.getByRole('button', { name: 'Sair' }))
     expect(

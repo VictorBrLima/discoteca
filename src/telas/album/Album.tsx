@@ -37,6 +37,8 @@ import {
   type JornadaLida,
 } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
+import { useCorrecoesDoDisco } from '../../conta/useCorrecoes'
+import { comDataDaComunidade } from '../../dominio/completarArtista'
 import { useVisitante } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
@@ -75,7 +77,10 @@ function PaginaDoAlbum({ id }: { id: string }) {
     enabled: pronto,
   })
   const lido = consulta.data?.dado
-  const album = lido ?? conhecido ?? undefined
+  const daFonte = lido ?? conhecido ?? undefined
+  // Num disco da loja, a data que a comunidade confirmou (decisão 0088).
+  const { data } = useCorrecoesDoDisco(id)
+  const album = daFonte && comDataDaComunidade(daFonte, data)
   const naoExiste = naoExisteNaFonte(consulta.error)
   useTituloDaPagina(naoExiste ? 'Álbum não encontrado' : album?.title)
   const jornada = useJornadaDoDisco(

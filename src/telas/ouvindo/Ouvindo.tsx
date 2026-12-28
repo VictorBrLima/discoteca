@@ -20,6 +20,8 @@ import {
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
 import { Voltar } from '../../componentes/Voltar'
+import { useCorrecoesDoDisco } from '../../conta/useCorrecoes'
+import { comDataDaComunidade } from '../../dominio/completarArtista'
 import { useRegistro } from '../../dados/contextoBanco'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
@@ -34,7 +36,9 @@ export function Ouvindo() {
     queryKey: ['album', id],
     queryFn: ({ signal }) => musicbrainz.album(id, { signal }),
   })
-  const album = consulta.data?.dado
+  const { data } = useCorrecoesDoDisco(id)
+  const lido = consulta.data?.dado
+  const album = lido && comDataDaComunidade(lido, data)
   const naoExiste = naoExisteNaFonte(consulta.error)
   useTituloDaPagina(
     naoExiste ? 'Álbum não encontrado' : album && `Ouvindo ${album.title}`,

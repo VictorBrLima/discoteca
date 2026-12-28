@@ -3,6 +3,7 @@
 // vêm das fontes. O MusicBrainz continua a fonte do resto: nome, data, faixas,
 // créditos e capa se corrigem lá, e valem para o mundo todo.
 
+import { formatarData } from './datas'
 import {
   criticaEmEstrelas,
   notaDe0a100,
@@ -24,6 +25,26 @@ export type Correcao =
   | { campo: 'edicao'; valor: { edicaoId: string; edicao: string } }
   | { campo: 'critica'; valor: { fonte: string; url: string; nota?: string } }
   | { campo: 'trilha'; valor: { trilhaId: string; trilha: string } }
+  | CorrecaoDoArtista
+
+/** O que se completa na página do artista (decisão 0088). */
+export type CorrecaoDoArtista =
+  | { campo: 'artista_foto'; valor: ValorDaFoto }
+  | { campo: 'artista_bio'; valor: { texto: string } }
+  | { campo: 'artista_inicio'; valor: { data: string } }
+  | { campo: 'artista_origem'; valor: { nome: string } }
+  | { campo: 'artista_genero'; valor: { nome: string } }
+  /** Só de um disco da loja: a data dos outros se corrige na fonte. */
+  | { campo: 'disco_data'; valor: { data: string } }
+
+export interface ValorDaFoto {
+  /** Quem enviou a tirou, ou ela tem licença livre. */
+  origem: 'propria' | 'livre'
+  /** Quem fotografou. */
+  credito: string
+  /** A página que diz a licença. */
+  url?: string
+}
 
 export type CampoDaCorrecao = Correcao['campo']
 
@@ -34,11 +55,18 @@ export const NOMES_DOS_CAMPOS: Record<CampoDaCorrecao, string> = {
   edicao: 'Edição original',
   critica: 'Crítica com link',
   trilha: 'Disco fora de lugar numa trilha',
+  artista_foto: 'Foto',
+  artista_bio: 'Biografia',
+  artista_inicio: 'Nascimento ou formação',
+  artista_origem: 'Origem',
+  artista_genero: 'Gênero principal',
+  disco_data: 'Data original',
 }
 
 /** Uma correção aceita, que vale para todos. */
 export type CorrecaoAceita = Correcao & {
   id: string
+  /** O que ela corrige: o disco ou, num campo `artista_*`, o artista. */
   albumId: string
   /** Ausente sem conta, ou quando a pessoa apagou a dela. */
   arroba?: string
@@ -77,6 +105,29 @@ export function enderecoDaProva(texto: string): string | null {
   }
 }
 
+/** "a correção em Clube da Esquina" ou "a foto de Alberto Salgado". */
+export function nomeDaCorrecao(
+  correcao: Pick<Correcao, 'campo'> & { retrato: { titulo: string } },
+): string {
+  const { campo, retrato } = correcao
+  switch (campo) {
+    case 'artista_foto':
+      return `a foto de ${retrato.titulo}`
+    case 'artista_bio':
+      return `a biografia de ${retrato.titulo}`
+    case 'artista_inicio':
+      return `a data de ${retrato.titulo}`
+    case 'artista_origem':
+      return `a origem de ${retrato.titulo}`
+    case 'artista_genero':
+      return `o gênero de ${retrato.titulo}`
+    case 'disco_data':
+      return `a data de ${retrato.titulo}`
+    default:
+      return `a correção em ${retrato.titulo}`
+  }
+}
+
 /** O valor em uma linha, para a fila e a lista de quem sugeriu. */
 export function textoDoValor(correcao: Correcao): string {
   switch (correcao.campo) {
@@ -93,6 +144,18 @@ export function textoDoValor(correcao: Correcao): string {
       return correcao.valor.fonte
     case 'trilha':
       return `Tirar da trilha ${correcao.valor.trilha}`
+    case 'artista_foto':
+      return correcao.valor.origem === 'propria'
+        ? `Foto de ${correcao.valor.credito}, que declarou ter tirado e deixou usar`
+        : `Foto de ${correcao.valor.credito}, com licença livre`
+    case 'artista_bio':
+      return correcao.valor.texto
+    case 'artista_inicio':
+    case 'disco_data':
+      return formatarData(correcao.valor.data)
+    case 'artista_origem':
+    case 'artista_genero':
+      return correcao.valor.nome
   }
 }
 
@@ -125,6 +188,8 @@ export interface CorrecoesDoDisco {
   /** O id da edição que a comunidade diz ser a original. */
   original?: string
   criticas: readonly { fonte: string; url: string; nota?: string }[]
+  /** A data original de um disco da loja. */
+  data?: string
 }
 
 export const SEM_CORRECOES: CorrecoesDoDisco = {
@@ -143,10 +208,12 @@ export function correcoesDoDisco(
   let genero: string | undefined
   let tags: readonly string[] = []
   let original: string | undefined
+  let data: string | undefined
   for (const c of aceitas) {
     if (c.campo === 'genero') genero = c.valor.nome
     else if (c.campo === 'tags') tags = c.valor.nomes
     else if (c.campo === 'edicao') original = c.valor.edicaoId
+    else if (c.campo === 'disco_data') data = c.valor.data
     else if (c.campo === 'spotify') {
       const url = normalizarLinkSpotify(c.valor.url)
       if (url) links.push({ edicaoId: c.valor.edicaoId, url })
@@ -155,7 +222,7 @@ export function correcoesDoDisco(
       if (url) criticas.push({ ...c.valor, url })
     }
   }
-  return { todas: aceitas, genero, tags, links, original, criticas }
+  return { todas: aceitas, genero, tags, links, original, criticas, data }
 }
 
 /**
