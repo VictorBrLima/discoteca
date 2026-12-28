@@ -183,7 +183,7 @@ describe('busca no MusicBrainz (F1-5)', () => {
     expect(erro).toMatchObject({ fonte: 'MusicBrainz', tipo: 'fora' })
   })
 
-  it('uma busca nova tira da fila a que ainda esperava a vez (só o texto mais recente)', async () => {
+  it('a busca de um texto que já mudou sai da fila, e as de tipos diferentes convivem (0102)', async () => {
     const mbComFila = criarMusicBrainz(
       criarCliente({
         cache,
@@ -192,15 +192,23 @@ describe('busca no MusicBrainz (F1-5)', () => {
       }),
     )
     const pedidos = servirBusca('artist', { artists: [] })
+    servirBusca('release-group', { 'release-groups': [] })
 
-    // A primeira passa; a seguinte só tem vez 100 ms depois, e a terceira
-    // chega antes disso e toma o lugar dela.
+    // A primeira passa; as seguintes só têm vez 100 ms depois, e a segunda
+    // desiste antes disso.
+    const desistencia = new AbortController()
     await mbComFila.buscarArtistas('r')
-    const segunda = mbComFila.buscarArtistas('ra')
+    const segunda = mbComFila.buscarArtistas('ra', {
+      signal: desistencia.signal,
+    })
     const terceira = mbComFila.buscarArtistas('rad')
+
+    const albuns = mbComFila.buscarAlbuns('rad')
+    desistencia.abort()
 
     await expect(segunda).rejects.toMatchObject({ name: 'AbortError' })
     await expect(terceira).resolves.toBeDefined()
+    await expect(albuns).resolves.toBeDefined()
     expect(pedidos.map((u) => u.searchParams.get('query'))).toEqual([
       'r',
       'rad',

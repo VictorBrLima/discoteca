@@ -122,17 +122,20 @@ function abrirApp({
   catalogo,
   rota = '/',
   conta,
+  filaMs = 0,
 }: {
   arquivo?: string
   avisoDeDemoraMs?: number
   catalogo?: FontesDaBusca['catalogo']
   rota?: string
   conta?: ServicoDeConta
+  /** O intervalo entre os pedidos ao MusicBrainz. */
+  filaMs?: number
 } = {}) {
   irPara(rota)
   const cliente = criarCliente({
     cache,
-    filas: { MusicBrainz: new Fila(0), ListenBrainz: new Fila(0) },
+    filas: { MusicBrainz: new Fila(filaMs), ListenBrainz: new Fila(0) },
     esperaBaseMs: 0,
   })
   const busca: FontesDaBusca = {
@@ -1219,6 +1222,32 @@ describe('a página de resultados (0102)', () => {
     expect(
       screen.queryByRole('button', { name: 'Pessoas' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('com a fila de verdade, as buscas de cada tipo não se descartam', async () => {
+    servirMB('artist', { artists: [] })
+    servirMB('recording', { recordings: [] })
+    abrirApp({ rota: '/buscar?q=zzxqw', filaMs: 60 })
+    expect(
+      await screen.findByText('Nada encontrado para “zzxqw”'),
+    ).toBeInTheDocument()
+  })
+
+  it('uma lista com o nome procurado não dispensa a busca do artista', async () => {
+    const { conta, comunidade } = comComunidade()
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    comunidade.publicacoes.push({
+      ...listaDoCaio,
+      id: 'p-2',
+      nome: 'On a Friday',
+    })
+    servirMB('recording', { recordings: [] })
+    abrirApp({ conta })
+    const campo = await screen.findByRole('combobox')
+    await userEvent.type(campo, 'on a friday')
+    expect(
+      await screen.findByRole('option', { name: /^On a Friday, Artista/ }),
+    ).toBeInTheDocument()
   })
 
   it('nada encontrado diz isso', async () => {

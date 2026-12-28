@@ -159,7 +159,10 @@ function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
   const artista = melhor?.aba === 'artistas' ? melhor : undefined
   // A obra só serve a quem mostra discos ou músicas.
   const comObra = !filtro || filtro === 'discos' || filtro === 'musicas'
-  const obra = useObraDoArtista(comObra ? artista : undefined)
+  const obra = useObraDoArtista(
+    // Sem internet, ela traria discos que não abrem.
+    comObra && !mistura.semInternet ? artista : undefined,
+  )
 
   const doTipo = <T extends AchadoDaBusca>(aba: T['aba']) =>
     emOrdem.filter((a): a is T => a.aba === aba)
@@ -195,7 +198,15 @@ function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
           className="mt-8 max-w-[60ch]"
         />
       )}
+      {obra.falhou && !erro && (
+        <NaoCarregou
+          oQue="todos os discos deste artista"
+          consultas={[obra.discografia]}
+          className="mt-8"
+        />
+      )}
       {falhouAComunidade &&
+        !mistura.semInternet &&
         (!filtro || filtro === 'listas' || filtro === 'pessoas') && (
           <NaoCarregou
             oQue="as listas e as pessoas"
@@ -405,6 +416,12 @@ function Secao({
           <Link
             to={verTudo.para}
             replace
+            // O link some com a troca: o foco vai ao título.
+            onClick={() =>
+              document
+                .querySelector<HTMLElement>('main h1')
+                ?.focus({ preventScroll: true })
+            }
             aria-label={`${verTudo.nome}: ${titulo}`}
             className={`${LINK} flex-none`}
           >

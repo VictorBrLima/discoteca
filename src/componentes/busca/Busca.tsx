@@ -467,7 +467,7 @@ export function Busca({
 
               {buscando && <Esqueleto />}
 
-              {erro && resultados.length === 0 && (
+              {erro && (
                 <AvisoDeFalha
                   texto={erro.message}
                   aoTentar={tentarDeNovo}

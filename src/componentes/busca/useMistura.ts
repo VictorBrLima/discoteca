@@ -146,7 +146,7 @@ const maisOuvidosPrimeiro = (a: DoArtista, b: DoArtista) =>
 /**
  * `ativa` liga a busca. `dispensaAFonte` diz quando o que já se conhece basta e
  * a fonte de fora não é consultada: nas sugestões, com qualquer resposta certa;
- * na página, com um artista, porque a obra dele vem no lugar.
+ * na página, com o nome exato de um artista, porque a obra dele vem no lugar.
  */
 export function useMistura(
   texto: string,
@@ -333,8 +333,17 @@ export function useMistura(
   const { certo = false } = mistura
   const basta =
     certo &&
-    (dispensaAFonte === 'certo' ||
-      (dispensaAFonte === 'artista' && mistura.melhor?.aba === 'artistas'))
+    mistura.melhor !== undefined &&
+    (dispensaAFonte === 'certo'
+      ? // Uma lista ou uma pessoa com esse nome não diz que o artista é daqui.
+        ['artistas', 'albuns', 'musicas', 'trilhas'].includes(
+          mistura.melhor.aba,
+        )
+      : dispensaAFonte === 'artista' &&
+        mistura.melhor.aba === 'artistas' &&
+        // "Black" pode ser a música, e não o começo de um artista.
+        consulta !== null &&
+        qualidadeDoNome(consulta, mistura.melhor) === 0)
   if (basta && respondido !== textoLimpo) setRespondido(textoLimpo)
 
   const tipos = [artistas, albuns, musicas]

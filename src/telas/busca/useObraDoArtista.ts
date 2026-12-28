@@ -78,6 +78,8 @@ export function useObraDoArtista(artista: ResultadoDeArtista | undefined) {
     musicas,
     ouvidos: deEstudio.filter((d) => registro?.get(d.id)?.escutas.length)
       .length,
+    discografia,
+    falhou: artista !== undefined && discografia.isError,
     /** Os discos ainda não chegaram. */
     carregando: discografia.isLoading,
     carregandoMusicas: discografia.isLoading || maisOuvidas.isLoading,

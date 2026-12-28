@@ -21,7 +21,7 @@ A pessoa dona do projeto pediu uma busca como a do Spotify: ao digitar, uma list
 ## Como
 
 - As regras são puras, em `src/dominio/relevancia.ts`. `useMistura` junta os tipos para as duas telas.
-- **Menos pedidos à fonte.** Nas sugestões, se alguém daqui já responde pelo nome, nada de fora é consultado. Na página, um artista daqui dispensa a procura por homônimos, e a obra dele vem no lugar; o filtro Artistas tem "Procurar outros artistas". Cada filtro só procura o tipo dele. A fila guarda uma espera por tipo.
+- **Menos pedidos à fonte.** Nas sugestões, se alguém daqui já responde pelo nome, nada de fora é consultado. Na página, o nome exato de um artista daqui dispensa a procura por homônimos, e a obra dele vem no lugar; o filtro Artistas tem "Procurar outros artistas". Cada filtro só procura o tipo dele. As três buscas convivem na fila, e a de um texto que já mudou sai dela.
 - **O melhor resultado não muda de lugar:** ele só aparece quando o nome já é o procurado, ou depois das respostas.
 - As listas dos outros vêm de `buscar_listas` (`supabase/busca.sql`), que olha o nome da lista e o que há nela e lê a mesma visão da Comunidade: bloqueios e publicações ocultas valem igual. Enquanto o SQL não roda no Supabase, a seção não aparece.
 - O ♥ dado na página acha a faixa na edição original, como o painel de adicionar às listas.
