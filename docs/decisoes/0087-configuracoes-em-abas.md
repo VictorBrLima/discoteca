@@ -1,4 +1,4 @@
-# 0083. Configurações em quatro abas
+# 0087. Configurações em quatro abas
 
 28 dez 2026 · aceita · muda a tela das Configurações da [fase-1](../fase-1.md)
 

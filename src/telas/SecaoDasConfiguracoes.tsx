@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 /**
- * Uma seção de uma aba das Configurações (decisão 0083): o título à esquerda
+ * Uma seção de uma aba das Configurações (decisão 0087): o título à esquerda
  * e os controles à direita, com um filete entre uma seção e outra. Até 1000px,
  * o título fica acima.
  */

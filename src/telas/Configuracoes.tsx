@@ -1,4 +1,4 @@
-// Configurações (fase-1.md, Telas; história 84; decisão 0083): quatro abas,
+// Configurações (fase-1.md, Telas; história 84; decisão 0087): quatro abas,
 // cada uma com o seu endereço. Conta só existe com a conta ligada no build.
 
 import { useLiveQuery } from 'dexie-react-hooks'

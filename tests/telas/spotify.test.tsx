@@ -149,7 +149,7 @@ describe('Configurações › Spotify', () => {
     ).toBeInTheDocument()
     expect(api.salvar).toHaveBeenCalledWith([URI])
 
-    // O resultado continua lá depois de passar por outra aba (decisão 0083).
+    // O resultado continua lá depois de passar por outra aba (decisão 0087).
     await usuario.click(screen.getByRole('tab', { name: 'Backup' }))
     expect(screen.getByText('1 faixa foi para as Curtidas.')).not.toBeVisible()
     await usuario.click(screen.getByRole('tab', { name: 'Conexões' }))

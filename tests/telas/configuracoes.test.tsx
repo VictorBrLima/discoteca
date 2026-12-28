@@ -73,7 +73,7 @@ describe('Configurações (F1-7, história 84)', () => {
     )
   })
 
-  it('cada aba tem o seu endereço e mostra só as suas seções (decisão 0083)', async () => {
+  it('cada aba tem o seu endereço e mostra só as suas seções (decisão 0087)', async () => {
     const usuario = abrirApp()
     const secoes = () =>
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
