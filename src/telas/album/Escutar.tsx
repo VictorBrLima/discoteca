@@ -221,7 +221,7 @@ function OutrosNoComputador({
           type="button"
           aria-label={`Mais ${outros.length} ${outros.length === 1 ? 'lugar' : 'lugares'} para ouvir`}
           onClick={irParaOndeOuvir}
-          className={`ml-2 text-sm ${ACAO_NA_FAIXA}`}
+          className={`text-sm ${ACAO_NA_FAIXA}`}
         >
           Mais {outros.length}
         </button>
