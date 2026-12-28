@@ -38,6 +38,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Telas sob demanda, falha ao abrir | `telas/NaoAbriu.tsx`, `telas/apresentacao/porDemanda.ts` | `rotas.tsx` | 0071 |
 | Fontes externas e cache | | `api/`, `dominio/datasCorrigidas.ts` | fase-1 "Camadas"; 0004, 0014, 0022, 0072 |
 | Catálogo no servidor | `componentes/{Capa.tsx,useCapa.ts}` | `api/{catalogo,capas,pacote}.ts`, `supabase/catalogo.sql`, `scripts/funcao-catalogo/` (a função; `npm run gerar-funcao`) | 0077 |
+| Foto do artista | `componentes/{FotoEnquadrada,FotoDoArtista,FotoComoLP}.tsx` | `componentes/enquadramento.ts`, `dados/enquadramentos.json` | 0076, 0081 |
 | Discos da Apple, primeira visita | `componentes/{Capa,SeloDaApple,EscolhendoODisco}.tsx`, `telas/album/DiscoQueEntrou.tsx` | `api/{apple,comLoja}.ts`, `dominio/loja.ts`, `dados/discosQueEntraram.ts` | 0080 |
 | Visual | `index.css`, `componentes/` | `tema.ts` | [DESIGN.md](../DESIGN.md), a seção do componente |
 
@@ -51,6 +52,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Gravar uma resposta de API para teste | `scripts/gravar-fixture.mjs` |
 | Mexer no servidor | `supabase/*.sql`, `bash scripts/testar-sql.sh`; o passo a passo do painel em [conta-no-supabase.md](conta-no-supabase.md) |
 | Conferir as trilhas no MusicBrainz | `scripts/resolver-trilhas.mjs` |
+| Pôr no centro o rosto de fotos novas de artistas | `scripts/enquadrar-fotos.py` (Python; perto de uma foto por segundo) |
 | Refazer as páginas de gênero e década | `scripts/gerar-explorar.mjs` (perto de meia hora) |
 | Entregar: commit, PR, revisão, segredos | [passagem-de-sessao.md](passagem-de-sessao.md) |
 

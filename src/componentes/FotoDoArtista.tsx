@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { enderecoDaFoto } from './busca/resultados'
 import { Esqueleto } from './Esqueleto'
-import { Imagem } from './Imagem'
+import { FotoEnquadrada } from './FotoEnquadrada'
 import { Iniciais } from './Iniciais'
 
 interface Props {
@@ -43,13 +42,12 @@ export function FotoDoArtista({
       />
     )
   return (
-    <Imagem
-      src={enderecoDaFoto(foto, largura)}
+    <FotoEnquadrada
+      foto={foto}
+      largura={largura}
       alt={rotulo ?? ''}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFalhou(foto)}
-      className={`flex-none bg-superficie-elevada object-cover ${canto} ${className}`}
+      aoFalhar={() => setFalhou(foto)}
+      className={`${canto} ${className}`}
     />
   )
 }

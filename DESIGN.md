@@ -363,7 +363,7 @@ Cantos levemente arredondados e consistentes: 6px em botões, campos, cards, men
 Imagem quadrada com 2px de canto. Sem imagem, a capa gerada: gradiente a 145° entre duas cores do disco, escuras o bastante para as iniciais terem 4,5:1, e as iniciais em Big Shoulders 800, no canto inferior esquerdo. A capa gerada carrega o nome do disco como texto alternativo.
 
 ### Foto do artista como LP
-A foto vira o selo de um vinil: anel preto fino (6%) com os sulcos em volta, sem furo, que cairia no rosto (0046), sombra LP.
+A foto vira o selo de um vinil: anel preto fino (6%) com os sulcos em volta, sem furo, que cairia no rosto (0046), sombra LP. O rosto fica no meio do círculo, com os ombros, aqui e em toda foto de artista; numa banda, entram os rostos que cabem inteiros. Sem rosto achado, vale a parte de cima da foto ([0081](docs/decisoes/0081-rosto-no-meio-da-foto.md)).
 
 ### Sulcos da jornada
 Um anel por disco do artista, de fora para dentro: ouvidos em tinta, o atual em mostarda (ocre no claro), os que faltam apagados. O centro é um selo cobalto (mostarda dentro da faixa), com o furo na cor do que está atrás. Quando os discos são mais do que os anéis que cabem, cada anel reúne discos vizinhos: fica atual se contém o disco da vez e ouvido se a maioria foi ouvida. Sem jornada, o disco aparece com todos os sulcos apagados e sem rótulo, como marca do estado vazio do Início. Leva rótulo acessível ("Jornada: disco 5 de 12, 4 ouvidos").
