@@ -2062,9 +2062,15 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     await usuario.type(dentro.getByLabelText('Anotação'), '  A guitarra.  ')
     await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
 
-    const linha = await linhaDe('Lucky')
-    expect(await linha.findByText('4,5')).toBeInTheDocument()
-    expect(linha.getByText('Com anotação')).toBeInTheDocument()
+    // A lista pode ser refeita quando o disco acaba de chegar: a linha se
+    // procura de novo a cada tentativa.
+    const mostraANota = () =>
+      waitFor(async () => {
+        const linha = await linhaDe('Lucky')
+        expect(linha.getByText('4,5')).toBeInTheDocument()
+        expect(linha.getByText('Com anotação')).toBeInTheDocument()
+      })
+    await mostraANota()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(await banco.anotacoes.toArray()).toMatchObject([
       { albumId: OK_COMPUTER, nota: 4.5, texto: 'A guitarra.' },
@@ -2074,10 +2080,12 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     dentro = await janela()
     expect(dentro.getByLabelText('Anotação')).toHaveValue('A guitarra.')
     await usuario.click(dentro.getByRole('button', { name: 'Apagar' }))
-    await waitFor(() => expect(linha.queryByText('4,5')).toBeNull())
+    await waitFor(async () =>
+      expect((await linhaDe('Lucky')).queryByText('4,5')).toBeNull(),
+    )
     expect(await banco.anotacoes.count()).toBe(0)
     await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
-    expect(await linha.findByText('4,5')).toBeInTheDocument()
+    await mostraANota()
   })
 
   it('fechar com algo por salvar avisa antes', async () => {
