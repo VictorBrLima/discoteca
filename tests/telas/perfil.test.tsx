@@ -87,9 +87,12 @@ async function tresDiscos() {
 }
 
 describe('Perfil (Fase 2, docs/fase-2.md)', () => {
-  it('o ícone do topo leva ao Perfil', async () => {
+  it('o menu do topo leva ao Perfil', async () => {
     const usuario = abrir('/')
-    await usuario.click(await screen.findByRole('link', { name: 'Perfil' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Perfil e configurações' }),
+    )
+    await usuario.click(screen.getByRole('menuitem', { name: 'Perfil' }))
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Seu perfil' }),
     ).toBeInTheDocument()

@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import { CincoDiscos } from '../../componentes/CincoDiscos'
-import { Iniciais } from '../../componentes/Iniciais'
+import { FotoDaPessoa } from '../../componentes/FotoDaPessoa'
 import { Vazio } from '../../componentes/Vazio'
 import { FotoDoArtista } from '../../componentes/FotoDoArtista'
 import { useFotosDosArtistas } from '../../componentes/useFotosDosArtistas'
@@ -504,20 +504,7 @@ function QuemE() {
   const { nome, email, foto } = conta.usuario
   return (
     <p className="mt-4 flex items-center gap-3 tipo-rotulo">
-      {foto ? (
-        <img
-          src={foto}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="size-10 flex-none rounded-full bg-superficie object-cover"
-        />
-      ) : (
-        <Iniciais
-          texto={nome ?? email ?? '?'}
-          redondo
-          className="size-10 flex-none"
-        />
-      )}
+      <FotoDaPessoa nome={nome ?? email ?? '?'} foto={foto} />
       <span className="min-w-0 break-words">{nome ?? email}</span>
       {/* A porta da comunidade (Fase 9): o topo já não tem espaço. */}
       <Link
