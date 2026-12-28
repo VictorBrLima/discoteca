@@ -425,11 +425,10 @@ export function Busca({
               {semInternet && (
                 <p
                   role="status"
-                  className="m-1 mb-2 flex items-start gap-3 rounded-md border border-linha px-3 py-2.5 tipo-pequeno"
+                  className="flex items-center gap-2 px-3 py-2.5 tipo-pequeno whitespace-nowrap text-tinta-suave max-[360px]:text-[13px]"
                 >
-                  <IconeSemRede className="mt-0.5 size-5 flex-none text-tinta-suave" />
-                  Sem internet. A busca completa precisa de conexão; por
-                  enquanto, aparece o que está salvo neste aparelho.
+                  <IconeSemRede />
+                  Sem internet: conecte-se para buscar
                 </p>
               )}
               {!temTexto && (

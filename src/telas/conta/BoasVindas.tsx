@@ -10,6 +10,11 @@ import { useConta, useSincronizacao } from '../../conta/useConta'
 import { useBanco } from '../../dados/contextoBanco'
 import { contar } from '../../dominio/numeros'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import {
+  CartaoDeInstalar,
+  dispensarConvite,
+  useConviteCabe,
+} from '../ConviteParaInstalar'
 import { DiscoPorDisco } from '../Inicio'
 
 const BOTAO_PRIMARIO =
@@ -25,6 +30,7 @@ export function BoasVindas() {
   const conta = useConta()
   const { primeira } = useSincronizacao()
   const [pagina, setPagina] = useState(0)
+  const convite = useConviteCabe()
   // Quem chegou por um link (um disco, uma resenha) volta a ele no fim.
   const de = (useLocation().state as { de?: string } | null)?.de ?? '/'
   const titulo = useRef<HTMLHeadingElement>(null)
@@ -72,7 +78,12 @@ export function BoasVindas() {
       {pagina < PAGINAS - 1 ? (
         <button
           type="button"
-          onClick={() => setPagina(pagina + 1)}
+          onClick={() => {
+            // Seguiu sem instalar: o Início não convida de novo.
+            if (pagina === 1 && convite)
+              void dispensarConvite(banco).catch(() => undefined)
+            setPagina(pagina + 1)
+          }}
           className={`ml-auto ${BOTAO_PRIMARIO}`}
         >
           Continuar
@@ -144,6 +155,14 @@ export function BoasVindas() {
             </Link>
             .
           </p>
+          {convite && (
+            <div className="mt-8">
+              <CartaoDeInstalar
+                jeito={convite}
+                nota="Se preferir depois, é só ir em Configurações, na aba Preferências."
+              />
+            </div>
+          )}
         </>
       )}
       {passos}

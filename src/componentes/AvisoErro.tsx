@@ -1,6 +1,5 @@
 import type { ErroApi } from '../api'
-import { useConectado } from '../pwa/conexao'
-import { IconeAlerta } from './icones'
+import { IconeAlerta, IconeSemRede } from './icones'
 
 interface Props {
   erro: ErroApi
@@ -14,7 +13,6 @@ interface Props {
 
 /** Faixa de aviso de erro do DESIGN.md (história 89). */
 export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
-  const conectado = useConectado()
   if (temDado) {
     return (
       <div
@@ -29,20 +27,20 @@ export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
 
   // Sem nada salvo, "Mostrando o que já estava salvo" não seria verdade.
   const semRede = erro.tipo === 'sem-rede'
-  const titulo = semRede ? 'Sem internet.' : erro.message
-  // Só quando o aparelho sabe da falta é que ele percebe a volta.
-  const detalhe = !semRede
-    ? undefined
-    : conectado
-      ? 'Este conteúdo ainda não foi salvo neste aparelho.'
-      : 'Este conteúdo ainda não foi salvo neste aparelho. Ele abre sozinho quando a conexão voltar.'
 
   return (
     <div role="alert" className="flex max-w-[60ch] items-start gap-3 py-6">
-      <IconeAlerta className="size-5 text-erro" />
+      {semRede ? (
+        <IconeSemRede className="size-5 text-tinta-suave" />
+      ) : (
+        <IconeAlerta className="size-5 text-erro" />
+      )}
       <div>
-        <p className="tipo-titulo">{titulo}</p>
-        {detalhe && <p className="mt-1 text-tinta-suave">{detalhe}</p>}
+        {semRede ? (
+          <p className="tipo-rotulo">Sem internet: conecte-se para abrir</p>
+        ) : (
+          <p className="tipo-titulo">{erro.message}</p>
+        )}
         <button
           type="button"
           onClick={aoTentarDeNovo}

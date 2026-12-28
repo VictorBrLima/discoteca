@@ -232,7 +232,7 @@ function EscolherDisco({
   const situacao = semTexto
     ? dica
     : semInternet
-      ? 'Sem internet. Só dá para escolher um disco salvo neste aparelho.'
+      ? 'Sem internet: conecte-se para buscar'
       : albuns.length === 0
         ? buscandoRemotos
           ? 'Buscando…'

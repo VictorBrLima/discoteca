@@ -317,13 +317,13 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
         para="/"
         nome="Início"
         ativo={pathname === '/'}
-        icone={<IconeInicio className="size-[22px]" />}
+        icone={<IconeInicio className="size-8" />}
       />
       <LinkDoTopo
         para="/explorar"
         nome="Buscar"
         ativo={noBuscar.test(pathname)}
-        icone={<IconeBuscar className="size-7" />}
+        icone={<IconeBuscar className="size-8" />}
         novos={visitante ? 0 : novos}
         aoTocar={tocarNaLupa}
       />
@@ -334,8 +334,10 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
         onClick={() => registro?.registrar()}
         className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-md tipo-rotulo text-destaque"
       >
-        <IconeRegistrar className="size-7" />
-        <span className="text-xs leading-none">Registrar</span>
+        <span className="flex h-8 items-center">
+          <IconeRegistrar className="size-7" />
+        </span>
+        <span className="text-[11px] leading-none font-medium">Registrar</span>
       </button>
       {visitante ? (
         <>
@@ -343,13 +345,13 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
             para="/trilhas"
             nome="Trilhas"
             ativo={/^\/trilhas(\/|$)/.test(pathname)}
-            icone={<IconeLista className="size-[22px]" />}
+            icone={<IconeLista className="size-8" />}
           />
           <LinkDoTopo
             para="/novidades"
             nome="Novidades"
             ativo={pathname === '/novidades'}
-            icone={<IconeMusica className="size-[22px]" />}
+            icone={<IconeMusica className="size-8" />}
           />
         </>
       ) : (
@@ -358,13 +360,13 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
             para="/diario"
             nome="Diário"
             ativo={pathname === '/diario'}
-            icone={<IconeDiario className="size-[22px]" />}
+            icone={<IconeDiario className="size-8" />}
           />
           <LinkDoTopo
             para="/biblioteca"
             nome="Biblioteca"
             ativo={NA_BIBLIOTECA.test(pathname)}
-            icone={<IconeBiblioteca className="size-[22px]" />}
+            icone={<IconeBiblioteca className="size-8" />}
           />
         </>
       )}
@@ -472,9 +474,9 @@ function LinkDoTopo({
       className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:min-w-0 max-[760px]:flex-col max-[760px]:gap-1 min-[760px]:px-3 ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque max-[760px]:after:top-0 max-[760px]:after:bottom-auto' : 'text-tinta-suave'} ${className}`}
     >
       {/* A mesma altura para todos: os nomes ficam na mesma linha. */}
-      {icone && <span className="flex h-7 items-center">{icone}</span>}
+      {icone && <span className="flex h-8 items-center">{icone}</span>}
       <span className="max-[1000px]:hidden">{nome}</span>
-      <span className="min-[1000px]:hidden max-[760px]:text-xs max-[760px]:leading-none">
+      <span className="min-[1000px]:hidden max-[760px]:text-[11px] max-[760px]:leading-none max-[760px]:font-medium">
         {curto}
       </span>
       {novos > 0 && (
