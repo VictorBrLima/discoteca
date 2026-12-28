@@ -462,7 +462,7 @@ function DiscoDaVez({
             onClick={() => aoRegistrar(disco)}
             className={`${BOTAO_SECUNDARIO} max-[760px]:min-h-12 max-[760px]:w-full max-[760px]:justify-center`}
           >
-            <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
+            <IconeRegistrar />
             Registrar escuta
           </button>
           <PorqueEFonte
@@ -563,7 +563,7 @@ function DiscoNaTrilha({
               aria-label={`Registrar escuta, ${disco.titulo}`}
               className={BOTAO_SECUNDARIO}
             >
-              <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
+              <IconeRegistrar />
               Registrar escuta
             </button>
           )}

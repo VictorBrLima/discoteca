@@ -4,11 +4,7 @@
 import { TextoDaResenha } from '../../componentes/TextoDaResenha'
 import { useId, useRef } from 'react'
 import { EstrelasDeLeitura } from '../../componentes/Estrelas'
-import {
-  IconeMais,
-  IconeNovamente,
-  IconeRegistrar,
-} from '../../componentes/icones'
+import { IconeRegistrar } from '../../componentes/icones'
 import { NotaDeAgora } from '../../componentes/NotaDeAgora'
 import { useFocoAoEncurtar } from '../../componentes/useFocoAoEncurtar'
 import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
@@ -55,10 +51,7 @@ export function SuaEscuta({
         // ouvindo, este; depois, o do próximo disco.
         className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-semibold transition-colors max-[480px]:w-full max-[480px]:justify-center ${ouvindo ? 'bg-primario text-primario-tinta hover:bg-primario-hover' : 'border border-contorno hover:border-tinta hover:bg-superficie'}`}
       >
-        <span className="contents max-[760px]:hidden">
-          {jaOuviu ? <IconeNovamente /> : <IconeMais />}
-        </span>
-        <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
+        <IconeRegistrar />
         {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
       </button>
     </section>

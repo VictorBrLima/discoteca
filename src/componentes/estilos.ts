@@ -18,6 +18,10 @@ export const BOTAO_FANTASMA =
 export const DIALOGO =
   'm-auto w-[min(460px,calc(100vw-32px))] rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]'
 
+/** O X no alto de um diálogo. */
+export const FECHAR_DIALOGO =
+  '-mr-2.5 grid size-11 flex-none place-items-center rounded-md transition-colors hover:bg-superficie-elevada'
+
 /** Campo de texto do DESIGN.md. */
 export const CAMPO =
   'h-11 w-full rounded-md border border-contorno bg-fundo px-3 focus:border-destaque aria-invalid:border-2 aria-invalid:border-erro'

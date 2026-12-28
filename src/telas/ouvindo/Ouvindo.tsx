@@ -169,7 +169,7 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
               onClick={registrar}
               className={`${celular ? BOTAO_PRIMARIO : BOTAO_SECUNDARIO} justify-center max-[760px]:min-h-12 max-[760px]:flex-1`}
             >
-              <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
+              <IconeRegistrar />
               {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
             </button>
           )}

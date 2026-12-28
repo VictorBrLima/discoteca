@@ -8,6 +8,7 @@ import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
+import { IconeRegistrar } from '../../componentes/icones'
 import { Escutar } from '../../componentes/Escutar'
 import {
   RegistrarEscuta,
@@ -46,7 +47,7 @@ import { VoceCompletou } from './VoceCompletou'
 const PRIMARIO =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover'
 const SECUNDARIO =
-  'inline-flex min-h-11 items-center justify-center rounded-md border border-contorno px-4 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-contorno px-4 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie'
 const LINK_DE_ACAO =
   'min-h-11 font-semibold underline decoration-contorno decoration-1 underline-offset-4 hover:decoration-destaque'
 
@@ -405,6 +406,7 @@ function DiscoDaVez({
           <div className="flex flex-wrap items-start gap-3">
             <Escutar disco={disco} seguinte={jornada.seguinte} />
             <button type="button" onClick={registrar} className={SECUNDARIO}>
+              <IconeRegistrar />
               Registrar escuta
             </button>
             <Link

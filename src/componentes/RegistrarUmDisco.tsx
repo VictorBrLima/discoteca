@@ -1,5 +1,5 @@
-// Registrar uma escuta a partir de qualquer tela (decisão 0093): o botão do
-// Início e a barra do celular pedem, e o Layout, com este provedor, mostra a
+// Registrar uma escuta a partir de qualquer tela (decisões 0093 e 0096): o
+// topo do computador, a barra do celular e o botão do Início pedem, e o Layout, com este provedor, mostra a
 // escolha do disco e depois o diálogo de escuta.
 
 import { useQueryClient } from '@tanstack/react-query'
@@ -24,9 +24,9 @@ import { retratoDoAlbum } from '../telas/album/retratoDoAlbum'
 import { useFontesDaBusca } from './busca/fontes'
 import { useBusca } from './busca/useBusca'
 import { Capa } from './Capa'
-import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from './estilos'
+import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO, FECHAR_DIALOGO } from './estilos'
 import { FOLHA_NO_CELULAR, tocouFora } from './folha'
-import { IconeBuscar, IconeFechar, IconeMais, IconeRegistrar } from './icones'
+import { IconeBuscar, IconeFechar, IconeRegistrar } from './icones'
 import { RegistrarEscuta, type EscutaAberta } from './RegistrarEscuta'
 import {
   ContextoDoRegistroDeEscuta,
@@ -56,7 +56,7 @@ export function BotaoRegistrarUmaEscuta({
       onClick={() => registro?.escolherDisco()}
       className={`${primario ? BOTAO_PRIMARIO : BOTAO_SECUNDARIO} min-h-12 w-full justify-center`}
     >
-      <IconeMais className="size-5" />
+      <IconeRegistrar />
       Registrar escuta
     </button>
   )
@@ -203,7 +203,12 @@ function EscolherDisco({
   // Montado = aberto, como o diálogo de escuta.
   useEffect(() => {
     const elemento = dialogo.current
-    if (elemento && !elemento.open) elemento.showModal()
+    if (!elemento || elemento.open) return
+    elemento.showModal()
+    // Com teclado, já se escreve. No celular, ele cobriria as sugestões.
+    if (!celular) elemento.querySelector('input')?.focus()
+    // Só ao abrir: virar o aparelho não mexe no foco.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   /** O retrato precisa do artista: vem do álbum, que a página também usa. */
@@ -249,30 +254,23 @@ function EscolherDisco({
           id={`${id}-titulo`}
           className="flex items-center gap-2.5 tipo-titulo"
         >
-          {celular && <IconeRegistrar className="size-7 text-destaque" />}
+          <IconeRegistrar className="size-7 text-destaque" />
           Registrar escuta
         </h2>
-        {celular && (
-          <button
-            type="button"
-            aria-label="Fechar"
-            onClick={() => dialogo.current?.close()}
-            className="-mr-2.5 grid size-11 flex-none place-items-center rounded-md"
-          >
-            <IconeFechar />
-          </button>
-        )}
+        <button
+          type="button"
+          aria-label="Fechar"
+          onClick={() => dialogo.current?.close()}
+          className={FECHAR_DIALOGO}
+        >
+          <IconeFechar />
+        </button>
       </div>
-      <label
-        htmlFor={`${id}-campo`}
-        className="mt-5 block font-semibold max-[760px]:mt-3"
-      >
+      <label htmlFor={`${id}-campo`} className="mt-3 block font-semibold">
         Qual disco você ouviu?
       </label>
       <div className="relative mt-1.5">
-        {celular && (
-          <IconeBuscar className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-tinta-suave" />
-        )}
+        <IconeBuscar className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-tinta-suave" />
         <input
           id={`${id}-campo`}
           type="search"
@@ -280,13 +278,13 @@ function EscolherDisco({
           value={texto}
           onFocus={() => setAlta(true)}
           onChange={(e) => setTexto(e.target.value)}
-          className="h-11 w-full rounded-md border border-contorno bg-fundo px-3 text-tinta focus:border-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque max-[760px]:h-12 max-[760px]:pl-10"
+          className="h-12 w-full rounded-md border border-contorno bg-fundo pr-3 pl-10 text-tinta focus:border-destaque focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque"
         />
       </div>
       <p role="status" className="mt-3 min-h-6 text-sm text-tinta-suave">
         {erro ?? situacao}
       </p>
-      {celular && semTexto && (
+      {semTexto && (
         <NaSuaVez
           abrindo={abrindo}
           aoEscolher={(retrato) => void aoEscolher(retrato)}
@@ -307,17 +305,6 @@ function EscolherDisco({
             />
           ))}
         </ul>
-      )}
-      {!celular && (
-        <div className="mt-5 flex justify-end">
-          <button
-            type="button"
-            onClick={() => dialogo.current?.close()}
-            className="inline-flex min-h-11 items-center rounded-md border border-contorno px-4 font-semibold transition-colors hover:border-tinta"
-          >
-            Cancelar
-          </button>
-        </div>
       )}
     </dialog>
   )

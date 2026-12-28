@@ -257,8 +257,15 @@ const botao = () =>
 const esperarLink = (url: string) =>
   waitFor(async () => expect(await botao()).toHaveAttribute('href', url))
 // O botão lê o banco à parte e pode chegar depois do Escutar.
-const corrigir = () =>
-  screen.findByRole('button', { name: 'Corrigir o link do Spotify' })
+// No computador, corrigir o link fica no menu "···" (decisão 0096).
+const maisOpcoes = () =>
+  screen.findByRole('button', { name: 'Mais opções de OK Computer' })
+const corrigir = async (usuario: ReturnType<typeof abrirApp>) => {
+  await usuario.click(await maisOpcoes())
+  await usuario.click(
+    screen.getByRole('menuitem', { name: 'Corrigir o link do Spotify' }),
+  )
+}
 const preferida = async () =>
   (await banco.biblioteca.get(OK_COMPUTER))?.edicaoPreferida
 
@@ -466,7 +473,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
   it('o link colado vence o do MusicBrainz; Desfazer volta', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
     await esperarLink(LINK_2016)
-    await usuario.click(await corrigir())
+    await corrigir(usuario)
     expect(await campo()).toHaveFocus()
     await usuario.type(await campo(), `${COLADO}?si=abc{Enter}`)
 
@@ -481,7 +488,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
 
   it('se o navegador recusa guardar o link, o erro é em português', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await corrigir())
+    await corrigir(usuario)
     vi.spyOn(banco.linksSpotify, 'add').mockRejectedValue(
       new Error('QuotaExceededError: storage is full'),
     )
@@ -494,7 +501,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
   it('um link que não é de álbum é recusado com a mensagem, sem fechar o campo', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
     await esperarLink(LINK_2016)
-    await usuario.click(await corrigir())
+    await corrigir(usuario)
     await usuario.type(await campo(), 'ok computer{Enter}')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -537,14 +544,30 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
     await esperarLink(LINK_2016)
   })
 
+  it('trocar de edição fecha o campo, deixa o foco no seletor e não o reabre', async () => {
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
+    await esperarLink(LINK_2016)
+    await corrigir(usuario)
+    await campo()
+    const edicoes = await seletor()
+    await usuario.selectOptions(edicoes, 'Original (MiniDisc, 1997) · sem link')
+    await waitFor(() =>
+      expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull(),
+    )
+    expect(await seletor()).toHaveFocus()
+    await usuario.selectOptions(await seletor(), 'Original')
+    await esperarLink(LINK_2016)
+    expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
+  })
+
   it('Esc fecha o campo e devolve o foco ao botão', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
     await esperarLink(LINK_2016)
-    await usuario.click(await corrigir())
+    await corrigir(usuario)
     await usuario.type(await campo(), 'x{Escape}')
 
     expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
-    expect(await corrigir()).toHaveFocus()
+    expect(await maisOpcoes()).toHaveFocus()
   })
 })
 
@@ -617,7 +640,7 @@ describe('Sua jornada no álbum', () => {
 it('de um álbum para outro, o campo de colar não fica aberto', async () => {
   const usuario = abrirApp(`/album/${OK_COMPUTER}`)
   await esperarLink(LINK_2016)
-  await usuario.click(await corrigir())
+  await corrigir(usuario)
   await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' })
   servidor.use(
     http.get('https://musicbrainz.org/ws/2/release-group/outro', () =>
@@ -666,9 +689,7 @@ describe('situação e ♥ do álbum (história 42)', () => {
     const dialogo = await screen.findByRole('dialog', {
       name: 'Registrar escuta',
     })
-    await usuario.click(
-      within(dialogo).getByRole('button', { name: 'Cancelar' }),
-    )
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Fechar' }))
     expect(await situacao()).toBeInTheDocument()
     expect(await banco.escutas.count()).toBe(0)
   })
@@ -819,7 +840,7 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     // Cancelar outro diálogo devolve o foco a quem o abriu, não ao bloco.
     const reescuta = screen.getByRole('button', { name: 'Registrar reescuta' })
     await usuario.click(reescuta)
-    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Fechar' }))
     expect(proximo).toBeInTheDocument()
     expect(
       within(proximo).getByRole('heading', { name: 'Agora vem Pablo Honey' }),
@@ -896,7 +917,7 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     expect(
       screen.queryByRole('checkbox', { name: /^Já conhecia/ }),
     ).not.toBeInTheDocument()
-    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await usuario.click(screen.getByRole('button', { name: 'Fechar' }))
     await usuario.click(primeira)
     expect(
       await screen.findByRole('checkbox', { name: /^Já conhecia/ }),
@@ -959,9 +980,7 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
     expect(
       within(dialogo).getByRole('slider', { name: 'Sua nota' }),
     ).toHaveAttribute('aria-valuetext', '4,5 de 5 estrelas')
-    await usuario.click(
-      within(dialogo).getByRole('button', { name: 'Cancelar' }),
-    )
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Fechar' }))
 
     // Na reescuta, a nota é a do dia: começa vazia.
     await usuario.click(
@@ -1987,7 +2006,7 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
       name: 'Registrar escuta',
     })
     await usuario.click(registrar)
-    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Fechar' }))
     expect(await banco.escutas.count()).toBe(0)
     expect(screen.queryByRole('link', { name: 'Ver a crítica' })).toBeNull()
 
@@ -2147,6 +2166,13 @@ describe('Concluir depois do login (decisão 0070)', () => {
     await waitFor(async () =>
       expect((await banco.biblioteca.get(OK_COMPUTER))?.nota).toBeUndefined(),
     )
+  })
+
+  it('guardar o link abre o campo quando as edições chegam', async () => {
+    voltarDoLogin({ tipo: 'link' })
+    expect(
+      await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' }),
+    ).toHaveFocus()
   })
 
   it('o ♥ de quem já o tinha na conta continua', async () => {
@@ -2769,7 +2795,7 @@ describe('Escutar em qualquer streaming (decisão 0086)', () => {
     )
     abrirApp(`/album/${OK_COMPUTER}`)
     // O link do Spotify já chegou: o cabeçalho oferece corrigi-lo.
-    await screen.findByRole('button', { name: /Corrigir o link do Spotify/ })
+    await maisOpcoes()
     expect(screen.getByText('Buscando onde escutar…')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /^Escutar no/ })).toBeNull()
     responder()
