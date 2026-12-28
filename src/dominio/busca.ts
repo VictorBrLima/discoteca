@@ -174,6 +174,69 @@ export function casarComArtista(
     : null
 }
 
+/** Um trecho de duas palavras curtas ("in the") está em muitos discos. */
+const LETRAS_DE_UM_TRECHO = 7
+
+/**
+ * Quanto o texto é o nome de um disco (decisão 0078), e não de um artista ou
+ * de uma música: o título igual, um trecho dele com duas palavras ou mais, ou
+ * o título inteiro com o artista ("nó na orelha criolo"). Uma palavra solta só
+ * vale como título inteiro, para "black" não trazer todo disco com ela.
+ */
+export function casarDisco(
+  consulta: Consulta,
+  disco: Comparavel & { artista: string },
+): number | null {
+  if (casar(consulta, disco) === IGUAL) return IGUAL
+  const { termos } = consulta
+  if (termos.length < 2 || !disco.nomeSemAcentos) return null
+  const texto = termos.join(' ')
+  const nome = ` ${disco.nomeSemAcentos}`
+  if (texto.length >= LETRAS_DE_UM_TRECHO && nome.includes(` ${texto}`))
+    return nome.startsWith(` ${texto}`) ? COMECO_DO_NOME : COMECO_DE_PALAVRAS
+
+  // Com o artista: o título todo está no texto, e o que sobra é do artista.
+  const sobra = ` ${texto} `.split(`${nome} `)
+  if (sobra.length !== 2) return null
+  const doArtista = sobra.join(' ').trim().split(/\s+/)
+  const artista = ` ${normalizar(disco.artista)}`
+  return doArtista.every((termo) => artista.includes(` ${termo}`))
+    ? COMECO_DE_PALAVRAS
+    : null
+}
+
+/** Quantos discos dizem o artista; as faixas são só do primeiro. */
+const DISCOS_DO_TEXTO = 3
+
+/** Os discos que o texto nomeia, o melhor primeiro; no empate, a ordem dada. */
+export function discosDoTexto<T>(
+  consulta: Consulta,
+  discos: readonly T[],
+  ler: (disco: T) => { nome: string; artista?: string | null },
+): T[] {
+  return discos
+    .flatMap((disco) => {
+      const { nome, artista } = ler(disco)
+      const qualidade = casarDisco(consulta, {
+        nome,
+        nomeSemAcentos: normalizar(nome),
+        artista: artista ?? '',
+      })
+      return qualidade === null ? [] : [{ disco, qualidade }]
+    })
+    .sort((a, b) => a.qualidade - b.qualidade)
+    .slice(0, DISCOS_DO_TEXTO)
+    .map((c) => c.disco)
+}
+
+/** O texto é o nome do item, sem tirar nem pôr. */
+export const nomeIgual = (consulta: Consulta, nome: string): boolean =>
+  casar(consulta, { nome, nomeSemAcentos: normalizar(nome) }) === IGUAL
+
+/** O nome responde ao texto, com a tolerância da busca. */
+export const nomeResponde = (consulta: Consulta, nome: string): boolean =>
+  casar(consulta, { nome, nomeSemAcentos: normalizar(nome) }) !== null
+
 /** Um candidato da camada local: do índice ou dos itens do usuário. */
 export interface Candidato extends Comparavel {
   mbid: string

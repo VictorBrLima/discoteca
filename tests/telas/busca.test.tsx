@@ -27,6 +27,10 @@ import { criarRoteador } from '../../src/rotas'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import buscaMusicas from '../fixtures/musicbrainz/busca-musica-karma-police-recorte.json'
+import buscaAlbumNoNaOrelha from '../fixtures/musicbrainz/busca-album-no-na-orelha.json'
+import buscaArtistaNoNaOrelha from '../fixtures/musicbrainz/busca-artista-no-na-orelha.json'
+import edicoesNoNaOrelha from '../fixtures/musicbrainz/edicoes-no-na-orelha.json'
+import faixasNoNaOrelha from '../fixtures/musicbrainz/faixas-no-na-orelha.json'
 import fotosGravadas from '../fixtures/wikidata/fotos-dos-artistas.json'
 import { servidor } from '../msw/servidor'
 // Itens copiados do índice publicado em 16 dez 2026 (Radiohead, Beyoncé,
@@ -675,6 +679,153 @@ describe('itens do usuário na busca (F1-7)', () => {
         }),
       ]),
     )
+  })
+})
+
+describe('o texto é o nome de um disco (0078)', () => {
+  const CRIOLO = '51af0b6a-083a-4da7-99ee-3a94843269c2'
+  const NO_NA_ORELHA = '01a74c45-f95f-4104-9d28-aa4075cbfb32'
+  const ORIGINAL = '56dd32d4-ad92-4bb5-9167-676457ef1f05'
+  const FAIXAS = [
+    'Bogotá',
+    'Subirusdoistiozin',
+    'Não existe amor em SP',
+    'Mariô',
+    'Freguês da meia-noite',
+    'Grajauex',
+    'Samba-sambei',
+    'Sucrilhos',
+    'Lion man',
+    'Linha de frente',
+  ]
+  beforeEach(() => {
+    servirMB('artist', buscaArtistaNoNaOrelha)
+    servirMB('release-group', buscaAlbumNoNaOrelha)
+    servirMB('recording', { recordings: [] })
+    servirMB('release', edicoesNoNaOrelha)
+    servirMB(`release/${ORIGINAL}`, faixasNoNaOrelha)
+  })
+  async function buscar(
+    aba: 'Artistas' | 'Músicas',
+    texto: string,
+    catalogo?: FontesDaBusca['catalogo'],
+  ) {
+    const { usuario, campo } = abrirApp({ catalogo })
+    await usuario.click(campo)
+    await usuario.click(await screen.findByRole('tab', { name: aba }))
+    await usuario.type(campo, texto)
+    return usuario
+  }
+
+  it('Artistas: quem gravou o disco vem antes dos nomes só parecidos', async () => {
+    const usuario = await buscar('Artistas', 'nó na orelha')
+    const criolo = await screen.findByRole('option', {
+      name: 'Criolo, Disco: Nó na orelha',
+    })
+    await esperarRemotos()
+    expect(nomesNaLista().slice(0, 2)).toEqual(['Criolo', 'NA‐NO'])
+    expect(nomesNaLista().filter((n) => n === 'Criolo')).toHaveLength(1)
+    await usuario.click(criolo)
+    expect(rotaAtual()).toBe(`/artista/${CRIOLO}`)
+  })
+
+  it('Músicas: as faixas da edição original, na ordem, com disco e artista', async () => {
+    const usuario = await buscar('Músicas', 'nó na orelha')
+    const faixa = await screen.findByRole('option', {
+      name: 'Não existe amor em SP, Nó na orelha • Criolo',
+    })
+    await esperarRemotos()
+    expect(nomesNaLista()).toEqual(FAIXAS)
+    await usuario.click(faixa)
+    const gravacao = faixasNoNaOrelha.media[0].tracks[2].recording.id
+    expect(rotaAtual()).toBe(
+      `/album/${NO_NA_ORELHA}?edicao=${ORIGINAL}&faixa=${gravacao}`,
+    )
+  })
+
+  it('o disco guardado no servidor dispensa a busca de discos na fonte', async () => {
+    servirMB(
+      `release-group/${NO_NA_ORELHA}`,
+      buscaAlbumNoNaOrelha['release-groups'][0],
+    )
+    await buscar('Artistas', 'nó na orelha', {
+      buscar: async (tipo, texto) =>
+        tipo === 'album' && texto === 'no na orelha'
+          ? [
+              {
+                id: NO_NA_ORELHA,
+                nome: 'Nó na orelha',
+                artista: 'Criolo',
+                ano: 2011,
+                pais: null,
+                tipo_do_artista: null,
+                desambiguacao: null,
+              },
+            ]
+          : [],
+    })
+    await screen.findByRole('option', { name: /^Criolo/ })
+    await esperarRemotos()
+    expect(nomesNaLista()[0]).toBe('Criolo')
+    expect(consultasAoMB.map((c) => c.caminho)).not.toContain('release-group')
+  })
+
+  it('um disco do índice traz o artista na hora, sem outro pedido', async () => {
+    servirMB('artist', { artists: [] })
+    await buscar('Artistas', 'ok computer')
+    expect(
+      await screen.findByRole('option', {
+        name: 'Radiohead, Reino Unido • Banda • Disco: OK Computer',
+      }),
+    ).toBeInTheDocument()
+    await esperarRemotos()
+    expect(consultasAoMB.map((c) => c.caminho)).toEqual(['artist'])
+  })
+
+  it('com a busca de artistas demorando, o disco guardado não espera por ela; o que chega depois entra abaixo', async () => {
+    let soltar = () => {}
+    const presa = new Promise<void>((resolver) => (soltar = resolver))
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/artist', async () => {
+        await presa
+        return HttpResponse.json({
+          artists: [{ id: 'homonimo', name: 'Nó na Orelha', score: 100 }],
+        })
+      }),
+    )
+    servirMB(
+      `release-group/${NO_NA_ORELHA}`,
+      buscaAlbumNoNaOrelha['release-groups'][0],
+    )
+    await buscar('Artistas', 'nó na orelha', {
+      buscar: async (tipo) =>
+        tipo === 'album'
+          ? [
+              {
+                id: NO_NA_ORELHA,
+                nome: 'Nó na orelha',
+                artista: 'Criolo',
+                ano: 2011,
+                pais: null,
+                tipo_do_artista: null,
+                desambiguacao: null,
+              },
+            ]
+          : [],
+    })
+    await screen.findByRole('option', { name: /^Criolo/ })
+    expect(nomesNaLista()).toEqual(['Criolo'])
+    soltar()
+    await esperarRemotos()
+    expect(nomesNaLista()).toEqual(['Criolo', 'Nó na Orelha'])
+  })
+
+  it('sem resposta para o disco, ficam os artistas parecidos e o aviso de falha', async () => {
+    servirMB('release-group', () => new HttpResponse(null, { status: 503 }))
+    await buscar('Artistas', 'nó na orelha')
+    await screen.findByRole('option', { name: /^NOFX/ })
+    await esperarRemotos()
+    expect(screen.getByText(/não conseguiu/i)).toBeInTheDocument()
   })
 })
 

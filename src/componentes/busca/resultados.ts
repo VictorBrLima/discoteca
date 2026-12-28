@@ -25,6 +25,8 @@ export interface ResultadoDeArtista {
   meta: string
   /** Nome do arquivo da foto no Commons. */
   foto?: string
+  /** O disco que o texto nomeia: por que este artista apareceu (0078). */
+  disco?: string
 }
 
 export interface ResultadoDeAlbum {
@@ -112,7 +114,9 @@ const ARTISTAS_ESPECIAIS = new Set([
   '314e1c25-dde7-4e4d-b2f4-0a7b9f7c56dc', // [dialogue]
 ])
 
-function artistaEspecial(artista: ArtistaDaBuscaMB): boolean {
+export function artistaEspecial(
+  artista: Pick<ArtistaDaBuscaMB, 'id' | 'disambiguation'>,
+): boolean {
   return (
     ARTISTAS_ESPECIAIS.has(artista.id) ||
     /special purpose/i.test(artista.disambiguation ?? '')
@@ -185,12 +189,20 @@ export function descricaoDoResultado(
     : undefined
 }
 
+/** A linha de baixo; a do artista diz também o disco que o trouxe. */
+export function metadadoDoResultado(resultado: ResultadoDaBusca): string {
+  return resultado.aba === 'artistas' && resultado.disco
+    ? juntar([resultado.meta, `Disco: ${resultado.disco}`])
+    : resultado.meta
+}
+
 /** O nome acessível da linha: nome, desambiguação e metadado. */
 export function nomeAcessivel(resultado: ResultadoDaBusca): string {
   const partes = [resultado.nome]
   const descricao = descricaoDoResultado(resultado)
   if (descricao) partes.push(descricao)
-  if (resultado.meta) partes.push(resultado.meta)
+  const metadado = metadadoDoResultado(resultado)
+  if (metadado) partes.push(metadado)
   return partes.join(', ')
 }
 
