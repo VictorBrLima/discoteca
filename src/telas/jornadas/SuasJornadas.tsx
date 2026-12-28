@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import { Capa } from '../../componentes/Capa'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { IconeMais } from '../../componentes/icones'
 import {
@@ -8,6 +7,7 @@ import {
 } from '../../dados/consultasDasJornadasProprias'
 import { contarOsDiscos } from '../../dominio/colecoes'
 import { textoDaOrdem } from '../../dominio/jornadasProprias'
+import { CartaoDeJornada, GRADE_DE_JORNADAS } from './CartaoDeJornada'
 
 /** As jornadas criadas pela pessoa e o Nova jornada, na Biblioteca (0089, 0098). */
 export function SuasJornadas() {
@@ -21,7 +21,7 @@ export function SuasJornadas() {
         Monte um caminho com discos de quem você quiser, na ordem que preferir.
       </p>
       {lidas && lidas.length > 0 && (
-        <ul className="mt-5 grid grid-cols-2 gap-4 max-[760px]:grid-cols-1">
+        <ul className={`mt-5 ${GRADE_DE_JORNADAS}`}>
           {lidas.map((lida) => (
             <li key={lida.jornada.id}>
               <CartaoDaJornada lida={lida} />
@@ -47,33 +47,16 @@ function CartaoDaJornada({
 }) {
   const { discos, ouvidos, total } = progresso
   return (
-    <Link
-      to={`/jornadas/${jornada.id}`}
-      className="group grid h-full grid-cols-[112px_minmax(0,1fr)] items-start gap-4 rounded-md border border-contorno/45 p-4 no-underline transition-colors hover:border-tinta hover:bg-superficie max-[480px]:grid-cols-[88px_minmax(0,1fr)]"
-    >
-      <span aria-hidden="true" className="grid grid-cols-2 gap-0.5">
-        {discos.slice(0, 4).map((d) => (
-          <Capa
-            key={d.albumId}
-            titulo={d.titulo}
-            releaseGroup={d.albumId}
-            className="w-full"
-          />
-        ))}
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="line-clamp-2 tipo-titulo break-words group-hover:text-destaque">
-          {jornada.nome}
-        </span>{' '}
-        <span className="mt-1 text-sm text-tinta-suave">
-          {contarOsDiscos(total)} · {textoDaOrdem(jornada)}
-        </span>{' '}
-        <span className="mt-2 text-sm font-semibold tabular-nums">
-          {ouvidos === total
-            ? 'Jornada completa'
-            : `${ouvidos} de ${total} ouvidos`}
-        </span>
-      </span>
-    </Link>
+    <CartaoDeJornada
+      para={`/jornadas/${jornada.id}`}
+      nome={jornada.nome}
+      discos={discos}
+      meta={`${contarOsDiscos(total)} · ${textoDaOrdem(jornada)}`}
+      pe={
+        ouvidos === total
+          ? 'Jornada completa'
+          : `${ouvidos} de ${total} ouvidos`
+      }
+    />
   )
 }

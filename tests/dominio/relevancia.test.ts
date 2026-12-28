@@ -140,7 +140,7 @@ describe('a variedade das sugestões', () => {
   })
 })
 
-describe('os discos para escolher no registro (0110)', () => {
+describe('os discos para escolher no registro (0111)', () => {
   const artistas = [
     { nome: 'Blur' },
     { nome: 'Blue' },

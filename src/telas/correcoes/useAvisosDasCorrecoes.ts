@@ -1,6 +1,6 @@
 import { useEuNasCorrecoes, useRespostasNovas } from '../../conta/useCorrecoes'
 import { contar } from '../../dominio/numeros'
-import { useQuantasDenuncias } from '../comunidade/useConversa'
+import { useQuantasDenuncias } from './useQuantasDenuncias'
 
 /** O que há de novo nas Correções, cada aviso com a aba dele. */
 export function useAvisosDasCorrecoes(): { para: string; texto: string }[] {

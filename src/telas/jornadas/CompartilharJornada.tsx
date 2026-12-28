@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router'
 import { baixarBlob } from '../../componentes/baixarArquivo'
 import { Chip } from '../../componentes/Chip'
 import {
@@ -11,6 +12,7 @@ import {
   BOTAO_PRIMARIO,
   BOTAO_SECUNDARIO,
   FECHAR_DIALOGO,
+  LINK,
 } from '../../componentes/estilos'
 import { FOLHA_NO_CELULAR, tocouFora } from '../../componentes/folha'
 import {
@@ -49,6 +51,12 @@ const QUEM: { valor: QuemAbre; nome: string; explicacao: string }[] = [
     valor: 'link',
     nome: 'Quem tiver o link',
     explicacao: 'Abre sem conta, mas não aparece na busca.',
+  },
+  {
+    valor: 'publico',
+    nome: 'Público geral',
+    explicacao:
+      'Abre sem conta e aparece na busca e na página dos artistas que estão nela.',
   },
 ]
 
@@ -124,7 +132,9 @@ export function CompartilharJornada({
     } catch (e) {
       setErro(
         e instanceof ErroDaJornada && e.motivo === 'servidor-antigo'
-          ? 'A Discoteca ainda não consegue compartilhar jornadas. Nada mudou.'
+          ? novo === 'publico'
+            ? 'A Discoteca ainda não consegue abrir jornadas ao público geral. Nada mudou.'
+            : 'A Discoteca ainda não consegue compartilhar jornadas. Nada mudou.'
           : 'Não deu para mudar quem pode abrir. Tente de novo.',
       )
     } finally {
@@ -177,6 +187,22 @@ export function CompartilharJornada({
           <p role="status" className="mt-4 text-tinta-suave">
             Carregando…
           </p>
+        ) : link.data?.retirada ? (
+          <div className="mt-4 flex items-start gap-3">
+            <IconeAlerta className="mt-0.5 size-5 flex-none text-erro" />
+            <div className="min-w-0">
+              <p>
+                Esta jornada saiu do ar depois de uma denúncia. Ela continua na
+                sua conta, mas ninguém mais abre o link.
+              </p>
+              <p className="mt-2 break-words">
+                <b className="font-semibold">Motivo:</b> {link.data.retirada}
+              </p>
+              <Link to="/regras" className={`mt-3 inline-block ${LINK}`}>
+                Regras da comunidade
+              </Link>
+            </div>
+          </div>
         ) : (
           <>
             <fieldset hidden={ampliada} className="mt-4">

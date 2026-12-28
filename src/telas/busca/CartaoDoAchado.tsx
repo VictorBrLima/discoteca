@@ -18,7 +18,9 @@ export function CartaoDoAchado({ achado }: { achado: AchadoDaBusca }) {
   const meta = ehColecao(achado)
     ? achado.aba === 'trilhas'
       ? `Trilha da Discoteca\n${achado.meta}`
-      : achado.meta
+      : achado.aba === 'jornadas'
+        ? achado.meta.replace(' • ', '\n')
+        : achado.meta
     : (descricaoDoResultado(achado) ?? metadadoDoResultado(achado))
   return (
     <Link

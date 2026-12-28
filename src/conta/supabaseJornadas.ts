@@ -1,11 +1,18 @@
-// O link das jornadas no Supabase (decisão 0107; supabase/jornadas.sql).
+// O link das jornadas e as que são para todos, no Supabase (decisões 0107 e
+// 0110; supabase/jornadas.sql).
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Ambiente } from '../ambiente'
 import type { DiscoDaJornadaPropria } from '../dados/banco'
-import { conferirJornada } from '../dominio/jornadasProprias'
+import {
+  conferirJornada,
+  type DadosDaJornada,
+} from '../dominio/jornadasProprias'
+import type { MotivoDaDenuncia } from './comunidade'
 import {
   ErroDaJornada,
+  type JornadaDenunciada,
+  type JornadaPublica,
   type JornadaRecebida,
   type LinkDaJornada,
   type ServicoDeJornadas,
@@ -42,11 +49,10 @@ function discosDe(guardados: unknown): DiscoDaJornadaPropria[] {
   })
 }
 
-/** null quando o que veio não forma uma jornada. */
-export function jornadaRecebidaDe(
-  l: Record<string, unknown>,
-): JornadaRecebida | null {
-  const j = (l.jornada ?? {}) as Record<string, unknown>
+type Linha = Record<string, unknown>
+
+function jornadaDe(guardada: unknown): DadosDaJornada | null {
+  const j = (guardada ?? {}) as Linha
   const conferida = conferirJornada({
     nome: texto(j.nome) ?? '',
     descricao: texto(j.descricao),
@@ -55,16 +61,27 @@ export function jornadaRecebidaDe(
     ...(j.montada === true && { montada: true }),
     fraseDaOrdem: texto(j.fraseDaOrdem),
   })
+  return 'recusa' in conferida ? null : conferida.dados
+}
+
+function publicaDe(l: Linha): JornadaPublica | null {
+  const jornada = jornadaDe(l.jornada)
   const codigo = texto(l.codigo)
   const autor = texto(l.autor)
-  if ('recusa' in conferida || !codigo || !autor) return null
-  return {
-    codigo,
-    autor,
-    origem: texto(l.origem),
-    temNotas: l.temNotas === true,
-    jornada: conferida.dados,
-  }
+  return jornada && codigo && autor ? { codigo, autor, jornada } : null
+}
+
+/** null quando o que veio não forma uma jornada. */
+export function jornadaRecebidaDe(l: Linha): JornadaRecebida | null {
+  const publica = publicaDe(l)
+  return (
+    publica && {
+      ...publica,
+      arroba: texto(l.arroba),
+      origem: texto(l.origem),
+      temNotas: l.temNotas === true,
+    }
+  )
 }
 
 export function criarJornadas(
@@ -73,18 +90,37 @@ export function criarJornadas(
 ): ServicoDeJornadas {
   async function chamar<T>(
     funcao: string,
-    parametros: Record<string, string>,
+    parametros: Record<string, string | null>,
   ): Promise<T> {
     const { data, error } = await (
       await supabase()
     ).rpc(funcao, { ...parametros, p_ambiente: ambiente })
     if (error)
       throw new ErroDaJornada(
-        servidorAntigo(error) ? 'servidor-antigo' : 'outro',
+        // 23514: o jornadas.sql de antes do Público geral recusa a opção.
+        servidorAntigo(error) || error.code === '23514'
+          ? 'servidor-antigo'
+          : 'outro',
         error.message,
       )
     return data as T
   }
+
+  /** Sem o jornadas.sql novo no servidor, o app segue sem elas. */
+  async function listar(
+    funcao: string,
+    parametros: Record<string, string>,
+  ): Promise<Linha[]> {
+    try {
+      return (await chamar<Linha[] | null>(funcao, parametros)) ?? []
+    } catch (erro) {
+      if (erro instanceof ErroDaJornada && erro.motivo === 'servidor-antigo')
+        return []
+      throw erro
+    }
+  }
+  const publicas = async (funcao: string, parametros: Record<string, string>) =>
+    (await listar(funcao, parametros)).flatMap((l) => publicaDe(l) ?? [])
 
   return {
     link: (id) =>
@@ -102,5 +138,46 @@ export function criarJornadas(
       if (!veio) return null
       return veio.restrita === true ? 'restrita' : jornadaRecebidaDe(veio)
     },
+    doArtista: (id) => publicas('jornadas_do_artista', { p_artista: id }),
+    buscar: async (procurado) =>
+      procurado.length < 2
+        ? []
+        : publicas('buscar_jornadas', { p_texto: procurado.slice(0, 100) }),
+    denunciar: (codigo, motivo, detalhe) =>
+      chamar('denunciar_jornada', {
+        p_codigo: codigo,
+        p_motivo: motivo,
+        p_detalhe: detalhe ?? null,
+      }),
+    async denunciadas() {
+      return (await listar('jornadas_denunciadas', {})).flatMap(
+        (l): JornadaDenunciada[] => {
+          const jornada = jornadaDe(l.jornada)
+          const codigo = texto(l.codigo)
+          const arroba = texto(l.arroba)
+          if (!jornada || !codigo || !arroba) return []
+          const motivos = l.motivos as {
+            motivo: MotivoDaDenuncia
+            detalhe: string | null
+          }[]
+          return [
+            {
+              codigo,
+              arroba,
+              jornada,
+              motivos: motivos.map((m) => ({
+                motivo: m.motivo,
+                detalhe: m.detalhe ?? undefined,
+              })),
+            },
+          ]
+        },
+      )
+    },
+    decidir: (codigo, motivo) =>
+      chamar('decidir_jornada', {
+        p_codigo: codigo,
+        p_motivo: motivo ?? null,
+      }),
   }
 }

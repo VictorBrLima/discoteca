@@ -1,4 +1,4 @@
-# 0110. Os discos do artista no Registrar escuta
+# 0111. Os discos do artista no Registrar escuta
 
 28 dez 2026 · aceita · completa a [0093](0093-navegacao-no-celular.md) e a [0103](0103-busca-com-pagina-de-resultados.md)
 

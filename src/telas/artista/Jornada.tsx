@@ -33,6 +33,7 @@ import type { Modo } from '../../dominio/tipos'
 import { DialogoDosConhecidos } from './DialogoDosConhecidos'
 import { DiscoEntreOsVizinhos } from './DiscoEntreOsVizinhos'
 import { EscolhaDoModo } from './EscolhaDoModo'
+import { JornadasComOArtista } from './JornadasComOArtista'
 import { LinhaDoTempo } from './LinhaDoTempo'
 import { PrimeirasImpressoes } from './PrimeirasImpressoes'
 import {
@@ -167,12 +168,14 @@ export function Jornada({ mbid, nome }: Props) {
         {jornada.proximo && jornada.ouvidos === 0 && (
           <PrimeirasImpressoes mbid={mbid} />
         )}
+        <JornadasComOArtista mbid={mbid} nome={nome} />
       </div>
     )
   return (
     <div className="flex max-w-[64rem] flex-col gap-12">
       <SemJornada mbid={mbid} nome={nome} titulo={titulo} />
       <PrimeirasImpressoes mbid={mbid} />
+      <JornadasComOArtista mbid={mbid} nome={nome} />
     </div>
   )
 }

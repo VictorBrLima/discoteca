@@ -1,4 +1,4 @@
-// Os discos que respondem ao texto no Registrar escuta (decisão 0110): os de
+// Os discos que respondem ao texto no Registrar escuta (decisão 0111): os de
 // nome parecido e, quando o texto é o nome de um artista, os discos dele.
 
 import { useQuery } from '@tanstack/react-query'

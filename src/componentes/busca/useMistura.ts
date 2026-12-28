@@ -20,6 +20,8 @@ import {
   useBuscaDeListas,
   useBuscaDePessoas,
 } from '../../telas/comunidade/useComunidade'
+import type { ConsultaQueFalhou } from '../NaoCarregou'
+import { useBuscaDeJornadas } from '../../telas/jornadas/useJornadasPublicas'
 import {
   chaveDoAchado,
   paraOrdenar,
@@ -30,6 +32,7 @@ import {
   albumDaTrilha,
   DISCOS_DAS_TRILHAS,
   jornadaDaBusca,
+  jornadaPublicaDaBusca,
   listaDaBusca,
   listaPublicaDaBusca,
   pessoaDaBusca,
@@ -74,8 +77,11 @@ export interface Mistura {
   erro: ErroApi | null
   /** Repete só o que falhou. */
   tentarDeNovo: () => void
-  /** As listas e as pessoas, que vêm da comunidade. */
-  comunidade: ReturnType<typeof useBuscaDeListas>[]
+  /** O que vem das outras pessoas. */
+  comunidade: Record<
+    'listas' | 'pessoas' | 'jornadas',
+    ConsultaQueFalhou & { isLoading: boolean }
+  >
 }
 
 const SEM_COLECOES = { jornadas: [], listas: [], itens: [] }
@@ -102,6 +108,8 @@ function useColecoesDaPessoa(consulta: Consulta | null, ativa: boolean) {
       casar(consulta, { nome, nomeSemAcentos: normalizar(nome) }) !== null
     return {
       jornadas: jornadas.filter(responde).map(jornadaDaBusca),
+      // As que começou de outra pessoa: a dela não se repete.
+      comecadas: new Set(jornadas.flatMap((j) => j.de?.codigo ?? [])),
       listas: listas.filter(responde).map((l) => listaDaBusca(l, itens)),
     }
   }, [consulta, jornadas, listas, itens])
@@ -172,6 +180,7 @@ export function useMistura(
   const procurado = ativa ? normalizar(parado) : ''
   const publicas = useBuscaDeListas(procurado)
   const gente = useBuscaDePessoas(ativa ? parado : '')
+  const deOutros = useBuscaDeJornadas(procurado)
 
   const itens = useItensDoUsuario(ativa)
 
@@ -181,6 +190,15 @@ export function useMistura(
       ...(procurado ? (publicas.data ?? []) : []).map(listaPublicaDaBusca),
     ],
     [daPessoa.listas, procurado, publicas.data],
+  )
+  const jornadas = useMemo(
+    () => [
+      ...daPessoa.jornadas,
+      ...(procurado ? (deOutros.data ?? []) : [])
+        .filter((j) => !daPessoa.comecadas.has(j.codigo))
+        .map(jornadaPublicaDaBusca),
+    ],
+    [daPessoa, procurado, deOutros.data],
   )
   const pessoas = useMemo(
     () => (procurado ? (gente.data ?? []) : []).map(pessoaDaBusca),
@@ -202,7 +220,7 @@ export function useMistura(
       ...pelaTrilha,
       ...musicas.resultados,
       ...trilhasPeloNome.map((t) => trilhaDaBusca(t)),
-      ...daPessoa.jornadas,
+      ...jornadas,
       ...listas,
       ...pessoas,
     ]
@@ -301,7 +319,7 @@ export function useMistura(
     artistas.resultados,
     albuns.resultados,
     musicas.resultados,
-    daPessoa.jornadas,
+    jornadas,
     listas,
     pessoas,
     itens,
@@ -329,7 +347,7 @@ export function useMistura(
     artistas,
     albuns,
     musicas,
-    jornadas: daPessoa.jornadas,
+    jornadas,
     listas,
     pessoas,
     ...mistura,
@@ -342,6 +360,6 @@ export function useMistura(
     tentarDeNovo() {
       for (const tipo of tipos) if (tipo.erroRemoto) tipo.tentarDeNovo()
     },
-    comunidade: [publicas, gente] as Mistura['comunidade'],
+    comunidade: { listas: publicas, pessoas: gente, jornadas: deOutros },
   }
 }

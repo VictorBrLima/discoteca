@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
-import { BOTAO_PRIMARIO } from '../../componentes/estilos'
+import { BOTAO_FANTASMA, BOTAO_PRIMARIO, LINK } from '../../componentes/estilos'
 import { IconeCadeado } from '../../componentes/icones'
 import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
@@ -23,8 +23,11 @@ import {
 } from '../../dominio/jornadasProprias'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BUSCAR_ACIMA } from '../acima'
+import { DialogoDeDenuncia } from '../comunidade/AcoesNaComunidade'
+import { RAIZ } from '../comunidade/useConversa'
 import { CopiarLinkDaJornada } from './BotaoCompartilharJornada'
 import { DiscoEmDestaque, PaginaDaJornada } from './PaginaDaJornada'
+import { useServicoDeJornadas } from './useJornadasPublicas'
 
 export function JornadaDoLink() {
   const [busca] = useSearchParams()
@@ -35,11 +38,11 @@ export function JornadaDoLink() {
 
 function Tela({ codigo }: { codigo: string | null }) {
   const conta = useConta()
-  const visitante = useVisitante()
-  const servico = (conta ?? visitante)?.servico.jornadas
+  const servico = useServicoDeJornadas()
   const consulta = useQuery({
     // Quem entra pode ver o que, sem conta, estava fechado.
-    queryKey: ['jornada-do-link', codigo, conta?.usuario.id ?? null],
+    // Dentro da Comunidade: bloquear quem criou a fecha.
+    queryKey: [RAIZ, 'jornada-do-link', codigo, conta?.usuario.id ?? null],
     queryFn: () => servico!.abrir(codigo!),
     enabled: servico !== undefined && codigo !== null,
     staleTime: 60_000,
@@ -138,7 +141,7 @@ function useComecar() {
 }
 
 function Convite({
-  recebida: { codigo, autor, origem, temNotas, jornada },
+  recebida: { codigo, autor, arroba, origem, temNotas, jornada },
   comecando,
   aoComecar,
 }: {
@@ -206,7 +209,58 @@ function Convite({
           </span>
         </p>
       )}
+      {!origem && (
+        <DeOutraPessoa codigo={codigo} autor={autor} arroba={arroba} />
+      )}
     </PaginaDaJornada>
+  )
+}
+
+/** No fim da página: quem criou e o Denunciar, que pede a conta (0110). */
+function DeOutraPessoa({
+  codigo,
+  autor,
+  arroba,
+}: Pick<JornadaRecebida, 'codigo' | 'autor' | 'arroba'>) {
+  const servico = useServicoDeJornadas()
+  const visitante = useVisitante()
+  const [denunciando, setDenunciando] = useState(false)
+  return (
+    <div className="mt-8 flex flex-wrap items-center gap-x-4">
+      {arroba && (
+        <Link
+          to={`/pessoa/${arroba}`}
+          className={`${LINK} inline-flex min-h-11 items-center break-words`}
+        >
+          Ver o perfil de {autor}
+        </Link>
+      )}
+      <button
+        type="button"
+        onClick={() =>
+          visitante
+            ? visitante.pedirConta('denunciar esta jornada')
+            : setDenunciando(true)
+        }
+        className={BOTAO_FANTASMA}
+      >
+        Denunciar esta jornada
+      </button>
+      {denunciando && servico && (
+        <DialogoDeDenuncia
+          sobre="esta jornada"
+          depois={
+            arroba
+              ? 'A denúncia vai ser lida; se quiser parar de ver essa pessoa, bloqueie no perfil dela.'
+              : 'A denúncia vai ser lida.'
+          }
+          aoEnviar={(motivo, detalhe) =>
+            servico.denunciar(codigo, motivo, detalhe)
+          }
+          aoFechar={() => setDenunciando(false)}
+        />
+      )}
+    </div>
   )
 }
 

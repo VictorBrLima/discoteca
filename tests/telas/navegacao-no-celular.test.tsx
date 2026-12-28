@@ -299,7 +299,7 @@ describe('Registrar escuta', () => {
     }
   })
 
-  describe('com o nome de um artista (decisão 0110)', () => {
+  describe('com o nome de um artista (decisão 0111)', () => {
     const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
     const DE_ESTUDIO = [
       'Pablo Honey',

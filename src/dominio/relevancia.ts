@@ -138,7 +138,7 @@ export function variar<T extends Pick<Achado, 'tipo'>>(
 export const LETRAS_PARA_RELACIONAR = 3
 
 /**
- * De quem são os discos que o texto pede (decisão 0110). `exato` diz que o
+ * De quem são os discos que o texto pede (decisão 0111). `exato` diz que o
  * texto é o nome inteiro; antes disso, o começo do nome já aponta alguém.
  */
 export function artistaDoTexto<T extends { nome: string }>(
@@ -162,7 +162,7 @@ type DiscoDaEscolha = Pick<
 > & { mbid: string }
 
 /**
- * Os discos para escolher qual se ouviu (decisão 0110): primeiro os conhecidos
+ * Os discos para escolher qual se ouviu (decisão 0111): primeiro os conhecidos
  * que respondem pelo nome, depois os do artista, na ordem dada, e o resto. Com
  * o nome inteiro do artista, só um disco de nome igual passa na frente dos
  * dele. O limite é dos que vieram pelo nome; os do artista entram todos.

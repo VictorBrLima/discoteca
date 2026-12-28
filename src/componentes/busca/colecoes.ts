@@ -16,7 +16,12 @@ import {
   tamanhoDaLista,
 } from '../../dominio/colecoes'
 import { anoDe } from '../../dominio/datas'
-import { creditoDaJornada, discosNaOrdem } from '../../dominio/jornadasProprias'
+import type { JornadaPublica } from '../../conta/jornadas'
+import {
+  creditoDaJornada,
+  discosNaOrdem,
+  rotaDoLink,
+} from '../../dominio/jornadasProprias'
 import { discosEmOrdem, type Trilha } from '../../dominio/trilhas'
 import { juntar } from '../metaDoArtista'
 import { albumDoIndice } from './resultados'
@@ -70,6 +75,23 @@ export const jornadaDaBusca = (jornada: JornadaPropria): ColecaoDaBusca => ({
   endereco: `/jornadas/${jornada.id}`,
   discos: discosNaOrdem(jornada),
   doUsuario: true,
+})
+
+/** A de outra pessoa, para todos (decisão 0110): abre pelo link dela. */
+export const jornadaPublicaDaBusca = ({
+  codigo,
+  autor,
+  jornada,
+}: JornadaPublica): ColecaoDaBusca => ({
+  aba: 'jornadas',
+  mbid: codigo,
+  nome: jornada.nome,
+  meta: juntar([
+    creditoDaJornada({ de: { codigo, autor } }),
+    contarOsDiscos(jornada.discos.length),
+  ]),
+  endereco: rotaDoLink(jornada.nome, codigo),
+  discos: discosNaOrdem(jornada),
 })
 
 export const listaDaBusca = (
