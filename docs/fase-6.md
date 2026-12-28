@@ -42,7 +42,7 @@ Uma página **Novidades** (`/novidades`) e o botão **Seguir** na página do art
 - **Seus artistas:** primeiro os seguidos, do seguido por último ao mais antigo; depois os das jornadas e os das escutas. São no máximo 25, sem repetir. Valem para os lançamentos e o Por vir, aqui e no Início.
 - **Lançamentos de um país:** os álbuns oficiais com edição naquele país no último mês, pela busca de edições do MusicBrainz. Ficam de fora os tipos secundários (ao vivo, coletânea, remix), e cada álbum aparece uma vez. Junta até 3 páginas de 100 edições antes de ordenar.
 - **Por vir:** do dia seguinte até um ano à frente, o mais próximo primeiro.
-- **Em alta por país:** os 25 álbuns mais tocados na Apple Music em cada país, achados no MusicBrainz. Um álbum que não é achado fica de fora. O arquivo é gerado uma vez por dia; uma geração que falha mantém o do dia anterior. Sem arquivo, a seção avisa e o Em alta do mundo continua funcionando.
+- **Em alta por país:** os 25 álbuns mais tocados na Apple Music em cada país, achados no MusicBrainz. Um álbum que não é achado fica de fora. O arquivo é gerado uma vez por dia, a partir do anterior, e o que faltar é tentado de novo no mesmo dia ([0105](decisoes/0105-em-alta-que-nao-para.md)); uma geração que falha mantém o do dia anterior. Sem arquivo, a seção avisa e o Em alta do mundo continua funcionando.
 - **Saia da caixa:** seis discos sem escuta. Começa pela trilha menos ouvida, com um disco de cada década por vez.
 - **Banco:** a tabela `seguidos` (`artistaId`, `nome`, `seguidoEm`) é a versão 4 do banco e entra no backup. Um backup antigo, sem ela, continua válido.
 

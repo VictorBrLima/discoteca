@@ -3,7 +3,8 @@
 # Um push em qualquer um dos dois branches gera os dois builds de novo,
 # porque o GitHub Pages publica o site inteiro de uma vez.
 # Todo dia, às 6h de Brasília, publica de novo com o Em alta por país do dia
-# (decisão 0035).
+# (decisão 0035). Às 10h e às 14h, tenta de novo o que tiver faltado (0105).
+# O GitHub usa os horários do branch main e costuma atrasar algumas horas.
 # O endereço e a chave pública do Supabase (Fase 8, decisão 0037) vêm das
 # variáveis do repositório; a build do QA e a do PRD falham sem eles.
 name: Publicar
@@ -13,7 +14,7 @@ on:
     branches: [main, qa]
   workflow_dispatch:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: '0 9,13,17 * * *'
 
 permissions:
   contents: read
@@ -91,13 +92,14 @@ jobs:
           cp site/dados/em-alta.json site/qa/dados/em-alta.json 2>/dev/null || true
 
       # Só no horário diário e no disparo manual: lê o ranking da Apple Music
-      # e acha os álbuns no MusicBrainz. O script só grava no fim, então uma
-      # falha deixa o arquivo de reserva.
+      # e acha os álbuns no MusicBrainz. O script parte do arquivo de reserva,
+      # procura só os álbuns novos e grava a cada passada; nos horários, não
+      # faz nada se o arquivo de hoje já estiver completo.
       - name: Gerar o Em alta por país
         if: github.event_name != 'push'
         continue-on-error: true
         timeout-minutes: 25
-        run: node qa/scripts/gerar-em-alta.mjs site/dados/em-alta.json site/qa/dados/em-alta.json
+        run: node qa/scripts/gerar-em-alta.mjs ${{ github.event_name == 'schedule' && '--se-faltar' || '' }} site/dados/em-alta.json site/qa/dados/em-alta.json
 
       - uses: actions/configure-pages@v6
 
