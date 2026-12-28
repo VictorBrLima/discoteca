@@ -591,6 +591,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - não tem tocador nem controle do Spotify.
 - **Minhas Músicas** ([0025](decisoes/0025-listas-e-minhas-musicas.md)): um link no topo, com as abas Favoritas e Listas. Em Favoritas:
   - todos os ♥, agrupados por artista em ordem alfabética;
+  - o nome do artista fica no alto enquanto as faixas dele passam ([0083](decisoes/0083-nome-do-artista-acompanha-a-rolagem.md));
   - dentro de cada artista, na ordem de lançamento dos álbuns e de posição das faixas;
   - tocar numa faixa abre o álbum na edição em que ela foi guardada, com a faixa destacada;
   - o + ao lado de cada faixa, como no Álbum;
