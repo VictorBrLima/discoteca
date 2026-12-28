@@ -11,8 +11,9 @@ A crítica por aplicação (28 dez 2026) deu ao computador a menor nota do site.
 - **Os dois diálogos são os do celular:** "Na sua vez", a capa do disco, Trocar, o X no lugar de Cancelar e Salvar escuta na largura toda. Só a folha que sobe do pé é do celular; no computador, o foco já abre no campo.
 - **O disco com um + é o símbolo de registrar em toda largura,** também na reescuta.
 - **Corrigir o link do Spotify vai para um menu "···"** no fim da linha de botões do disco. A linha do link só aparece sozinha quando importa: a pessoa colou um link, ou não há onde escutar a edição.
-- **Perfil e Configurações têm o nome embaixo do ícone,** como no celular.
+- **Perfil e Configurações ficam num botão só, a foto da pessoa** (pedido da usuária, no mesmo dia, para os dois tamanhos de tela), que abre um menu com os nomes. O espaço que sobra é do Registrar.
 
 ## Limite aceito
 
-- Entre 760 e 900px (tablet em pé), Perfil e Configurações seguem só com o ícone, e até 1100px o nome de Registrar desce para baixo do ícone: com tudo escrito, a busca sumiria.
+- Entre 760 e 900px (tablet em pé), o nome de Registrar desce para baixo do ícone: ao lado dele, a busca sumiria.
+- Perfil e Configurações passam a pedir dois toques.
