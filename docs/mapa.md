@@ -32,7 +32,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Completar o artista | `telas/completar/`, `telas/artista/ConviteParaCompletar.tsx` | `dominio/completarArtista.ts`, `telas/artista/useFaltasDoArtista.ts` | [correcoes.md](correcoes.md); 0088 |
 | Spotify conectado | `telas/SpotifyNasConfiguracoes.tsx` | `spotify/`, `dados/spotify.ts`, `dominio/curtidas.ts` | fase-10, [spotify.md](spotify.md); 0039, 0042 |
 | Trazer notas de outros sites | `telas/importar/` | `dominio/{importacao,csv}.ts`, `dados/trazerNotas.ts` | 0066 |
-| Compartilhar, endereços, prévia | `telas/album/CompartilharDisco.tsx` | `dominio/cartaz.ts`, `enderecos.ts`, `scripts/previa/` | 0061 (substitui a 0002), 0062 |
+| Compartilhar, endereços, prévia | `telas/album/{CompartilharDisco.tsx,desenharCartaz.ts}` | `dominio/cartaz.ts`, `enderecos.ts`, `scripts/previa/` | 0061 (substitui a 0002), 0062, 0094 |
 | Privacidade, Regras, De onde vêm os dados | `telas/sobre/` | `api/erros.ts` (as mensagens de falha) | 0070 |
 | Backup | `telas/ImportarBackup.tsx` | `dados/{backup,validarBackup}.ts` | fase-1 "Diário e backup"; 0030 |
 | Telas sob demanda, falha ao abrir | `telas/NaoAbriu.tsx`, `telas/apresentacao/porDemanda.ts` | `rotas.tsx` | 0071 |

@@ -1,5 +1,6 @@
-// O texto da imagem para compartilhar (decisão 0062): quebra em linhas, corta
-// com reticências e escolhe o tamanho. Quem mede é o canvas; aqui, só a conta.
+// A conta da imagem para compartilhar (decisões 0062 e 0094). O texto quebra em
+// linhas, corta com reticências e escolhe o tamanho; quem mede é o canvas. A
+// cor do fundo sai dos pontos da capa.
 
 /** A largura de um texto, em pixels, na fonte em uso. */
 export type Medir = (texto: string) => number
@@ -86,6 +87,89 @@ export function tamanhoQueCabe(
     tamanho,
     linhas: quebrarEmLinhas(texto, largura, medirEm(tamanho), maximo),
   }
+}
+
+/** O maior tamanho em que o texto cabe na altura; no menor, com reticências. */
+export function textoNaAltura(
+  texto: string,
+  tamanhos: readonly number[],
+  largura: number,
+  altura: number,
+  entrelinha: number,
+  medirEm: (tamanho: number) => Medir,
+): { tamanho: number; linhas: string[] } {
+  const cabem = (tamanho: number) =>
+    Math.max(1, Math.floor(altura / (tamanho * entrelinha)))
+  for (const tamanho of tamanhos) {
+    const maximo = cabem(tamanho)
+    const linhas = quebrarEmLinhas(texto, largura, medirEm(tamanho), maximo + 1)
+    if (linhas.length <= maximo) return { tamanho, linhas }
+  }
+  const tamanho = tamanhos[tamanhos.length - 1]
+  return {
+    tamanho,
+    linhas: quebrarEmLinhas(texto, largura, medirEm(tamanho), cabem(tamanho)),
+  }
+}
+
+export type Cor = readonly [r: number, g: number, b: number]
+
+/** A luminância do WCAG, de 0 a 1. */
+export function luminancia(cor: Cor): number {
+  const [r, g, b] = cor.map((v) => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** Até aqui, o texto creme tem 5,5:1 e as estrelas mostarda, 3:1. */
+const LUZ_MAXIMA = 0.115
+const FATIAS = 24
+/** Menos cor que isto num ponto é cinza, preto ou branco. */
+const CROMA_MINIMO = 0.16
+/** A parte da capa que precisa ter cor para ela valer. */
+const PARTE_MINIMA = 0.02
+
+/** Escurece, no mesmo tom, até o texto claro se ler por cima. */
+export function escurecerParaTexto(cor: Cor): Cor {
+  let atual = cor
+  while (luminancia(atual) > LUZ_MAXIMA)
+    atual = atual.map((v) => v * 0.96) as unknown as Cor
+  return atual.map(Math.round) as unknown as Cor
+}
+
+/**
+ * A cor que mais aparece na capa, pesada pela força dela, já escura o bastante
+ * para o texto. Uma capa sem cor (preto e branco) devolve null.
+ */
+export function corDaCapa(pontos: ArrayLike<number>): Cor | null {
+  const fatias = Array.from({ length: FATIAS }, () => ({
+    peso: 0,
+    soma: [0, 0, 0],
+  }))
+  let coloridos = 0
+  for (let i = 0; i + 3 < pontos.length; i += 4) {
+    const [r, g, b] = [pontos[i], pontos[i + 1], pontos[i + 2]]
+    const maior = Math.max(r, g, b)
+    const croma = maior - Math.min(r, g, b)
+    if (croma / 255 < CROMA_MINIMO) continue
+    coloridos++
+    const sexto =
+      maior === r
+        ? ((g - b) / croma + 6) % 6
+        : maior === g
+          ? (b - r) / croma + 2
+          : (r - g) / croma + 4
+    const fatia = fatias[Math.floor((sexto / 6) * FATIAS) % FATIAS]
+    fatia.peso += croma
+    fatia.soma[0] += r * croma
+    fatia.soma[1] += g * croma
+    fatia.soma[2] += b * croma
+  }
+  if (coloridos < (pontos.length / 4) * PARTE_MINIMA) return null
+  const { peso, soma } = fatias.reduce((a, b) => (b.peso > a.peso ? b : a))
+  return escurecerParaTexto(soma.map((v) => v / peso) as unknown as Cor)
 }
 
 /** "ok-computer.png": o nome do arquivo baixado. */

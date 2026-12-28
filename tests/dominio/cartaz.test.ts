@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  corDaCapa,
+  luminancia,
   nomeDoArquivo,
   quebrarEmLinhas,
   tamanhoQueCabe,
+  textoNaAltura,
 } from '../../src/dominio/cartaz'
 
 /** Cada letra com um de largura. */
@@ -47,5 +50,53 @@ describe('texto da imagem para compartilhar (decisão 0062)', () => {
   it('o arquivo leva o nome do disco', () => {
     expect(nomeDoArquivo('Construção')).toBe('construcao.png')
     expect(nomeDoArquivo('★')).toBe('disco.png')
+  })
+})
+
+describe('texto na altura (decisão 0094)', () => {
+  const medirEm = (tamanho: number) => (t: string) => t.length * tamanho
+
+  it('usa o maior tamanho em que o texto inteiro cabe', () => {
+    expect(textoNaAltura('um dois três', [4, 2], 16, 8, 1, medirEm)).toEqual({
+      tamanho: 2,
+      linhas: ['um dois', 'três'],
+    })
+  })
+
+  it('no menor, o que não cabe vira reticências', () => {
+    const { linhas } = textoNaAltura(
+      'um dois três quatro',
+      [2],
+      16,
+      4,
+      1,
+      medirEm,
+    )
+    expect(linhas).toEqual(['um dois', 'três…'])
+  })
+})
+
+describe('cor da capa (decisão 0094)', () => {
+  const pontos = (...cores: [number, [number, number, number]][]) =>
+    cores.flatMap(([vezes, cor]) =>
+      Array.from({ length: vezes }, () => [...cor, 255]).flat(),
+    )
+
+  it('é a que mais aparece, sem contar cinza, preto e branco', () => {
+    const cor = corDaCapa(
+      pontos([60, [250, 250, 250]], [30, [150, 10, 20]], [10, [20, 40, 160]]),
+    )
+    expect(cor).toEqual([150, 10, 20])
+  })
+
+  it('uma cor clara escurece até o texto creme se ler nela', () => {
+    const cor = corDaCapa(pontos([10, [255, 220, 0]]))!
+    // #f2efe8 tem luminância 0,86.
+    expect((0.86 + 0.05) / (luminancia(cor) + 0.05)).toBeGreaterThan(5)
+    expect(cor[0]).toBeGreaterThan(cor[2])
+  })
+
+  it('uma capa em preto e branco não tem cor', () => {
+    expect(corDaCapa(pontos([199, [90, 90, 90]], [1, [200, 0, 0]]))).toBeNull()
   })
 })

@@ -317,6 +317,14 @@ export function IconeCompartilhar({ className }: { className?: string }) {
   )
 }
 
+export function IconeLink({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" />
+    </Icone>
+  )
+}
+
 export function IconeReticencias({ className }: { className?: string }) {
   return (
     <Icone className={className}>

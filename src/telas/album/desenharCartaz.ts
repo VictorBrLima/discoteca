@@ -1,31 +1,43 @@
-// A imagem para compartilhar um disco (decisão 0062): 1080 × 1350, com a cara
-// do Selo do vinil, desenhada no aparelho da pessoa. Nada vai a um servidor.
+// As imagens para compartilhar um disco (decisões 0062 e 0094): 1080 × 1920, a
+// altura dos Stories, em três modelos e quatro fundos, com a cara do Selo do
+// vinil. Tudo é desenhado no aparelho da pessoa; nada vai a um servidor.
 
 import { enderecoDaCapa } from '../../componentes/busca/resultados'
 import { CAMINHO_DA_ESTRELA } from '../../componentes/icones'
 import type { Nota } from '../../dados/banco'
 import { iniciais, matiz } from '../../dominio/capa'
-import { quebrarEmLinhas, tamanhoQueCabe } from '../../dominio/cartaz'
+import {
+  corDaCapa,
+  quebrarEmLinhas,
+  tamanhoQueCabe,
+  textoNaAltura,
+  type Cor,
+} from '../../dominio/cartaz'
+import { ehDaLoja } from '../../dominio/loja'
 import { textoDaNota } from '../../dominio/registro'
 
 export const LARGURA = 1080
-export const ALTURA = 1350
+export const ALTURA = 1920
 
-const MARGEM = 80
-const RODAPE = 124
+export type Modelo = 'capa' | 'nota' | 'resenha'
+export type Fundo = 'cor' | 'degrade' | 'cobalto' | 'vinil'
+
+const MARGEM = 84
+const RODAPE = 156
 const UTIL = LARGURA - MARGEM * 2
-/** A capa, da maior à menor. */
-const LADOS = [640, 520, 430] as const
+/** Os Stories põem o nome da pessoa por cima do alto da imagem. */
+const TOPO = 176
 const LINHA_DO_TITULO = 0.92
-const LINHA_DA_RESENHA = 48
+const LINHA_DA_RESENHA = 1.28
 
 // A imagem é uma só, qualquer que seja o tema: as cores fixas do DESIGN.md.
 const COBALTO = '#2f45b5'
-const COBALTO_FUNDO = '#24379a'
-const COBALTO_CLARO = '#dde2f7'
 const MOSTARDA = '#e3b23c'
 const VINIL = '#16130f'
+const SULCO = '#3a342b'
 const PAPEL = '#f2efe8'
+/** O fundo de uma capa em preto e branco. */
+const SEM_COR = '#4f473b'
 
 const cartaz = (tamanho: number) =>
   `800 ${tamanho}px "Big Shoulders Display", "Arial Narrow", sans-serif`
@@ -46,15 +58,53 @@ export interface DadosDoCartaz {
 /** A capa, pedida de um jeito que o canvas possa ler; null sem ela. */
 export function carregarCapa(
   albumId: string,
+  lado: 500 | 1200,
 ): Promise<HTMLImageElement | null> {
+  // A capa da Apple só pode aparecer junto do selo dela (decisão 0080).
+  if (ehDaLoja(albumId)) return Promise.resolve(null)
   return new Promise((resolver) => {
     const imagem = new Image()
     imagem.crossOrigin = 'anonymous'
     imagem.onload = () => resolver(imagem)
     imagem.onerror = () => resolver(null)
     // Endereço próprio: a capa que a tela já guardou não é legível.
-    imagem.src = `${enderecoDaCapa(albumId, 500)}?cartaz`
+    imagem.src = `${enderecoDaCapa(albumId, lado)}?cartaz`
   })
+}
+
+/** Os dois tons do fundo tirados da capa: o cheio e o fim do degradê. */
+export interface CoresDaCapa {
+  cheia: string
+  escura: string
+}
+
+export function coresDaCapa(
+  capa: HTMLImageElement | null,
+  titulo: string,
+): CoresDaCapa {
+  const css = (cor: Cor, luz = 1) =>
+    `rgb(${cor.map((v) => Math.round(v * luz)).join(' ')})`
+  if (!capa) {
+    const h = matiz(titulo)
+    return { cheia: `hsl(${h} 45% 24%)`, escura: `hsl(${h} 45% 7%)` }
+  }
+  const lado = 48
+  const tela = document.createElement('canvas')
+  tela.width = tela.height = lado
+  const c = tela.getContext('2d', { willReadFrequently: true })
+  c?.drawImage(capa, 0, 0, lado, lado)
+  const cor = c && corDaCapa(c.getImageData(0, 0, lado, lado).data)
+  return cor
+    ? { cheia: css(cor), escura: css(cor, 0.25) }
+    : { cheia: SEM_COR, escura: VINIL }
+}
+
+/** O fundo como o CSS o escreve, para a amostra ser igual à imagem. */
+export function fundoEmCss(fundo: Fundo, cores: CoresDaCapa): string {
+  if (fundo === 'cobalto') return COBALTO
+  if (fundo === 'vinil') return VINIL
+  if (fundo === 'cor') return cores.cheia
+  return `linear-gradient(${cores.cheia}, ${cores.escura})`
 }
 
 /** As fontes são locais, mas o canvas não espera por elas. */
@@ -62,54 +112,58 @@ async function carregarFontes(dados: DadosDoCartaz) {
   const { titulo, artista, resenha = '' } = dados
   await Promise.all([
     document.fonts.load(cartaz(100), `${titulo.toUpperCase()}Discoteca0,5`),
-    document.fonts.load(texto(40, 600), artista),
-    document.fonts.load(texto(40), `${resenha}…0`),
+    document.fonts.load(texto(40, 600), `${titulo}${artista}${resenha}…`),
+    document.fonts.load(texto(40), '0 ·'),
   ]).catch(() => undefined)
+}
+
+function desenharFundo(
+  c: CanvasRenderingContext2D,
+  fundo: Fundo,
+  cores: CoresDaCapa,
+) {
+  if (fundo === 'degrade') {
+    const degrade = c.createLinearGradient(0, 0, 0, ALTURA)
+    degrade.addColorStop(0, cores.cheia)
+    degrade.addColorStop(1, cores.escura)
+    c.fillStyle = degrade
+  } else c.fillStyle = fundoEmCss(fundo, cores)
+  c.fillRect(0, 0, LARGURA, ALTURA)
 }
 
 function desenharCapa(
   c: CanvasRenderingContext2D,
   capa: HTMLImageElement | null,
   titulo: string,
+  x: number,
+  y: number,
   lado: number,
 ) {
   if (capa) {
     // Uma capa que não é quadrada é cortada no centro, como na tela.
     const menor = Math.min(capa.naturalWidth, capa.naturalHeight)
-    c.drawImage(
-      capa,
-      (capa.naturalWidth - menor) / 2,
-      (capa.naturalHeight - menor) / 2,
-      menor,
-      menor,
-      MARGEM,
-      MARGEM,
-      lado,
-      lado,
-    )
+    const sx = (capa.naturalWidth - menor) / 2
+    const sy = (capa.naturalHeight - menor) / 2
+    c.imageSmoothingQuality = 'high'
+    c.drawImage(capa, sx, sy, menor, menor, x, y, lado, lado)
     return
   }
   const h = matiz(titulo)
-  const fundo = c.createLinearGradient(
-    MARGEM,
-    MARGEM,
-    MARGEM + lado,
-    MARGEM + lado,
-  )
+  const fundo = c.createLinearGradient(x, y, x + lado, y + lado)
   fundo.addColorStop(0, `hsl(${h} 45% 20%)`)
   fundo.addColorStop(1, `hsl(${h + 50} 50% 28%)`)
   c.fillStyle = fundo
-  c.fillRect(MARGEM, MARGEM, lado, lado)
+  c.fillRect(x, y, lado, lado)
   c.fillStyle = PAPEL
   c.font = cartaz(lado * 0.34)
-  c.fillText(iniciais(titulo), MARGEM + lado * 0.09, MARGEM + lado * 0.9)
+  c.fillText(iniciais(titulo), x + lado * 0.09, y + lado * 0.9)
 }
 
 /** O disco saindo de trás da capa. */
 function desenharDisco(c: CanvasRenderingContext2D, lado: number) {
-  const raio = lado * 0.47
-  const x = MARGEM + lado + raio * 0.24
-  const y = MARGEM + lado / 2
+  const raio = lado * 0.45
+  const x = LARGURA - 24 - raio
+  const y = TOPO + lado / 2
   const circulo = (r: number) => {
     c.beginPath()
     c.arc(x, y, r, 0, Math.PI * 2)
@@ -117,36 +171,35 @@ function desenharDisco(c: CanvasRenderingContext2D, lado: number) {
   c.fillStyle = VINIL
   circulo(raio)
   c.fill()
-  c.strokeStyle = '#3a342b'
+  c.strokeStyle = SULCO
   c.lineWidth = 2
-  for (let r = raio * 0.94; r > raio * 0.42; r -= raio * 0.075) {
+  // O primeiro é a borda, que separa o disco do fundo preto.
+  for (let r = raio - 1; r > raio * 0.42; r -= raio * 0.075) {
     circulo(r)
     c.stroke()
   }
   c.fillStyle = MOSTARDA
   circulo(raio * 0.34)
   c.fill()
-  c.fillStyle = COBALTO
-  circulo(raio * 0.045)
-  c.fill()
 }
+
+const LARGURA_DO_PASSO = 1.08
 
 function desenharEstrelas(
   c: CanvasRenderingContext2D,
   nota: Nota,
-  x: number,
   y: number,
   tamanho: number,
 ) {
   const estrela = new Path2D(CAMINHO_DA_ESTRELA)
-  const passo = tamanho * 1.08
+  const passo = tamanho * LARGURA_DO_PASSO
   for (let i = 0; i < 5; i++) {
     c.save()
-    c.translate(x + i * passo, y)
+    c.translate(MARGEM + i * passo, y)
     c.scale(tamanho / 24, tamanho / 24)
     c.lineWidth = 1.4
     c.lineJoin = 'round'
-    c.strokeStyle = COBALTO_CLARO
+    c.strokeStyle = PAPEL
     c.stroke(estrela)
     const cheia = Math.min(1, Math.max(0, nota - i))
     c.beginPath()
@@ -162,134 +215,135 @@ function desenharEstrelas(
   }
   c.fillStyle = PAPEL
   c.font = cartaz(tamanho * 1.05)
-  c.fillText(textoDaNota(nota), x + passo * 5 + 18, y + tamanho * 0.87)
+  c.fillText(textoDaNota(nota), MARGEM + passo * 5 + 18, y + tamanho * 0.87)
 }
 
 function desenharRodape(c: CanvasRenderingContext2D, site: string) {
   const topo = ALTURA - RODAPE
-  const base = topo + RODAPE / 2 + 17
+  const base = topo + RODAPE / 2 + 20
   c.fillStyle = VINIL
   c.fillRect(0, topo, LARGURA, RODAPE)
-  c.font = cartaz(50)
+  c.fillStyle = SULCO
+  c.fillRect(0, topo, LARGURA, 2)
+  c.font = cartaz(60)
   c.fillStyle = PAPEL
   c.fillText('DISCO', MARGEM, base)
-  let x = MARGEM + c.measureText('DISCO').width + 13
+  let x = MARGEM + c.measureText('DISCO').width + 15
   c.fillStyle = MOSTARDA
   c.beginPath()
-  c.arc(x, base - 18, 6, 0, Math.PI * 2)
+  c.arc(x, base - 21, 7, 0, Math.PI * 2)
   c.fill()
-  x += 13
+  x += 15
   c.fillStyle = PAPEL
   c.fillText('TECA', x, base)
-  c.font = texto(28)
+  c.font = texto(32)
   c.fillStyle = '#a89f90'
   c.textAlign = 'right'
-  c.fillText(site, LARGURA - MARGEM, base - 4)
+  c.fillText(site, LARGURA - MARGEM, base - 5)
   c.textAlign = 'left'
 }
 
-/** Desenha o cartaz e devolve o PNG. */
-export async function desenharCartaz(
+/** Pinta um modelo na tela dada, que é também a prévia. */
+export async function pintarCartaz(
+  tela: HTMLCanvasElement,
+  modelo: Modelo,
   dados: DadosDoCartaz,
   capa: HTMLImageElement | null,
-): Promise<Blob> {
+  fundo: Fundo,
+  cores: CoresDaCapa,
+): Promise<void> {
   await carregarFontes(dados)
-  const tela = document.createElement('canvas')
-  tela.width = LARGURA
-  tela.height = ALTURA
   const c = tela.getContext('2d')
   if (!c) throw new Error('Este navegador não desenha a imagem.')
+  const { titulo, artista, ano, nota, site } = dados
 
   const medirCom = (fonte: string) => (t: string) => {
     c.font = fonte
     return c.measureText(t).width
   }
-  const { titulo, artista, ano, nota, site } = dados
-  const resenha = dados.resenha?.trim()
-
-  c.fillStyle = COBALTO
-  c.fillRect(0, 0, LARGURA, ALTURA)
-
-  const fonteDaResenha = texto(34)
-  // A capa cede o lugar à resenha só o quanto ela pede.
-  const montar = (lado: number) => {
-    const grande = lado === LADOS[0]
-    const doTitulo = tamanhoQueCabe(
+  /** O artista e o ano numa linha; o nome longo cede o lugar ao ano. */
+  const creditos = (x: number, y: number, largura: number, corpo: number) => {
+    const doAno = ano === null ? '' : ` · ${ano}`
+    const forte = texto(corpo, 600)
+    const [nome = ''] = quebrarEmLinhas(
+      artista,
+      largura - medirCom(texto(corpo))(doAno),
+      medirCom(forte),
+      1,
+    )
+    c.fillStyle = PAPEL
+    c.font = forte
+    c.fillText(nome, x, y)
+    const fim = x + c.measureText(nome).width
+    c.font = texto(corpo)
+    c.fillText(doAno, fim, y)
+  }
+  /** O título em cartaz e os créditos; devolve onde acabam. */
+  const cabecalho = (topo: number) => {
+    const { tamanho, linhas } = tamanhoQueCabe(
       titulo.toUpperCase(),
-      grande ? [156, 132, 112, 92, 76, 62] : [116, 100, 84, 70, 58],
+      [174, 150, 128, 108, 90, 76],
       UTIL,
-      (tamanho) => medirCom(cartaz(tamanho)),
-      2,
+      (t) => medirCom(cartaz(t)),
+      3,
     )
-    const estrelas = grande ? 68 : 54
-    const topoDoTitulo = MARGEM + lado + (grande ? 56 : 44)
-    const fimDoCabecalho =
-      topoDoTitulo +
-      doTitulo.linhas.length * doTitulo.tamanho * LINHA_DO_TITULO +
-      58 +
-      (nota === undefined ? 0 : 30 + estrelas)
-    const cabem = Math.floor(
-      (ALTURA - RODAPE - 36 - fimDoCabecalho - 30) / LINHA_DA_RESENHA,
+    c.fillStyle = PAPEL
+    c.font = cartaz(tamanho)
+    let y = topo
+    for (const linha of linhas) {
+      y += tamanho * LINHA_DO_TITULO
+      c.fillText(linha, MARGEM, y)
+    }
+    creditos(MARGEM, y + 72, UTIL, 50)
+    return y + 72
+  }
+
+  desenharFundo(c, fundo, cores)
+  if (modelo === 'capa') {
+    desenharCapa(c, capa, titulo, 0, 0, LARGURA)
+    cabecalho(LARGURA + 64)
+  } else if (modelo === 'nota') {
+    const lado = 678
+    desenharDisco(c, lado)
+    desenharCapa(c, capa, titulo, MARGEM, TOPO, lado)
+    const fim = cabecalho(TOPO + lado + 64)
+    if (nota !== undefined) desenharEstrelas(c, nota, fim + 44, 84)
+  } else {
+    const lado = 252
+    const x = MARGEM + lado + 40
+    const largura = LARGURA - MARGEM - x
+    desenharCapa(c, capa, titulo, MARGEM, TOPO, lado)
+    const fonte = texto(50, 600)
+    const linhas = quebrarEmLinhas(titulo, largura, medirCom(fonte), 2)
+    let y = TOPO + (lado - linhas.length * 60 - 62) / 2 - 12
+    c.fillStyle = PAPEL
+    c.font = fonte
+    for (const linha of linhas) c.fillText(linha, x, (y += 60))
+    creditos(x, y + 62, largura, 42)
+
+    const topo = TOPO + lado + 84
+    const daNota = nota === undefined ? 0 : 84 + 60
+    const resenha = textoNaAltura(
+      dados.resenha?.trim() ?? '',
+      [92, 80, 68, 58, 50, 42],
+      UTIL,
+      ALTURA - RODAPE - 72 - daNota - topo,
+      LINHA_DA_RESENHA,
+      (t) => medirCom(texto(t, 600)),
     )
-    return { lado, doTitulo, estrelas, topoDoTitulo, cabem }
+    c.fillStyle = PAPEL
+    c.font = texto(resenha.tamanho, 600)
+    const passo = resenha.tamanho * LINHA_DA_RESENHA
+    resenha.linhas.forEach((linha, i) =>
+      c.fillText(linha, MARGEM, topo + resenha.tamanho * 0.95 + i * passo),
+    )
+    if (nota !== undefined)
+      desenharEstrelas(c, nota, topo + resenha.linhas.length * passo + 60, 84)
   }
-  const linhasDaResenha = (cabem: number) =>
-    resenha
-      ? quebrarEmLinhas(resenha, UTIL, medirCom(fonteDaResenha), cabem)
-      : []
-  const { lado, doTitulo, estrelas, topoDoTitulo, cabem } =
-    LADOS.map(montar).find(
-      (m) => linhasDaResenha(m.cabem + 1).length <= m.cabem,
-    ) ?? montar(LADOS[LADOS.length - 1])
-
-  desenharDisco(c, lado)
-  c.fillStyle = COBALTO_FUNDO
-  c.fillRect(MARGEM + lado, MARGEM, 6, lado)
-  desenharCapa(c, capa, titulo, lado)
-
-  let y = topoDoTitulo
-  c.fillStyle = PAPEL
-  c.font = cartaz(doTitulo.tamanho)
-  for (const linha of doTitulo.linhas) {
-    y += doTitulo.tamanho * LINHA_DO_TITULO
-    c.fillText(linha, MARGEM, y)
-  }
-
-  y += 58
-  const doArtista = texto(38, 600)
-  const doAno = ano === null ? '' : ` · ${ano}`
-  const larguraDoAno = medirCom(texto(38))(doAno)
-  const [nome] = quebrarEmLinhas(
-    artista,
-    UTIL - larguraDoAno,
-    medirCom(doArtista),
-    1,
-  )
-  c.font = doArtista
-  c.fillStyle = PAPEL
-  c.fillText(nome, MARGEM, y)
-  const fimDoNome = MARGEM + c.measureText(nome).width
-  c.font = texto(38)
-  c.fillStyle = COBALTO_CLARO
-  c.fillText(doAno, fimDoNome, y)
-
-  if (nota !== undefined) {
-    y += 30
-    desenharEstrelas(c, nota, MARGEM, y, estrelas)
-    y += estrelas
-  }
-
-  y += 30
-  const linhas = linhasDaResenha(cabem)
-  c.font = fonteDaResenha
-  c.fillStyle = PAPEL
-  for (const linha of linhas) {
-    y += LINHA_DA_RESENHA
-    c.fillText(linha, MARGEM, y)
-  }
-
   desenharRodape(c, site)
+}
 
+export function gerarPng(tela: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolver, recusar) =>
     tela.toBlob(
       (png) =>
