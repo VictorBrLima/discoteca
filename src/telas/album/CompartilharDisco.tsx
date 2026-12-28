@@ -20,6 +20,7 @@ import {
   IconeCompartilhar,
   IconeFechar,
   IconeLink,
+  IconeWhatsApp,
 } from '../../componentes/icones'
 import { useAmbiente } from '../../contextoAmbiente'
 import type { Nota, RetratoDeAlbum } from '../../dados/banco'
@@ -52,9 +53,16 @@ const FUNDOS: readonly (readonly [Fundo, string])[] = [
 /** Puxar a alça para baixo mais que isto fecha a folha. */
 const PUXAR_PARA_FECHAR = 70
 
-/** O navegador abre o "Compartilhar" do aparelho com um arquivo? */
-function compartilhaArquivo(arquivo: File): boolean {
-  return navigator.canShare?.({ files: [arquivo] }) === true
+/**
+ * O que o navegador sabe mandar: a imagem; só texto, como o Firefox do
+ * Android; ou nada, como o navegador de dentro de outros apps, onde sobra o
+ * link do WhatsApp.
+ */
+function oQueManda(): 'imagem' | 'link' | 'whatsapp' {
+  // Com conteúdo, porque um arquivo vazio pode ser recusado.
+  const teste = new File(['disco'], 'disco.png', { type: 'image/png' })
+  if (navigator.canShare?.({ files: [teste] })) return 'imagem'
+  return typeof navigator.share === 'function' ? 'link' : 'whatsapp'
 }
 
 /** Montado = aberto. */
@@ -199,9 +207,7 @@ export function CompartilharDisco({
 
   const arquivo =
     pronta?.chave === `${modelo}/${fundo}` ? pronta.arquivo : undefined
-  const [peloAparelho] = useState(() =>
-    compartilhaArquivo(new File([''], 'disco.png', { type: 'image/png' })),
-  )
+  const [manda] = useState(oQueManda)
 
   function lugarDo(cartao: HTMLElement): number {
     const largura = fila.current?.clientWidth ?? 0
@@ -258,6 +264,14 @@ export function CompartilharDisco({
       // Fechar o "Compartilhar" do aparelho não é uma falha.
       if ((erro as Error).name === 'AbortError') return
       baixar()
+    }
+  }
+
+  async function enviarLink() {
+    try {
+      await navigator.share({ title: titulo, url: link })
+    } catch (erro) {
+      if ((erro as Error).name !== 'AbortError') await copiarLink()
     }
   }
 
@@ -447,8 +461,8 @@ export function CompartilharDisco({
           </fieldset>
         </div>
 
-        <div className="flex justify-evenly border-t border-linha px-2 pt-4">
-          {peloAparelho && (
+        <div className="flex gap-1 border-t border-linha px-2 pt-4">
+          {manda === 'imagem' && (
             <Destino
               icone={<IconeCompartilhar />}
               principal
@@ -460,12 +474,28 @@ export function CompartilharDisco({
           )}
           <Destino
             icone={<IconeBaixar />}
-            principal={!peloAparelho}
+            principal={manda !== 'imagem'}
             esperando={!arquivo}
             aoTocar={baixar}
           >
             Baixar imagem
           </Destino>
+          {manda === 'link' && (
+            <Destino
+              icone={<IconeCompartilhar />}
+              aoTocar={() => void enviarLink()}
+            >
+              Enviar link…
+            </Destino>
+          )}
+          {manda === 'whatsapp' && (
+            <Destino
+              icone={<IconeWhatsApp />}
+              para={`https://wa.me/?text=${encodeURIComponent(`${titulo}, de ${artista}: ${link}`)}`}
+            >
+              Link no WhatsApp
+            </Destino>
+          )}
           <Destino icone={<IconeLink />} aoTocar={() => void copiarLink()}>
             Copiar link
           </Destino>
@@ -476,33 +506,48 @@ export function CompartilharDisco({
   )
 }
 
-/** Um botão redondo com o nome embaixo. */
+/** Um botão redondo, ou um link para outro app, com o nome embaixo. */
 function Destino({
   icone,
   principal = false,
   esperando = false,
   aoTocar,
+  para,
   children,
 }: {
   icone: ReactNode
   principal?: boolean
   esperando?: boolean
-  aoTocar: () => void
+  aoTocar?: () => void
+  para?: string
   children: ReactNode
 }) {
-  return (
-    <button
-      type="button"
-      disabled={esperando}
-      onClick={aoTocar}
-      className="group flex min-w-24 flex-col items-center gap-2 rounded-md py-1 text-sm disabled:cursor-wait disabled:opacity-60"
-    >
+  const classe =
+    'group flex min-w-0 flex-1 flex-col items-center gap-2 rounded-md py-1 text-center text-sm disabled:cursor-wait disabled:opacity-60'
+  const conteudo = (
+    <>
       <span
         className={`flex size-13 items-center justify-center rounded-full transition-colors ${principal ? 'bg-primario text-primario-tinta group-hover:bg-primario-hover' : 'border border-contorno bg-superficie-elevada group-hover:border-tinta'}`}
       >
         {icone}
       </span>
       {children}
+    </>
+  )
+  if (para)
+    return (
+      <a href={para} target="_blank" rel="noreferrer" className={classe}>
+        {conteudo}
+      </a>
+    )
+  return (
+    <button
+      type="button"
+      disabled={esperando}
+      onClick={aoTocar}
+      className={classe}
+    >
+      {conteudo}
     </button>
   )
 }

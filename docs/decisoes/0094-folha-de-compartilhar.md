@@ -12,6 +12,8 @@ A usuária pediu uma folha como a do Spotify ao compartilhar pelo celular, pensa
 - **Quatro fundos:** a cor da capa, a mesma em degradê, o cobalto e o preto. A cor é a que mais aparece na capa, escurecida até o texto creme ter pelo menos 5:1. Uma capa em preto e branco fica com um cinza quente.
 - **Tudo continua no aparelho,** como na 0062, e o link vai junto da imagem.
 
+- **Há sempre um jeito de enviar.** Com a imagem, onde o navegador deixa. O Firefox do Android só manda texto, e ali o botão é "Enviar link…". O navegador de dentro de outros apps não manda nada, e ali, como em parte dos computadores, o botão é "Link no WhatsApp"; a imagem se baixa.
+
 ## Limites
 
 - Com nota e resenha, a resenha sai com a nota.
