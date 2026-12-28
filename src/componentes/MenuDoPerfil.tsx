@@ -7,7 +7,7 @@ import { FotoDaPessoa } from './FotoDaPessoa'
 import { IconeEngrenagem, IconePessoa } from './icones'
 import { MenuDeAcoes, type Acao } from './MenuDeAcoes'
 
-const ACOES: readonly Acao[] = [
+const ACOES: readonly (Acao & { para: string })[] = [
   { nome: 'Perfil', para: '/perfil', icone: <IconePessoa /> },
   {
     nome: 'Configurações',
@@ -19,9 +19,12 @@ const ACOES: readonly Acao[] = [
 export function MenuDoPerfil() {
   const usuario = useConta()?.usuario
   const { pathname } = useLocation()
-  const ativo = /^\/(perfil|configuracoes)(\/|$)/.test(pathname)
+  const acoes = ACOES.map((acao) => ({
+    ...acao,
+    atual: pathname === acao.para || pathname.startsWith(`${acao.para}/`),
+  }))
   const nome = usuario?.nome ?? usuario?.email
-  const anel = ativo
+  const anel = acoes.some((acao) => acao.atual)
     ? 'outline-2 outline-offset-2 outline-destaque'
     : 'outline outline-contorno'
 
@@ -55,7 +58,7 @@ export function MenuDoPerfil() {
           </div>
         )
       }
-      acoes={ACOES}
+      acoes={acoes}
     />
   )
 }
