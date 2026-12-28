@@ -248,10 +248,13 @@ describe('abrir o link de uma jornada', () => {
       ...DADOS,
       de: { codigo: CODIGO, autor: 'Bia' },
     })
-    // A página do link, que diz o mesmo, ainda pode estar saindo.
+    // O endereço muda antes da tela, e o convite também diz "Jornada de Bia".
     await waitFor(() =>
-      expect(screen.getByText(/· Jornada de Bia/)).toBeVisible(),
+      expect(
+        screen.queryByRole('button', { name: /Começar esta jornada/ }),
+      ).toBe(null),
     )
+    expect(await screen.findByText(/· Jornada de Bia/)).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Editar jornada' })).toBe(null)
   })
 
