@@ -173,7 +173,43 @@ export function IconeDiario({ className }: { className?: string }) {
   )
 }
 
-/** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
+/** A lupa da barra do celular. */
+export function IconeBuscar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </Icone>
+  )
+}
+
+/**
+ * Um vinil com o + no selo: registrar uma escuta (decisão 0093). É o mesmo em
+ * todo lugar onde se registra, no celular.
+ */
+export function IconeRegistrar({
+  className = 'size-[22px]',
+}: {
+  className?: string
+}) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      focusable="false"
+      className={`flex-none fill-none stroke-current ${className}`}
+      strokeLinecap="round"
+    >
+      <circle cx="16" cy="16" r="13.5" strokeWidth="2.2" />
+      <path
+        d="M6.8 16a9.2 9.2 0 0 1 9.2-9.2M25.2 16a9.2 9.2 0 0 1-9.2 9.2"
+        strokeWidth="1.7"
+      />
+      <path d="M16 11.2v9.6M11.2 16h9.6" strokeWidth="2.8" />
+    </svg>
+  )
+}
+
 export function IconeInicio({ className }: { className?: string }) {
   return (
     <Icone className={className}>
@@ -182,6 +218,7 @@ export function IconeInicio({ className }: { className?: string }) {
   )
 }
 
+/** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
 export function IconeBiblioteca({ className }: { className?: string }) {
   return (
     <Icone className={className}>
@@ -216,16 +253,6 @@ export function IconeMusica({ className }: { className?: string }) {
       <path d="M9.5 17.5V6l10-2v11.5" />
       <circle cx="7" cy="17.5" r="2.5" />
       <circle cx="17" cy="15.5" r="2.5" />
-    </Icone>
-  )
-}
-
-/** A bússola do Explorar. */
-export function IconeExplorar({ className }: { className?: string }) {
-  return (
-    <Icone className={className}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="m15.5 8.5-2 5-5 2 2-5z" />
     </Icone>
   )
 }

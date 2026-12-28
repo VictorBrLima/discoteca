@@ -2,34 +2,34 @@
 // Novidades, a Comunidade, o que saiu neste dia, as trilhas, os gêneros e as
 // décadas.
 
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { LINK } from '../../componentes/estilos'
 import { IconeSeta } from '../../componentes/icones'
+import { useCelular } from '../../componentes/useCelular'
 import { useVisitante } from '../../conta/useVisitante'
 import { useTrilhasLidas } from '../../dados/consultasDasTrilhas'
-import { EXPLORAR } from '../../dados/explorar'
 import { TRILHAS } from '../../dados/trilhas/catalogo'
-import { nomeDoGenero } from '../../dominio/generos'
-import { compararNomes } from '../../dominio/texto'
-import { nomeDaDecada } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { AvisosNovos } from '../comunidade/AvisosNovos'
 import { useServicoDaComunidade } from '../comunidade/useComunidade'
 import { SuasJornadas } from '../jornadas/SuasJornadas'
 import { CartaoDaTrilha } from '../trilhas/CartaoDaTrilha'
-import { Etiqueta, EtiquetaDoGenero, Etiquetas } from './Etiquetas'
+import { Buscar } from './Buscar'
 import { NesteDia } from './NesteDia'
+import { Decadas, Generos } from './Secoes'
 
 /** Quantas trilhas a tela mostra; o resto fica na página delas. */
 const TRILHAS_A_VISTA = 6
 /** No celular, uma embaixo da outra, elas esconderiam o resto. */
 const TRILHAS_NO_CELULAR = 3
-/** Quantos gêneros aparecem antes de Ver todos, os mais conhecidos primeiro. */
-const GENEROS_A_VISTA = 24
-const GENEROS_NO_CELULAR = 8
 
+/** No celular, o Explorar faz parte da página Buscar (decisão 0093). */
 export function Explorar() {
+  return useCelular() ? <Buscar /> : <Portas />
+}
+
+function Portas() {
   useTituloDaPagina('Explorar')
   const lidas = useTrilhasLidas(TRILHAS)
   const comunidade = useServicoDaComunidade()
@@ -98,57 +98,8 @@ export function Explorar() {
 
       <Generos />
 
-      <section aria-labelledby="explorar-decadas" className="mt-12">
-        <h2 id="explorar-decadas" className="mb-5 tipo-headline">
-          Décadas
-        </h2>
-        <Etiquetas rotulo="Décadas">
-          {EXPLORAR.decadas.map((d) => (
-            <Etiqueta key={d} para={`/decada/${d}`} nome={nomeDaDecada(d)} />
-          ))}
-        </Etiquetas>
-      </section>
+      <Decadas />
     </div>
-  )
-}
-
-/** Os mais conhecidos primeiro; com todos à vista, em ordem alfabética. */
-function Generos() {
-  const [todos, setTodos] = useState(false)
-  const generos = todos
-    ? [...EXPLORAR.generos].sort((a, b) =>
-        compararNomes(nomeDoGenero(a.nome), nomeDoGenero(b.nome)),
-      )
-    : EXPLORAR.generos.slice(0, GENEROS_A_VISTA)
-  return (
-    <section aria-labelledby="explorar-generos" className="mt-12">
-      <h2 id="explorar-generos" className="mb-5 tipo-headline">
-        Gêneros
-      </h2>
-      <Etiquetas rotulo="Gêneros">
-        {generos.map((g, i) => (
-          <EtiquetaDoGenero
-            key={g.id}
-            id={g.id}
-            className={
-              todos || i < GENEROS_NO_CELULAR ? '' : 'max-[760px]:hidden'
-            }
-          />
-        ))}
-      </Etiquetas>
-      {EXPLORAR.generos.length > GENEROS_A_VISTA && (
-        <button
-          type="button"
-          aria-expanded={todos}
-          onClick={() => setTodos(!todos)}
-          className={`mt-5 ${BOTAO_SECUNDARIO}`}
-        >
-          {todos
-            ? 'Ver só os mais conhecidos'
-            : `Ver os ${EXPLORAR.generos.length} gêneros`}
-        </button>
-      )}
-    </section>
   )
 }
 

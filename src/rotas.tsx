@@ -141,26 +141,39 @@ export function criarRoteador(base = '/') {
                     }),
                   },
                   {
-                    path: 'biblioteca',
+                    // Telas com abas: trocar de aba não as monta de novo. No
+                    // celular, as quatro são a Biblioteca (decisão 0093).
                     lazy: async () => ({
-                      Component: (await import('./telas/biblioteca/Biblioteca'))
-                        .Biblioteca,
+                      Component: (
+                        await import('./telas/biblioteca/DaBiblioteca')
+                      ).DaBiblioteca,
                     }),
-                  },
-                  {
-                    // Uma tela com duas abas: trocar de aba não a monta de novo.
-                    lazy: async () => ({
-                      Component: (await import('./telas/musicas/MinhasMusicas'))
-                        .MinhasMusicas,
-                    }),
-                    children: ['minhas-musicas', 'listas'].map((path) => ({
+                    children: [
+                      'biblioteca',
+                      'biblioteca/trilhas',
+                      'minhas-musicas',
+                      'listas',
+                    ].map((path) => ({
                       path,
                       // Quem desenha a aba é a tela; sem isto, o roteador avisa no console.
                       element: null,
                       handle: {
-                        tela: () => 'minhas-musicas',
+                        tela: (_, celular) =>
+                          celular || path === 'biblioteca'
+                            ? 'biblioteca'
+                            : path === 'biblioteca/trilhas'
+                              ? path
+                              : 'minhas-musicas',
                       } satisfies ManejoDaRota,
                     })),
+                  },
+                  {
+                    path: 'biblioteca/trilhas/todas',
+                    lazy: async () => ({
+                      Component: (
+                        await import('./telas/biblioteca/SuasTrilhas')
+                      ).SuasTrilhas,
+                    }),
                   },
                   {
                     path: 'listas/:id',

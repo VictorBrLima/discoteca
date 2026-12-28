@@ -4,6 +4,7 @@ import {
   RegistrarEscuta,
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
+import { useRegistrarDaTela } from '../../componentes/registroDeEscuta'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { useAdiantarDiscos } from '../../componentes/useAdiantarDiscos'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
@@ -75,14 +76,18 @@ export function RegistroDoAlbum({
     [proximo, seguinte].flatMap((d) => (d && d.id !== albumId ? [d] : [])),
   )
 
-  // Sem as duas leituras, a coluna entraria depois e empurraria o resto.
-  if (jornada === undefined || !doUsuario) return null
-
   const registrar = () =>
     setAberta({
       modo: jaOuviu ? 'reescuta' : 'registrar',
       retrato,
     })
+  useRegistrarDaTela(
+    registrar,
+    jornada !== undefined && doUsuario !== undefined,
+  )
+
+  // Sem as duas leituras, a coluna entraria depois e empurraria o resto.
+  if (jornada === undefined || !doUsuario) return null
 
   const disco = { id: albumId, titulo, data, artistaId }
 

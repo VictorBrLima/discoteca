@@ -15,6 +15,8 @@ import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { NotaDeAgora } from '../../componentes/NotaDeAgora'
 import { Escutar } from '../../componentes/Escutar'
+import { IconeRegistrar } from '../../componentes/icones'
+import { useRegistrarDaTela } from '../../componentes/registroDeEscuta'
 import {
   RegistrarEscuta,
   type EscutaAberta,
@@ -78,6 +80,9 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
   const registro = useRegistro()
   const acesa = useTelaAcesa()
   const jaOuviu = !!doUsuario && doUsuario.escutas.length > 0
+  const registrar = () =>
+    setAberta({ modo: jaOuviu ? 'reescuta' : 'registrar', retrato })
+  useRegistrarDaTela(registrar, doUsuario !== undefined)
 
   return (
     <div className="tela-fixa:flex tela-fixa:h-full tela-fixa:flex-col tela-fixa:items-start">
@@ -141,14 +146,10 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
           {doUsuario && (
             <button
               type="button"
-              onClick={() =>
-                setAberta({
-                  modo: jaOuviu ? 'reescuta' : 'registrar',
-                  retrato,
-                })
-              }
+              onClick={registrar}
               className={`${BOTAO_SECUNDARIO} justify-center max-[760px]:flex-1`}
             >
+              <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
               {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
             </button>
           )}

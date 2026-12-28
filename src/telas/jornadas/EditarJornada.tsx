@@ -16,7 +16,6 @@ import {
   BOTAO_SECUNDARIO,
   CAMPO,
 } from '../../componentes/estilos'
-import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { useJornadaPropria } from '../../dados/consultasDasJornadasProprias'
 import { useRegistro } from '../../dados/contextoBanco'
 import { textoDaFalha } from '../../dados/registro'
@@ -30,7 +29,7 @@ import {
 } from '../../dominio/jornadasProprias'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { GradeDaOrdem } from './GradeDaOrdem'
-import { JORNADA_NAO_ENCONTRADA } from './naoEncontrada'
+import { JornadaNaoEncontrada } from './JornadaNaoEncontrada'
 import { PassoDosDiscos } from './PassoDosDiscos'
 
 const PASSOS = [
@@ -56,7 +55,7 @@ function Edicao({ id }: { id: string }) {
   const lida = useJornadaPropria(id)
   useTituloDaPagina(lida === null ? 'Jornada não encontrada' : 'Editar jornada')
   if (lida === undefined) return <h1 className="sr-only">Editar jornada</h1>
-  if (lida === null) return <NaoEncontrado {...JORNADA_NAO_ENCONTRADA} />
+  if (lida === null) return <JornadaNaoEncontrada />
   return <Formulario titulo="Editar jornada" inicial={lida.jornada} id={id} />
 }
 

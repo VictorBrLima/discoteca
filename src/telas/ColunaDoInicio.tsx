@@ -15,7 +15,7 @@ import { artistasDasNovidades } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
 import { ComunidadeNoInicio } from './comunidade/ComunidadeNoInicio'
 import { LinkDasNovidades } from './novidades/LinkDasNovidades'
-import { BotaoRegistrarUmaEscuta } from './RegistrarUmDisco'
+import { BotaoRegistrarUmaEscuta } from '../componentes/RegistrarUmDisco'
 
 /** Quantos lançamentos a coluna mostra. */
 const LANCAMENTOS = 5
@@ -34,12 +34,10 @@ const DO_FIM = 24
 export function ColunaDoInicio({
   escutas,
   jornadas,
-  aoRegistrar,
   registrarPrimario,
 }: {
   escutas: readonly Escuta[]
   jornadas: readonly { artistaId: string }[]
-  aoRegistrar: () => void
   registrarPrimario: boolean
 }) {
   const coluna = useColunaFixa()
@@ -52,10 +50,7 @@ export function ColunaDoInicio({
     >
       {/* Abaixo de 1000px a coluna desce para o fim: o botão vai para o topo. */}
       <div className="max-[1000px]:hidden">
-        <BotaoRegistrarUmaEscuta
-          aoTocar={aoRegistrar}
-          primario={registrarPrimario}
-        />
+        <BotaoRegistrarUmaEscuta primario={registrarPrimario} />
       </div>
       <ComunidadeNoInicio />
       <NesteDia escutas={escutas} />

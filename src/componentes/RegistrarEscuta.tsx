@@ -13,12 +13,15 @@ import type { EscutaSalva } from '../dados/registro'
 import { hojeLocal, temUmaNotaSo, textoDaNota } from '../dominio/registro'
 import { useAvisar } from './avisos'
 import { DialogoDeEscuta, type ModoDoDialogo } from './DialogoDeEscuta'
+import { useRegistroDeEscuta, type Rascunho } from './registroDeEscuta'
 
 /** O diálogo aberto: o disco e, na edição, a escuta. */
 export interface EscutaAberta {
   modo: ModoDoDialogo
   retrato: RetratoDeAlbum
   escuta?: Escuta
+  /** O que já estava escrito, quando a pessoa só trocou o disco. */
+  rascunho?: Rascunho
 }
 
 interface Props {
@@ -59,13 +62,15 @@ function PedirConta({
 }
 
 function DialogoLigado({
-  aberto: { modo, retrato, escuta },
+  aberto,
   aoRegistrar,
   aoFechar,
   doDisco: { escutas, nota: suaNotaDeAgora },
 }: Props & { doDisco: RegistroDoDisco }) {
+  const { modo, retrato, escuta, rascunho } = aberto
   const registro = useRegistro()
   const avisar = useAvisar()
+  const daBarra = useRegistroDeEscuta()
   // O dia de hoje fica fixo enquanto o diálogo está aberto.
   const [hoje] = useState(() => hojeLocal(new Date()))
   const { titulo } = retrato
@@ -103,6 +108,7 @@ function DialogoLigado({
       modo={modo}
       retrato={retrato}
       inicial={inicial}
+      rascunho={rascunho}
       umaNotaSo={umaNotaSo}
       podeSemDia={podeSemDia}
       hoje={hoje}
@@ -144,6 +150,12 @@ function DialogoLigado({
             muda: [`escuta:${escuta.id}`],
           })
         })
+      }
+      aoTrocarDeDisco={
+        escuta || !daBarra
+          ? undefined
+          : (rascunho) =>
+              daBarra.escolherDisco({ rascunho, anterior: aberto, aoRegistrar })
       }
       aoFechar={aoFechar}
     />
