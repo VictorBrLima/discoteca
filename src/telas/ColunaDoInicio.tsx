@@ -18,7 +18,7 @@ import { MUNDO, useEmAlta } from './novidades/useEmAlta'
 /** Quantos lançamentos a coluna mostra. */
 const LANCAMENTOS = 5
 /** Quantos discos do Em alta a coluna mostra. */
-const EM_ALTA = 6
+const EM_ALTA = 10
 /** Quantas escutas de outros anos ela lembra. */
 const NESTE_DIA = 3
 /** A distância do topo fixo, em px, quando a coluna cabe na tela. */
