@@ -65,8 +65,7 @@ export function criarRoteador(base = '/') {
               {
                 path: 'explorar',
                 lazy: async () => ({
-                  Component: (await import('./telas/explorar/Explorar'))
-                    .Explorar,
+                  Component: (await import('./telas/explorar/Buscar')).Buscar,
                 }),
               },
               {
@@ -141,8 +140,8 @@ export function criarRoteador(base = '/') {
                     }),
                   },
                   {
-                    // Telas com abas: trocar de aba não as monta de novo. No
-                    // celular, as quatro são a Biblioteca (decisão 0093).
+                    // As quatro abas da Biblioteca (decisões 0093 e 0098):
+                    // trocar de aba não a monta de novo.
                     lazy: async () => ({
                       Component: (
                         await import('./telas/biblioteca/DaBiblioteca')
@@ -158,12 +157,7 @@ export function criarRoteador(base = '/') {
                       // Quem desenha a aba é a tela; sem isto, o roteador avisa no console.
                       element: null,
                       handle: {
-                        tela: (_, celular) =>
-                          celular || path === 'biblioteca'
-                            ? 'biblioteca'
-                            : path === 'biblioteca/trilhas'
-                              ? path
-                              : 'minhas-musicas',
+                        tela: () => 'biblioteca',
                       } satisfies ManejoDaRota,
                     })),
                   },

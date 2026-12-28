@@ -35,12 +35,13 @@ import {
   saiaDaCaixa,
   somarDias,
   textoDaAtualizacao,
+  umPorArtista,
 } from '../../dominio/novidades'
 import { contar } from '../../dominio/numeros'
 import { hojeLocal } from '../../dominio/registro'
 import { nomeDaDecada } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
-import { useExplorarAcima } from '../acima'
+import { BUSCAR_ACIMA } from '../acima'
 import {
   CarrosselDeAlbuns,
   EsqueletoDoCarrossel,
@@ -91,7 +92,7 @@ export function Novidades() {
 
   return (
     <div>
-      <Voltar acima={useExplorarAcima()} />
+      <Voltar acima={BUSCAR_ACIMA} />
       <h1
         id="novidades-titulo"
         tabIndex={-1}
@@ -283,12 +284,13 @@ function DesdeSuaVisita() {
 
 // --------------------------------------------------------------- Em alta
 
+/** O Brasil primeiro, e o mundo por último (decisão 0098). */
 const RECORTES_DO_EM_ALTA = [
-  { id: 'mundo', nome: 'Mundo' },
   ...PAISES_DOS_LANCAMENTOS.map((p) => ({
     id: p.codigo.toLowerCase(),
     nome: p.nome,
   })),
+  { id: 'mundo', nome: 'Mundo' },
 ] as const
 
 function EmAlta() {
@@ -301,13 +303,24 @@ function EmAlta() {
     titulo?.scrollIntoView({ block: 'start' })
     titulo?.focus({ preventScroll: true })
   }, [direto])
-  const { listenbrainz, indice } = useFontesDaBusca()
-  const [recorte, setRecorte] = useState<string>('mundo')
+  const { listenbrainz, indice, wikidata } = useFontesDaBusca()
+  const [recorte, setRecorte] = useState<string>('br')
   const mundo = useQuery({
     queryKey: ['em-alta'],
     queryFn: ({ signal }) => listenbrainz.emAltaNaSemana({ signal }),
     staleTime: Infinity,
     enabled: recorte === 'mundo',
+  })
+  const deQuem = [
+    ...new Set(mundo.data?.dado.albuns.flatMap((a) => a.artistaId ?? []) ?? []),
+  ]
+  // Para os discos de um grupo e os dos integrantes contarem como um.
+  const grupos = useQuery({
+    queryKey: ['grupos', deQuem],
+    queryFn: async ({ signal }) =>
+      (await wikidata.gruposDosArtistas(deQuem, { signal })).dado,
+    staleTime: Infinity,
+    enabled: deQuem.length > 0,
   })
   const paises = useQuery({
     queryKey: ['em-alta-por-pais'],
@@ -324,11 +337,12 @@ function EmAlta() {
   let conteudo: ReactNode
   let fonte: string
   if (recorte === 'mundo') {
-    fonte = 'Os álbuns mais ouvidos da semana.'
+    fonte =
+      'Os álbuns mais ouvidos da semana por quem usa o ListenBrainz, um por artista ou grupo.'
     const albuns = mundo.data?.dado.albuns
     conteudo = mundo.isError ? (
       <Estado>Não deu para ver o que está em alta agora.</Estado>
-    ) : !albuns ? (
+    ) : !albuns || grupos.isLoading ? (
       <EsqueletoDoCarrossel />
     ) : albuns.length === 0 ? (
       <Estado>A lista da semana ainda não saiu.</Estado>
@@ -337,17 +351,25 @@ function EmAlta() {
         key={recorte}
         anterior="Álbuns anteriores"
         proximo="Mais álbuns em alta"
-        itens={albuns.map((a, i) => ({
-          id: a.id,
-          titulo: a.titulo,
-          artista: a.artista,
-          posicao: i + 1,
-        }))}
+        itens={umPorArtista(
+          albuns.map((a, i) => ({
+            ...a,
+            posicao: i + 1,
+            grupos: a.artistaId ? grupos.data?.get(a.artistaId) : undefined,
+          })),
+        )
+          .slice(0, POR_LISTA)
+          .map(({ id, titulo, artista, posicao }) => ({
+            id,
+            titulo,
+            artista,
+            posicao,
+          }))}
       />
     )
   } else {
-    fonte = `Os álbuns mais tocados ${no ?? 'em cada país'}${
-      paises.data ? `. ${textoDaAtualizacao(paises.data.geradoEm)}.` : '.'
+    fonte = `Os álbuns mais tocados na Apple Music ${no}, um por artista ou grupo.${
+      paises.data ? ` ${textoDaAtualizacao(paises.data.geradoEm)}.` : ''
     }`
     conteudo = paises.isError ? (
       <Estado>
@@ -362,12 +384,14 @@ function EmAlta() {
         key={recorte}
         anterior="Álbuns anteriores"
         proximo="Mais álbuns em alta"
-        itens={pais.albuns.slice(0, POR_LISTA).map((a) => ({
-          id: a.albumId,
-          titulo: a.titulo,
-          artista: a.artista,
-          posicao: a.posicao,
-        }))}
+        itens={umPorArtista(pais.albuns)
+          .slice(0, POR_LISTA)
+          .map((a) => ({
+            id: a.albumId,
+            titulo: a.titulo,
+            artista: a.artista,
+            posicao: a.posicao,
+          }))}
       />
     )
   }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  acrescentarOsDaCasa,
   atualizarMusicas,
   gerarIndice,
   refazerIndice,
@@ -35,6 +36,10 @@ interface Cenario {
   wikidataFora?: boolean
   /** O índice publicado que `refazerIndice` lê; null quando não há. */
   indiceAtual?: IndiceDeBusca | null
+  /** Os artistas dos discos das trilhas. */
+  dasTrilhas?: string[]
+  /** Os brasileiros do Wikidata, com quantas pessoas ouviram cada um. */
+  brasileiros?: Record<string, number>
 }
 
 /** Rede, disco e console falsos que respondem pela URL pedida. */
@@ -52,6 +57,8 @@ function falso(cenario: Cenario = {}) {
     loteMBFora,
     wikidataFora = false,
     indiceAtual = null,
+    dasTrilhas = [],
+    brasileiros = {},
   } = cenario
   const pedidos: string[] = []
   const esperas: number[] = []
@@ -153,6 +160,21 @@ function falso(cenario: Cenario = {}) {
       }))
       return JSON.stringify({ artists })
     }
+    if (url.pathname === '/1/popularity/artist')
+      return JSON.stringify(
+        Object.entries(brasileiros).map(([artist_mbid, total]) => ({
+          artist_mbid,
+          total_user_count: total,
+        })),
+      )
+    if (url.searchParams.get('query')?.includes('wd:Q155'))
+      return JSON.stringify({
+        results: {
+          bindings: Object.keys(brasileiros).map((id) => ({
+            mbid: { value: id },
+          })),
+        },
+      })
     if (url.hostname === 'query.wikidata.org') {
       const ids = [...url.searchParams.get('query')!.matchAll(/"([^"]+)"/g)]
       const bindings = ids.map(([, id]) => ({
@@ -202,6 +224,7 @@ function falso(cenario: Cenario = {}) {
     hoje: () => HOJE,
     listarPublic: async () => emPublic,
     lerIndiceAtual: async () => indiceAtual,
+    lerArtistasCertos: async () => dasTrilhas,
     escrever: async (caminho, texto) => {
       gravados[caminho] = texto
     },
@@ -411,6 +434,41 @@ describe('dados dos artistas (país, tipo, desambiguação e foto)', () => {
       tipo: 'Group',
       foto: 'Foto de radiohead.jpg',
     })
+  })
+})
+
+describe('acrescentarOsDaCasa (decisão 0098)', () => {
+  const POUCO = '00000000-0000-4000-8000-000000000001'
+  const MUITO = '00000000-0000-4000-8000-000000000002'
+  const DA_TRILHA = '00000000-0000-4000-8000-000000000003'
+
+  it('os das trilhas e os brasileiros entram depois do ranking, do mais ao menos ouvido', async () => {
+    const { deps, gravados } = falso({
+      indiceAtual: {
+        versao: 1,
+        geradoEm: '2026-12-01',
+        artistas: [
+          { mbid: 'x', nome: 'X', nomeSemAcentos: 'x', posicao: 1 },
+          { mbid: MUITO, nome: 'Já está', nomeSemAcentos: 'ja', posicao: 2 },
+        ],
+        albuns: [],
+        musicas: [],
+      } as unknown as IndiceDeBusca,
+      dasTrilhas: [DA_TRILHA],
+      // Um id malformado no Wikidata não vai à consulta.
+      brasileiros: { [POUCO]: 5, [MUITO]: 900, 'nao-e-id': 3 },
+    })
+    await acrescentarOsDaCasa(deps)
+    const { artistas } = JSON.parse(gravados[ARQUIVO]) as IndiceDeBusca
+    const novos = artistas.slice(2).map((a) => a.mbid)
+    expect(artistas.slice(0, 2).map((a) => a.mbid)).toEqual(['x', MUITO])
+    expect(novos).toContain(DA_TRILHA)
+    expect(novos).toContain(POUCO)
+    expect(novos.indexOf(POUCO)).toBe(0)
+    expect(novos).not.toContain('nao-e-id')
+    expect(artistas.map((a) => a.posicao)).toEqual(
+      artistas.map((_, i) => i + 1),
+    )
   })
 })
 

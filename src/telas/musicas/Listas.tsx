@@ -58,7 +58,7 @@ export function Listas() {
       {semNada ? (
         <Vazio
           titulo="Nenhuma lista ainda"
-          texto="Junte músicas soltas ou discos inteiros, na ordem que você quiser. Também dá para começar pelo + ao lado de uma faixa, na página de um álbum."
+          texto="Junte músicas soltas ou discos inteiros, na ordem que você quiser. Também dá para começar por uma faixa ou um disco, na página do álbum."
         >
           {nova}
         </Vazio>

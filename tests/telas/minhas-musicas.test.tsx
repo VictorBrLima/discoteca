@@ -80,16 +80,18 @@ const aba = (name: string) => screen.findByRole('tab', { name })
 const coracao = (titulo: string) =>
   screen.findByRole('button', { name: `Favoritar ${titulo}` })
 
-describe('chegar a Minhas Músicas (decisão 0025)', () => {
-  it('o topo leva às Favoritas, e o link fica marcado nas duas abas', async () => {
+describe('as músicas na Biblioteca (decisões 0025 e 0098)', () => {
+  it('o topo leva à Biblioteca, e o link fica marcado nas abas dela', async () => {
     const usuario = abrirApp('/')
-    const link = () => screen.findByRole('link', { name: 'Minhas Músicas' })
+    const link = () => screen.findByRole('link', { name: 'Biblioteca' })
     expect(await link()).not.toHaveAttribute('aria-current')
     await usuario.click(await link())
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Minhas Músicas' }),
+      await screen.findByRole('heading', { level: 1, name: 'Biblioteca' }),
     ).toBeInTheDocument()
-    expect(await aba('Favoritas')).toHaveAttribute('aria-selected', 'true')
+    await usuario.click(await aba('Músicas'))
+    expect(rotaAtual()).toBe('/minhas-musicas')
+    expect(await aba('Músicas')).toHaveAttribute('aria-selected', 'true')
     expect(await link()).toHaveAttribute('aria-current')
 
     await usuario.click(await aba('Listas'))
@@ -103,8 +105,8 @@ describe('chegar a Minhas Músicas (decisão 0025)', () => {
     ;(await aba('Listas')).focus()
     await usuario.keyboard('{ArrowLeft}')
     await waitFor(() => expect(rotaAtual()).toBe('/minhas-musicas'))
-    await waitFor(async () => expect(await aba('Favoritas')).toHaveFocus())
-    expect(await aba('Favoritas')).toHaveAttribute('aria-selected', 'true')
+    await waitFor(async () => expect(await aba('Músicas')).toHaveFocus())
+    expect(await aba('Músicas')).toHaveAttribute('aria-selected', 'true')
   })
 })
 
@@ -169,7 +171,7 @@ describe('Favoritas (história 76)', () => {
     ).toBeInTheDocument()
     await waitFor(() =>
       expect(
-        screen.getByRole('heading', { level: 1, name: 'Minhas Músicas' }),
+        screen.getByRole('heading', { level: 1, name: 'Biblioteca' }),
       ).toHaveFocus(),
     )
   })
@@ -483,9 +485,9 @@ describe('a tela de uma lista (história 78)', () => {
     const link = screen.getByRole('link', { name: /^Hyperballad/ })
     expect(link).toHaveTextContent('Björk · Post · 1995')
     expect(link.getAttribute('href')).toContain('faixa=gravacao-Hyperballad')
-    expect(
-      screen.getByRole('link', { name: 'Minhas Músicas' }),
-    ).toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Biblioteca' })).toHaveAttribute(
+      'aria-current',
+    )
     expect(
       screen.getByRole('button', { name: 'Voltar para Listas' }),
     ).toBeInTheDocument()

@@ -181,12 +181,9 @@ export async function lerArtistaConhecido(
     emMemoria<Resultado<AlbumMB>>(consultas, 'album')
       .flatMap((r) => r.dado['artist-credit'] ?? [])
       .find((c) => c.artist.id === mbid)?.artist.name ??
-    // Os integrantes e os grupos de um artista já aberto, e o Em alta.
+    // Os integrantes e os grupos de um artista já aberto.
     emMemoria<Resultado<ArtistaMB>>(consultas, 'artista')
       .flatMap((r) => r.dado.relations ?? [])
-      .find((r) => r.artist?.id === mbid)?.artist?.name ??
-    emMemoria<Resultado<EmAltaNaSemana>>(consultas, 'em-alta')
-      .flatMap((r) => r.dado.artistas)
-      .find((a) => a.id === mbid)?.nome
+      .find((r) => r.artist?.id === mbid)?.artist?.name
   return nome ? { id: mbid, name: nome } : null
 }

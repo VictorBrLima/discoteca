@@ -44,8 +44,6 @@ function resposta({ hostname, pathname, searchParams }: URL) {
     return gravada('listenbrainz/parecidos-radiohead.json')
   if (pathname === '/1/stats/sitewide/release-groups')
     return gravada('listenbrainz/em-alta-albuns.json')
-  if (pathname === '/1/stats/sitewide/artists')
-    return gravada('listenbrainz/em-alta-artistas.json')
   if (hostname === 'api.listenbrainz.org') return '[]'
   if (hostname !== 'musicbrainz.org') return undefined
   switch (pathname.replace('/ws/2/', '')) {

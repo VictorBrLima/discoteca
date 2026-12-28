@@ -1,16 +1,13 @@
-// As telas do que é da pessoa (decisão 0093). No celular, a Biblioteca junta
-// Discos, Músicas, Listas e Trilhas em abas, nos endereços que já existiam; no
-// computador, a Biblioteca e Minhas Músicas continuam separadas.
+// O que é da pessoa (decisões 0093 e 0098): a Biblioteca junta Discos,
+// Músicas, Listas e Trilhas em abas, cada uma no seu endereço.
 
 import { useLocation } from 'react-router'
 import { Abas, type AbaDaTela } from '../../componentes/Abas'
-import { useCelular } from '../../componentes/useCelular'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Favoritas } from '../musicas/Favoritas'
 import { Listas } from '../musicas/Listas'
-import { MinhasMusicas } from '../musicas/MinhasMusicas'
-import { Biblioteca, DiscosGuardados } from './Biblioteca'
-import { AbaDasTrilhas, SuasTrilhas } from './SuasTrilhas'
+import { DiscosGuardados } from './Biblioteca'
+import { AbaDasTrilhas } from './SuasTrilhas'
 
 interface Aba extends AbaDaTela {
   /** O título da página; o Voltar da tela seguinte o mostra. */
@@ -36,22 +33,12 @@ const aba = (
 
 const ABAS = [
   aba('discos', 'Discos', '/biblioteca', 'Biblioteca', DiscosGuardados),
-  aba('musicas', 'Músicas', '/minhas-musicas', 'Minhas Músicas', Favoritas),
+  aba('musicas', 'Músicas', '/minhas-musicas', 'Músicas', Favoritas),
   aba('listas', 'Listas', '/listas', 'Listas', Listas),
   aba('trilhas', 'Trilhas', '/biblioteca/trilhas', 'Biblioteca', AbaDasTrilhas),
 ]
 
 export function DaBiblioteca() {
-  const celular = useCelular()
-  const { pathname } = useLocation()
-  if (celular) return <EmAbas />
-  if (pathname === '/biblioteca') return <Biblioteca />
-  // No computador, as trilhas da pessoa são uma página só.
-  if (pathname === '/biblioteca/trilhas') return <SuasTrilhas />
-  return <MinhasMusicas />
-}
-
-function EmAbas() {
   const { pathname } = useLocation()
   const atual = ABAS.find((a) => a.endereco === pathname) ?? ABAS[0]
   useTituloDaPagina(atual.titulo)
@@ -64,7 +51,7 @@ function EmAbas() {
       >
         Biblioteca
       </h1>
-      <div className="mt-3 border-b border-linha">
+      <div className="mt-6 border-b border-linha max-[760px]:mt-3">
         <Abas rotulo="Biblioteca" abas={ABAS} atual={atual.id} />
       </div>
       {ABAS.map((a) => (
@@ -74,7 +61,7 @@ function EmAbas() {
           id={a.idDoPainel}
           aria-labelledby={a.idDaAba}
           hidden={a !== atual}
-          className="pt-5"
+          className="pt-8 max-[760px]:pt-5"
         >
           {a === atual && <a.Conteudo />}
         </div>

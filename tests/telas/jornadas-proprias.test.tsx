@@ -126,7 +126,7 @@ describe('criar uma jornada (decisão 0089)', () => {
   })
 
   it('o Voltar do navegador volta um passo', async () => {
-    const usuario = abrir('/explorar')
+    const usuario = abrir('/biblioteca/trilhas')
     await usuario.click(
       await screen.findByRole('link', { name: 'Nova jornada' }),
     )
@@ -217,11 +217,11 @@ describe('a página da jornada', () => {
     )
   })
 
-  it('apagar volta a Explorar, e o Desfazer traz a jornada', async () => {
+  it('apagar volta à Biblioteca, e o Desfazer traz a jornada', async () => {
     const { jornada } = await guardar()
     const usuario = abrir(`/jornadas/${jornada.id}`)
     await usuario.click(await botao('Apagar jornada'))
-    await waitFor(() => expect(rotaAtual()).toBe('/explorar'))
+    await waitFor(() => expect(rotaAtual()).toBe('/biblioteca/trilhas'))
     await usuario.click(await botao(/^Desfazer/))
     expect(
       await screen.findByRole('link', { name: /^Para começar/ }),

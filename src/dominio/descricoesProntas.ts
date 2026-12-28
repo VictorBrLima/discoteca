@@ -5,6 +5,44 @@
 // que um índice refeito trouxer.
 
 export const DESCRICOES_PRONTAS: Readonly<Record<string, string>> = {
+  // De quem é o nome ou de que grupo a pessoa é: não se traduz.
+  BTS: 'BTS',
+  Cyrus: 'Cyrus',
+  'Dallon Weekes': 'Dallon Weekes',
+  'Marcus Füreder': 'Marcus Füreder',
+  'The Beatles': 'The Beatles',
+  Vocaloid: 'Vocaloid',
+  'Willow Smith': 'Willow Smith',
+  Raimundos: 'Raimundos',
+  'ex-Exaltasamba': 'ex-Exaltasamba',
+  Manicongo: 'Manicongo',
+  'O poetinha': 'O poetinha',
+  'Dominique Dillon': 'Dominique Dillon',
+  'Kiko Dinucci, Marcelo Cabral, Rodrigo Campos e Romulo Fróes':
+    'Kiko Dinucci, Marcelo Cabral, Rodrigo Campos e Romulo Fróes',
+  // Do Brasil.
+  'aka Baby Consuelo': 'antes Baby Consuelo',
+  'aka Jupiter Apple': 'também Jupiter Apple',
+  'aka Orlandivo': 'também Orlandivo',
+  'aka Udora': 'depois Udora',
+  'Anna Miranda, DJ and producer from São Paulo, Brazil':
+    'Anna Miranda, DJ que produz, de São Paulo',
+  'band of Rodolfo Abrantes., former Raimundos':
+    'banda de Rodolfo Abrantes, ex-Raimundos',
+  'bossa nova singer from Brazil, guitar': 'canta bossa nova e toca violão',
+  'Brazilian humoristic singer': 'canta com humor',
+  'Brazilian lead singer of O Rappa': 'voz de O Rappa',
+  'lead singer of Charlie Brown Jr.': 'voz do Charlie Brown Jr.',
+  'Pagode & Samba band': 'banda de pagode e samba',
+  'samba vocalist': 'canta samba',
+  'banda de samba-reggae': 'banda de samba-reggae',
+  'brazilian singer, "O Cantor das Multidões"':
+    'canta, “O Cantor das Multidões”',
+  'sertaneja duo': 'dupla sertaneja',
+  'the father': 'o pai',
+  'the son': 'o filho',
+  "70's Brazilian satirical trio": 'trio de sátira dos anos 70',
+  // Do mundo todo.
   'UK rock band, “The Fab Four”': 'banda de rock, “The Fab Four”',
   'virtual band': 'banda virtual',
   '1980s–1990s US grunge band': 'banda de grunge dos anos 80 e 90',

@@ -108,6 +108,21 @@ const ARQUIVO = {
           titulo: 'Disco Brasileiro',
           artista: 'Artista BR',
           artistaId: 'art-br',
+          grupos: ['grupo-br'],
+        },
+        {
+          posicao: 2,
+          albumId: 'g-br-2',
+          titulo: 'Outro da Mesma',
+          artista: 'Artista BR',
+          artistaId: 'art-br',
+        },
+        {
+          posicao: 3,
+          albumId: 'g-br-3',
+          titulo: 'Disco do Grupo',
+          artista: 'Grupo BR',
+          artistaId: 'grupo-br',
         },
       ],
     },
@@ -139,20 +154,20 @@ const secao = async (nome: string) =>
   within(await screen.findByRole('region', { name: nome }))
 
 describe('Novidades (Fase 6)', () => {
-  it('o Voltar leva ao Explorar, de um link direto ou pelo caminho', async () => {
+  it('o Voltar leva a Buscar, de um link direto ou pelo caminho', async () => {
     const usuario = abrir('/novidades')
     await usuario.click(
-      await screen.findByRole('link', { name: 'Voltar para Explorar' }),
+      await screen.findByRole('link', { name: 'Voltar para Buscar' }),
     )
-    await screen.findByRole('heading', { level: 1, name: 'Explorar' })
+    await screen.findByRole('heading', { level: 1, name: 'Buscar' })
 
     const portas = within(screen.getByRole('main'))
     await usuario.click(portas.getByRole('link', { name: /^Novidades/ }))
     await usuario.click(
-      await screen.findByRole('button', { name: 'Voltar para Explorar' }),
+      await screen.findByRole('button', { name: 'Voltar para Buscar' }),
     )
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Explorar' }),
+      await screen.findByRole('heading', { level: 1, name: 'Buscar' }),
     ).toBeInTheDocument()
   })
 
@@ -162,25 +177,33 @@ describe('Novidades (Fase 6)', () => {
       await screen.findByRole('heading', { level: 1, name: 'Novidades' }),
     ).toBeInTheDocument()
     const emAlta = await secao('Em alta')
-    expect(await emAlta.findAllByRole('listitem')).not.toHaveLength(0)
-    await usuario.click(emAlta.getByRole('button', { name: 'Brasil' }))
+    // Abre no Brasil, com um disco por artista ou grupo, e diz de onde vem.
     expect(
       await emAlta.findByRole('link', { name: 'Disco Brasileiro' }),
     ).toHaveAttribute('href', '/album/g-br-1')
+    expect(
+      emAlta
+        .getAllByRole('button', { pressed: true })
+        .map((b) => b.textContent),
+    ).toEqual(['Brasil'])
+    expect(emAlta.getAllByRole('listitem')).toHaveLength(1)
+    expect(emAlta.getByText(/na Apple Music no Brasil/)).toBeInTheDocument()
     expect(emAlta.getByText(/Atualizado em 22 de dezembro/)).toBeInTheDocument()
     await usuario.click(emAlta.getByRole('button', { name: 'Portugal' }))
     expect(
       await emAlta.findByText('O ranking em Portugal não veio hoje.'),
     ).toBeInTheDocument()
+    await usuario.click(emAlta.getByRole('button', { name: 'Mundo' }))
+    expect(await emAlta.findAllByText('BTS')).toHaveLength(1)
+    expect(emAlta.getByText(/por quem usa o ListenBrainz/)).toBeInTheDocument()
   })
 
   it('sem o arquivo do dia, o Em alta do país avisa', async () => {
     servidor.use(
       http.get(EM_ALTA_POR_PAIS, () => new HttpResponse(null, { status: 404 })),
     )
-    const usuario = abrir('/novidades')
+    abrir('/novidades')
     const emAlta = await secao('Em alta')
-    await usuario.click(emAlta.getByRole('button', { name: 'Brasil' }))
     expect(
       await emAlta.findByText(
         /ranking por país de hoje ainda não está disponível/,

@@ -13,8 +13,11 @@ const PARECIDOS = 'https://labs.api.listenbrainz.org/similar-artists/json'
 /** O algoritmo que a página de artista do ListenBrainz usa. */
 const ALGORITMO =
   'session_based_days_7500_session_300_contribution_5_threshold_10_limit_100_filter_True_skip_30'
-/** Quantos de cada lista o Início mostra; pede a mais porque há itens sem id. */
-const EM_ALTA = 5
+/**
+ * Quantos álbuns do ranking da semana são lidos: a tela mostra 12, um por
+ * artista ou grupo, e um lançamento forte ocupa dezenas de posições.
+ */
+const EM_ALTA = 100
 
 /** Quantas faixas o bloco mostra. */
 const QUANTAS_FAIXAS = 5
@@ -43,14 +46,8 @@ export interface AlbumEmAlta {
   artistaId?: string
 }
 
-export interface ArtistaEmAlta {
-  id: string
-  nome: string
-}
-
 export interface EmAltaNaSemana {
   albuns: AlbumEmAlta[]
-  artistas: ArtistaEmAlta[]
 }
 
 export interface ArtistaParecido {
@@ -66,9 +63,7 @@ export interface ArtistaParecido {
 /** Os mais ouvidos da semana com id no MusicBrainz, sem repetir. */
 function primeirosComId<T extends { id: string | null }>(itens: T[]): T[] {
   const vistos = new Set<string>()
-  return itens
-    .filter((i) => i.id && !vistos.has(i.id) && vistos.add(i.id))
-    .slice(0, EM_ALTA)
+  return itens.filter((i) => i.id && !vistos.has(i.id) && vistos.add(i.id))
 }
 
 /** As primeiras; a mesma música em duas gravações conta uma vez. */
@@ -133,23 +128,18 @@ export function criarListenBrainz(cliente: Cliente) {
     },
 
     /**
-     * Os álbuns e os artistas mais ouvidos da semana no ListenBrainz (F1-16).
+     * Os álbuns mais ouvidos da semana no ListenBrainz (F1-16).
      * Antes de a estatística da semana sair, a resposta vem sem a lista.
      */
     async emAltaNaSemana(
       opcoes: Opcoes = {},
     ): Promise<Resultado<EmAltaNaSemana>> {
-      const pedir = <T>(lista: string, resumir: (resposta: unknown) => T) =>
-        cliente.obter<T>({
-          ...opcoes,
-          fonte: 'ListenBrainz',
-          tipo: 'novidades',
-          url: `${ESTATISTICAS}/${lista}?range=week&count=${EM_ALTA * 4}`,
-          resumir,
-        })
-      const albuns = await pedir(
-        'release-groups',
-        (resposta) =>
+      const albuns = await cliente.obter<AlbumEmAlta[]>({
+        ...opcoes,
+        fonte: 'ListenBrainz',
+        tipo: 'novidades',
+        url: `${ESTATISTICAS}/release-groups?range=week&count=${EM_ALTA}`,
+        resumir: (resposta) =>
           primeirosComId(
             (
               (
@@ -171,33 +161,8 @@ export function criarListenBrainz(cliente: Cliente) {
               ...(a.artist_mbids?.[0] && { artistaId: a.artist_mbids[0] }),
             })),
           ) as AlbumEmAlta[],
-      )
-      const artistas = await pedir(
-        'artists',
-        (resposta) =>
-          primeirosComId(
-            (
-              (
-                resposta as {
-                  payload?: {
-                    artists?: Array<{
-                      artist_mbid: string | null
-                      artist_name: string
-                    }>
-                  }
-                }
-              ).payload?.artists ?? []
-            ).map((a) => ({
-              id: a.artist_mbid,
-              nome: a.artist_name,
-            })),
-          ) as ArtistaEmAlta[],
-      )
-      return {
-        vencido: albuns.vencido || artistas.vencido,
-        erro: albuns.erro ?? artistas.erro,
-        dado: { albuns: albuns.dado, artistas: artistas.dado },
-      }
+      })
+      return { ...albuns, dado: { albuns: albuns.dado } }
     },
 
     /** Os artistas parecidos, do mais ao menos parecido (ListenBrainz Labs). */

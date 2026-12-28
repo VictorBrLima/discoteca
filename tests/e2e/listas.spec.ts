@@ -53,7 +53,8 @@ test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
   ).toBeVisible()
   await page.keyboard.press('Escape')
 
-  await page.getByRole('link', { name: 'Minhas Músicas' }).click()
+  await page.getByRole('link', { name: 'Biblioteca' }).click()
+  await page.getByRole('tab', { name: 'Músicas' }).click()
   await expect(page.getByText('1 faixa de 1 artista')).toBeVisible()
   await page.getByRole('button', { name: 'Copiar' }).click()
   await expect(page.getByText('1 faixa copiada.')).toBeVisible()

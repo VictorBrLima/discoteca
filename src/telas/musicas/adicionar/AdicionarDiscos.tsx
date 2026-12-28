@@ -70,8 +70,13 @@ export function AdicionarDiscos({ lista }: { lista: ListaDeDiscos }) {
           : !procurado
             ? 'Sua Biblioteca ainda está vazia. Busque um disco pelo nome.'
             : busca.erroRemoto
-              ? 'A Discoteca não conseguiu buscar agora. Tente de novo.'
+              ? 'A Discoteca não conseguiu buscar agora.'
               : 'Nenhum disco com esse nome.')
+  const falhou =
+    procurado !== '' &&
+    semNada &&
+    !busca.buscandoRemotos &&
+    busca.erroRemoto !== null
 
   return (
     <>
@@ -86,6 +91,7 @@ export function AdicionarDiscos({ lista }: { lista: ListaDeDiscos }) {
       <Resultados
         rotulo={procurado ? 'Discos encontrados' : 'Da sua Biblioteca'}
         status={status || (procurado ? '' : 'Da sua Biblioteca')}
+        tentarDeNovo={falhou ? busca.tentarDeNovo : undefined}
       >
         {daBiblioteca.map((d) => (
           <LinhaDeAdicionar

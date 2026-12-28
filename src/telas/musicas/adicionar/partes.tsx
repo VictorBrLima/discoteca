@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Capa } from '../../../componentes/Capa'
+import { TentarDeNovo } from '../../../componentes/busca/BotaoDaBusca'
 import { CAMPO } from '../../../componentes/estilos'
 import { IconeMais, IconeVisto } from '../../../componentes/icones'
 
@@ -48,10 +49,13 @@ export function CampoDeBusca({
 export function Resultados({
   rotulo,
   status,
+  tentarDeNovo,
   children,
 }: {
   rotulo: string
   status: string
+  /** Só depois de uma busca que falhou. */
+  tentarDeNovo?: () => void
   children: ReactNode
 }) {
   return (
@@ -62,6 +66,12 @@ export function Resultados({
       >
         {status}
       </p>
+      {tentarDeNovo && (
+        <TentarDeNovo
+          aoTocar={tentarDeNovo}
+          className="mt-3 flex-none self-start"
+        />
+      )}
       <ul
         aria-label={rotulo}
         className="-mx-2 mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4"

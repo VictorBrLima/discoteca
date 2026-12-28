@@ -9,7 +9,7 @@ import {
 import { contarOsDiscos } from '../../dominio/colecoes'
 import { textoDaOrdem } from '../../dominio/jornadasProprias'
 
-/** As jornadas criadas pela pessoa e o Nova jornada, em Explorar (0089). */
+/** As jornadas criadas pela pessoa e o Nova jornada, na Biblioteca (0089, 0098). */
 export function SuasJornadas() {
   const lidas = useJornadasProprias()
   return (

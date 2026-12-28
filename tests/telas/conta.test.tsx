@@ -324,12 +324,12 @@ describe('Sem conta (decisão 0060)', () => {
     const usuario = abrirApp(contaFalsa().servico, '/explorar')
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Explorar' }),
+      await screen.findByRole('heading', { level: 1, name: 'Buscar' }),
     ).toBeInTheDocument()
     const menu = within(screen.getByRole('navigation', { name: 'Principal' }))
     expect(
       menu.getAllByRole('link').map((l) => l.getAttribute('aria-label')),
-    ).toEqual(['Início', 'Explorar', 'Trilhas', 'Novidades'])
+    ).toEqual(['Início', 'Buscar', 'Trilhas', 'Novidades'])
     expect(
       screen.queryByRole('button', { name: 'Perfil e configurações' }),
     ).toBeNull()
@@ -477,7 +477,7 @@ describe('Sem conta (decisão 0060)', () => {
       'O login não terminou',
     )
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Explorar' }),
+      screen.getByRole('heading', { level: 1, name: 'Buscar' }),
     ).toBeInTheDocument()
   })
 })

@@ -22,6 +22,7 @@ import { naSuaVez, type DiscoNaVez } from '../dominio/naSuaVez'
 import { retratoDoDisco } from '../dominio/registro'
 import { retratoDoAlbum } from '../telas/album/retratoDoAlbum'
 import { useFontesDaBusca } from './busca/fontes'
+import { TentarDeNovo } from './busca/BotaoDaBusca'
 import { useBusca } from './busca/useBusca'
 import { Capa } from './Capa'
 import { FECHAR_DIALOGO } from './estilos'
@@ -163,11 +164,8 @@ function EscolherDisco({
   const [alta, setAlta] = useState(false)
   const { musicbrainz } = useFontesDaBusca()
   const consultas = useQueryClient()
-  const { resultados, buscandoRemotos, erroRemoto, semInternet } = useBusca(
-    texto,
-    'albuns',
-    true,
-  )
+  const { resultados, buscandoRemotos, erroRemoto, semInternet, tentarDeNovo } =
+    useBusca(texto, 'albuns', true)
   const albuns = resultados
     .filter((r) => r.aba === 'albuns')
     .slice(0, RESULTADOS)
@@ -210,7 +208,7 @@ function EscolherDisco({
         ? buscandoRemotos
           ? 'Buscando…'
           : erroRemoto
-            ? 'A Discoteca não conseguiu buscar agora. Tente de novo.'
+            ? 'A Discoteca não conseguiu buscar agora.'
             : 'Nenhum disco com esse nome.'
         : undefined
 
@@ -259,6 +257,9 @@ function EscolherDisco({
       <p role="status" className="mt-3 min-h-6 text-sm text-tinta-suave">
         {erro ?? situacao}
       </p>
+      {!semTexto && albuns.length === 0 && !buscandoRemotos && erroRemoto && (
+        <TentarDeNovo aoTocar={tentarDeNovo} className="mt-2" />
+      )}
       {semTexto && (
         <NaSuaVez
           abrindo={abrindo}

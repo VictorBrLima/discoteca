@@ -284,7 +284,7 @@ function MelhoresDe({
       {listaId ? (
         <>
           <p className="mt-1 text-tinta-suave">
-            A lista está em Minhas Músicas.
+            A lista está na Biblioteca, em Listas.
           </p>
           <Link
             ref={abrir}

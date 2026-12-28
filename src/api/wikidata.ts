@@ -43,6 +43,33 @@ export function fotosDaResposta(
 
 type Campo = { value: string }
 
+export interface RespostaDosGrupos {
+  results?: { bindings: Array<{ mbid: Campo; grupo: Campo }> }
+}
+
+/** De quais grupos (P463) cada artista faz parte, tudo pelo MBID. */
+export function urlDosGrupos(mbids: readonly string[]): string {
+  const valores = mbids.map((id) => JSON.stringify(id)).join(' ')
+  const url = new URL('https://query.wikidata.org/sparql')
+  url.searchParams.set('format', 'json')
+  url.searchParams.set(
+    'query',
+    `SELECT DISTINCT ?mbid ?grupo WHERE { VALUES ?mbid { ${valores} } ` +
+      `?item wdt:P434 ?mbid ; wdt:P463 ?g . ?g wdt:P434 ?grupo . }`,
+  )
+  return url.toString()
+}
+
+/** MBID do artista → MBIDs dos grupos dele; quem não tem fica de fora. */
+export function gruposDaResposta(
+  resposta: RespostaDosGrupos,
+): Map<string, string[]> {
+  const grupos = new Map<string, string[]>()
+  for (const { mbid, grupo } of resposta.results?.bindings ?? [])
+    grupos.set(mbid.value, [...(grupos.get(mbid.value) ?? []), grupo.value])
+  return grupos
+}
+
 export interface DiscoConhecido {
   /** O release group no MusicBrainz. */
   id: string
@@ -390,6 +417,21 @@ export function criarWikidata(cliente: Cliente) {
         url: urlDasFotos(mbids),
       })
       return { ...r, dado: fotosDaResposta(r.dado) }
+    },
+
+    /** Os grupos de cada artista, por MBID; quem não tem fica de fora. */
+    async gruposDosArtistas(
+      mbids: readonly string[],
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<Map<string, string[]>>> {
+      if (mbids.length === 0) return { dado: new Map(), vencido: false }
+      const r = await cliente.obter<RespostaDosGrupos>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: urlDosGrupos(mbids),
+      })
+      return { ...r, dado: gruposDaResposta(r.dado) }
     },
 
     /** Os álbuns de cada artista, por MBID; quem não tem fica de fora. */

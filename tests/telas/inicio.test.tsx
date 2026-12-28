@@ -27,8 +27,6 @@ import { discosDaDiscografia } from '../../src/dominio/discografia'
 import { hojeLocal } from '../../src/dominio/registro'
 import { criarRoteador } from '../../src/rotas'
 import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
-import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
-import emAltaArtistas from '../fixtures/listenbrainz/em-alta-artistas.json'
 import parecidosRadiohead from '../fixtures/listenbrainz/parecidos-radiohead.json'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import buscaOkComputer from '../fixtures/musicbrainz/busca-album-ok-computer.json'
@@ -72,12 +70,8 @@ beforeEach(() => {
       HttpResponse.json({ results: { bindings: [] } }),
     ),
     // A coluna e as recomendações do Início (F1-16).
-    http.get(
-      'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
-      () => HttpResponse.json(emAltaAlbuns),
-    ),
-    http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
-      HttpResponse.json(emAltaArtistas),
+    http.get(new URL('/dados/em-alta.json', location.href).href, () =>
+      HttpResponse.json(EM_ALTA),
     ),
     http.get('https://labs.api.listenbrainz.org/similar-artists/json', () =>
       HttpResponse.json(parecidosRadiohead),
@@ -92,6 +86,24 @@ afterEach(async () => {
   await cache.apagarTudo()
   await banco.delete()
 })
+
+/** O Em alta do dia: os dois primeiros são do mesmo artista. */
+const EM_ALTA = {
+  geradoEm: '2026-12-22T09:00:00.000Z',
+  paises: [
+    {
+      codigo: 'br',
+      nome: 'Brasil',
+      albuns: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+        posicao: n,
+        albumId: `em-alta-${n}`,
+        titulo: `Disco ${n}`,
+        artista: `Artista ${n}`,
+        artistaId: `artista-${Math.max(2, n)}`,
+      })),
+    },
+  ],
+}
 
 /** As fotos por artista e os discos ([artista, disco, título]) do Wikidata. */
 function responderWikidata({
@@ -186,7 +198,7 @@ const ouvir = async (ids: string[]) => {
 }
 /** As seções do Início, na ordem da tela, pelo primeiro título de cada uma. */
 const nomesDasSecoes = async () => {
-  await screen.findByRole('region', { name: 'Em alta na semana' })
+  await screen.findByRole('region', { name: 'Em alta no Brasil' })
   // As trilhas leem o banco e podem chegar depois das outras.
   await screen.findByRole('region', { name: 'Trilhas de gênero' })
   return screen
@@ -572,7 +584,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Recomendados para você',
       'Trilhas de gênero',
       'Jornada completa',
-      'Em alta na semana',
+      'Em alta no Brasil',
       'Lançamentos dos seus artistas',
     ])
   })
@@ -602,7 +614,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Quero ouvir',
       'Recomendados para você',
       'Trilhas de gênero',
-      'Em alta na semana',
+      'Em alta no Brasil',
       'Lançamentos dos seus artistas',
     ])
   })
@@ -666,9 +678,18 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
       recomendados.getAllByText('Porque você ouviu Radiohead'),
     ).toHaveLength(6)
     const emAlta = within(
-      screen.getByRole('region', { name: 'Em alta na semana' }),
+      screen.getByRole('region', { name: 'Em alta no Brasil' }),
     )
-    expect(await emAlta.findAllByRole('listitem')).toHaveLength(10)
+    // Cinco discos, sem o segundo do mesmo artista.
+    expect(
+      (await emAlta.findAllByRole('listitem')).map((li) => li.textContent),
+    ).toEqual([
+      expect.stringContaining('Disco 1'),
+      expect.stringContaining('Disco 3'),
+      expect.stringContaining('Disco 4'),
+      expect.stringContaining('Disco 5'),
+      expect.stringContaining('Disco 6'),
+    ])
   })
 
   it('recomendados: o disco mais ouvido de cada artista; sem disco, a foto dele', async () => {

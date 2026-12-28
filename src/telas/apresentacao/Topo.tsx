@@ -10,7 +10,7 @@ import { abrirABusca } from './irPara'
 
 /** As mesmas telas, com os mesmos nomes, do menu do resto do app. */
 const TELAS = [
-  ['/explorar', 'Explorar'],
+  ['/explorar', 'Buscar'],
   ['/trilhas', 'Trilhas'],
   ['/novidades', 'Novidades'],
 ] as const
