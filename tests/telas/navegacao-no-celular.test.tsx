@@ -1,7 +1,7 @@
 // A navegação do celular (decisão 0093): a barra, o Buscar, o registro de
 // escuta e a Biblioteca em abas.
 
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,6 +24,8 @@ import type { Nota } from '../../src/dados/banco'
 import { discosEmOrdem } from '../../src/dominio/trilhas'
 import { criarRoteador } from '../../src/rotas'
 import { irPara, rotaAtual } from '../endereco'
+import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
+import faixasOkComputer from '../fixtures/musicbrainz/faixas-ok-computer.json'
 import okComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import indiceTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
@@ -33,15 +35,23 @@ const MPB = trilhaPeloId('mpb')!
 const [PRIMEIRO] = discosEmOrdem(MPB)
 const OK = 'b1392450-e666-3926-a536-22c65f834433'
 
+/** O aparelho em pé; virá-lo passa dos 760px. */
+let celular = true
+const aoVirar = new Set<() => void>()
 let cache: Cache
 let banco: BancoDoUsuario
 let registro: Registro
 
 beforeEach(() => {
+  celular = true
+  aoVirar.clear()
   vi.stubGlobal('matchMedia', (consulta: string) => ({
-    matches: consulta === CELULAR,
-    addEventListener: () => {},
-    removeEventListener: () => {},
+    get matches() {
+      return consulta === CELULAR && celular
+    },
+    addEventListener: (_: string, avisar: () => void) => aoVirar.add(avisar),
+    removeEventListener: (_: string, avisar: () => void) =>
+      aoVirar.delete(avisar),
   }))
   cache = new Cache('teste-celular')
   banco = new BancoDoUsuario(`teste-celular-${crypto.randomUUID()}`)
@@ -169,6 +179,29 @@ describe('Buscar', () => {
     await waitFor(() => expect(rotaAtual()).toBe(`/album/${PRIMEIRO.albumId}`))
   })
 
+  it('na primeira busca, sugere artistas; aberto um, ele vira busca recente', async () => {
+    const usuario = abrir('/explorar')
+    await usuario.click(await campo())
+    const sugestoes = within(
+      await screen.findByRole('listbox', { name: 'Sugestões' }),
+    )
+    expect(sugestoes.getAllByRole('option')).toHaveLength(6)
+    // A frase da conta é só para quem está sem ela.
+    expect(screen.queryByText(/A conta só é pedida/)).toBeNull()
+    await usuario.click(
+      sugestoes.getByRole('option', { name: /^Milton Nascimento/ }),
+    )
+    await waitFor(() => expect(rotaAtual()).toMatch(/^\/artista\/1bfa27e3/))
+
+    await usuario.click((await barra()).getByRole('link', { name: 'Buscar' }))
+    await usuario.click(await campo())
+    const recentes = within(
+      await screen.findByRole('listbox', { name: 'Buscas recentes' }),
+    )
+    expect(recentes.getAllByRole('option')).toHaveLength(1)
+    expect(screen.queryByRole('listbox', { name: 'Sugestões' })).toBeNull()
+  })
+
   it('"Buscar um artista" chega com o campo aberto', async () => {
     const usuario = abrir('/biblioteca')
     await usuario.click(
@@ -213,7 +246,7 @@ describe('Registrar escuta', () => {
     )
   })
 
-  it('Trocar volta à escolha e leva a resenha para o outro disco', async () => {
+  it('Trocar disco volta à escolha e leva a resenha para o outro disco', async () => {
     await registro.comecarTrilha(MPB.id)
     const usuario = abrir('/diario')
     await tocarEmRegistrar(usuario)
@@ -224,7 +257,7 @@ describe('Registrar escuta', () => {
       await screen.findByRole('textbox', { name: /Resenha/ }),
       'Boa estreia.',
     )
-    await usuario.click(screen.getByRole('button', { name: 'Trocar de disco' }))
+    await usuario.click(screen.getByRole('button', { name: 'Trocar disco' }))
     await usuario.click(await sugestao())
     expect(await screen.findByRole('textbox', { name: /Resenha/ })).toHaveValue(
       'Boa estreia.',
@@ -250,9 +283,7 @@ describe('Registrar escuta', () => {
     )
     // Duas vezes: o que veio de uma troca também vai na seguinte.
     for (let vez = 0; vez < 2; vez++) {
-      await usuario.click(
-        screen.getByRole('button', { name: 'Trocar de disco' }),
-      )
+      await usuario.click(screen.getByRole('button', { name: 'Trocar disco' }))
       await screen.findByRole('searchbox', { name: 'Qual disco você ouviu?' })
       await usuario.click(screen.getByRole('button', { name: 'Fechar' }))
       expect(
@@ -278,6 +309,105 @@ describe('Registrar escuta', () => {
     expect(
       screen.queryByRole('textbox', { name: 'Qual disco você ouviu?' }),
     ).toBeNull()
+  })
+})
+
+describe('as faixas do disco (decisão 0097)', () => {
+  const abrirAsFaixas = (conta?: ReturnType<typeof contaFalsa>) => {
+    servidor.use(
+      http.get(`https://musicbrainz.org/ws/2/release-group/${OK}`, () =>
+        HttpResponse.json(okComputer),
+      ),
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        HttpResponse.json(edicoesOkComputer),
+      ),
+      http.get('https://musicbrainz.org/ws/2/release/:id', () =>
+        HttpResponse.json(faixasOkComputer),
+      ),
+    )
+    return abrir(`/album/${OK}`, conta)
+  }
+  const linhaDe = async (faixa: string) =>
+    within((await screen.findByText(faixa)).closest('li')!)
+  const abrirOMenu = async (
+    usuario: ReturnType<typeof abrir>,
+    faixa: string,
+  ) => {
+    await usuario.click(
+      (await linhaDe(faixa)).getByRole('button', {
+        name: `Mais opções de ${faixa}`,
+      }),
+    )
+    return within(
+      await screen.findByRole('dialog', { name: `Opções de ${faixa}` }),
+    )
+  }
+
+  it('à vista, só o ♥ e o menu, que anota; a nota fica na linha', async () => {
+    const usuario = abrirAsFaixas()
+    const linha = await linhaDe('Airbag')
+    expect(linha.getAllByRole('button')).toHaveLength(2)
+
+    const menu = await abrirOMenu(usuario, 'Airbag')
+    await usuario.click(
+      menu.getByRole('button', { name: 'Nota e anotação: vazias' }),
+    )
+    const janela = within(await screen.findByRole('dialog', { name: 'Airbag' }))
+    janela.getByRole('slider').focus()
+    await usuario.keyboard('{End}')
+    await usuario.click(janela.getByRole('button', { name: 'Salvar' }))
+    expect(await linha.findByText('Sua nota:')).toBeInTheDocument()
+    expect(await banco.anotacoes.toArray()).toMatchObject([{ nota: 5 }])
+  })
+
+  it('o menu leva às listas, e o Esc o fecha com o foco no botão', async () => {
+    await registro.criarLista('Calmas')
+    const usuario = abrirAsFaixas()
+    const linha = await linhaDe('Airbag')
+    const menu = await abrirOMenu(usuario, 'Airbag')
+    await usuario.click(menu.getByRole('button', { name: 'Pôr numa lista' }))
+    const calmas = within(
+      await screen.findByRole('dialog', { name: 'Listas de Airbag' }),
+    ).getByRole('checkbox', { name: 'Calmas' })
+    expect(calmas).toHaveFocus()
+    await usuario.click(calmas)
+    expect(await linha.findByText('Numa lista')).toBeInTheDocument()
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(
+      linha.getByRole('button', { name: 'Mais opções de Airbag' }),
+    ).toHaveFocus()
+  })
+
+  it('virar o aparelho não perde a anotação em andamento', async () => {
+    const usuario = abrirAsFaixas()
+    const menu = await abrirOMenu(usuario, 'Airbag')
+    await usuario.click(menu.getByRole('button', { name: /^Nota e anotação/ }))
+    await usuario.type(screen.getByLabelText('Anotação'), 'Quase')
+    act(() => {
+      celular = false
+      aoVirar.forEach((avisar) => avisar())
+    })
+    expect(
+      await screen.findByRole('button', {
+        name: 'Nota e anotação de Airbag: vazias',
+        hidden: true,
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Anotação')).toHaveValue('Quase')
+  })
+
+  it('sem conta, as duas opções a pedem', async () => {
+    const usuario = abrirAsFaixas(contaFalsa(null))
+    for (const [opcao, pedido] of [
+      [/^Nota e anotação/, /anotar suas faixas/],
+      ['Pôr numa lista', /montar suas listas/],
+    ] as const) {
+      const menu = await abrirOMenu(usuario, 'Airbag')
+      await usuario.click(menu.getByRole('button', { name: opcao }))
+      expect(await screen.findByText(pedido)).toBeInTheDocument()
+      await usuario.keyboard('{Escape}')
+    }
   })
 })
 

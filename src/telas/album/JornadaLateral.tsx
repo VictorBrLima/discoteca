@@ -15,6 +15,14 @@ import {
 import type { DiscoDaDiscografia, ItemDaLinha } from '../../dominio/jornada'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
 
+/**
+ * No celular, cada disco encosta na esquerda, e do seguinte aparecem o ano e a
+ * capa, sem pedaço de título (em 320px, só o ano). É o espaço no fim que
+ * abre lugar para ele, e que deixa o último encostar também.
+ */
+const NO_CELULAR =
+  'max-[760px]:snap-x max-[760px]:snap-mandatory max-[760px]:scroll-px-1 max-[760px]:auto-cols-[100%] max-[760px]:pr-[110px] max-[340px]:pr-[58px]'
+
 export function JornadaLateral({
   jornada,
   albumId,
@@ -28,7 +36,7 @@ export function JornadaLateral({
   const coluna = useRef<HTMLElement>(null)
   const aqui = useRef<HTMLLIElement>(null)
   const { linha, modo } = jornada
-  // No celular, a fileira é um carrossel (DESIGN.md, Carrossel), com setas.
+  // Até 1000px, a fileira é um carrossel (DESIGN.md, Carrossel).
   const {
     trilho: lista,
     estado,
@@ -45,8 +53,11 @@ export function JornadaLateral({
       const item = aqui.current
       const fileira = lista.current
       if (!item || !fileira) return
+      const encosta = getComputedStyle(item).scrollSnapAlign === 'start'
       fileira.scrollTo({
-        left: item.offsetLeft - (fileira.clientWidth - item.offsetWidth) / 2,
+        left: encosta
+          ? item.offsetLeft
+          : item.offsetLeft - (fileira.clientWidth - item.offsetWidth) / 2,
         behavior: 'instant',
       })
       medir()
@@ -98,7 +109,7 @@ export function JornadaLateral({
       <div className="relative">
         <ol
           ref={lista}
-          className="relative grid gap-0.5 p-1 max-[1000px]:auto-cols-[228px] max-[1000px]:grid-flow-col max-[1000px]:gap-2 max-[1000px]:[scrollbar-width:none] max-[1000px]:[&::-webkit-scrollbar]:hidden max-[1000px]:overflow-x-auto max-[1000px]:overscroll-x-contain max-[1000px]:pb-3"
+          className={`relative grid gap-0.5 p-1 max-[1000px]:auto-cols-[228px] max-[1000px]:grid-flow-col max-[1000px]:gap-2 max-[1000px]:[scrollbar-width:none] max-[1000px]:[&::-webkit-scrollbar]:hidden max-[1000px]:overflow-x-auto max-[1000px]:overscroll-x-contain max-[1000px]:pb-3 ${NO_CELULAR}`}
         >
           {linha.map((item) => {
             const { id } = item.disco
@@ -106,7 +117,7 @@ export function JornadaLateral({
               <li
                 key={id}
                 ref={id === albumId ? aqui : undefined}
-                className="min-w-0"
+                className="min-w-0 max-[760px]:snap-start"
               >
                 <Disco
                   item={item}

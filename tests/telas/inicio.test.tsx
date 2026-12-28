@@ -758,7 +758,7 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
       }),
     )
     await usuario.click(
-      await screen.findByRole('button', { name: 'Trocar de disco' }),
+      await screen.findByRole('button', { name: 'Trocar disco' }),
     )
     expect(
       await screen.findByRole('searchbox', { name: 'Qual disco você ouviu?' }),

@@ -15,6 +15,7 @@ import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
 import { PARA_COMECAR_O_DIARIO } from './apresentacao/irPara'
 import { Apresentacao } from './apresentacao/porDemanda'
+import { ARTISTAS_PARA_COMECAR } from './artistasParaComecar'
 import { BuscarUmArtista } from './BuscarUmArtista'
 import { ContinueSuaJornada } from './ContinueSuaJornada'
 import { ConviteParaInstalar } from './ConviteParaInstalar'
@@ -243,16 +244,6 @@ export function DiscoPorDisco({ children }: { children: ReactNode }) {
   )
 }
 
-/** Um primeiro passo sem precisar pensar num nome (decisão 0058). */
-const PARA_COMECAR = [
-  { id: 'a74b1b7f-71a5-4011-9441-d0b5e4122711', nome: 'Radiohead' },
-  { id: '1bfa27e3-0376-4206-a772-4586e25a64f5', nome: 'Milton Nascimento' },
-  { id: '7b543eba-995a-4c30-a37e-f8cac424f167', nome: 'Novos Baianos' },
-  { id: '5b11f4ce-a62d-471e-81fc-a69a8278c7da', nome: 'Nirvana' },
-  { id: 'fc63a914-272d-4b95-9221-61adcce6f793', nome: 'Gal Costa' },
-  { id: '63aa26c3-d59b-4da4-84ac-716b54f1ef4d', nome: 'Tame Impala' },
-]
-
 function ComecePorAqui() {
   return (
     <div className="mt-5">
@@ -263,10 +254,10 @@ function ComecePorAqui() {
         aria-labelledby="comece-por-aqui"
         className="mt-2 flex flex-wrap gap-2"
       >
-        {PARA_COMECAR.map(({ id, nome }) => (
-          <li key={id}>
+        {ARTISTAS_PARA_COMECAR.map(({ mbid, nome }) => (
+          <li key={mbid}>
             <Link
-              to={`/artista/${id}/jornada`}
+              to={`/artista/${mbid}/jornada`}
               className="inline-flex min-h-11 items-center rounded-md border border-contorno px-3.5 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie"
             >
               {nome}

@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
+import { useVisitante } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import type { BuscaAberta, RetratoDaBusca } from '../../dados/banco'
 import { IconeFechar, IconeSemRede } from '../icones'
@@ -78,11 +79,24 @@ function retratoDe(resultado: ResultadoDaBusca): RetratoDaBusca {
   }
 }
 
-/** A busca da página Buscar, no celular, com as últimas aberturas. */
-export function BuscaDaPagina() {
+/**
+ * A busca da página Buscar, no celular, com as últimas aberturas ou, para quem
+ * ainda não abriu nada, por onde começar.
+ */
+export function BuscaDaPagina({
+  paraComecar,
+}: {
+  paraComecar: readonly ResultadoDaBusca[]
+}) {
   const recentes = useBuscasRecentes()
+  const temRecentes = recentes !== undefined && recentes.length > 0
   return (
-    <Busca naPagina sugestoes={recentes.length > 0 ? recentes : undefined} />
+    <Busca
+      naPagina
+      recentes={temRecentes}
+      // Vazia até o banco responder: uma lista não pisca no lugar da outra.
+      sugestoes={recentes ? (temRecentes ? recentes : paraComecar) : []}
+    />
   )
 }
 
@@ -94,12 +108,15 @@ export function BuscaDaPagina() {
  */
 export function Busca({
   sugestoes,
+  recentes = false,
   aoMudar,
   aoLado,
   naPagina = false,
 }: {
   /** O que aparece antes da primeira letra, no lugar das abas vazias. */
   sugestoes?: readonly ResultadoDaBusca[]
+  /** As sugestões são as últimas aberturas, e não um convite. */
+  recentes?: boolean
   /** O menu de resultados abriu ou fechou. */
   aoMudar?: (aberta: boolean) => void
   /** Um botão ao lado do campo; o foco nele não fecha o menu. */
@@ -380,7 +397,7 @@ export function Busca({
             className={naPagina ? MENU_NA_PAGINA : `${MENU} p-2`}
           >
             <Sugestoes
-              recentes={naPagina}
+              recentes={recentes}
               idDaLista={idDaLista}
               idDaLinha={idDaLinha}
               sugestoes={sugestoes}
@@ -528,6 +545,8 @@ function Sugestoes({
   ativa: number
   aoEscolher: (resultado: ResultadoDaBusca) => void
 }) {
+  const visitante = useVisitante()
+  if (sugestoes.length === 0) return null
   if (recentes)
     return (
       <>
@@ -545,39 +564,42 @@ function Sugestoes({
         </ul>
       </>
     )
+  const grupos = ABAS.filter(({ aba }) => sugestoes.some((s) => s.aba === aba))
   return (
     <>
       <p className="px-3 pt-2 tipo-titulo">Por qual artista você começa?</p>
-      <p className="px-3 pt-0.5 pb-1.5 text-[15px] text-tinta-suave">
-        Grátis. A conta só é pedida na hora de guardar.
-      </p>
+      {visitante && (
+        <p className="px-3 pt-0.5 pb-1.5 text-[15px] text-tinta-suave">
+          Grátis. A conta só é pedida na hora de guardar.
+        </p>
+      )}
       <div id={idDaLista} role="listbox" aria-label="Sugestões">
-        {ABAS.filter(({ aba }) => sugestoes.some((s) => s.aba === aba)).map(
-          ({ aba, rotulo }) => (
-            <div key={aba} role="group" aria-label={rotulo}>
+        {grupos.map(({ aba, rotulo }) => (
+          <div key={aba} role="group" aria-label={rotulo}>
+            {grupos.length > 1 && (
               <p
                 aria-hidden="true"
                 className="px-3 pt-2 pb-1 tipo-rotulo text-tinta-suave"
               >
                 {rotulo}
               </p>
-              <ul role="presentation">
-                {sugestoes.map(
-                  (sugestao, i) =>
-                    sugestao.aba === aba && (
-                      <LinhaDeResultado
-                        key={sugestao.mbid}
-                        id={idDaLinha(i)}
-                        resultado={sugestao}
-                        ativa={i === ativa}
-                        aoEscolher={() => aoEscolher(sugestao)}
-                      />
-                    ),
-                )}
-              </ul>
-            </div>
-          ),
-        )}
+            )}
+            <ul role="presentation">
+              {sugestoes.map(
+                (sugestao, i) =>
+                  sugestao.aba === aba && (
+                    <LinhaDeResultado
+                      key={sugestao.mbid}
+                      id={idDaLinha(i)}
+                      resultado={sugestao}
+                      ativa={i === ativa}
+                      aoEscolher={() => aoEscolher(sugestao)}
+                    />
+                  ),
+              )}
+            </ul>
+          </div>
+        ))}
       </div>
     </>
   )

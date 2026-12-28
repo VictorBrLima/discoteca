@@ -219,11 +219,10 @@ export function DialogoDeEscuta({
           {aoTrocarDeDisco && (
             <button
               type="button"
-              aria-label="Trocar de disco"
               onClick={trocarDeDisco}
               className={`${LINK} min-h-11 flex-none font-semibold`}
             >
-              Trocar
+              Trocar disco
             </button>
           )}
         </div>
@@ -256,14 +255,13 @@ export function DialogoDeEscuta({
                 {!semDia && (
                   <button
                     type="button"
-                    aria-label="Trocar o dia"
                     onClick={() => {
                       tocouEmTrocar.current = true
                       setTrocandoODia(true)
                     }}
                     className={`${LINK} min-h-11 font-semibold`}
                   >
-                    Trocar
+                    Mudar dia
                   </button>
                 )}
               </p>
