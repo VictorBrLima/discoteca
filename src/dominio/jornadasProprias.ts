@@ -1,4 +1,4 @@
-// As jornadas criadas pela pessoa (decisão 0083): a ordem dos discos, o próximo
+// As jornadas criadas pela pessoa (decisão 0089): a ordem dos discos, o próximo
 // a ouvir e o que falta para guardar. Funções puras; quem grava é src/dados.
 
 import type {

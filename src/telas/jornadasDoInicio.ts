@@ -1,4 +1,4 @@
-// As jornadas do Início: as de artista e as criadas pela pessoa (decisão 0083)
+// As jornadas do Início: as de artista e as criadas pela pessoa (decisão 0089)
 // juntas, a mexida por último primeiro.
 
 import type { JornadaLida } from '../dados/consultasDaJornada'

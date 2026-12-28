@@ -1,4 +1,4 @@
-// Uma jornada criada pela pessoa (decisão 0083): dos três passos ao Início, com
+// Uma jornada criada pela pessoa (decisão 0089): dos três passos ao Início, com
 // a capa arrastada de verdade, que o jsdom não sabe medir.
 import { expect, test, type Page } from '@playwright/test'
 import { trocarRede } from './rede.ts'

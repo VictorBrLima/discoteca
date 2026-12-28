@@ -37,7 +37,7 @@ afterEach(async () => {
 })
 const guardada = (id: string) => banco.jornadasProprias.get(id)
 
-describe('guardar uma jornada própria (decisão 0083)', () => {
+describe('guardar uma jornada própria (decisão 0089)', () => {
   it('cria e depois edita a mesma', async () => {
     const { jornada } = await registro.guardarJornadaPropria(dados)
     await registro.guardarJornadaPropria(

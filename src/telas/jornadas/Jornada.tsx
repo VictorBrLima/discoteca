@@ -1,4 +1,4 @@
-// A página de uma jornada criada pela pessoa (decisão 0083), vista por quem a
+// A página de uma jornada criada pela pessoa (decisão 0089), vista por quem a
 // criou: o próximo disco e o caminho, na ordem dela ou na de lançamento.
 
 import { useState } from 'react'

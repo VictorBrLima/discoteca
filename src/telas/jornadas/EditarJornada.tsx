@@ -1,4 +1,4 @@
-// Criar e editar uma jornada (decisão 0083): nome, discos e ordem. A mesma tela
+// Criar e editar uma jornada (decisão 0089): nome, discos e ordem. A mesma tela
 // serve às duas; editar abre na ordem. Só Guardar jornada grava.
 
 import { useEffect, useId, useRef, useState } from 'react'
@@ -244,7 +244,7 @@ function Formulario({
         <div
           className={`mt-7 flex flex-wrap items-center gap-3 ${
             passo > 0
-              ? `sticky bottom-(--barra) z-20 border-t border-linha bg-fundo py-3 ${atual.id === 'discos' ? 'max-w-[760px]' : ''}`
+              ? `sticky bottom-(--barra) -mx-1 px-1 z-20 border-t border-linha bg-fundo py-3 ${atual.id === 'discos' ? 'max-w-[760px]' : ''}`
               : ''
           }`}
         >
@@ -354,39 +354,36 @@ function useSaida({
   voltarUmPasso?: () => void
 }) {
   const liberada = useRef(false)
-  const pelaVolta = useRef(false)
-  /** A saída já respondida: o bloqueio demora um desenho para se desfazer. */
-  const tratada = useRef<unknown>(undefined)
-  const [perguntando, setPerguntando] = useState(false)
+  /** O bloqueio já respondido: ele demora um desenho para se desfazer. */
+  const tratado = useRef<unknown>(undefined)
+  // Decidido na hora de sair: depois de voltar o passo, a resposta seria outra.
+  const [soUmPasso, setSoUmPasso] = useState(false)
   const bloqueio = useBlocker(
     ({ currentLocation, nextLocation, historyAction }) => {
-      pelaVolta.current = historyAction === 'POP'
-      return (
+      const bloqueia =
         mudou &&
         !liberada.current &&
         currentLocation.pathname !== nextLocation.pathname
-      )
+      if (bloqueia)
+        setSoUmPasso(historyAction === 'POP' && voltarUmPasso !== undefined)
+      return bloqueia
     },
   )
   useBeforeUnload((evento) => {
     if (mudou && !liberada.current) evento.preventDefault()
   })
   useEffect(() => {
-    // Só o fim do bloqueio fecha a pergunta: antes dele, ela abriria de novo.
     if (bloqueio.state !== 'blocked') {
-      tratada.current = undefined
-      setPerguntando(false)
+      tratado.current = undefined
       return
     }
-    if (tratada.current === bloqueio.location) return
-    tratada.current = bloqueio.location
-    if (pelaVolta.current && voltarUmPasso) {
-      bloqueio.reset()
-      voltarUmPasso()
-    } else setPerguntando(true)
-  }, [bloqueio, voltarUmPasso])
+    if (!soUmPasso || tratado.current === bloqueio.location) return
+    tratado.current = bloqueio.location
+    bloqueio.reset()
+    voltarUmPasso?.()
+  }, [bloqueio, soUmPasso, voltarUmPasso])
 
-  const saida = perguntando && (
+  const saida = bloqueio.state === 'blocked' && !soUmPasso && (
     <Confirmar
       titulo="Sair sem guardar?"
       confirmar="Sair sem guardar"

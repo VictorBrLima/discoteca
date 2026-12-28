@@ -69,7 +69,7 @@ const guardar = (ordem: 'propria' | 'lancamento' = 'propria') =>
     fraseDaOrdem: 'do mais novo ao mais antigo',
   })
 
-describe('criar uma jornada (decisão 0083)', () => {
+describe('criar uma jornada (decisão 0089)', () => {
   it('em três passos, na ordem de lançamento, e ela abre na página dela', async () => {
     const usuario = abrir('/jornadas/nova')
     await usuario.type(

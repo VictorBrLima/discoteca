@@ -1,4 +1,4 @@
-// Leitura das jornadas criadas pela pessoa (decisão 0083): como na de artista,
+// Leitura das jornadas criadas pela pessoa (decisão 0089): como na de artista,
 // o próximo e o progresso saem das escutas de agora, sem rede.
 
 import { useLiveQuery } from 'dexie-react-hooks'

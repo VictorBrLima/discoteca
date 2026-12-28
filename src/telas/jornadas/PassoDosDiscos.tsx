@@ -1,4 +1,4 @@
-// O passo 2 de criar uma jornada (decisão 0083): os discos vêm da busca, da
+// O passo 2 de criar uma jornada (decisão 0089): os discos vêm da busca, da
 // Biblioteca, do Quero ouvir ou de uma lista da pessoa.
 
 import { useQueryClient } from '@tanstack/react-query'

@@ -1,4 +1,4 @@
-// A ordem dos discos de uma jornada (decisão 0083): cada capa tem o número do
+// A ordem dos discos de uma jornada (decisão 0089): cada capa tem o número do
 // lugar dela. Arrastar a capa, digitar o número e as setas do teclado fazem a
 // mesma coisa.
 

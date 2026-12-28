@@ -226,7 +226,7 @@ export interface TrilhaGuardada {
   alteradoEm: string
 }
 
-/** Um disco de uma jornada criada pela pessoa (decisão 0083). */
+/** Um disco de uma jornada criada pela pessoa (decisão 0089). */
 export interface DiscoDaJornadaPropria extends RetratoDeAlbum {
   /** Por que este disco. */
   motivo?: string
@@ -367,7 +367,7 @@ export class BancoDoUsuario extends Dexie {
     this.version(7)
       .stores({ anotacoes: 'gravacaoId, albumId' })
       .upgrade(receberTudoDeNovo)
-    // As jornadas criadas pela pessoa (decisão 0083), pelo mesmo motivo.
+    // As jornadas criadas pela pessoa (decisão 0089), pelo mesmo motivo.
     this.version(8)
       .stores({ jornadasProprias: 'id' })
       .upgrade(receberTudoDeNovo)

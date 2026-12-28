@@ -1,4 +1,4 @@
-# 0083. Jornadas criadas pelas pessoas
+# 0089. Jornadas criadas pelas pessoas
 
 28 dez 2026 · aceita · abre uma exceção ao princípio "Ordem de lançamento original, sempre" · completa a [0021](0021-jornada-na-f1-8.md) e a [0032](0032-inicio-em-duas-colunas.md)
 

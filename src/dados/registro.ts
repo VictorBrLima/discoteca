@@ -224,7 +224,7 @@ export interface Registro {
     faixas: readonly FaixaParaGuardar[],
   ): Promise<{ lista: Lista; desfazer: Desfazer }>
   /**
-   * Cria uma jornada da pessoa (decisão 0083) ou, com o id, troca o que ela
+   * Cria uma jornada da pessoa (decisão 0089) ou, com o id, troca o que ela
    * tem; recusa sem nome ou com menos de dois discos.
    */
   guardarJornadaPropria(

@@ -33,7 +33,7 @@ const AMARELO = disco('AmarElo', '2019-10-31')
 const titulos = (discos: readonly DiscoDaJornadaPropria[]) =>
   discos.map((d) => d.titulo)
 
-describe('a ordem de uma jornada própria (decisão 0083)', () => {
+describe('a ordem de uma jornada própria (decisão 0089)', () => {
   it('põe os discos da Radiohead na ordem em que saíram', () => {
     const discos = discosDaDiscografia(gruposDaRadiohead)
       .filter((d) => d.tipo === 'estudio')
