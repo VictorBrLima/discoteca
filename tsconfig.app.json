@@ -30,6 +30,7 @@
     "src/sw.ts",
     "tests/e2e",
     "tests/scripts/carregar-no-node.test.ts",
+    "tests/scripts/descricoes-do-indice.test.ts",
     "tests/scripts/funcao-gerada.test.ts"
   ]
 }

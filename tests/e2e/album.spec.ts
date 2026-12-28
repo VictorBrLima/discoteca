@@ -101,3 +101,39 @@ for (const [tela, viewport] of [
     await expect(faixa).toBeInViewport({ ratio: 1 })
     expect(semResposta).toEqual([])
   })
+
+test('no celular, o aviso da escuta salva não cobre Sua nota', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await trocarRede(page)
+  await page.goto('./album/b1392450-e666-3926-a536-22c65f834433')
+  const registrar = async (situacao: RegExp, item: RegExp, dialogo: string) => {
+    await page.getByRole('button', { name: situacao }).click()
+    await page.getByRole('menuitem', { name: item }).click()
+    const janela = page.getByRole('dialog', { name: dialogo })
+    await janela.getByRole('slider').press('End')
+    await janela.getByRole('button', { name: 'Salvar escuta' }).click()
+    await expect(janela).toBeHidden()
+  }
+  await registrar(
+    /^Marcar situação de OK Computer/,
+    /^Ouvido/,
+    'Registrar escuta',
+  )
+  await page.reload()
+  await page.getByRole('tab', { name: 'Sua escuta' }).click()
+  await page.evaluate('window.scrollTo(0, 0)')
+  await registrar(/^Situação de OK Computer/, /reescuta/i, 'Registrar reescuta')
+
+  const aviso = page.getByRole('status').getByText(/^Reescuta de OK Computer/)
+  await expect(aviso).toBeVisible()
+  const estrelas = page.getByRole('slider', { name: 'Sua nota' })
+  await expect
+    .poll(async () => {
+      const cobre = (await aviso.boundingBox())?.y ?? 0
+      const nota = await estrelas.boundingBox()
+      return nota !== null && nota.y > 0 && nota.y + nota.height < cobre
+    })
+    .toBe(true)
+})

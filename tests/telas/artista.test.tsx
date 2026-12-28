@@ -234,6 +234,24 @@ describe('cabeçalho do artista (F1-6)', () => {
     ).toBeInTheDocument()
   })
 
+  it('um link cortado também não foi encontrado, sem Tentar de novo', async () => {
+    // Num id sem a forma de um id, o MusicBrainz responde 400.
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/artist/:mbid', () =>
+        HttpResponse.json({ error: 'Invalid mbid.' }, { status: 400 }),
+      ),
+    )
+    abrirApp('/artista/a74b1b7f-71a5')
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Artista não encontrado',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull()
+  })
+
   it('com o MusicBrainz fora, mostra o aviso com Tentar de novo', async () => {
     servidor.use(
       http.get(

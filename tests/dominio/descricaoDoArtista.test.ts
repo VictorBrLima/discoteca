@@ -15,6 +15,12 @@ describe('descricaoDoArtistaNaBusca (decisão 0075)', () => {
       'rapper que canta, compõe e produz, dos Estados Unidos',
     ],
     ['UK electronic music group', 'grupo de música eletrônica, do Reino Unido'],
+    ['Australian drum & bass', 'drum and bass, da Austrália'],
+    [
+      'US art rock/post‐punk band',
+      'banda de art rock e post-punk, dos Estados Unidos',
+    ],
+    ['US singer and actress', 'canta e atua, dos Estados Unidos'],
     ['GB | trip-hop', 'trip-hop, do Reino Unido'],
   ])('traduz a fórmula: %s', (original, traduzida) => {
     expect(emPortugues(original)).toBe(traduzida)
@@ -40,18 +46,32 @@ describe('descricaoDoArtistaNaBusca (decisão 0075)', () => {
     )
   })
 
+  it('o gênero não vira objeto de quem atua ou dança', () => {
+    expect(emPortugues('US pop singer and actress')).toBe(
+      'US pop singer and actress',
+    )
+  })
+
   it('deixa inteiro o que não entende, sem traduzir pela metade', () => {
     for (const livre of [
-      '1980s–1990s US grunge band',
-      'of Simon & Garfunkel',
+      'of Example & Sons',
       'BTS',
-      'formerly of Genesis',
+      'formerly of The Example',
       'American classical pianist',
-      'South Korean rapper, from BTS',
-      'band led by the eponymous singer',
+      'singer from the band Example',
       'constructor',
       '',
     ])
       expect(emPortugues(livre)).toBe(livre)
+  })
+
+  it('traduz as frases livres do índice, sem a fórmula', () => {
+    expect(emPortugues('1980s–1990s US grunge band')).toBe(
+      'banda de grunge dos anos 80 e 90',
+    )
+    expect(emPortugues('of Simon & Garfunkel')).toBe('do Simon & Garfunkel')
+    expect(emPortugues('underground hip‐hop duo Madlib and MF DOOM')).toBe(
+      'duo de hip-hop underground, Madlib e MF DOOM',
+    )
   })
 })

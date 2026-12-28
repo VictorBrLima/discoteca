@@ -6,6 +6,12 @@ import { createContext, useContext } from 'react'
 /** Quanto tempo o aviso fica, em milissegundos. */
 export const DURACAO_DO_AVISO = 6000
 
+/**
+ * Marca o que o aviso não pode cobrir no celular, em que ele ocupa a largura
+ * toda: a página rola o bastante para os dois ficarem à vista (decisão 0083).
+ */
+export const LIVRE_DO_AVISO = { 'data-livre-do-aviso': '' }
+
 export interface Aviso {
   texto: string
   /** Sem ele, o aviso não tem o botão Desfazer. */

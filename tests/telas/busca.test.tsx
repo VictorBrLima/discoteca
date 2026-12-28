@@ -436,7 +436,7 @@ describe('busca (F1-5)', () => {
 
     const nirvana = await screen.findByRole('option', { name: /Nirvana/ })
     expect(nirvana).toHaveAccessibleName(
-      'Nirvana, 1980s–1990s US grunge band, Estados Unidos • Banda',
+      'Nirvana, banda de grunge dos anos 80 e 90, Estados Unidos • Banda',
     )
     const foto = within(nirvana).getByRole('img', { name: 'Foto de Nirvana' })
     expect(foto).toHaveAttribute(

@@ -222,18 +222,19 @@ export function Layout() {
                     </>
                   )}
                 </nav>
-                {/* O Perfil (Fase 2) e as Configurações são só o ícone, para não
-                apertar os links de texto (decisões 0033 e 0058). */}
+                {/* O Perfil (Fase 2) e as Configurações são só o ícone no
+                computador, para não apertar os links de texto (decisões 0033 e
+                0058); no celular, em que sobra lugar, têm nome (0083). */}
                 <div
                   data-no-topo
-                  className="-ml-3 flex flex-none max-[760px]:-mr-2.5 max-[760px]:ml-auto"
+                  className="-ml-3 flex flex-none max-[760px]:-mr-1.5 max-[760px]:ml-auto"
                 >
                   {visitante ? (
                     <button
                       type="button"
                       aria-haspopup="dialog"
                       onClick={() => visitante.pedirConta()}
-                      className={`ml-3 max-[760px]:mr-2.5 ${BOTAO_PRIMARIO}`}
+                      className={`ml-3 max-[760px]:mr-1.5 ${BOTAO_PRIMARIO}`}
                     >
                       Entrar
                     </button>
@@ -292,7 +293,7 @@ function EtiquetaQA() {
   )
 }
 
-/** O Perfil e as Configurações: só o ícone, no canto do topo. */
+/** O Perfil e as Configurações, no canto do topo: o nome só no celular. */
 function AtalhoDoTopo({
   para,
   nome,
@@ -308,10 +309,13 @@ function AtalhoDoTopo({
       aria-label={nome}
       title={nome}
       className={({ isActive }) =>
-        `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
+        `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:w-auto max-[760px]:min-w-11 max-[760px]:flex-col max-[760px]:gap-1 max-[760px]:px-1.5 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
       }
     >
       {icone}
+      <span className="text-xs leading-none font-semibold min-[760px]:hidden">
+        {nome}
+      </span>
     </NavLink>
   )
 }

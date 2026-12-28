@@ -41,6 +41,13 @@ export class ErroApi extends Error {
   }
 }
 
+/**
+ * O endereço aberto não é de ninguém: a fonte não tem o id (404) ou ele nem
+ * tem a forma de um id, como num link cortado (400). Tentar de novo não adianta.
+ */
+export const naoExisteNaFonte = (erro: unknown): boolean =>
+  erro instanceof ErroApi && (erro.status === 404 || erro.status === 400)
+
 /** Erro de uma resposta HTTP que não deu certo. */
 export function erroDaResposta(fonte: Fonte, status: number): ErroApi {
   return new ErroApi(status === 429 ? 'limite' : 'fora', fonte, status)

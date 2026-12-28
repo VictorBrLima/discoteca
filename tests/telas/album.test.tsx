@@ -176,6 +176,24 @@ describe('página do álbum', () => {
     ).toBeInTheDocument()
   })
 
+  it('um link cortado também não foi encontrado, sem Tentar de novo', async () => {
+    // Num id sem a forma de um id, o MusicBrainz responde 400.
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group/:id', () =>
+        HttpResponse.json({ error: 'Invalid mbid.' }, { status: 400 }),
+      ),
+    )
+    abrirApp('/album/b1392450-e666-3926')
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Álbum não encontrado',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).toBeNull()
+  })
+
   it('com o MusicBrainz fora, mostra o aviso com Tentar de novo', async () => {
     servidor.use(
       http.get(

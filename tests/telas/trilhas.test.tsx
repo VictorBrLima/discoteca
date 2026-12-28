@@ -129,7 +129,42 @@ describe('página da trilha', () => {
     expect(
       daVez.getByRole('link', { name: `Aprofundar em ${PRIMEIRO.artista}` }),
     ).toHaveAttribute('href', `/artista/${PRIMEIRO.artistaId}/jornada`)
-    expect(screen.getAllByText(/^Fonte: /)).toHaveLength(MPB.discos.length)
+    // No disco da vez são duas, uma para o celular e outra para o computador.
+    expect(screen.getAllByText(/^Fonte: /)).toHaveLength(MPB.discos.length + 1)
+  })
+
+  it('o disco da vez aparece inteiro só no alto; na década, fica o lugar dele', async () => {
+    const usuario = abrir('/trilhas/mpb')
+    const daVez = within(
+      await screen.findByRole('region', { name: 'Disco da vez' }),
+    )
+    expect(daVez.getAllByText(PRIMEIRO.porque)[0]).toBeInTheDocument()
+    const decada = within(screen.getByRole('region', { name: 'Anos 50' }))
+    const linha = within(
+      decada
+        .getByRole('heading', { name: PRIMEIRO.titulo })
+        .closest('li') as HTMLElement,
+    )
+    expect(linha.getByText('Disco da vez')).toBeInTheDocument()
+    expect(linha.getByRole('link', { name: PRIMEIRO.titulo })).toHaveAttribute(
+      'href',
+      `/album/${PRIMEIRO.albumId}`,
+    )
+    expect(linha.queryByText(PRIMEIRO.porque)).toBeNull()
+    expect(
+      linha.queryByRole('button', { name: /^Registrar escuta/ }),
+    ).toBeNull()
+
+    // Dali ainda dá para tirar da trilha, e a vez passa ao seguinte.
+    await usuario.click(
+      linha.getByRole('button', { name: `Mais opções de ${PRIMEIRO.titulo}` }),
+    )
+    await usuario.click(
+      screen.getByRole('menuitem', { name: 'Tirar da trilha' }),
+    )
+    expect(
+      await daVez.findByRole('heading', { name: SEGUNDO.titulo }),
+    ).toBeInTheDocument()
   })
 
   it('começar guarda a trilha; a escuta avança o disco da vez', async () => {

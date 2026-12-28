@@ -18,7 +18,7 @@ const NOMES: Readonly<Record<string, string>> = {
   'baroque pop': 'pop barroco',
   'brazilian rock': 'rock brasileiro',
   'chamber pop': 'pop de câmara',
-  classical: 'clássica',
+  classical: 'música clássica',
   'classic rock': 'rock clássico',
   'conscious hip hop': 'hip hop consciente',
   'contemporary classical': 'clássica contemporânea',
@@ -40,7 +40,8 @@ const NOMES: Readonly<Record<string, string>> = {
   'indie electronic': 'indie eletrônico',
   'industrial metal': 'metal industrial',
   'industrial rock': 'rock industrial',
-  latin: 'latina',
+  // Sozinhos, "latina" e "clássica" soavam cortados (decisão 0083).
+  latin: 'música latina',
   'latin jazz': 'jazz latino',
   'latin pop': 'pop latino',
   'latin rock': 'rock latino',
