@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { enderecoDaFoto } from './busca/resultados'
 import { Esqueleto } from './Esqueleto'
+import { Imagem } from './Imagem'
 import { Iniciais } from './Iniciais'
 
 interface Props {
@@ -42,7 +43,7 @@ export function FotoDoArtista({
       />
     )
   return (
-    <img
+    <Imagem
       src={enderecoDaFoto(foto, largura)}
       alt={rotulo ?? ''}
       loading="lazy"
