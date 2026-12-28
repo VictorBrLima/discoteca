@@ -192,25 +192,27 @@ export function Layout() {
                         visitante={visitante !== null}
                       />
                     ) : (
-                      <LinksDoTopo
-                        pathname={pathname}
-                        visitante={visitante !== null}
-                      />
+                      <>
+                        <LinksDoTopo
+                          pathname={pathname}
+                          visitante={visitante !== null}
+                        />
+                        <RegistrarNoTopo />
+                      </>
                     )}
                   </nav>
-                  {/* O Perfil (Fase 2) e as Configurações são só o ícone no
-                computador, para não apertar os links de texto (decisões 0033 e
-                0058); no celular, em que sobra lugar, têm nome (0084). */}
+                  {/* O Perfil (Fase 2) e as Configurações, com o nome embaixo do
+                ícone (decisões 0084 e 0096). */}
                   <div
                     data-no-topo
-                    className="-ml-3 flex flex-none max-[760px]:-mr-1.5 max-[760px]:ml-auto"
+                    className="-mr-1.5 -ml-2 flex flex-none max-[760px]:ml-auto"
                   >
                     {visitante ? (
                       <button
                         type="button"
                         aria-haspopup="dialog"
                         onClick={() => visitante.pedirConta()}
-                        className={`ml-3 max-[760px]:mr-1.5 ${BOTAO_PRIMARIO}`}
+                        className={`mr-1.5 ml-2 ${BOTAO_PRIMARIO}`}
                       >
                         Entrar
                       </button>
@@ -276,7 +278,33 @@ function EtiquetaQA() {
   )
 }
 
-/** O Perfil e as Configurações, no canto do topo: o nome só no celular. */
+/**
+ * O Registrar do topo do computador (decisão 0096): o mesmo da barra do
+ * celular, no amarelo cheio, para se achar em qualquer tela. Até 1100px,
+ * o nome desce para baixo do ícone, e a busca ganha o espaço.
+ */
+function RegistrarNoTopo() {
+  const registro = useRegistroDeEscuta()
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      title="Registrar escuta"
+      onClick={() => registro?.registrar()}
+      className="mx-1 inline-flex min-h-11 flex-none items-center gap-2 rounded-md bg-primario px-3.5 tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover max-[1100px]:flex-col max-[1100px]:justify-center max-[1100px]:gap-0.5 max-[1100px]:px-2"
+    >
+      <IconeRegistrar />
+      <span className="max-[1100px]:text-xs max-[1100px]:leading-none">
+        Registrar
+      </span>
+    </button>
+  )
+}
+
+/**
+ * O Perfil e as Configurações, no canto do topo. De 760 a 900px, onde o nome
+ * tiraria a busca da tela, é só o ícone.
+ */
 function AtalhoDoTopo({
   para,
   nome,
@@ -289,14 +317,13 @@ function AtalhoDoTopo({
   return (
     <NavLink
       to={para}
-      aria-label={nome}
       title={nome}
       className={({ isActive }) =>
-        `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:w-auto max-[760px]:min-w-11 max-[760px]:flex-col max-[760px]:gap-1 max-[760px]:px-1.5 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
+        `relative inline-flex h-11 min-w-11 flex-none flex-col items-center justify-center gap-1 rounded-md px-1.5 no-underline transition-colors hover:bg-superficie hover:text-tinta ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
       }
     >
       {icone}
-      <span className="text-xs leading-none font-semibold min-[760px]:hidden">
+      <span className="text-xs leading-none font-semibold min-[760px]:max-[900px]:sr-only">
         {nome}
       </span>
     </NavLink>

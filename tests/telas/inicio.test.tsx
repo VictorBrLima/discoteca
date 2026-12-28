@@ -741,8 +741,27 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     const dialogo = await screen.findByRole('dialog', {
       name: 'Registrar reescuta',
     })
+    expect(dialogo).toHaveAccessibleDescription('OK Computer Radiohead · 1997')
+  })
+
+  it('no topo, Registrar sugere o disco da vez, e Trocar volta à escolha', async () => {
+    await comecarRadiohead()
+    const usuario = abrir()
+    await screen.findByRole('region', { name: 'Continue sua jornada' })
+    const topo = screen.getByRole('navigation', { name: 'Principal' })
+    await usuario.click(within(topo).getByRole('button', { name: 'Registrar' }))
+    const escolha = await screen.findByRole('dialog')
+    expect(within(escolha).getByRole('searchbox')).toHaveFocus()
+    await usuario.click(
+      await within(escolha).findByRole('button', {
+        name: /Próximo da jornada · Radiohead/,
+      }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Trocar de disco' }),
+    )
     expect(
-      within(dialogo).getByText(/OK Computer · Radiohead/),
+      await screen.findByRole('searchbox', { name: 'Qual disco você ouviu?' }),
     ).toBeInTheDocument()
   })
 

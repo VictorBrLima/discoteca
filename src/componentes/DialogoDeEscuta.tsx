@@ -10,7 +10,7 @@ import { diaValido, textoDaNota } from '../dominio/registro'
 import { contar } from '../dominio/numeros'
 import { EstrelasInterativas } from './Estrelas'
 import { Capa } from './Capa'
-import { LINK } from './estilos'
+import { FECHAR_DIALOGO, LINK } from './estilos'
 import { FOLHA_NO_CELULAR, tocouFora } from './folha'
 import { IconeFechar, IconeRegistrar } from './icones'
 import type { Rascunho } from './registroDeEscuta'
@@ -58,9 +58,9 @@ export function DialogoDeEscuta({
   aoSalvar: (dados: DadosDaEscuta) => Promise<void>
   /** Só na edição. */
   aoExcluir?: () => Promise<void>
-  /** No celular: era outro disco. Leva o que a pessoa já escreveu. */
+  /** Era outro disco. Leva o que a pessoa já escreveu. */
   aoTrocarDeDisco?: (rascunho: Rascunho) => void
-  /** Fechou sem salvar (Cancelar, Esc) ou depois de salvar. */
+  /** Fechou sem salvar (X, Esc) ou depois de salvar. */
   aoFechar: () => void
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
@@ -172,13 +172,6 @@ export function DialogoDeEscuta({
     )
   }
 
-  const disco = [
-    `${retrato.titulo} · ${retrato.artista}`,
-    retrato.ano ?? undefined,
-  ]
-    .filter(Boolean)
-    .join(', ')
-
   return (
     <dialog
       ref={dialogo}
@@ -192,61 +185,48 @@ export function DialogoDeEscuta({
       className={`m-auto ${ampliada ? 'w-[min(960px,calc(100vw-32px))]' : 'w-[min(560px,calc(100vw-32px))]'} rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)] ${FOLHA_NO_CELULAR}`}
     >
       <form onSubmit={salvar} noValidate>
-        {celular ? (
-          <>
-            <div className="flex items-center justify-between gap-3">
-              <h2
-                id={`${id}-titulo`}
-                className="flex items-center gap-2.5 tipo-titulo"
-              >
-                <IconeRegistrar className="size-7 text-destaque" />
-                {TITULOS[modo]}
-              </h2>
-              <button
-                type="button"
-                aria-label="Fechar"
-                onClick={() => dialogo.current?.close()}
-                className="-mr-2.5 grid size-11 flex-none place-items-center rounded-md"
-              >
-                <IconeFechar />
-              </button>
-            </div>
-            <div className="mt-3 flex items-center gap-3.5">
-              <Capa
-                titulo={retrato.titulo}
-                releaseGroup={retrato.albumId}
-                className="size-14 flex-none"
-              />
-              <p id={`${id}-disco`} className="min-w-0 flex-1">
-                <span className="block font-semibold break-words">
-                  {retrato.titulo}
-                </span>{' '}
-                <span className="block text-sm break-words text-tinta-suave">
-                  {[retrato.artista, retrato.ano].filter(Boolean).join(' · ')}
-                </span>
-              </p>
-              {aoTrocarDeDisco && (
-                <button
-                  type="button"
-                  aria-label="Trocar de disco"
-                  onClick={trocarDeDisco}
-                  className={`${LINK} min-h-11 flex-none font-semibold`}
-                >
-                  Trocar
-                </button>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 id={`${id}-titulo`} className="tipo-titulo">
-              {TITULOS[modo]}
-            </h2>
-            <p id={`${id}-disco`} className="mt-2 text-tinta-suave">
-              {disco}
-            </p>
-          </>
-        )}
+        <div className="flex items-center justify-between gap-3">
+          <h2
+            id={`${id}-titulo`}
+            className="flex items-center gap-2.5 tipo-titulo"
+          >
+            <IconeRegistrar className="size-7 text-destaque" />
+            {TITULOS[modo]}
+          </h2>
+          <button
+            type="button"
+            aria-label="Fechar"
+            onClick={() => dialogo.current?.close()}
+            className={FECHAR_DIALOGO}
+          >
+            <IconeFechar />
+          </button>
+        </div>
+        <div className="mt-3 flex items-center gap-3.5">
+          <Capa
+            titulo={retrato.titulo}
+            releaseGroup={retrato.albumId}
+            className="size-14 flex-none"
+          />
+          <p id={`${id}-disco`} className="min-w-0 flex-1">
+            <span className="block font-semibold break-words">
+              {retrato.titulo}
+            </span>{' '}
+            <span className="block text-sm break-words text-tinta-suave">
+              {[retrato.artista, retrato.ano].filter(Boolean).join(' · ')}
+            </span>
+          </p>
+          {aoTrocarDeDisco && (
+            <button
+              type="button"
+              aria-label="Trocar de disco"
+              onClick={trocarDeDisco}
+              className={`${LINK} min-h-11 flex-none font-semibold`}
+            >
+              Trocar
+            </button>
+          )}
+        </div>
 
         <div className="mt-5 grid gap-5">
           <div className={ampliada ? 'hidden' : 'grid gap-1.5'}>
@@ -380,25 +360,13 @@ export function DialogoDeEscuta({
               Excluir escuta
             </button>
           )}
-          {/* No celular, o X do alto faz as vezes de Cancelar. */}
-          {!celular && (
-            <>
-              <span className="flex-1" />
-              <button
-                type="button"
-                onClick={() => dialogo.current?.close()}
-                className={`${BOTAO} border border-contorno hover:border-tinta hover:bg-superficie-elevada`}
-              >
-                Cancelar
-              </button>
-            </>
-          )}
+          {/* O X do alto faz as vezes de Cancelar. */}
           <button
             type="submit"
             disabled={ocupado}
-            className={`${BOTAO} gap-2.5 bg-primario text-primario-tinta hover:bg-primario-hover max-[760px]:min-h-12 max-[760px]:flex-1`}
+            className={`${BOTAO} gap-2.5 bg-primario text-primario-tinta hover:bg-primario-hover min-h-12 flex-1`}
           >
-            {celular && modo !== 'editar' && <IconeRegistrar />}
+            {modo !== 'editar' && <IconeRegistrar />}
             {modo === 'editar' ? 'Salvar alterações' : 'Salvar escuta'}
           </button>
         </div>

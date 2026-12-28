@@ -26,12 +26,15 @@ export function MenuDeAcoes({
   acoes,
   alca,
   naFaixa = false,
+  idDoBotao,
 }: {
   /** De quem são as ações, para o nome acessível. */
   titulo: string
   acoes: readonly Acao[]
   /** Com contorno e fundo, para se ler por cima de uma foto. */
   naFaixa?: boolean
+  /** Para quem precisa devolver o foco ao botão. */
+  idDoBotao?: string
   /** O botão também arrasta a linha (decisão 0090); o toque abre o menu. */
   alca?: {
     nome: string
@@ -80,6 +83,7 @@ export function MenuDeAcoes({
     <div ref={painel.embrulho} onBlur={painel.sairDoFoco} className="flex">
       <button
         ref={painel.botao}
+        id={idDoBotao}
         type="button"
         aria-haspopup="menu"
         aria-expanded={aberto}
