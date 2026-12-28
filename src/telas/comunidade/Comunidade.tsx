@@ -10,6 +10,7 @@ import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { NaoCarregou } from '../../componentes/NaoCarregou'
 import { BOTAO_SECUNDARIO, CAMPO } from '../../componentes/estilos'
 import { Vazio } from '../../componentes/Vazio'
+import { Voltar } from '../../componentes/Voltar'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Avatar } from './Avatar'
 import { Avisos } from './Avisos'
@@ -38,10 +39,11 @@ export function Comunidade() {
 
   return (
     <section aria-labelledby="comunidade-titulo">
+      <Voltar acima={{ para: '/explorar', nome: 'Explorar' }} />
       <h1
         id="comunidade-titulo"
         tabIndex={-1}
-        className="tipo-display outline-none"
+        className="mt-6 tipo-display outline-none"
       >
         Comunidade
       </h1>
@@ -127,7 +129,12 @@ function Timeline() {
             titulo="Nada por aqui ainda"
             texto="Siga pessoas para ver as resenhas e listas que elas publicam. As suas entram aqui também: use Publicar numa escuta do Álbum ou numa das suas listas."
           >
-            <Link to="/comunidade?aba=destaque" className={BOTAO_SECUNDARIO}>
+            {/* Como nas abas, substitui o endereço: o Voltar sai da Comunidade. */}
+            <Link
+              to="/comunidade?aba=destaque"
+              replace
+              className={BOTAO_SECUNDARIO}
+            >
               Ver as resenhas em destaque
             </Link>
           </Vazio>

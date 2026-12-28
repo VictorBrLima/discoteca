@@ -12,6 +12,7 @@ import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { Voltar } from '../../componentes/Voltar'
 import { marcarAvisosVistos, useLancamentosAvisados } from '../../dados/avisos'
 import { useTrilhasCorrigidas } from '../../conta/useCorrecoes'
 import { useJornadas } from '../../dados/consultasDaJornada'
@@ -88,10 +89,11 @@ export function Novidades() {
 
   return (
     <div>
+      <Voltar acima={{ para: '/explorar', nome: 'Explorar' }} />
       <h1
         id="novidades-titulo"
         tabIndex={-1}
-        className="tipo-display outline-none"
+        className="mt-6 tipo-display outline-none"
       >
         Novidades
       </h1>
