@@ -45,6 +45,11 @@ export interface Catalogo {
    * quem não está no mapa ainda não é conhecido. Nunca lança.
    */
   capas(albuns: readonly string[]): Promise<Map<string, string | null>>
+  /**
+   * O servidor respondeu que ainda não tem este artista ou disco: ninguém o
+   * abriu antes, e a espera é a da fonte. Uma falha não conta. Nunca lança.
+   */
+  aindaNaoTem(pedido: PedidoDePacote): Promise<boolean>
   /** Pelo nome já normalizado. Nunca lança. */
   buscar(tipo: PedidoDePacote['tipo'], texto: string): Promise<NomeDoCatalogo[]>
 }
@@ -71,11 +76,15 @@ export function criarCatalogo({
   let descansaAte = 0
   const recentes = new Map<
     string,
-    { ate: number; pacote: Promise<PacoteAberto | null> }
+    { ate: number; pacote: Promise<PacoteAberto | null | undefined> }
   >()
 
-  async function chamar<T>(funcao: string, corpo: unknown): Promise<T | null> {
-    if (Date.now() < descansaAte) return null
+  /** null também é resposta do servidor: undefined diz que ele não respondeu. */
+  async function chamar<T>(
+    funcao: string,
+    corpo: unknown,
+  ): Promise<T | null | undefined> {
+    if (Date.now() < descansaAte) return undefined
     const controle = new AbortController()
     const demora = new AbortController()
     try {
@@ -95,33 +104,37 @@ export function criarCatalogo({
       return await Promise.race([pedido, prazo])
     } catch {
       descansaAte = Date.now() + DESCANSO_MS
-      return null
+      return undefined
     } finally {
       demora.abort()
     }
   }
 
+  /** undefined é "não respondeu"; null, "não tem". */
+  function pedir({ tipo, id }: PedidoDePacote) {
+    const nome = `${tipo}/${id}`
+    const agora = Date.now()
+    for (const [antigo, { ate }] of recentes)
+      if (ate <= agora) recentes.delete(antigo)
+    const recente = recentes.get(nome)
+    if (recente) return recente.pacote
+    const pacote = chamar<{ respostas: Pacote; atualizado_em: string }>(
+      'abrir_catalogo',
+      { p_tipo: tipo, p_id: id },
+    ).then(
+      (r) =>
+        r && {
+          respostas: r.respostas,
+          salvoEm: Date.parse(r.atualizado_em),
+        },
+    )
+    recentes.set(nome, { ate: agora + REPETIDO_MS, pacote })
+    return pacote
+  }
+
   return {
-    abrir({ tipo, id }) {
-      const nome = `${tipo}/${id}`
-      const agora = Date.now()
-      for (const [antigo, { ate }] of recentes)
-        if (ate <= agora) recentes.delete(antigo)
-      const recente = recentes.get(nome)
-      if (recente) return recente.pacote
-      const pacote = chamar<{ respostas: Pacote; atualizado_em: string }>(
-        'abrir_catalogo',
-        { p_tipo: tipo, p_id: id },
-      ).then(
-        (r) =>
-          r && {
-            respostas: r.respostas,
-            salvoEm: Date.parse(r.atualizado_em),
-          },
-      )
-      recentes.set(nome, { ate: agora + REPETIDO_MS, pacote })
-      return pacote
-    },
+    abrir: async (pedido) => (await pedir(pedido)) ?? null,
+    aindaNaoTem: async (pedido) => (await pedir(pedido)) === null,
     async capas(albuns) {
       const lidas = await chamar<Record<string, string | null>>(
         'capas_do_catalogo',

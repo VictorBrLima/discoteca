@@ -30,6 +30,13 @@ export function Fontes() {
               enciclopédia aberta de música, em domínio público.
             </>,
             <>
+              Quando o MusicBrainz não tem nenhum disco de um artista, os
+              discos, as faixas, as datas e as capas vêm do{' '}
+              <Fora para="https://music.apple.com/br">Apple Music</Fora>, com o
+              selo que leva a ele. Todos os direitos são da Apple e de quem fez
+              cada disco.
+            </>,
+            <>
               Os gêneros, as tags e as notas do público também são do
               MusicBrainz, sob a licença{' '}
               <Fora para="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.pt-br">
