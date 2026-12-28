@@ -21,6 +21,8 @@ import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
 import type { EscutaAberta } from '../../componentes/RegistrarEscuta'
 import { useEscutaAoEntrar } from '../../componentes/useEscutaAoEntrar'
+import { SeloAVista } from '../../componentes/seloAVista'
+import { SeloDaApple } from '../../componentes/SeloDaApple'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
 import {
   consultaDoAlbum,
@@ -39,10 +41,12 @@ import { useVisitante } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe, formatarData } from '../../dominio/datas'
 import { contarFaixas, type OpcaoDeEdicao } from '../../dominio/edicoes'
+import { ehDaLoja, enderecoNaLoja, numeroNaLoja } from '../../dominio/loja'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { nomeDoTipo } from '../artista/nomesDosTipos'
 import { CompartilharDisco } from './CompartilharDisco'
+import { DiscoQueEntrou } from './DiscoQueEntrou'
 import { EdicaoExibida } from './EdicaoExibida'
 import { JornadaDoAlbum } from './JornadaDoAlbum'
 import { irParaOndeOuvir } from './irParaOndeOuvir'
@@ -79,6 +83,10 @@ function PaginaDoAlbum({ id }: { id: string }) {
     id,
     album && (album['artist-credit'] ?? []).map((c) => c.artist.id),
   )
+  const daApple = ehDaLoja(id)
+  // Num disco da Apple, vale o artista de quem o guardou: o do endereço aberto
+  // direto foi achado só pelo nome (decisão 0080).
+  const autor = (conhecido ?? album)?.['artist-credit']?.[0]?.artist
   const registro = useRegistro()
   // O diálogo de escuta abre pela situação da faixa e pelo registro abaixo.
   const [aberta, setAberta] = useState<EscutaAberta>()
@@ -88,9 +96,9 @@ function PaginaDoAlbum({ id }: { id: string }) {
   // disco de vários artistas, ele pode ter vindo da página de outro deles, e
   // só abrir o disco não pode mudar em qual média a nota entra.
   useEffect(() => {
-    if (lido?.['artist-credit']?.length !== 1) return
+    if (daApple || lido?.['artist-credit']?.length !== 1) return
     registro.atualizarRetratos([retratoDoAlbum(id, lido)]).catch(() => {})
-  }, [registro, id, lido])
+  }, [registro, id, lido, daApple])
 
   if (naoExiste)
     return (
@@ -114,6 +122,14 @@ function PaginaDoAlbum({ id }: { id: string }) {
 
   return (
     <>
+      {daApple && autor && album?.['primary-type'] && (
+        <DiscoQueEntrou
+          id={id}
+          titulo={album.title}
+          single={album['primary-type'] === 'Single'}
+          artista={autor}
+        />
+      )}
       <CabecalhoDoAlbum
         id={id}
         album={album}
@@ -121,7 +137,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
         pronto={pronto}
         aoAbrirEscuta={setAberta}
       />
-      {!album && <EsqueletoDoRegistro />}
+      {!album && <EsqueletoDoRegistro id={id} />}
       {album && (
         <RegistroDoAlbum
           retrato={retratoDoAlbum(id, album)}
@@ -136,7 +152,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
 }
 
 /** Sua escuta e as faixas, enquanto nem o título se sabe. */
-function EsqueletoDoRegistro() {
+function EsqueletoDoRegistro({ id }: { id: string }) {
   return (
     <div className="conteudo grid grid-cols-[minmax(0,1fr)_minmax(320px,400px)] gap-x-10 gap-y-12 pt-8 max-[1180px]:grid-cols-[minmax(0,1fr)] max-[760px]:pt-6">
       <div aria-hidden="true" className="grid content-start gap-4">
@@ -148,6 +164,7 @@ function EsqueletoDoRegistro() {
       </div>
       <EscolhendoODisco
         texto="Carregando o disco…"
+        pedido={{ tipo: 'album', id }}
         className="content-start pt-6"
       />
     </div>
@@ -252,13 +269,16 @@ function CabecalhoDoAlbum({
         </div>
         <div className="col-start-1 row-span-2 row-start-2 max-[760px]:row-span-1">
           {album && (
-            <Capa
-              titulo={album.title}
-              releaseGroup={id}
-              rotulo={`Capa de ${album.title}`}
-              grande
-              className="w-full"
-            />
+            // O selo da Apple está logo ao lado, em EdicaoEOuvir.
+            <SeloAVista value={ehDaLoja(id)}>
+              <Capa
+                titulo={album.title}
+                releaseGroup={id}
+                rotulo={`Capa de ${album.title}`}
+                grande
+                className="w-full"
+              />
+            </SeloAVista>
           )}
           {!album && (
             <Esqueleto className="aspect-square w-full rounded-[2px]" />
@@ -426,6 +446,7 @@ function EdicaoEOuvir({
   const avisar = useAvisar()
   const visitante = useVisitante()
   const exibida = lido?.exibida
+  const naApple = numeroNaLoja('disco', disco.id)
 
   async function escolher(opcao: OpcaoDeEdicao) {
     // Sem conta, a escolha vai só para o endereço, que dá para mandar.
@@ -498,7 +519,7 @@ function EdicaoEOuvir({
             />
           </div>
           {/* Longe do botão do Spotify, que tem a linha dele (decisão 0064). */}
-          {lido.outrosLugares.length > 0 && (
+          {naApple === null && lido.outrosLugares.length > 0 && (
             <p className="text-sm">
               <button
                 type="button"
@@ -509,6 +530,17 @@ function EdicaoEOuvir({
               </button>
             </p>
           )}
+        </div>
+      )}
+      {naApple !== null && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <SeloDaApple
+            href={enderecoNaLoja('album', naApple)}
+            rotulo={`Ouvir no Apple Music: ${disco.titulo}`}
+          />
+          <p className="max-w-[44ch] text-sm text-tinta-suave">
+            A data é a do Apple Music, e pode ser a de um relançamento.
+          </p>
         </div>
       )}
     </div>

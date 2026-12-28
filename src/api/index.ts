@@ -3,9 +3,11 @@
 
 import { ambienteDoModo } from '../ambiente'
 import { Cache } from './cache'
+import { criarApple } from './apple'
 import { criarCapas } from './capas'
 import { criarCatalogo } from './catalogo'
 import { criarCliente } from './cliente'
+import { comLoja } from './comLoja'
 import { Fila } from './fila'
 import { criarIndice } from './indice'
 import indiceAtual from './indice-atual.json'
@@ -38,7 +40,9 @@ export const cliente = criarCliente({
   },
 })
 
-export const musicbrainz = criarMusicBrainz(cliente)
+/** As capas dos discos da Apple (decisão 0080). */
+export const apple = criarApple(cliente, cache)
+export const musicbrainz = comLoja(criarMusicBrainz(cliente), apple)
 export const listenbrainz = criarListenBrainz(cliente)
 export const wikidata = criarWikidata(cliente)
 export const wikipedia = criarWikipedia(cliente)

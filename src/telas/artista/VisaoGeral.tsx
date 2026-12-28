@@ -104,6 +104,7 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
           </ul>
           <EscolhendoODisco
             texto="Carregando os discos…"
+            pedido={{ tipo: 'artista', id: mbid }}
             className="absolute inset-x-0 top-0 mx-auto w-fit rounded-md bg-fundo px-6 py-5"
           />
         </div>
