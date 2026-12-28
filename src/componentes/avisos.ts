@@ -8,7 +8,7 @@ export const DURACAO_DO_AVISO = 6000
 
 /**
  * Marca o que o aviso não pode cobrir no celular, em que ele ocupa a largura
- * toda: a página rola o bastante para os dois ficarem à vista (decisão 0083).
+ * toda: a página rola o bastante para os dois ficarem à vista (decisão 0084).
  */
 export const LIVRE_DO_AVISO = { 'data-livre-do-aviso': '' }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { quantoRolar } from '../../src/componentes/useLivrarDoAviso'
 
-describe('quantoRolar (decisão 0083)', () => {
+describe('quantoRolar (decisão 0084)', () => {
   // Medido em 390 × 844, ao salvar uma reescuta do alto do álbum.
   it('rola até Sua nota ficar inteira acima do aviso', () => {
     const suaNota = { top: 727, bottom: 850 }

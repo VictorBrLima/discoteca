@@ -40,7 +40,7 @@ const NOMES: Readonly<Record<string, string>> = {
   'indie electronic': 'indie eletrônico',
   'industrial metal': 'metal industrial',
   'industrial rock': 'rock industrial',
-  // Sozinhos, "latina" e "clássica" soavam cortados (decisão 0083).
+  // Sozinhos, "latina" e "clássica" soavam cortados (decisão 0084).
   latin: 'música latina',
   'latin jazz': 'jazz latino',
   'latin pop': 'pop latino',

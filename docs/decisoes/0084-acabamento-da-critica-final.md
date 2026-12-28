@@ -1,4 +1,4 @@
-# 0083. O acabamento da crítica final
+# 0084. O acabamento da crítica final
 
 28 dez 2026 · aceita · completa a [0075](0075-trilhas-e-acabamento.md) e a [0082](0082-tres-achados-da-critica-final.md); muda em parte a [0058](0058-resenha-sem-limite-explorar-e-volta-do-login.md)
 

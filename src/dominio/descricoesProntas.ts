@@ -1,5 +1,5 @@
 // As frases livres em inglês do índice de busca, que a fórmula de
-// descricaoDoArtista.ts não lê, já em português (decisão 0083). A chave é a
+// descricaoDoArtista.ts não lê, já em português (decisão 0084). A chave é a
 // descrição do MusicBrainz com o hífen comum. Sem país quando a linha de baixo
 // já o diz, e sem palpite sobre o gênero da pessoa. O teste acusa a frase nova
 // que um índice refeito trouxer.

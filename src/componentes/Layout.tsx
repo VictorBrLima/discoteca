@@ -224,7 +224,7 @@ export function Layout() {
                 </nav>
                 {/* O Perfil (Fase 2) e as Configurações são só o ícone no
                 computador, para não apertar os links de texto (decisões 0033 e
-                0058); no celular, em que sobra lugar, têm nome (0083). */}
+                0058); no celular, em que sobra lugar, têm nome (0084). */}
                 <div
                   data-no-topo
                   className="-ml-3 flex flex-none max-[760px]:-mr-1.5 max-[760px]:ml-auto"
