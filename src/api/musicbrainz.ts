@@ -428,6 +428,7 @@ export function criarMusicBrainz(cliente: Cliente) {
           ...opcoes,
           fonte: 'MusicBrainz',
           tipo: 'edicoes',
+          pacote: { tipo: 'album', id: releaseGroup },
           url: endereco('release', {
             'release-group': releaseGroup,
             inc: 'url-rels release-groups media',
@@ -663,6 +664,7 @@ export function criarMusicBrainz(cliente: Cliente) {
         ...opcoes,
         fonte: 'MusicBrainz',
         tipo: 'artista',
+        pacote: { tipo: 'artista', id: mbid },
         url: endereco(`artist/${mbid}`, {
           inc: 'url-rels artist-rels genres tags',
         }),
@@ -689,6 +691,7 @@ export function criarMusicBrainz(cliente: Cliente) {
           ...opcoes,
           fonte: 'MusicBrainz',
           tipo: 'discografia',
+          pacote: { tipo: 'artista', id: mbid },
           url: endereco('release-group', {
             artist: mbid,
             'release-group-status': 'website-default',
@@ -715,6 +718,7 @@ export function criarMusicBrainz(cliente: Cliente) {
         fonte: 'MusicBrainz',
         // Dado do álbum, como as edições: 30 dias (fase-1.md, cache).
         tipo: 'edicoes',
+        pacote: { tipo: 'album', id },
         url: endereco(`release-group/${id}`, {
           inc: 'artist-credits genres tags url-rels',
         }),

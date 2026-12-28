@@ -34,6 +34,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Backup | `telas/ImportarBackup.tsx` | `dados/{backup,validarBackup}.ts` | fase-1 "Diário e backup"; 0030 |
 | Telas sob demanda, falha ao abrir | `telas/NaoAbriu.tsx`, `telas/apresentacao/porDemanda.ts` | `rotas.tsx` | 0071 |
 | Fontes externas e cache | | `api/`, `dominio/datasCorrigidas.ts` | fase-1 "Camadas"; 0004, 0014, 0022, 0072 |
+| Catálogo no servidor | `componentes/{Capa.tsx,useCapa.ts}` | `api/{catalogo,capas,pacote}.ts`, `supabase/catalogo.sql`, `scripts/funcao-catalogo/` (a função; `npm run gerar-funcao`) | 0077 |
 | Visual | `index.css`, `componentes/` | `tema.ts` | [DESIGN.md](../DESIGN.md), a seção do componente |
 
 ## Por tarefa

@@ -2,6 +2,7 @@
 // usuário ou do MusicBrainz, já com os textos em português.
 
 import type { AlbumDaBuscaMB, ArtistaDaBuscaMB } from '../../api/musicbrainz'
+import type { NomeDoCatalogo } from '../../api/catalogo'
 import { anoDe } from '../../dominio/datas'
 import { descricaoDoArtistaNaBusca } from '../../dominio/descricaoDoArtista'
 import { chaveDaMusica } from '../../dominio/musicas'
@@ -153,6 +154,26 @@ export function albunsDoMusicBrainz(
           .join(''),
       ]),
     }))
+}
+
+/** Um nome guardado no servidor da Discoteca (decisão 0077). */
+export function resultadoDoCatalogo(
+  achado: NomeDoCatalogo,
+): ResultadoDeArtista | ResultadoDeAlbum {
+  return achado.artista === null
+    ? {
+        aba: 'artistas',
+        mbid: achado.id,
+        nome: achado.nome,
+        desambiguacao: achado.desambiguacao ?? undefined,
+        meta: metaDoArtista(achado.pais, achado.tipo_do_artista),
+      }
+    : {
+        aba: 'albuns',
+        mbid: achado.id,
+        nome: achado.nome,
+        meta: juntar([achado.ano, achado.artista]),
+      }
 }
 
 /** A descrição que diferencia o artista, em português (decisão 0075). */

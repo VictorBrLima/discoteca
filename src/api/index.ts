@@ -3,6 +3,8 @@
 
 import { ambienteDoModo } from '../ambiente'
 import { Cache } from './cache'
+import { criarCapas } from './capas'
+import { criarCatalogo } from './catalogo'
 import { criarCliente } from './cliente'
 import { Fila } from './fila'
 import { criarIndice } from './indice'
@@ -19,8 +21,16 @@ const nomeDoCache =
 
 export const cache = new Cache(nomeDoCache)
 
+// Sem o endereço do servidor (Dev e testes), tudo vem das fontes.
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const chave = import.meta.env.VITE_SUPABASE_CHAVE as string | undefined
+export const catalogo = url && chave ? criarCatalogo({ url, chave }) : undefined
+
+export const capas = criarCapas(catalogo, cache)
+
 export const cliente = criarCliente({
   cache,
+  catalogo,
   filas: {
     // 1 req/s cada, em filas separadas (decisão 0014).
     MusicBrainz: new Fila(1000),
@@ -42,6 +52,7 @@ export const indice = criarIndice({
   base: import.meta.env.BASE_URL,
 })
 
+export type { Capas } from './capas'
 export { ErroApi } from './erros'
 export type { Fonte, TipoErro } from './erros'
 export type { Resultado } from './cliente'

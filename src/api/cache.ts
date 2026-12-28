@@ -16,6 +16,7 @@ export type TipoDeDado =
   | 'indice'
   | 'novidades'
   | 'explorar'
+  | 'capa'
 
 const DIA = 24 * 60 * 60 * 1000
 
@@ -35,6 +36,8 @@ export const VALIDADE: Record<TipoDeDado, number> = {
   novidades: DIA / 2,
   // As páginas de gênero, de década e o Neste dia (decisão 0067).
   explorar: 7 * DIA,
+  // Onde está a capa de um disco (decisão 0077).
+  capa: 30 * DIA,
 }
 
 interface Resposta {
@@ -53,6 +56,7 @@ export interface Lido<T> {
    * dado se a rede falhar. A validade diz quando atualizar, não quando apagar.
    */
   vencido: boolean
+  salvoEm: number
 }
 
 export class Cache {
@@ -71,11 +75,41 @@ export class Cache {
     return {
       dado: resposta.dado as T,
       vencido: Date.now() - resposta.salvoEm > VALIDADE[resposta.tipo],
+      salvoEm: resposta.salvoEm,
     }
   }
 
   async guardar(chave: string, tipo: TipoDeDado, dado: unknown): Promise<void> {
     await this.banco.respostas.put({ chave, tipo, dado, salvoEm: Date.now() })
+  }
+
+  /**
+   * Guarda respostas que o servidor da Discoteca buscou em `salvoEm`, com a
+   * idade delas; uma cópia mais nova daqui fica (decisão 0077).
+   */
+  async guardarDoServidor(
+    respostas: Record<string, { tipo: TipoDeDado; dado: unknown }>,
+    salvoEm: number,
+  ): Promise<void> {
+    const chaves = Object.keys(respostas)
+    const daqui = await this.banco.respostas.bulkGet(chaves)
+    await this.banco.respostas.bulkPut(
+      chaves
+        .filter((_, i) => (daqui[i]?.salvoEm ?? 0) < salvoEm)
+        .map((chave) => ({ chave, ...respostas[chave], salvoEm })),
+    )
+  }
+
+  /** As que existem e estão no prazo, numa leitura só. */
+  async lerVarias<T>(chaves: readonly string[]): Promise<Map<string, T>> {
+    const respostas = await this.banco.respostas.bulkGet([...chaves])
+    return new Map(
+      respostas.flatMap((r) =>
+        r && Date.now() - r.salvoEm <= VALIDADE[r.tipo]
+          ? [[r.chave, r.dado as T] as const]
+          : [],
+      ),
+    )
   }
 
   /** A resposta mais recente de um tipo, qualquer que seja a URL. */

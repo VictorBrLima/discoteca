@@ -4,12 +4,16 @@
 
 import { createContext, useContext } from 'react'
 import {
+  capas,
+  catalogo,
   indice,
   listenbrainz,
   musicbrainz,
   wikidata,
   wikipedia,
 } from '../../api'
+import type { Capas } from '../../api/capas'
+import type { Catalogo } from '../../api/catalogo'
 import type {
   AlbumDoIndice,
   ArtistaDoIndice,
@@ -70,6 +74,10 @@ export interface FontesDaBusca {
   wikipedia: Wikipedia
   /** As Primeiras impressões (aba Jornada). */
   listenbrainz: ListenBrainz
+  /** Os nomes guardados no servidor (decisão 0077); sem ele, ausente. */
+  catalogo?: Pick<Catalogo, 'buscar'>
+  /** Onde está a capa de cada disco; sem isto, no Cover Art Archive. */
+  capas?: Capas
   /**
    * Depois de quanto tempo sem resposta do MusicBrainz o aviso passa a dizer
    * que está demorando; padrão de 6 s. Os testes usam um tempo curto.
@@ -83,6 +91,8 @@ const PADRAO: FontesDaBusca = {
   wikidata,
   wikipedia,
   listenbrainz,
+  catalogo,
+  capas,
 }
 
 export const ContextoBusca = createContext<FontesDaBusca>(PADRAO)

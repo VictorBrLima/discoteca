@@ -47,8 +47,15 @@ export function artistasDeReferencia(
   return artistas
 }
 
+interface Parecido {
+  id: string
+  nome: string
+  /** O disco a mostrar, quando já veio com a lista (decisão 0077). */
+  disco?: { id: string; titulo: string } | null
+}
+
 export interface Recomendacao {
-  artista: { id: string; nome: string }
+  artista: Parecido
   /** O artista ouvido que levou a esta recomendação. */
   porque: ArtistaDeReferencia
 }
@@ -60,7 +67,7 @@ export interface Recomendacao {
 export function recomendar(
   parecidos: readonly {
     referencia: ArtistaDeReferencia
-    artistas: readonly { id: string; nome: string }[]
+    artistas: readonly Parecido[]
   }[],
   conhecidos: ReadonlySet<string>,
   quantas = 6,

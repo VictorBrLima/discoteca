@@ -138,6 +138,26 @@ Feito uma vez, depois das correções ([0068](decisoes/0068-conversar.md)). Não
 
 Vale para o QA e a produção, que dividem o servidor; a produção só mostra os comentários quando o app dela for promovido. Pode rodar de novo.
 
+## O catálogo guardado
+
+Feito uma vez, depois dos passos da Fase 9 ([0077](decisoes/0077-catalogo-no-servidor.md)). Leva uns dez minutos. Faça na ordem: o SQL já começa a chamar a função.
+
+1. Em [Edge Functions](https://supabase.com/dashboard/project/_/functions), clique em **Deploy a new function › Via Editor** e dê o nome `atualizar-catalogo`.
+2. Apague o exemplo do `index.ts`, cole todo o conteúdo de [`supabase/functions/atualizar-catalogo/index.ts`](../supabase/functions/atualizar-catalogo/index.ts) e publique.
+3. Nos detalhes da função, desligue **Verify JWT** (Enforce JWT verification) e salve. Ela usa o `SEGREDO_DA_TAREFA`, que já está lá.
+4. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/catalogo.sql`](../supabase/catalogo.sql) e clique em **Run**. No fim aparece "Pronto: o catálogo está na fila, com 1007 itens".
+5. Uns cinco minutos depois, rode a consulta abaixo. O número de guardados deve crescer a cada vez.
+
+```sql
+select (select count(*) from catalogo) as guardados,
+  (select count(*) from catalogo_capas) as capas,
+  (select count(*) from catalogo_fila) as na_fila,
+  (select status_code || ' ' || content from net._http_response
+   order by created desc limit 1) as ultima_resposta;
+```
+
+A carga inicial leva perto de um dia, sozinha; a fila cresce no começo, porque cada artista traz os discos dele. Vale para o QA e a produção. Os dois arquivos podem ser colados de novo, sem perder nada.
+
 ## Se algo der errado
 
 - **"redirect_uri_mismatch" no Google:** o endereço do passo 5.3 não é o que o Supabase mostra.

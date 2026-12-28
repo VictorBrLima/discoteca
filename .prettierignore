@@ -15,3 +15,4 @@ prototipo
 # Gerado pelo /impeccable.
 .impeccable
 src/dados/explorar.json
+supabase/functions/atualizar-catalogo/index.ts

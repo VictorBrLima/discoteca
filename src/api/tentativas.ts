@@ -1,5 +1,6 @@
-// Política de nova tentativa de todas as fontes, a mesma de
-// scripts/levantamento-spotify.mjs (docs/fase-1.md, Camadas).
+// Política de nova tentativa de todas as fontes (docs/fase-1.md, Camadas). A
+// primeira volta logo: o MusicBrainz recusa por lotação e costuma aceitar um
+// segundo depois (decisão 0077).
 
 import { erroDaFalha, erroDaResposta, ErroApi, type Fonte } from './erros'
 import { dormir } from './tempo'
@@ -8,7 +9,7 @@ const MAXIMO_DE_TENTATIVAS = 4
 
 export interface OpcoesDasTentativas {
   signal?: AbortSignal
-  /** Espera antes da tentativa n: base × n. Padrão: 3 s. Os testes usam 0. */
+  /** Esperas de 1, 3 e 6 vezes a base. Padrão: 1 s. Os testes usam 0. */
   esperaBaseMs?: number
 }
 
@@ -18,7 +19,7 @@ function vaiTentarDeNovo(status: number): boolean {
 
 /**
  * Quanto esperar antes da próxima tentativa: o `Retry-After` (em segundos ou
- * como data), quando vier e for legível; senão 3 s × número da tentativa.
+ * como data), quando vier e for legível; senão 1 s, 3 s e 6 s.
  * No navegador, o `Retry-After` só é visível se a fonte o liberar no CORS
  * (`Access-Control-Expose-Headers`); sem isso, vale a espera padrão.
  */
@@ -27,7 +28,7 @@ function espera(
   tentativa: number,
   esperaBaseMs: number,
 ): number {
-  const padrao = esperaBaseMs * tentativa
+  const padrao = (esperaBaseMs * tentativa * (tentativa + 1)) / 2
   const valor = resposta?.headers.get('Retry-After')?.trim()
   if (!valor) return padrao
   if (/^\d+$/.test(valor)) return Number(valor) * 1000
@@ -43,7 +44,7 @@ function espera(
 export async function comTentativas(
   fonte: Fonte,
   fazer: () => Promise<Response>,
-  { signal, esperaBaseMs = 3000 }: OpcoesDasTentativas = {},
+  { signal, esperaBaseMs = 1000 }: OpcoesDasTentativas = {},
 ): Promise<Response> {
   for (let tentativa = 1; ; tentativa++) {
     const ultima = tentativa >= MAXIMO_DE_TENTATIVAS

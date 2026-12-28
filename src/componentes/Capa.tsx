@@ -1,7 +1,6 @@
-import { useState } from 'react'
-import { enderecoDaCapa } from './busca/resultados'
 import { Imagem } from './Imagem'
 import { Iniciais } from './Iniciais'
+import { useCapa } from './useCapa'
 
 interface Props {
   titulo: string
@@ -20,7 +19,8 @@ interface Props {
 
 /**
  * Capa do disco (DESIGN.md, Capa): a do Cover Art Archive ou, se não houver,
- * a capa gerada com as iniciais (história 25).
+ * a capa gerada com as iniciais (história 25). O endereço direto, quando o
+ * servidor da Discoteca o conhece, poupa segundos (decisão 0077).
  */
 export function Capa({
   titulo,
@@ -29,8 +29,8 @@ export function Capa({
   grande = false,
   className = '',
 }: Props) {
-  const [falhou, setFalhou] = useState(false)
-  if (falhou)
+  const { enderecos, aoFalhar } = useCapa(releaseGroup)
+  if (enderecos === null)
     return (
       <Iniciais
         texto={titulo}
@@ -39,21 +39,30 @@ export function Capa({
         className={`aspect-square ${className}`}
       />
     )
+  if (enderecos === undefined)
+    return (
+      <span
+        {...(rotulo
+          ? { role: 'img', 'aria-label': rotulo }
+          : { 'aria-hidden': true })}
+        className={`esqueleto block aspect-square flex-none rounded-[2px] ${className}`}
+      />
+    )
   return (
     <Imagem
-      src={enderecoDaCapa(releaseGroup, grande ? 500 : 250)}
+      src={enderecos(grande ? 500 : 250)}
       alt={rotulo ?? ''}
       // A grande é a imagem principal da página, logo no alto.
       loading={grande ? 'eager' : 'lazy'}
       fetchPriority={grande ? 'high' : undefined}
       decoding="async"
-      onError={() => setFalhou(true)}
+      onError={aoFalhar}
       // A pequena, que a tela de antes já baixou, fica atrás até a grande vir;
       // sem ela, o degradê.
       style={
         grande
           ? {
-              backgroundImage: `url("${enderecoDaCapa(releaseGroup, 250)}"), var(--degrade, none)`,
+              backgroundImage: `url("${enderecos(250)}"), var(--degrade, none)`,
               backgroundSize: 'cover, 250% 100%',
             }
           : undefined
