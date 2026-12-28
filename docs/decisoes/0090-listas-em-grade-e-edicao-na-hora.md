@@ -1,4 +1,4 @@
-# 0088. Listas em grade de capas, que abrem na edição
+# 0090. Listas em grade de capas, que abrem na edição
 
 28 dez 2026 · aceita · muda em parte a [0025](0025-listas-e-minhas-musicas.md) e a [0065](0065-perfil-publico-listas-de-discos-e-quem-ve.md)
 

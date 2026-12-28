@@ -1,4 +1,4 @@
-// Pôr músicas numa lista sem sair dela (decisão 0088): pela busca, pelas
+// Pôr músicas numa lista sem sair dela (decisão 0090): pela busca, pelas
 // favoritas ou pelas faixas de um disco da Biblioteca.
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'

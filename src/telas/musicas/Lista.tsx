@@ -1,4 +1,4 @@
-// A tela de uma lista (história 78; decisões 0025, 0065 e 0088): as faixas ou
+// A tela de uma lista (história 78; decisões 0025, 0065 e 0090): as faixas ou
 // os discos, na ordem da pessoa, e o painel de adicionar, que já vem aberto
 // numa lista nova.
 

@@ -53,7 +53,7 @@ export function useSpotifyAoAbrir(): void {
     return JSON.stringify([
       favoritas.sort(),
       listas.map((l) => `${l.id}:${l.nome}`).sort(),
-      // A hora é a ordem na lista (decisão 0088).
+      // A hora é a ordem na lista (decisão 0090).
       itens.map((i) => `${i.id}:${i.criadoEm}`).sort(),
       playlists?.valor ?? null,
       (curtidas?.valor as { ligado?: boolean } | undefined)?.ligado ?? false,

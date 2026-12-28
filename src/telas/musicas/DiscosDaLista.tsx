@@ -1,4 +1,4 @@
-// Uma lista de discos (decisões 0065 e 0088): a ordem é da pessoa, com a alça
+// Uma lista de discos (decisões 0065 e 0090): a ordem é da pessoa, com a alça
 // que arrasta e o X que tira em cada linha.
 
 import { useState, type ReactNode } from 'react'

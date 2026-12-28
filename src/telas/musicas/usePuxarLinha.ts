@@ -1,4 +1,4 @@
-// Arrastar uma linha para outro lugar (decisão 0088), com o mouse ou o dedo.
+// Arrastar uma linha para outro lugar (decisão 0090), com o mouse ou o dedo.
 // Durante o arrasto as linhas só se deslocam na tela; a ordem muda ao soltar.
 
 import {

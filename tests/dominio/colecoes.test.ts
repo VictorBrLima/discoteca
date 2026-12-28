@@ -224,7 +224,7 @@ describe('conferirNomeDaLista (decisão 0025)', () => {
   })
 })
 
-describe('pôr uma música da busca na lista (decisão 0088)', () => {
+describe('pôr uma música da busca na lista (decisão 0090)', () => {
   const { album } = guardada('').retrato
   const faixas = faixasParaGuardar(
     album,

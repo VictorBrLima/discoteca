@@ -1,4 +1,4 @@
-// Criar uma lista (decisão 0088): o nome e o que vai nela, num diálogo só.
+// Criar uma lista (decisão 0090): o nome e o que vai nela, num diálogo só.
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import {

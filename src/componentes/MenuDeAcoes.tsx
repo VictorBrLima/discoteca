@@ -29,7 +29,7 @@ export function MenuDeAcoes({
   /** De quem são as ações, para o nome acessível. */
   titulo: string
   acoes: readonly Acao[]
-  /** O botão também arrasta a linha (decisão 0088); o toque abre o menu. */
+  /** O botão também arrasta a linha (decisão 0090); o toque abre o menu. */
   alca?: {
     nome: string
     dica: string

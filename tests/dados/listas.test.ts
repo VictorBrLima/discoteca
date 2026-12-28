@@ -345,7 +345,7 @@ describe('as listas de discos (decisão 0065)', () => {
   })
 })
 
-describe('mudar a ordem das faixas (decisão 0088)', () => {
+describe('mudar a ordem das faixas (decisão 0090)', () => {
   it('faixas com a mesma hora também trocam, e a nova entra no fim', async () => {
     const { lista } = await registro.criarLista('Calmas')
     const criadoEm = '2026-12-28T10:00:00.000Z'

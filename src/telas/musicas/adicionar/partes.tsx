@@ -1,4 +1,4 @@
-// As peças comuns a adicionar músicas e discos (decisão 0088).
+// As peças comuns a adicionar músicas e discos (decisão 0090).
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Capa } from '../../../componentes/Capa'

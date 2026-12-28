@@ -99,7 +99,7 @@ export function porNoLugar<T>(
 
 /**
  * Os itens nesta ordem, com as mesmas horas trocadas entre eles: a hora de
- * inclusão é a ordem da lista, aqui e no servidor (decisão 0088). Duas horas
+ * inclusão é a ordem da lista, aqui e no servidor (decisão 0090). Duas horas
  * iguais ganham um milissegundo entre elas.
  */
 export function comAsHorasNaOrdem(

@@ -1,4 +1,4 @@
-// O painel de adicionar a uma lista (decisão 0088): ao lado da lista no
+// O painel de adicionar a uma lista (decisão 0090): ao lado da lista no
 // computador; no celular, uma folha que sobe do pé da tela. A lista cresce
 // atrás, e cada toque já fica salvo.
 

@@ -1,5 +1,5 @@
 // As listas do usuário, de discos (decisão 0065) e de músicas (história 78),
-// numa grade de capas só, com o filtro e o botão de criar (decisão 0088).
+// numa grade de capas só, com o filtro e o botão de criar (decisão 0090).
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'

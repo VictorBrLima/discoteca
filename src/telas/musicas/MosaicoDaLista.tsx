@@ -3,7 +3,7 @@ import { IconeLista, IconeMusica } from '../../componentes/icones'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { capasDoMosaico } from '../../dominio/colecoes'
 
-/** As capas de uma lista (decisão 0088); vazia, o ícone do que vai nela. */
+/** As capas de uma lista (decisão 0090); vazia, o ícone do que vai nela. */
 export function MosaicoDaLista({
   discos,
   deDiscos,
