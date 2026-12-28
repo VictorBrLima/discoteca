@@ -3,7 +3,7 @@
 # Um push em qualquer um dos dois branches gera os dois builds de novo,
 # porque o GitHub Pages publica o site inteiro de uma vez.
 # Todo dia, às 6h de Brasília, publica de novo com o Em alta por país do dia
-# (decisão 0035). Às 10h e às 14h, tenta de novo o que tiver faltado (0105).
+# (decisão 0035). Às 10h e às 14h, tenta de novo o que tiver faltado (0106).
 # O GitHub usa os horários do branch main e costuma atrasar algumas horas.
 # O endereço e a chave pública do Supabase (Fase 8, decisão 0037) vêm das
 # variáveis do repositório; a build do QA e a do PRD falham sem eles.

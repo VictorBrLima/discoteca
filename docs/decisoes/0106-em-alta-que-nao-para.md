@@ -1,4 +1,4 @@
-# 0105. O Em alta continua quando o MusicBrainz não responde
+# 0106. O Em alta continua quando o MusicBrainz não responde
 
 28 dez 2026 · aceita · muda a [0035](0035-novidades-e-em-alta-por-pais.md)
 

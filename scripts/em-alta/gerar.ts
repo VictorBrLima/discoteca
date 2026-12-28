@@ -250,7 +250,7 @@ export function completoHoje(
 /**
  * Lê os rankings e acha cada álbum: primeiro no arquivo publicado, depois no
  * MusicBrainz, a 1 req/s. O que não respondeu fica para a passada seguinte, e
- * cada passada grava o que já tem (decisão 0105).
+ * cada passada grava o que já tem (decisão 0106).
  */
 export async function gerarEmAlta(
   dep: Dependencias,

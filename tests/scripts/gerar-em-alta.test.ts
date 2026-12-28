@@ -204,7 +204,7 @@ function redeComRelogio(mb: (minuto: number) => boolean, semApple = '') {
   return { dep, procurados, gravados, minutos: () => (ms - inicio) / 60_000 }
 }
 
-describe('com um arquivo já publicado (decisão 0105)', () => {
+describe('com um arquivo já publicado (decisão 0106)', () => {
   it('procura só os discos novos e atualiza a posição dos outros', async () => {
     const { dep, procurados, gravados } = redeComRelogio(() => true)
     const emAlta = await gerarEmAlta(dep, publicado(6))

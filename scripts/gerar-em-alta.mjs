@@ -8,7 +8,7 @@
 // 1 req/s (uns dois minutos). Os álbuns sem correspondência ficam de fora,
 // com a posição de cada um mantida. Se a primeira saída já existe, os álbuns
 // dela são reaproveitados, e só os novos vão ao MusicBrainz; o que ele não
-// responde é tentado de novo minutos depois (decisão 0105). Com --se-faltar,
+// responde é tentado de novo minutos depois (decisão 0106). Com --se-faltar,
 // não faz nada quando o arquivo já é o de hoje e está completo.
 // Roda todo dia no workflow Publicar; o arquivo não vai para o repositório. A lógica (e o teste) fica em
 // scripts/em-alta/gerar.ts.
