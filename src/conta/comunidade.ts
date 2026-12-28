@@ -169,6 +169,11 @@ export interface ServicoDaComunidade {
   mostraCincoDiscos(): Promise<boolean>
   publicacao(id: string): Promise<Publicacao | null>
   buscarPessoas(texto: string): Promise<Perfil[]>
+  /**
+   * As listas dos outros que a pessoa pode ver, pelo nome ou por um artista,
+   * disco ou música que está nelas (decisão 0102). O texto vem de `normalizar`.
+   */
+  buscarListas(texto: string): Promise<ListaPublica[]>
   seguir(id: string): Promise<void>
   deixarDeSeguir(id: string): Promise<void>
   curtir(publicacaoId: string): Promise<void>

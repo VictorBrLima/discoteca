@@ -17,7 +17,13 @@ import type {
 
 export type Aba = 'artistas' | 'albuns' | 'musicas'
 
-export interface ResultadoDeArtista {
+/** O que a ordem por importância lê (decisão 0102); ausente no que é de fora. */
+interface Importancia {
+  posicao?: number
+  doUsuario?: boolean
+}
+
+export interface ResultadoDeArtista extends Importancia {
   aba: 'artistas'
   mbid: string
   nome: string
@@ -30,37 +36,49 @@ export interface ResultadoDeArtista {
   disco?: string
 }
 
-export interface ResultadoDeAlbum {
+export interface ResultadoDeAlbum extends Importancia {
   aba: 'albuns'
   mbid: string
   nome: string
   /** "1997 • Radiohead". */
   meta: string
+  artista?: string
 }
 
-export interface ResultadoDeMusica {
+export interface ResultadoDeMusica extends Importancia {
   aba: 'musicas'
   /** A gravação, destacada no álbum. */
   mbid: string
   nome: string
   /** "OK Computer • Radiohead". */
   meta: string
+  artista?: string
   /** A mesma música em outra gravação não aparece de novo. */
   chave: string
   artistaMbid: string
   albumMbid: string
+  /** Vazia quando só se sabe o disco. */
   edicaoMbid: string
 }
 
 export type ResultadoDaBusca =
   ResultadoDeArtista | ResultadoDeAlbum | ResultadoDeMusica
 
-export function musicaParaMostrar(musica: MusicaDoUsuario): ResultadoDeMusica {
+const importancia = ({ posicao, doUsuario }: Importancia): Importancia => ({
+  ...(posicao !== undefined && { posicao }),
+  ...(doUsuario && { doUsuario }),
+})
+
+export function musicaParaMostrar(
+  musica: MusicaDoUsuario & Importancia,
+): ResultadoDeMusica {
   return {
     aba: 'musicas',
     mbid: musica.mbid,
     nome: musica.nome,
     meta: musica.meta ?? juntar([musica.album, musica.artista]),
+    artista: musica.artista,
+    ...importancia(musica),
     chave: chaveDaMusica(musica),
     artistaMbid: musica.artistaMbid,
     albumMbid: musica.albumMbid,
@@ -73,10 +91,14 @@ export function enderecoDoResultado(resultado: ResultadoDaBusca): string {
   if (resultado.aba === 'artistas') return `/artista/${resultado.mbid}`
   if (resultado.aba === 'albuns') return `/album/${resultado.mbid}`
   const { albumMbid, edicaoMbid, mbid } = resultado
-  return `/album/${albumMbid}?edicao=${edicaoMbid}&faixa=${mbid}`
+  // Sem a edição, o disco abre na original (decisão 0102).
+  const edicao = edicaoMbid ? `edicao=${edicaoMbid}&` : ''
+  return `/album/${albumMbid}?${edicao}faixa=${mbid}`
 }
 
-export function artistaDoIndice(artista: ArtistaDoUsuario): ResultadoDeArtista {
+export function artistaDoIndice(
+  artista: ArtistaDoUsuario & Importancia,
+): ResultadoDeArtista {
   return {
     aba: 'artistas',
     mbid: artista.mbid,
@@ -84,6 +106,7 @@ export function artistaDoIndice(artista: ArtistaDoUsuario): ResultadoDeArtista {
     desambiguacao: artista.desambiguacao,
     meta: artista.meta ?? metaDoArtista(artista.pais, artista.tipo),
     foto: artista.foto,
+    ...importancia(artista),
   }
 }
 
@@ -133,12 +156,16 @@ export function artistasDoMusicBrainz(
     .map(artistaDoMusicBrainz)
 }
 
-export function albumDoIndice(album: AlbumDoUsuario): ResultadoDeAlbum {
+export function albumDoIndice(
+  album: AlbumDoUsuario & Importancia,
+): ResultadoDeAlbum {
   return {
     aba: 'albuns',
     mbid: album.mbid,
     nome: album.nome,
     meta: album.meta ?? juntar([album.ano, album.artista]),
+    artista: album.artista,
+    ...importancia(album),
   }
 }
 

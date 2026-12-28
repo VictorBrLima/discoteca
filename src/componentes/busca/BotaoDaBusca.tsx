@@ -20,11 +20,14 @@ export function BotaoDaBusca({
       type="button"
       onMouseDown={(evento) => evento.preventDefault()}
       onClick={({ currentTarget }) => {
-        if (document.activeElement === currentTarget)
-          currentTarget
-            .closest('[data-busca], dialog, main')
-            ?.querySelector<HTMLElement>('input[type="search"]')
-            ?.focus()
+        if (document.activeElement === currentTarget) {
+          const area = currentTarget.closest('[data-busca], dialog, main')
+          // No computador, a página de resultados não tem o campo dentro dela.
+          const destino =
+            area?.querySelector<HTMLElement>('input[type="search"]') ??
+            area?.querySelector<HTMLElement>('h1')
+          destino?.focus({ preventScroll: true })
+        }
         aoTocar()
       }}
       className={`${BOTAO_SECUNDARIO} ${className}`}

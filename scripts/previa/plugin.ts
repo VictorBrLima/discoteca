@@ -26,6 +26,7 @@ export const PAGINAS_DA_PREVIA = [
   'genero/**',
   'decada/**',
   'explorar.html',
+  'buscar.html',
   'novidades.html',
   '404.html',
 ]

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Roda os scripts do Supabase num Postgres temporário e confere as regras das
-# correções, de quem vê cada publicação, dos cinco discos, dos comentários e do
-# catálogo.
+# correções, de quem vê cada publicação, dos cinco discos, dos comentários, do
+# catálogo e da busca nas listas.
 # Precisa do Postgres instalado; não toca no servidor de verdade.
 #   bash scripts/testar-sql.sh
 set -euo pipefail
@@ -20,7 +20,8 @@ fechar() {
   rm -rf "$pasta"
 }
 trap fechar EXIT
-"${como[@]}" "$(command -v initdb)" -D "$pasta/dados" -U postgres --auth=trust >/dev/null
+"${como[@]}" "$(command -v initdb)" -D "$pasta/dados" -U postgres --auth=trust \
+  --encoding=UTF8 --locale=C.UTF-8 >/dev/null
 "${como[@]}" "$(command -v pg_ctl)" -D "$pasta/dados" -w -l "$pasta/log" \
   -o "-k $pasta -c listen_addresses=''" start >/dev/null
 rodar() { psql -h "$pasta" -U postgres -q -v ON_ERROR_STOP=1 "$@"; }
@@ -46,4 +47,9 @@ rodar -o /dev/null -f "$raiz/supabase/testes/perfil-e-listas.sql"
 rodar -o /dev/null -f "$raiz/supabase/testes/conversar.sql"
 rodar -o /dev/null -f "$raiz/supabase/conversar.sql" 2>"$pasta/avisos" || { cat "$pasta/avisos"; exit 1; }
 rodar -o /dev/null -f "$raiz/supabase/testes/conversar.sql"
+# Duas vezes: pode rodar de novo.
+for _ in 1 2; do
+  rodar -o /dev/null -f "$raiz/supabase/busca.sql" 2>"$pasta/avisos" || { cat "$pasta/avisos"; exit 1; }
+done
+rodar -o /dev/null -f "$raiz/supabase/testes/busca.sql"
 echo "SQL: tudo certo"

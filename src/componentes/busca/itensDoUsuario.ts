@@ -114,12 +114,13 @@ export function montarItensDoUsuario(
 
 const SEM_ITENS: ItensDoUsuario = { artistas: [], albuns: [], musicas: [] }
 
-/** Os itens do usuário, ao vivo; vazios enquanto o banco lê. */
-export function useItensDoUsuario(): ItensDoUsuario {
+/** Os itens do usuário, ao vivo; vazios enquanto o banco lê e sem `ativa`. */
+export function useItensDoUsuario(ativa = true): ItensDoUsuario {
   const banco = useBanco()
   return useLiveQuery(
-    async () =>
-      montarItensDoUsuario({
+    async () => {
+      if (!ativa) return SEM_ITENS
+      return montarItensDoUsuario({
         biblioteca: await banco.biblioteca.toArray(),
         escutas: await banco.escutas.toArray(),
         favoritas: await banco.favoritas.toArray(),
@@ -130,8 +131,9 @@ export function useItensDoUsuario(): ItensDoUsuario {
           .orderBy('criadoEm')
           .reverse()
           .toArray(),
-      }),
-    [banco],
+      })
+    },
+    [banco, ativa],
     SEM_ITENS,
   )
 }

@@ -164,11 +164,14 @@ export function acharFaixa(
 /**
  * Os itens que são a música da busca: a mesma gravação ou a mesma música do
  * artista em outra, porque a lista guarda a gravação da edição de onde veio.
+ * Vale também para os ♥.
  */
-export const itensDaMusica = (
-  itens: readonly ItemDeLista[],
+export const itensDaMusica = <
+  T extends Pick<ItemDeLista, 'gravacaoId' | 'retrato'>,
+>(
+  itens: readonly T[],
   musica: { gravacaoId: string; chave: string },
-): ItemDeLista[] =>
+): T[] =>
   itens.filter(
     ({ gravacaoId, retrato }) =>
       gravacaoId === musica.gravacaoId ||
@@ -201,9 +204,8 @@ export function discosDaLista(
 }
 
 /** As capas do mosaico: quatro ou, sem quatro discos diferentes, uma. */
-export const capasDoMosaico = (
-  discos: readonly RetratoDeAlbum[],
-): RetratoDeAlbum[] => discos.slice(0, discos.length < 4 ? 1 : 4)
+export const capasDoMosaico = <T>(discos: readonly T[]): T[] =>
+  discos.slice(0, discos.length < 4 ? 1 : 4)
 
 /** Uma lista de discos (decisão 0065), com os discos nela mesma. */
 export type ListaDeDiscos = Lista & { discos: RetratoDeAlbum[] }

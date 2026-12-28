@@ -4,6 +4,7 @@
 import {
   ErroDaComunidade,
   type CurtidaRecebida,
+  type ListaPublica,
   type DiscoEmAltaNaDiscoteca,
   type MinhaPublicacao,
   type MotivoDaDenuncia,
@@ -17,6 +18,7 @@ import {
 } from '../../src/conta/comunidade'
 import type { RetratoDeAlbum } from '../../src/dados/banco'
 import type { NotaPublicada } from '../../src/dominio/gosto'
+import { normalizar } from '../../src/dominio/texto'
 
 export class ComunidadeFalsa implements ServicoDaComunidade {
   readonly eu: string
@@ -162,6 +164,16 @@ export class ComunidadeFalsa implements ServicoDaComunidade {
         p.id !== this.eu &&
         !this.bloqueei.has(p.id) &&
         (p.arroba.includes(t) || p.nome?.toLowerCase().includes(t)),
+    )
+  }
+
+  async buscarListas(texto: string) {
+    await this.conferir()
+    return this.visiveis().filter(
+      (p): p is ListaPublica =>
+        p.tipo === 'lista' &&
+        p.autor.id !== this.eu &&
+        normalizar(JSON.stringify([p.nome, p.discos, p.itens])).includes(texto),
     )
   }
 

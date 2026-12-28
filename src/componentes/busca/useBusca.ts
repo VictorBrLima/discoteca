@@ -82,6 +82,17 @@ export function useBusca(
   texto: string,
   aba: Aba,
   ativa: boolean,
+  {
+    semFonte = false,
+    aguardar = false,
+    maximoDeLocais = LIMITE_LOCAIS,
+  }: {
+    /** Outro tipo já respondeu ao texto: a fonte de fora não é consultada. */
+    semFonte?: boolean
+    /** Ainda não se sabe se a fonte de fora é precisa. */
+    aguardar?: boolean
+    maximoDeLocais?: number
+  } = {},
 ): EstadoDaBusca {
   const {
     indice,
@@ -92,7 +103,7 @@ export function useBusca(
     avisoDeDemoraMs = AVISO_DE_DEMORA_MS,
     esperaDaRepeticaoMs,
   } = useFontesDaBusca()
-  const itensDoUsuario = useItensDoUsuario()
+  const itensDoUsuario = useItensDoUsuario(ativa)
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const textoLimpo = texto.trim()
 
@@ -137,22 +148,22 @@ export function useBusca(
         consulta,
         doUsuario.artistas,
         dadosDoIndice?.artistas ?? [],
-        LIMITE_LOCAIS,
+        maximoDeLocais,
       ).map(artistaDoIndice)
     if (aba === 'musicas')
       return resultadosLocais<MusicaDoUsuario & { doUsuario?: boolean }>(
         consulta,
         doUsuario.musicas,
         musicasDoIndice,
-        LIMITE_LOCAIS,
+        maximoDeLocais,
       ).map(musicaParaMostrar)
     return resultadosLocais<AlbumDoUsuario & { doUsuario?: boolean }>(
       consulta,
       doUsuario.albuns,
       dadosDoIndice?.albuns ?? [],
-      LIMITE_LOCAIS,
+      maximoDeLocais,
     ).map(albumDoIndice)
-  }, [consulta, aba, dadosDoIndice, doUsuario, musicasDoIndice])
+  }, [consulta, aba, dadosDoIndice, doUsuario, musicasDoIndice, maximoDeLocais])
 
   // O texto só vai ao MusicBrainz depois da pausa.
   const [textoEstavel, setTextoEstavel] = useState(textoLimpo)
@@ -199,7 +210,7 @@ export function useBusca(
       daDiscoteca.some((r) => nomeResponde(consulta, r.nome)),
     [aba, consulta, daDiscoteca],
   )
-  const dispensada = conhecido && pediuOutros !== textoLimpo
+  const dispensada = semFonte || (conhecido && pediuOutros !== textoLimpo)
 
   const remota = useQuery({
     ...repetirUmaVez(esperaDaRepeticaoMs),
@@ -255,6 +266,7 @@ export function useBusca(
       ativa &&
       textoEstavel !== '' &&
       !dispensada &&
+      !aguardar &&
       !(aba === 'artistas' && lendoOIndice),
     staleTime: (consultada) =>
       consultada.state.data?.provisoria ? 0 : Infinity,
@@ -279,7 +291,9 @@ export function useBusca(
   )
   const discos = useDiscosDaBusca({
     aba,
-    texto: ativa && emDia ? textoEstavel : '',
+    // As faixas do disco também vêm da fonte.
+    texto:
+      ativa && emDia && !(semFonte && aba === 'musicas') ? textoEstavel : '',
     albuns: albunsConhecidos,
     nomeDoArtista,
     procurarNaFonte:
@@ -414,6 +428,7 @@ export function useBusca(
       if (discos.erro) discos.tentarDeNovo()
     },
     ...(dispensada &&
+      !semFonte &&
       !remotos && {
         procurarOutros: () => setPediuOutros(textoLimpo),
       }),

@@ -140,6 +140,15 @@ Feito uma vez, depois das correções ([0068](decisoes/0068-conversar.md)). Não
 
 Vale para o QA e a produção, que dividem o servidor; a produção só mostra os comentários quando o app dela for promovido. Pode rodar de novo.
 
+## A busca nas listas dos outros
+
+Feito uma vez, depois do `perfil-e-listas.sql` ([0102](decisoes/0102-busca-com-pagina-de-resultados.md)). Sem este passo, a busca funciona e só não mostra as listas publicadas.
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/busca.sql`](../supabase/busca.sql) e clique em **Run**.
+2. No fim aparece "Pronto: a busca acha as listas publicadas".
+
+Vale para o QA e a produção, que dividem o servidor. Não muda nem apaga nada; pode rodar de novo.
+
 ## O catálogo guardado
 
 Feito uma vez, depois dos passos da Fase 9 ([0077](decisoes/0077-catalogo-no-servidor.md)). Leva uns dez minutos. Faça na ordem: o SQL já começa a chamar a função.

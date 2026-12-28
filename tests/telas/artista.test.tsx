@@ -206,7 +206,7 @@ describe('cabeçalho do artista (F1-6)', () => {
     )
   })
 
-  it('chega pela busca: Enter no artista abre a página dele', async () => {
+  it('chega pela busca: escolher o artista abre a página dele', async () => {
     const usuario = abrirApp('/')
     await usuario.type(
       screen.getByRole('combobox', {
@@ -215,7 +215,7 @@ describe('cabeçalho do artista (F1-6)', () => {
       'radiohead',
     )
     await screen.findByRole('option', { name: /^Radiohead,/ })
-    await usuario.keyboard('{Enter}')
+    await usuario.keyboard('{ArrowDown}{Enter}')
 
     expect(await titulo()).toBeInTheDocument()
   })

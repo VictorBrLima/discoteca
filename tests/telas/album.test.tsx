@@ -153,16 +153,14 @@ describe('página do álbum', () => {
     ).toBeInTheDocument()
   })
 
-  it('chega pela busca, na aba Álbuns', async () => {
+  it('chega pela busca', async () => {
     const usuario = abrirApp('/')
     const campo = screen.getByRole('combobox', {
       name: 'Buscar artistas, álbuns e músicas',
     })
-    await usuario.click(campo)
-    await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))
     await usuario.type(campo, 'ok computer')
     await usuario.click(
-      await screen.findByRole('option', { name: /^OK Computer, 1997/ }),
+      await screen.findByRole('option', { name: /^OK Computer, Disco • 1997/ }),
     )
 
     expect(
