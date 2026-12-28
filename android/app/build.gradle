@@ -1,0 +1,60 @@
+// O .apk da Discoteca (decisão 0101): uma casca que abre o site publicado, em
+// tela cheia. O conteúdo vem sempre do site, então publicar nele já atualiza o
+// app; só mudar o nome, o ícone ou o endereço pede um .apk novo.
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.victorbrlima.discoteca'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.victorbrlima.discoteca'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // A chave fica fora do repositório (android/LEIA-ME.md).
+    signingConfigs {
+        discoteca {
+            storeFile file(System.getenv('CHAVE_DO_APK') ?: 'falta-a-chave')
+            storePassword System.getenv('SENHA_DO_APK')
+            keyAlias 'discoteca'
+            keyPassword System.getenv('SENHA_DO_APK')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.discoteca
+        }
+    }
+
+    // O QA e a produção são apps separados, como os bancos deles.
+    flavorDimensions = ['ambiente']
+    productFlavors {
+        prd {
+            dimension 'ambiente'
+            resValue 'string', 'nome', 'Discoteca'
+            manifestPlaceholders = [caminho: '/discoteca/']
+            resValue 'string', 'endereco', 'https://victorbrlima.github.io/discoteca/'
+        }
+        qa {
+            dimension 'ambiente'
+            applicationIdSuffix '.qa'
+            resValue 'string', 'nome', 'Discoteca QA'
+            manifestPlaceholders = [caminho: '/discoteca/qa/']
+            resValue 'string', 'endereco', 'https://victorbrlima.github.io/discoteca/qa/'
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

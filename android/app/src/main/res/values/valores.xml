@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fundo">#16130F</color>
+    <string name="ligacao_com_o_site" translatable="false">
+        [{\"relation\": [\"delegate_permission/common.handle_all_urls\"],
+          \"target\": {\"namespace\": \"web\", \"site\": \"https://victorbrlima.github.io\"}}]
+    </string>
+    <style name="Abertura" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fundo</item>
+        <item name="android:colorPrimary">@color/fundo</item>
+    </style>
+</resources>
