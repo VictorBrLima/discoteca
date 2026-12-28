@@ -8,9 +8,12 @@ import type {
   RetratoDeAlbum,
   RetratoDeFaixa,
 } from '../dados/banco'
+import type { FaixaParaGuardar } from '../dados/registro'
 import { compararDatas } from './datas'
+import type { DiscoDaEdicao } from './faixas'
+import { chaveDaMusica } from './musicas'
 import { lancamentoDe } from './registro'
-import { compararNomes } from './texto'
+import { compararNomes, normalizar } from './texto'
 
 /** O que as regras leem; a `Favorita` e o `ItemDeLista` do banco servem. */
 export interface FaixaDeColecao {
@@ -76,13 +79,117 @@ export function contarAsFaixas(quantas: number): string {
   return quantas === 1 ? '1 faixa' : `${quantas} faixas`
 }
 
-/** Na ordem de inclusão (história 78). */
+/** Na ordem de inclusão (história 78), ou na que a pessoa pôs. */
 export function itensEmOrdem(itens: readonly ItemDeLista[]): ItemDeLista[] {
   // As horas em ISO comparam como texto na mesma ordem do tempo.
   return [...itens].sort((a, b) =>
     a.criadoEm === b.criadoEm ? 0 : a.criadoEm < b.criadoEm ? -1 : 1,
   )
 }
+
+/** A lista com o item `de` no lugar `para`; os do meio andam uma casa. */
+export function porNoLugar<T>(
+  lista: readonly T[],
+  de: number,
+  para: number,
+): T[] {
+  if (!(de in lista) || !(para in lista)) return [...lista]
+  return lista.toSpliced(de, 1).toSpliced(para, 0, lista[de])
+}
+
+/**
+ * Os itens nesta ordem, com as mesmas horas trocadas entre eles: a hora de
+ * inclusão é a ordem da lista, aqui e no servidor (decisão 0088). Duas horas
+ * iguais ganham um milissegundo entre elas.
+ */
+export function comAsHorasNaOrdem(
+  emOrdem: readonly ItemDeLista[],
+): ItemDeLista[] {
+  let anterior = -Infinity
+  const horas = emOrdem
+    .map((i) => Date.parse(i.criadoEm))
+    .sort((a, b) => a - b)
+    .map((hora) => (anterior = Math.max(hora, anterior + 1)))
+  return emOrdem.map((item, i) => ({
+    ...item,
+    criadoEm: new Date(horas[i]).toISOString(),
+  }))
+}
+
+/** As faixas de uma edição, prontas para guardar. */
+export function faixasParaGuardar(
+  album: RetratoDeAlbum,
+  edicaoId: string,
+  discos: readonly DiscoDaEdicao[],
+): FaixaParaGuardar[] {
+  return discos.flatMap(({ disco, faixas }) =>
+    faixas.map((f) => ({
+      gravacaoId: f.gravacaoId,
+      albumId: album.albumId,
+      edicaoId,
+      retrato: { titulo: f.titulo, posicao: `${disco}.${f.posicao}`, album },
+    })),
+  )
+}
+
+/**
+ * A faixa procurada entre as da edição: pela gravação ou, se a edição traz
+ * outra, pelo título.
+ */
+export function acharFaixa(
+  procurada: { gravacaoId: string; titulo: string },
+  faixas: readonly FaixaParaGuardar[],
+): FaixaParaGuardar | undefined {
+  const titulo = normalizar(procurada.titulo)
+  return (
+    faixas.find((f) => f.gravacaoId === procurada.gravacaoId) ??
+    faixas.find((f) => normalizar(f.retrato.titulo) === titulo)
+  )
+}
+
+/**
+ * Os itens que são a música da busca: a mesma gravação ou a mesma música do
+ * artista em outra, porque a lista guarda a gravação da edição de onde veio.
+ */
+export const itensDaMusica = (
+  itens: readonly ItemDeLista[],
+  musica: { gravacaoId: string; chave: string },
+): ItemDeLista[] =>
+  itens.filter(
+    ({ gravacaoId, retrato }) =>
+      gravacaoId === musica.gravacaoId ||
+      chaveDaMusica({
+        nome: retrato.titulo,
+        artistaMbid: retrato.album.artistaId,
+      }) === musica.chave,
+  )
+
+/** Por artista e, em cada um, por ano. */
+export const discosPorArtista = (
+  discos: readonly RetratoDeAlbum[],
+): RetratoDeAlbum[] =>
+  [...discos].sort(
+    (a, b) =>
+      compararNomes(a.artista, b.artista) || (a.ano ?? 0) - (b.ano ?? 0),
+  )
+
+/** Os discos de uma lista, na ordem dela e sem repetir. */
+export function discosDaLista(
+  lista: Lista,
+  itens: readonly ItemDeLista[],
+): RetratoDeAlbum[] {
+  const discos =
+    lista.discos ??
+    itensEmOrdem(itens.filter((i) => i.listaId === lista.id)).map(
+      (i) => i.retrato.album,
+    )
+  return [...new Map(discos.map((d) => [d.albumId, d])).values()]
+}
+
+/** As capas do mosaico: quatro ou, sem quatro discos diferentes, uma. */
+export const capasDoMosaico = (
+  discos: readonly RetratoDeAlbum[],
+): RetratoDeAlbum[] => discos.slice(0, discos.length < 4 ? 1 : 4)
 
 /** Uma lista de discos (decisão 0065), com os discos nela mesma. */
 export type ListaDeDiscos = Lista & { discos: RetratoDeAlbum[] }

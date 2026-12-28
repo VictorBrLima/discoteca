@@ -18,7 +18,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Nota, escuta, resenha, ♥ | `componentes/{SuaNota,Estrelas,DialogoDeEscuta,MenuDeSituacao}.tsx` | `dados/registro.ts`, `dominio/registro.ts` | fase-1 "Registro"; 0003, 0009, 0019, 0045, 0047, 0058, 0082 |
 | Ouvindo agora | `telas/ouvindo/` | `dominio/faixas.ts` | 0029, 0047, 0048 |
 | Biblioteca, Diário | `telas/biblioteca/`, `telas/diario/` | `dominio/{biblioteca,diario}.ts` | 0026, 0030 |
-| Minhas Músicas e listas | `telas/musicas/` | `dados/consultasDasListas.ts`, `dominio/musicas.ts` | 0025, 0065 |
+| Minhas Músicas e listas | `telas/musicas/` (pôr na lista, em `adicionar/`) | `dados/consultasDasListas.ts`, `dominio/{colecoes,musicas}.ts` | 0025, 0065, 0088 |
 | Perfil, Números | `telas/perfil/`, `telas/numeros/` | `dominio/{perfil,numeros}.ts` | fase-2, fase-3; 0065, 0075 |
 | Trilhas | `telas/trilhas/` | `dados/trilhas/`, `dominio/trilhas.ts` | fase-5; 0034, 0044, 0059, 0075 |
 | Explorar, gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074, 0082 |

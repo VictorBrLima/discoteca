@@ -4,12 +4,14 @@
 // chama. Nada grava sem uma chamada explícita (história 51).
 
 import {
+  comAsHorasNaOrdem,
   conferirNomeDaLista,
+  itensEmOrdem,
   LIMITE_DE_DISCOS_NA_LISTA,
   LIMITE_DO_NOME_DA_LISTA,
+  porNoLugar,
 } from '../dominio/colecoes'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
-import { moverNaLista } from '../dominio/perfil'
 import {
   diaValido,
   escutaAtualizaSuaNota,
@@ -207,11 +209,17 @@ export interface Registro {
     discos: readonly RetratoDeAlbum[],
   ): Promise<Desfazer>
   tirarDiscoDaLista(listaId: string, albumId: string): Promise<Desfazer>
-  /** Troca de lugar com o vizinho: -1 sobe, 1 desce. */
+  /** Leva o disco ao lugar, a partir de 0. */
   moverDiscoNaLista(
     listaId: string,
     albumId: string,
-    sentido: -1 | 1,
+    lugar: number,
+  ): Promise<void>
+  /** Leva a faixa ao lugar, a partir de 0, pelo id do item. */
+  moverFaixaNaLista(
+    listaId: string,
+    itemId: string,
+    lugar: number,
   ): Promise<void>
   /** Cria a lista já com as faixas, nesta ordem (Melhores de, Fase 4). */
   criarListaComFaixas(
@@ -1121,11 +1129,31 @@ export function criarRegistro(
       )
     },
 
-    moverDiscoNaLista: (listaId, albumId, sentido) =>
-      mudarDiscos(listaId, (atuais) => {
-        const i = atuais.findIndex((d) => d.albumId === albumId)
-        return i === -1 ? atuais : moverNaLista(atuais, i, sentido)
-      }),
+    moverDiscoNaLista: (listaId, albumId, lugar) =>
+      mudarDiscos(listaId, (atuais) =>
+        porNoLugar(
+          atuais,
+          atuais.findIndex((d) => d.albumId === albumId),
+          lugar,
+        ),
+      ),
+
+    async moverFaixaNaLista(listaId, itemId, lugar) {
+      await banco.transaction('rw', itensLista, async () => {
+        const antes = itensEmOrdem(await itensDaLista(listaId))
+        const depois = comAsHorasNaOrdem(
+          porNoLugar(
+            antes,
+            antes.findIndex((i) => i.id === itemId),
+            lugar,
+          ),
+        )
+        const horas = new Map(antes.map((i) => [i.id, i.criadoEm]))
+        await itensLista.bulkPut(
+          depois.filter((i) => horas.get(i.id) !== i.criadoEm),
+        )
+      })
+    },
 
     async alternarSeguir(artistaId, nome) {
       const { seguidos } = banco

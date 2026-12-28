@@ -1,10 +1,9 @@
-// Uma lista de discos (decisão 0065): a ordem é da pessoa, com subir, descer e
-// tirar em cada linha, e Pôr discos, que traz os da Biblioteca.
+// Uma lista de discos (decisões 0065 e 0088): a ordem é da pessoa, com a alça
+// que arrasta e o X que tira em cada linha.
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useAvisar } from '../../componentes/avisos'
-import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
-import { IconeFechar, IconeMais, IconeSeta } from '../../componentes/icones'
+import { IconeFechar } from '../../componentes/icones'
 import { Vazio } from '../../componentes/Vazio'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { useRegistro } from '../../dados/contextoBanco'
@@ -16,38 +15,45 @@ import {
 import { AcoesDaLista } from './AcoesDaLista'
 import { BotaoCopiar } from './BotaoCopiar'
 import { LinhaDoDisco } from './LinhaDoDisco'
-import { PorDiscos } from './PorDiscos'
+import { MudarDeLugar } from './MudarDeLugar'
 import { useFocoNaVizinha } from './useFocoNaVizinha'
+import { usePuxarLinha } from './usePuxarLinha'
 
 const BOTAO_DA_LINHA =
-  'inline-flex size-11 items-center justify-center rounded-md text-tinta-suave -outline-offset-4 transition-colors hover:bg-superficie-elevada hover:text-tinta aria-disabled:cursor-not-allowed aria-disabled:opacity-40'
+  'inline-flex size-11 items-center justify-center rounded-md text-tinta-suave -outline-offset-4 transition-colors hover:bg-superficie-elevada hover:text-tinta'
 
 export function DiscosDaLista({
   lista,
   idDoTitulo,
+  adicionar,
   aoApagar,
 }: {
   lista: ListaDeDiscos
   idDoTitulo: string
+  /** O botão que abre o painel. */
+  adicionar: ReactNode
   aoApagar: (apagando: boolean) => void
 }) {
   const registro = useRegistro()
   const avisar = useAvisar()
   const { linhas, focarVizinha } = useFocoNaVizinha(idDoTitulo)
-  const [pondo, setPondo] = useState(false)
   // O que mudou de lugar, para quem não vê a linha andar.
   const [andou, setAndou] = useState('')
   const { discos } = lista
 
-  async function mover(disco: RetratoDeAlbum, sentido: -1 | 1) {
-    const lugar = discos.indexOf(disco) + 1 + sentido
-    // Na ponta o botão fica, sem efeito: desligado, ele perderia o foco.
-    if (lugar < 1 || lugar > discos.length) return
+  const puxar = usePuxarLinha(
+    discos.map((d) => d.albumId),
+    mover,
+  )
+
+  async function mover(de: number, para: number) {
+    const disco = discos[de]
     try {
-      await registro.moverDiscoNaLista(lista.id, disco.albumId, sentido)
-      setAndou(`${disco.titulo} agora é o ${lugar}º de ${discos.length}.`)
-    } catch {
+      await registro.moverDiscoNaLista(lista.id, disco.albumId, para)
+      setAndou(`${disco.titulo} agora é o ${para + 1}º de ${discos.length}.`)
+    } catch (falha) {
       avisar({ texto: 'Não deu para mudar a ordem. Tente de novo.' })
+      throw falha
     }
   }
 
@@ -68,23 +74,12 @@ export function DiscosDaLista({
 
   return (
     <>
-      <p className="mt-3 text-tinta-suave">{contarOsDiscos(discos.length)}</p>
       <div className="mt-6">
         <AcoesDaLista
           lista={lista}
           vazia={discos.length === 0}
           aoApagar={aoApagar}
-          principal={
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setPondo(true)}
-              className={BOTAO_SECUNDARIO}
-            >
-              <IconeMais className="size-[18px]" />
-              Pôr discos
-            </button>
-          }
+          principal={adicionar}
           copiar={
             <BotaoCopiar
               texto={discosParaCopiar(discos)}
@@ -92,7 +87,6 @@ export function DiscosDaLista({
             />
           }
         />
-        {pondo && <PorDiscos lista={lista} aoFechar={() => setPondo(false)} />}
       </div>
       <p role="status" className="sr-only">
         {andou}
@@ -101,10 +95,14 @@ export function DiscosDaLista({
         {discos.length === 0 ? (
           <Vazio
             titulo="Nenhum disco ainda"
-            texto="Use Pôr discos para escolher da sua Biblioteca ou, na página de um álbum, toque no botão de listas e marque esta."
+            texto="Busque um disco ou escolha da sua Biblioteca. O botão de listas, na página de um álbum, também põe o disco aqui."
           />
         ) : (
-          <ol aria-label="Discos da lista" className="border-y border-linha">
+          <ol
+            ref={puxar.lista}
+            aria-label="Discos da lista"
+            className="border-y border-linha"
+          >
             {discos.map((disco, i) => (
               <LinhaDoDisco
                 key={disco.albumId}
@@ -112,28 +110,19 @@ export function DiscosDaLista({
                 lugar={i + 1}
                 data-faixa={disco.albumId}
               >
+                {discos.length > 1 && (
+                  <MudarDeLugar
+                    titulo={disco.titulo}
+                    lugar={i}
+                    quantos={discos.length}
+                    aoPegar={(evento) => puxar.pegar(i, evento)}
+                    arrastou={puxar.arrastou}
+                    mover={(para) => void mover(i, para).catch(() => {})}
+                  />
+                )}
                 <button
                   type="button"
-                  aria-label={`Subir ${disco.titulo}`}
-                  title="Subir"
-                  aria-disabled={i === 0}
-                  onClick={() => void mover(disco, -1)}
-                  className={BOTAO_DA_LINHA}
-                >
-                  <IconeSeta className="size-5 rotate-90" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Descer ${disco.titulo}`}
-                  title="Descer"
-                  aria-disabled={i === discos.length - 1}
-                  onClick={() => void mover(disco, 1)}
-                  className={BOTAO_DA_LINHA}
-                >
-                  <IconeSeta className="size-5 -rotate-90" />
-                </button>
-                <button
-                  type="button"
+                  data-tirar
                   aria-label={`Tirar ${disco.titulo} da lista`}
                   title="Tirar da lista"
                   onClick={() => void tirar(disco)}

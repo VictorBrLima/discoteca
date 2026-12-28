@@ -280,18 +280,18 @@ describe('as listas de discos (decisão 0065)', () => {
     await desfazer()
     expect(await ids(id)).toEqual(['a', 'b', 'c'])
     const nome = await registro.renomearLista(id, 'Outra')
-    await registro.moverDiscoNaLista(id, 'c', -1)
+    await registro.moverDiscoNaLista(id, 'c', 1)
     await nome()
     expect(await nomes()).toEqual(['Da vida'])
     expect(await ids(id)).toEqual(['a', 'c', 'b'])
   })
 
-  it('move com o vizinho e fica parado na ponta', async () => {
+  it('leva o disco ao lugar e ignora um lugar que não existe', async () => {
     const id = await criarCom('a', 'b', 'c')
-    await registro.moverDiscoNaLista(id, 'c', -1)
-    expect(await ids(id)).toEqual(['a', 'c', 'b'])
+    await registro.moverDiscoNaLista(id, 'c', 0)
+    expect(await ids(id)).toEqual(['c', 'a', 'b'])
     await registro.moverDiscoNaLista(id, 'a', -1)
-    expect(await ids(id)).toEqual(['a', 'c', 'b'])
+    expect(await ids(id)).toEqual(['c', 'a', 'b'])
   })
 
   it('recusa acima do limite e numa lista de faixas', async () => {
@@ -342,5 +342,41 @@ describe('as listas de discos (decisão 0065)', () => {
         arquivo([{ ...lista, discos: [lista.discos![0], lista.discos![0]] }]),
       ),
     ).toThrow(/tabela listas, registro 1, campo discos/)
+  })
+})
+
+describe('mudar a ordem das faixas (decisão 0088)', () => {
+  it('faixas com a mesma hora também trocam, e a nova entra no fim', async () => {
+    const { lista } = await registro.criarLista('Calmas')
+    const criadoEm = '2026-12-28T10:00:00.000Z'
+    const album = {
+      albumId: 'd',
+      titulo: 'D',
+      artista: 'A',
+      artistaId: 'a',
+      ano: 2000,
+    }
+    await banco.itensLista.bulkAdd(
+      ['1', '2', '3'].map((id) => ({
+        id,
+        listaId: lista.id,
+        gravacaoId: `g${id}`,
+        albumId: 'd',
+        edicaoId: 'e',
+        retrato: { titulo: id, posicao: `1.${id}`, album },
+        criadoEm,
+      })),
+    )
+    const ordem = async () =>
+      (await banco.itensLista.where('listaId').equals(lista.id).toArray())
+        .sort((a, b) => (a.criadoEm < b.criadoEm ? -1 : 1))
+        .map((i) => i.id)
+    await registro.moverFaixaNaLista(lista.id, '3', 0)
+    expect(await ordem()).toEqual(['3', '1', '2'])
+    await registro.moverFaixaNaLista(lista.id, '3', 1)
+    expect(await ordem()).toEqual(['1', '3', '2'])
+    // Um lugar que não existe não muda nada.
+    await registro.moverFaixaNaLista(lista.id, '3', 9)
+    expect(await ordem()).toEqual(['1', '3', '2'])
   })
 })
