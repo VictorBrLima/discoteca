@@ -47,22 +47,25 @@ describe('descricaoDoArtistaNaBusca (decisão 0075)', () => {
   })
 
   it('o gênero não vira objeto de quem atua ou dança', () => {
-    expect(emPortugues('US pop singer and actress')).toBe(
-      'US pop singer and actress',
-    )
+    expect(emPortugues('US pop singer and actress')).toBeUndefined()
   })
 
-  it('deixa inteiro o que não entende, sem traduzir pela metade', () => {
+  it('esconde o que não entende, sem traduzir pela metade (decisão 0098)', () => {
     for (const livre of [
       'of Example & Sons',
-      'BTS',
       'formerly of The Example',
       'American classical pianist',
       'singer from the band Example',
       'constructor',
+      'brazilian singer, "A Voz" do cantor',
       '',
     ])
-      expect(emPortugues(livre)).toBe(livre)
+      expect(emPortugues(livre)).toBeUndefined()
+  })
+
+  it('o que já veio em português e os nomes próprios ficam como estão', () => {
+    for (const pronta of ['dupla sertaneja', 'cantora brasileira', 'BTS'])
+      expect(emPortugues(pronta)).toBe(pronta)
   })
 
   it('traduz as frases livres do índice, sem a fórmula', () => {

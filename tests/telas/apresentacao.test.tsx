@@ -248,7 +248,7 @@ describe('Início sem conta (decisão 0069)', () => {
           .getAllByRole('link')
           .map((link) => [link.textContent, link.getAttribute('href')]),
       ).toEqual([
-        ['Explorar', '/explorar'],
+        ['Buscar', '/explorar'],
         ['Trilhas', '/trilhas'],
         ['Novidades', '/novidades'],
       ])

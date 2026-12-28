@@ -1,5 +1,6 @@
 // As faixas da edição exibida, com o ♥ e o + das listas (histórias 33 e 38 a
 // 41): os dois são da gravação, então o dado numa edição aparece nas outras.
+// No celular, só o ♥ fica à vista (decisão 0097).
 
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -13,15 +14,20 @@ import {
 } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ErroApi } from '../../api'
-import { AnotacaoDaFaixa } from '../../componentes/AnotacaoDaFaixa'
+import { AcoesDaFaixa } from '../../componentes/AcoesDaFaixa'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { EsqueletoDeFaixas } from '../../componentes/Esqueleto'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
 import { LINK } from '../../componentes/estilos'
-import { MenuDeListas } from '../../componentes/MenuDeListas'
+import {
+  IconeEditar,
+  IconeEstrela,
+  IconeNaLista,
+} from '../../componentes/icones'
 import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
+import { useCelular } from '../../componentes/useCelular'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import type {
   AnotacaoDaFaixa as Anotacao,
@@ -46,6 +52,7 @@ import {
   type Faixa,
 } from '../../dominio/faixas'
 import { favoritasNaEdicao } from '../../dominio/favoritas'
+import { textoDaNota } from '../../dominio/registro'
 
 /**
  * Até quantas faixas a lista do Álbum mostra inteira no computador, e quantas
@@ -199,6 +206,7 @@ function ListaDeFaixas({
   grande: boolean
 }) {
   const alternar = useAlternarFavorita()
+  const celular = useCelular()
   const total = discos.reduce((n, d) => n + d.faixas.length, 0)
   const rola = !grande && total > FAIXAS_SEM_ROLAGEM
   const lista = useAlturaMinima(rola, edicaoId)
@@ -261,6 +269,7 @@ function ListaDeFaixas({
                   const aqui = faixa.faixaId === idDaDestacada
                   const paraOBanco = paraGuardar(disco.disco, faixa)
                   const daFaixa = anotadas.get(faixa.faixaId) ?? []
+                  const itens = nasListas.get(faixa.faixaId) ?? []
                   return (
                     <LinhaDaFaixa
                       key={faixa.faixaId}
@@ -273,8 +282,17 @@ function ListaDeFaixas({
                         void alternar(paraOBanco, favoritas.get(faixa.faixaId))
                       }
                       anotacao={grande ? undefined : daFaixa[0]?.texto}
+                      marcas={
+                        celular && (
+                          <MarcasDaFaixa
+                            anotacao={daFaixa[0]}
+                            naLista={itens.length > 0}
+                            comLapis={grande}
+                          />
+                        )
+                      }
                     >
-                      <AnotacaoDaFaixa
+                      <AcoesDaFaixa
                         faixa={paraOBanco}
                         onde={
                           discos.length > 1
@@ -282,11 +300,8 @@ function ListaDeFaixas({
                             : `Faixa ${faixa.numero}`
                         }
                         guardadas={daFaixa}
-                      />
-                      <MenuDeListas
-                        faixa={paraOBanco}
                         listas={listas}
-                        itens={nasListas.get(faixa.faixaId) ?? []}
+                        itens={itens}
                       />
                     </LinhaDaFaixa>
                   )
@@ -338,6 +353,42 @@ function Duracao({ ms }: { ms: number }) {
     ))
 }
 
+/** O que a faixa já tem, à vista sem abrir o menu dela. */
+function MarcasDaFaixa({
+  anotacao,
+  naLista,
+  comLapis,
+}: {
+  anotacao: Anotacao | undefined
+  naLista: boolean
+  /** Onde o texto da anotação não aparece embaixo da linha. */
+  comLapis: boolean
+}) {
+  return (
+    <>
+      {anotacao?.nota !== undefined && (
+        <span className="ml-2.5 inline-flex items-center gap-1 align-bottom font-semibold text-tinta">
+          <IconeEstrela className="size-3.5" />
+          <span className="sr-only">Sua nota: </span>
+          {textoDaNota(anotacao.nota)}
+        </span>
+      )}
+      {comLapis && anotacao?.texto && (
+        <span className="ml-2.5 inline-flex align-text-bottom text-destaque">
+          <IconeEditar className="size-4" />
+          <span className="sr-only">Com anotação</span>
+        </span>
+      )}
+      {naLista && (
+        <span className="ml-2.5 inline-flex align-text-bottom text-destaque">
+          <IconeNaLista className="size-4" />
+          <span className="sr-only">Numa lista</span>
+        </span>
+      )}
+    </>
+  )
+}
+
 function LinhaDaFaixa({
   ref,
   faixa,
@@ -346,6 +397,7 @@ function LinhaDaFaixa({
   favorita,
   aoAlternar,
   anotacao,
+  marcas,
   children,
 }: {
   ref?: Ref<HTMLLIElement>
@@ -356,7 +408,9 @@ function LinhaDaFaixa({
   aoAlternar: () => void
   /** No Álbum, o começo do texto aparece embaixo da linha. */
   anotacao: string | undefined
-  /** O lápis da anotação e o + das listas. */
+  /** No celular, ao lado da duração: o que se guardou pelo menu. */
+  marcas: ReactNode
+  /** O lápis da anotação e o + das listas; no celular, o menu com os dois. */
   children: ReactNode
 }) {
   return (
@@ -364,7 +418,7 @@ function LinhaDaFaixa({
       ref={ref}
       aria-current={destacada || undefined}
       // Até 480px a duração desce para baixo do título, que não caberia ao lado
-      // dos três botões.
+      // dos botões.
       className={`grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[480px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
     >
       <span className="text-sm text-tinta-suave tabular-nums max-[480px]:row-span-2">
@@ -377,6 +431,7 @@ function LinhaDaFaixa({
       </span>{' '}
       <span className="text-sm text-tinta-suave tabular-nums max-[480px]:col-start-2 max-[480px]:row-start-2 max-[480px]:pb-2">
         {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
+        {marcas}
       </span>
       <div className="flex max-[480px]:col-start-3 max-[480px]:row-span-2 max-[480px]:row-start-1">
         <CoracaoDaFaixa

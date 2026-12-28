@@ -86,7 +86,7 @@ export const Fim = memo(function Fim() {
         <div className="conteudo flex flex-wrap gap-x-[26px]">
           <span className="leading-[44px]">Discoteca</span>
           {[
-            ['/explorar', 'Explorar'],
+            ['/explorar', 'Buscar'],
             ['/trilhas', 'Trilhas'],
             ['/novidades', 'Novidades'],
           ].map(([para, nome]) => (

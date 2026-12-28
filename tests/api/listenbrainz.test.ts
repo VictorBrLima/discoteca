@@ -11,7 +11,6 @@ import {
   type ListenBrainz,
 } from '../../src/api/listenbrainz'
 import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
-import emAltaArtistas from '../fixtures/listenbrainz/em-alta-artistas.json'
 import parecidos from '../fixtures/listenbrainz/parecidos-radiohead.json'
 import faixas from '../fixtures/listenbrainz/faixas-populares-radiohead-30-primeiras.json'
 import { servidor } from '../msw/servidor'
@@ -105,27 +104,22 @@ describe('ListenBrainz: Primeiras impressões', () => {
     expect(corpos).toHaveLength(2)
   })
 
-  it('Em alta na semana: cinco álbuns e cinco artistas, só os com id (F1-16)', async () => {
+  it('Em alta na semana: os álbuns do ranking, só os com id e sem repetir (F1-16)', async () => {
     servidor.use(
       http.get(
         'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
         () => HttpResponse.json(emAltaAlbuns),
       ),
-      http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
-        HttpResponse.json(emAltaArtistas),
-      ),
     )
     const { dado } = await lb.emAltaNaSemana()
-    expect(dado.albuns).toHaveLength(5)
-    expect(dado.artistas).toHaveLength(5)
+    expect(new Set(dado.albuns.map((a) => a.id)).size).toBe(dado.albuns.length)
+    expect(dado.albuns.every((a) => a.id)).toBe(true)
     expect(dado.albuns[0]).toEqual({
       id: '21159e3f-172e-43f6-aa7d-8e06a81fea49',
       titulo: 'ARIRANG',
       artista: 'BTS',
       artistaId: '0d79fe8e-ba27-4859-bb8c-2f255f346853',
     })
-    // A gravação tem itens sem id (CODE KUNST, Jung Kook): ficam de fora.
-    expect(dado.artistas.every((a) => a.id)).toBe(true)
   })
 
   it('Em alta antes de a lista da semana sair: nada, sem erro', async () => {
@@ -134,14 +128,8 @@ describe('ListenBrainz: Primeiras impressões', () => {
         'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
         () => HttpResponse.json({ payload: {} }),
       ),
-      http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
-        HttpResponse.json({}),
-      ),
     )
-    expect((await lb.emAltaNaSemana()).dado).toEqual({
-      albuns: [],
-      artistas: [],
-    })
+    expect((await lb.emAltaNaSemana()).dado).toEqual({ albuns: [] })
   })
 
   it('artistas parecidos: os vinte primeiros, na ordem do ListenBrainz Labs (F1-16)', async () => {

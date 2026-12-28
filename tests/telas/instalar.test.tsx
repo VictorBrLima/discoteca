@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
 import { BancoDoUsuario, type Escuta } from '../../src/dados/banco'
-import { ehIphone } from '../../src/pwa/instalar'
+import { ehIphone, enderecoDoApk, precisaDoApk } from '../../src/pwa/instalar'
 import { criarRoteador } from '../../src/rotas'
 import { servidor } from '../msw/servidor'
 import { irPara, rotaAtual } from '../endereco'
@@ -98,6 +98,26 @@ describe('os passos do iPhone', () => {
     expect(eh(MAC, 5)).toBe(true)
     expect(eh(MAC, 0)).toBe(false)
     expect(eh(NO_INSTAGRAM, 5)).toBe(false)
+  })
+})
+
+describe('o .apk', () => {
+  const FIREFOX =
+    'Mozilla/5.0 (Android 16; Mobile; rv:147.0) Gecko/147.0 Firefox/147.0'
+
+  it('é para o Android sem o pedido de instalação do navegador', () => {
+    expect(precisaDoApk({ userAgent: FIREFOX }, false)).toBe(true)
+    expect(precisaDoApk({ userAgent: FIREFOX }, true)).toBe(false)
+    expect(precisaDoApk({ userAgent: IPHONE }, false)).toBe(false)
+    expect(precisaDoApk({ userAgent: MAC }, false)).toBe(false)
+  })
+
+  it.each(['production', 'qa'])('o arquivo de %s existe', (modo) => {
+    const { base } = ambienteDoModo(modo)
+    const arquivo = enderecoDoApk(ambienteDoModo(modo)).slice(base.length)
+    expect(Object.keys(import.meta.glob('../../public/app/*.apk'))).toContain(
+      `../../public/${arquivo}`,
+    )
   })
 })
 

@@ -1,6 +1,7 @@
 // A busca em duas camadas (decisão 0007, fase-1.md, Busca): a camada local
 // responde a cada tecla; o MusicBrainz entra depois de 0,2 s sem digitação,
-// só para a aba ativa e só para o texto mais recente, abaixo dos locais.
+// só para a aba ativa e só para o texto mais recente, abaixo dos locais. Na aba
+// Artistas, quem a Discoteca já conhece dispensa essa consulta (decisão 0098).
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -17,6 +18,7 @@ import { normalizar } from '../../dominio/texto'
 import { chaveDaMusica, ordenarMusicas } from '../../dominio/musicas'
 import { useConectado } from '../../pwa/conexao'
 import {
+  repetirUmaVez,
   useFontesDaBusca,
   type AlbumDoUsuario,
   type ArtistaDoUsuario,
@@ -75,6 +77,13 @@ export interface EstadoDaBusca {
   semInternet: boolean
   /** Ainda não se sabe o que abre sem internet: não é hora de dizer "nada". */
   conferindoSalvos: boolean
+  /** Repete o que falhou para o texto atual. */
+  tentarDeNovo: () => void
+  /**
+   * Os artistas que a Discoteca conhece responderam, e os de fora esperam a
+   * pessoa pedir; ausente quando não há o que pedir.
+   */
+  procurarOutros?: () => void
 }
 
 /**
@@ -94,6 +103,7 @@ export function useBusca(
     catalogo,
     salvos,
     avisoDeDemoraMs = AVISO_DE_DEMORA_MS,
+    esperaDaRepeticaoMs,
   } = useFontesDaBusca()
   const semInternet = !useConectado()
   // Sem internet, o corte vem depois de saber quais estão salvos.
@@ -102,7 +112,7 @@ export function useBusca(
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const textoLimpo = texto.trim()
 
-  const { data: dadosDoIndice } = useQuery({
+  const { data: dadosDoIndice, isPending: lendoOIndice } = useQuery({
     queryKey: ['indice'],
     queryFn: () => indice.obter(),
     enabled: ativa,
@@ -168,7 +178,50 @@ export function useBusca(
     return () => clearTimeout(relogio)
   }, [textoLimpo])
 
+  // O que a Discoteca já guardou no servidor chega antes do MusicBrainz e fica
+  // acima dele (decisão 0077). Falhou: a busca segue sem isto.
+  const textoDoCatalogo = normalizar(textoEstavel)
+  const guardada = useQuery({
+    queryKey: ['busca-guardada', aba, textoDoCatalogo],
+    queryFn: async () =>
+      (
+        await catalogo!.buscar(
+          aba === 'artistas' ? 'artista' : 'album',
+          textoDoCatalogo,
+        )
+      ).map(resultadoDoCatalogo),
+    // Sem internet, viria vazia, e o vazio ficaria valendo depois da volta.
+    enabled:
+      ativa &&
+      !semInternet &&
+      catalogo !== undefined &&
+      aba !== 'musicas' &&
+      textoDoCatalogo.length >= 2,
+    staleTime: Infinity,
+  })
+
+  // Resposta de um texto anterior não entra: só a do texto da tela.
+  const emDia = textoEstavel === textoLimpo
+  const guardados = emDia ? guardada.data : undefined
+  const daDiscoteca = useMemo(
+    () => (guardados ? acrescentarRemotos(locais, guardados) : locais),
+    [locais, guardados],
+  )
+
+  // A fonte de fora fica para os nomes raros: um artista daqui que responde ao
+  // texto a dispensa, até a pessoa pedir os outros (decisão 0098).
+  const [pediuOutros, setPediuOutros] = useState<string | null>(null)
+  const conhecido = useMemo(
+    () =>
+      aba === 'artistas' &&
+      consulta !== null &&
+      daDiscoteca.some((r) => nomeResponde(consulta, r.nome)),
+    [aba, consulta, daDiscoteca],
+  )
+  const dispensada = conhecido && pediuOutros !== textoLimpo
+
   const remota = useQuery({
+    ...repetirUmaVez(esperaDaRepeticaoMs),
     queryKey: ['busca', aba, textoEstavel],
     queryFn: async ({ signal }): Promise<RespostaRemota> => {
       if (aba === 'artistas') {
@@ -216,41 +269,17 @@ export function useBusca(
       const r = await musicbrainz.buscarAlbuns(textoEstavel, { signal })
       return { resultados: albunsDoMusicBrainz(r.dado) }
     },
-    enabled: ativa && textoEstavel !== '',
+    // Só o índice lido diz se o artista já é conhecido.
+    enabled:
+      ativa &&
+      textoEstavel !== '' &&
+      !dispensada &&
+      !(aba === 'artistas' && lendoOIndice),
     staleTime: (consultada) =>
       consultada.state.data?.provisoria ? 0 : Infinity,
   })
 
-  // O que a Discoteca já guardou no servidor chega antes do MusicBrainz e fica
-  // acima dele (decisão 0077). Falhou: a busca segue sem isto.
-  const textoDoCatalogo = normalizar(textoEstavel)
-  const guardada = useQuery({
-    queryKey: ['busca-guardada', aba, textoDoCatalogo],
-    queryFn: async () =>
-      (
-        await catalogo!.buscar(
-          aba === 'artistas' ? 'artista' : 'album',
-          textoDoCatalogo,
-        )
-      ).map(resultadoDoCatalogo),
-    // Sem internet, viria vazia, e o vazio ficaria valendo depois da volta.
-    enabled:
-      ativa &&
-      !semInternet &&
-      catalogo !== undefined &&
-      aba !== 'musicas' &&
-      textoDoCatalogo.length >= 2,
-    staleTime: Infinity,
-  })
-
-  // Resposta de um texto anterior não entra: só a do texto da tela.
-  const emDia = textoEstavel === textoLimpo
   const remotos = emDia ? remota.data?.resultados : undefined
-  const guardados = emDia ? guardada.data : undefined
-  const daDiscoteca = useMemo(
-    () => (guardados ? acrescentarRemotos(locais, guardados) : locais),
-    [locais, guardados],
-  )
 
   // O texto também pode ser o nome de um disco (decisão 0078). Um disco que a
   // Discoteca não conhece custa mais um pedido à fonte: só depois da resposta
@@ -335,15 +364,20 @@ export function useBusca(
   ])
 
   // Depois que o MusicBrainz responde, com o disco já achado, uma consulta ao Wikidata busca a foto
-  // dos artistas que não a têm. Falhou: ficam as iniciais, sem aviso.
+  // dos artistas que não a têm. Falhou: ficam as iniciais, sem aviso. Dispensada
+  // a fonte, os do índice sem foto já foram procurados ao gerá-lo.
   const mbidsSemFoto = useMemo(
     () =>
-      remotos && !discos.buscando
+      emDia && (remotos || dispensada) && !discos.buscando
         ? semFotos.flatMap((r) =>
-            r.aba === 'artistas' && !r.foto ? [r.mbid] : [],
+            r.aba === 'artistas' &&
+            !r.foto &&
+            (remotos || !artistasDoIndice.has(r.mbid))
+              ? [r.mbid]
+              : [],
           )
         : [],
-    [remotos, discos.buscando, semFotos],
+    [emDia, remotos, dispensada, discos.buscando, semFotos, artistasDoIndice],
   )
   const { data: fotos } = useQuery({
     queryKey: ['fotos', mbidsSemFoto],
@@ -387,7 +421,9 @@ export function useBusca(
 
   // Um pedido tirado da fila por um mais novo não é erro para a tela.
   const erroDaBusca =
-    emDia && remota.error instanceof ErroApi ? remota.error : null
+    emDia && !dispensada && remota.error instanceof ErroApi
+      ? remota.error
+      : null
   // A falha do disco só aparece quando nada respondeu ao texto pelo nome.
   const erroRemoto =
     erroDaBusca ??
@@ -397,6 +433,7 @@ export function useBusca(
     !semInternet &&
     ativa &&
     textoLimpo !== '' &&
+    !dispensada &&
     (discos.buscando || (!erroRemoto && (!emDia || !remota.data)))
 
   // O relógio do aviso recomeça a cada texto ou aba: a chave guarda para qual
@@ -416,5 +453,14 @@ export function useBusca(
     demorando: buscandoRemotos && demorouEm === chave,
     semInternet,
     conferindoSalvos,
+    tentarDeNovo() {
+      if (erroDaBusca) void remota.refetch()
+      if (discos.erro) discos.tentarDeNovo()
+    },
+    ...(dispensada &&
+      !semInternet &&
+      !remotos && {
+        procurarOutros: () => setPediuOutros(textoLimpo),
+      }),
   }
 }

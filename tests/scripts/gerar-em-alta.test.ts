@@ -85,6 +85,14 @@ function rede(mbFalha = false): Dependencias & { pedidosAoMb: number } {
                 ],
           },
         })
+      if (url.includes('wikidata.org'))
+        return Response.json({
+          results: {
+            bindings: [
+              { mbid: { value: 'a-Liniker' }, grupo: { value: 'g-1' } },
+            ],
+          },
+        })
       dep.pedidosAoMb++
       if (mbFalha) return new Response('ocupado', { status: 503 })
       return Response.json({
@@ -112,6 +120,8 @@ describe('gerarEmAlta', () => {
         titulo: 'Caju',
         artista: 'Liniker',
         artistaId: 'a-Liniker',
+        // Para a lista ter um disco por artista ou grupo (0098).
+        grupos: ['g-1'],
       },
     ])
     // Dois álbuns, repetidos nos quatro países: dois pedidos ao MusicBrainz.

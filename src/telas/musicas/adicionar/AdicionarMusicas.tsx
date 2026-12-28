@@ -157,10 +157,16 @@ function DaBusca({ texto, itens, erro, alternar }: Partes & { texto: string }) {
       : musicas.length > 0
         ? ''
         : busca.erroRemoto
-          ? 'A Discoteca não conseguiu buscar agora. Tente de novo.'
+          ? 'A Discoteca não conseguiu buscar agora.'
           : 'Nenhuma música com esse nome.')
+  const falhou =
+    !busca.buscandoRemotos && musicas.length === 0 && busca.erroRemoto !== null
   return (
-    <Resultados rotulo="Músicas encontradas" status={status}>
+    <Resultados
+      rotulo="Músicas encontradas"
+      status={status}
+      tentarDeNovo={falhou ? busca.tentarDeNovo : undefined}
+    >
       {musicas.map((musica) => {
         const guardados = itensDaMusica(itens, {
           gravacaoId: musica.mbid,

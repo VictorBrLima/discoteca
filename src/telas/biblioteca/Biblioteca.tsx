@@ -23,7 +23,6 @@ import {
   type OrdemDaBiblioteca,
 } from '../../dominio/biblioteca'
 import { NOMES_DAS_SITUACOES } from '../../dominio/registro'
-import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { Discos } from './Discos'
 import {
@@ -33,25 +32,7 @@ import {
   type EscolhasDaBiblioteca,
 } from './endereco'
 
-export function Biblioteca() {
-  useTituloDaPagina('Biblioteca')
-  return (
-    <section aria-labelledby="biblioteca-titulo">
-      <h1
-        id="biblioteca-titulo"
-        tabIndex={-1}
-        className="tipo-display outline-none"
-      >
-        Biblioteca
-      </h1>
-      <div className="mt-6 max-[760px]:mt-4">
-        <DiscosGuardados />
-      </div>
-    </section>
-  )
-}
-
-/** Os discos com registro; no celular, a aba Discos (decisão 0093). */
+/** Os discos com registro: a aba Discos. */
 export function DiscosGuardados() {
   const biblioteca = useBiblioteca()
   if (!biblioteca) return null
@@ -110,7 +91,7 @@ function Colecao({ discos, visao }: BibliotecaDoUsuario) {
         ref={filtros}
         role="group"
         aria-label="Filtros"
-        className={`${LINHA_DE_CHIPS} items-center border-linha min-[760px]:border-t min-[760px]:pt-3.5`}
+        className={`${LINHA_DE_CHIPS} items-center`}
       >
         <div role="group" aria-label="Situação" className="contents">
           <Chip

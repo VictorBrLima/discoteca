@@ -14,6 +14,8 @@ export interface AlbumEmAltaNoPais {
   titulo: string
   artista: string
   artistaId: string
+  /** Os grupos de que o artista faz parte; ausente sem eles. */
+  grupos?: string[]
 }
 
 /** O arquivo que o job diário gera (decisão 0035). */
@@ -21,6 +23,23 @@ export interface EmAltaPorPais {
   /** Instante ISO em que o arquivo foi gerado. */
   geradoEm: string
   paises: { codigo: string; nome: string; albuns: AlbumEmAltaNoPais[] }[]
+}
+
+/**
+ * Um disco por artista ou grupo, o mais alto do ranking (decisão 0098): sem
+ * isto, os discos de um grupo e os de cada integrante tomam a lista.
+ */
+export function umPorArtista<
+  T extends { artistaId?: string; grupos?: readonly string[] },
+>(albuns: readonly T[]): T[] {
+  const vistos = new Set<string>()
+  return albuns.filter(({ artistaId, grupos = [] }) => {
+    if (!artistaId) return true
+    const deQuem = [artistaId, ...grupos]
+    if (deQuem.some((id) => vistos.has(id))) return false
+    for (const id of deQuem) vistos.add(id)
+    return true
+  })
 }
 
 /** Os países dos lançamentos e do Por vir, pelo país da edição; `no` é o nome com a preposição. */

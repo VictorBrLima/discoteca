@@ -81,7 +81,7 @@ function cairAConexao() {
   })
 }
 
-const NAO_SALVO = /Ele abre sozinho quando a conexão voltar/
+const NAO_SALVO = 'Sem internet: conecte-se para abrir'
 
 describe('uma tela que não foi salva', () => {
   it('diz logo que não foi salva e abre sozinha quando a conexão volta', async () => {
@@ -133,7 +133,7 @@ describe('a busca', () => {
       await screen.findByRole('option', { name: /Radiohead/ }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/A busca completa precisa de conexão/),
+      screen.getByText('Sem internet: conecte-se para buscar'),
     ).toBeInTheDocument()
     expect(screen.queryByText(/Buscando|demorando/)).not.toBeInTheDocument()
 
@@ -151,7 +151,7 @@ describe('a busca', () => {
     ).toBeGreaterThan(0)
     await waitFor(() =>
       expect(
-        screen.queryByText(/A busca completa precisa de conexão/),
+        screen.queryByText('Sem internet: conecte-se para buscar'),
       ).not.toBeInTheDocument(),
     )
   })

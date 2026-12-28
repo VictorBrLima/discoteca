@@ -65,10 +65,9 @@ export interface ManejoDaRota {
   telaFixa?: boolean
   /**
    * Qual tela é esta, para o foco: endereços diferentes da mesma tela (as
-   * abas do Artista) não levam o foco ao título. Sem ela, vale o endereço. No
-   * celular, a Biblioteca junta telas que no computador são separadas.
+   * abas do Artista) não levam o foco ao título. Sem ela, vale o endereço.
    */
-  tela?: (params: Params, celular: boolean) => string
+  tela?: (params: Params) => string
 }
 
 export function Layout() {
@@ -86,7 +85,7 @@ export function Layout() {
   )
   const rota = useMatches().at(-1)
   const manejo = rota?.handle as ManejoDaRota | undefined
-  const tela = manejo?.tela?.(rota?.params ?? {}, celular) ?? pathname
+  const tela = manejo?.tela?.(rota?.params ?? {}) ?? pathname
   const caminho = useCaminhoPercorrido()
   const conteudo = useRef<HTMLElement>(null)
   const primeiraTela = useRef(true)
@@ -293,23 +292,27 @@ interface PropsDosLinks {
   visitante: boolean
 }
 
-/** A Biblioteca do celular junta as músicas, as listas e as trilhas. */
+/** A Biblioteca junta os discos, as músicas, as listas e as trilhas. */
 const NA_BIBLIOTECA = /^\/(biblioteca|minhas-musicas|listas|jornadas)(\/|$)/
+
+/** O que se acha pelo Buscar; sem conta, Trilhas e Novidades estão no menu. */
+const noBuscar = (visitante: boolean) =>
+  visitante
+    ? /^\/(explorar|genero|decada)(\/|$)/
+    : /^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/
+
+/** Na própria página, Buscar abre o campo, como o toque nele. */
+function tocarEmBuscar(evento: MouseEvent) {
+  const { ctrlKey, metaKey, shiftKey } = evento
+  if (ctrlKey || metaKey || shiftKey) return
+  evento.preventDefault()
+  document.getElementById(ID_DO_CAMPO_DA_BUSCA)?.focus()
+}
 
 /** A barra do celular (decisão 0093): o Registrar no centro. */
 function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
   const registro = useRegistroDeEscuta()
   const novos = useAvisosNovos()
-  const noBuscar = visitante
-    ? /^\/(explorar|genero|decada)(\/|$)/
-    : /^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/
-
-  // Na própria página, a lupa abre o campo, como o toque nele.
-  function tocarNaLupa(evento: MouseEvent) {
-    if (pathname !== '/explorar') return
-    evento.preventDefault()
-    document.getElementById(ID_DO_CAMPO_DA_BUSCA)?.focus()
-  }
 
   return (
     <>
@@ -317,25 +320,28 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
         para="/"
         nome="Início"
         ativo={pathname === '/'}
-        icone={<IconeInicio className="size-[22px]" />}
+        icone={<IconeInicio className="size-8" />}
       />
       <LinkDoTopo
         para="/explorar"
         nome="Buscar"
-        ativo={noBuscar.test(pathname)}
-        icone={<IconeBuscar className="size-7" />}
+        ativo={noBuscar(visitante).test(pathname)}
+        icone={<IconeBuscar className="size-8" />}
         novos={visitante ? 0 : novos}
-        aoTocar={tocarNaLupa}
+        aoTocar={pathname === '/explorar' ? tocarEmBuscar : undefined}
       />
       <button
         type="button"
         aria-haspopup="dialog"
         aria-label="Registrar escuta"
         onClick={() => registro?.registrar()}
-        className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-md tipo-rotulo text-destaque"
+        // Em Ouvindo agora, o amarelo é o botão da tela.
+        className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md tipo-rotulo ${pathname.startsWith('/ouvindo/') ? 'text-tinta-suave' : 'text-destaque'}`}
       >
-        <IconeRegistrar className="size-7" />
-        <span className="text-xs leading-none">Registrar</span>
+        <span className="flex h-8 items-center">
+          <IconeRegistrar className="size-7" />
+        </span>
+        <span className="text-[11px] leading-none font-medium">Registrar</span>
       </button>
       {visitante ? (
         <>
@@ -343,13 +349,13 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
             para="/trilhas"
             nome="Trilhas"
             ativo={/^\/trilhas(\/|$)/.test(pathname)}
-            icone={<IconeLista className="size-[22px]" />}
+            icone={<IconeLista className="size-8" />}
           />
           <LinkDoTopo
             para="/novidades"
             nome="Novidades"
             ativo={pathname === '/novidades'}
-            icone={<IconeMusica className="size-[22px]" />}
+            icone={<IconeMusica className="size-8" />}
           />
         </>
       ) : (
@@ -358,13 +364,13 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
             para="/diario"
             nome="Diário"
             ativo={pathname === '/diario'}
-            icone={<IconeDiario className="size-[22px]" />}
+            icone={<IconeDiario className="size-8" />}
           />
           <LinkDoTopo
             para="/biblioteca"
             nome="Biblioteca"
             ativo={NA_BIBLIOTECA.test(pathname)}
-            icone={<IconeBiblioteca className="size-[22px]" />}
+            icone={<IconeBiblioteca className="size-8" />}
           />
         </>
       )}
@@ -372,7 +378,7 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
   )
 }
 
-/** As telas principais no topo do computador. */
+/** As mesmas telas no topo do computador, com os nomes da barra (0098). */
 function LinksDoTopo({ pathname, visitante }: PropsDosLinks) {
   const novos = useAvisosNovos()
   return (
@@ -389,12 +395,10 @@ function LinksDoTopo({ pathname, visitante }: PropsDosLinks) {
           dela (decisão 0058). */}
       <LinkDoTopo
         para="/explorar"
-        nome="Explorar"
-        ativo={(visitante
-          ? /^\/(explorar|genero|decada)(\/|$)/
-          : /^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes|jornadas)(\/|$)/
-        ).test(pathname)}
+        nome="Buscar"
+        ativo={noBuscar(visitante).test(pathname)}
         novos={visitante ? 0 : novos}
+        aoTocar={pathname === '/explorar' ? tocarEmBuscar : undefined}
       />
       {visitante ? (
         <>
@@ -412,23 +416,14 @@ function LinksDoTopo({ pathname, visitante }: PropsDosLinks) {
       ) : (
         <>
           <LinkDoTopo
-            para="/biblioteca"
-            nome="Biblioteca"
-            ativo={/^\/biblioteca(\/|$)/.test(pathname)}
-          />
-          <LinkDoTopo
             para="/diario"
             nome="Diário"
             ativo={pathname === '/diario'}
           />
-          {/* Um link só para as Favoritas e as Listas (decisão 0025). */}
           <LinkDoTopo
-            para="/minhas-musicas"
-            nome="Minhas Músicas"
-            curto="Músicas"
-            ativo={
-              pathname === '/minhas-musicas' || /^\/listas(\/|$)/.test(pathname)
-            }
+            para="/biblioteca"
+            nome="Biblioteca"
+            ativo={NA_BIBLIOTECA.test(pathname)}
           />
         </>
       )}
@@ -440,7 +435,6 @@ function LinksDoTopo({ pathname, visitante }: PropsDosLinks) {
 function LinkDoTopo({
   para,
   nome,
-  curto = nome,
   ativo,
   icone,
   novos = 0,
@@ -449,8 +443,6 @@ function LinkDoTopo({
 }: {
   para: string
   nome: string
-  /** O nome que cabe na barra do celular e no topo estreito. */
-  curto?: string
   ativo: boolean
   /** Só na barra do celular. */
   icone?: ReactNode
@@ -472,10 +464,9 @@ function LinkDoTopo({
       className={`relative inline-flex min-h-11 flex-none items-center justify-center rounded-md tipo-rotulo no-underline transition-colors hover:bg-superficie hover:text-tinta max-[760px]:min-w-0 max-[760px]:flex-col max-[760px]:gap-1 min-[760px]:px-3 ${ativo ? 'text-tinta after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:bg-destaque max-[760px]:after:top-0 max-[760px]:after:bottom-auto' : 'text-tinta-suave'} ${className}`}
     >
       {/* A mesma altura para todos: os nomes ficam na mesma linha. */}
-      {icone && <span className="flex h-7 items-center">{icone}</span>}
-      <span className="max-[1000px]:hidden">{nome}</span>
-      <span className="min-[1000px]:hidden max-[760px]:text-xs max-[760px]:leading-none">
-        {curto}
+      {icone && <span className="flex h-8 items-center">{icone}</span>}
+      <span className="max-[760px]:text-[11px] max-[760px]:leading-none max-[760px]:font-medium">
+        {nome}
       </span>
       {novos > 0 && (
         // No celular, no canto do ícone; no topo, depois do nome.

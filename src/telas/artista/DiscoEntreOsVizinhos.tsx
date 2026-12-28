@@ -74,7 +74,7 @@ export function DiscoEntreOsVizinhos({
           ref={titulo}
           id="jornada-titulo"
           tabIndex={-1}
-          className="tipo-display break-words outline-none max-[760px]:text-[2.75rem] max-[340px]:text-[2.1rem]"
+          className="tipo-display break-words outline-none max-[340px]:text-[2.1rem]"
         >
           {disco.titulo}
         </h2>
@@ -84,7 +84,11 @@ export function DiscoEntreOsVizinhos({
         <div className="col-span-full">
           <Escutar disco={disco} seguinte={jornada.seguinte} />
         </div>
-        <button type="button" onClick={aoRegistrar} className={ACAO}>
+        <button
+          type="button"
+          onClick={aoRegistrar}
+          className={`${ACAO} border-destaque! text-destaque`}
+        >
           <IconeRegistrar className="size-[22px]" />
           <span>
             Registrar <span className="max-[380px]:sr-only">escuta</span>

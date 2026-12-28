@@ -21,7 +21,7 @@ import {
   textoDaOrdem,
 } from '../../dominio/jornadasProprias'
 import { useTituloDaPagina } from '../../tituloDaPagina'
-import { useJornadasAcima } from '../acima'
+import { JORNADAS_ACIMA } from '../acima'
 import './caminho.css'
 import { JornadaNaoEncontrada } from './JornadaNaoEncontrada'
 
@@ -60,7 +60,7 @@ function Conteudo({
   const registro = useRegistro()
   const avisar = useAvisar()
   const navegar = useNavigate()
-  const acima = useJornadasAcima()
+  const acima = JORNADAS_ACIMA
   const [porData, setPorData] = useState(false)
   const propria = jornada.ordem === 'propria'
   const { proximo } = progresso

@@ -3,6 +3,7 @@
 // chave VAPID no build, ela vem pelo push do servidor (Fase 9).
 
 import { useState } from 'react'
+import { AO_ABRIR_O_APK, BaixarOApk } from '../componentes/BaixarOApk'
 import { BOTAO_SECUNDARIO } from '../componentes/estilos'
 import { IconeBaixar } from '../componentes/icones'
 import { PassosDoIphone } from '../componentes/PassosDoIphone'
@@ -86,6 +87,11 @@ export function AppEAvisos() {
         </button>
       ) : jeito === 'iphone' ? (
         <PassosDoIphone className="mt-3" />
+      ) : jeito === 'apk' ? (
+        <div className="mt-4">
+          <BaixarOApk />
+          <p className="mt-2 text-tinta-suave">{AO_ABRIR_O_APK}</p>
+        </div>
       ) : (
         <p className="mt-2 text-tinta-suave">
           Para instalar, use o menu do navegador: no Chrome, "Instalar app"; no

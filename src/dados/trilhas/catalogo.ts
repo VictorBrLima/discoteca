@@ -66,7 +66,7 @@ export const GRUPOS_DAS_TRILHAS: readonly {
 ]
 
 /**
- * Todas, com os grupos intercalados: o Início e o Explorar mostram só as
+ * Todas, com os grupos intercalados: o Início mostra só as
  * primeiras, e assim aparecem o Brasil e o mundo.
  */
 export const TRILHAS: readonly Trilha[] = GRUPOS_DAS_TRILHAS.flatMap((g) =>

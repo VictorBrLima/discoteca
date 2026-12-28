@@ -1,21 +1,13 @@
-import { useCelular } from '../componentes/useCelular'
-
 export interface TelaDeCima {
   para: string
   nome: string
 }
 
-const EXPLORAR: TelaDeCima = { para: '/explorar', nome: 'Explorar' }
-const BUSCAR: TelaDeCima = { para: '/explorar', nome: 'Buscar' }
-const DA_BIBLIOTECA: TelaDeCima = {
+/** De onde se chega às portas do catálogo: Novidades, Trilhas, gêneros… */
+export const BUSCAR_ACIMA: TelaDeCima = { para: '/explorar', nome: 'Buscar' }
+
+/** Onde ficam as jornadas criadas pela pessoa. */
+export const JORNADAS_ACIMA: TelaDeCima = {
   para: '/biblioteca/trilhas',
   nome: 'Biblioteca',
 }
-
-/** O Explorar, que no celular faz parte da página Buscar (decisão 0093). */
-export const useExplorarAcima = (): TelaDeCima =>
-  useCelular() ? BUSCAR : EXPLORAR
-
-/** Onde ficam as jornadas criadas pela pessoa. */
-export const useJornadasAcima = (): TelaDeCima =>
-  useCelular() ? DA_BIBLIOTECA : EXPLORAR

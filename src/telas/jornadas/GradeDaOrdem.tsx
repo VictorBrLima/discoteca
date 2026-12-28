@@ -345,7 +345,7 @@ function NumeroDoLugar({
           terminar()
         } else if (e.key === 'Escape') setTexto(undefined)
       }}
-      className="absolute bottom-2 left-2 size-[52px] rounded-sm bg-mostarda text-center font-cartaz text-[32px] leading-none font-extrabold text-vinil tabular-nums focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-tinta"
+      className="absolute bottom-2 left-2 size-[52px] rounded-sm bg-mostarda text-center font-cartaz text-[28px] leading-none font-extrabold text-vinil tabular-nums focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-tinta"
     />
   )
 }

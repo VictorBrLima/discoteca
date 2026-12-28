@@ -30,6 +30,22 @@ function Icone({
 export const CAMINHO_DA_ESTRELA =
   'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z'
 
+/** A estrela cheia ao lado do número de uma nota. */
+export function IconeEstrela({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      className={`fill-estrela stroke-estrela-contorno ${className}`}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    >
+      <path d={CAMINHO_DA_ESTRELA} />
+    </svg>
+  )
+}
+
 export function IconeCoracao({
   marcado,
   className,

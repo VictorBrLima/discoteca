@@ -3,21 +3,21 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
 import { EsqueletoDeLinhas } from '../componentes/Esqueleto'
-import { FotoDoArtista } from '../componentes/FotoDoArtista'
-import { useFotosDosArtistas } from '../componentes/useFotosDosArtistas'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
 import type { Escuta } from '../dados/banco'
 import { useSeguidos } from '../dados/consultasDosSeguidos'
 import { formatarData } from '../dominio/datas'
 import { haQuantosAnos } from '../dominio/explorar'
 import { inicioDosLancamentos, ouvidosNesteDia } from '../dominio/inicio'
-import { artistasDasNovidades } from '../dominio/novidades'
+import { artistasDasNovidades, umPorArtista } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
 import { ComunidadeNoInicio } from './comunidade/ComunidadeNoInicio'
 import { LinkDasNovidades } from './novidades/LinkDasNovidades'
 
 /** Quantos lançamentos a coluna mostra. */
 const LANCAMENTOS = 5
+/** Quantos discos do Em alta a coluna mostra. */
+const EM_ALTA = 5
 /** Quantas escutas de outros anos ela lembra. */
 const NESTE_DIA = 3
 /** A distância do topo fixo, em px, quando a coluna cabe na tela. */
@@ -26,7 +26,7 @@ const DO_TOPO = 96
 const DO_FIM = 24
 
 /**
- * A coluna da direita do Início (F1-16, decisão 0032): a Comunidade (Fase 9), Em alta na semana e os lançamentos dos seus artistas. Rola com a
+ * A coluna da direita do Início (F1-16, decisão 0032): a Comunidade (Fase 9), Em alta no Brasil e os lançamentos dos seus artistas. Rola com a
  * página até o fim dela aparecer e então para, até o fim do Início.
  */
 export function ColunaDoInicio({
@@ -144,71 +144,47 @@ function NesteDia({ escutas }: { escutas: readonly Escuta[] }) {
   )
 }
 
+/** Os do Brasil, como a página Novidades abre (decisão 0098). */
 function EmAlta() {
-  const { listenbrainz } = useFontesDaBusca()
+  const { indice } = useFontesDaBusca()
   const consulta = useQuery({
-    queryKey: ['em-alta'],
-    queryFn: ({ signal }) => listenbrainz.emAltaNaSemana({ signal }),
+    queryKey: ['em-alta-por-pais'],
+    queryFn: ({ signal }) => indice.emAltaPorPais({ signal }),
     staleTime: Infinity,
   })
-  const dado = consulta.data?.dado
-  const { fotos } = useFotosDosArtistas(dado?.artistas.map((a) => a.id) ?? [])
+  const albuns = umPorArtista(
+    consulta.data?.paises.find((p) => p.codigo === 'br')?.albuns ?? [],
+  ).slice(0, EM_ALTA)
   return (
-    <Bloco titulo="Em alta na semana" nota="Os mais ouvidos no mundo.">
-      {consulta.isError ? (
+    <Bloco
+      titulo="Em alta no Brasil"
+      nota="Os álbuns mais tocados da semana na Apple Music, um por artista ou grupo."
+    >
+      {consulta.isPending ? (
+        <Carregando />
+      ) : albuns.length === 0 ? (
         <p className="mt-3 text-sm text-tinta-suave">
           Não deu para ver o que está em alta agora.
         </p>
-      ) : !dado ? (
-        <Carregando />
-      ) : dado.albuns.length + dado.artistas.length === 0 ? (
-        <p className="mt-3 text-sm text-tinta-suave">
-          A lista da semana ainda não saiu.
-        </p>
       ) : (
-        <>
-          <h3 className="mt-4 text-sm font-semibold text-tinta-suave">
-            Álbuns
-          </h3>
-          <ol className="mt-1">
-            {dado.albuns.map((album, i) => (
-              <Linha
-                key={album.id}
-                posicao={i + 1}
-                para={`/album/${album.id}`}
-                titulo={album.titulo}
-                meta={album.artista}
-                imagem={
-                  <Capa
-                    titulo={album.titulo}
-                    releaseGroup={album.id}
-                    className="size-11 flex-none"
-                  />
-                }
-              />
-            ))}
-          </ol>
-          <h3 className="mt-5 text-sm font-semibold text-tinta-suave">
-            Artistas
-          </h3>
-          <ol className="mt-1">
-            {dado.artistas.map((artista, i) => (
-              <Linha
-                key={artista.id}
-                posicao={i + 1}
-                para={`/artista/${artista.id}`}
-                titulo={artista.nome}
-                imagem={
-                  <FotoDoArtista
-                    nome={artista.nome}
-                    foto={fotos?.get(artista.id)}
-                    className="size-11 flex-none text-sm"
-                  />
-                }
-              />
-            ))}
-          </ol>
-        </>
+        <ol className="mt-2">
+          {albuns.map((album) => (
+            <Linha
+              key={album.albumId}
+              posicao={album.posicao}
+              para={`/album/${album.albumId}`}
+              titulo={album.titulo}
+              meta={album.artista}
+              imagem={
+                <Capa
+                  titulo={album.titulo}
+                  releaseGroup={album.albumId}
+                  className="size-11 flex-none"
+                />
+              }
+            />
+          ))}
+        </ol>
       )}
     </Bloco>
   )

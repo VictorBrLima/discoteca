@@ -14,7 +14,7 @@ import { edicaoExibida, edicoesDoAlbum } from '../../dominio/edicoes'
 import { normalizar } from '../../dominio/texto'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { useConectado } from '../../pwa/conexao'
-import { useFontesDaBusca, type AlbumDoUsuario } from './fontes'
+import { repetirUmaVez, useFontesDaBusca, type AlbumDoUsuario } from './fontes'
 import {
   artistaEspecial,
   musicaParaMostrar,
@@ -114,6 +114,8 @@ export interface DiscosDaBusca {
   chegouEm: number
   buscando: boolean
   erro: ErroApi | null
+  /** Repete a consulta que falhou. */
+  tentarDeNovo: () => void
 }
 
 const NENHUM: readonly never[] = []
@@ -125,8 +127,9 @@ export function useDiscosDaBusca({
   nomeDoArtista,
   procurarNaFonte,
 }: Pedido): DiscosDaBusca {
-  const { catalogo, musicbrainz } = useFontesDaBusca()
+  const { catalogo, musicbrainz, esperaDaRepeticaoMs } = useFontesDaBusca()
   const conectado = useConectado()
+  const repeticao = repetirUmaVez(esperaDaRepeticaoMs)
   const consultas = useQueryClient()
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const ligada = aba !== 'albuns' && consulta !== null
@@ -151,6 +154,7 @@ export function useDiscosDaBusca({
   // que está guardado ao lado.
   const textoDoCatalogo = normalizar(texto)
   const guardados = useQuery({
+    ...repeticao,
     queryKey: ['busca-discos-guardados', textoDoCatalogo],
     queryFn: async ({ signal }) => {
       const achados = discosDoTexto(
@@ -183,6 +187,7 @@ export function useDiscosDaBusca({
   const conhecidos = locais.length > 0 ? locais : (guardados.data ?? NENHUM)
 
   const daFonte = useQuery({
+    ...repeticao,
     queryKey: ['busca-discos', texto],
     queryFn: async ({ signal }) =>
       discosDoTexto(
@@ -209,6 +214,7 @@ export function useDiscosDaBusca({
 
   const disco = aba === 'musicas' ? discos[0] : undefined
   const faixas = useQuery({
+    ...repeticao,
     queryKey: ['busca-faixas', disco?.mbid],
     queryFn: ({ signal }) =>
       faixasDoDisco(disco!, consultas, musicbrainz, signal),
@@ -232,5 +238,9 @@ export function useDiscosDaBusca({
           : origem.dataUpdatedAt,
     buscando: guardados.isFetching || daFonte.isFetching || faixas.isFetching,
     erro: ligada && erro instanceof ErroApi ? erro : null,
+    tentarDeNovo() {
+      for (const pedido of [guardados, daFonte, faixas])
+        if (pedido.isError) void pedido.refetch()
+    },
   }
 }

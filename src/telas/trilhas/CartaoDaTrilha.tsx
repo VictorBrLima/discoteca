@@ -68,7 +68,7 @@ export function TrilhaEmPe({ lida }: { lida: TrilhaLida }) {
       className="group block rounded-sm no-underline outline-offset-4"
     >
       <Mosaico trilha={trilha} className="w-full" />
-      <span className="mt-2.5 block text-[17px] leading-snug font-semibold break-words group-hover:underline">
+      <span className="mt-2.5 block tipo-titulo break-words group-hover:underline">
         {trilha.nome}
       </span>{' '}
       {guardada ? (

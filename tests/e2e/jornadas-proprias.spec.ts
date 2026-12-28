@@ -44,7 +44,8 @@ test('criar uma jornada, arrastar a ordem e ver no Início', async ({
 }) => {
   await trocarRede(page)
   await encherABiblioteca(page)
-  await page.getByRole('link', { name: 'Explorar' }).click()
+  await page.getByRole('link', { name: 'Biblioteca' }).click()
+  await page.getByRole('tab', { name: 'Trilhas' }).click()
   await page.getByRole('link', { name: 'Nova jornada' }).click()
   await page.getByLabel('Nome da jornada').fill('Para quem nunca ouviu')
   await page.getByRole('button', { name: 'Continuar' }).click()

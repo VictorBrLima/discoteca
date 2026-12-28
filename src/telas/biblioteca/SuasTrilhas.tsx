@@ -1,18 +1,21 @@
 // As trilhas que a pessoa começou (decisão 0093): na aba Trilhas da Biblioteca,
-// no celular, as duas mexidas por último; em "Ver todas", a lista inteira.
+// as mexidas por último, numa fileira só; em "Ver todas", a lista inteira.
 
 import { Link } from 'react-router'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { useCelular } from '../../componentes/useCelular'
 import { Vazio } from '../../componentes/Vazio'
 import { Voltar } from '../../componentes/Voltar'
 import { suasTrilhas, useTrilhasLidas } from '../../dados/consultasDasTrilhas'
 import { TRILHAS } from '../../dados/trilhas/catalogo'
 import { useTituloDaPagina } from '../../tituloDaPagina'
-import { useExplorarAcima } from '../acima'
+import { BUSCAR_ACIMA } from '../acima'
 import { SuasJornadas } from '../jornadas/SuasJornadas'
 import { TrilhaEmLinha, TrilhaEmPe } from '../trilhas/CartaoDaTrilha'
 
-const EM_DESTAQUE = 2
+/** Quantas cabem numa fileira. */
+const NO_CELULAR = 2
+const NO_COMPUTADOR = 4
 
 function useSuasTrilhas() {
   const lidas = useTrilhasLidas(TRILHAS)
@@ -21,6 +24,7 @@ function useSuasTrilhas() {
 
 export function AbaDasTrilhas() {
   const suas = useSuasTrilhas()
+  const emDestaque = useCelular() ? NO_CELULAR : NO_COMPUTADOR
   if (!suas) return null
   return (
     <>
@@ -39,7 +43,7 @@ export function AbaDasTrilhas() {
             <h2 id="suas-trilhas" className="tipo-headline">
               Suas trilhas
             </h2>
-            {suas.length > EM_DESTAQUE && (
+            {suas.length > emDestaque && (
               <Link
                 to="/biblioteca/trilhas/todas"
                 className={`${LINK} inline-flex min-h-11 items-center font-semibold`}
@@ -48,8 +52,8 @@ export function AbaDasTrilhas() {
               </Link>
             )}
           </div>
-          <ul className="grid grid-cols-2 gap-x-3.5 gap-y-5">
-            {suas.slice(0, EM_DESTAQUE).map((lida) => (
+          <ul className="grid grid-cols-4 gap-x-6 gap-y-5 max-[760px]:grid-cols-2 max-[760px]:gap-x-3.5">
+            {suas.slice(0, emDestaque).map((lida) => (
               <li key={lida.trilha.id} className="min-w-0">
                 <TrilhaEmPe lida={lida} />
               </li>
@@ -57,7 +61,7 @@ export function AbaDasTrilhas() {
           </ul>
           <Link
             to="/explorar"
-            className={`mt-6 w-full justify-center no-underline ${BOTAO_SECUNDARIO}`}
+            className={`mt-6 justify-center no-underline max-[760px]:w-full ${BOTAO_SECUNDARIO}`}
           >
             Achar mais trilhas em Buscar
           </Link>
@@ -72,7 +76,6 @@ export function AbaDasTrilhas() {
 export function SuasTrilhas() {
   useTituloDaPagina('Suas trilhas')
   const suas = useSuasTrilhas()
-  const { para } = useExplorarAcima()
   return (
     <div className="max-w-[48rem]">
       <Voltar acima={{ para: '/biblioteca', nome: 'Biblioteca' }} />
@@ -83,7 +86,7 @@ export function SuasTrilhas() {
         (suas.length === 0 ? (
           <p className="mt-5 text-tinta-suave">
             As trilhas que você começar ficam aqui.{' '}
-            <Link to={para} className={LINK}>
+            <Link to={BUSCAR_ACIMA.para} className={LINK}>
               Achar uma trilha
             </Link>
           </p>

@@ -6,6 +6,7 @@ import { useId, useRef, useState } from 'react'
 import { Capa } from '../../componentes/Capa'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { TentarDeNovo } from '../../componentes/busca/BotaoDaBusca'
 import { useBusca } from '../../componentes/busca/useBusca'
 import { BOTAO_SECUNDARIO, CAMPO } from '../../componentes/estilos'
 import { IconeMais, IconeVisto } from '../../componentes/icones'
@@ -129,7 +130,7 @@ export function PassoDosDiscos({
         : busca.buscandoRemotos
           ? 'Buscando…'
           : busca.erroRemoto
-            ? 'A Discoteca não conseguiu buscar agora. Tente de novo.'
+            ? 'A Discoteca não conseguiu buscar agora.'
             : 'Nenhum disco com esse nome.')
 
   return (
@@ -202,6 +203,12 @@ export function PassoDosDiscos({
       >
         {situacao}
       </p>
+      {buscando &&
+        linhas.length === 0 &&
+        !busca.buscandoRemotos &&
+        busca.erroRemoto && (
+          <TentarDeNovo aoTocar={busca.tentarDeNovo} className="mt-3" />
+        )}
       {linhas.length > 0 && (
         <ul
           ref={resultados}

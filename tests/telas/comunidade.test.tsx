@@ -135,17 +135,17 @@ describe('Comunidade (Fase 9)', () => {
       await screen.findByRole('tab', { name: 'Em destaque', selected: true }),
     ).toBeInTheDocument()
     await usuario.click(
-      screen.getByRole('button', { name: 'Voltar para Explorar' }),
+      screen.getByRole('button', { name: 'Voltar para Buscar' }),
     )
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Explorar' }),
+      await screen.findByRole('heading', { level: 1, name: 'Buscar' }),
     ).toBeInTheDocument()
   })
 
-  it('de um link direto, o Voltar leva ao Explorar', async () => {
+  it('de um link direto, o Voltar leva a Buscar', async () => {
     comConta('/comunidade')
     expect(
-      await screen.findByRole('link', { name: 'Voltar para Explorar' }),
+      await screen.findByRole('link', { name: 'Voltar para Buscar' }),
     ).toHaveAttribute('href', expect.stringContaining('/explorar'))
   })
 
@@ -165,9 +165,9 @@ describe('Comunidade (Fase 9)', () => {
       },
     ]
     const usuario = comConta('/comunidade')
-    // De qualquer tela, o número está na barra, em Explorar (decisão 0074).
+    // De qualquer tela, o número está na barra, em Buscar (decisão 0074).
     expect(
-      await screen.findByRole('link', { name: 'Explorar, 1 aviso novo' }),
+      await screen.findByRole('link', { name: 'Buscar, 1 aviso novo' }),
     ).toHaveAttribute('href', '/explorar')
     await usuario.click(await screen.findByRole('tab', { name: 'Avisos (1)' }))
     expect(
@@ -185,7 +185,7 @@ describe('Comunidade (Fase 9)', () => {
     await screen.findByRole('tab', { name: 'Avisos' })
     // A barra lê a marca por conta própria, e pode mudar logo depois da aba.
     expect(
-      await screen.findByRole('link', { name: 'Explorar' }),
+      await screen.findByRole('link', { name: 'Buscar' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Novo')).toBeInTheDocument()
   })
