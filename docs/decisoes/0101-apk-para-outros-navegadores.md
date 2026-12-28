@@ -14,6 +14,6 @@ A pessoa dona do projeto escolheu instalar pelo site e pediu um .apk para quem u
 ## Limites
 
 - **A barra de endereço aparece no alto do app** até `https://victorbrlima.github.io/.well-known/assetlinks.json` existir. Esse endereço é da raiz do domínio e pede um repositório `victorbrlima.github.io`, que este não alcança.
-- **Sem um navegador que aceite esse tipo de app no aparelho,** ele abre como uma aba do navegador padrão.
+- **Sem um navegador que aceite esse tipo de app no aparelho,** ele abre como uma aba do navegador padrão, onde o convite do .apk ainda pode aparecer.
 - **O login não passa do Firefox para o app:** quem abre o app entra de novo.
 - **O Google vai exigir o cadastro de quem publica .apk fora da loja** no mundo todo em 2027. A conta gratuita vale para até 50 aparelhos; a completa custa US$ 25 ([perguntas do Google](https://developer.android.com/developer-verification/guides/faq)).

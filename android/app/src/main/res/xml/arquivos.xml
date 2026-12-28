@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pasta em que a biblioteca grava a imagem de abertura. -->
+<paths>
+    <files-path name="abertura" path="twa_splash/" />
+</paths>

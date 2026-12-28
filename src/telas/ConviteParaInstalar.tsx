@@ -46,10 +46,7 @@ export function ConviteParaInstalar({ escutas }: { escutas: number }) {
   async function dispensar() {
     try {
       await dispensarConvite(banco)
-      // A faixa some: o foco vai ao título da tela.
-      document
-        .querySelector<HTMLElement>('main h1')
-        ?.focus({ preventScroll: true })
+      focarOTitulo()
       avisar({
         texto: 'Se mudar de ideia, dá para instalar em Configurações.',
       })
@@ -73,6 +70,10 @@ export function ConviteParaInstalar({ escutas }: { escutas: number }) {
   )
 }
 
+function focarOTitulo() {
+  document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+}
+
 /** O convite em si: o botão do Android, o .apk ou os passos do iPhone. */
 export function CartaoDeInstalar({
   jeito,
@@ -84,14 +85,17 @@ export function CartaoDeInstalar({
   /** Uma linha a mais, embaixo dos botões. */
   nota?: ReactNode
   /** Recusar o pedido do navegador também é um "Agora não". */
-  aoRecusar?: () => Promise<void>
+  aoRecusar: () => Promise<void>
   /** Os outros botões; recebe se os passos do iPhone estão abertos. */
   children?: (passos: boolean) => ReactNode
 }) {
   const [passos, setPassos] = useState(false)
 
   async function instalar() {
-    if (!(await instalarApp().catch(() => true))) await aoRecusar?.()
+    // O cartão some nos dois casos: o foco vai ao título da tela.
+    const recusou = !(await instalarApp().catch(() => true))
+    focarOTitulo()
+    if (recusou) await aoRecusar()
   }
 
   return (

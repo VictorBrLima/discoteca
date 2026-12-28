@@ -31,6 +31,11 @@ export function BoasVindas() {
   const { primeira } = useSincronizacao()
   const [pagina, setPagina] = useState(0)
   const convite = useConviteCabe()
+  const dispensar = () =>
+    dispensarConvite(banco).then(
+      () => undefined,
+      () => undefined,
+    )
   // Quem chegou por um link (um disco, uma resenha) volta a ele no fim.
   const de = (useLocation().state as { de?: string } | null)?.de ?? '/'
   const titulo = useRef<HTMLHeadingElement>(null)
@@ -80,8 +85,7 @@ export function BoasVindas() {
           type="button"
           onClick={() => {
             // Seguiu sem instalar: o Início não convida de novo.
-            if (pagina === 1 && convite)
-              void dispensarConvite(banco).catch(() => undefined)
+            if (pagina === 1 && convite) void dispensar()
             setPagina(pagina + 1)
           }}
           className={`ml-auto ${BOTAO_PRIMARIO}`}
@@ -159,6 +163,7 @@ export function BoasVindas() {
             <div className="mt-8">
               <CartaoDeInstalar
                 jeito={convite}
+                aoRecusar={dispensar}
                 nota="Se preferir depois, é só ir em Configurações, na aba Preferências."
               />
             </div>

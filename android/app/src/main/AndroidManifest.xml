@@ -34,6 +34,9 @@
             <meta-data
                 android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR"
                 android:resource="@color/fundo" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY"
+                android:value="${applicationId}.abertura" />
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -50,5 +53,16 @@
                     android:scheme="https" />
             </intent-filter>
         </activity>
+
+        <!-- Entrega a imagem de abertura ao navegador. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.abertura"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/arquivos" />
+        </provider>
     </application>
 </manifest>
