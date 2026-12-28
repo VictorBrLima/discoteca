@@ -12,6 +12,8 @@ import { NomesDosGeneros } from '../../componentes/NomeDoGenero'
 import { nomeDoPais } from '../../componentes/metaDoArtista'
 import { consultaDoAlbum } from '../../componentes/useConhecido'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
+import { useOndeOuvir } from '../../componentes/useOndeOuvir'
+import { lembrarServico } from '../../servicoDeOuvir'
 import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
 import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
@@ -26,7 +28,6 @@ import {
 import { DialogoDoPerfil } from '../comunidade/DialogoDoPerfil'
 import { useAcoesDaComunidade, useMeuPerfil } from '../comunidade/useComunidade'
 import { SugerirCorrecao } from '../correcoes/SugerirCorrecao'
-import { ID_DE_ONDE_OUVIR } from './irParaOndeOuvir'
 
 interface Disco {
   id: string
@@ -179,16 +180,13 @@ function Ficha({ disco }: { disco: Disco }) {
  */
 function OndeOuvir({ disco }: { disco: Disco }) {
   const [parametros] = useSearchParams()
-  const { lido } = useEdicaoDoAlbum(disco, parametros.get('edicao'))
-  const lugares = lido?.outrosLugares ?? []
+  const lugares = useOndeOuvir(disco, parametros.get('edicao')).lugares.filter(
+    (l) => l.servico !== 'Spotify',
+  )
   if (lugares.length === 0) return null
   return (
-    <section aria-labelledby={ID_DE_ONDE_OUVIR} className="min-w-0">
-      <h3
-        id={ID_DE_ONDE_OUVIR}
-        tabIndex={-1}
-        className="mb-2 scroll-mt-28 tipo-titulo outline-none"
-      >
+    <section aria-labelledby="onde-ouvir" className="min-w-0">
+      <h3 id="onde-ouvir" className="mb-2 tipo-titulo">
         Outros lugares para ouvir
       </h3>
       <ul>
@@ -202,6 +200,7 @@ function OndeOuvir({ disco }: { disco: Disco }) {
                 href={url}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => lembrarServico(servico)}
                 aria-label={`Ouvir ${disco.titulo} no ${servico}${aviso ? `, ${aviso}` : ''}`}
                 className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 py-2 transition-colors hover:text-destaque"
               >

@@ -8,7 +8,7 @@ import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
-import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import { Escutar } from '../../componentes/Escutar'
 import {
   RegistrarEscuta,
   type EscutaAberta,
@@ -388,7 +388,7 @@ function DiscoDaVez({
         </p>
       </div>
       <div className="flex flex-wrap items-start gap-3 max-[760px]:col-span-full">
-        <OuvirNoSpotify disco={disco} seguinte={jornada.seguinte} />
+        <Escutar disco={disco} seguinte={jornada.seguinte} />
         <button
           type="button"
           onClick={() =>

@@ -75,6 +75,8 @@ function responderEdicoes(porDisco: Record<string, object>) {
 }
 
 beforeEach(() => {
+  // Quem já usa o Spotify: o botão vai direto a ele (decisão 0086).
+  localStorage.setItem('discoteca-ouvir', 'Spotify')
   cache = new Cache('teste-jornada-tela')
   banco = new BancoDoUsuario(
     `teste-jornada-tela-usuario-${crypto.randomUUID()}`,
@@ -101,6 +103,7 @@ beforeEach(() => {
   )
 })
 afterEach(async () => {
+  localStorage.removeItem('discoteca-ouvir')
   await cache.apagarTudo()
   await banco.delete()
 })
@@ -712,9 +715,9 @@ describe('linha do tempo na aba Jornada', () => {
   })
 })
 
-describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
+describe('Escutar no disco da vez (histórias 34 e 36)', () => {
   const linkNaColuna = async () =>
-    within(await coluna()).findByRole('link', { name: /^Ouvir no Spotify/ })
+    within(await coluna()).findByRole('link', { name: /^Escutar no Spotify/ })
 
   it('na aba Jornada, o botão fica só no disco da vez, não no cabeçalho', async () => {
     await comecar()
@@ -722,7 +725,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     const usuario = abrir('/jornada')
     expect(
       await within(await painel('Jornada')).findByRole('link', {
-        name: 'Ouvir no Spotify: OK Computer',
+        name: 'Escutar no Spotify: OK Computer',
       }),
     ).toBeInTheDocument()
     expect(
@@ -757,7 +760,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     await titulo('The Bends')
     // Sem passar por "Buscando o link".
     expect(
-      screen.getByRole('link', { name: 'Ouvir no Spotify: The Bends' }),
+      screen.getByRole('link', { name: 'Escutar no Spotify: The Bends' }),
     ).toBeInTheDocument()
   })
 
@@ -795,7 +798,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     await ouvir(PABLO_HONEY, THE_BENDS)
     await registro.preferirEdicao(retrato, OKNOTOK)
     const usuario = abrir()
-    const link = { name: 'Ouvir no Spotify: OK Computer' }
+    const link = { name: 'Escutar no Spotify: OK Computer' }
     const noCabecalho = async () =>
       within(await coluna()).findByRole('link', link)
     const daEspecial = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
@@ -820,7 +823,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     abrir()
     expect(
       await within(await coluna()).findByText(
-        'A Discoteca não tem o link deste disco no Spotify.',
+        'A Discoteca não tem um link para escutar este disco.',
       ),
     ).toBeInTheDocument()
     expect(
@@ -837,7 +840,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     await comecar()
     const usuario = abrir()
     const tentar = await within(await coluna()).findByRole('button', {
-      name: 'Buscar de novo o link do Spotify',
+      name: /^Buscar de novo onde escutar/,
     })
     responderEdicoes({ [PABLO_HONEY]: edicoesOkComputer })
     await usuario.click(tentar)

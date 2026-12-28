@@ -325,6 +325,15 @@ export function IconeReticencias({ className }: { className?: string }) {
   )
 }
 
+/** Um link que abre outro app ou site. */
+export function IconeForaDoApp({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9" />
+    </Icone>
+  )
+}
+
 export function IconeCamera({ className }: { className?: string }) {
   return (
     <Icone className={className}>

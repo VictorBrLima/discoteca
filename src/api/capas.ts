@@ -12,9 +12,12 @@ const POR_PEDIDO = 200
 /** O que o servidor não sabia, ele pode saber daqui a pouco. */
 const PERGUNTAR_DE_NOVO_MS = 5 * 60_000
 
+/** Os tamanhos que o Cover Art Archive prepara de cada capa. */
+export type LadoDaCapa = 250 | 500 | 1200
+
 const chaveDaCapa = (album: string) => `capa:${album}`
 
-export function enderecoDireto(caminho: string, lado: 250 | 500): string {
+export function enderecoDireto(caminho: string, lado: LadoDaCapa): string {
   return `https://archive.org/download/${caminho}_thumb${lado}.jpg`
 }
 

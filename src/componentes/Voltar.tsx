@@ -30,16 +30,19 @@ function Seta() {
 export function Voltar({
   acima = { para: '/', nome: 'Início' },
   soSetaNoCelular = false,
+  sobreACapa = false,
 }: {
   /** null enquanto a tela de cima não se sabe: o botão só guarda o lugar. */
   acima?: { para: string; nome: string } | null
   /** Na faixa curta do celular, só a seta; o nome acessível não muda. */
   soSetaNoCelular?: boolean
+  /** No celular, por cima da capa do disco: com fundo, para se ler. */
+  sobreACapa?: boolean
 }) {
   const { anterior } = useCaminho()
   const navegar = useNavigate()
 
-  const classes = `${CLASSES} ${soSetaNoCelular ? 'max-[760px]:size-10 max-[760px]:justify-center max-[760px]:px-0 max-[760px]:after:-inset-x-[2px]' : ''}`
+  const classes = `${CLASSES} ${soSetaNoCelular ? 'max-[760px]:size-10 max-[760px]:justify-center max-[760px]:px-0 max-[760px]:after:-inset-x-[2px]' : ''} ${sobreACapa ? 'max-[760px]:border-contorno max-[760px]:bg-superficie' : ''}`
   const nome = `truncate ${soSetaNoCelular ? 'max-[760px]:hidden' : ''}`
 
   if (!anterior) {

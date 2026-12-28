@@ -18,6 +18,11 @@ interface Props {
   rotulo?: string
   /** A imagem de 500px, para a capa que passa de 125px na tela. */
   grande?: boolean
+  /**
+   * No celular, de ponta a ponta (decisão 0086): cortada em cima e embaixo, e
+   * com a imagem de 1200px por cima, que uma tela densa precisa.
+   */
+  larga?: boolean
   /** Tamanho; a capa é sempre quadrada. */
   className?: string
 }
@@ -73,10 +78,13 @@ function CapaComEndereco({
   titulo,
   rotulo,
   grande = false,
+  larga = false,
   className = '',
   enderecos,
   aoFalhar,
 }: Props & ReturnType<typeof useCapa>) {
+  /** O endereço de 1200px que falhou: fica a de 500px. */
+  const [semNitida, setSemNitida] = useState<string>()
   if (enderecos === null)
     return (
       <Iniciais
@@ -95,7 +103,7 @@ function CapaComEndereco({
         className={`esqueleto block aspect-square flex-none rounded-[2px] ${className}`}
       />
     )
-  return (
+  const imagem = (
     <Imagem
       src={enderecos(grande ? 500 : 250)}
       alt={rotulo ?? ''}
@@ -116,5 +124,22 @@ function CapaComEndereco({
       }
       className={`aspect-square flex-none rounded-[2px] bg-superficie-elevada object-cover ${className}`}
     />
+  )
+  if (!larga) return imagem
+  return (
+    <span className="relative block">
+      {imagem}
+      {/* Só desce no celular: escondida, uma imagem lazy não é pedida. */}
+      {semNitida !== enderecos(1200) && (
+        <img
+          src={enderecos(1200)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setSemNitida(enderecos(1200))}
+          className="absolute inset-0 hidden size-full object-cover max-[760px]:block"
+        />
+      )}
+    </span>
   )
 }

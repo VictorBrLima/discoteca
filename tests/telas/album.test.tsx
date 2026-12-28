@@ -5,6 +5,7 @@ import { delay } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
+import { criarApple } from '../../src/api/apple'
 import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { Fila } from '../../src/api/fila'
@@ -49,6 +50,8 @@ let banco: BancoDoUsuario
 let registro: Registro
 
 beforeEach(() => {
+  // Quem já usa o Spotify: o botão vai direto a ele (decisão 0086).
+  localStorage.setItem('discoteca-ouvir', 'Spotify')
   cache = new Cache('teste-artista-e-album')
   banco = new BancoDoUsuario(`teste-album-usuario-${crypto.randomUUID()}`)
   registro = criarRegistro(banco, { persistir: undefined })
@@ -90,6 +93,7 @@ beforeEach(() => {
   )
 })
 afterEach(async () => {
+  localStorage.removeItem('discoteca-ouvir')
   await cache.apagarTudo()
   await banco.delete()
 })
@@ -114,6 +118,7 @@ function abrirApp(hash: string, conta?: ServicoDeConta) {
           base: '/',
         }),
         musicbrainz: criarMusicBrainz(cliente),
+        apple: criarApple(cliente, cache),
         wikidata: criarWikidata(cliente),
         wikipedia: criarWikipedia(cliente),
         listenbrainz: criarListenBrainz(cliente),
@@ -230,11 +235,12 @@ const seletor = async () => {
 }
 const escolhida = async () => (await seletor()).selectedOptions[0].textContent
 const botao = () =>
-  screen.findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
+  screen.findByRole('link', { name: 'Escutar no Spotify: OK Computer' })
 const esperarLink = (url: string) =>
   waitFor(async () => expect(await botao()).toHaveAttribute('href', url))
-// O botão lê o banco à parte e pode chegar depois do Ouvir no Spotify.
-const corrigir = () => screen.findByRole('button', { name: 'Corrigir o link' })
+// O botão lê o banco à parte e pode chegar depois do Escutar.
+const corrigir = () =>
+  screen.findByRole('button', { name: 'Corrigir o link do Spotify' })
 const preferida = async () =>
   (await banco.biblioteca.get(OK_COMPUTER))?.edicaoPreferida
 
@@ -325,7 +331,7 @@ describe('cabeçalho do álbum (história 33)', () => {
   })
 })
 
-describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
+describe('edição e Escutar no Spotify (histórias 34 a 36)', () => {
   it('abre na original, com o link do mesmo disco em digital e sem aviso', async () => {
     abrirApp(`/album/${OK_COMPUTER}`)
 
@@ -352,7 +358,7 @@ describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
     const semLink = `${miniDisc} · sem link`
     await usuario.selectOptions(campo, semLink)
     await usuario.click(
-      await screen.findByRole('button', { name: 'Colar o link' }),
+      await screen.findByRole('button', { name: 'Colar o link do Spotify' }),
     )
     await usuario.type(
       await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' }),
@@ -424,7 +430,7 @@ describe('edição e Ouvir no Spotify (histórias 34 a 36)', () => {
     )
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
     const deNovo = await screen.findByRole('button', {
-      name: 'Buscar de novo o link do Spotify',
+      name: /^Buscar de novo onde escutar/,
     })
     expect(
       screen.getByRole('heading', { level: 1, name: 'OK Computer' }),
@@ -501,10 +507,10 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
       'Original (MiniDisc, 1997) · sem link',
     )
     expect(
-      await screen.findByText('Esta edição não tem link no Spotify.'),
+      await screen.findByText('Esta edição não tem link para escutar.'),
     ).toBeInTheDocument()
     await usuario.click(
-      await screen.findByRole('button', { name: 'Colar o link' }),
+      await screen.findByRole('button', { name: 'Colar o link do Spotify' }),
     )
     await usuario.type(await campo(), `${COLADO}{Enter}`)
     await esperarLink(COLADO)
@@ -1912,7 +1918,7 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
       expect(within(faixas).getAllByRole('listitem')).toHaveLength(23),
     )
     expect(
-      screen.getByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+      screen.getByRole('link', { name: 'Escutar no Spotify: OK Computer' }),
     ).toBeInTheDocument()
     await usuario.click(
       within(faixas).getByRole('button', { name: 'Favoritar Lucky' }),
@@ -2550,7 +2556,7 @@ describe('Correções no Álbum (decisão 0063)', () => {
     abrirApp(`/album/${OK_COMPUTER}`, servico)
     expect(
       await screen.findByRole('link', {
-        name: 'Ouvir no Spotify: OK Computer',
+        name: 'Escutar no Spotify: OK Computer',
       }),
     ).toBeInTheDocument()
     expect(
@@ -2608,7 +2614,7 @@ describe('Correções no Álbum (decisão 0063)', () => {
     expect(screen.queryByText('9/10')).toBeNull()
     await waitFor(() =>
       expect(
-        screen.getByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+        screen.getByRole('link', { name: 'Escutar no Spotify: OK Computer' }),
       ).toHaveAttribute('href', NOVO),
     )
 
@@ -2618,6 +2624,154 @@ describe('Correções no Álbum (decisão 0063)', () => {
         name: 'Crie a conta para sugerir correções',
       }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Escutar em qualquer streaming (decisão 0086)', () => {
+  const escutar = () =>
+    screen.findByRole('button', { name: 'Escutar OK Computer' })
+  const lista = () => screen.findByRole('dialog', { name: /^Escutar OK/ })
+  beforeEach(() => localStorage.removeItem('discoteca-ouvir'))
+
+  it('a lista traz o Spotify, os três principais e os outros atrás de "Mais"', async () => {
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
+    await usuario.click(await escutar())
+    const nomes = within(await lista())
+      .getAllByRole('link', { hidden: true })
+      .map((l) => l.getAttribute('aria-label')?.replace(/,.*/, ''))
+    expect(nomes.slice(0, 4)).toEqual([
+      'Escutar no Spotify',
+      'Escutar no Apple Music',
+      'Escutar no Deezer',
+      'Escutar no YouTube Music',
+    ])
+    expect(within(await lista()).getByText(/^Mais \d+:/)).toHaveTextContent(
+      'Tidal',
+    )
+  })
+
+  it('o botão passa a ser o do serviço usado, e a seta abre os outros', async () => {
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
+    await usuario.click(await escutar())
+    await usuario.click(
+      within(await lista()).getByRole('link', { name: 'Escutar no Deezer' }),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(
+      screen.getByRole('link', { name: 'Escutar no Deezer: OK Computer' }),
+    ).toHaveTextContent('Escutar no Deezer')
+    expect(localStorage.getItem('discoteca-ouvir')).toBe('Deezer')
+
+    await usuario.click(
+      screen.getByRole('button', {
+        name: 'Escutar OK Computer em outro lugar',
+      }),
+    )
+    expect(within(await lista()).getByText('No botão')).toBeInTheDocument()
+  })
+
+  it('sem o serviço lembrado neste disco, o botão volta a abrir a lista', async () => {
+    localStorage.setItem('discoteca-ouvir', 'SoundCloud')
+    abrirApp(`/album/${OK_COMPUTER}`)
+    expect(await escutar()).toBeInTheDocument()
+  })
+
+  it('com um lugar só, espera a loja da Apple antes de mostrar o botão', async () => {
+    let responder = () => {}
+    const espera = new Promise<void>((pronto) => (responder = pronto))
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        HttpResponse.json({
+          'release-count': 1,
+          releases: [
+            {
+              id: 'aaaaaaaa-0000-4000-8000-000000000001',
+              title: 'OK Computer',
+              status: 'Official',
+              date: '1997-05-21',
+              barcode: '724385522925',
+              media: [{ format: 'Digital Media', 'track-count': 12 }],
+              relations: [
+                {
+                  type: 'free streaming',
+                  ended: false,
+                  url: {
+                    resource:
+                      'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
+                  },
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+      http.get('https://itunes.apple.com/lookup', async () => {
+        await espera
+        return HttpResponse.json({
+          results: [
+            {
+              wrapperType: 'collection',
+              collectionId: 1097861387,
+              collectionName: 'OK Computer',
+              artistId: 657515,
+              artistName: 'Radiohead',
+            },
+          ],
+        })
+      }),
+    )
+    abrirApp(`/album/${OK_COMPUTER}`)
+    // O link do Spotify já chegou: o cabeçalho oferece corrigi-lo.
+    await screen.findByRole('button', { name: /Corrigir o link do Spotify/ })
+    expect(screen.getByText('Buscando onde escutar…')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Escutar no/ })).toBeNull()
+    responder()
+    expect(await escutar()).toBeInTheDocument()
+  })
+
+  it('sem link em lugar nenhum, acha na Apple pelo código de barras', async () => {
+    const pedidos: Array<string | null> = []
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        HttpResponse.json({
+          'release-count': 1,
+          releases: [
+            {
+              id: 'aaaaaaaa-0000-4000-8000-000000000001',
+              title: 'OK Computer',
+              status: 'Official',
+              date: '1997-05-21',
+              // Outro código: o do teste anterior pode chegar ao cache tarde.
+              barcode: '724385522932',
+              media: [{ format: 'CD', 'track-count': 12 }],
+            },
+          ],
+        }),
+      ),
+      http.get('https://itunes.apple.com/lookup', ({ request }) => {
+        pedidos.push(new URL(request.url).searchParams.get('upc'))
+        return HttpResponse.json({
+          results: [
+            {
+              wrapperType: 'collection',
+              collectionId: 1097861387,
+              collectionName: 'OK Computer',
+              artistId: 657515,
+              artistName: 'Radiohead',
+            },
+          ],
+        })
+      }),
+    )
+    abrirApp(`/album/${OK_COMPUTER}`)
+    // Um lugar só: o botão vai direto, sem lista.
+    expect(
+      await screen.findByRole('link', {
+        name: 'Escutar no Apple Music: OK Computer',
+      }),
+    ).toHaveAttribute('href', 'https://geo.music.apple.com/album/1097861387')
+    expect(screen.queryByRole('button', { name: /^Escutar/ })).toBeNull()
+    expect(pedidos).toEqual(['724385522932'])
   })
 })
 
@@ -2706,17 +2860,10 @@ describe('Ficha e onde ouvir no Álbum (decisão 0064)', () => {
     ).toBeInTheDocument()
   })
 
-  it('do cabeçalho aos outros streamings, com o link direto e sem o Spotify', async () => {
-    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    const titulo = await screen.findByRole('heading', {
-      name: 'Outros lugares para ouvir',
-    })
-    await usuario.click(
-      screen.getByRole('button', { name: 'Outros lugares para ouvir' }),
-    )
-    expect(titulo).toHaveFocus()
+  it('a lista dos outros streamings tem o link direto e não traz o Spotify', async () => {
+    abrirApp(`/album/${OK_COMPUTER}`)
     const lista = within(
-      screen.getByRole('region', { name: 'Outros lugares para ouvir' }),
+      await screen.findByRole('region', { name: 'Outros lugares para ouvir' }),
     )
     expect(
       lista.getByRole('link', { name: 'Ouvir OK Computer no Deezer' }),

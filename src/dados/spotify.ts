@@ -101,9 +101,9 @@ async function lerAssinaturas(
 
 /**
  * A faixa do Spotify de cada gravação (null se não foi achada). Pela ordem:
- * a Curtida de onde a favorita veio (0042), em qualquer aparelho; o disco do botão "Ouvir no Spotify" da edição guardada (a posição, na
- * mesma edição; o título, noutra) e, sem disco ou sem a faixa nele, o ISRC
- * do MusicBrainz. Guarda o resultado. Uma faixa que o MusicBrainz não
+ * a Curtida de onde a favorita veio (0042), em qualquer aparelho; o disco do Spotify
+ * da edição guardada (a posição, na mesma edição; o título, noutra) e, sem
+ * disco ou sem a faixa nele, o ISRC do MusicBrainz. Guarda o resultado. Uma faixa que o MusicBrainz não
  * deixou procurar fica fora do mapa (nem achada, nem não achada) e é
  * procurada na próxima rodada.
  */

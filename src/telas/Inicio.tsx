@@ -48,7 +48,7 @@ const PASSOS = [
   },
   {
     titulo: 'Ouça o próximo disco',
-    texto: 'Um toque abre a edição certa no Spotify.',
+    texto: 'Um toque abre a edição certa no streaming que você usa.',
   },
   {
     titulo: 'Registre sua escuta',
