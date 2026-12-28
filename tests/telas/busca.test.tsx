@@ -1205,6 +1205,8 @@ describe('a página de resultados (0103)', () => {
       name: 'Favoritar Karma Police',
     })
     await waitFor(() => expect(coracao).toHaveAttribute('aria-pressed', 'true'))
+    // Sem o ♥, a linha só continua se o índice já a trouxe também.
+    await screen.findByText('Resultados prontos.')
     await userEvent.click(coracao)
     await waitFor(async () => expect(await banco.favoritas.count()).toBe(0))
     await waitFor(() =>
