@@ -35,7 +35,8 @@ export const enderecoDoAchado = (achado: AchadoDaBusca): string =>
 export function linhaComTipo(achado: AchadoDaBusca): string {
   const meta = ehColecao(achado) ? achado.meta : metadadoDoResultado(achado)
   return juntar([
-    NOME_DO_TIPO[achado.aba],
+    // "Jornada de Bia" já diz o tipo.
+    meta.startsWith('Jornada de ') ? '' : NOME_DO_TIPO[achado.aba],
     // "Artista • Brasil • Artista solo" diria duas vezes a mesma coisa.
     ...meta.split(' • ').filter((parte) => parte && parte !== 'Artista solo'),
   ])

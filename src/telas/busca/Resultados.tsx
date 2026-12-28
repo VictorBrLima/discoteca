@@ -146,6 +146,12 @@ const DE_FORA: Record<Filtro, readonly Aba[]> = {
   pessoas: [],
 }
 
+const DA_COMUNIDADE = [
+  { tipo: 'listas', nome: 'as listas' },
+  { tipo: 'jornadas', nome: 'as jornadas' },
+  { tipo: 'pessoas', nome: 'as pessoas' },
+] as const
+
 function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
   const mistura = useMistura(texto, true, {
     // No filtro, o que tem o mesmo nome também conta.
@@ -184,9 +190,14 @@ function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
   )
   const trilhas = [...mistura.trilhas, ...mistura.jornadas]
   const { listas, pessoas } = mistura
-  const falhouAComunidade = mistura.comunidade.some((c) => c.isError)
+  const daComunidade = Object.values(mistura.comunidade)
+  // Num filtro, só a falha dele; em Tudo, a de cada um.
+  const queFalharam = DA_COMUNIDADE.filter(
+    ({ tipo }) =>
+      mistura.comunidade[tipo].isError && (!filtro || filtro === tipo),
+  )
   const chegando =
-    buscando || mistura.comunidade.some((c) => c.isLoading) || obra.carregando
+    buscando || daComunidade.some((c) => c.isLoading) || obra.carregando
 
   const avisos = (
     <>
@@ -205,15 +216,15 @@ function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
           className="mt-8"
         />
       )}
-      {falhouAComunidade &&
-        !mistura.semInternet &&
-        (!filtro || filtro === 'listas' || filtro === 'pessoas') && (
-          <NaoCarregou
-            oQue="as listas e as pessoas"
-            consultas={mistura.comunidade}
-            className="mt-8"
-          />
-        )}
+      {queFalharam.length > 0 && !mistura.semInternet && (
+        <NaoCarregou
+          oQue={new Intl.ListFormat('pt-BR').format(
+            queFalharam.map((c) => c.nome),
+          )}
+          consultas={daComunidade}
+          className="mt-8"
+        />
+      )}
     </>
   )
   const status = (
@@ -245,9 +256,9 @@ function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
       artistas: mistura.artistas.buscandoRemotos,
       discos: mistura.albuns.buscandoRemotos || obra.carregando,
       musicas: mistura.musicas.buscandoRemotos || obra.carregandoMusicas,
-      listas: mistura.comunidade[0].isLoading,
-      jornadas: false,
-      pessoas: mistura.comunidade[1].isLoading,
+      listas: mistura.comunidade.listas.isLoading,
+      jornadas: mistura.comunidade.jornadas.isLoading,
+      pessoas: mistura.comunidade.pessoas.isLoading,
     }[filtro]
     return (
       <div className="mt-7">
@@ -292,7 +303,7 @@ function Achados({ texto, filtro }: { texto: string; filtro?: Filtro }) {
     !chegando &&
     emOrdem.length === 0 &&
     !erro &&
-    !falhouAComunidade &&
+    queFalharam.length === 0 &&
     !mistura.semInternet
   )
     return (

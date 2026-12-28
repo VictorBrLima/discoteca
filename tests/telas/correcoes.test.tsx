@@ -285,6 +285,54 @@ describe('Correções (decisão 0063)', () => {
     expect(conversa.decisoes).toEqual([{ id: 'c-9', motivo: 'Propaganda.' }])
   })
 
+  it('a pessoa dona tira do ar uma jornada denunciada', async () => {
+    correcoes.papel = 'dono'
+    const conta = contaFalsa(ANA, comunidade, correcoes)
+    const disco = { ...RETRATO, artistaId: 'milton', ano: 1972 }
+    conta.jornadas.aDecidir = [
+      {
+        codigo: 'c1',
+        arroba: 'caio',
+        jornada: {
+          nome: 'Minas',
+          descricao: 'Compre já',
+          ordem: 'propria',
+          discos: [
+            { ...disco, albumId: 'd1', motivo: 'Motivo do disco' },
+            { ...disco, albumId: 'd2' },
+          ],
+        },
+        motivos: [{ motivo: 'spam' }],
+      },
+    ]
+    irPara('/correcoes/denuncias')
+    render(
+      <App
+        ambiente={ambienteDoModo('production')}
+        roteador={criarRoteador()}
+        banco={banco}
+        conta={conta.servico}
+      />,
+    )
+    const usuario = userEvent.setup()
+    expect(await screen.findByText('Compre já')).toBeInTheDocument()
+    expect(screen.getByText(/Motivo do disco/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('tab', { name: 'Denúncias (1)' }),
+    ).toBeInTheDocument()
+    await usuario.click(
+      screen.getByRole('button', { name: 'Tirar do ar a jornada Minas' }),
+    )
+    await usuario.type(await screen.findByLabelText('Motivo'), 'Propaganda.')
+    await usuario.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Tirar do ar',
+      }),
+    )
+    expect(await screen.findByText('Nenhuma denúncia')).toBeInTheDocument()
+    expect(conta.jornadas.decisoes).toEqual([['c1', 'Propaganda.']])
+  })
+
   it('a Comunidade avisa o que espera', async () => {
     correcoes.papel = 'adm'
     correcoes.todas = [daBia]

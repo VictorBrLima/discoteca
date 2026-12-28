@@ -23,6 +23,7 @@ import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
 import type { FontesDaBusca } from '../../src/componentes/busca/fontes'
 import type { ListaPublica } from '../../src/conta/comunidade'
+import type { JornadaPublica } from '../../src/conta/jornadas'
 import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
@@ -1187,6 +1188,36 @@ describe('a página de resultados (0103)', () => {
       '/jornadas/j1',
     )
     expect(rotaAtual()).toBe('/buscar?q=caio&tipo=jornadas')
+  })
+
+  it('sem conta, acha as jornadas para todos; a que já se começou não se repete', async () => {
+    const conta = contaFalsa(null)
+    const publica = (letra: string, nome: string): JornadaPublica => ({
+      codigo: letra.repeat(32),
+      autor: 'Bia',
+      jornada: { nome, ordem: 'propria', discos: listaDoCaio.discos! },
+    })
+    conta.jornadas.publicas = [
+      publica('a', 'Zyx para começar'),
+      publica('b', 'Zyx de novo'),
+    ]
+    await banco.jornadasProprias.put({
+      ...conta.jornadas.publicas[1].jornada,
+      id: 'j-copia',
+      de: { codigo: 'b'.repeat(32), autor: 'Bia' },
+      criadoEm: QUANDO,
+      alteradoEm: QUANDO,
+    })
+    servirMB('artist', { artists: [] })
+    servirMB('recording', { recordings: [] })
+    abrirApp({ rota: '/buscar?q=zyx&tipo=jornadas', conta: conta.servico })
+    expect(await achado(/^Zyx para começar.*Jornada de Bia/)).toHaveAttribute(
+      'href',
+      `/jornada?ver=zyx-para-comecar-${'a'.repeat(32)}`,
+    )
+    expect(screen.getAllByRole('link', { name: /^Zyx de novo/ })).toHaveLength(
+      1,
+    )
   })
 
   it('o ♥ da música tirado e dado sem sair da página', async () => {

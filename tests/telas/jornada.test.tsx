@@ -215,6 +215,42 @@ describe('começar a jornada (histórias 18 e 26)', () => {
     expect((await banco.jornadas.get(RADIOHEAD))?.modo).toBe('completo')
   })
 
+  it('a aba Jornada mostra as de outras pessoas com o artista, sem conta', async () => {
+    const conta = contaFalsa(null)
+    const disco = (n: number, artistaId = RADIOHEAD) => ({
+      albumId: `d${n}`,
+      titulo: `Disco ${n}`,
+      artista: 'X',
+      artistaId,
+      ano: 2000 + n,
+    })
+    const publica = (n: number, artistaId?: string) => ({
+      codigo: String(n).repeat(32),
+      autor: 'Bia',
+      jornada: {
+        nome: `Jornada ${n}`,
+        ordem: 'lancamento' as const,
+        discos: [disco(1, artistaId), disco(2, 'outro')],
+      },
+    })
+    conta.jornadas.publicas = [
+      ...[1, 2, 3, 4, 5].map((n) => publica(n)),
+      publica(6, 'outro'),
+    ]
+    const usuario = abrir('/jornada', conta.servico)
+    const secao = within(
+      await screen.findByRole('region', { name: 'Jornadas com Radiohead' }),
+    )
+    expect(secao.getAllByRole('link')).toHaveLength(4)
+    expect(
+      secao.getByRole('link', {
+        name: 'Jornada 1 2 discos · Jornada de Bia Ordem de lançamento',
+      }),
+    ).toHaveAttribute('href', `/jornada?ver=jornada-1-${'1'.repeat(32)}`)
+    await usuario.click(secao.getByRole('button', { name: 'Ver todas (5)' }))
+    expect(secao.getAllByRole('link')).toHaveLength(5)
+  })
+
   it('a aba Jornada, sem jornada, também oferece começar', async () => {
     abrir('/jornada')
     // O botão primeiro: o título de enquanto os discos carregam é outro elemento.

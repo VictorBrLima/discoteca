@@ -3,7 +3,9 @@ import { useAvisar } from '../../componentes/avisos'
 import { ErroDaCorrecao, type ServicoDeCorrecoes } from '../../conta/correcoes'
 import type { ServicoDaConversa } from '../../conta/conversa'
 import { useAcaoNasCorrecoes } from '../../conta/useCorrecoes'
+import type { ServicoDeJornadas } from '../../conta/jornadas'
 import { useAcaoNaConversa } from '../comunidade/useConversa'
+import { useAcaoNasJornadas } from '../jornadas/useJornadasPublicas'
 
 /** Um botão das Correções: faz, recarrega e avisa; nunca lança. */
 export const useFazer = () =>
@@ -12,6 +14,10 @@ export const useFazer = () =>
 /** O mesmo para um comentário denunciado. */
 export const useFazerNaConversa = () =>
   useFazerCom<ServicoDaConversa>(useAcaoNaConversa())
+
+/** E para uma jornada denunciada. */
+export const useFazerNasJornadas = () =>
+  useFazerCom<ServicoDeJornadas>(useAcaoNasJornadas())
 
 function useFazerCom<S>(
   agir: (acao: (s: S) => Promise<void>) => Promise<void>,

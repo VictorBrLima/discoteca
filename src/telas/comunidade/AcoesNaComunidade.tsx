@@ -168,12 +168,15 @@ const MOTIVOS: { valor: MotivoDaDenuncia; nome: string }[] = [
   { valor: 'outro', nome: 'Outro motivo' },
 ]
 
-function DialogoDeDenuncia({
+export function DialogoDeDenuncia({
   sobre,
+  depois = 'A denúncia vai ser lida; se quiser parar de ver essa pessoa, bloqueie em "Mais".',
   aoEnviar,
   aoFechar,
 }: {
   sobre: string
+  /** O que se lê depois do "Obrigado". */
+  depois?: string
   aoEnviar: (motivo: MotivoDaDenuncia, detalhe?: string) => Promise<void>
   aoFechar: () => void
 }) {
@@ -214,8 +217,7 @@ function DialogoDeDenuncia({
             Denúncia enviada
           </h2>
           <p role="status" className="mt-2 text-tinta-suave">
-            Obrigado. A denúncia vai ser lida; se quiser parar de ver essa
-            pessoa, bloqueie em "Mais".
+            Obrigado. {depois}
           </p>
           <button
             type="button"

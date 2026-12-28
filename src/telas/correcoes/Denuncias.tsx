@@ -1,5 +1,5 @@
-// Só para a pessoa dona: as publicações e os comentários denunciados, sem o
-// nome de quem denunciou. Manter encerra as denúncias; tirar do ar diz o motivo ao autor.
+// Só para a pessoa dona: as publicações, as jornadas e os comentários
+// denunciados, sem o nome de quem denunciou. Manter encerra as denúncias; tirar do ar diz o motivo ao autor.
 
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -11,10 +11,13 @@ import { Vazio } from '../../componentes/Vazio'
 import type { MotivoDaDenuncia, Publicacao } from '../../conta/comunidade'
 import type { ComentarioDenunciado } from '../../conta/conversa'
 import type { PublicacaoDenunciada } from '../../conta/correcoes'
+import type { JornadaDenunciada } from '../../conta/jornadas'
 import { useDenuncias } from '../../conta/useCorrecoes'
+import { discosNaOrdem } from '../../dominio/jornadasProprias'
 import { useComentariosDenunciados } from '../comunidade/useConversa'
+import { useJornadasDenunciadas } from '../jornadas/useJornadasPublicas'
 import { PedirMotivo } from './PedirMotivo'
-import { useFazer, useFazerNaConversa } from './useFazer'
+import { useFazer, useFazerNaConversa, useFazerNasJornadas } from './useFazer'
 
 const MOTIVOS: Record<MotivoDaDenuncia, string> = {
   spam: 'Propaganda ou spam',
@@ -29,22 +32,23 @@ export function Denuncias() {
   const consulta = useDenuncias()
   const { data: publicacoes, isError } = consulta
   const comentarios = useComentariosDenunciados()
-  if (isError || comentarios.isError)
-    return (
-      <NaoCarregou oQue="as denúncias" consultas={[consulta, comentarios]} />
-    )
-  if (!publicacoes || !comentarios.data)
+  const jornadas = useJornadasDenunciadas()
+  const consultas = [consulta, comentarios, jornadas]
+  if (isError || comentarios.isError || jornadas.isError)
+    return <NaoCarregou oQue="as denúncias" consultas={consultas} />
+  if (!publicacoes || !comentarios.data || !jornadas.data)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
-  if (publicacoes.length === 0 && comentarios.data.length === 0)
+  if (consultas.every((c) => c.data?.length === 0))
     return (
       <Vazio
         titulo="Nenhuma denúncia"
-        texto="Quando alguém denunciar uma publicação ou um comentário, aparece aqui."
+        texto="Quando alguém denunciar uma publicação, uma jornada ou um comentário, aparece aqui."
       />
     )
   return (
     <>
       {publicacoes.length > 0 && <Publicacoes denunciadas={publicacoes} />}
+      {jornadas.data.length > 0 && <Jornadas denunciadas={jornadas.data} />}
       <Comentarios denunciados={comentarios.data} />
     </>
   )
@@ -137,6 +141,88 @@ function Publicacoes({ denunciadas }: { denunciadas: PublicacaoDenunciada[] }) {
             fazer(
               (s) => s.decidirDenuncia(tirando.id, motivo),
               'A publicação saiu do ar.',
+            )
+          }
+          aoFechar={() => setTirando(undefined)}
+        />
+      )}
+    </>
+  )
+}
+
+function Jornadas({ denunciadas }: { denunciadas: JornadaDenunciada[] }) {
+  const { fazer, ocupado } = useFazerNasJornadas()
+  const [tirando, setTirando] = useState<JornadaDenunciada>()
+  return (
+    <>
+      <ul className="border-linha not-first:border-t">
+        {denunciadas.map((d) => {
+          const { nome, descricao, fraseDaOrdem } = d.jornada
+          return (
+            <li key={d.codigo} className="border-linha py-5 not-first:border-t">
+              <h2 className="tipo-titulo break-words">Jornada {nome}</h2>
+              <p className="text-sm text-tinta-suave">
+                De{' '}
+                <Link
+                  to={`/pessoa/${d.arroba}`}
+                  className="text-tinta hover:underline"
+                >
+                  @{d.arroba}
+                </Link>
+              </p>
+              {descricao && (
+                <TextoDaResenha texto={descricao} className="mt-2" />
+              )}
+              {fraseDaOrdem && (
+                <p className="mt-2 break-words">Ordem: {fraseDaOrdem}</p>
+              )}
+              <ol className="mt-2 list-decimal pl-6">
+                {discosNaOrdem(d.jornada).map((disco) => (
+                  <li key={disco.albumId} className="break-words">
+                    {disco.titulo}, de {disco.artista}
+                    {disco.motivo && `: ${disco.motivo}`}
+                  </li>
+                ))}
+              </ol>
+              <Motivos motivos={d.motivos} />
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={ocupado}
+                  aria-label={`Manter a jornada ${nome}`}
+                  onClick={() =>
+                    void fazer(
+                      (s) => s.decidir(d.codigo),
+                      'A jornada fica, e as denúncias foram encerradas.',
+                    )
+                  }
+                  className={`${BOTAO_SECUNDARIO} disabled:opacity-60`}
+                >
+                  Manter
+                </button>
+                <button
+                  type="button"
+                  disabled={ocupado}
+                  aria-label={`Tirar do ar a jornada ${nome}`}
+                  onClick={() => setTirando(d)}
+                  className={BOTAO_FANTASMA}
+                >
+                  Tirar do ar
+                </button>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {tirando && (
+        <PedirMotivo
+          titulo={`Tirar do ar a jornada ${tirando.jornada.nome}?`}
+          texto="O link deixa de abrir, e ela sai da busca e da página dos artistas. A jornada continua na conta da pessoa, que lê o motivo em Compartilhar. Quem já começou fica com a cópia."
+          confirmar="Tirar do ar"
+          aoConfirmar={(motivo) =>
+            fazer(
+              (s) => s.decidir(tirando.codigo, motivo),
+              'A jornada saiu do ar.',
             )
           }
           aoFechar={() => setTirando(undefined)}

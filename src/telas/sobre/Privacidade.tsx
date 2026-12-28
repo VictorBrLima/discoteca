@@ -27,7 +27,7 @@ export function Privacidade() {
             'A comparação de gosto com outra pessoa usa só as notas que ela já deixou você ver.',
             'Ao publicar, comentar ou sugerir uma correção pela primeira vez, você escolhe um @. A partir daí, quem tem conta pode achar o seu @, o nome e a foto na busca de pessoas.',
             'Os cinco discos do seu perfil só aparecem para os outros se você escolher mostrar.',
-            'Uma jornada que você criou só abre para os outros se você compartilhar, e você escolhe quem abre. Com “Quem tiver o link”, qualquer pessoa com ele vê, sem conta, o seu nome no perfil (ou o @), os discos e o que você escreveu nela. Em “Só você”, o link deixa de abrir; quem já começou a jornada fica com a cópia.',
+            'Uma jornada que você criou só abre para os outros se você compartilhar, e você escolhe quem abre. Com “Quem tiver o link”, qualquer pessoa com ele vê, sem conta, o seu nome no perfil (ou o @), os discos e o que você escreveu nela. Com “Público geral”, além disso, ela aparece na busca e na página dos artistas que estão nela, e quem tem conta chega ao seu perfil. Em “Só você”, o link deixa de abrir; quem já começou a jornada fica com a cópia.',
             'As suas sugestões de correção, com o link e o comentário, são lidas pelos adms de informações. As aceitas mostram o seu @ para quem tem conta. Numa foto aceita, o nome de quem fotografou aparece para todos.',
             'Os discos em alta somam as escutas de todas as contas, até as que ninguém publicou, sem dizer de quem são.',
             'Quem é responsável pela Discoteca tem acesso ao banco de dados, para manter o serviço e cuidar das denúncias.',

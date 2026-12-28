@@ -29,6 +29,6 @@ A pessoa dona do projeto pediu uma busca como a do Spotify: ao digitar, uma list
 
 ## Consequências
 
-- As jornadas criadas por outras pessoas ainda não aparecem: elas só existem para quem as criou, até existir o "Público geral" ([0089](0089-jornadas-proprias.md)). Hoje cada um acha as suas.
+- As jornadas criadas por outras pessoas ainda não aparecem: elas só existem para quem as criou, até existir o "Público geral" ([0089](0089-jornadas-proprias.md)). Hoje cada um acha as suas. Desde a [0110](0110-jornadas-para-todos.md), aparecem.
 - Resenhas, biografias e letras ficam de fora da busca.
 - Quem abria o primeiro resultado com Enter agora dá uma seta para baixo antes, ou um toque a mais na página.
