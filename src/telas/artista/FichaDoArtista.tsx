@@ -2,17 +2,15 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import {
-  fichaDoArtista,
+  ehPessoa,
   linksDoArtista,
   type Integrante,
   type LinkDoArtista,
 } from '../../dominio/artista'
+import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
+import { fichaCompleta } from '../../dominio/completarArtista'
 import { formatarData } from '../../dominio/datas'
 import { NomesDosGeneros } from '../../componentes/NomeDoGenero'
-
-/** Pessoas nascem e morrem; bandas, orquestras e coros se formam e acabam. */
-const ehPessoa = (tipo?: string | null) =>
-  tipo === 'Person' || tipo === 'Character'
 
 function periodo({ desde, ate }: Integrante): string {
   if (desde !== null && ate !== null) return `${desde}–${ate}`
@@ -69,7 +67,10 @@ function SetaParaFora() {
  * quando o MusicBrainz não tem o dado.
  */
 export function FichaDoArtista({ artista }: { artista: ArtistaMB }) {
-  const ficha = fichaDoArtista(artista)
+  const ficha = fichaCompleta(
+    artista,
+    useMapaDeCorrecoes().doArtista(artista.id),
+  )
   const links = linksDoArtista(artista)
   const pessoa = ehPessoa(artista.type)
 

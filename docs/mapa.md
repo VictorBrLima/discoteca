@@ -13,6 +13,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Busca | `componentes/busca/` | `dominio/{busca,descricaoDoArtista}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075, 0078 |
 | Artista | `telas/artista/` | `dominio/{artista,discografia,biografia,carreira}.ts` | fase-1 "Artista", fase-4; 0017, 0023, 0041, 0046, 0052, 0054, 0057 |
 | Jornada | `telas/artista/{Jornada,SuaJornada,EscolhaDoModo}.tsx`, `telas/album/JornadaDoAlbum.tsx` | `dominio/jornada.ts`, `dados/consultasDaJornada.ts` | fase-1 "Jornada"; 0021, 0040, 0050, 0051, 0056 |
+| Jornadas criadas pela pessoa | `telas/jornadas/` (`GradeDaOrdem.tsx` tem o arrastar), `telas/jornadasDoInicio.ts` | `dominio/jornadasProprias.ts`, `dados/consultasDasJornadasProprias.ts` | 0089 |
 | Álbum | `telas/album/` | `dominio/{edicoes,faixas,fichaDoDisco,ondeOuvir}.ts`, `dados/consultasDoAlbum.ts` | fase-1 "Álbum"; 0020, 0024, 0046, 0047, 0055, 0064, 0074, 0079 |
 | Crítica, estudo, "Na época" | `telas/album/{Critica,Estudo,NaEpoca}.tsx` | `dominio/{critica,estudo,epoca}.ts`, `dados/opiniao.ts` | fase-1 "Opinião primeiro"; 0013, 0027, 0028 |
 | Nota, escuta, resenha, ♥ | `componentes/{SuaNota,Estrelas,DialogoDeEscuta,MenuDeSituacao}.tsx` | `dados/registro.ts`, `dominio/registro.ts` | fase-1 "Registro"; 0003, 0009, 0019, 0045, 0047, 0058, 0082 |
@@ -24,9 +25,11 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Explorar, gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074, 0082 |
 | Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035, 0075 |
 | App instalável, avisos | `telas/AppEAvisos.tsx` | `pwa/`, `sw.ts` | fase-7; 0036 |
+| Configurações | `telas/{Configuracoes,SecaoDasConfiguracoes}.tsx`; cada seção na sua área | `dados/opiniao.ts`, `tema.ts` | 0053, 0087 |
 | Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060, 0070 |
 | Comunidade | `telas/comunidade/`, `telas/album/{ComunidadeDoDisco,ConversaDoDisco}.tsx` | `conta/{comunidade,conversa}.ts`, `supabase/` | fase-9; 0038, 0065, 0068, 0074 |
 | Correções | `telas/correcoes/` | `conta/correcoes.ts`, `dominio/correcoes.ts` | [correcoes.md](correcoes.md); 0063 |
+| Completar o artista | `telas/completar/`, `telas/artista/ConviteParaCompletar.tsx` | `dominio/completarArtista.ts`, `telas/artista/useFaltasDoArtista.ts` | [correcoes.md](correcoes.md); 0088 |
 | Spotify conectado | `telas/SpotifyNasConfiguracoes.tsx` | `spotify/`, `dados/spotify.ts`, `dominio/curtidas.ts` | fase-10, [spotify.md](spotify.md); 0039, 0042 |
 | Trazer notas de outros sites | `telas/importar/` | `dominio/{importacao,csv}.ts`, `dados/trazerNotas.ts` | 0066 |
 | Compartilhar, endereços, prévia | `telas/album/CompartilharDisco.tsx` | `dominio/cartaz.ts`, `enderecos.ts`, `scripts/previa/` | 0061 (substitui a 0002), 0062 |

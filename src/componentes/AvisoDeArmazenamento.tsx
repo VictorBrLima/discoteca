@@ -19,7 +19,7 @@ export function AvisoDeArmazenamento() {
   // Com conta, o servidor guarda tudo: não há o que perder.
   const temConta = useConta() !== null
   const { pathname } = useLocation()
-  const backup = useHref('/configuracoes')
+  const backup = useHref('/configuracoes/backup')
   const navegar = useNavigate()
   const antes = useRef<boolean>(undefined)
   const telaDoRegistro = useRef<string>(undefined)
@@ -50,7 +50,7 @@ export function AvisoDeArmazenamento() {
             link: {
               texto: 'Fazer backup',
               href: backup,
-              aoAbrir: () => void navegar('/configuracoes'),
+              aoAbrir: () => void navegar('/configuracoes/backup'),
             },
             duracao: DURACAO,
           })

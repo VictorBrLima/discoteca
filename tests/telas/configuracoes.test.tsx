@@ -71,9 +71,28 @@ describe('Configurações (F1-7, história 84)', () => {
     await waitFor(() =>
       expect(document.title).toBe('Configurações · Discoteca'),
     )
+  })
+
+  it('cada aba tem o seu endereço e mostra só as suas seções (decisão 0087)', async () => {
+    const usuario = abrirApp()
+    const secoes = () =>
+      screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    // Sem conta no build, não há aba Conta.
     expect(
-      await screen.findByText('Você ainda não exportou um backup.'),
-    ).toBeInTheDocument()
+      (await screen.findAllByRole('tab')).map((a) => a.textContent),
+    ).toEqual(['Preferências', 'Conexões', 'Backup'])
+    expect(secoes()).toEqual(['Aparência', 'Opinião primeiro', 'App e avisos'])
+
+    await usuario.click(screen.getByRole('tab', { name: 'Conexões' }))
+    expect(secoes()).toEqual(['Outros sites'])
+    expect(location.pathname).toBe('/configuracoes/conexoes')
+
+    await usuario.keyboard('{ArrowRight}')
+    const backup = screen.getByRole('tab', { name: 'Backup' })
+    expect(backup).toHaveAttribute('aria-selected', 'true')
+    expect(backup).toHaveFocus()
+    expect(screen.getByRole('tabpanel', { name: 'Backup' })).toBeInTheDocument()
+    expect(secoes()).toEqual(['Guardar uma cópia', 'Recuperar um backup'])
   })
 
   it('o tema segue o aparelho até a pessoa escolher outro (decisão 0053)', async () => {
@@ -106,7 +125,7 @@ describe('Configurações (F1-7, história 84)', () => {
       retrato: 'Radiohead',
       criadoEm: '2026-12-10T12:00:00.000Z',
     })
-    const usuario = abrirApp()
+    const usuario = abrirApp('/configuracoes/backup')
     await screen.findByRole('heading', { level: 1, name: 'Configurações' })
 
     await usuario.click(exportar())
@@ -131,7 +150,7 @@ describe('Configurações (F1-7, história 84)', () => {
     vi.mocked(URL.createObjectURL).mockImplementation(() => {
       throw new Error('sem memória')
     })
-    const usuario = abrirApp()
+    const usuario = abrirApp('/configuracoes/backup')
     await screen.findByText('Você ainda não exportou um backup.')
 
     await usuario.click(exportar())
@@ -176,7 +195,7 @@ describe('Configurações (F1-7, história 84)', () => {
     ).toBeInTheDocument()
     await usuario.click(screen.getByRole('link', { name: 'Fazer backup' }))
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Configurações' }),
+      await screen.findByRole('button', { name: 'Exportar backup' }),
     ).toBeInTheDocument()
 
     cleanup()
@@ -190,7 +209,7 @@ describe('Configurações (F1-7, história 84)', () => {
 
   it('com o armazenamento garantido, não há aviso', async () => {
     await banco.configuracoes.put({ chave: 'persistencia', valor: 'concedida' })
-    abrirApp()
+    abrirApp('/configuracoes/backup')
     await screen.findByRole('heading', { level: 1, name: 'Configurações' })
 
     // O banco responde depois do primeiro desenho: espera o backup aparecer.
@@ -254,7 +273,7 @@ describe('Importar backup (histórias 85 e 86)', () => {
   it('confirma, baixa uma cópia do estado atual e troca tudo', async () => {
     const novo = await arquivo()
     await banco.escutas.add(escuta('de-agora'))
-    const usuario = abrirApp()
+    const usuario = abrirApp('/configuracoes/backup')
     await usuario.upload(await campo(), novo)
 
     const dialogo = await screen.findByRole('dialog', {
@@ -279,7 +298,7 @@ describe('Importar backup (histórias 85 e 86)', () => {
 
   it('Cancelar não muda nada', async () => {
     const novo = await arquivo()
-    const usuario = abrirApp()
+    const usuario = abrirApp('/configuracoes/backup')
     await usuario.upload(await campo(), novo)
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
     expect(await ids()).toEqual([])
@@ -291,7 +310,7 @@ describe('Importar backup (histórias 85 e 86)', () => {
       dados.escutas = [{ ...escuta('x'), nota: 9 }]
     })
     await banco.escutas.add(escuta('de-agora'))
-    const usuario = abrirApp()
+    const usuario = abrirApp('/configuracoes/backup')
     await usuario.upload(await campo(), ruim)
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'O backup está danificado (tabela escutas, registro 1, campo nota). Seus dados não mudaram.',

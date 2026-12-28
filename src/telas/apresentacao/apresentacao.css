@@ -261,15 +261,12 @@
     max-width: none;
     overflow: visible;
     position: absolute;
+    /* A metade de cima; a cena o abre em disco (Frase.tsx). Sem calc() aqui. */
+    stroke-dasharray: 0.5 0.5;
     top: -1.62em;
     transform: translateX(-50%);
     transform-origin: 50% 96.15%;
     width: 2.07em;
-  }
-  .frase .marca path {
-    --f: var(--e, 0);
-    stroke-dasharray: calc(0.5 + 2 * var(--f)) calc(0.5 - 2 * var(--f));
-    stroke-dashoffset: var(--f);
   }
   .frase .marca i {
     background: var(--destaque);

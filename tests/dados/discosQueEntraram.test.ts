@@ -190,3 +190,22 @@ it('as notas de um single não vão para o álbum de mesmo nome', async () => {
   await trocarDiscosQueEntraram(banco, musicbrainz('Single'), ARTISTA, discos)
   expect(await banco.biblioteca.get(DE)).toMatchObject({ nota: 4 })
 })
+
+it('na jornada criada pela pessoa, o disco troca no mesmo lugar, com o motivo', async () => {
+  const outro = { ...antigo, albumId: 'outro', titulo: 'Outro' }
+  const registro = criarRegistro(banco)
+  await registro.guardarJornadaPropria({
+    nome: 'Minha',
+    discos: [{ ...antigo, motivo: 'abre bem' }, outro],
+    ordem: 'propria',
+    montada: true,
+  })
+
+  await trocarDiscosQueEntraram(banco, musicbrainz(), ARTISTA, discos)
+
+  const [jornada] = await banco.jornadasProprias.toArray()
+  expect(jornada.discos).toMatchObject([
+    { albumId: PARA, data: '2024-07-30', motivo: 'abre bem' },
+    { albumId: 'outro' },
+  ])
+})

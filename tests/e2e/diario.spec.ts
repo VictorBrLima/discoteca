@@ -31,6 +31,7 @@ test('a escuta entra no Diário, sai no backup e volta na importação', async (
   await page.getByRole('link', { name: 'Diário', exact: true }).click()
 
   await page.getByRole('link', { name: 'Configurações' }).click()
+  await page.getByRole('tab', { name: 'Backup' }).click()
   const baixado = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Exportar backup' }).click()
   const backup = await (await baixado).path()
@@ -41,6 +42,7 @@ test('a escuta entra no Diário, sai no backup e volta na importação', async (
   await expect(editar).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Configurações' }).click()
+  await page.getByRole('tab', { name: 'Backup' }).click()
   await page.getByLabel('Arquivo de backup').setInputFiles(backup)
   await page.getByRole('button', { name: 'Substituir tudo' }).click()
   await expect(page.getByText(/^Backup importado: 1 escuta/)).toBeVisible()

@@ -28,6 +28,15 @@ export function Regras() {
           ],
         },
         {
+          nome: 'Ao completar um artista',
+          itens: [
+            'Envie só foto tirada por você ou que tenha licença livre, com o nome de quem fotografou. Foto achada na internet, sem a licença escrita, não entra.',
+            'Escreva a biografia com as suas palavras. Texto copiado não entra.',
+            'Conte o que é público: a vida particular de quem é artista não é assunto daqui.',
+            'O que você enviou preenche o que falta. Se a enciclopédia aberta passar a ter o dado, vale o dela.',
+          ],
+        },
+        {
           nome: 'Quem confere',
           itens: [
             'Adms de informações aceitam ou recusam cada sugestão, com um motivo quando recusam. Ninguém aprova a própria.',

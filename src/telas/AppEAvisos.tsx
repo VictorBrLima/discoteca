@@ -14,6 +14,7 @@ import {
 import { cancelarOPush, inscreverNoPush } from '../pwa/push'
 import { instalarApp, useApp } from '../pwa/registrar'
 import { useServicoDaComunidade } from './comunidade/useComunidade'
+import { SecaoDasConfiguracoes } from './SecaoDasConfiguracoes'
 
 export function AppEAvisos() {
   const banco = useBanco()
@@ -63,14 +64,8 @@ export function AppEAvisos() {
   }
 
   return (
-    <section
-      aria-labelledby="app-titulo"
-      className="mt-12 max-w-[60ch] max-[760px]:mt-10"
-    >
-      <h2 id="app-titulo" className="tipo-headline">
-        App e avisos
-      </h2>
-      <p className="mt-4">
+    <SecaoDasConfiguracoes id="app-titulo" titulo="App e avisos">
+      <p>
         Instalada, a Discoteca abre pela tela inicial, em tela cheia, e funciona
         sem internet com o que você já abriu.
       </p>
@@ -114,6 +109,6 @@ export function AppEAvisos() {
       <p role="status" className="mt-3 min-h-6 text-tinta-suave">
         {mensagem}
       </p>
-    </section>
+    </SecaoDasConfiguracoes>
   )
 }
