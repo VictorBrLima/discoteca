@@ -2,6 +2,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import type { MusicBrainz } from '../api/musicbrainz'
 import { edicaoExibida, edicoesDoAlbum } from '../dominio/edicoes'
+import { ehDaLoja } from '../dominio/loja'
 import { useFontesDaBusca } from './busca/fontes'
 
 /** Quantos discos cada tela adianta: até dois pedidos por disco. */
@@ -64,6 +65,8 @@ export function useAdiantarDiscos(discos: readonly Disco[] | undefined) {
   const { musicbrainz } = useFontesDaBusca()
   // Uma chave de texto: a lista nova a cada render não recomeça.
   const chave = (discos ?? [])
+    // A Apple aceita poucos pedidos por minuto (decisão 0079).
+    .filter((d) => !ehDaLoja(d.id))
     .slice(0, QUANTOS)
     .map((d) => `${d.id} ${d.data ?? ''}`)
     .join('|')

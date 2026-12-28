@@ -163,6 +163,7 @@ export function Faixas({
           />
           <EscolhendoODisco
             texto="Carregando as faixas…"
+            pedido={{ tipo: 'album', id: disco.id }}
             className="absolute inset-x-0 top-14 mx-auto w-fit rounded-md bg-fundo px-6 py-5"
           />
         </div>

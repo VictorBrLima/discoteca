@@ -155,6 +155,8 @@ export interface DiscografiaMB {
   grupos: GrupoDaDiscografiaMB[]
   /** Pode passar de `grupos.length`: a leitura para em LIMITE_DA_DISCOGRAFIA. */
   total: number
+  /** Os discos vieram da Apple (decisão 0079): a página do artista lá. */
+  daLoja?: string
 }
 
 /** Um álbum da busca (`release-group?query=`), com os tipos para o filtro de discos originais. */
@@ -287,6 +289,11 @@ interface PaginaDeAlbuns {
 }
 
 export type Opcoes = Pick<Pedido, 'prioridade' | 'signal'>
+
+export type OpcoesDaDiscografia = Opcoes & {
+  /** O artista, se a tela já o pede: evita um pedido repetido. */
+  artista?: () => Promise<ArtistaMB>
+}
 
 /** Resultados por busca (fase-1.md, Busca, "Camada MusicBrainz"). */
 const LIMITE_DA_BUSCA = 25
@@ -679,7 +686,7 @@ export function criarMusicBrainz(cliente: Cliente) {
      */
     async discografia(
       mbid: string,
-      opcoes: Opcoes = {},
+      opcoes: OpcoesDaDiscografia = {},
     ): Promise<Resultado<DiscografiaMB>> {
       const grupos: GrupoDaDiscografiaMB[] = []
       let total = 0

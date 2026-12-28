@@ -4,6 +4,7 @@
 
 import { createContext, useContext } from 'react'
 import {
+  apple,
   capas,
   catalogo,
   indice,
@@ -12,6 +13,7 @@ import {
   wikidata,
   wikipedia,
 } from '../../api'
+import type { Apple } from '../../api/apple'
 import type { Capas } from '../../api/capas'
 import type { Catalogo } from '../../api/catalogo'
 import type {
@@ -75,7 +77,9 @@ export interface FontesDaBusca {
   /** As Primeiras impressões (aba Jornada). */
   listenbrainz: ListenBrainz
   /** Os nomes guardados no servidor (decisão 0077); sem ele, ausente. */
-  catalogo?: Pick<Catalogo, 'buscar'>
+  catalogo?: Pick<Catalogo, 'buscar'> & Partial<Pick<Catalogo, 'aindaNaoTem'>>
+  /** As capas dos discos da Apple (decisão 0079). */
+  apple?: Pick<Apple, 'capa'>
   /** Onde está a capa de cada disco; sem isto, no Cover Art Archive. */
   capas?: Capas
   /**
@@ -93,6 +97,7 @@ const PADRAO: FontesDaBusca = {
   listenbrainz,
   catalogo,
   capas,
+  apple,
 }
 
 export const ContextoBusca = createContext<FontesDaBusca>(PADRAO)

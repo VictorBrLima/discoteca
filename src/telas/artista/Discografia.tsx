@@ -94,7 +94,10 @@ export function Discografia({ mbid, nome }: Props) {
   if (!consulta.data)
     return (
       <div className="grid gap-10">
-        <EscolhendoODisco texto="Carregando a discografia…" />
+        <EscolhendoODisco
+          texto="Carregando a discografia…"
+          pedido={{ tipo: 'artista', id: mbid }}
+        />
         <EsqueletoDeLinhas quantas={5} />
       </div>
     )

@@ -16,6 +16,7 @@ import { useAvisar } from '../../componentes/avisos'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import { ErroDaCorrecao } from '../../conta/correcoes'
 import { useAcaoNasCorrecoes } from '../../conta/useCorrecoes'
+import { ehDaLoja } from '../../dominio/loja'
 import { TRILHAS } from '../../dados/trilhas/catalogo'
 import {
   enderecoDaProva,
@@ -81,7 +82,8 @@ export function SugerirCorrecao({
     'edicao',
     'critica',
     ...(trilhas.length > 0 ? (['trilha'] as const) : []),
-    'musicbrainz',
+    // Um disco da Apple não tem página lá (decisão 0079).
+    ...(ehDaLoja(disco.id) ? [] : (['musicbrainz'] as const)),
   ]
 
   /** Lê os campos à vista; lança o primeiro problema. */

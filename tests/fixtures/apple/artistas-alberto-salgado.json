@@ -1,0 +1,12 @@
+
+
+
+{
+ "resultCount":3,
+ "results": [
+{"wrapperType":"artist", "artistType":"Artist", "artistName":"Alberto salgado", "artistLinkUrl":"https://music.apple.com/br/artist/alberto-salgado/353309460?uo=4", "artistId":353309460, "primaryGenreName":"Música do mundo", "primaryGenreId":19}, 
+{"wrapperType":"artist", "artistType":"Artist", "artistName":"Alberto Salgado", "artistLinkUrl":"https://music.apple.com/br/artist/alberto-salgado/1207913557?uo=4", "artistId":1207913557, "primaryGenreName":"Reggae", "primaryGenreId":24}, 
+{"wrapperType":"artist", "artistType":"Artist", "artistName":"Alberto Salgado", "artistLinkUrl":"https://music.apple.com/br/artist/alberto-salgado/1505372781?uo=4", "artistId":1505372781, "primaryGenreName":"Samba", "primaryGenreId":1227}]
+}
+
+

@@ -9,6 +9,8 @@ import { LINK } from '../../componentes/estilos'
 import { Esqueleto } from '../../componentes/Esqueleto'
 import { FotoComoLP } from '../../componentes/FotoComoLP'
 import { IconeAbrir, IconeMais, IconeVisto } from '../../componentes/icones'
+import { SeloAVista } from '../../componentes/seloAVista'
+import { SeloDaApple } from '../../componentes/SeloDaApple'
 import { MarcaDaSituacao } from '../../componentes/MenuDeSituacao'
 import { metaDoArtista } from '../../componentes/metaDoArtista'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
@@ -37,6 +39,7 @@ import { NotasDoArtista } from './NotasDoArtista'
 import { resumoDosDiscos } from './resumoDosDiscos'
 import { SuaJornada } from './SuaJornada'
 import { useDiscografia } from './useDiscografia'
+import { useDiscosQueEntraram } from './useDiscosQueEntraram'
 import { VisaoGeral } from './VisaoGeral'
 
 /** Maior tamanho do LP no cabeçalho (DESIGN.md, Cabeçalho em faixa). */
@@ -75,6 +78,8 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
   // O nome que a Discoteca já sabe abre a página na hora (decisão 0055).
   const conhecido = useArtistaConhecido(mbid)
   const artista = lido ?? conhecido ?? undefined
+  // A mesma consulta das abas: nenhum pedido a mais.
+  const daLoja = useDiscografia(mbid).data?.daLoja
   const naoExiste =
     consulta.error instanceof ErroApi && consulta.error.status === 404
   useTituloDaPagina(naoExiste ? 'Artista não encontrado' : artista?.name)
@@ -115,42 +120,70 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
         completo={!consulta.isPending}
         aba={aba}
       />
-      <div className="conteudo pt-10 max-[760px]:pt-6">
-        {ABAS.map(({ id }) => (
-          <div
-            key={id}
-            role="tabpanel"
-            id={idDoPainel(id)}
-            aria-labelledby={idDaAba(id)}
-            hidden={id !== aba}
-            tabIndex={0}
-            className="outline-offset-4"
-          >
-            {id === aba && id === 'visao-geral' && (
-              <VisaoGeral
-                mbid={mbid}
-                nome={artista?.name}
-                artista={lido}
-                aviso={aviso}
-              />
-            )}
-            {id === aba && id === 'discografia' && (
-              <Discografia mbid={mbid} nome={artista?.name} />
-            )}
-            {id === aba && id === 'jornada' && (
-              <Jornada mbid={mbid} nome={artista?.name} />
-            )}
-            {id === aba &&
-              id === 'carreira' &&
-              (aviso || <Carreira mbid={mbid} artista={lido} />)}
-            {id === aba &&
-              id === 'biografia' &&
-              (aviso || <Biografia mbid={mbid} artista={lido} />)}
-          </div>
-        ))}
-        <CreditoDaFoto mbid={mbid} />
-      </div>
+      <SeloAVista value={daLoja !== undefined && COM_DISCOS.has(aba)}>
+        <div className="conteudo pt-10 max-[760px]:pt-6">
+          {daLoja && COM_DISCOS.has(aba) && (
+            <DiscosDaApple pagina={daLoja} nome={artista?.name} />
+          )}
+          {ABAS.map(({ id }) => (
+            <div
+              key={id}
+              role="tabpanel"
+              id={idDoPainel(id)}
+              aria-labelledby={idDaAba(id)}
+              hidden={id !== aba}
+              tabIndex={0}
+              className="outline-offset-4"
+            >
+              {id === aba && id === 'visao-geral' && (
+                <VisaoGeral
+                  mbid={mbid}
+                  nome={artista?.name}
+                  artista={lido}
+                  aviso={aviso}
+                />
+              )}
+              {id === aba && id === 'discografia' && (
+                <Discografia mbid={mbid} nome={artista?.name} />
+              )}
+              {id === aba && id === 'jornada' && (
+                <Jornada mbid={mbid} nome={artista?.name} />
+              )}
+              {id === aba &&
+                id === 'carreira' &&
+                (aviso || <Carreira mbid={mbid} artista={lido} />)}
+              {id === aba &&
+                id === 'biografia' &&
+                (aviso || <Biografia mbid={mbid} artista={lido} />)}
+            </div>
+          ))}
+          <CreditoDaFoto mbid={mbid} />
+        </div>
+      </SeloAVista>
     </>
+  )
+}
+
+/** As abas que mostram a discografia do artista. */
+const COM_DISCOS: ReadonlySet<Aba> = new Set([
+  'visao-geral',
+  'discografia',
+  'jornada',
+])
+
+/** De onde vieram os discos, com o selo que as capas pedem (decisão 0079). */
+function DiscosDaApple({ pagina, nome }: { pagina: string; nome?: string }) {
+  return (
+    <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-linha pb-4">
+      <SeloDaApple
+        href={pagina}
+        rotulo={`Ouvir no Apple Music${nome ? `: ${nome}` : ''}`}
+      />
+      <p className="max-w-[60ch] text-sm text-tinta-suave">
+        Estes discos e capas são do Apple Music, reunidos pelo nome do artista.
+        As datas podem ser as de um relançamento.
+      </p>
+    </div>
   )
 }
 
@@ -244,6 +277,8 @@ function CabecalhoDoArtista({
   const podeEncolher = aba !== 'visao-geral'
   const curta = podeEncolher && !estendida
   const some = curta ? 'max-[760px]:hidden' : ''
+
+  useDiscosQueEntraram(mbid, nome, discos)
 
   // A jornada segue a discografia de agora, em qualquer aba (decisão 0021).
   useEffect(() => {

@@ -1,5 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
+import { useContext, useState } from 'react'
+import { capaDaLoja, ehDaLoja } from '../dominio/loja'
+import { useFontesDaBusca } from './busca/fontes'
 import { Imagem } from './Imagem'
 import { Iniciais } from './Iniciais'
+import { SeloAVista } from './seloAVista'
 import { useCapa } from './useCapa'
 
 interface Props {
@@ -22,14 +27,56 @@ interface Props {
  * a capa gerada com as iniciais (história 25). O endereço direto, quando o
  * servidor da Discoteca o conhece, poupa segundos (decisão 0077).
  */
-export function Capa({
+export function Capa(props: Props) {
+  return ehDaLoja(props.releaseGroup) ? (
+    <CapaDaApple {...props} />
+  ) : (
+    <CapaDoArquivo {...props} />
+  )
+}
+
+function CapaDoArquivo(props: Props) {
+  return <CapaComEndereco {...props} {...useCapa(props.releaseGroup)} />
+}
+
+/**
+ * A Apple só deixa mostrar a capa perto do selo que leva a ela (decisão 0079):
+ * onde ele não está, vale a capa gerada.
+ */
+function CapaDaApple(props: Props) {
+  const { apple } = useFontesDaBusca()
+  const comSelo = useContext(SeloAVista) && apple !== undefined
+  const { data, isPending } = useQuery({
+    queryKey: ['capa-da-apple', props.releaseGroup],
+    queryFn: () => apple!.capa(props.releaseGroup),
+    enabled: comSelo,
+    // Sem ela, as iniciais: a falha não vira aviso.
+    retry: false,
+  })
+  const [falhou, setFalhou] = useState<string>()
+  return (
+    <CapaComEndereco
+      {...props}
+      enderecos={
+        comSelo && isPending
+          ? undefined
+          : data && falhou !== props.releaseGroup
+            ? (lado) => capaDaLoja(data, lado)
+            : null
+      }
+      aoFalhar={() => setFalhou(props.releaseGroup)}
+    />
+  )
+}
+
+function CapaComEndereco({
   titulo,
-  releaseGroup,
   rotulo,
   grande = false,
   className = '',
-}: Props) {
-  const { enderecos, aoFalhar } = useCapa(releaseGroup)
+  enderecos,
+  aoFalhar,
+}: Props & ReturnType<typeof useCapa>) {
   if (enderecos === null)
     return (
       <Iniciais
