@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useConectado } from '../pwa/conexao'
 import { Iniciais } from './Iniciais'
 
 /**
@@ -15,9 +16,11 @@ export function FotoDaPessoa({
   foto?: string
   className?: string
 }) {
-  // O endereço que falhou, não um sim ou não: outra foto merece nova tentativa.
+  // O que falhou, não um sim ou não: outra foto, ou a volta da conexão, merece
+  // nova tentativa.
+  const tentativa = `${useConectado()} ${foto}`
   const [falhou, setFalhou] = useState<string>()
-  if (!foto || falhou === foto)
+  if (!foto || falhou === tentativa)
     return (
       <Iniciais
         texto={nome}
@@ -31,7 +34,7 @@ export function FotoDaPessoa({
       src={foto}
       alt=""
       referrerPolicy="no-referrer"
-      onError={() => setFalhou(foto)}
+      onError={() => setFalhou(tentativa)}
       className={`flex-none rounded-full bg-superficie object-cover ${className}`}
     />
   )

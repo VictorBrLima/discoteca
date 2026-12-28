@@ -14,9 +14,12 @@ import { Link } from 'react-router'
 import { IconeReticencias } from './icones'
 import { usePainelFlutuante } from './posicaoFlutuante'
 
-export type Acao = { nome: string; icone?: ReactNode } & (
-  { para: string } | { escolher: () => void }
-)
+export type Acao = {
+  nome: string
+  icone?: ReactNode
+  /** É a tela aberta. */
+  atual?: boolean
+} & ({ para: string } | { escolher: () => void })
 
 const OPCAO =
   'flex min-h-11 w-full items-center gap-3 px-3 py-1.5 text-left text-sm font-semibold no-underline hover:bg-superficie-elevada focus:bg-superficie-elevada focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-destaque'
@@ -115,7 +118,12 @@ export function MenuDeAcoes({
           style={painel.posicao}
           className="z-55 max-w-72 min-w-52 rounded-md border border-linha bg-superficie py-1 shadow-menu"
         >
-          {cabecalho}
+          {cabecalho && (
+            // Tocar no nome não tira o foco do menu.
+            <div onMouseDown={(evento) => evento.preventDefault()}>
+              {cabecalho}
+            </div>
+          )}
           <div id={id} role="menu" aria-label={nome} onKeyDown={teclarNoMenu}>
             {acoes.map((acao, i) => {
               const comum = {
@@ -130,6 +138,7 @@ export function MenuDeAcoes({
                 <Link
                   key={acao.nome}
                   to={acao.para}
+                  aria-current={acao.atual ? 'page' : undefined}
                   {...comum}
                   // No topo, o menu continua na tela depois do toque.
                   onClick={painel.fechar}
