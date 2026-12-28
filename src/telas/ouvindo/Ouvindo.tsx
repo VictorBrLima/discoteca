@@ -5,7 +5,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { ErroApi } from '../../api'
+import { ErroApi, naoExisteNaFonte } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { AvisoErro } from '../../componentes/AvisoErro'
@@ -39,8 +39,7 @@ export function Ouvindo() {
   const { data } = useCorrecoesDoDisco(id)
   const lido = consulta.data?.dado
   const album = lido && comDataDaComunidade(lido, data)
-  const naoExiste =
-    consulta.error instanceof ErroApi && consulta.error.status === 404
+  const naoExiste = naoExisteNaFonte(consulta.error)
   useTituloDaPagina(
     naoExiste ? 'Álbum não encontrado' : album && `Ouvindo ${album.title}`,
   )

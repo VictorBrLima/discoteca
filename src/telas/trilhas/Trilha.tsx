@@ -171,6 +171,7 @@ function PaginaDaTrilha({ trilha }: { trilha: TrilhaDeGenero }) {
                 <ol>
                   {d.discos.map((disco) => (
                     <DiscoNaTrilha
+                      daVez={disco === lida.progresso.proximo}
                       key={disco.albumId}
                       disco={disco}
                       ouvido={lida.progresso.ouvidosIds.has(disco.albumId)}
@@ -360,6 +361,22 @@ function metaDoDisco(disco: DiscoDaTrilha): string {
   return [anoDe(disco.data), disco.subgenero].filter(Boolean).join(' · ')
 }
 
+/** Por que o disco está na trilha, e de onde veio a escolha. */
+function PorqueEFonte({
+  disco,
+  className,
+}: {
+  disco: DiscoDaTrilha
+  className: string
+}) {
+  return (
+    <div className={`max-w-[60ch] ${className}`}>
+      <p>{disco.porque}</p>
+      <p className="mt-1 text-sm text-tinta-suave">Fonte: {disco.fonte}</p>
+    </div>
+  )
+}
+
 function DiscoDaVez({
   disco,
   aoRegistrar,
@@ -384,10 +401,10 @@ function DiscoDaVez({
         <p className="mt-1 text-tinta-suave tabular-nums">
           {metaDoDisco(disco)}
         </p>
-        <p className="mt-3 max-w-[60ch] max-[760px]:hidden">{disco.porque}</p>
+        <PorqueEFonte disco={disco} className="mt-3 max-[760px]:hidden" />
       </div>
       <div className="flex flex-col gap-4 max-[760px]:col-span-full">
-        <p className="max-w-[60ch] min-[760px]:hidden">{disco.porque}</p>
+        <PorqueEFonte disco={disco} className="min-[760px]:hidden" />
         <div className="flex flex-wrap items-start gap-3">
           <Escutar
             disco={{
@@ -415,17 +432,50 @@ function DiscoDaVez({
   )
 }
 
+/** O título, que leva ao álbum. */
+function TituloDoDisco({ disco }: { disco: DiscoDaTrilha }) {
+  return (
+    <Link
+      to={`/album/${disco.albumId}`}
+      className="py-0.5 underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+    >
+      {disco.titulo}
+    </Link>
+  )
+}
+
 function DiscoNaTrilha({
   disco,
+  daVez,
   ouvido,
   aoRegistrar,
   aoTirar,
 }: {
   disco: DiscoDaTrilha
+  /** Já está inteiro no alto: aqui fica só o lugar dele na ordem. */
+  daVez: boolean
   ouvido: boolean
   aoRegistrar: () => void
   aoTirar: () => void
 }) {
+  if (daVez)
+    return (
+      <li className="flex items-center justify-between gap-4 border-b border-linha py-3">
+        <div className="min-w-0">
+          <h3 className="tipo-titulo break-words">
+            <TituloDoDisco disco={disco} />
+          </h3>
+          <p className="mt-0.5 text-tinta-suave tabular-nums">
+            <span className="font-semibold text-tinta">Disco da vez</span> ·{' '}
+            {anoDe(disco.data)}
+          </p>
+        </div>
+        <MenuDeAcoes
+          titulo={disco.titulo}
+          acoes={[{ nome: 'Tirar da trilha', escolher: aoTirar }]}
+        />
+      </li>
+    )
   return (
     <li className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-5 gap-y-3 border-b border-linha py-5 max-[480px]:grid-cols-[64px_minmax(0,1fr)] max-[480px]:gap-x-4">
       <Capa
@@ -435,12 +485,7 @@ function DiscoNaTrilha({
       />
       <div className="min-w-0">
         <h3 className="tipo-titulo break-words">
-          <Link
-            to={`/album/${disco.albumId}`}
-            className="py-0.5 underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
-          >
-            {disco.titulo}
-          </Link>
+          <TituloDoDisco disco={disco} />
         </h3>
         <p className="mt-0.5">
           <Link

@@ -57,7 +57,7 @@ export const indice = criarIndice({
 })
 
 export type { Capas } from './capas'
-export { ErroApi } from './erros'
+export { ErroApi, naoExisteNaFonte } from './erros'
 export type { Fonte, TipoErro } from './erros'
 export type { Resultado } from './cliente'
 export type { AlbumDoIndice, ArtistaDoIndice, IndiceDeBusca } from './indice'

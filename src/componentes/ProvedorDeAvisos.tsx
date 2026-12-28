@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ContextoAvisos, DURACAO_DO_AVISO, type Aviso } from './avisos'
+import { useLivrarDoAviso } from './useLivrarDoAviso'
 
 /** Quantos avisos cabem na tela ao mesmo tempo. */
 const LIMITE_DE_AVISOS = 2
@@ -82,6 +83,9 @@ export function ProvedorDeAvisos({ children }: { children: ReactNode }) {
     )
   }, [])
 
+  const regiao = useRef<HTMLDivElement>(null)
+  useLivrarDoAviso(regiao, avisos.at(-1)?.numero)
+
   const maisRecente = avisos.findLast((a) => a.desfazer)
 
   useEffect(() => {
@@ -102,6 +106,7 @@ export function ProvedorDeAvisos({ children }: { children: ReactNode }) {
     <ContextoAvisos value={avisar}>
       {children}
       <div
+        ref={regiao}
         role="status"
         // Com dois avisos, o leitor de tela lê só o que entrou.
         aria-atomic="false"

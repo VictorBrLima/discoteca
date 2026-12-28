@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
-import { ErroApi } from '../../api'
+import { ErroApi, naoExisteNaFonte } from '../../api'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { Artigo, type SecaoDoArtigo } from '../../componentes/Artigo'
 import { AvisoErro } from '../../componentes/AvisoErro'
@@ -34,8 +34,7 @@ export function Estudo() {
   const escutas = useRegistroDosDiscos([id])?.get(id)?.escutas
   const lido = revelada !== undefined && escutas !== undefined
   const liberado = lido && (revelada || escutas.length > 0)
-  const naoExiste =
-    consulta.error instanceof ErroApi && consulta.error.status === 404
+  const naoExiste = naoExisteNaFonte(consulta.error)
   useTituloDaPagina(
     naoExiste ? 'Álbum não encontrado' : titulo && `Estudo de ${titulo}`,
   )

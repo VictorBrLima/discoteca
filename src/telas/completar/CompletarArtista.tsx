@@ -3,7 +3,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
-import { ErroApi } from '../../api'
+import { ErroApi, naoExisteNaFonte } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
@@ -48,7 +48,7 @@ export function CompletarArtista() {
       />
     )
   if (consulta.error instanceof ErroApi)
-    return consulta.error.status === 404 ? (
+    return naoExisteNaFonte(consulta.error) ? (
       <NaoEncontrado
         titulo="Artista não encontrado"
         texto="A Discoteca não tem um artista neste endereço."

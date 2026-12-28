@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ErroApi } from '../../api'
+import { ErroApi, naoExisteNaFonte } from '../../api'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
@@ -85,8 +85,7 @@ function PaginaDoArtista({ mbid, aba }: { mbid: string; aba: Aba }) {
   const artista = lido ?? conhecido ?? undefined
   // A mesma consulta das abas: nenhum pedido a mais.
   const daLoja = useDiscografia(mbid).data?.daLoja
-  const naoExiste =
-    consulta.error instanceof ErroApi && consulta.error.status === 404
+  const naoExiste = naoExisteNaFonte(consulta.error)
   useTituloDaPagina(naoExiste ? 'Artista não encontrado' : artista?.name)
 
   if (naoExiste)

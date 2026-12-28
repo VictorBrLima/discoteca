@@ -1,21 +1,26 @@
 // A descrição que diferencia artistas na busca vem do MusicBrainz em inglês e
 // segue quase sempre a mesma fórmula: origem, gêneros e o que a pessoa ou o
 // grupo faz ("US indie rock band"). Traduz só o que entende inteiro: um nome
-// próprio ou uma frase livre ficam como estão, nunca meio traduzidos.
+// próprio ou uma frase livre ficam como estão, nunca meio traduzidos. As
+// frases livres do índice têm a tradução pronta em descricoesProntas.ts.
 //
 // Quem canta, compõe ou produz aparece pelo verbo, porque a fonte não diz o
 // gênero da pessoa e "cantor" ou "cantora" seria um palpite.
 
+import { DESCRICOES_PRONTAS } from './descricoesProntas.ts'
 import { nomeDoGenero } from './generos.ts'
 
 /** A origem em inglês → [o país como a linha de baixo o escreve, com "de"]. */
 const ORIGENS: Readonly<Record<string, readonly [string, string]>> = {
   ...porPais('Alemanha', 'da Alemanha', 'german', 'de'),
+  ...porPais('Argentina', 'da Argentina', 'argentine', 'argentinian'),
   ...porPais('Austrália', 'da Austrália', 'australian', 'au'),
+  ...porPais('Áustria', 'da Áustria', 'austrian'),
   ...porPais('Barbados', 'de Barbados', 'barbadian'),
   ...porPais('Bélgica', 'da Bélgica', 'belgian'),
   ...porPais('Brasil', 'do Brasil', 'brazilian'),
-  ...porPais('Canadá', 'do Canadá', 'canadian'),
+  ...porPais('Canadá', 'do Canadá', 'canadian', 'ca'),
+  ...porPais('Chile', 'do Chile', 'chilean'),
   ...porPais('Colômbia', 'da Colômbia', 'colombian'),
   ...porPais('Coreia do Sul', 'da Coreia do Sul', 'south korean', 'korean'),
   ...porPais('Cuba', 'de Cuba', 'cuban'),
@@ -30,7 +35,7 @@ const ORIGENS: Readonly<Record<string, readonly [string, string]>> = {
     'usa',
   ),
   ...porPais('Finlândia', 'da Finlândia', 'finnish'),
-  ...porPais('França', 'da França', 'french'),
+  ...porPais('França', 'da França', 'french', 'fr'),
   ...porPais('Grécia', 'da Grécia', 'greek'),
   ...porPais('Islândia', 'da Islândia', 'icelandic'),
   ...porPais('Irlanda', 'da Irlanda', 'irish'),
@@ -51,6 +56,7 @@ const ORIGENS: Readonly<Record<string, readonly [string, string]>> = {
   ...porPais('Irlanda do Norte', 'da Irlanda do Norte', 'northern irish'),
   ...porPais('Rússia', 'da Rússia', 'russian'),
   ...porPais('Suécia', 'da Suécia', 'swedish'),
+  ...porPais('Venezuela', 'da Venezuela', 'venezuelan'),
 }
 
 function porPais(pais: string, de: string, ...nomes: string[]) {
@@ -77,12 +83,19 @@ const NOMES: Readonly<Record<string, string>> = {
 
 /** O que a pessoa faz, pelo verbo. */
 const VERBOS: Readonly<Record<string, readonly string[]>> = {
+  actor: ['atua'],
+  actress: ['atua'],
+  bassist: ['toca baixo'],
   composer: ['compõe'],
+  dancer: ['dança'],
+  drummer: ['toca bateria'],
   guitarist: ['toca guitarra'],
+  keyboardist: ['toca teclado'],
   'multi-instrumentalist': ['toca vários instrumentos'],
   pianist: ['toca piano'],
   'record producer': ['produz'],
   producer: ['produz'],
+  'music producer': ['produz'],
   'score composer': ['compõe trilhas sonoras'],
   singer: ['canta'],
   'singer-songwriter': ['canta', 'compõe'],
@@ -97,14 +110,14 @@ const OFICIOS = [...Object.keys(NOMES), ...Object.keys(VERBOS)].sort(
 
 /** Os gêneros das descrições que ficam com o nome de fora. */
 const DE_FORA: ReadonlySet<string> = new Set(
-  `alt-country|ambient|art pop|art rock|black metal|blues|blues rock|britpop|
-  chillwave|dance|dancehall|death metal|doom metal|dream pop|drum and bass|dubstep|
-  edm|electropop|emo|folk|funk|glam rock|grunge|hard rock|hardcore|
+  `alt-country|ambient|art pop|art rock|black metal|blues|blues rock|breakcore|britpop|
+  chillwave|chiptune|country|country rock|dance|digital hardcore|dancehall|death metal|doom metal|dream pop|drum and bass|dubstep|electro house|electro swing|
+  edm|electropop|emo|folk|funk|glam rock|groove metal|grunge|hard rock|hardcore|
   hardcore punk|heavy metal|hip hop|hip-hop|house|idm|indie|indie folk|
   indie pop|indie rock|jazz|k-pop|melodic death metal|metal|metalcore|
   new wave|noise rock|nu metal|pop|pop punk|pop rock|post-hardcore|
-  post-metal|post-rock|power metal|power pop|prog rock|punk|punk rock|r&b|
-  rap|reggae|rock|shoegaze|ska|sludge metal|soft rock|soul|synthpop|
+  post-metal|post-punk|post-rock|power metal|power pop|prog rock|punk|punk rock|r&b|
+  rap|reggae|rock|shoegaze|ska|ska punk|slowcore|sludge metal|soft rock|soul|synthpop|
   synth-pop|synthwave|techno|thrash metal|trance|trap|trip hop|trip-hop`
     .split('|')
     .map((g) => g.trim()),
@@ -112,10 +125,8 @@ const DE_FORA: ReadonlySet<string> = new Set(
 
 /** Os que, sozinhos em português, pedem "música" antes. */
 const COM_MUSICA: Readonly<Record<string, string>> = {
-  classical: 'música clássica',
   electronic: 'música eletrônica',
   experimental: 'música experimental',
-  latin: 'música latina',
 }
 
 function genero(nome: string): string | null {
@@ -137,6 +148,9 @@ const separar = (texto: string) =>
   texto
     .replace(/\b(electronic|experimental) music\b/g, '$1')
     .replace(/\bsynth pop\b/g, 'synth-pop')
+    .replace(/\bpost (?=hardcore|punk|rock|metal)/g, 'post-')
+    .replace(/\b(indie|pop|blues|punk)-rock\b/g, '$1 rock')
+    .replace(/\balt\.? rock\b/g, 'alternative rock')
     .split(/\s*[/,&|]\s*(?:and\s+)?|\s+and\s+/)
     .map((p) => p.trim())
     .filter(Boolean)
@@ -157,8 +171,14 @@ function lerFormula(texto: string) {
   const nomes: string[] = []
   const verbos: string[] = []
   const generos: string[] = []
-  for (const parte of separar(resto.replaceAll('r&b', 'r+b'))) {
-    const pedaco = parte.replaceAll('r+b', 'r&b')
+  // O & e o "and" destes dois são do nome, e não da lista.
+  const inteiros = resto
+    .replaceAll('r&b', 'r+b')
+    .replace(/\bdrum (?:&|and|n) bass\b/g, 'drum+bass')
+  for (const parte of separar(inteiros)) {
+    const pedaco = parte
+      .replaceAll('r+b', 'r&b')
+      .replaceAll('drum+bass', 'drum and bass')
     const oficio = OFICIOS.find((o) => pedaco === o || pedaco.endsWith(` ${o}`))
     const antes = oficio ? pedaco.slice(0, -oficio.length).trim() : pedaco
     if (antes) {
@@ -180,7 +200,8 @@ function lerFormula(texto: string) {
         (fazem && ` que ${fazem}`),
     }
   // "toca piano música clássica" pede outra frase: fica como veio.
-  if (/^(?:toca|compõe trilhas)/.test(verbos.at(-1) ?? '') && deQue) return null
+  if (/^(?:atua|dança|toca|compõe trilhas)/.test(verbos.at(-1) ?? '') && deQue)
+    return null
   const frase = [fazem, deQue].filter(Boolean).join(' ')
   return frase ? { origem, frase } : null
 }
@@ -201,6 +222,8 @@ export function descricaoDoArtistaNaBusca(
 ): string | undefined {
   // O MusicBrainz escreve com o hífen tipográfico (U+2010).
   const texto = original.replace(/\u2010/g, '-').trim()
+  if (Object.hasOwn(DESCRICOES_PRONTAS, texto)) return DESCRICOES_PRONTAS[texto]
+
   const antes = /^(?:formerly|fka) (?!(?:of|known|a|the) )(.+)$/i.exec(texto)
   if (antes) return `antes ${antes[1]}`
 

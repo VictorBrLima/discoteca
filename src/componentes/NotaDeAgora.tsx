@@ -3,7 +3,7 @@
 
 import { useId, useRef } from 'react'
 import { textoDaNota } from '../dominio/registro'
-import { DURACAO_DO_AVISO } from './avisos'
+import { DURACAO_DO_AVISO, LIVRE_DO_AVISO } from './avisos'
 import { EstrelasInterativas } from './Estrelas'
 import { useNotaNoToque, type EntradaDaNota } from './useNotaNoToque'
 
@@ -38,7 +38,7 @@ export function NotaDeAgora({
   }
 
   return (
-    <div>
+    <div {...LIVRE_DO_AVISO}>
       <Cabecalho id={id} className="tipo-titulo">
         Sua nota
       </Cabecalho>

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { ErroApi } from '../../api'
+import { ErroApi, naoExisteNaFonte } from '../../api'
 import type { AlbumMB } from '../../api/musicbrainz'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
@@ -80,8 +80,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
   // Num disco da loja, a data que a comunidade confirmou (decisão 0088).
   const { data } = useCorrecoesDoDisco(id)
   const album = daFonte && comDataDaComunidade(daFonte, data)
-  const naoExiste =
-    consulta.error instanceof ErroApi && consulta.error.status === 404
+  const naoExiste = naoExisteNaFonte(consulta.error)
   useTituloDaPagina(naoExiste ? 'Álbum não encontrado' : album?.title)
   const jornada = useJornadaDoDisco(
     id,
