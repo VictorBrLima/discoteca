@@ -2,7 +2,14 @@
 // um menu, no padrão do WAI-ARIA, como o da situação. Cada opção leva a uma
 // tela (`para`) ou faz algo (`escolher`).
 
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import { Link } from 'react-router'
 import { IconeReticencias } from './icones'
 import { usePainelFlutuante } from './posicaoFlutuante'
@@ -17,15 +24,25 @@ const OPCAO =
 export function MenuDeAcoes({
   titulo,
   acoes,
+  alca,
 }: {
   /** De quem são as ações, para o nome acessível. */
   titulo: string
   acoes: readonly Acao[]
+  /** O botão também arrasta a linha (decisão 0090); o toque abre o menu. */
+  alca?: {
+    nome: string
+    dica: string
+    icone: ReactNode
+    aoPegar: (evento: PointerEvent<HTMLButtonElement>) => void
+    /** Se o toque que terminou agora foi um arrasto. */
+    arrastou: () => boolean
+  }
 }) {
   const painel = usePainelFlutuante()
   const id = useId()
   const itens = useRef<(HTMLElement | null)[]>([])
-  const nome = `Mais opções de ${titulo}`
+  const nome = alca?.nome ?? `Mais opções de ${titulo}`
 
   const { aberto } = painel
   useEffect(() => {
@@ -65,16 +82,19 @@ export function MenuDeAcoes({
         aria-expanded={aberto}
         aria-controls={aberto ? id : undefined}
         aria-label={nome}
-        title="Mais opções"
-        onClick={painel.alternar}
+        title={alca?.dica ?? 'Mais opções'}
+        onPointerDown={alca?.aoPegar}
+        onClick={() => {
+          if (!alca?.arrastou()) painel.alternar()
+        }}
         onKeyDown={(evento) => {
           if (evento.key !== 'ArrowDown' || aberto) return
           evento.preventDefault()
           painel.alternar()
         }}
-        className={`inline-flex size-11 items-center justify-center rounded-md transition-colors hover:bg-superficie-elevada hover:text-tinta ${aberto ? 'bg-superficie-elevada text-tinta' : 'text-tinta-suave'}`}
+        className={`inline-flex size-11 items-center justify-center rounded-md transition-colors hover:bg-superficie-elevada hover:text-tinta ${aberto ? 'bg-superficie-elevada text-tinta' : 'text-tinta-suave'} ${alca ? 'cursor-grab touch-none active:cursor-grabbing' : ''}`}
       >
-        <IconeReticencias />
+        {alca?.icone ?? <IconeReticencias />}
       </button>
       {aberto && (
         <div

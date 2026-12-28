@@ -2741,7 +2741,8 @@ describe('Escutar em qualquer streaming (decisão 0086)', () => {
               title: 'OK Computer',
               status: 'Official',
               date: '1997-05-21',
-              barcode: '724385522925',
+              // Outro código: o do teste anterior pode chegar ao cache tarde.
+              barcode: '724385522932',
               media: [{ format: 'CD', 'track-count': 12 }],
             },
           ],
@@ -2770,7 +2771,7 @@ describe('Escutar em qualquer streaming (decisão 0086)', () => {
       }),
     ).toHaveAttribute('href', 'https://geo.music.apple.com/album/1097861387')
     expect(screen.queryByRole('button', { name: /^Escutar/ })).toBeNull()
-    expect(pedidos).toEqual(['724385522925'])
+    expect(pedidos).toEqual(['724385522932'])
   })
 })
 

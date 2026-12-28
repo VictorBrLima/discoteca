@@ -247,7 +247,11 @@ describe('aba Listas', () => {
         within(painel)
           .getAllByRole('listitem')
           .map((li) => li.textContent),
-      ).toEqual(['Abertura1 faixa', 'Calmas2 faixas', 'ViagemNenhuma faixa']),
+      ).toEqual([
+        'Abertura 1 faixa',
+        'Calmas 2 faixas',
+        'Viagem Nenhuma faixa',
+      ]),
     )
     expect(
       within(painel).getByRole('link', { name: /^Calmas/ }),
@@ -256,57 +260,104 @@ describe('aba Listas', () => {
 
   it('sem listas, diz como criar a primeira', async () => {
     abrirApp('/listas')
+    expect(await screen.findByText('Nenhuma lista ainda')).toBeInTheDocument()
     expect(
-      await screen.findByText(
-        /^Crie uma aqui ou toque no \+ ao lado de uma faixa/,
-      ),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Nova lista de músicas' }),
+      screen.getByRole('button', { name: 'Nova lista' }),
     ).toBeInTheDocument()
   })
 
-  it('Nova lista cria uma lista vazia, devolve o foco, e Desfazer a tira', async () => {
+  it('o filtro separa músicas de discos, e só aparece com os dois', async () => {
+    await registro.criarLista('Calmas', LUCKY)
     const usuario = abrirApp('/listas')
-    const nova = () =>
-      screen.findByRole('button', { name: 'Nova lista de músicas' })
-    await usuario.click(await nova())
+    const nomes = () =>
+      within(screen.getByRole('list', { name: 'Suas listas' }))
+        .getAllByRole('link')
+        .map((l) => l.textContent)
+    await screen.findByRole('link', { name: /^Calmas/ })
+    expect(screen.queryByRole('group', { name: 'Quais listas' })).toBeNull()
+    await registro.criarListaDeDiscos('Da vida', POST)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'De discos' }),
+    )
+    expect(nomes()).toEqual(['Da vida 1 disco'])
+    await usuario.click(screen.getByRole('button', { name: 'De músicas' }))
+    expect(nomes()).toEqual(['Calmas 1 faixa'])
+    await usuario.click(screen.getByRole('button', { name: 'Todas' }))
+    expect(nomes()).toHaveLength(2)
+  })
+
+  it('depois do nome, a lista abre na edição, e um toque põe uma favorita', async () => {
+    await favoritar(LUCKY, HYPERBALLAD)
+    const usuario = abrirApp('/listas')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Nova lista' }),
+    )
     const campo = screen.getByRole('textbox', { name: 'Nome da lista' })
-    await waitFor(() => expect(campo).toHaveFocus())
+    expect(campo).toHaveFocus()
     await usuario.keyboard('{Enter}')
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Dê um nome à lista.',
     )
-    // A mensagem fica junto do campo, antes dele e dos botões.
-    expect(
-      screen.getByRole('alert').compareDocumentPosition(campo) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
     await usuario.type(campo, 'Calmas{Enter}')
-    await screen.findByRole('link', { name: /^Calmas/ })
-    await waitFor(async () => expect(await nova()).toHaveFocus())
-
-    await screen.findByText('Lista Calmas criada.')
-    await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
-    await screen.findByText(
-      /^Crie uma aqui ou toque no \+ ao lado de uma faixa/,
+    await screen.findByRole('heading', { level: 1, name: 'Calmas' })
+    const painel = await screen.findByRole('region', {
+      name: 'Adicionar músicas',
+    })
+    await waitFor(() =>
+      expect(within(painel).getByRole('searchbox')).toHaveFocus(),
     )
+    const lucky = () =>
+      within(painel).findByRole('button', { name: 'Lucky na lista' })
+    expect(await lucky()).toHaveAttribute('aria-pressed', 'false')
+    await usuario.click(await lucky())
+    await waitFor(async () =>
+      expect(await lucky()).toHaveAttribute('aria-pressed', 'true'),
+    )
+    const naLista = () => screen.findByRole('list', { name: 'Faixas da lista' })
+    expect(await naLista()).toHaveTextContent('Lucky')
+    // O mesmo botão tira.
+    await usuario.click(await lucky())
+    await screen.findByText('Nenhuma faixa ainda')
+
+    await usuario.click(within(painel).getByRole('button', { name: 'Pronto' }))
+    expect(
+      screen.queryByRole('region', { name: 'Adicionar músicas' }),
+    ).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'Adicionar músicas' }),
+    ).toHaveFocus()
   })
 
-  it('Cancelar e Esc fecham o campo sem criar', async () => {
+  it('Esc fecha o painel e devolve o foco ao botão que o abriu', async () => {
+    const { lista } = await registro.criarLista('Calmas', LUCKY)
+    const usuario = abrirApp(`/listas/${lista.id}`)
+    const botao = () =>
+      screen.findByRole('button', { name: 'Adicionar músicas' })
+    await usuario.click(await botao())
+    const painel = await screen.findByRole('region', {
+      name: 'Adicionar músicas',
+    })
+    await waitFor(() =>
+      expect(within(painel).getByRole('searchbox')).toHaveFocus(),
+    )
+    // Com texto, o primeiro Esc só limpa a busca.
+    await usuario.keyboard('radio{Escape}')
+    expect(within(painel).getByRole('searchbox')).toHaveValue('')
+    await usuario.keyboard('{Escape}')
+    await waitFor(async () => expect(await botao()).toHaveFocus())
+    expect(painel).not.toBeInTheDocument()
+  })
+
+  it('Cancelar fecha sem criar e devolve o foco', async () => {
     const usuario = abrirApp('/listas')
-    const nova = () =>
-      screen.findByRole('button', { name: 'Nova lista de músicas' })
-    for (const sair of ['Cancelar', 'Esc']) {
-      await usuario.click(await nova())
-      await usuario.type(
-        screen.getByRole('textbox', { name: 'Nome da lista' }),
-        'Calmas',
-      )
-      if (sair === 'Esc') await usuario.keyboard('{Escape}')
-      else await usuario.click(screen.getByRole('button', { name: sair }))
-      await waitFor(async () => expect(await nova()).toHaveFocus())
-    }
+    const nova = () => screen.findByRole('button', { name: 'Nova lista' })
+    await usuario.click(await nova())
+    await usuario.type(
+      screen.getByRole('textbox', { name: 'Nome da lista' }),
+      'Calmas',
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await waitFor(async () => expect(await nova()).toHaveFocus())
     expect(await banco.listas.count()).toBe(0)
   })
 })
@@ -328,19 +379,21 @@ describe('uma lista de discos (decisão 0065)', () => {
     expect(screen.getByText('3 discos')).toBeInTheDocument()
 
     const ultimo = discos[2]!.titulo
-    const subir = screen.getByRole('button', { name: `Subir ${ultimo}` })
-    await usuario.click(subir)
+    const mudar = async (acao: string) => {
+      await usuario.click(
+        screen.getByRole('button', { name: `Mudar ${ultimo} de lugar` }),
+      )
+      await usuario.click(await screen.findByRole('menuitem', { name: acao }))
+    }
+    await mudar('Subir')
     await waitFor(async () =>
       expect(await titulos()).toEqual(enderecos(0, 2, 1)),
     )
     expect(screen.getByText(`${ultimo} agora é o 2º de 3.`)).toBeInTheDocument()
-    await usuario.click(screen.getByRole('button', { name: `Subir ${ultimo}` }))
+    await mudar('Subir')
     await waitFor(async () =>
       expect(await titulos()).toEqual(enderecos(2, 0, 1)),
     )
-    // Na ponta, o botão fica e não faz nada.
-    await usuario.click(screen.getByRole('button', { name: `Subir ${ultimo}` }))
-    expect(await titulos()).toEqual(enderecos(2, 0, 1))
 
     await usuario.click(
       screen.getByRole('button', { name: `Tirar ${ultimo} da lista` }),
@@ -360,43 +413,38 @@ describe('uma lista de discos (decisão 0065)', () => {
     )
   })
 
-  it('Pôr discos traz os da Biblioteca, com filtro', async () => {
+  it('criada, abre com os discos da Biblioteca, e a busca os filtra', async () => {
     await registro.alternarFavorito(discos[0]!)
     await registro.alternarFavorito(discos[2]!)
-    const { lista } = await registro.criarListaDeDiscos('Da vida')
-    const usuario = abrirApp(`/listas/${lista.id}`)
-    await usuario.click(
-      await screen.findByRole('button', { name: 'Pôr discos' }),
-    )
-    const dialogo = await screen.findByRole('dialog', {
-      name: 'Pôr discos em Da vida',
-    })
-    await waitFor(() =>
-      expect(within(dialogo).getAllByRole('checkbox')).toHaveLength(2),
-    )
-    await usuario.type(
-      within(dialogo).getByLabelText('Discos da sua Biblioteca'),
-      discos[2]!.artista,
-    )
-    await usuario.click(within(dialogo).getByRole('checkbox'))
-    await waitFor(async () =>
-      expect((await banco.listas.get(lista.id))?.discos).toEqual([discos[2]]),
-    )
-  })
-
-  it('aparece no grupo De discos', async () => {
     const usuario = abrirApp('/listas')
     await usuario.click(
-      await screen.findByRole('button', { name: 'Nova lista de discos' }),
+      await screen.findByRole('button', { name: 'Nova lista' }),
     )
     await usuario.type(
       screen.getByRole('textbox', { name: 'Nome da lista' }),
-      'Da vida{Enter}',
+      'Da vida',
     )
-    const grupo = await screen.findByRole('list', { name: 'De discos' })
-    expect(
-      within(grupo).getByRole('link', { name: /^Da vida/ }),
-    ).toHaveTextContent('Nenhum disco')
+    await usuario.click(screen.getByRole('radio', { name: 'Discos' }))
+    await usuario.click(
+      screen.getByRole('button', { name: 'Criar e adicionar discos' }),
+    )
+    const painel = await screen.findByRole('region', {
+      name: 'Adicionar discos',
+    })
+    const botoes = () =>
+      within(painel).getAllByRole('button', { name: /na lista$/ })
+    await waitFor(() => expect(botoes()).toHaveLength(2))
+    await usuario.type(
+      within(painel).getByRole('searchbox'),
+      discos[2]!.artista,
+    )
+    await waitFor(() =>
+      expect(botoes()[0]).toHaveAccessibleName(`${discos[2]!.titulo} na lista`),
+    )
+    await usuario.click(botoes()[0]!)
+    await waitFor(async () =>
+      expect((await banco.listas.toArray())[0]?.discos).toEqual([discos[2]]),
+    )
   })
 })
 
@@ -416,7 +464,11 @@ describe('a tela de uma lista (história 78)', () => {
   const faixas = async () =>
     within(await screen.findByRole('list', { name: 'Faixas da lista' }))
       .getAllByRole('listitem')
-      .map((li) => /^\S+/.exec(li.textContent ?? '')?.[0])
+      .map(
+        (li) =>
+          // Antes do nome vem o lugar, que só se vê.
+          /^\d*(\S+)/.exec(within(li).getByRole('link').textContent ?? '')?.[1],
+      )
   const tirar = (nome: string) =>
     screen.findByRole('button', { name: `Tirar ${nome} da lista` })
   const desfazer = () => screen.findByRole('button', { name: 'Desfazer' })
@@ -460,6 +512,32 @@ describe('a tela de uma lista (história 78)', () => {
     )
   })
 
+  it('a alça muda a ordem das faixas, e a que entra depois vai para o fim', async () => {
+    const id = await comTres()
+    const usuario = abrirApp(`/listas/${id}`)
+    const mudar = async (titulo: string, acao: string) => {
+      await usuario.click(
+        await screen.findByRole('button', { name: `Mudar ${titulo} de lugar` }),
+      )
+      await usuario.click(await screen.findByRole('menuitem', { name: acao }))
+    }
+    await mudar('Hyperballad', 'Levar ao começo')
+    await waitFor(async () =>
+      expect(await faixas()).toEqual(['Hyperballad', 'Lucky', 'Idioteque']),
+    )
+    await screen.findByText('Hyperballad agora é a 1ª de 3.')
+    // Uma faixa posta depois entra no fim.
+    await registro.porNaLista(id, AIRBAG)
+    await waitFor(async () =>
+      expect(await faixas()).toEqual([
+        'Hyperballad',
+        'Lucky',
+        'Idioteque',
+        'Airbag',
+      ]),
+    )
+  })
+
   it('sem faixas, diz como pôr a primeira e não oferece copiar', async () => {
     const { lista } = await registro.criarLista('Calmas', LUCKY)
     const usuario = abrirApp(`/listas/${lista.id}`)
@@ -494,9 +572,7 @@ describe('a tela de uma lista (história 78)', () => {
     await usuario.click(
       await screen.findByRole('button', { name: 'Apagar lista' }),
     )
-    await screen.findByText(
-      /^Crie uma aqui ou toque no \+ ao lado de uma faixa/,
-    )
+    await screen.findByText('Nenhuma lista ainda')
     expect(rotaAtual()).toBe('/listas')
     expect(await banco.itensLista.count()).toBe(0)
     await screen.findByText('Lista Calmas apagada.')

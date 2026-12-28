@@ -230,6 +230,15 @@ export function IconeExplorar({ className }: { className?: string }) {
   )
 }
 
+/** Duas linhas: a alça que arrasta uma linha da lista. */
+export function IconeAlca({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M5 9h14M5 15h14" />
+    </Icone>
+  )
+}
+
 /** Seta para a esquerda; para a direita, gire 180°. */
 export function IconeSeta({ className }: { className?: string }) {
   return (

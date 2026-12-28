@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest'
 import type { EdicaoComFaixasMB } from '../../src/api/musicbrainz'
 import type { RetratoDeFaixa } from '../../src/dados/banco'
 import {
+  acharFaixa,
+  capasDoMosaico,
   conferirNomeDaLista,
+  faixasParaGuardar,
   faixasPorArtista,
+  itensDaMusica,
   listasEmOrdem,
   textoParaCopiar,
 } from '../../src/dominio/colecoes'
 import { faixasDaEdicao } from '../../src/dominio/faixas'
+import { chaveDaMusica } from '../../src/dominio/musicas'
 import oknotok from '../fixtures/musicbrainz/faixas-ok-computer-oknotok.json'
 
 /** O que cada teste muda numa faixa guardada; o resto tem um valor comum. */
@@ -216,5 +221,59 @@ describe('conferirNomeDaLista (decisão 0025)', () => {
     const sessenta = '🎧'.repeat(60)
     expect(conferirNomeDaLista(` ${sessenta} `)).toEqual({ nome: sessenta })
     expect(conferirNomeDaLista('a'.repeat(61))).toEqual({ recusa: 'longo' })
+  })
+})
+
+describe('pôr uma música da busca na lista (decisão 0090)', () => {
+  const { album } = guardada('').retrato
+  const faixas = faixasParaGuardar(
+    album,
+    'oknotok',
+    faixasDaEdicao(oknotok as EdicaoComFaixasMB),
+  )
+
+  it('a posição traz o disco e a faixa da edição', () => {
+    expect(faixas[0]!.retrato).toEqual({
+      titulo: 'Airbag',
+      posicao: '1.1',
+      album,
+    })
+    expect(
+      faixas.find((f) => f.retrato.titulo === 'Lift')!.retrato.posicao,
+    ).toMatch(/^2\./)
+  })
+
+  it('acha pela gravação e, com outra gravação, pelo título', () => {
+    const lift = faixas.find((f) => f.retrato.titulo === 'Lift')!
+    expect(
+      acharFaixa({ gravacaoId: lift.gravacaoId, titulo: 'x' }, faixas),
+    ).toBe(lift)
+    expect(acharFaixa({ gravacaoId: 'outra', titulo: 'LIFT' }, faixas)).toBe(
+      lift,
+    )
+    expect(
+      acharFaixa({ gravacaoId: 'outra', titulo: 'Creep' }, faixas),
+    ).toBeUndefined()
+  })
+
+  it('a mesma música em outra gravação já está na lista; a de outro artista, não', () => {
+    const item = {
+      id: '1',
+      listaId: 'l',
+      criadoEm: '2026-12-28T10:00:00.000Z',
+      ...faixas[0]!,
+    }
+    const da = (artistaMbid: string) => ({
+      gravacaoId: 'outra',
+      chave: chaveDaMusica({ nome: 'Airbag (Remastered)', artistaMbid }),
+    })
+    expect(itensDaMusica([item], da('Radiohead'))).toEqual([item])
+    expect(itensDaMusica([item], da('Outro'))).toEqual([])
+  })
+
+  it('o mosaico tem quatro capas ou uma', () => {
+    expect(capasDoMosaico([album, album, album])).toHaveLength(1)
+    expect(capasDoMosaico(Array(6).fill(album))).toHaveLength(4)
+    expect(capasDoMosaico([])).toEqual([])
   })
 })

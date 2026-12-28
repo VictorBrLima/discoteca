@@ -16,12 +16,15 @@ function enderecoDaFaixa(faixa: FaixaParaGuardar): string {
 export function LinhaDaColecao({
   faixa,
   comArtista = false,
+  lugar,
   children,
   ...resto
 }: {
   faixa: FaixaParaGuardar
   /** Fora de um grupo do artista, a linha diz quem é. */
   comArtista?: boolean
+  /** Numa lista, a posição, a partir de 1. */
+  lugar?: number
   /** Os botões da linha. */
   children: ReactNode
 } & ComponentProps<'li'>) {
@@ -35,6 +38,15 @@ export function LinhaDaColecao({
         to={enderecoDaFaixa(faixa)}
         className="group flex min-w-0 flex-1 items-center gap-3 rounded-sm py-2 no-underline -outline-offset-2"
       >
+        {/* O <ol> já diz o lugar ao leitor de tela. */}
+        {lugar !== undefined && (
+          <span
+            aria-hidden="true"
+            className="w-7 flex-none max-[480px]:w-5 text-right font-cartaz text-xl font-extrabold text-tinta-suave tabular-nums"
+          >
+            {lugar}
+          </span>
+        )}
         <Capa
           titulo={album.titulo}
           releaseGroup={album.albumId}

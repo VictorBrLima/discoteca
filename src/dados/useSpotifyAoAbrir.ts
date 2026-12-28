@@ -45,7 +45,7 @@ export function useSpotifyAoAbrir(): void {
       await Promise.all([
         banco.favoritas.toCollection().primaryKeys(),
         banco.listas.toArray(),
-        banco.itensLista.toCollection().primaryKeys(),
+        banco.itensLista.toArray(),
         banco.configuracoes.get('playlistsDoSpotify'),
         banco.configuracoes.get('spotifyCurtidas'),
         banco.configuracoes.get('spotifyTodasAsListas'),
@@ -53,7 +53,8 @@ export function useSpotifyAoAbrir(): void {
     return JSON.stringify([
       favoritas.sort(),
       listas.map((l) => `${l.id}:${l.nome}`).sort(),
-      itens.sort(),
+      // A hora é a ordem na lista (decisão 0090).
+      itens.map((i) => `${i.id}:${i.criadoEm}`).sort(),
       playlists?.valor ?? null,
       (curtidas?.valor as { ligado?: boolean } | undefined)?.ligado ?? false,
       todas?.valor ?? null,

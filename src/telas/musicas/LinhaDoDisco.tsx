@@ -19,23 +19,23 @@ export function LinhaDoDisco({
   return (
     <li
       {...resto}
-      className="flex min-h-16 items-center gap-2 border-linha/60 not-first:border-t max-[480px]:flex-wrap max-[480px]:py-1"
+      className="flex min-h-16 items-center gap-2 border-linha/60 not-first:border-t"
     >
       <Link
         to={`/album/${disco.albumId}`}
-        className="group flex min-w-0 flex-1 items-center gap-3 rounded-sm py-2 no-underline -outline-offset-2 max-[480px]:basis-full"
+        className="group flex min-w-0 flex-1 items-center gap-3 rounded-sm py-2 no-underline -outline-offset-2"
       >
         {/* O <ol> já diz o lugar ao leitor de tela. */}
         <span
           aria-hidden="true"
-          className="w-8 flex-none text-right font-cartaz text-xl font-extrabold text-tinta-suave tabular-nums"
+          className="w-8 flex-none max-[480px]:w-5 text-right font-cartaz text-xl font-extrabold text-tinta-suave tabular-nums"
         >
           {lugar}
         </span>
         <Capa
           titulo={disco.titulo}
           releaseGroup={disco.albumId}
-          className="size-14"
+          className="size-14 max-[480px]:size-11"
         />
         <span className="min-w-0">
           <span className="block leading-snug font-semibold break-words group-hover:underline">
@@ -47,9 +47,7 @@ export function LinhaDoDisco({
           </span>
         </span>
       </Link>
-      {children && (
-        <div className="flex flex-none max-[480px]:ml-auto">{children}</div>
-      )}
+      {children && <div className="flex flex-none">{children}</div>}
     </li>
   )
 }
