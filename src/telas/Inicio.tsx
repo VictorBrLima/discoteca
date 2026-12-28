@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Suspense, useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BotaoRegistrarUmaEscuta } from '../componentes/RegistrarUmDisco'
+import { useCelular } from '../componentes/useCelular'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useVisitante } from '../conta/useVisitante'
@@ -17,6 +18,7 @@ import { PARA_COMECAR_O_DIARIO } from './apresentacao/irPara'
 import { Apresentacao } from './apresentacao/porDemanda'
 import { BuscarUmArtista } from './BuscarUmArtista'
 import { ContinueSuaJornada } from './ContinueSuaJornada'
+import { DiscoDaVezNoInicio } from './DiscoDaVezNoInicio'
 import { JornadasCompletas } from './JornadasCompletas'
 import { jornadasDoInicio } from './jornadasDoInicio'
 import { LembreteDeBackup } from './LembreteDeBackup'
@@ -58,6 +60,7 @@ export function Inicio() {
   const lembrar = useLembreteDeBackup()
   const banco = useBanco()
   const visitante = useVisitante()
+  const celular = useCelular()
   const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
   const focoNoProvisorio = useRef(false)
   // Tudo junto: nada pode entrar depois e empurrar a tela.
@@ -137,14 +140,18 @@ export function Inicio() {
       item.tipo === 'disco' ? item.retrato.artistaId : item.artistaId,
     ),
   ])
+  // No celular, a capa do disco da vez encosta no topo (decisão 0095).
+  const naCapa = celular && emAndamento.length > 0
   return (
     <>
-      {lembrete}
+      {!naCapa && lembrete}
       {/* Duas colunas (F1-16): o que é seu à esquerda, a começar pelas
           jornadas, e as novidades à direita, alinhadas com o título. */}
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,320px)] items-start gap-x-14 gap-y-14 max-[1000px]:grid-cols-[minmax(0,1fr)]">
         <div className="grid min-w-0 content-start gap-14">
-          {emAndamento.length > 0 ? (
+          {naCapa ? (
+            <DiscoDaVezNoInicio jornadas={emAndamento} />
+          ) : emAndamento.length > 0 ? (
             <ContinueSuaJornada jornadas={emAndamento} />
           ) : completas.length > 0 ? (
             <JornadasCompletas jornadas={completas} telaToda />
@@ -155,6 +162,7 @@ export function Inicio() {
           <div className="max-[760px]:hidden min-[1000px]:hidden">
             <BotaoRegistrarUmaEscuta primario={emAndamento.length === 0} />
           </div>
+          {naCapa && lembrete}
           {fileiras('')}
           <UltimasResenhas escutas={escutas} />
           <Recomendados escutas={escutas} conhecidos={conhecidos} />

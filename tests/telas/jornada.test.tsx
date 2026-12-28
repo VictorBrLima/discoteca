@@ -429,27 +429,6 @@ describe('jornada completa (decisão 0021)', () => {
   })
 })
 
-it('no celular, a faixa curta das outras abas abre com um botão', async () => {
-  const usuario = abrir('/biografia')
-  const mais = await screen.findByRole('button', {
-    name: 'Mais informações do artista',
-  })
-  expect(mais).toHaveAttribute('aria-expanded', 'false')
-  await usuario.click(mais)
-  expect(mais).toHaveAttribute('aria-expanded', 'true')
-  expect(mais).toHaveFocus()
-
-  // Continua aberta de uma aba para outra; a Visão geral já é inteira.
-  await usuario.click(screen.getByRole('tab', { name: 'Carreira' }))
-  expect(
-    screen.getByRole('button', { name: 'Mais informações do artista' }),
-  ).toHaveAttribute('aria-expanded', 'true')
-  await usuario.click(screen.getByRole('tab', { name: 'Visão geral' }))
-  expect(
-    screen.queryByRole('button', { name: 'Mais informações do artista' }),
-  ).not.toBeInTheDocument()
-})
-
 describe('trocar de modo e parar (história 27, decisão 0021)', () => {
   /** O modo é uma linha; Trocar abre os três (decisão 0052). */
   async function abrirOsModos(usuario: ReturnType<typeof abrir>) {

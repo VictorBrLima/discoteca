@@ -19,6 +19,8 @@ import { CELULAR } from '../../src/componentes/useCelular'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { trilhaPeloId } from '../../src/dados/trilhas/catalogo'
+import { retratoDoDisco } from '../../src/dominio/registro'
+import type { Nota } from '../../src/dados/banco'
 import { discosEmOrdem } from '../../src/dominio/trilhas'
 import { criarRoteador } from '../../src/rotas'
 import { irPara, rotaAtual } from '../endereco'
@@ -320,5 +322,115 @@ describe('a Biblioteca em abas', () => {
         within(screen.getByRole('main')).getAllByRole('listitem'),
       ).toHaveLength(3),
     )
+  })
+})
+
+describe('as telas (decisão 0095)', () => {
+  const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+  const DISCOS = [
+    { id: 'aa1', titulo: 'Pablo Honey', data: '1993-02-22' },
+    { id: 'aa2', titulo: 'The Bends', data: '1995-03-13' },
+    { id: OK, titulo: 'OK Computer', data: '1997-05-21' },
+    { id: 'aa4', titulo: 'Kid A', data: '2000-10-02' },
+  ].map((d) => ({ ...d, tipo: 'estudio' as const }))
+  const comecar = (artistaId: string, nome: string, discos = DISCOS) =>
+    registro.comecarJornada({ artistaId, nome, modo: 'essencial', discos })
+  const ouvir = (i: number, nota?: Nota) =>
+    registro.registrarEscuta(
+      retratoDoDisco(DISCOS[i], 'Radiohead', RADIOHEAD),
+      { data: '2026-01-01', nota },
+    )
+  const link = (nome: string | RegExp) =>
+    screen.findByRole('link', { name: nome })
+
+  it('o Início abre no disco da vez, e as outras jornadas vêm em linhas', async () => {
+    for (let i = 0; i < 6; i++)
+      await comecar(`artista-${i}`, `Artista ${i}`, [
+        { ...DISCOS[0], id: `disco-${i}`, titulo: `Disco do ${i}` },
+      ])
+    await new Promise((r) => setTimeout(r, 5))
+    await comecar(RADIOHEAD, 'Radiohead')
+    const usuario = abrir('/')
+    expect(await link('Radiohead')).toHaveAttribute(
+      'href',
+      expect.stringContaining(`/artista/${RADIOHEAD}`),
+    )
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Pablo Honey' }),
+    ).toBeInTheDocument()
+    const outras = within(
+      screen.getByRole('region', { name: 'Suas outras jornadas' }),
+    )
+    expect(outras.getAllByRole('link')).toHaveLength(4)
+    await usuario.click(outras.getByRole('button', { name: 'Ver todas (6)' }))
+    expect(outras.getAllByRole('link')).toHaveLength(6)
+    expect(
+      outras.getByRole('heading', { name: 'Suas outras jornadas' }),
+    ).toHaveFocus()
+  })
+
+  it('a jornada põe o disco da vez entre o anterior, com a nota, e o próximo', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    await ouvir(0, 3.5)
+    await ouvir(1, 4.5)
+    abrir(`/artista/${RADIOHEAD}/jornada`)
+    const vez = within(
+      await screen.findByRole('region', { name: 'OK Computer' }),
+    )
+    expect(
+      await vez.findByRole('link', {
+        name: 'Disco anterior: The Bends, sua nota 4,5',
+      }),
+    ).toHaveAttribute('href', expect.stringContaining('/album/aa2'))
+    expect(
+      vez.getByRole('link', { name: 'Disco próximo: Kid A' }),
+    ).toBeInTheDocument()
+    expect(
+      vez.getByRole('button', { name: 'Registrar escuta' }),
+    ).toBeInTheDocument()
+  })
+
+  it('o primeiro disco da jornada só tem o vizinho seguinte', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    abrir(`/artista/${RADIOHEAD}/jornada`)
+    expect(await link('Disco próximo: The Bends')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Disco anterior/ })).toBeNull()
+  })
+
+  it('a média do artista é um botão que abre as três barras', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    await ouvir(0, 4)
+    const usuario = abrir(`/artista/${RADIOHEAD}`)
+    const media = await screen.findByRole('button', { name: 'Sua média 4,0' })
+    expect(media).toHaveAttribute('aria-expanded', 'false')
+    const barras = { name: 'Sua média, a da crítica e a do público' }
+    expect(screen.queryByRole('list', barras)).toBeNull()
+    await usuario.click(media)
+    expect(screen.getByRole('list', barras)).toBeInTheDocument()
+  })
+
+  it('fora da Visão geral, a faixa do artista fica curta', async () => {
+    await comecar(RADIOHEAD, 'Radiohead')
+    const usuario = abrir(`/artista/${RADIOHEAD}`)
+    expect(
+      await screen.findByRole('complementary', { name: 'Sua jornada' }),
+    ).toBeInTheDocument()
+    const aba = screen.getByRole('tab', { name: 'Jornada' })
+    await usuario.click(aba)
+    expect(screen.queryByRole('button', { name: 'Seguir' })).toBeNull()
+    expect(aba).toHaveFocus()
+  })
+
+  it('a trilha começada mostra o progresso no lugar do resumo', async () => {
+    const usuario = abrir(`/trilhas/${MPB.id}`)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Começar a trilha' }),
+    )
+    expect(
+      await screen.findByText(`0 de ${MPB.discos.length} ouvidos`),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Começar a trilha' }),
+    ).toBeNull()
   })
 })

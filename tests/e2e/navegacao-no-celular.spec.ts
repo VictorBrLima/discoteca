@@ -41,3 +41,41 @@ test('o campo do Buscar fica à vista com a página rolada', async ({ page }) =>
   ).toBeInViewport({ ratio: 1 })
   await expect(page.getByRole('combobox')).toBeInViewport({ ratio: 1 })
 })
+
+test('do Início ao Ouvindo agora, com as telas do celular', async ({
+  page,
+}) => {
+  await trocarRede(page)
+  await page.goto('/artista/a74b1b7f-71a5-4011-9441-d0b5e4122711')
+  await page.getByRole('button', { name: 'Começar jornada' }).click()
+  await page.getByRole('link', { name: 'Início', exact: true }).last().click()
+
+  // A capa encosta nas bordas e no topo.
+  const capa = page.locator('section.faixa a[aria-hidden]').first()
+  await expect(capa).toBeVisible()
+  const caixa = await capa.boundingBox()
+  expect(caixa).toMatchObject({ x: 0, width: 390 })
+  expect(Math.round(caixa!.y)).toBe(65)
+  await page.getByRole('link', { name: 'Radiohead', exact: true }).click()
+
+  // Na aba Jornada, os vizinhos saem pelas bordas sem alargar a página.
+  await page.getByRole('tab', { name: 'Jornada' }).click()
+  const vez = page.getByRole('region', { name: 'Pablo Honey' })
+  await expect(
+    vez.getByRole('link', { name: 'Disco próximo: The Bends' }),
+  ).toBeVisible()
+  await expect(
+    vez.getByRole('button', { name: 'Registrar escuta' }),
+  ).toBeVisible()
+  expect(
+    await page.evaluate('document.documentElement.scrollWidth'),
+  ).toBeLessThanOrEqual(390)
+
+  // Em Ouvindo agora, o Registrar fica logo acima da barra.
+  await page.goto('/ouvindo/b1392450-e666-3926-a536-22c65f834433')
+  const registrar = page
+    .getByRole('main')
+    .getByRole('button', { name: 'Registrar escuta' })
+  await expect(registrar).toBeInViewport({ ratio: 1 })
+  await expect(page.getByText('Airbag')).toBeInViewport({ ratio: 1 })
+})

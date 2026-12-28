@@ -33,6 +33,7 @@ export function Escutar({
   secundario = false,
   semApple = false,
   estreito = false,
+  curto = false,
   className = '',
 }: {
   disco: Disco
@@ -46,6 +47,11 @@ export function Escutar({
   semApple?: boolean
   /** Numa coluna fina, sem o ícone, para o nome do serviço caber. */
   estreito?: boolean
+  /**
+   * Ao lado do título, no celular: só "Escutar", sem o nome do serviço, que o
+   * leitor de tela ainda diz.
+   */
+  curto?: boolean
   /** Lugar do botão na grade de quem o usa. */
   className?: string
 }) {
@@ -108,7 +114,13 @@ export function Escutar({
         role="status"
         className={`inline-flex min-h-11 items-center justify-center rounded-md border border-dashed border-contorno px-4 text-sm text-tinta-suave max-[760px]:min-h-12 max-[760px]:w-full ${className}`}
       >
-        Buscando onde escutar…
+        Buscando
+        {curto ? (
+          <span className="sr-only"> onde escutar</span>
+        ) : (
+          ' onde escutar'
+        )}
+        …
       </p>
     )
 
@@ -153,7 +165,13 @@ export function Escutar({
             {!estreito && <IconeTocar className="size-[18px] flex-none" />}
             {/* Num lugar estreito, quebra só antes do serviço. */}
             <span className="min-w-0">
-              Escutar <span className="inline-block">no {direto.servico}</span>
+              Escutar
+              {!curto && (
+                <>
+                  {' '}
+                  <span className="inline-block">no {direto.servico}</span>
+                </>
+              )}
             </span>
           </a>
         ) : (
@@ -176,7 +194,7 @@ export function Escutar({
             aria-haspopup="dialog"
             aria-label={`Escutar ${disco.titulo} em outro lugar`}
             onClick={() => setAberta(true)}
-            className={`${parte} w-11 flex-none max-[760px]:w-13`}
+            className={`${parte} w-11 flex-none ${curto ? '' : 'max-[760px]:w-13'}`}
           >
             <IconeAbrir className="size-5" />
           </button>
