@@ -18,8 +18,8 @@
   color-scheme: dark;
   /* A altura da barra do celular; zero no computador. */
   --barra: 0px;
-  /* A altura do topo fixo, para o que fica preso embaixo dele. No celular,
-     com a busca na segunda linha; o Layout a zera quando o topo some. */
+  /* A altura do topo fixo, para o que fica preso embaixo dele. O
+     Layout a zera no celular quando o topo some. */
   --topo: 85px;
   --fundo: #16130f;
   --superficie: #1f1b16;
@@ -81,7 +81,7 @@
 @media (width < 760px) {
   :root {
     --barra: calc(60px + env(safe-area-inset-bottom, 0px));
-    --topo: 129px;
+    --topo: 65px;
   }
 }
 

@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
 import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
+import { useCelular } from '../../componentes/useCelular'
 import type { Favorita } from '../../dados/banco'
 import {
   useFavoritas,
@@ -26,7 +27,9 @@ export function Favoritas() {
   const favoritas = useFavoritas()
   const colecoes = useListasDoUsuario()
   const alternar = useAlternarFavorita()
-  const { linhas, focarVizinha } = useFocoNaVizinha('musicas-titulo')
+  const { linhas, focarVizinha } = useFocoNaVizinha(
+    useCelular() ? 'biblioteca-titulo' : 'musicas-titulo',
+  )
 
   if (!favoritas || !colecoes) return null
 

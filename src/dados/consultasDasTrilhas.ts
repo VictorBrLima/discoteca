@@ -16,6 +16,8 @@ export interface TrilhaLida {
   /** null enquanto a trilha não foi começada. */
   guardada: TrilhaGuardada | null
   progresso: ProgressoDaTrilha
+  /** A última mexida: começo, ajuste ou escuta de um disco dela. */
+  mexidaEm: string
 }
 
 async function lerTrilha(
@@ -30,6 +32,10 @@ async function lerTrilha(
   return {
     trilha,
     guardada: guardada ?? null,
+    mexidaEm: escutas.reduce(
+      (maior, e) => (e.criadoEm > maior ? e.criadoEm : maior),
+      guardada?.alteradoEm ?? '',
+    ),
     progresso: progressoDaTrilha(
       trilha,
       new Set(escutas.map((e) => e.albumId)),
@@ -58,3 +64,9 @@ export function useTrilhasLidas(
     )
   }, [banco, corrigidas])
 }
+
+/** As começadas, a mexida por último primeiro. */
+export const suasTrilhas = (lidas: readonly TrilhaLida[]): TrilhaLida[] =>
+  lidas
+    .filter((l) => l.guardada !== null)
+    .sort((a, b) => b.mexidaEm.localeCompare(a.mexidaEm))

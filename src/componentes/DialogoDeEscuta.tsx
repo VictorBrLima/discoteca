@@ -9,7 +9,12 @@ import { textoDaFalha, type DadosDaEscuta } from '../dados/registro'
 import { diaValido, textoDaNota } from '../dominio/registro'
 import { contar } from '../dominio/numeros'
 import { EstrelasInterativas } from './Estrelas'
+import { Capa } from './Capa'
 import { LINK } from './estilos'
+import { FOLHA_NO_CELULAR, tocouFora } from './folha'
+import { IconeFechar, IconeRegistrar } from './icones'
+import type { Rascunho } from './registroDeEscuta'
+import { useCelular } from './useCelular'
 
 export type ModoDoDialogo = 'registrar' | 'reescuta' | 'editar'
 
@@ -28,17 +33,21 @@ export function DialogoDeEscuta({
   modo,
   retrato,
   inicial,
+  rascunho,
   umaNotaSo,
   podeSemDia = false,
   hoje,
   aoSalvar,
   aoExcluir,
+  aoTrocarDeDisco,
   aoFechar,
 }: {
   modo: ModoDoDialogo
   retrato: RetratoDeAlbum
   /** Na edição, a escuta como está; numa nota só, a que o disco já tem. */
   inicial?: { data?: string; nota?: Nota; resenha?: string }
+  /** O que a pessoa trouxe de outro disco; vale mais que `inicial`. */
+  rascunho?: Rascunho
   /** Até a primeira reescuta, a nota da escuta é Sua nota (decisão 0082). */
   umaNotaSo: boolean
   /** Oferece "Já conhecia, não sei o dia": só a primeira escuta do disco. */
@@ -49,26 +58,50 @@ export function DialogoDeEscuta({
   aoSalvar: (dados: DadosDaEscuta) => Promise<void>
   /** Só na edição. */
   aoExcluir?: () => Promise<void>
+  /** No celular: era outro disco. Leva o que a pessoa já escreveu. */
+  aoTrocarDeDisco?: (rascunho: Rascunho) => void
   /** Fechou sem salvar (Cancelar, Esc) ou depois de salvar. */
   aoFechar: () => void
 }) {
   const dialogo = useRef<HTMLDialogElement>(null)
   const id = useId()
-  const [data, setData] = useState(inicial?.data ?? hoje)
+  const celular = useCelular()
+  const comoEra = {
+    data: inicial?.data ?? hoje,
+    semDia: modo === 'editar' && !inicial?.data,
+    nota: inicial?.nota,
+    resenha: inicial?.resenha ?? '',
+  }
+  // Uma reescuta precisa do dia, e quem não o sabia no outro disco o escolhe.
+  const faltaODia = rascunho?.semDia === true && !podeSemDia
+  const [data, setData] = useState(
+    faltaODia ? '' : (rascunho?.data ?? comoEra.data),
+  )
   // Já conhecia o disco e não sabe o dia (decisão 0051).
   // Quase sempre é hoje: a data só vira campo quando se quer outro dia. Na
   // edição, trocar o dia é um motivo comum para abrir, e o campo já vem.
-  const [trocandoODia, setTrocandoODia] = useState(modo === 'editar')
+  const [trocandoODia, setTrocandoODia] = useState(
+    modo === 'editar' || data !== hoje,
+  )
   const campoDoDia = useRef<HTMLInputElement>(null)
-  const [semDia, setSemDia] = useState(modo === 'editar' && !inicial?.data)
-  const [nota, setNota] = useState<Nota | undefined>(inicial?.nota)
-  const [resenha, setResenha] = useState(inicial?.resenha ?? '')
+  const [semDia, setSemDia] = useState(
+    (rascunho?.semDia && podeSemDia) || comoEra.semDia,
+  )
+  const [nota, setNota] = useState<Nota | undefined>(
+    rascunho?.nota ?? comoEra.nota,
+  )
+  const [resenha, setResenha] = useState(rascunho?.resenha ?? comoEra.resenha)
   const [erro, setErro] = useState<string>()
   const [ocupado, setOcupado] = useState(false)
   // A caixa cresce com o texto; ampliada, fica sozinha na janela, com o dia e
   // a nota guardados até reduzir (decisão 0058).
   const [ampliada, setAmpliada] = useState(false)
   const caracteres = [...resenha].length
+  const mexeu =
+    data !== comoEra.data ||
+    semDia !== comoEra.semDia ||
+    nota !== comoEra.nota ||
+    resenha !== comoEra.resenha
 
   // Montado = aberto: quem usa o diálogo o monta quando precisa dele.
   useEffect(() => {
@@ -102,6 +135,20 @@ export function DialogoDeEscuta({
     } finally {
       setOcupado(false)
     }
+  }
+
+  function trocarDeDisco() {
+    const texto = resenha.trim()
+    dialogo.current?.close()
+    aoTrocarDeDisco?.({
+      ...(semDia ? { semDia } : { data }),
+      // A nota que o disco já tinha é dele, e não do próximo.
+      ...(nota === undefined ||
+      (nota === comoEra.nota && nota !== rascunho?.nota)
+        ? {}
+        : { nota }),
+      ...(texto ? { resenha: texto } : {}),
+    })
   }
 
   function salvar(evento: FormEvent) {
@@ -138,15 +185,68 @@ export function DialogoDeEscuta({
       aria-labelledby={`${id}-titulo`}
       aria-describedby={`${id}-disco`}
       onClose={aoFechar}
-      className={`m-auto ${ampliada ? 'w-[min(960px,calc(100vw-32px))]' : 'w-[min(560px,calc(100vw-32px))]'} rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)]`}
+      // Com o registro pela metade, um toque fora não o joga fora.
+      onClick={(evento) => {
+        if (celular && tocouFora(evento) && !mexeu) dialogo.current?.close()
+      }}
+      className={`m-auto ${ampliada ? 'w-[min(960px,calc(100vw-32px))]' : 'w-[min(560px,calc(100vw-32px))]'} rounded-md border border-linha bg-superficie p-6 text-tinta shadow-dialogo backdrop:bg-[rgb(10_9_7/0.6)] ${FOLHA_NO_CELULAR}`}
     >
       <form onSubmit={salvar} noValidate>
-        <h2 id={`${id}-titulo`} className="tipo-titulo">
-          {TITULOS[modo]}
-        </h2>
-        <p id={`${id}-disco`} className="mt-2 text-tinta-suave">
-          {disco}
-        </p>
+        {celular ? (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <h2
+                id={`${id}-titulo`}
+                className="flex items-center gap-2.5 tipo-titulo"
+              >
+                <IconeRegistrar className="size-7 text-destaque" />
+                {TITULOS[modo]}
+              </h2>
+              <button
+                type="button"
+                aria-label="Fechar"
+                onClick={() => dialogo.current?.close()}
+                className="-mr-2.5 grid size-11 flex-none place-items-center rounded-md"
+              >
+                <IconeFechar />
+              </button>
+            </div>
+            <div className="mt-3 flex items-center gap-3.5">
+              <Capa
+                titulo={retrato.titulo}
+                releaseGroup={retrato.albumId}
+                className="size-14 flex-none"
+              />
+              <p id={`${id}-disco`} className="min-w-0 flex-1">
+                <span className="block font-semibold break-words">
+                  {retrato.titulo}
+                </span>{' '}
+                <span className="block text-sm break-words text-tinta-suave">
+                  {[retrato.artista, retrato.ano].filter(Boolean).join(' · ')}
+                </span>
+              </p>
+              {aoTrocarDeDisco && (
+                <button
+                  type="button"
+                  aria-label="Trocar de disco"
+                  onClick={trocarDeDisco}
+                  className={`${LINK} min-h-11 flex-none font-semibold`}
+                >
+                  Trocar
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 id={`${id}-titulo`} className="tipo-titulo">
+              {TITULOS[modo]}
+            </h2>
+            <p id={`${id}-disco`} className="mt-2 text-tinta-suave">
+              {disco}
+            </p>
+          </>
+        )}
 
         <div className="mt-5 grid gap-5">
           <div className={ampliada ? 'hidden' : 'grid gap-1.5'}>
@@ -280,19 +380,25 @@ export function DialogoDeEscuta({
               Excluir escuta
             </button>
           )}
-          <span className="flex-1" />
-          <button
-            type="button"
-            onClick={() => dialogo.current?.close()}
-            className={`${BOTAO} border border-contorno hover:border-tinta hover:bg-superficie-elevada`}
-          >
-            Cancelar
-          </button>
+          {/* No celular, o X do alto faz as vezes de Cancelar. */}
+          {!celular && (
+            <>
+              <span className="flex-1" />
+              <button
+                type="button"
+                onClick={() => dialogo.current?.close()}
+                className={`${BOTAO} border border-contorno hover:border-tinta hover:bg-superficie-elevada`}
+              >
+                Cancelar
+              </button>
+            </>
+          )}
           <button
             type="submit"
             disabled={ocupado}
-            className={`${BOTAO} bg-primario text-primario-tinta hover:bg-primario-hover`}
+            className={`${BOTAO} gap-2.5 bg-primario text-primario-tinta hover:bg-primario-hover max-[760px]:min-h-12 max-[760px]:flex-1`}
           >
+            {celular && modo !== 'editar' && <IconeRegistrar />}
             {modo === 'editar' ? 'Salvar alterações' : 'Salvar escuta'}
           </button>
         </div>

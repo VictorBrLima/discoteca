@@ -1,0 +1,324 @@
+// A navegação do celular (decisão 0093): a barra, o Buscar, o registro de
+// escuta e a Biblioteca em abas.
+
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw/http'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { App } from '../../src/App'
+import { ambienteDoModo } from '../../src/ambiente'
+import { Cache } from '../../src/api/cache'
+import { criarCliente } from '../../src/api/cliente'
+import { Fila } from '../../src/api/fila'
+import { criarIndice } from '../../src/api/indice'
+import { criarListenBrainz } from '../../src/api/listenbrainz'
+import { criarMusicBrainz } from '../../src/api/musicbrainz'
+import { criarWikidata } from '../../src/api/wikidata'
+import { criarWikipedia } from '../../src/api/wikipedia'
+import { CELULAR } from '../../src/componentes/useCelular'
+import { BancoDoUsuario } from '../../src/dados/banco'
+import { criarRegistro, type Registro } from '../../src/dados/registro'
+import { trilhaPeloId } from '../../src/dados/trilhas/catalogo'
+import { discosEmOrdem } from '../../src/dominio/trilhas'
+import { criarRoteador } from '../../src/rotas'
+import { irPara, rotaAtual } from '../endereco'
+import okComputer from '../fixtures/musicbrainz/album-ok-computer.json'
+import indiceTeste from '../fixtures/indice-de-teste.json'
+import { servidor } from '../msw/servidor'
+import { contaFalsa } from './contaFalsa'
+
+const MPB = trilhaPeloId('mpb')!
+const [PRIMEIRO] = discosEmOrdem(MPB)
+const OK = 'b1392450-e666-3926-a536-22c65f834433'
+
+let cache: Cache
+let banco: BancoDoUsuario
+let registro: Registro
+
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', (consulta: string) => ({
+    matches: consulta === CELULAR,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+  cache = new Cache('teste-celular')
+  banco = new BancoDoUsuario(`teste-celular-${crypto.randomUUID()}`)
+  registro = criarRegistro(banco, { persistir: undefined })
+  servidor.use(
+    http.get(new URL('/paginas/:arquivo', location.href).href, () =>
+      HttpResponse.json([]),
+    ),
+    http.get(new URL('/indice-de-teste.json', location.href).href, () =>
+      HttpResponse.json(indiceTeste),
+    ),
+    http.get('https://musicbrainz.org/ws/2/*', () =>
+      HttpResponse.json({ 'release-count': 0, releases: [], artists: [] }),
+    ),
+    http.get('https://query.wikidata.org/sparql', () =>
+      HttpResponse.json({ results: { bindings: [] } }),
+    ),
+    http.get('https://api.listenbrainz.org/*', () => HttpResponse.json([])),
+    http.get('https://labs.api.listenbrainz.org/*', () =>
+      HttpResponse.json([]),
+    ),
+  )
+})
+afterEach(async () => {
+  vi.unstubAllGlobals()
+  await cache.apagarTudo()
+  await banco.delete()
+})
+
+function abrir(rota: string, conta?: ReturnType<typeof contaFalsa>) {
+  irPara(rota)
+  const cliente = criarCliente({
+    cache,
+    filas: { MusicBrainz: new Fila(0) },
+    esperaBaseMs: 0,
+  })
+  render(
+    <App
+      ambiente={ambienteDoModo('production')}
+      roteador={criarRoteador()}
+      banco={banco}
+      conta={conta?.servico}
+      busca={{
+        indice: criarIndice({
+          cliente,
+          cache,
+          arquivo: 'indice-de-teste.json',
+          base: '/',
+        }),
+        musicbrainz: criarMusicBrainz(cliente),
+        listenbrainz: criarListenBrainz(cliente),
+        wikidata: criarWikidata(cliente),
+        wikipedia: criarWikipedia(cliente),
+      }}
+    />,
+  )
+  return userEvent.setup()
+}
+const barra = async () =>
+  within(await screen.findByRole('navigation', { name: 'Principal' }))
+const campo = () =>
+  screen.findByRole('combobox', { name: 'Buscar artistas, álbuns e músicas' })
+
+describe('a barra', () => {
+  it('tem Início, Buscar, Registrar no centro, Diário e Biblioteca', async () => {
+    abrir('/explorar')
+    const nav = await screen.findByRole('navigation', { name: 'Principal' })
+    expect([...nav.children].map((i) => i.getAttribute('aria-label'))).toEqual([
+      'Início',
+      'Buscar',
+      'Registrar escuta',
+      'Diário',
+      'Biblioteca',
+    ])
+    expect(await campo()).toBeInTheDocument()
+  })
+
+  it('sem conta, escolher o disco em Registrar pede a conta', async () => {
+    const usuario = abrir('/explorar', contaFalsa(null))
+    await registro.comecarTrilha(MPB.id)
+    await usuario.click(
+      (await barra()).getByRole('button', { name: 'Registrar escuta' }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: new RegExp(PRIMEIRO.titulo) }),
+    )
+    expect(
+      await screen.findByText(/conta para registrar sua escuta/i),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('Buscar', () => {
+  it('a lupa abre a página e, tocada de novo, o campo; o X o fecha', async () => {
+    const usuario = abrir('/diario')
+    await usuario.click((await barra()).getByRole('link', { name: 'Buscar' }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Buscar' }),
+    ).toBeInTheDocument()
+    expect(rotaAtual()).toBe('/explorar')
+    expect(await campo()).not.toHaveFocus()
+
+    await usuario.click((await barra()).getByRole('link', { name: 'Buscar' }))
+    expect(await campo()).toHaveFocus()
+    await usuario.click(screen.getByRole('button', { name: 'Fechar a busca' }))
+    expect(screen.queryByRole('button', { name: 'Fechar a busca' })).toBeNull()
+    expect(await campo()).not.toHaveFocus()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+    // Nada fica preso atrás da busca fechada.
+    expect(document.querySelector('[inert]')).toBeNull()
+  })
+
+  it('aberta sem texto, mostra o que a pessoa abriu antes', async () => {
+    await registro.guardarBuscaAberta('album', PRIMEIRO.albumId, {
+      nome: PRIMEIRO.titulo,
+      meta: '1959 • João Gilberto',
+    })
+    const usuario = abrir('/explorar')
+    await usuario.click(await campo())
+    await usuario.click(
+      within(
+        await screen.findByRole('listbox', { name: 'Buscas recentes' }),
+      ).getByRole('option', { name: new RegExp(PRIMEIRO.titulo) }),
+    )
+    await waitFor(() => expect(rotaAtual()).toBe(`/album/${PRIMEIRO.albumId}`))
+  })
+
+  it('"Buscar um artista" chega com o campo aberto', async () => {
+    const usuario = abrir('/biblioteca')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Buscar um artista' }),
+    )
+    await waitFor(async () => expect(await campo()).toHaveFocus())
+    expect(rotaAtual()).toBe('/explorar')
+  })
+
+  it('mostra só as trilhas que a pessoa não começou', async () => {
+    abrir('/explorar')
+    const trilha = () => screen.queryByRole('link', { name: /^MPB/ })
+    await waitFor(() => expect(trilha()).toBeInTheDocument())
+    await registro.comecarTrilha(MPB.id)
+    await waitFor(() => expect(trilha()).toBeNull())
+  })
+})
+
+describe('Registrar escuta', () => {
+  const tocarEmRegistrar = async (usuario: ReturnType<typeof abrir>) =>
+    usuario.click(
+      (await barra()).getByRole('button', { name: 'Registrar escuta' }),
+    )
+  const dialogo = () => screen.findByRole('dialog', { name: /^Registrar/ })
+
+  it('sugere o próximo da trilha e registra num toque', async () => {
+    await registro.comecarTrilha(MPB.id)
+    const usuario = abrir('/diario')
+    await tocarEmRegistrar(usuario)
+    await usuario.click(
+      await within(await dialogo()).findByRole('button', {
+        name: new RegExp(`${PRIMEIRO.titulo}.*Trilha · MPB`),
+      }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(async () =>
+      expect(await banco.escutas.toArray()).toEqual([
+        expect.objectContaining({ albumId: PRIMEIRO.albumId }),
+      ]),
+    )
+  })
+
+  it('Trocar volta à escolha e leva a resenha para o outro disco', async () => {
+    await registro.comecarTrilha(MPB.id)
+    const usuario = abrir('/diario')
+    await tocarEmRegistrar(usuario)
+    const sugestao = () =>
+      screen.findByRole('button', { name: new RegExp(PRIMEIRO.titulo) })
+    await usuario.click(await sugestao())
+    await usuario.type(
+      await screen.findByRole('textbox', { name: /Resenha/ }),
+      'Boa estreia.',
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Trocar de disco' }))
+    await usuario.click(await sugestao())
+    expect(await screen.findByRole('textbox', { name: /Resenha/ })).toHaveValue(
+      'Boa estreia.',
+    )
+  })
+
+  it('desistir de trocar volta ao disco, com tudo o que estava escrito', async () => {
+    await registro.comecarTrilha(MPB.id)
+    const usuario = abrir('/diario')
+    await tocarEmRegistrar(usuario)
+    await usuario.click(
+      await screen.findByRole('button', { name: new RegExp(PRIMEIRO.titulo) }),
+    )
+    await usuario.click(
+      await screen.findByRole('checkbox', { name: /não sei o dia/ }),
+    )
+    screen.getByRole('slider').focus()
+    await usuario.keyboard('{ArrowRight}{ArrowRight}')
+    const nota = screen.getByRole('slider').getAttribute('aria-valuenow')
+    await usuario.type(
+      screen.getByRole('textbox', { name: /Resenha/ }),
+      'Boa estreia.',
+    )
+    // Duas vezes: o que veio de uma troca também vai na seguinte.
+    for (let vez = 0; vez < 2; vez++) {
+      await usuario.click(
+        screen.getByRole('button', { name: 'Trocar de disco' }),
+      )
+      await screen.findByRole('searchbox', { name: 'Qual disco você ouviu?' })
+      await usuario.click(screen.getByRole('button', { name: 'Fechar' }))
+      expect(
+        await screen.findByRole('textbox', { name: /Resenha/ }),
+      ).toHaveValue('Boa estreia.')
+      expect(screen.getByRole('slider')).toHaveAttribute('aria-valuenow', nota)
+      expect(
+        screen.getByRole('checkbox', { name: /não sei o dia/ }),
+      ).toBeChecked()
+    }
+  })
+
+  it('na página de um disco, já abre nele', async () => {
+    servidor.use(
+      http.get(`https://musicbrainz.org/ws/2/release-group/${OK}`, () =>
+        HttpResponse.json(okComputer),
+      ),
+    )
+    const usuario = abrir(`/album/${OK}`)
+    await screen.findByRole('tab', { name: 'Sua escuta' })
+    await tocarEmRegistrar(usuario)
+    expect(await dialogo()).toHaveTextContent('OK Computer')
+    expect(
+      screen.queryByRole('textbox', { name: 'Qual disco você ouviu?' }),
+    ).toBeNull()
+  })
+})
+
+describe('a Biblioteca em abas', () => {
+  it('cada aba tem o endereço que já existia, e trocar não tira o foco', async () => {
+    const usuario = abrir('/biblioteca')
+    const aba = (name: string) => screen.findByRole('tab', { name })
+    expect(await aba('Discos')).toHaveAttribute('aria-selected', 'true')
+    for (const [nome, rota] of [
+      ['Músicas', '/minhas-musicas'],
+      ['Listas', '/listas'],
+      ['Trilhas', '/biblioteca/trilhas'],
+    ]) {
+      await usuario.click(await aba(nome))
+      await waitFor(() => expect(rotaAtual()).toBe(rota))
+      await waitFor(async () => expect(await aba(nome)).toHaveFocus())
+      expect(await aba(nome)).toHaveAttribute('aria-selected', 'true')
+    }
+    expect(
+      (await barra()).getByRole('link', { name: 'Biblioteca' }),
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('destaca as duas trilhas mexidas por último e lista todas à parte', async () => {
+    for (const id of ['samba', 'mpb', 'rock-alternativo']) {
+      await registro.comecarTrilha(id)
+      await new Promise((r) => setTimeout(r, 5))
+    }
+    const usuario = abrir('/biblioteca/trilhas')
+    const suas = await screen.findByRole('region', { name: 'Suas trilhas' })
+    expect(
+      within(suas)
+        .getAllByRole('listitem')
+        .map((li) => within(li).getByRole('link').getAttribute('href')),
+    ).toEqual(['/trilhas/rock-alternativo', '/trilhas/mpb'])
+    await usuario.click(
+      within(suas).getByRole('link', { name: 'Ver todas (3)' }),
+    )
+    await screen.findByRole('heading', { level: 1, name: 'Suas trilhas' })
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('main')).getAllByRole('listitem'),
+      ).toHaveLength(3),
+    )
+  })
+})

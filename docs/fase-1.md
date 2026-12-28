@@ -274,7 +274,8 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   | `/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
   | `/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
   | `/ouvindo/<release-group>` | Ouvindo agora |
-  | `/biblioteca` | Biblioteca |
+  | `/biblioteca` | Biblioteca; no celular, com as abas Discos, Músicas (`/minhas-musicas`), Listas (`/listas`) e Trilhas ([0093](decisoes/0093-navegacao-no-celular.md)) |
+  | `/biblioteca/trilhas` e `/biblioteca/trilhas/todas` | Suas trilhas |
   | `/minhas-musicas` | Minhas Músicas |
   | `/listas` e `/listas/<id>` | Listas |
   | `/jornadas/nova`, `/jornadas/<id>` e `/jornadas/<id>/editar` | Jornadas criadas pela pessoa ([0089](decisoes/0089-jornadas-proprias.md)) |

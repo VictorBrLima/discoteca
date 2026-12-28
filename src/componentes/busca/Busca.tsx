@@ -1,15 +1,18 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { useRegistro } from '../../dados/contextoBanco'
 import type { BuscaAberta, RetratoDaBusca } from '../../dados/banco'
+import { IconeFechar } from '../icones'
 import { LinhaDeResultado } from './LinhaDeResultado'
 import {
   enderecoDoResultado,
@@ -17,6 +20,7 @@ import {
   type ResultadoDaBusca,
 } from './resultados'
 import { useBusca } from './useBusca'
+import { useBuscasRecentes } from './useBuscasRecentes'
 
 /** O id do campo, para o Início levar o foco até ele (botão Buscar um artista). */
 export const ID_DO_CAMPO_DA_BUSCA = 'campo-da-busca'
@@ -24,6 +28,9 @@ export const ID_DO_CAMPO_DA_BUSCA = 'campo-da-busca'
 /** O menu embaixo do campo, com os resultados ou as sugestões. */
 const MENU =
   'absolute top-full right-0 z-50 mt-2 max-h-[min(70vh,640px)] w-[min(calc(100vw-32px),520px)] overflow-y-auto rounded-md border border-linha bg-superficie shadow-menu max-[1100px]:left-0 max-[1100px]:right-auto max-[760px]:right-0 max-[760px]:w-auto'
+/** Na página Buscar, os resultados ocupam o resto da tela. */
+const MENU_NA_PAGINA =
+  '-mx-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-[40dvh]'
 
 const ABAS: Array<{ aba: Aba; rotulo: string; vazio: string }> = [
   {
@@ -71,15 +78,25 @@ function retratoDe(resultado: ResultadoDaBusca): RetratoDaBusca {
   }
 }
 
+/** A busca da página Buscar, no celular, com as últimas aberturas. */
+export function BuscaDaPagina() {
+  const recentes = useBuscasRecentes()
+  return (
+    <Busca naPagina sugestoes={recentes.length > 0 ? recentes : undefined} />
+  )
+}
+
 /**
  * A busca do topo (DESIGN.md, Navigation e "Linha de resultado de busca"):
  * um combobox com o menu de resultados embaixo, em abas. Setas escolhem,
- * Enter abre o escolhido (ou o primeiro) e Esc fecha.
+ * Enter abre o escolhido (ou o primeiro) e Esc fecha. No celular, ela mora na
+ * página Buscar e, aberta, ocupa a tela (decisão 0093).
  */
 export function Busca({
   sugestoes,
   aoMudar,
   aoLado,
+  naPagina = false,
 }: {
   /** O que aparece antes da primeira letra, no lugar das abas vazias. */
   sugestoes?: readonly ResultadoDaBusca[]
@@ -87,6 +104,8 @@ export function Busca({
   aoMudar?: (aberta: boolean) => void
   /** Um botão ao lado do campo; o foco nele não fecha o menu. */
   aoLado?: ReactNode
+  /** A da página Buscar: aberta, ocupa a tela, e só fecha no X. */
+  naPagina?: boolean
 } = {}) {
   const navegar = useNavigate()
   const registro = useRegistro()
@@ -141,6 +160,40 @@ export function Busca({
     avisar.current?.(aberto)
   }, [aberto])
 
+  const telaCheia = naPagina && aberto
+  // Atrás da busca aberta, a página não rola nem recebe o foco. É layout para
+  // o título já poder recebê-lo quando a busca fecha.
+  useLayoutEffect(() => {
+    if (!telaCheia) return
+    const raiz = document.documentElement
+    raiz.style.overflow = 'hidden'
+    const atras: Element[] = []
+    for (
+      let dentro: Element | null = caixa.current;
+      dentro?.parentElement && dentro !== document.body;
+      dentro = dentro.parentElement
+    )
+      for (const irmao of dentro.parentElement.children)
+        if (irmao !== dentro && !irmao.hasAttribute('inert')) atras.push(irmao)
+    for (const elemento of atras) elemento.setAttribute('inert', '')
+    return () => {
+      raiz.style.overflow = ''
+      for (const elemento of atras) elemento.removeAttribute('inert')
+    }
+  }, [telaCheia])
+
+  function fecharATela() {
+    flushSync(() => {
+      setAberto(false)
+      setAtiva(-1)
+      setTexto('')
+    })
+    // Fora do campo, para o próximo toque nele abrir a busca de novo.
+    document
+      .querySelector<HTMLElement>('main h1')
+      ?.focus({ preventScroll: true })
+  }
+
   const idDaLinha = (i: number) => `${id}-linha-${i}`
   const temTexto = texto.trim() !== ''
   const mostrarLista = aberto && temTexto
@@ -191,6 +244,7 @@ export function Busca({
       case 'Escape':
         if (!aberto) return
         evento.preventDefault()
+        if (naPagina) return fecharATela()
         setAberto(false)
         setAtiva(-1)
     }
@@ -206,6 +260,7 @@ export function Busca({
     }[evento.key]
     if (destino === undefined) {
       if (evento.key === 'Escape') {
+        if (naPagina) return fecharATela()
         setAberto(false)
         campo.current?.focus()
       }
@@ -216,8 +271,10 @@ export function Busca({
     abasRef.current[destino]?.focus()
   }
 
-  // O menu fecha quando o foco sai da busca (campo, abas e lista).
+  // O menu fecha quando o foco sai da busca (campo, abas e lista). Na página,
+  // guardar o teclado do celular também tira o foco, e os resultados ficam.
   function aoSairDaCaixa(evento: FocusEvent<HTMLDivElement>) {
+    if (naPagina && !evento.relatedTarget) return
     if (!caixa.current?.contains(evento.relatedTarget)) setAberto(false)
   }
 
@@ -236,62 +293,91 @@ export function Busca({
 
   return (
     <div ref={caixa} onBlur={aoSairDaCaixa} className="contents">
-      <div className="relative w-full">
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-          focusable="false"
-          className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 fill-none stroke-tinta-suave"
-          strokeWidth="1.6"
-          strokeLinecap="round"
+      <div
+        data-busca-aberta={telaCheia || undefined}
+        className={
+          telaCheia
+            ? 'fixed inset-0 z-60 flex flex-col bg-fundo px-4 pt-[calc(0.5rem+env(safe-area-inset-top,0px))]'
+            : 'relative w-full'
+        }
+      >
+        <div
+          className={telaCheia ? 'flex items-center gap-1 pb-2' : 'contents'}
         >
-          <circle cx="11" cy="11" r="6.5" />
-          <path d="m16 16 4 4" />
-        </svg>
-        <input
-          ref={campo}
-          id={ID_DO_CAMPO_DA_BUSCA}
-          type="search"
-          role="combobox"
-          aria-label="Buscar artistas, álbuns e músicas"
-          aria-expanded={mostrarLista || sugerindo}
-          aria-controls={idDaLista}
-          aria-autocomplete="list"
-          aria-activedescendant={
-            (mostrarLista || sugerindo) && ativa >= 0
-              ? idDaLinha(ativa)
-              : undefined
-          }
-          aria-keyshortcuts="/"
-          placeholder="Buscar artistas, álbuns e músicas"
-          autoComplete="off"
-          spellCheck={false}
-          value={texto}
-          onChange={(evento) => {
-            setTexto(evento.target.value)
-            setAberto(true)
-            // Texto novo: nenhuma linha escolhida.
-            setAtiva(-1)
-          }}
-          onFocus={() => {
-            setUsada(true)
-            setAberto(true)
-          }}
-          onKeyDown={aoTeclarNoCampo}
-          className="peer h-10 w-full rounded-md border border-contorno bg-superficie pr-3.5 pl-10 text-ellipsis text-tinta placeholder:text-tinta-suave focus:border-destaque [&::-webkit-search-cancel-button]:hidden"
-        />
+          <div className={naPagina ? 'relative w-full' : 'contents'}>
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+              className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 fill-none stroke-tinta-suave"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <input
+              ref={campo}
+              id={ID_DO_CAMPO_DA_BUSCA}
+              type="search"
+              role="combobox"
+              aria-label="Buscar artistas, álbuns e músicas"
+              aria-expanded={mostrarLista || sugerindo}
+              aria-controls={idDaLista}
+              aria-autocomplete="list"
+              aria-activedescendant={
+                (mostrarLista || sugerindo) && ativa >= 0
+                  ? idDaLinha(ativa)
+                  : undefined
+              }
+              aria-keyshortcuts="/"
+              placeholder="Buscar artistas, álbuns e músicas"
+              autoComplete="off"
+              spellCheck={false}
+              value={texto}
+              onChange={(evento) => {
+                setTexto(evento.target.value)
+                setAberto(true)
+                // Texto novo: nenhuma linha escolhida.
+                setAtiva(-1)
+              }}
+              onFocus={() => {
+                setUsada(true)
+                setAberto(true)
+              }}
+              onKeyDown={aoTeclarNoCampo}
+              className={`peer w-full ${naPagina ? 'h-12' : 'h-10'} rounded-md border border-contorno bg-superficie pr-3.5 pl-10 text-ellipsis text-tinta placeholder:text-tinta-suave focus:border-destaque [&::-webkit-search-cancel-button]:hidden`}
+            />
 
-        {/* O atalho, só com o campo vazio e onde há teclado. */}
-        <kbd
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded-sm border border-contorno/60 px-1.5 font-sans text-xs leading-5 text-tinta-suave min-[1181px]:pointer-fine:peer-placeholder-shown:block peer-focus:hidden!"
-        >
-          /
-        </kbd>
+            {/* O atalho, só com o campo vazio e onde há teclado. */}
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded-sm border border-contorno/60 px-1.5 font-sans text-xs leading-5 text-tinta-suave min-[1181px]:pointer-fine:peer-placeholder-shown:block peer-focus:hidden!"
+            >
+              /
+            </kbd>
+          </div>
+          {telaCheia && (
+            <button
+              type="button"
+              aria-label="Fechar a busca"
+              // O foco fica no campo até o clique, que o tira de lá.
+              onMouseDown={(evento) => evento.preventDefault()}
+              onClick={fecharATela}
+              className="-mr-2.5 grid size-11 flex-none place-items-center rounded-md"
+            >
+              <IconeFechar />
+            </button>
+          )}
+        </div>
 
         {sugerindo && (
-          <div data-menu-da-busca className={`${MENU} p-2`}>
+          <div
+            data-menu-da-busca
+            className={naPagina ? MENU_NA_PAGINA : `${MENU} p-2`}
+          >
             <Sugestoes
+              recentes={naPagina}
               idDaLista={idDaLista}
               idDaLinha={idDaLinha}
               sugestoes={sugestoes}
@@ -302,11 +388,11 @@ export function Busca({
         )}
 
         {aberto && !sugerindo && (
-          <div data-menu-da-busca className={MENU}>
+          <div data-menu-da-busca className={naPagina ? MENU_NA_PAGINA : MENU}>
             <div
               role="tablist"
               aria-label="Tipo de resultado"
-              className="sticky top-0 z-10 flex gap-6 border-b border-linha bg-superficie px-4"
+              className={`sticky top-0 z-10 flex gap-6 border-b border-linha px-4 ${naPagina ? '-mx-1 bg-fundo' : 'bg-superficie'}`}
             >
               {ABAS.map((item, i) => (
                 <button
@@ -415,15 +501,35 @@ function Sugestoes({
   idDaLista,
   idDaLinha,
   sugestoes,
+  recentes,
   ativa,
   aoEscolher,
 }: {
   idDaLista: string
   idDaLinha: (i: number) => string
   sugestoes: readonly ResultadoDaBusca[]
+  /** São as últimas aberturas, na ordem, e não um convite. */
+  recentes: boolean
   ativa: number
   aoEscolher: (resultado: ResultadoDaBusca) => void
 }) {
+  if (recentes)
+    return (
+      <>
+        <p className="px-3 pt-3 pb-1.5 font-semibold">Buscas recentes</p>
+        <ul id={idDaLista} role="listbox" aria-label="Buscas recentes">
+          {sugestoes.map((sugestao, i) => (
+            <LinhaDeResultado
+              key={sugestao.mbid}
+              id={idDaLinha(i)}
+              resultado={sugestao}
+              ativa={i === ativa}
+              aoEscolher={() => aoEscolher(sugestao)}
+            />
+          ))}
+        </ul>
+      </>
+    )
   return (
     <>
       <p className="px-3 pt-2 tipo-titulo">Por qual artista você começa?</p>

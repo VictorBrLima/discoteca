@@ -27,17 +27,17 @@ import { contar } from '../../dominio/numeros'
 import { retratoDoDisco } from '../../dominio/registro'
 import { decadaNaFrase, nomeDaDecada, type Trilha } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { useExplorarAcima } from '../acima'
 import { Discos } from '../biblioteca/Discos'
 import { CartaoDaTrilha } from '../trilhas/CartaoDaTrilha'
 import { Etiqueta, EtiquetaDoGenero, Etiquetas } from './Etiquetas'
-
-const EXPLORAR_ACIMA = { para: '/explorar', nome: 'Explorar' }
 
 const comMaiuscula = (texto: string) =>
   texto[0].toLocaleUpperCase('pt-BR') + texto.slice(1)
 
 export function PaginaDoGenero() {
   const { id = '' } = useParams()
+  const acima = useExplorarAcima()
   const genero = generoPeloId(id)
   const nome = genero && nomeDoGenero(genero.nome)
   useTituloDaPagina(nome ? comMaiuscula(nome) : 'Gênero não encontrado')
@@ -46,7 +46,7 @@ export function PaginaDoGenero() {
       <NaoEncontrado
         titulo="Gênero não encontrado"
         texto="A Discoteca não tem uma página para este gênero."
-        volta={EXPLORAR_ACIMA}
+        volta={acima}
       />
     )
   const trilha = trilhaDoGenero(id)
@@ -90,6 +90,7 @@ export function PaginaDoGenero() {
 
 export function PaginaDaDecada() {
   const { ano = '' } = useParams()
+  const acima = useExplorarAcima()
   const lugar = EXPLORAR.decadas.findIndex((d) => String(d) === ano)
   const decada = EXPLORAR.decadas[lugar]
   useTituloDaPagina(decada ? nomeDaDecada(decada) : 'Década não encontrada')
@@ -98,7 +99,7 @@ export function PaginaDaDecada() {
       <NaoEncontrado
         titulo="Década não encontrada"
         texto="A Discoteca não tem uma página para esta década."
-        volta={EXPLORAR_ACIMA}
+        volta={acima}
       />
     )
   const vizinhas = [
@@ -145,6 +146,7 @@ function Pagina({
   children: (discos: DiscoDoExplorar[]) => ReactNode
 }) {
   const { indice } = useFontesDaBusca()
+  const acima = useExplorarAcima()
   const consulta = useQuery({
     queryKey: ['explorar', arquivo],
     queryFn: ({ signal }) => indice.paginaDoExplorar(arquivo, { signal }),
@@ -154,7 +156,7 @@ function Pagina({
   const [ano, mes] = EXPLORAR.versao.split('-')
   return (
     <div>
-      <Voltar acima={EXPLORAR_ACIMA} />
+      <Voltar acima={acima} />
       <h1
         id="pagina-titulo"
         tabIndex={-1}

@@ -8,7 +8,7 @@ import { Link, useParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
-import { IconeVisto } from '../../componentes/icones'
+import { IconeRegistrar, IconeVisto } from '../../componentes/icones'
 import { LinhaDeAtalhos } from '../../componentes/LinhaDeAtalhos'
 import { idDaDecada, TITULO_DA_DECADA } from '../../componentes/tituloDaDecada'
 import { MenuDeAcoes } from '../../componentes/MenuDeAcoes'
@@ -418,6 +418,7 @@ function DiscoDaVez({
             onClick={() => aoRegistrar(disco)}
             className={BOTAO_SECUNDARIO}
           >
+            <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
             Registrar escuta
           </button>
           <Link
@@ -514,6 +515,7 @@ function DiscoNaTrilha({
               aria-label={`Registrar escuta, ${disco.titulo}`}
               className={BOTAO_SECUNDARIO}
             >
+              <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
               Registrar escuta
             </button>
           )}

@@ -9,6 +9,7 @@ import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
 import { Escutar } from '../../componentes/Escutar'
+import { IconeRegistrar } from '../../componentes/icones'
 import {
   RegistrarEscuta,
   type EscutaAberta,
@@ -397,8 +398,9 @@ function DiscoDaVez({
               retrato: retratoDoDisco(disco, jornada.nome, jornada.artistaId),
             })
           }
-          className={SECUNDARIO}
+          className={`gap-2.5 ${SECUNDARIO}`}
         >
+          <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
           Registrar escuta
         </button>
         <Link
