@@ -5,6 +5,7 @@ import type { ServidorDeRegistros } from '../dados/sincronizacao'
 import type { ServicoDaComunidade } from './comunidade'
 import type { ServicoDaConversa } from './conversa'
 import type { ServicoDeCorrecoes } from './correcoes'
+import type { ServicoDeJornadas } from './jornadas'
 
 export interface Usuario {
   id: string
@@ -59,4 +60,6 @@ export interface ServicoDeConta {
   conversa: ServicoDaConversa
   /** As correções da comunidade (decisão 0063); as aceitas, sem conta. */
   correcoes: ServicoDeCorrecoes
+  /** O link das jornadas próprias (decisão 0107); abrir vale sem conta. */
+  jornadas: ServicoDeJornadas
 }

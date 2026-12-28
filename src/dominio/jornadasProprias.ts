@@ -10,7 +10,7 @@ import { contarOsDiscos } from './colecoes'
 import { compararDatas, foiLancado } from './datas'
 import type { EstadoNaJornada } from './jornada'
 import { lancamentoDe } from './registro'
-import { compararNomes } from './texto'
+import { compararNomes, emEndereco } from './texto'
 
 /** Em caracteres; os discos, em quantos cabem numa jornada. */
 export const LIMITES_DA_JORNADA = {
@@ -133,16 +133,38 @@ export function resumoDosDiscos(discos: readonly RetratoDeAlbum[]): string {
     : `${quantos}, de ${primeiro} a ${ultimo}`
 }
 
-/** "Ordem escolhida por você: do mais fácil ao mais difícil". */
-export function textoDaOrdem({
-  ordem,
-  fraseDaOrdem,
-}: Pick<JornadaPropria, 'ordem' | 'fraseDaOrdem'>): string {
+/**
+ * "Ordem escolhida por você: do mais fácil ao mais difícil"; na de outra
+ * pessoa, "por quem criou".
+ */
+export function textoDaOrdem(
+  {
+    ordem,
+    fraseDaOrdem,
+    de,
+  }: Pick<JornadaPropria, 'ordem' | 'fraseDaOrdem' | 'de'>,
+  minha = !de,
+): string {
   if (ordem === 'lancamento') return 'Ordem de lançamento'
-  return fraseDaOrdem
-    ? `Ordem escolhida por você: ${fraseDaOrdem}`
-    : 'Ordem escolhida por você'
+  const quem = `Ordem escolhida por ${minha ? 'você' : 'quem criou'}`
+  return fraseDaOrdem ? `${quem}: ${fraseDaOrdem}` : quem
 }
+
+/** "Criada por você" ou "Jornada de Bia". */
+export const creditoDaJornada = ({ de }: Pick<JornadaPropria, 'de'>) =>
+  de ? `Jornada de ${de.autor}` : 'Criada por você'
+
+/**
+ * O endereço de quem recebe (decisão 0107). O nome vai só para o link se ler; quem
+ * vale é o código, no fim. Fica na busca do endereço porque `/jornada` é um
+ * arquivo do site, com prévia, e o resto do caminho não seria.
+ */
+export const rotaDoLink = (nome: string, codigo: string) =>
+  `/jornada?ver=${[emEndereco(nome), codigo].filter(Boolean).join('-')}`
+
+/** O código no fim do que veio em `ver`; null sem um. */
+export const codigoDoLink = (ver: string | null) =>
+  /(?:^|-)([0-9a-f]{32})$/.exec(ver ?? '')?.[1] ?? null
 
 /** Conta cada emoji como um. */
 const tamanho = (texto: string) => [...texto].length

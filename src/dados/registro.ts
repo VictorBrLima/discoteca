@@ -243,6 +243,11 @@ export interface Registro {
   ): Promise<{ jornada: JornadaPropria; desfazer: Desfazer }>
   /** Apaga só a jornada; escutas e notas ficam. */
   apagarJornadaPropria(id: string): Promise<Desfazer>
+  /** Começa a jornada de um link; a que já começou volta como está. */
+  comecarJornadaRecebida(
+    dados: DadosDaJornada,
+    de: { codigo: string; autor: string },
+  ): Promise<JornadaPropria>
   /** Segue ou deixa de seguir o artista (Fase 6). */
   alternarSeguir(
     artistaId: string,
@@ -1203,6 +1208,7 @@ export function criarRegistro(
           const jornada: JornadaPropria = {
             id: id ?? novoId(),
             ...conferida.dados,
+            ...(antes?.de && { de: antes.de }),
             criadoEm: antes?.criadoEm ?? instante,
             alteradoEm: instante,
           }
@@ -1220,6 +1226,34 @@ export function criarRegistro(
           else await jornadasProprias.delete(jornada.id)
         })
       return { jornada, desfazer }
+    },
+
+    async comecarJornadaRecebida(dados, de) {
+      const { jornadasProprias } = banco
+      const conferida = conferirJornada(dados)
+      if ('recusa' in conferida) throw new RecusaDoRegistro(conferida.recusa)
+      const jornada = await banco.transaction(
+        'rw',
+        jornadasProprias,
+        async () => {
+          const jaComecada = await jornadasProprias
+            .filter((j) => j.de?.codigo === de.codigo)
+            .first()
+          if (jaComecada) return jaComecada
+          const instante = agora().toISOString()
+          const nova: JornadaPropria = {
+            id: novoId(),
+            ...conferida.dados,
+            de: { codigo: de.codigo, autor: de.autor },
+            criadoEm: instante,
+            alteradoEm: instante,
+          }
+          await jornadasProprias.add(nova)
+          return nova
+        },
+      )
+      garantirPersistencia()
+      return jornada
     },
 
     async apagarJornadaPropria(id) {

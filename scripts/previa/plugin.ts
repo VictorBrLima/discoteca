@@ -28,6 +28,7 @@ export const PAGINAS_DA_PREVIA = [
   'explorar.html',
   'buscar.html',
   'novidades.html',
+  'jornada.html',
   '404.html',
 ]
 
@@ -81,7 +82,10 @@ export function paginasDaPrevia(ambiente: Ambiente): Plugin {
       if (opcoes.indexar)
         writeFileSync(
           join(saida, 'sitemap.xml'),
-          mapaDoSite(opcoes.site, [INICIO, ...previas]),
+          mapaDoSite(opcoes.site, [
+            INICIO,
+            ...previas.filter((p) => !p.foraDoGoogle),
+          ]),
         )
     },
   }

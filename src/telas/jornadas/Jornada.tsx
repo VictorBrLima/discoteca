@@ -4,26 +4,27 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
-import { Capa } from '../../componentes/Capa'
-import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from '../../componentes/estilos'
-import { IconeEditar, IconeVisto } from '../../componentes/icones'
-import { Voltar } from '../../componentes/Voltar'
+import { BOTAO_PRIMARIO } from '../../componentes/estilos'
+import { IconeEditar } from '../../componentes/icones'
 import type { DiscoDaJornadaPropria } from '../../dados/banco'
 import {
   useJornadaPropria,
   type JornadaPropriaLida,
 } from '../../dados/consultasDasJornadasProprias'
 import { useRegistro } from '../../dados/contextoBanco'
-import type { EstadoNaJornada } from '../../dominio/jornada'
 import {
-  porLancamento,
+  creditoDaJornada,
   resumoDosDiscos,
   textoDaOrdem,
 } from '../../dominio/jornadasProprias'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { JORNADAS_ACIMA } from '../acima'
-import './caminho.css'
+import {
+  BotaoCompartilharJornada,
+  CopiarLinkDaJornada,
+} from './BotaoCompartilharJornada'
 import { JornadaNaoEncontrada } from './JornadaNaoEncontrada'
+import { DiscoEmDestaque, PaginaDaJornada } from './PaginaDaJornada'
 
 /** Some a jornada inteira, e a tela muda: o Desfazer fica mais tempo. */
 const DURACAO_AO_APAGAR = 10_000
@@ -61,14 +62,6 @@ function Conteudo({
   const avisar = useAvisar()
   const navegar = useNavigate()
   const acima = JORNADAS_ACIMA
-  const [porData, setPorData] = useState(false)
-  const propria = jornada.ordem === 'propria'
-  const { proximo } = progresso
-  // Ver em outra ordem não muda a jornada: o próximo continua o mesmo.
-  const discos = porData ? porLancamento(progresso.discos) : progresso.discos
-  const estados = new Map(
-    progresso.discos.map((d, i) => [d.albumId, progresso.estados[i]]),
-  )
 
   async function apagar() {
     aoApagar(true)
@@ -89,106 +82,52 @@ function Conteudo({
   }
 
   return (
-    <>
-      <section aria-labelledby="jornada-titulo" className="faixa">
-        <div className="conteudo pt-4 pb-10 max-[760px]:pb-7">
-          <Voltar acima={acima} />
-          <div className="mt-6 grid grid-cols-2 items-center gap-x-12 max-[1000px]:grid-cols-1">
-            <div className="min-w-0">
-              <div
-                aria-hidden="true"
-                className="mb-5 hidden grid-cols-4 gap-[3px] max-[760px]:grid"
-              >
-                {progresso.discos.slice(0, 4).map((d) => (
-                  <Capa
-                    key={d.albumId}
-                    titulo={d.titulo}
-                    releaseGroup={d.albumId}
-                    className="w-full"
-                  />
-                ))}
-              </div>
-              <h1
-                id="jornada-titulo"
-                tabIndex={-1}
-                className="tipo-display-compacto leading-[0.95]! break-words outline-none"
-              >
-                {jornada.nome}
-              </h1>
-              {jornada.descricao && (
-                <p className="mt-4 max-w-[60ch] break-words whitespace-pre-line">
-                  {jornada.descricao}
-                </p>
-              )}
-              <p className="mt-2 text-tinta-suave">
-                {resumoDosDiscos(progresso.discos)} · Criada por você
-              </p>
-              <Link
-                to={`/jornadas/${jornada.id}/editar`}
-                className={`mt-5 no-underline ${BOTAO_PRIMARIO}`}
-              >
-                <IconeEditar className="size-[18px]" />
-                Editar jornada
-              </Link>
-            </div>
-            <div className="min-w-0 max-[1000px]:mt-8 max-[760px]:hidden">
-              <DiscoDaVez
-                disco={proximo}
-                ouvidos={progresso.ouvidos}
-                total={progresso.total}
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-      <div className="conteudo overflow-x-clip pt-9 max-[760px]:pt-7">
-        <div className="mb-8 hidden max-[760px]:block">
-          <DiscoDaVez
-            disco={proximo}
-            ouvidos={progresso.ouvidos}
-            total={progresso.total}
-          />
-        </div>
-        <section aria-labelledby="jornada-caminho">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <h2 id="jornada-caminho" className="tipo-headline">
-              O caminho
-            </h2>
-            <p role="status" className="min-w-0 flex-1 basis-60 break-words">
-              {porData ? 'Ordem de lançamento' : textoDaOrdem(jornada)}
-            </p>
-            {propria && (
-              <button
-                type="button"
-                onClick={() => setPorData(!porData)}
-                className={`${BOTAO_SECUNDARIO} max-[760px]:w-full max-[760px]:justify-center`}
-              >
-                {porData
-                  ? 'Voltar à minha ordem'
-                  : 'Ver na ordem de lançamento'}
-              </button>
-            )}
-          </div>
-          <ol aria-labelledby="jornada-caminho" className="caminho mt-8">
-            {discos.map((disco, i) => (
-              <DiscoNoCaminho
-                key={disco.albumId}
-                disco={disco}
-                lugar={i + 1}
-                estado={estados.get(disco.albumId) ?? 'falta'}
-              />
-            ))}
-          </ol>
-        </section>
-        <button
-          type="button"
-          onClick={() => void apagar()}
-          className="mt-10 -ml-3 inline-flex min-h-11 items-center rounded-md px-3 tipo-rotulo text-erro transition-colors hover:bg-superficie"
-        >
-          Apagar jornada
-        </button>
-      </div>
-    </>
+    <PaginaDaJornada
+      acima={acima}
+      nome={jornada.nome}
+      descricao={jornada.descricao}
+      meta={`${resumoDosDiscos(progresso.discos)} · ${creditoDaJornada(jornada)}`}
+      discos={progresso.discos}
+      estados={progresso.estados}
+      acoes={
+        jornada.de ? (
+          <CopiarLinkDaJornada nome={jornada.nome} codigo={jornada.de.codigo} />
+        ) : (
+          <>
+            <Link
+              to={`/jornadas/${jornada.id}/editar`}
+              className={`no-underline ${BOTAO_PRIMARIO}`}
+            >
+              <IconeEditar className="size-[18px]" />
+              Editar jornada
+            </Link>
+            <BotaoCompartilharJornada jornada={jornada} />
+          </>
+        )
+      }
+      discoDaVez={
+        <DiscoDaVez
+          disco={progresso.proximo}
+          ouvidos={progresso.ouvidos}
+          total={progresso.total}
+        />
+      }
+      propria={jornada.ordem === 'propria'}
+      ordem={textoDaOrdem(jornada)}
+      voltarAOrdem={
+        jornada.de
+          ? `Voltar à ordem de ${jornada.de.autor}`
+          : 'Voltar à minha ordem'
+      }
+    >
+      <button
+        type="button"
+        onClick={() => void apagar()}
+        className="mt-10 -ml-3 inline-flex min-h-11 items-center rounded-md px-3 tipo-rotulo text-erro transition-colors hover:bg-superficie"
+      >
+        Apagar jornada
+      </button>
+    </PaginaDaJornada>
   )
 }
 
@@ -214,101 +153,13 @@ function DiscoDaVez({
       </div>
     )
   return (
-    <div className="grid grid-cols-[240px_minmax(0,1fr)] items-center gap-6 max-[1180px]:grid-cols-[180px_minmax(0,1fr)] max-[760px]:grid-cols-[140px_minmax(0,1fr)] max-[760px]:gap-4.5">
-      <Link
-        to={`/album/${disco.albumId}`}
-        tabIndex={-1}
-        aria-hidden="true"
-        className="block"
-      >
-        <Capa
-          titulo={disco.titulo}
-          releaseGroup={disco.albumId}
-          grande
-          className="w-full"
-        />
-      </Link>
-      <div className="min-w-0">
-        <h2 className="tipo-headline break-words">
-          <Link
-            to={`/album/${disco.albumId}`}
-            className="cartaz-em-duas-linhas no-underline hover:underline"
-          >
-            {disco.titulo}
-          </Link>
-        </h2>
-        <p className="mt-2 text-sm text-tinta-suave">{artistaEAno(disco)}</p>
-        <p className="mt-2 tipo-rotulo tabular-nums">
-          {ouvidos === 0
-            ? 'Comece por este'
-            : `O próximo, com ${ouvidos} de ${total} ouvidos`}
-        </p>
-        {disco.motivo && (
-          <p className="mt-2 leading-normal break-words">{disco.motivo}</p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-const artistaEAno = ({ artista, ano }: DiscoDaJornadaPropria) =>
-  ano === null ? artista : `${artista} · ${ano}`
-
-function DiscoNoCaminho({
-  disco,
-  lugar,
-  estado,
-}: {
-  disco: DiscoDaJornadaPropria
-  lugar: number
-  estado: EstadoNaJornada
-}) {
-  return (
-    <li data-estado={estado}>
-      {/* O <ol> já diz o lugar ao leitor de tela. */}
-      <span aria-hidden="true" className="caminho-numero">
-        {lugar}
-      </span>
-      <Link
-        to={`/album/${disco.albumId}`}
-        className="group caminho-disco rounded-sm no-underline"
-      >
-        <Capa
-          titulo={disco.titulo}
-          releaseGroup={disco.albumId}
-          grande
-          className="w-full"
-        />
-        <span className="min-w-0">
-          <span className="line-clamp-2 leading-snug font-semibold break-words group-hover:underline">
-            {disco.titulo}
-          </span>{' '}
-          <span className="mt-0.5 line-clamp-2 text-sm break-words text-tinta-suave">
-            {artistaEAno(disco)}
-          </span>{' '}
-          <Situacao estado={estado} />
-          {disco.motivo && (
-            <span className="mt-1.5 block text-sm break-words">
-              {disco.motivo}
-            </span>
-          )}
-        </span>
-      </Link>
-    </li>
-  )
-}
-
-/** O estado em palavras: a cor do número não diz sozinha. */
-function Situacao({ estado }: { estado: EstadoNaJornada }) {
-  if (estado === 'falta') return null
-  return (
-    <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
-      {estado === 'ouvido' && <IconeVisto className="size-4" />}
-      {
-        { ouvido: 'Ouvido', atual: 'O próximo', abandonado: 'Abandonado' }[
-          estado
-        ]
+    <DiscoEmDestaque
+      disco={disco}
+      situacao={
+        ouvidos === 0
+          ? 'Comece por este'
+          : `O próximo, com ${ouvidos} de ${total} ouvidos`
       }
-    </span>
+    />
   )
 }

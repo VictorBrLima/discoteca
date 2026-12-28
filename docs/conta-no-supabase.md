@@ -149,6 +149,13 @@ Feito uma vez, depois do `perfil-e-listas.sql` ([0103](decisoes/0103-busca-com-p
 
 Vale para o QA e a produção, que dividem o servidor. Não muda nem apaga nada; pode rodar de novo.
 
+## O link das jornadas
+
+Feito uma vez, depois do `perfil-e-listas.sql` ([0107](decisoes/0107-link-das-jornadas.md)). Sem este passo, as jornadas funcionam e só não se compartilham.
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/jornadas.sql`](../supabase/jornadas.sql) e clique em **Run**. No fim aparece "Pronto: as jornadas já podem ser compartilhadas".
+2. Se o Supabase avisar que o script tem operações destrutivas, confirme: ele só troca as próprias regras.
+
 ## O catálogo guardado
 
 Feito uma vez, depois dos passos da Fase 9 ([0077](decisoes/0077-catalogo-no-servidor.md)). Leva uns dez minutos. Faça na ordem: o SQL já começa a chamar a função.
