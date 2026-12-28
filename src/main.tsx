@@ -12,6 +12,7 @@ import {
   acompanharEnderecoAntigo,
   trocarEnderecoAntigo,
 } from './enderecoAntigo.ts'
+import { soltarBancosEmSegundoPlano } from './dados/vigiaDoBanco.ts'
 import { registrarApp } from './pwa/registrar.ts'
 import { adiantarTelas, criarRoteador } from './rotas.tsx'
 import { configuracaoDoSpotify, recolherRetorno } from './spotify/sessao.ts'
@@ -46,6 +47,7 @@ if (
 const roteador = criarRoteador(ambiente.base)
 acompanharEnderecoAntigo((rota) => roteador.navigate(rota, { replace: true }))
 registrarApp()
+soltarBancosEmSegundoPlano()
 
 function desenhar() {
   createRoot(document.getElementById('root')!).render(
