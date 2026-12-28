@@ -6,6 +6,7 @@ import {
   useRef,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import {
   Link,
@@ -16,13 +17,16 @@ import {
   useNavigationType,
   type Params,
 } from 'react-router'
-import { ContextoDaIntencao } from '../conta/useAoEntrar'
+import { ContextoDaIntencao, type IntencaoPendente } from '../conta/useAoEntrar'
 import { useVisitante } from '../conta/useVisitante'
 import { useAmbiente } from '../contextoAmbiente'
 import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
 import { usePushAoAbrir } from '../pwa/usePushAoAbrir'
 import { useSpotifyAoAbrir } from '../dados/useSpotifyAoAbrir'
 import { contar } from '../dominio/numeros'
+import { comoApp } from '../telas/abertura/estado'
+import { Abertura } from '../telas/abertura/porDemanda'
+import { useAbertura } from '../telas/abertura/useAbertura'
 import { PARA_COMECAR_O_DIARIO } from '../telas/apresentacao/irPara'
 import { TopoDaApresentacao } from '../telas/apresentacao/porDemanda'
 import { prenderNoEscuro } from '../tema'
@@ -71,13 +75,51 @@ export interface ManejoDaRota {
 }
 
 export function Layout() {
-  const { faixaQA } = useAmbiente()
+  const pendente = useDepoisDoLogin()
+  const abertura = useAbertura(pendente)
+  const { etapa } = abertura
+  const abriu = useRef(false)
+  // A abertura do app instalado ocupa o lugar de tudo e só existe no escuro
+  // (decisão 0105).
+  useLayoutEffect(() => {
+    if (!etapa) return
+    abriu.current = true
+    return prenderNoEscuro()
+  }, [etapa])
+
+  if (etapa)
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-vinil" />}>
+        <Abertura
+          // Depois do login, recomeça do que ficou guardado.
+          key={etapa}
+          etapa={etapa}
+          aoFechar={abertura.fechar}
+          aoSalvar={abertura.salvar}
+        />
+      </Suspense>
+    )
+  return <Moldura pendente={pendente} depoisDaAbertura={abriu} />
+}
+
+function Moldura({
+  pendente,
+  depoisDaAbertura,
+}: {
+  pendente: IntencaoPendente | null
+  /** A abertura acabou de sair: o foco vai ao título, como numa tela nova. */
+  depoisDaAbertura: RefObject<boolean>
+}) {
+  const ambiente = useAmbiente()
+  const { faixaQA } = ambiente
   const { pathname, state } = useLocation()
   const tipoDeNavegacao = useNavigationType()
   const celular = useCelular()
   const visitante = useVisitante()
-  // O Início sem conta tem o topo dele e só existe no escuro (decisão 0069).
-  const apresentacao = pathname === '/' ? visitante : null
+  // O Início sem conta tem o topo dele e só existe no escuro (decisão 0069); o
+  // do app instalado é curto, com o topo e a barra de sempre (decisão 0105).
+  const apresentacao =
+    pathname === '/' && !(celular && comoApp(ambiente)) ? visitante : null
   const naApresentacao = apresentacao !== null
   useLayoutEffect(
     () => (naApresentacao ? prenderNoEscuro() : undefined),
@@ -94,7 +136,6 @@ export function Layout() {
   useConferenciaAoAbrir()
   usePushAoAbrir()
   useSpotifyAoAbrir()
-  const pendente = useDepoisDoLogin()
   const abrindo = useNavigation().state !== 'idle'
 
   // Ao trocar de tela, o foco vai para o título dela: quem usa leitor de tela
@@ -116,10 +157,11 @@ export function Layout() {
     eraCelular.current = celular
     if (primeiraTela.current) {
       primeiraTela.current = false
+      if (depoisDaAbertura.current) focarATela()
       return
     }
     if (!virou) focarATela()
-  }, [tela, celular])
+  }, [tela, celular, depoisDaAbertura])
 
   return (
     <ContextoCaminho value={caminho}>

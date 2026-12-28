@@ -4,7 +4,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { recolherIntencao } from '../../conta/intencao'
+import { recolherIntencao, valeEmTodaTela } from '../../conta/intencao'
 import type { IntencaoPendente } from '../../conta/useAoEntrar'
 import { useConta, useSincronizacao } from '../../conta/useConta'
 import { useAmbiente } from '../../contextoAmbiente'
@@ -64,7 +64,10 @@ export function useDepoisDoLogin(): IntencaoPendente | null {
   }, [ambiente, conta, primeira, aVista, vistas, pathname, navegar])
 
   // Quem saiu da tela, ou da conta, desistiu.
-  const vale = pendente?.tela === pathname && conta !== null
+  const vale =
+    pendente !== undefined &&
+    conta !== null &&
+    (pendente.tela === pathname || valeEmTodaTela(pendente.intencao))
   if (pendente && !vale) setPendente(undefined)
   useEffect(() => {
     if (!pendente) return

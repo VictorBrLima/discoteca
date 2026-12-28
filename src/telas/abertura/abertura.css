@@ -1,0 +1,448 @@
+/*
+ * A abertura do app instalado (decisão 0105). A marca que se forma, o azul que
+ * recua e as telas que deslizam não cabem nas classes do Tailwind. Só existe
+ * no tema escuro. A marca e o azul se movem por animacao.ts.
+ */
+.abertura {
+  background: var(--color-vinil);
+  color: var(--color-papel);
+  height: 100dvh;
+  isolation: isolate;
+  /* Abaixo disto, a página rola em vez de espremer as telas. */
+  min-height: 560px;
+  overflow: hidden;
+  position: relative;
+
+  .azul {
+    background: var(--color-cobalto);
+    height: 0;
+    inset: 0 0 auto;
+    position: absolute;
+  }
+  &[data-animando] .azul {
+    clip-path: circle(0);
+    height: 100%;
+  }
+  .azul[data-recua] {
+    transition: height 0.75s var(--ease-saida);
+  }
+
+  /* As letras têm 66px, e a marca encolhe por transform (animacao.ts). O selo
+     fica no eixo dos sulcos porque as colunas das palavras são iguais. */
+  .marca {
+    align-items: center;
+    display: grid;
+    font: 800 66px/1 var(--font-cartaz);
+    grid-template-columns: 1fr auto 1fr;
+    left: 0;
+    pointer-events: none;
+    position: absolute;
+    text-transform: uppercase;
+    top: 0;
+    transform-origin: 0 0;
+    white-space: nowrap;
+    z-index: 3;
+  }
+  .marca > span:first-of-type {
+    justify-self: end;
+  }
+  .marca svg {
+    left: 50%;
+    overflow: visible;
+    position: absolute;
+    stroke-dasharray: 0.5 0.5;
+    top: -1.15em;
+    transform: translateX(-50%);
+    transform-origin: 50% 96.15%;
+    width: 2.07em;
+  }
+  .marca i {
+    background: var(--color-mostarda);
+    border-radius: 50%;
+    height: 0.2em;
+    margin-inline: 0.13em;
+    width: 0.2em;
+  }
+
+  .toque {
+    inset: 0;
+    position: absolute;
+    z-index: 4;
+  }
+
+  .conteudo-da-abertura {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-top: 88px;
+    position: relative;
+    transition:
+      opacity 0.45s,
+      transform 0.7s var(--ease-saida);
+    z-index: 2;
+  }
+  &[data-animando] .conteudo-da-abertura {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  .pular {
+    font: 600 16px/1 var(--font-sans);
+    min-height: 44px;
+    padding-inline: 12px;
+    position: absolute;
+    right: 8px;
+    top: 22px;
+  }
+
+  .trilho {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .trilho::-webkit-scrollbar {
+    display: none;
+  }
+  .tela {
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .aparelho {
+    background: var(--color-vinil);
+    border: solid var(--color-vinil);
+    border-radius: 32px 32px 0 0;
+    border-width: 8px 8px 0;
+    flex: 1;
+    margin-inline: auto;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+    width: min(326px, 84%);
+  }
+  .aparelho img {
+    height: auto;
+    inset: 0 0 auto;
+    opacity: 0;
+    position: absolute;
+    transition: opacity 0.28s;
+    width: 100%;
+  }
+  .aparelho img[data-a-vista] {
+    opacity: 1;
+  }
+  .aparelho[data-desce] img {
+    transform: translateY(-42%);
+    transition: transform 5s cubic-bezier(0.45, 0, 0.2, 1) 0.9s;
+  }
+  .aparelho::after {
+    background: linear-gradient(transparent, var(--color-vinil));
+    content: '';
+    height: 70px;
+    inset: auto 0 0;
+    position: absolute;
+  }
+  .frase {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 146px;
+    padding-inline: 20px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .frase h2 {
+    font: 800 36px/1 var(--font-cartaz);
+    text-transform: uppercase;
+  }
+  .frase p {
+    color: var(--tinta-suave);
+    margin-top: 8px;
+  }
+
+  .pe {
+    flex: none;
+    padding: 0 20px 14px;
+  }
+  .pontos {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+  .pontos button {
+    display: grid;
+    height: 36px;
+    min-width: 24px;
+    place-items: center;
+  }
+  .pontos button::before {
+    background: var(--contorno);
+    border-radius: 9px;
+    content: '';
+    height: 8px;
+    transition:
+      width 0.3s,
+      background 0.3s;
+    width: 8px;
+  }
+  .pontos [aria-current]::before {
+    background: var(--color-mostarda);
+    width: 24px;
+  }
+  .pe .entrar {
+    color: var(--tinta-suave);
+    display: block;
+    margin: 2px auto 0;
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+  .entrar strong {
+    color: var(--color-papel);
+    font-weight: 600;
+  }
+
+  /* A última tela */
+  .escolha {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    padding-inline: 20px;
+  }
+  .escolha header {
+    flex: none;
+    padding-bottom: 18px;
+  }
+  .escolha h2,
+  &.abertura-jornadas h1 {
+    font: 800 42px/1 var(--font-cartaz);
+    outline: none;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  header p {
+    margin-top: 8px;
+  }
+  .campo-da-busca {
+    align-items: center;
+    background: var(--superficie);
+    border: 1px solid var(--contorno);
+    border-radius: 6px;
+    display: flex;
+    flex: none;
+    gap: 10px;
+    height: 52px;
+    padding: 0 4px 0 14px;
+  }
+  .campo-da-busca:focus-within {
+    outline: 2px solid var(--color-mostarda);
+    outline-offset: 1px;
+  }
+  .campo-da-busca input {
+    background: none;
+    flex: 1;
+    font-size: 16px;
+    height: 100%;
+    min-width: 0;
+    outline: 0;
+  }
+  .campo-da-busca input::placeholder {
+    color: var(--tinta-suave);
+    opacity: 1;
+  }
+  .campo-da-busca button {
+    display: grid;
+    height: 44px;
+    place-items: center;
+    width: 44px;
+  }
+  .fichas {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    margin-inline: -20px;
+    overflow-x: auto;
+    padding: 12px 20px 0;
+    scrollbar-width: none;
+  }
+  .fichas button {
+    align-items: center;
+    background: var(--color-papel);
+    border-radius: 99px;
+    color: var(--color-vinil);
+    display: flex;
+    font: 600 14px/1 var(--font-sans);
+    gap: 6px;
+    height: 36px;
+    padding: 0 10px 0 12px;
+    position: relative;
+    white-space: nowrap;
+  }
+  /* A área de toque passa da pílula. */
+  .fichas button::after {
+    content: '';
+    inset: -4px;
+    position: absolute;
+  }
+  .lista {
+    flex: 1;
+    margin-inline: -20px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 20px 20px;
+    scrollbar-width: none;
+  }
+  .grade {
+    align-items: start;
+    display: grid;
+    gap: 16px 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grade button {
+    display: block;
+    text-align: left;
+    width: 100%;
+  }
+  .grade .foto {
+    display: block;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .grade .nome {
+    display: block;
+    font: 600 15px/1.2 var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  .grade .meta {
+    color: var(--tinta-suave);
+    display: block;
+    font-size: 13px;
+    line-height: 1.3;
+    margin-top: 2px;
+  }
+  .grade .visto {
+    background: var(--color-mostarda);
+    border-radius: 99px;
+    color: var(--color-vinil);
+    height: 26px;
+    opacity: 0;
+    padding: 5px;
+    position: absolute;
+    right: 6px;
+    stroke-width: 2.6;
+    top: 6px;
+    transform: scale(0.4);
+    transition: 0.25s;
+    width: 26px;
+  }
+  .grade [aria-pressed='true'] .foto {
+    border-radius: 2px;
+    outline: 3px solid var(--color-mostarda);
+    outline-offset: 2px;
+  }
+  .grade [aria-pressed='true'] .visto {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* A jornada de cada artista */
+  &.abertura-jornadas {
+    display: flex;
+    flex-direction: column;
+  }
+  &.abertura-jornadas > header {
+    background: var(--color-cobalto);
+    flex: none;
+    padding: 16px 20px 20px;
+  }
+  .voltar {
+    align-items: center;
+    background: var(--color-cobalto-fundo);
+    border: 1px solid var(--color-cobalto-claro);
+    border-radius: 6px;
+    display: flex;
+    font: 600 15px/1 var(--font-sans);
+    gap: 6px;
+    height: 44px;
+    margin-bottom: 18px;
+    padding: 0 14px 0 8px;
+  }
+  .jornadas {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 20px;
+  }
+  .jornadas > section {
+    border-bottom: 1px solid var(--linha);
+    padding-block: 24px;
+  }
+  .jornadas > section:last-child {
+    border-bottom: 0;
+  }
+  .discos {
+    display: flex;
+    gap: 12px;
+    margin: 14px -20px 0;
+    overflow-x: auto;
+    padding-inline: 20px;
+    scrollbar-width: none;
+  }
+  .discos li {
+    flex: none;
+    width: 104px;
+  }
+  .discos .titulo {
+    display: -webkit-box;
+    font: 600 14px/1.25 var(--font-sans);
+    margin-top: 8px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .discos .ano {
+    color: var(--tinta-suave);
+    display: block;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+  &.abertura-jornadas > footer {
+    border-top: 1px solid var(--linha);
+    flex: none;
+    padding: 12px 20px 16px;
+  }
+
+  /* Entre o login e a conta chegar */
+  &.abertura-espera {
+    align-content: center;
+    background: var(--color-cobalto);
+    display: grid;
+    gap: 20px;
+    justify-items: center;
+  }
+  &.abertura-espera .marca {
+    font-size: 44px;
+    margin-top: 1.15em;
+    position: relative;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before {
+      transition: none !important;
+    }
+  }
+}

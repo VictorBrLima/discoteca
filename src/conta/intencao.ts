@@ -3,10 +3,21 @@
 // do app, e o link do e-mail abre em outra aba.
 
 import type { Ambiente } from '../ambiente'
-import type { Nota, RetratoDeAlbum, SituacaoGuardada } from '../dados/banco'
+import type {
+  Jornada,
+  Nota,
+  RetratoDeAlbum,
+  SituacaoGuardada,
+} from '../dados/banco'
 import type { FaixaParaGuardar } from '../dados/registro'
 import type { Modo } from '../dominio/tipos'
 import { rotaDoEndereco } from '../enderecos'
+
+/** O que uma jornada precisa para começar, sem nada para ler depois. */
+export type JornadaAComecar = Pick<
+  Jornada,
+  'artistaId' | 'nome' | 'modo' | 'discos'
+>
 
 export type Intencao =
   | { tipo: 'escuta'; retrato: RetratoDeAlbum }
@@ -29,9 +40,30 @@ export type Intencao =
   | { tipo: 'conhecidos'; modo: Modo }
   | { tipo: 'trilha' }
   | { tipo: 'tirar-da-trilha'; albumId: string }
+  /** As duas da abertura do app instalado (decisão 0105). */
+  | { tipo: 'jornadas'; jornadas: JornadaAComecar[] }
+  | { tipo: 'escolher-artistas' }
 
 /** Passado este prazo, o login começou por outro motivo. */
 const VALIDADE = 60 * 60 * 1000
+/** As jornadas escolhidas na abertura esperam a conta chegar, mesmo tarde. */
+const VALIDADE_DAS_JORNADAS = 24 * 60 * 60 * 1000
+
+/** Quem a conclui é o Layout, e não uma tela: vale em qualquer uma. */
+export const valeEmTodaTela = ({ tipo }: Intencao) => tipo === 'jornadas'
+
+function ler(ambiente: Ambiente, agora: number) {
+  const lido = JSON.parse(localStorage.getItem(chave(ambiente)) ?? 'null') as {
+    intencao?: Intencao
+    tela?: string
+    em?: number
+  } | null
+  if (!lido?.intencao || typeof lido.em !== 'number') return null
+  const { intencao, tela, em } = lido
+  const validade =
+    intencao.tipo === 'jornadas' ? VALIDADE_DAS_JORNADAS : VALIDADE
+  return agora - em <= validade ? { intencao, tela } : null
+}
 
 const chave = (ambiente: Ambiente) => `discoteca-${ambiente.nome}-intencao`
 
@@ -54,6 +86,18 @@ export function guardarIntencao(
   }
 }
 
+/** O tipo da intenção guardada, sem a recolher. */
+export function intencaoGuardada(
+  ambiente: Ambiente,
+  agora = Date.now(),
+): Intencao['tipo'] | null {
+  try {
+    return ler(ambiente, agora)?.intencao.tipo ?? null
+  } catch {
+    return null
+  }
+}
+
 /** A intenção guardada, se nasceu nesta tela. Vale uma vez só. */
 export function recolherIntencao(
   ambiente: Ambiente,
@@ -61,19 +105,10 @@ export function recolherIntencao(
   agora = Date.now(),
 ): Intencao | null {
   try {
-    const guardado = localStorage.getItem(chave(ambiente))
-    if (!guardado) return null
+    const lida = ler(ambiente, agora)
     localStorage.removeItem(chave(ambiente))
-    const lido = JSON.parse(guardado) as {
-      intencao?: Intencao
-      tela?: string
-      em?: number
-    }
-    return lido.intencao &&
-      lido.tela === tela &&
-      typeof lido.em === 'number' &&
-      agora - lido.em <= VALIDADE
-      ? lido.intencao
+    return lida && (lida.tela === tela || valeEmTodaTela(lida.intencao))
+      ? lida.intencao
       : null
   } catch {
     // Guardado ilegível: a pessoa toca de novo.

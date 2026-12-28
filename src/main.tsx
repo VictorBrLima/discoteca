@@ -15,8 +15,10 @@ import {
 import { registrarApp } from './pwa/registrar.ts'
 import { adiantarTelas, criarRoteador } from './rotas.tsx'
 import { configuracaoDoSpotify, recolherRetorno } from './spotify/sessao.ts'
+import { cabeAbertura, comoApp } from './telas/abertura/estado.ts'
+import { adiantarAbertura } from './telas/abertura/porDemanda.ts'
 import { adiantarApresentacao } from './telas/apresentacao/porDemanda.ts'
-import { acompanharTema } from './tema.ts'
+import { acompanharTema, prenderNoEscuro } from './tema.ts'
 
 acompanharTema()
 
@@ -34,8 +36,13 @@ if (
   conta &&
   location.pathname === ambiente.base &&
   !temSessaoGuardada(ambiente)
-)
-  adiantarApresentacao()
+) {
+  if (cabeAbertura(ambiente, { pathname: '/', search: location.search })) {
+    // A abertura é escura desde o primeiro quadro; o Layout solta o tema.
+    prenderNoEscuro()
+    adiantarAbertura()
+  } else if (!comoApp(ambiente)) adiantarApresentacao()
+}
 const roteador = criarRoteador(ambiente.base)
 acompanharEnderecoAntigo((rota) => roteador.navigate(rota, { replace: true }))
 registrarApp()
