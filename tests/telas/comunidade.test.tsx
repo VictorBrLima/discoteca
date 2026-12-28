@@ -253,6 +253,27 @@ describe('Gosto em comum (decisão 0068)', () => {
 })
 
 describe('Pessoa (Fase 9)', () => {
+  it('de um link direto, o Voltar leva à Comunidade', async () => {
+    comConta('/pessoa/bia')
+    await screen.findByRole('heading', { level: 1, name: 'Bia Lima' })
+    expect(
+      screen.getByRole('link', { name: 'Voltar para Comunidade' }),
+    ).toHaveAttribute('href', '/comunidade')
+  })
+
+  it('pelo caminho, o Voltar leva à tela de onde se veio', async () => {
+    comunidade.sigo.add(BIA.id)
+    const usuario = comConta('/comunidade')
+    await usuario.click(await screen.findByRole('link', { name: /Bia Lima/ }))
+    await screen.findByRole('heading', { level: 1, name: 'Bia Lima' })
+    await usuario.click(
+      screen.getByRole('button', { name: 'Voltar para Comunidade' }),
+    )
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Comunidade' }),
+    ).toBeInTheDocument()
+  })
+
   it('seguir e deixar de seguir', async () => {
     const usuario = comConta('/pessoa/bia')
     expect(

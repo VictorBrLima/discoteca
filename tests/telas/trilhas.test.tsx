@@ -95,6 +95,24 @@ const ouvir = (d: typeof PRIMEIRO) =>
   )
 
 describe('lista das trilhas', () => {
+  it('o Voltar leva ao Explorar, de um link direto ou pelo caminho', async () => {
+    const usuario = abrir('/trilhas')
+    await usuario.click(
+      await screen.findByRole('link', { name: 'Voltar para Explorar' }),
+    )
+    await screen.findByRole('heading', { level: 1, name: 'Explorar' })
+
+    const portas = within(screen.getByRole('main'))
+    await usuario.click(portas.getByRole('link', { name: /trilhas/i }))
+    await screen.findByRole('heading', { level: 1, name: 'Trilhas de gênero' })
+    await usuario.click(
+      screen.getByRole('button', { name: 'Voltar para Explorar' }),
+    )
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Explorar' }),
+    ).toBeInTheDocument()
+  })
+
   it('a começada vem primeiro, e as outras ficam por origem', async () => {
     await registro.comecarTrilha('mpb')
     abrir('/trilhas')

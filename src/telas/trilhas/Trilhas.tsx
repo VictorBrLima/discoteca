@@ -2,6 +2,7 @@
 // década a década. As começadas vêm primeiro; as outras, por origem.
 
 import { useId } from 'react'
+import { Voltar } from '../../componentes/Voltar'
 import {
   useTrilhasLidas,
   type TrilhaLida,
@@ -15,10 +16,11 @@ export function Trilhas() {
   const lidas = useTrilhasLidas(TRILHAS)
   return (
     <div className="max-w-[64rem]">
+      <Voltar acima={{ para: '/explorar', nome: 'Explorar' }} />
       <h1
         id="trilhas-titulo"
         tabIndex={-1}
-        className="tipo-display outline-none"
+        className="mt-6 tipo-display outline-none"
       >
         Trilhas de gênero
       </h1>

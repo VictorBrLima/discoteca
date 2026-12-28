@@ -24,8 +24,8 @@ function Seta() {
 /**
  * Voltar do alto das telas de dentro (DESIGN.md, Navigation), com o nome da
  * tela de destino. Volta pelo caminho percorrido; quem entrou direto volta
- * à tela de cima: do Álbum, o Artista; do Artista, o Início; das Novidades e
- * da Comunidade, o Explorar.
+ * à tela de cima: do Álbum, o Artista; do Artista, o Início; das Novidades,
+ * da Comunidade e da lista de Trilhas, o Explorar; da Pessoa, a Comunidade.
  */
 export function Voltar({
   acima = { para: '/', nome: 'Início' },
