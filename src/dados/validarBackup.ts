@@ -80,11 +80,13 @@ const retratoDeFaixa = objeto({
   posicao: texto,
   album: retratoDeAlbum,
 })
-/** Uma lista de discos (decisão 0065): cada disco uma vez só. */
-const discosDaListaValidos: Regra = (v) =>
-  lista(retratoDeAlbum)(v) &&
-  new Set((v as { albumId: string }[]).map((d) => d.albumId)).size ===
-    (v as unknown[]).length
+/** Os discos de uma lista ou de uma jornada: cada um uma vez só. */
+const discosSemRepetir =
+  (disco: Regra): Regra =>
+  (v) =>
+    lista(disco)(v) &&
+    new Set((v as { albumId: string }[]).map((d) => d.albumId)).size ===
+      (v as unknown[]).length
 const nota = opcional(notaGuardadaValida)
 const criado = { criadoEm: instante }
 const alterado = { ...criado, alteradoEm: instante }
@@ -147,7 +149,7 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
   listas: {
     id,
     nome: texto,
-    discos: opcional(discosDaListaValidos),
+    discos: opcional(discosSemRepetir(retratoDeAlbum)),
     ...alterado,
   },
   itensLista: { ...faixa, listaId: id },
@@ -190,6 +192,18 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     retrato: retratoDeFaixa,
     nota,
     texto: opcional((v) => typeof v === 'string' && anotacaoValida(v)),
+    ...alterado,
+  },
+  jornadasProprias: {
+    id,
+    nome: texto,
+    descricao: opcional(texto),
+    discos: discosSemRepetir(
+      (v) => retratoDeAlbum(v) && opcional(texto)((v as Registro).motivo),
+    ),
+    ordem: um('lancamento', 'propria'),
+    montada: opcional(um(true)),
+    fraseDaOrdem: opcional(texto),
     ...alterado,
   },
   trilhas: {
@@ -272,6 +286,7 @@ const OPCIONAIS: readonly NomeDaTabela[] = [
   'trilhas',
   'seguidos',
   'anotacoes',
+  'jornadasProprias',
 ]
 
 const NAO_E_BACKUP =

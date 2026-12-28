@@ -211,6 +211,8 @@ export function nomeAcessivel(resultado: ResultadoDaBusca): string {
  * resultado, para telas densas.
  */
 export function enderecoDaFoto(arquivo: string, largura = 88): string {
+  // A que a comunidade enviou já vem inteira (decisão 0088).
+  if (arquivo.startsWith('data:image/jpeg;')) return arquivo
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}?width=${largura}`
 }
 

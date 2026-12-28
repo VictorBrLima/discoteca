@@ -1,10 +1,11 @@
-// Configurações › Sua conta › Comunidade (Fase 9, docs/fase-9.md): o seu @,
+// Configurações › Conta › Comunidade (Fase 9, docs/fase-9.md): o seu @,
 // a sua página e quem você bloqueou, com Desbloquear.
 
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { BOTAO_FANTASMA, LINK } from '../../componentes/estilos'
+import { SecaoDasConfiguracoes } from '../SecaoDasConfiguracoes'
 import { Avatar } from './Avatar'
 import {
   useAcoesDaComunidade,
@@ -33,11 +34,8 @@ export function ComunidadeNaConta() {
   }
 
   return (
-    <section aria-labelledby="conta-comunidade" className="mt-8">
-      <h3 id="conta-comunidade" className="tipo-titulo">
-        Comunidade
-      </h3>
-      <p className="mt-1 text-tinta-suave">
+    <SecaoDasConfiguracoes id="conta-comunidade" titulo="Comunidade">
+      <p className="text-tinta-suave">
         {perfil ? (
           <>
             Você publica como{' '}
@@ -51,25 +49,15 @@ export function ComunidadeNaConta() {
           'Nada seu está na comunidade. O seu @ é escolhido na primeira vez que você publicar uma resenha ou uma lista.'
         )}
       </p>
-      <p className="mt-3 flex flex-wrap gap-x-6">
-        {[
-          { para: '/correcoes', nome: 'Suas correções' },
-          { para: '/regras', nome: 'Regras da comunidade' },
-          { para: '/privacidade', nome: 'Privacidade' },
-          { para: '/fontes', nome: 'De onde vêm os dados' },
-        ].map(({ para, nome }) => (
-          <Link
-            key={para}
-            to={para}
-            className={`inline-flex min-h-11 items-center ${LINK}`}
-          >
-            {nome}
-          </Link>
-        ))}
-      </p>
+      <Link
+        to="/correcoes"
+        className={`mt-3 inline-flex min-h-11 items-center ${LINK}`}
+      >
+        Suas correções
+      </Link>
       {bloqueados && bloqueados.length > 0 && (
         <>
-          <h4 className="mt-5 tipo-rotulo">Pessoas bloqueadas</h4>
+          <h3 className="mt-5 tipo-rotulo">Pessoas bloqueadas</h3>
           <ul className="mt-1">
             {bloqueados.map((p) => (
               <li
@@ -92,6 +80,6 @@ export function ComunidadeNaConta() {
           </ul>
         </>
       )}
-    </section>
+    </SecaoDasConfiguracoes>
   )
 }

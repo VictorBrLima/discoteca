@@ -115,31 +115,43 @@ export const Frase = memo(function Frase({
   )
 })
 
+/** A altura do selo, de 1 (no centro do disco) a 0: cai e pinga duas vezes. */
+function alturaDoSelo(t: number): number {
+  const pingo = (inicio: number, fim: number, altura: number) =>
+    altura * (1 - ((2 * (t - inicio)) / (fim - inicio) - 1) ** 2)
+  if (t < 0.46) return 1 - (t / 0.46) ** 2
+  if (t < 0.78) return pingo(0.46, 0.78, 0.3)
+  return pingo(0.78, 1, 0.1)
+}
+
+/**
+ * Uma coisa de cada vez: o disco vem rolando, para no lugar, se fecha em
+ * semicírculo, larga o selo, que pinga, e as palavras sobem.
+ */
 function rolarAMarca(marca: HTMLElement, p: number) {
   const [arcos, disco, selo, teca] = [...marca.children] as HTMLElement[]
   const raio = parseFloat(getComputedStyle(marca).fontSize) * 2.07 * 0.47
   const lugar = marca.getBoundingClientRect()
-  // Vem de fora da janela, rolando, e abre em arcos ao chegar.
+  // Vem de fora da janela.
   const falta =
     (window.innerWidth - (lugar.left + lugar.right) / 2 + raio * 1.3) *
-    (1 - suave(entre(p, 0.46, 0.72)))
-  const abre = suave(entre(p, 0.7, 0.84))
-  const queda = entre(p, 0.74, 0.88)
-  const visivel = p > 0.46 ? '' : 'hidden'
+    (1 - suave(entre(p, 0.42, 0.64)))
+  const queda = entre(p, 0.72, 0.9)
+  const visivel = p > 0.42 ? '' : 'hidden'
 
   arcos.style.visibility = visivel
   arcos.style.transform = `translateX(calc(-50% + ${falta}px)) rotate(${falta / raio}rad)`
-  arcos.style.setProperty('--e', String(0.21 * (1 - abre)))
+  // O traço vai em números prontos: o Firefox recusa calc() sem unidade aqui,
+  // e os círculos ficariam inteiros. A fresta também deixa ver o giro.
+  const sobra = 0.21 * (1 - suave(entre(p, 0.63, 0.75)))
+  arcos.style.strokeDasharray = `${(0.5 + 2 * sobra).toFixed(4)} ${(0.5 - 2 * sobra).toFixed(4)}`
+  arcos.style.strokeDashoffset = sobra.toFixed(4)
 
-  // O selo cai do centro do disco e quica: é o ponto do logotipo.
-  const caiu =
-    queda < 0.7
-      ? (queda / 0.7) ** 2
-      : 1 - 0.12 * Math.sin(((queda - 0.7) / 0.3) * Math.PI)
+  // O selo cai do centro do disco: é o ponto do logotipo.
   selo.style.visibility = visivel
-  selo.style.transform = `translate(calc(${falta}px - ${0.17 * (1 - queda)}em), ${-0.72 * (1 - caiu)}em)`
+  selo.style.transform = `translate(calc(${falta}px - ${0.17 * (1 - queda)}em), ${-0.72 * alturaDoSelo(queda)}em)`
   ;[disco, teca].forEach((palavra, i) => {
-    const chegou = suave(entre(p, 0.72 + i * 0.05, 0.84 + i * 0.05))
+    const chegou = suave(entre(p, 0.81 + i * 0.04, 0.91 + i * 0.04))
     palavra.style.opacity = String(chegou)
     palavra.style.transform = `translateY(${(1 - chegou) * 0.42}em)`
   })

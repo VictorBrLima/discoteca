@@ -42,7 +42,7 @@ export interface Tokens {
 interface Pendente {
   verificador: string
   estado: string
-  /** A rota de onde a conexão saiu (`/configuracoes`). */
+  /** A rota de onde a conexão saiu (`/configuracoes/conexoes`). */
   volta: string
   /** A conta da Discoteca que pediu: a volta só vale para ela. */
   usuario: string
@@ -151,7 +151,7 @@ export function recolherRetorno(
   history.replaceState(
     history.state,
     '',
-    enderecoDaRota(ambiente, pendente?.volta ?? '/configuracoes'),
+    enderecoDaRota(ambiente, pendente?.volta ?? '/configuracoes/conexoes'),
   )
 }
 
