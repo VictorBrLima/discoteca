@@ -30,10 +30,15 @@ test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
     label: 'Edição especial (digital, 2017), 23 faixas',
   })
   await expect(ouvir).toHaveAttribute('href', LINK_OKNOTOK)
-  // A edição longa vem cortada, com o botão que mostra o resto (decisão 0074).
-  await expect(faixas.getByRole('listitem')).toHaveCount(12)
-  await faixas.getByRole('button', { name: 'Ver as 23 faixas' }).click()
-  await expect(faixas.getByRole('listitem')).toHaveCount(23)
+  // A edição longa rola por dentro, com dez faixas à vista (decisão 0079).
+  const linhas = faixas.getByRole('listitem')
+  await expect(linhas).toHaveCount(23)
+  expect((await faixas.boundingBox())?.height).toBeLessThan(700)
+  await expect(linhas.nth(9)).toBeInViewport({ ratio: 0.9 })
+  await expect(linhas.nth(11)).not.toBeInViewport()
+  await linhas.last().scrollIntoViewIfNeeded()
+  await expect(linhas.last()).toBeInViewport({ ratio: 0.9 })
+  await expect(linhas.first()).not.toBeInViewport()
 
   await nota.focus()
   await page.keyboard.press('End')

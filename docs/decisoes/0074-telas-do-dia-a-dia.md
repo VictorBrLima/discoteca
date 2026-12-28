@@ -1,6 +1,6 @@
 # 0074. As telas do dia a dia: faixas, Explorar, Início, avisos e gênero
 
-27 dez 2026 · aceita · muda em parte a [0032](0032-inicio-em-duas-colunas.md), a [0058](0058-resenha-sem-limite-explorar-e-volta-do-login.md) e a [0067](0067-generos-decadas-neste-dia-e-ritmo.md)
+27 dez 2026 · aceita (a lista de faixas mudou na [0079](0079-rolagem-propria-das-faixas.md)) · muda em parte a [0032](0032-inicio-em-duas-colunas.md), a [0058](0058-resenha-sem-limite-explorar-e-volta-do-login.md) e a [0067](0067-generos-decadas-neste-dia-e-ritmo.md)
 
 Cinco achados da crítica do QA (F4, F5, F6, F7 e F13). O usuário pediu para corrigir todos e ver no fim, sem escolher cada um.
 
