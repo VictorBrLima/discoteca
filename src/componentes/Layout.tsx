@@ -103,7 +103,8 @@ export function Layout() {
     <ContextoCaminho value={caminho}>
       <ContextoDaIntencao value={pendente}>
         <div
-          className={`min-h-dvh ${manejo?.telaFixa ? 'tela-fixa:flex tela-fixa:h-dvh tela-fixa:flex-col tela-fixa:overflow-hidden' : ''}`}
+          // Sem o topo à vista, o que fica preso embaixo dele sobe (`--topo`).
+          className={`min-h-dvh ${topoEscondido ? 'max-[760px]:not-has-[[data-no-topo]:focus-within]:[--topo:0px]' : ''} ${manejo?.telaFixa ? 'tela-fixa:flex tela-fixa:h-dvh tela-fixa:flex-col tela-fixa:overflow-hidden' : ''}`}
         >
           <a
             href="#conteudo"
