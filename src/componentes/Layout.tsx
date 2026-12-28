@@ -9,7 +9,6 @@ import {
 } from 'react'
 import {
   Link,
-  NavLink,
   Outlet,
   useLocation,
   useMatches,
@@ -40,17 +39,16 @@ import {
   IconeBiblioteca,
   IconeBuscar,
   IconeDiario,
-  IconeEngrenagem,
   IconeInicio,
   IconeLista,
   IconeMusica,
-  IconePessoa,
   IconeRegistrar,
 } from './icones'
 import { BOTAO_PRIMARIO } from './estilos'
 import { FaixaQA } from './FaixaQA'
 import { FaixasDoApp } from './FaixasDoApp'
 import { Logotipo } from './Logotipo'
+import { MenuDoPerfil } from './MenuDoPerfil'
 import { useRegistroDeEscuta } from './registroDeEscuta'
 import { ProvedorDoRegistroDeEscuta } from './RegistrarUmDisco'
 import { useAtalhoDoIcone } from './useAtalhoDoIcone'
@@ -192,41 +190,32 @@ export function Layout() {
                         visitante={visitante !== null}
                       />
                     ) : (
-                      <LinksDoTopo
-                        pathname={pathname}
-                        visitante={visitante !== null}
-                      />
+                      <>
+                        <LinksDoTopo
+                          pathname={pathname}
+                          visitante={visitante !== null}
+                        />
+                        <RegistrarNoTopo />
+                      </>
                     )}
                   </nav>
-                  {/* O Perfil (Fase 2) e as Configurações são só o ícone no
-                computador, para não apertar os links de texto (decisões 0033 e
-                0058); no celular, em que sobra lugar, têm nome (0084). */}
+                  {/* O Perfil (Fase 2) e as Configurações, num menu só
+                (decisão 0100). */}
                   <div
                     data-no-topo
-                    className="-ml-3 flex flex-none max-[760px]:-mr-1.5 max-[760px]:ml-auto"
+                    className="-mr-1.5 -ml-2 flex flex-none max-[760px]:ml-auto"
                   >
                     {visitante ? (
                       <button
                         type="button"
                         aria-haspopup="dialog"
                         onClick={() => visitante.pedirConta()}
-                        className={`ml-3 max-[760px]:mr-1.5 ${BOTAO_PRIMARIO}`}
+                        className={`mr-1.5 ml-2 ${BOTAO_PRIMARIO}`}
                       >
                         Entrar
                       </button>
                     ) : (
-                      <>
-                        <AtalhoDoTopo
-                          para="/perfil"
-                          nome="Perfil"
-                          icone={<IconePessoa />}
-                        />
-                        <AtalhoDoTopo
-                          para="/configuracoes"
-                          nome="Configurações"
-                          icone={<IconeEngrenagem />}
-                        />
-                      </>
+                      <MenuDoPerfil />
                     )}
                   </div>
                 </div>
@@ -276,30 +265,26 @@ function EtiquetaQA() {
   )
 }
 
-/** O Perfil e as Configurações, no canto do topo: o nome só no celular. */
-function AtalhoDoTopo({
-  para,
-  nome,
-  icone,
-}: {
-  para: string
-  nome: string
-  icone: ReactNode
-}) {
+/**
+ * O Registrar do topo do computador (decisão 0096): o mesmo da barra do
+ * celular, no amarelo cheio, para se achar em qualquer tela. Até 900px, o
+ * nome desce para baixo do ícone, e a busca ganha o espaço.
+ */
+function RegistrarNoTopo() {
+  const registro = useRegistroDeEscuta()
   return (
-    <NavLink
-      to={para}
-      aria-label={nome}
-      title={nome}
-      className={({ isActive }) =>
-        `relative inline-flex size-11 flex-none items-center justify-center rounded-md transition-colors hover:bg-superficie hover:text-tinta max-[760px]:w-auto max-[760px]:min-w-11 max-[760px]:flex-col max-[760px]:gap-1 max-[760px]:px-1.5 ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
-      }
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      title="Registrar escuta"
+      onClick={() => registro?.registrar()}
+      className="mx-2 inline-flex min-h-11 flex-none items-center gap-2 rounded-md bg-primario px-5 tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover max-[1100px]:mx-1 max-[1100px]:px-3.5 max-[900px]:flex-col max-[900px]:justify-center max-[900px]:gap-0.5 max-[900px]:px-2"
     >
-      {icone}
-      <span className="text-xs leading-none font-semibold min-[760px]:hidden">
-        {nome}
+      <IconeRegistrar />
+      <span className="max-[900px]:text-xs max-[900px]:leading-none">
+        Registrar
       </span>
-    </NavLink>
+    </button>
   )
 }
 

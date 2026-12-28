@@ -7,7 +7,11 @@ import { Fragment, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
-import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import {
+  BOTAO_REGISTRAR,
+  BOTAO_SECUNDARIO,
+  LINK,
+} from '../../componentes/estilos'
 import { IconeRegistrar, IconeVisto } from '../../componentes/icones'
 import { LinhaDeAtalhos } from '../../componentes/LinhaDeAtalhos'
 import { idDaDecada, TITULO_DA_DECADA } from '../../componentes/tituloDaDecada'
@@ -460,9 +464,9 @@ function DiscoDaVez({
           <button
             type="button"
             onClick={() => aoRegistrar(disco)}
-            className={`${BOTAO_SECUNDARIO} max-[760px]:min-h-12 max-[760px]:w-full max-[760px]:justify-center`}
+            className={`${BOTAO_REGISTRAR} max-[760px]:min-h-12 max-[760px]:w-full max-[760px]:justify-center`}
           >
-            <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
+            <IconeRegistrar />
             Registrar escuta
           </button>
           <PorqueEFonte
@@ -561,9 +565,9 @@ function DiscoNaTrilha({
               type="button"
               onClick={aoRegistrar}
               aria-label={`Registrar escuta, ${disco.titulo}`}
-              className={BOTAO_SECUNDARIO}
+              className={BOTAO_REGISTRAR}
             >
-              <IconeRegistrar className="size-[22px] min-[760px]:hidden" />
+              <IconeRegistrar />
               Registrar escuta
             </button>
           )}
