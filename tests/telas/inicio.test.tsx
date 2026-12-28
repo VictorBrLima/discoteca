@@ -95,7 +95,7 @@ const EM_ALTA = {
     {
       codigo: 'br',
       nome: 'Brasil',
-      albuns: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+      albuns: Array.from({ length: 12 }, (_, i) => i + 1).map((n) => ({
         posicao: n,
         albumId: `em-alta-${n}`,
         titulo: `Disco ${n}`,
@@ -679,7 +679,7 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
       recomendados.getAllByText('Porque você ouviu Radiohead'),
     ).toHaveLength(6)
     const emAlta = within(screen.getByRole('region', { name: 'Em alta' }))
-    // Seis discos, sem o segundo do mesmo artista, numerados sem pular.
+    // Dez discos, sem o segundo do mesmo artista, numerados sem pular.
     expect(
       (await emAlta.findAllByRole('listitem')).map((li) => li.textContent),
     ).toEqual([
@@ -689,6 +689,10 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
       '4Disco 5Artista 5',
       '5Disco 6Artista 6',
       '6Disco 7Artista 7',
+      '7Disco 8Artista 8',
+      '8Disco 9Artista 9',
+      '9Disco 10Artista 10',
+      '10Disco 11Artista 11',
     ])
   })
 
