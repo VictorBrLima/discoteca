@@ -112,7 +112,10 @@ test('no celular, o Escutar abre a lista e depois lembra o serviço', async ({
     .context()
     .route(/deezer\.com/, (rota) => rota.fulfill({ body: '' }))
   await page.goto(ALBUM)
-  const escutar = page.getByRole('button', { name: 'Escutar OK Computer' })
+  const escutar = page.getByRole('button', {
+    name: 'Escutar OK Computer',
+    exact: true,
+  })
   await escutar.click()
   const lista = page.getByRole('dialog', { name: 'Escutar OK Computer' })
   await expect(lista.getByRole('link', { name: /Tidal/ })).toBeHidden()
@@ -120,6 +123,9 @@ test('no celular, o Escutar abre a lista e depois lembra o serviço', async ({
   await expect(lista.getByRole('link', { name: /Tidal/ })).toBeVisible()
   await lista.getByRole('link', { name: 'Ouvir no Deezer' }).click()
   await expect(lista).toBeHidden()
+  await expect(
+    page.getByRole('button', { name: 'Escutar OK Computer em outro lugar' }),
+  ).toBeFocused()
 
   await page.reload()
   await expect(

@@ -151,7 +151,7 @@ describe('Escutar (decisão 0083)', () => {
       media: [{ format: 'Digital Media', 'track-count': 10 }],
     },
     comCodigo('3', '2010', '333333333333', 'Disco (Deluxe Edition)'),
-    comCodigo('4', '1990', 'sem código'),
+    comCodigo('4', '1990', '000000000000'),
   ]
 
   it('os códigos são os do mesmo disco, nunca os de outra edição', () => {

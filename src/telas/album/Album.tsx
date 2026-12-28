@@ -27,6 +27,7 @@ import {
   useAlbumConhecido,
 } from '../../componentes/useConhecido'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
+import { useOndeOuvir } from '../../componentes/useOndeOuvir'
 import { TelaSemResposta } from '../../componentes/TelaSemResposta'
 import { Voltar } from '../../componentes/Voltar'
 import type { RetratoDeAlbum } from '../../dados/banco'
@@ -257,7 +258,11 @@ function CabecalhoDoAlbum({
     data: album['first-release-date'],
   }
   const ano = anoDe(disco?.data)
-  const { lido } = useEdicaoDoAlbum({ id, data: disco?.data }, pedida, pronto)
+  const { lido, lugares, procurando } = useOndeOuvir(
+    { id, data: disco?.data },
+    pedida,
+    pronto,
+  )
   // No celular, a capa vai de ponta a ponta, com os botões por cima dela
   // (decisão 0083). A da Apple não se corta nem se cobre: fica inteira.
   const larga = !ehDaLoja(id)
@@ -270,8 +275,7 @@ function CabecalhoDoAlbum({
   if (
     mostrar === undefined &&
     lido &&
-    (lido.exibida !== lido.original ||
-      (!lido.escolha && lido.outrosLugares.length === 0))
+    (lido.exibida !== lido.original || (lugares.length === 0 && !procurando))
   )
     setMostrar(true)
 

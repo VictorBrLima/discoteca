@@ -49,7 +49,16 @@ export function Escutar({
     (l) => !semApple || l.servico !== 'Apple Music',
   )
   const lembrado = useServicoLembrado()
+  // No computador, a ordem dos botões não muda debaixo do mouse.
+  const [aoAbrir] = useState(lembrado)
   const [aberta, setAberta] = useState(false)
+  const gatilho = useRef<HTMLButtonElement>(null)
+  // Escolher na lista troca o botão que a abriu: o foco vai ao que ficou.
+  const jaAbriu = useRef(false)
+  useEffect(() => {
+    if (aberta) jaAbriu.current = true
+    else if (jaAbriu.current) gatilho.current?.focus()
+  }, [aberta])
   const cores = secundario
     ? 'border border-contorno text-tinta hover:border-tinta hover:bg-superficie'
     : 'bg-primario text-primario-tinta hover:bg-primario-hover'
@@ -95,7 +104,9 @@ export function Escutar({
   // cima no computador: os outros estão à vista, a um toque também.
   const [primeiro] = lugares
   const noComputador =
-    primeiro.servico === 'Spotify' ? primeiro : (usado ?? primeiro)
+    primeiro.servico === 'Spotify'
+      ? primeiro
+      : (lugares.find((l) => l.servico === aoAbrir) ?? primeiro)
   const noCelular = lugares.length === 1 ? primeiro : usado
 
   const link = (lugar: LugarParaOuvir, onde = '') => (
@@ -124,6 +135,7 @@ export function Escutar({
         {noCelular && !iguais && link(noCelular, NO_CELULAR)}
         {!noCelular && (
           <button
+            ref={gatilho}
             type="button"
             aria-haspopup="dialog"
             aria-label={`Escutar ${disco.titulo}`}
@@ -136,6 +148,7 @@ export function Escutar({
         )}
         {noCelular && lugares.length > 1 && (
           <button
+            ref={gatilho}
             type="button"
             aria-haspopup="dialog"
             aria-label={`Escutar ${disco.titulo} em outro lugar`}
@@ -206,7 +219,7 @@ function OutrosNoComputador({
       {outros.length > 0 && (
         <button
           type="button"
-          aria-label={`Mais ${outros.length} lugares para ouvir`}
+          aria-label={`Mais ${outros.length} ${outros.length === 1 ? 'lugar' : 'lugares'} para ouvir`}
           onClick={irParaOndeOuvir}
           className={`ml-2 text-sm ${ACAO_NA_FAIXA}`}
         >

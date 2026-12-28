@@ -157,7 +157,7 @@ export function codigosDeBarras(album: DiscoNaTela): string[] {
         exibidas.includes(e.edicao.id) || (exibeAOriginal && e.marca === null),
     )
     .map((e) => e.edicao.barcode ?? '')
-    .filter((codigo) => /^\d{12,14}$/.test(codigo))
+    .filter((codigo) => /^(?!0+$)\d{12,14}$/.test(codigo))
   return [...new Set(codigos)].slice(0, MAXIMO_DE_CODIGOS)
 }
 

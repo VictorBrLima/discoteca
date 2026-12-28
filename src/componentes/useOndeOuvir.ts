@@ -15,9 +15,11 @@ const NENHUM: LugarParaOuvir[] = []
 export function useOndeOuvir(
   disco: { id: string; data?: string | null },
   pedida?: string | null,
+  /** Falso segura o pedido, para outro passar na frente na fila. */
+  ativa = true,
 ) {
   const { apple } = useFontesDaBusca()
-  const { consulta, lido } = useEdicaoDoAlbum(disco, pedida)
+  const { consulta, lido } = useEdicaoDoAlbum(disco, pedida, ativa)
   const codigos = lido?.codigos ?? []
   const titulo = lido?.exibida?.edicao.title ?? ''
   const naLoja = useQuery({
