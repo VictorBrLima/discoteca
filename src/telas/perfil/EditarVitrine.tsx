@@ -94,10 +94,10 @@ export function EditarVitrine({
                 className="size-11 flex-none"
               />
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold break-words">
+                <span className="line-clamp-2 font-semibold break-words">
                   {d.titulo}
                 </span>
-                <span className="block text-sm break-words text-tinta-suave">
+                <span className="line-clamp-2 text-sm break-words text-tinta-suave">
                   {d.artista}
                 </span>
               </span>
@@ -178,10 +178,10 @@ export function EditarVitrine({
                   className="size-11 flex-none"
                 />
                 <span className="min-w-0">
-                  <span className="block font-semibold break-words">
+                  <span className="line-clamp-2 font-semibold break-words">
                     {d.titulo}
                   </span>
-                  <span className="block text-sm break-words text-tinta-suave">
+                  <span className="line-clamp-2 text-sm break-words text-tinta-suave">
                     {d.artista}
                   </span>
                 </span>

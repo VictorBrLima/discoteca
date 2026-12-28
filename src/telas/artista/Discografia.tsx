@@ -317,7 +317,7 @@ function LinhaDoDisco({
           <span className="flex min-w-0 flex-col">
             <Link
               to={`/album/${disco.id}`}
-              className="inline-flex min-h-6 items-center self-start underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+              className="line-clamp-2 min-h-6 self-start underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
             >
               {disco.titulo}
             </Link>

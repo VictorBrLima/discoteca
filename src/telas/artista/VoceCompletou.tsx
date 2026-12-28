@@ -134,7 +134,7 @@ function Ranking({
             <span className="flex min-w-0 flex-col">
               <Link
                 to={`/album/${disco.id}`}
-                className="self-start break-words underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+                className="line-clamp-2 self-start break-words underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
               >
                 {disco.titulo}
               </Link>
@@ -374,7 +374,9 @@ function Ramificacoes({ mbid }: { mbid: string }) {
               to={`/artista/${r.artistaId}`}
               className="flex min-h-11 flex-col rounded-md border border-contorno px-4 py-3 no-underline transition-colors hover:border-tinta hover:bg-superficie"
             >
-              <span className="font-semibold break-words">{r.nome}</span>
+              <span className="line-clamp-2 font-semibold break-words">
+                {r.nome}
+              </span>
               <span className="text-sm text-tinta-suave">{r.ligacao}</span>
             </Link>
           </li>

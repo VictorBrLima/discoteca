@@ -137,8 +137,10 @@ function LinhaDoDisco({
           className="size-11 flex-none"
         />
         <span className="min-w-0">
-          <span className="block font-semibold break-words">{titulo}</span>
-          <span className="block text-sm break-words text-tinta-suave">
+          <span className="line-clamp-2 font-semibold break-words">
+            {titulo}
+          </span>
+          <span className="line-clamp-2 text-sm break-words text-tinta-suave">
             {abrindo === albumId ? 'Abrindo…' : detalhe}
           </span>
         </span>

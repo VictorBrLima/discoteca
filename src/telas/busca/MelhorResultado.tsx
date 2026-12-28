@@ -50,7 +50,7 @@ export function MelhorResultado({
           <Link
             to={endereco}
             onClick={() => anotar(achado)}
-            className="line-clamp-3 tipo-headline break-words no-underline hover:underline"
+            className="cartaz-em-duas-linhas tipo-headline break-words no-underline hover:underline"
           >
             {achado.nome}
           </Link>

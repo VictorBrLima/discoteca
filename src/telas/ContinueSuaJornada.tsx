@@ -56,7 +56,7 @@ function CardDaJornada({
   const ano = anoDe(proximo.data)
   return (
     <li
-      className={`flex flex-none snap-start flex-col ${sozinho ? 'w-full' : 'w-[calc((100%-3rem)/2.5)] @max-[36rem]:w-[calc((100%-1.5rem)/1.2)]'}`}
+      className={`flex flex-none snap-start flex-col self-stretch ${sozinho ? 'w-full' : 'w-[calc((100%-3rem)/2.5)] @max-[36rem]:w-[calc((100%-1.5rem)/1.2)]'}`}
     >
       <Link
         to={para}
@@ -66,7 +66,7 @@ function CardDaJornada({
         <IconeSeta className="size-4 rotate-180" />
       </Link>
       <div
-        className={`grid flex-1 ${sozinho ? 'grid-cols-[160px_minmax(0,1fr)]' : 'grid-cols-[96px_minmax(0,1fr)]'} content-start gap-4 rounded-md rounded-tl-none border border-t-[3px] border-linha border-t-cobalto bg-superficie p-4 max-[760px]:grid-cols-[88px_minmax(0,1fr)] max-[760px]:gap-x-3.5 max-[760px]:gap-y-4 max-[760px]:p-4`}
+        className={`grid flex-1 ${sozinho ? 'grid-cols-[160px_minmax(0,1fr)]' : 'grid-cols-[96px_minmax(0,1fr)]'} content-between gap-4 rounded-md rounded-tl-none border border-t-[3px] border-linha border-t-cobalto bg-superficie p-4 max-[760px]:grid-cols-[88px_minmax(0,1fr)] max-[760px]:gap-x-3.5 max-[760px]:gap-y-4 max-[760px]:p-4`}
       >
         {/* O título ao lado já leva ao disco: a capa fica fora do Tab. */}
         <Link
@@ -89,7 +89,7 @@ function CardDaJornada({
           <h2 className="tipo-headline break-words">
             <Link
               to={`/album/${proximo.id}`}
-              className="no-underline hover:underline"
+              className="cartaz-em-duas-linhas no-underline hover:underline"
             >
               {proximo.titulo}
             </Link>

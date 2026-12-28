@@ -445,7 +445,9 @@ function DiscoDaVez({
         className="row-span-2 w-full max-[760px]:row-span-1"
       />
       <div className="min-w-0 self-end max-[760px]:self-center">
-        <h2 className="tipo-headline break-words">{disco.titulo}</h2>
+        <h2 className="cartaz-em-duas-linhas tipo-headline break-words">
+          {disco.titulo}
+        </h2>
         <p className="mt-2 font-semibold">{disco.artista}</p>
         <p className="mt-1 text-tinta-suave tabular-nums">
           {metaDoDisco(disco)}
@@ -490,7 +492,7 @@ function TituloDoDisco({ disco }: { disco: DiscoDaTrilha }) {
   return (
     <Link
       to={`/album/${disco.albumId}`}
-      className="py-0.5 underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+      className="line-clamp-2 min-h-6 underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
     >
       {disco.titulo}
     </Link>
@@ -540,7 +542,7 @@ function DiscoNaTrilha({
         <h3 className="tipo-titulo break-words">
           <TituloDoDisco disco={disco} />
         </h3>
-        <p className="mt-0.5">
+        <p className="-mx-1 mt-0.5 line-clamp-2 px-1">
           <Link
             to={`/artista/${disco.artistaId}`}
             className="py-[3px] hover:text-destaque"
@@ -615,7 +617,7 @@ function Tirados({
             key={disco.albumId}
             className="flex items-center justify-between gap-4 border-b border-linha py-2"
           >
-            <span className="min-w-0 break-words">
+            <span className="line-clamp-2 min-w-0 break-words">
               {disco.artista} — {disco.titulo}{' '}
               <span className="text-tinta-suave">({anoDe(disco.data)})</span>
             </span>

@@ -154,7 +154,7 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
                     releaseGroup={disco.id}
                     className="mb-1.5 w-full transition-opacity group-hover:opacity-85"
                   />
-                  <span className="leading-tight font-semibold group-hover:underline">
+                  <span className="line-clamp-2 leading-tight font-semibold break-words group-hover:underline">
                     {disco.titulo}
                   </span>
                   {/* O número da carreira, o mesmo Nº da Discografia (F4). */}

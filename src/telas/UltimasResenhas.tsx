@@ -43,11 +43,11 @@ export function UltimasResenhas({
             <div className="min-w-0">
               <Link
                 to={`/album/${albumId}`}
-                className="block leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
+                className="line-clamp-2 leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
               >
                 {retrato.titulo}
               </Link>
-              <p className="text-sm break-words text-tinta-suave">
+              <p className="line-clamp-2 text-sm break-words text-tinta-suave">
                 {retrato.artista}
               </p>
               <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

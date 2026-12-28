@@ -7,7 +7,7 @@ import { enderecoDaAba } from './abas'
 import { rotuloDosSulcos, textoDoProgresso } from './textosDaJornada'
 
 const LINK =
-  'tipo-titulo break-words underline decoration-contorno/60 decoration-1 hover:decoration-destaque'
+  'line-clamp-2 tipo-titulo break-words underline decoration-contorno/60 decoration-1 hover:decoration-destaque'
 
 /**
  * Sua jornada no cabeçalho do artista (história 28), em todas as abas: os
