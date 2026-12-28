@@ -23,9 +23,21 @@ test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
   // Sem listas, o + abre no campo do nome, e criar já põe a faixa.
   await faixas.getByRole('button', { name: 'Listas de Let Down' }).click()
   await page.keyboard.type('Calmas')
+  // Quem tem o foco no instante em que a lista toma o lugar do campo: se for o
+  // body, mesmo por alguns milissegundos, um Esc ali se perde.
+  const focoNaTroca = page.evaluate<boolean>(`new Promise((responder) => {
+    const vigia = new MutationObserver(() => {
+      const painel = document.querySelector('[role="dialog"]')
+      if (!painel?.querySelector('input[type="checkbox"]')) return
+      vigia.disconnect()
+      responder(painel.contains(document.activeElement))
+    })
+    vigia.observe(document.body, { subtree: true, childList: true })
+  })`)
   await page.keyboard.press('Enter')
   const painel = page.getByRole('dialog', { name: 'Listas de Let Down' })
   await expect(painel.getByRole('checkbox', { name: 'Calmas' })).toBeChecked()
+  expect(await focoNaTroca).toBe(true)
   await page.keyboard.press('Escape')
   await expect(painel).toBeHidden()
 
