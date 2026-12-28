@@ -79,7 +79,7 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
                     {i + 1}
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-semibold break-words">
+                    <span className="line-clamp-2 font-semibold break-words">
                       {faixa.titulo}
                     </span>{' '}
                     {faixa.disco && (
@@ -111,7 +111,7 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
                 className={`transition-opacity group-hover:opacity-85 ${emColuna ? 'mb-1.5 w-full max-[760px]:mb-0 max-[760px]:w-24' : 'w-24'}`}
               />
               <span className="min-w-0">
-                <span className="block font-semibold break-words group-hover:underline">
+                <span className="line-clamp-2 font-semibold break-words group-hover:underline">
                   {album.titulo}
                 </span>{' '}
                 {album.ano !== null && (

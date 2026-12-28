@@ -225,11 +225,11 @@ function Disco({ escuta, children }: { escuta: Escuta; children?: ReactNode }) {
       <div className="min-w-0">
         <Link
           to={`/album/${retrato.albumId}`}
-          className="block text-lg font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
+          className="line-clamp-2 text-lg font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
         >
           {retrato.titulo}
         </Link>
-        <p className="text-sm break-words text-tinta-suave">
+        <p className="line-clamp-2 text-sm break-words text-tinta-suave">
           {retrato.artista} · {formatarData(escuta.data)}
         </p>
         {children && <div className="mt-1.5">{children}</div>}

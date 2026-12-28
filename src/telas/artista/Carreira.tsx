@@ -303,11 +303,11 @@ function Participacoes({ mbid }: { mbid: string }) {
                   <span className="flex min-w-0 flex-col">
                     <Link
                       to={`/album/${disco.id}`}
-                      className="inline-flex min-h-6 items-center self-start break-words underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+                      className="line-clamp-2 min-h-6 self-start break-words underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
                     >
                       {disco.titulo}
                     </Link>
-                    <span className="text-sm break-words text-tinta-suave">
+                    <span className="line-clamp-2 text-sm break-words text-tinta-suave">
                       {credito}
                       {disco.tipo !== 'estudio' &&
                         ` · ${nomeDoTipo(disco.tipo)}`}

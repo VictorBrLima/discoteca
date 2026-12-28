@@ -329,12 +329,12 @@ function Linha({
       <span className="min-w-0">
         <Link
           to={para}
-          className="block leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
+          className="line-clamp-2 leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
         >
           {titulo}
         </Link>
         {meta && (
-          <span className="block text-sm break-words text-tinta-suave">
+          <span className="line-clamp-2 text-sm break-words text-tinta-suave">
             {meta}
           </span>
         )}

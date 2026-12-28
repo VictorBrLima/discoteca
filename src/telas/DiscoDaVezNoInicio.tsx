@@ -73,7 +73,10 @@ function Capona({ jornada }: { jornada: JornadaEmAndamento }) {
         <h2
           className={`break-words ${proximo.titulo.length > TITULO_LONGO ? 'tipo-display-compacto' : 'tipo-display'}`}
         >
-          <Link to={`/album/${proximo.id}`} className="no-underline">
+          <Link
+            to={`/album/${proximo.id}`}
+            className="cartaz-em-duas-linhas no-underline"
+          >
             {proximo.titulo}
           </Link>
         </h2>
@@ -128,10 +131,10 @@ function OutrasJornadas({
                 className="w-14"
               />
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold break-words">
+                <span className="line-clamp-2 font-semibold break-words">
                   {proximo.titulo}
                 </span>{' '}
-                <span className="block text-sm break-words text-tinta-suave tabular-nums">
+                <span className="line-clamp-2 text-sm break-words text-tinta-suave tabular-nums">
                   <ComPontos texto={`${nome} · Disco ${posicao} de ${total}`} />
                 </span>
               </span>

@@ -289,10 +289,10 @@ export function GradeDaOrdem({
                   aoMudar={(n) => levar(albumId, n - 1, false)}
                 />
               </div>
-              <p className="mt-2.5 leading-snug font-semibold break-words">
+              <p className="mt-2.5 line-clamp-2 leading-snug font-semibold break-words">
                 {titulo}
               </p>
-              <p className="mt-0.5 text-sm break-words text-tinta-suave">
+              <p className="mt-0.5 line-clamp-2 text-sm break-words text-tinta-suave">
                 {disco.artista}
                 {disco.ano !== null && ` · ${disco.ano}`}
               </p>

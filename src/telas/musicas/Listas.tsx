@@ -127,7 +127,7 @@ function CartaoDaLista({
         deDiscos={deDiscos}
         className="w-full"
       />
-      <span className="mt-2.5 block leading-snug font-semibold break-words group-hover:underline">
+      <span className="mt-2.5 line-clamp-2 leading-snug font-semibold break-words group-hover:underline">
         {lista.nome}
       </span>{' '}
       <span className="block text-sm text-tinta-suave">

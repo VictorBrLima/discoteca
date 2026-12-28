@@ -181,9 +181,9 @@ function LinhaDoDiario({
           to={`/album/${escuta.albumId}`}
           className="relative block leading-snug font-semibold break-words no-underline after:absolute after:-inset-y-1.5 after:inset-x-0 hover:underline"
         >
-          {retrato.titulo}
+          <span className="line-clamp-2">{retrato.titulo}</span>
         </Link>
-        <p className="text-sm break-words text-tinta-suave">
+        <p className="line-clamp-2 text-sm break-words text-tinta-suave">
           {retrato.artista}
           {retrato.ano !== null && ` · ${retrato.ano}`}
         </p>

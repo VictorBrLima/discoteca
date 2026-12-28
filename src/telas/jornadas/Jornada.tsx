@@ -232,7 +232,7 @@ function DiscoDaVez({
         <h2 className="tipo-headline break-words">
           <Link
             to={`/album/${disco.albumId}`}
-            className="no-underline hover:underline"
+            className="cartaz-em-duas-linhas no-underline hover:underline"
           >
             {disco.titulo}
           </Link>
@@ -280,10 +280,10 @@ function DiscoNoCaminho({
           className="w-full"
         />
         <span className="min-w-0">
-          <span className="block leading-snug font-semibold break-words group-hover:underline">
+          <span className="line-clamp-2 leading-snug font-semibold break-words group-hover:underline">
             {disco.titulo}
           </span>{' '}
-          <span className="mt-0.5 block text-sm break-words text-tinta-suave">
+          <span className="mt-0.5 line-clamp-2 text-sm break-words text-tinta-suave">
             {artistaEAno(disco)}
           </span>{' '}
           <Situacao estado={estado} />

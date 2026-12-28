@@ -36,10 +36,10 @@ export function LinhaDoDisco({
           className="size-14 max-[480px]:size-11"
         />
         <span className="min-w-0">
-          <span className="block leading-snug font-semibold break-words group-hover:underline">
+          <span className="line-clamp-2 leading-snug font-semibold break-words group-hover:underline">
             {disco.titulo}
           </span>{' '}
-          <span className="block text-sm break-words text-tinta-suave">
+          <span className="line-clamp-2 text-sm break-words text-tinta-suave">
             {disco.artista}
             {disco.ano !== null && ` · ${disco.ano}`}
           </span>

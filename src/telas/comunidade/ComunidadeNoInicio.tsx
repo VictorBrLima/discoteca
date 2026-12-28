@@ -74,7 +74,7 @@ function LinhaDoInicio({ publicacao }: { publicacao: Publicacao }) {
   return (
     <li className="flex items-center gap-3 border-linha/60 py-2 not-first:border-t">
       <Avatar perfil={publicacao.autor} className="size-8" />
-      <p className="min-w-0 text-sm leading-snug">
+      <p className="-mx-1 line-clamp-2 min-w-0 px-1 text-sm leading-snug">
         <Link
           to={`/pessoa/${publicacao.autor.arroba}`}
           className="font-semibold hover:underline"

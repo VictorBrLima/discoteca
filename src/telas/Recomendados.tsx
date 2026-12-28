@@ -141,16 +141,16 @@ export function Recomendados({
                 </span>
                 <Link
                   to={album ? `/album/${album.id}` : `/artista/${artista.id}`}
-                  className="mt-3 block leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
+                  className="mt-3 line-clamp-2 leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
                 >
                   {album?.titulo ?? artista.nome}
                 </Link>
                 {album && (
-                  <p className="text-sm break-words text-tinta-suave">
+                  <p className="line-clamp-2 text-sm break-words text-tinta-suave">
                     {artista.nome}
                   </p>
                 )}
-                <p className="mt-1 text-sm break-words text-tinta-suave">
+                <p className="mt-1 line-clamp-2 text-sm break-words text-tinta-suave">
                   Porque você ouviu {porque.nome}
                 </p>
               </li>
