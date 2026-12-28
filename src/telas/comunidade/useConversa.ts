@@ -3,7 +3,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import type { ServicoDaConversa } from '../../conta/conversa'
-import type { EuNasCorrecoes } from '../../conta/correcoes'
 import { useConta } from '../../conta/useConta'
 
 /** A da Comunidade inteira: bloquear alguém também muda os comentários. */
@@ -31,15 +30,6 @@ export const useAvisosDaConversa = () =>
 
 export const useComentariosDenunciados = (ativa = true) =>
   useConsulta(['denunciados'], (s) => s.denunciados(), ativa)
-
-/**
- * As denúncias que esperam pela pessoa dona: as das publicações, que vêm com
- * o lugar dela nas correções, e as dos comentários.
- */
-export function useQuantasDenuncias(eu: EuNasCorrecoes | undefined): number {
-  const comentarios = useComentariosDenunciados(eu?.papel === 'dono')
-  return (eu?.denuncias ?? 0) + (comentarios.data?.length ?? 0)
-}
 
 /** Uma ação e, depois dela, a comunidade de novo. */
 export function useAcaoNaConversa() {

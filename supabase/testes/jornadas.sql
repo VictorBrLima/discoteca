@@ -112,8 +112,119 @@ select public.compartilhar_jornada('j1', 'dev', 'link');
 select teste.igual('reaberta, o link é o mesmo',
   teste.codigo(), current_setting('teste.codigo'));
 
+-- Público geral: na busca e na página do artista, com e sem conta.
+reset role;
+create or replace function teste.acha(n int, texto text, esperado int, o_que text)
+returns void language plpgsql as $$
+begin
+  perform teste.entrar(n);
+  perform teste.igual(o_que,
+    (select count(*)::int from public.buscar_jornadas(texto, 'dev')), esperado);
+end $$;
+grant execute on all functions in schema teste to anon, authenticated;
+update public.registros set dados = dados || jsonb_build_object(
+    'descricao', 'Para entrar no gênero', 'discos', jsonb_build_array(
+      jsonb_build_object('albumId', teste.disco(1), 'titulo', 'AmarElo',
+        'artista', 'Émicida', 'artistaId', 'a1', 'motivo', 'Fácil.'),
+      jsonb_build_object('albumId', teste.disco(2), 'titulo', 'Nó',
+        'artista', 'Criolo', 'artistaId', 'a2')))
+  where chave = 'j1' and ambiente = 'dev';
+set role authenticated;
+select teste.acha(3, 'rap', 0, 'só pelo link, fora da busca');
+select teste.entrar(2);
+select public.compartilhar_jornada('j1', 'dev', 'publico');
+select teste.acha(3, 'rap', 1, 'para todos, pelo nome');
+select teste.acha(3, 'emicida', 1, 'por um artista, sem o acento');
+select teste.acha(3, 'genero', 1, 'pelo texto');
+select teste.acha(3, 'samba', 0, 'só o que responde');
+select teste.acha(3, 'r', 0, 'com uma letra, nada');
+select teste.acha(2, 'rap', 0, 'a minha não vem do servidor');
+select teste.entrar(3);
+select teste.igual('na página do artista, sem os motivos',
+  (select jsonb_agg(j -> 'jornada' -> 'discos' -> 0 ? 'motivo')
+    from public.jornadas_do_artista('a1', 'dev') j), '[false]'::jsonb);
+select teste.igual('na de outro artista, não',
+  (select count(*)::int from public.jornadas_do_artista('a9', 'dev')), 0);
+select teste.igual('com conta, o perfil de quem criou',
+  public.jornada_do_link(teste.codigo(), 'dev') ->> 'arroba', 'ana');
+-- Um registro torto de alguém não derruba a lista de todos.
+reset role;
+update public.registros
+  set dados = jsonb_set(dados, '{discos,2}', '1') where chave = 'j1'
+  and ambiente = 'dev';
+set role authenticated;
+select teste.acha(3, 'rap', 1, 'um disco torto fica de fora');
+select teste.igual('e só ele',
+  (select jsonb_array_length(j -> 'jornada' -> 'discos')
+    from public.jornadas_do_artista('a1', 'dev') j), 2);
+reset role;
+update public.registros set dados = dados #- '{discos,2}'
+  where chave = 'j1' and ambiente = 'dev';
+set role anon;
+select teste.acha(0, 'rap', 1, 'sem conta também');
+select teste.igual('sem conta, sem o perfil',
+  public.jornada_do_link(teste.codigo(), 'dev') -> 'arroba', 'null'::jsonb);
+select teste.recusa('sem conta não denuncia',
+  $$select public.denunciar_jornada(teste.codigo(), 'dev', 'spam')$$,
+  'permission denied');
+
+-- As denúncias: manter, denunciar de novo só se mudou, e tirar do ar.
+reset role;
+insert into public.papeis (user_id, ambiente, papel)
+  values (teste.id(1), 'dev', 'dono') on conflict do nothing;
+set role authenticated;
+create or replace function pg_temp.denunciadas() returns int
+language sql as $$
+  select count(*)::int from public.jornadas_denunciadas('dev') $$;
+select teste.entrar(2);
+select teste.recusa('ninguém denuncia a sua',
+  $$select public.denunciar_jornada(teste.codigo(), 'dev', 'spam')$$,
+  'nao_existe');
+select teste.recusa('só a pessoa dona lê as denúncias',
+  $$select public.jornadas_denunciadas('dev')$$, 'sem_permissao');
+select teste.recusa('e só ela decide',
+  $$select public.decidir_jornada(teste.codigo(), 'dev', 'x')$$,
+  'sem_permissao');
+select teste.entrar(3);
+select public.denunciar_jornada(teste.codigo(), 'dev', 'outro', ' Copiada ');
+select teste.entrar(1);
+select teste.igual('a denúncia chega, sem dizer de quem',
+  (select j -> 'motivos' from public.jornadas_denunciadas('dev') j),
+  '[{"motivo":"outro","detalhe":"Copiada"}]'::jsonb);
+select public.decidir_jornada(teste.codigo(), 'dev');
+select teste.igual('mantida, a denúncia se encerra', pg_temp.denunciadas(), 0);
+select teste.entrar(3);
+select public.denunciar_jornada(teste.codigo(), 'dev', 'spam');
+select teste.entrar(1);
+select teste.igual('sem mudança, não volta', pg_temp.denunciadas(), 0);
+reset role;
+update public.registros set sincronizado_em = clock_timestamp() + interval '1 s'
+  where chave = 'j1' and ambiente = 'dev';
+set role authenticated;
+select teste.entrar(3);
+select public.denunciar_jornada(teste.codigo(), 'dev', 'spam');
+select teste.entrar(1);
+select teste.igual('editada, volta', pg_temp.denunciadas(), 1);
+select public.decidir_jornada(teste.codigo(), 'dev', ' Propaganda. ');
+select teste.igual('tirada, sai da fila', pg_temp.denunciadas(), 0);
+select teste.abre(3, '', 'fora do ar, ninguém mais abre');
+select teste.acha(3, 'rap', 0, 'nem acha');
+select teste.abre(2, 'Rap', 'quem criou ainda abre');
+select teste.igual('e lê o motivo',
+  public.link_da_jornada('j1', 'dev') ->> 'retirada', 'Propaganda.');
+select teste.recusa('não se abre de novo',
+  $$select public.compartilhar_jornada('j1', 'dev', 'link')$$,
+  'jornada_retirada');
+select public.compartilhar_jornada('j1', 'dev', 'so-eu');
+reset role;
+update public.jornadas_compartilhadas set retirada_motivo = null;
+set role authenticated;
+select teste.entrar(2);
+select public.compartilhar_jornada('j1', 'dev', 'publico');
+
 select teste.entrar(3);
 insert into public.bloqueios (bloqueado) values (teste.id(2));
+select teste.acha(3, 'rap', 0, 'com bloqueio, nem na busca');
 select teste.abre(3, '', 'com bloqueio, nada');
 
 reset role;

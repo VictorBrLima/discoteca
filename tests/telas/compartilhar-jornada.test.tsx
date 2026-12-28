@@ -159,7 +159,38 @@ describe('compartilhar a jornada que se criou', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'ainda não consegue compartilhar jornadas',
     )
+    jornadas.falhar = new ErroDaJornada('servidor-antigo')
+    await usuario.click(await botao(/^Público geral/))
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'ainda não consegue abrir jornadas ao público geral',
+      ),
+    )
     expect(opcao).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('o Público geral avisa onde ela aparece, e dá o link', async () => {
+    const { usuario, jornadas, id } = await abrirAJanela()
+    await usuario.click(
+      await botao(/^Público geral.*na busca e na página dos artistas/),
+    )
+    expect(await botao('Copiar link')).toBeVisible()
+    expect(jornadas.links.get(id)?.quem).toBe('publico')
+  })
+
+  it('a que saiu do ar diz o motivo, sem as opções', async () => {
+    const { jornadas, id, usuario } = await abrirAJanela()
+    await botao(/^Só você/)
+    await usuario.click(await botao('Fechar'))
+    jornadas.links.set(id, {
+      codigo: CODIGO,
+      quem: 'publico',
+      retirada: 'Propaganda.',
+    })
+    await usuario.click(await botao('Compartilhar'))
+    expect(await screen.findByText(/saiu do ar/)).toBeVisible()
+    expect(screen.getByText('Propaganda.')).toBeVisible()
+    expect(screen.queryByRole('button', { name: /^Só você/ })).toBe(null)
   })
 
   it('o cartaz tem dois formatos, com a ordem e o nome de quem criou', async () => {
@@ -217,7 +248,10 @@ describe('abrir o link de uma jornada', () => {
       ...DADOS,
       de: { codigo: CODIGO, autor: 'Bia' },
     })
-    expect(await screen.findByText(/· Jornada de Bia/)).toBeVisible()
+    // A página do link, que diz o mesmo, ainda pode estar saindo.
+    await waitFor(() =>
+      expect(screen.getByText(/· Jornada de Bia/)).toBeVisible(),
+    )
     expect(screen.queryByRole('link', { name: 'Editar jornada' })).toBe(null)
   })
 
@@ -256,6 +290,29 @@ describe('abrir o link de uma jornada', () => {
       await screen.findByRole('link', { name: 'Abrir a sua jornada' }),
     ).toHaveAttribute('href', '/jornadas/j1')
     expect(screen.queryByText(/As notas de Bia/)).toBe(null)
+  })
+
+  it('denuncia a de outra pessoa e chega ao perfil dela', async () => {
+    const { usuario, jornadas, montar } = abrir(DO_LINK, ANA)
+    jornadas.recebidas.set(CODIGO, { ...DA_BIA, arroba: 'bia' })
+    await montar()
+    expect(
+      await screen.findByRole('link', { name: 'Ver o perfil de Bia' }),
+    ).toHaveAttribute('href', '/pessoa/bia')
+    await usuario.click(await botao('Denunciar esta jornada'))
+    await usuario.type(await screen.findByLabelText(/^Detalhes/), 'Copiada')
+    await usuario.click(await botao('Enviar denúncia'))
+    expect(await screen.findByText(/bloqueie no perfil dela/)).toBeVisible()
+    expect(jornadas.denuncias).toEqual([[CODIGO, 'spam', 'Copiada']])
+  })
+
+  it('sem conta, denunciar pede para entrar', async () => {
+    const { usuario, jornadas, montar } = abrir(DO_LINK, null)
+    jornadas.recebidas.set(CODIGO, DA_BIA)
+    await montar()
+    await usuario.click(await botao('Denunciar esta jornada'))
+    expect(await screen.findByLabelText(/e-mail/i)).toBeVisible()
+    expect(jornadas.denuncias).toEqual([])
   })
 
   it('a que é só para quem o autor segue oferece entrar', async () => {

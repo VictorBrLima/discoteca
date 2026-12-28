@@ -151,7 +151,7 @@ Vale para o QA e a produção, que dividem o servidor. Não muda nem apaga nada;
 
 ## O link das jornadas
 
-Feito uma vez, depois do `perfil-e-listas.sql` ([0107](decisoes/0107-link-das-jornadas.md)). Sem este passo, as jornadas funcionam e só não se compartilham.
+Depois do `perfil-e-listas.sql`, do `correcoes.sql` e do `busca.sql` ([0107](decisoes/0107-link-das-jornadas.md) e [0110](decisoes/0110-jornadas-para-todos.md)). Sem este passo, as jornadas funcionam e só não se compartilham. Quem colou a versão de antes do Público geral cola de novo: os links continuam os mesmos.
 
 1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/jornadas.sql`](../supabase/jornadas.sql) e clique em **Run**. No fim aparece "Pronto: as jornadas já podem ser compartilhadas".
 2. Se o Supabase avisar que o script tem operações destrutivas, confirme: ele só troca as próprias regras.

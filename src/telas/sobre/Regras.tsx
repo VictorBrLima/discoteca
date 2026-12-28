@@ -47,8 +47,8 @@ export function Regras() {
         {
           nome: 'Quando algo passa do limite',
           itens: [
-            'Em Mais, numa publicação ou num comentário, você pode denunciar ou bloquear a pessoa. Quem escreveu não fica sabendo quem denunciou.',
-            'Quem é responsável pela Discoteca lê as denúncias e decide se a publicação ou o comentário fica. Quando uma publicação sai do ar, o motivo aparece se a pessoa tentar publicar de novo, e o registro continua no diário dela. Quando é um comentário, o texto é apagado e o motivo chega nos avisos.',
+            'Em Mais, numa publicação ou num comentário, você pode denunciar ou bloquear a pessoa. Numa jornada, o Denunciar fica no fim da página. Quem escreveu não fica sabendo quem denunciou.',
+            'Quem é responsável pela Discoteca lê as denúncias e decide se a publicação, a jornada ou o comentário fica. Quando uma publicação sai do ar, o motivo aparece se a pessoa tentar publicar de novo, e o registro continua no diário dela. Quando é uma jornada, ninguém mais abre o link, e o motivo aparece em Compartilhar. Quando é um comentário, o texto é apagado e o motivo chega nos avisos.',
             'Quem discordar de uma decisão pode pedir que ela seja revista, pelo contato no fim desta página.',
             <>
               O que a Discoteca guarda está em{' '}

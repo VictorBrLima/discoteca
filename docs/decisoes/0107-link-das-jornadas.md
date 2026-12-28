@@ -6,7 +6,7 @@ A segunda de três entregas das jornadas próprias: mandar a jornada a alguém. 
 
 ## O que foi decidido
 
-- **Tudo começa fechado.** Em Compartilhar, a pessoa escolhe quem abre: só ela, quem ela segue ou quem tiver o link. A quarta opção, Público geral, vem na terceira entrega.
+- **Tudo começa fechado.** Em Compartilhar, a pessoa escolhe quem abre: só ela, quem ela segue ou quem tiver o link. A quarta opção, Público geral, veio na [0110](0110-jornadas-para-todos.md).
 - **Quem abre vê o nome do perfil** (ou o @), o texto, a ordem e os motivos. A janela diz isso antes de o link ser copiado. Sem perfil, ela pede o @, como nas publicações.
 - **O link é um ponteiro.** Mostra sempre a jornada como está na conta. Apagar a jornada o fecha; voltar a "Só você" também, e reabrir devolve o mesmo endereço.
 - **O endereço é `/jornada?ver=<nome>-<código>`.** O código são 32 letras e números sorteados, e só ele vale; o nome é para se ler.
@@ -22,7 +22,7 @@ A segunda de três entregas das jornadas próprias: mandar a jornada a alguém. 
 ## Limites
 
 - **A prévia do link é a mesma para toda jornada** ("Uma jornada para você ouvir"). O site é de arquivos prontos (0061) e não sabe o nome de cada uma. Um endereço no Supabase não resolve: sem domínio próprio, que é pago, [ele entrega HTML como texto](https://supabase.com/docs/guides/functions/limits). Gerar um arquivo por jornada na publicação poria os códigos num repositório público.
-- Ainda não há Denunciar na página do link: vem com o Público geral. Até lá, quem cuida do servidor fecha uma jornada apagando a linha dela em `jornadas_compartilhadas`.
+- O Denunciar da página do link veio na [0110](0110-jornadas-para-todos.md).
 
 ## Descartado
 

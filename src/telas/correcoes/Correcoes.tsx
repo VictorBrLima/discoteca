@@ -24,7 +24,7 @@ import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Adms } from './Adms'
 import { Denuncias } from './Denuncias'
 import { Fila } from './Fila'
-import { useQuantasDenuncias } from '../comunidade/useConversa'
+import { useQuantasDenuncias } from './useQuantasDenuncias'
 import { LinhaDaCorrecao } from './LinhaDaCorrecao'
 import { useFazer } from './useFazer'
 
