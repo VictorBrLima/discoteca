@@ -12,14 +12,14 @@
     "discos": [
       {
         "artista": "Elizeth Cardoso",
-        "titulo": "Elizeth sobe o morro",
+        "titulo": "Elizete sobe o morro",
         "ano": 1965,
         "subgenero": "Samba de raiz",
         "porque": "A voz elegante da época do rádio grava os compositores do morro, de Cartola a Nelson Cavaquinho."
       },
       {
         "artista": "Baden Powell",
-        "titulo": "Os Afro-Sambas de Baden e Vinicius",
+        "titulo": "Os Afro-Sambas",
         "ano": 1966,
         "subgenero": "Afro-samba",
         "porque": "Violão, candomblé e poesia num disco que abriu outra porta para o samba."
@@ -165,7 +165,7 @@
       },
       {
         "artista": "Sylvia Telles",
-        "titulo": "Amor de Gente Moça",
+        "titulo": "Amor de Gente Moça (Músicas de Antonio Carlos Jobim)",
         "ano": 1959,
         "subgenero": "Bossa nova",
         "porque": "Uma das primeiras vozes da bossa grava só composições de Tom Jobim."
@@ -200,7 +200,7 @@
       },
       {
         "artista": "Stan Getz & João Gilberto",
-        "titulo": "Getz/Gilberto",
+        "titulo": "Getz / Gilberto",
         "ano": 1964,
         "subgenero": "Bossa nova",
         "porque": "Garota de Ipanema vira padrão mundial, e o disco ganha o Grammy de álbum do ano."
@@ -249,7 +249,7 @@
       },
       {
         "artista": "Edu Lobo",
-        "titulo": "A Música de Edu Lobo por Edu Lobo",
+        "titulo": "A Música de Edu Lobo",
         "ano": 1965,
         "subgenero": "MPB",
         "porque": "O ponto em que a bossa encontra o Nordeste e começa a virar MPB."
@@ -304,7 +304,7 @@
       },
       {
         "artista": "Tim Maia",
-        "titulo": "Racional",
+        "titulo": "Tim Maia Racional, Volume 1",
         "ano": 1975,
         "subgenero": "Funk",
         "porque": "Na fase da Cultura Racional, Tim grava os grooves mais cobiçados da discografia."
@@ -318,7 +318,7 @@
       },
       {
         "artista": "Cassiano",
-        "titulo": "Cuban Soul: 18 Kilates",
+        "titulo": "Cuban Soul",
         "ano": 1976,
         "subgenero": "Soul",
         "porque": "O disco de A Lua e Eu, referência da balada soul brasileira."
@@ -346,7 +346,7 @@
       },
       {
         "artista": "Tim Maia",
-        "titulo": "Tim Maia Disco Club",
+        "titulo": "Disco Club",
         "ano": 1978,
         "subgenero": "Disco",
         "porque": "Sossego e a pista de dança: Tim encontra a disco music."
@@ -557,7 +557,8 @@
         "titulo": "Pergunte a Quem Conhece",
         "ano": 1989,
         "subgenero": "Rap",
-        "porque": "Uma das duplas pioneiras registra o som das rodas da estação São Bento."
+        "porque": "Uma das duplas pioneiras registra o som das rodas da estação São Bento.",
+        "tipoErrado": "Audiobook"
       },
       {
         "artista": "Racionais MC's",
@@ -624,7 +625,7 @@
       },
       {
         "artista": "Black Alien",
-        "titulo": "Babylon by Gus, Vol. 1: O Ano do Macaco",
+        "titulo": "Babylon by Gus, Volume I: O Ano do Macaco",
         "ano": 2004,
         "subgenero": "Rap",
         "porque": "Um clássico cult que mistura rima rápida, ragga e autobiografia."
@@ -699,22 +700,22 @@
         "porque": "O inventor do pagode de viola numa das duplas centrais da música caipira."
       },
       {
-        "artista": "Tonico & Tinoco",
-        "titulo": "Na Beira da Tuia",
-        "ano": 1959,
-        "subgenero": "Moda de viola",
-        "porque": "A dupla Coração do Brasil registra a vida na roça."
+        "artista": "Inezita Barroso",
+        "titulo": "Vamos Falar de Brasil",
+        "ano": 1958,
+        "subgenero": "Caipira",
+        "porque": "Moda da Pinga e Lampião de Gás na voz da cantora que dedicou a vida à música do interior."
       },
       {
         "artista": "Sérgio Reis",
-        "titulo": "O Menino da Porteira",
+        "titulo": "Sérgio Reis",
         "ano": 1973,
         "subgenero": "Sertanejo",
-        "porque": "Um cantor da Jovem Guarda adota o campo e leva a moda ao público da cidade."
+        "porque": "Com O Menino da Porteira, um cantor da Jovem Guarda adota o campo e leva a moda ao público da cidade."
       },
       {
         "artista": "Milionário & José Rico",
-        "titulo": "Estrada da Vida",
+        "titulo": "Estrada da Vida, volume 05",
         "ano": 1977,
         "subgenero": "Sertanejo",
         "porque": "Influência mexicana e o hino das Gargantas de Ouro."
@@ -749,7 +750,7 @@
       },
       {
         "artista": "Leandro & Leonardo",
-        "titulo": "Leandro & Leonardo, Vol. 4",
+        "titulo": "Volume 4",
         "ano": 1990,
         "subgenero": "Sertanejo romântico",
         "porque": "Pense em Mim torna o sertanejo a música do país inteiro."
@@ -770,14 +771,14 @@
       },
       {
         "artista": "Roberta Miranda",
-        "titulo": "Sol da Minha Vida",
+        "titulo": "Sol da Minha Vida - Volume 5",
         "ano": 1992,
         "subgenero": "Sertanejo",
         "porque": "Uma mulher compõe e canta num meio quase só de duplas masculinas."
       },
       {
         "artista": "Bruno & Marrone",
-        "titulo": "Acústico ao Vivo",
+        "titulo": "Acústico (ao vivo)",
         "ano": 2001,
         "subgenero": "Sertanejo",
         "porque": "Dormi na Praça e o formato ao vivo que o gênero adotaria.",
@@ -801,7 +802,7 @@
       },
       {
         "artista": "Marília Mendonça",
-        "titulo": "Marília Mendonça: Ao Vivo",
+        "titulo": "Ao Vivo",
         "ano": 2016,
         "subgenero": "Feminejo",
         "porque": "A sofrência do ponto de vista das mulheres muda o gênero.",
@@ -844,8 +845,8 @@
       },
       {
         "artista": "Marinês e Sua Gente",
-        "titulo": "Vamos Xaxar",
-        "ano": 1957,
+        "titulo": "Aquarela Nordestina",
+        "ano": 1959,
         "subgenero": "Xaxado",
         "porque": "A Rainha do Xaxado, uma das primeiras mulheres à frente de um grupo de forró."
       },
@@ -858,10 +859,10 @@
       },
       {
         "artista": "Trio Nordestino",
-        "titulo": "Corte o Bolo",
+        "titulo": "No Meio das Meninas",
         "ano": 1970,
         "subgenero": "Forró pé de serra",
-        "porque": "Sanfona, zabumba e triângulo na formação clássica."
+        "porque": "O disco de Procurando Tu, com sanfona, zabumba e triângulo na formação clássica."
       },
       {
         "artista": "Quinteto Violado",
@@ -942,9 +943,9 @@
         "porque": "Poesia do sertão de Pernambuco com percussão e teatro."
       },
       {
-        "artista": "Lucy Alves",
-        "titulo": "Lucy Alves & Clã Brasil",
-        "ano": 2014,
+        "artista": "Lucy Alves & Clã Brasil",
+        "titulo": "Lucy Alves & Clã Brasil No Forró do Seu Rosil",
+        "ano": 2015,
         "subgenero": "Forró",
         "porque": "A sanfona passa às mãos de uma nova geração da Paraíba."
       }
@@ -1027,9 +1028,9 @@
       {
         "artista": "Só Pra Contrariar",
         "titulo": "Só Pra Contrariar",
-        "ano": 1993,
+        "ano": 1994,
         "subgenero": "Pagode romântico",
-        "porque": "Que Se Chama Amor abre caminho para Alexandre Pires."
+        "porque": "É Bom Demais e a voz de Alexandre Pires, no caminho até o topo das paradas."
       },
       {
         "artista": "Exaltasamba",
@@ -1040,10 +1041,10 @@
       },
       {
         "artista": "Art Popular",
-        "titulo": "Temporal",
-        "ano": 1996,
+        "titulo": "Nova Era",
+        "ano": 1995,
         "subgenero": "Pagode",
-        "porque": "Pagode com sotaque paulista e refrão pop."
+        "porque": "O disco de Valeu Demais: pagode com sotaque paulista e refrão pop."
       },
       {
         "artista": "Só Pra Contrariar",
@@ -1054,17 +1055,17 @@
       },
       {
         "artista": "Katinguelê",
-        "titulo": "Mundo dos Sonhos",
-        "ano": 1997,
+        "titulo": "No Compasso do Criador",
+        "ano": 1996,
         "subgenero": "Pagode romântico",
-        "porque": "A melodia do pagode dos anos 90 em estado puro."
+        "porque": "Recado à Minha Amada: a melodia do pagode dos anos 90 em estado puro."
       },
       {
         "artista": "Os Travessos",
         "titulo": "Os Travessos",
-        "ano": 1997,
+        "ano": 2000,
         "subgenero": "Pagode romântico",
-        "porque": "Pagode com coreografia e público adolescente."
+        "porque": "Tô Te Filmando (Sorria) e Meu Querubim: pagode com coreografia e público adolescente."
       },
       {
         "artista": "Exaltasamba",
@@ -1101,11 +1102,11 @@
         "porque": "Fricote é o marco de nascimento do que se chamaria axé."
       },
       {
-        "artista": "Banda Reflexu's",
-        "titulo": "Da Mãe África",
-        "ano": 1987,
-        "subgenero": "Samba-reggae",
-        "porque": "O repertório dos blocos afro chega às rádios de todo o país."
+        "artista": "É o Tchan",
+        "titulo": "Na Cabeça e na Cintura",
+        "ano": 1996,
+        "subgenero": "Pagode baiano",
+        "porque": "O samba do Recôncavo vira coreografia e toma a televisão do país inteiro."
       },
       {
         "artista": "Olodum",
@@ -1123,15 +1124,15 @@
       },
       {
         "artista": "Margareth Menezes",
-        "titulo": "Elegibô",
-        "ano": 1990,
+        "titulo": "Margareth Menezes",
+        "ano": 1988,
         "subgenero": "Samba-reggae",
-        "porque": "A Bahia negra ganha palco no mundo inteiro."
+        "porque": "A estreia, com Elegibô, de uma voz que levaria a Bahia negra a palcos do mundo inteiro."
       },
       {
         "artista": "Ilê Aiyê",
         "titulo": "Canto Negro",
-        "ano": 1989,
+        "ano": 1984,
         "subgenero": "Afoxé",
         "porque": "O primeiro bloco afro do Brasil registra o seu canto de afirmação."
       },
@@ -1179,7 +1180,7 @@
       },
       {
         "artista": "Banda Eva",
-        "titulo": "Banda Eva ao Vivo",
+        "titulo": "Ao Vivo",
         "ano": 1997,
         "subgenero": "Axé",
         "porque": "Ivete Sangalo se despede do anonimato num fenômeno de vendas.",
@@ -1327,10 +1328,10 @@
       },
       {
         "artista": "Rubel",
-        "titulo": "Pearl",
-        "ano": 2013,
+        "titulo": "Casas",
+        "ano": 2018,
         "subgenero": "Indie folk",
-        "porque": "Um disco caseiro que cresceu de ouvido em ouvido."
+        "porque": "Depois de um primeiro disco caseiro, Rubel junta ao violão cordas, samba e rap."
       },
       {
         "artista": "ANAVITÓRIA",

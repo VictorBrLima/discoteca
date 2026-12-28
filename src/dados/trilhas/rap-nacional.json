@@ -1,0 +1,211 @@
+{
+  "id": "rap-nacional",
+  "nome": "Rap nacional",
+  "descricao": "Da São Bento às paradas: três décadas de rima em português.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Hip hop do Brasil",
+      "url": "https://pt.wikipedia.org/wiki/Hip_hop_do_Brasil"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "7579eba1-47fd-482e-8904-8b13ec949bb4",
+      "titulo": "Pergunte a quem conhece",
+      "artista": "Thaíde & DJ Hum",
+      "artistaId": "29424fde-8e0c-4ce3-873e-6fb2d1f27b30",
+      "data": "1989",
+      "decada": 1980,
+      "subgenero": "Rap",
+      "porque": "Uma das duplas pioneiras registra o som das rodas da estação São Bento.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "fedb376f-eb2a-4c76-a657-f98328c39fc6",
+      "titulo": "Raio-x do Brasil",
+      "artista": "Racionais MC's",
+      "artistaId": "96351496-268f-4ef2-8f7d-768cffdef190",
+      "data": "1993",
+      "decada": 1990,
+      "subgenero": "Gangsta rap",
+      "porque": "Homem na Estrada e Fim de Semana no Parque levam a periferia ao rádio.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "90f52b34-70bf-3f1d-be2d-e620070ce0ec",
+      "titulo": "Gabriel O Pensador",
+      "artista": "Gabriel o Pensador",
+      "artistaId": "6f55e7e2-df3e-497e-84e6-0fb03ea824ff",
+      "data": "1993",
+      "decada": 1990,
+      "subgenero": "Pop rap",
+      "porque": "Sátira e crítica social em linguagem direta, para um público que não ouvia rap.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "2df4c3a6-c7c2-34d4-8871-1b5d6c3ae6ec",
+      "titulo": "Usuário",
+      "artista": "Planet Hemp",
+      "artistaId": "c42caf47-70e0-4c82-a262-3c9aa8e2b475",
+      "data": "1995-03-22",
+      "decada": 1990,
+      "subgenero": "Rap rock",
+      "porque": "Rap, rock e a defesa da maconha: a banda que revelou Marcelo D2 e BNegão.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "cf4383c2-30e2-38bd-be61-83bc32fe5f2a",
+      "titulo": "Sobrevivendo no inferno",
+      "artista": "Racionais MC's",
+      "artistaId": "96351496-268f-4ef2-8f7d-768cffdef190",
+      "data": "1997",
+      "decada": 1990,
+      "subgenero": "Rap",
+      "porque": "O disco mais importante do rap brasileiro, hoje leitura de vestibular.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f845fa0b-17b5-3d3d-8e75-dc61e890c88a",
+      "titulo": "Eu tiro é onda",
+      "artista": "Marcelo D2",
+      "artistaId": "8c1f7395-61b6-43bf-bb62-55d2c669f0e0",
+      "data": "1998",
+      "decada": 1990,
+      "subgenero": "Samba-rap",
+      "porque": "O começo da busca de D2 pela batida perfeita entre o rap e o samba.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9224f444-0958-3d3b-b65a-488348c2aea9",
+      "titulo": "Traficando Informação",
+      "artista": "MV Bill",
+      "artistaId": "971a3753-56d4-4665-928e-539f03910ecd",
+      "data": "1999",
+      "decada": 1990,
+      "subgenero": "Rap",
+      "porque": "A Cidade de Deus contada por quem mora nela.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "f2a0f4f6-067c-4979-a2cd-9e4f6f015e1c",
+      "titulo": "Rap é Compromisso",
+      "artista": "Sabotage",
+      "artistaId": "9f2c381d-aee1-4c64-ab3f-48e330d1b8d5",
+      "data": "2000",
+      "decada": 2000,
+      "subgenero": "Rap",
+      "porque": "O único disco que Sabotage lançou em vida, com um jeito de rimar que fez escola.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9918722b-0c0b-3a38-9781-0f7cdd31b229",
+      "titulo": "Nada como Um Dia Após o Outro Dia",
+      "artista": "Racionais MC's",
+      "artistaId": "96351496-268f-4ef2-8f7d-768cffdef190",
+      "data": "2002-05-24",
+      "decada": 2000,
+      "subgenero": "Rap",
+      "porque": "Um álbum duplo que mostra o dia e a noite, com Negro Drama e Vida Loka.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "bcfb32f9-92c1-3020-83e8-a501d1544f4f",
+      "titulo": "À procura da batida perfeita",
+      "artista": "Marcelo D2",
+      "artistaId": "8c1f7395-61b6-43bf-bb62-55d2c669f0e0",
+      "data": "2003-04-15",
+      "decada": 2000,
+      "subgenero": "Samba-rap",
+      "porque": "Samba e rap enfim no mesmo passo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "d7f74978-0599-3ded-8e7b-9a814a054091",
+      "titulo": "Babylon by Gus, Volume I: O ano do macaco",
+      "artista": "Black Alien",
+      "artistaId": "46a7b248-112e-4e62-bc32-aeea5029f53b",
+      "data": "2004-09-08",
+      "decada": 2000,
+      "subgenero": "Rap",
+      "porque": "Um clássico cult que mistura rima rápida, ragga e autobiografia.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "2a002925-aa8f-4b68-9213-7648370e3c1f",
+      "titulo": "O glorioso retorno de quem nunca esteve aqui",
+      "artista": "Emicida",
+      "artistaId": "7b874216-914f-4f77-b5c4-70f6ff8052ad",
+      "data": "2013",
+      "decada": 2010,
+      "subgenero": "Rap",
+      "porque": "O primeiro disco de estúdio do rapper que cresceu nas batalhas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "2bde0f6a-97a9-412d-a175-c067b3ff2e45",
+      "titulo": "Convoque seu Buda",
+      "artista": "Criolo",
+      "artistaId": "51af0b6a-083a-4da7-99ee-3a94843269c2",
+      "data": "2014-11-13",
+      "decada": 2010,
+      "subgenero": "Rap",
+      "porque": "Criolo volta ao rap com dub, samba e a cidade em crise.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "91892fcf-0027-4666-a8de-926c513935bb",
+      "titulo": "Cores & Valores",
+      "artista": "Racionais MC's",
+      "artistaId": "96351496-268f-4ef2-8f7d-768cffdef190",
+      "data": "2014-11-25",
+      "decada": 2010,
+      "subgenero": "Rap",
+      "porque": "O grupo volta depois de doze anos com faixas curtas e som de agora.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "0718248f-5a64-4301-867c-518ee62279cb",
+      "titulo": "Heresia",
+      "artista": "Djonga",
+      "artistaId": "7228b556-4896-4255-9323-a78bcb42f528",
+      "data": "2017-03-13",
+      "decada": 2010,
+      "subgenero": "Rap",
+      "porque": "Belo Horizonte entra no mapa com uma estreia urgente.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "faccd051-8b41-49e9-bcac-ca070272d710",
+      "titulo": "Esú",
+      "artista": "Baco Exu do Blues",
+      "artistaId": "d316f174-4056-4d7c-b551-99da9925932f",
+      "data": "2017-09-04",
+      "decada": 2010,
+      "subgenero": "Rap",
+      "porque": "Salvador, orixás e ego num disco que tirou o rap do eixo Rio-São Paulo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "1ce12884-40b1-4691-b16e-bef85df4e2f0",
+      "titulo": "AmarElo",
+      "artista": "Emicida",
+      "artistaId": "7b874216-914f-4f77-b5c4-70f6ff8052ad",
+      "data": "2019-10-30",
+      "decada": 2010,
+      "subgenero": "Rap",
+      "porque": "Afeto como política, com samples e parcerias que vão de Belchior a Zeca Pagodinho.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "46083d94-7445-47a5-9653-6a3330501fae",
+      "titulo": "Roteiro pra Aïnouz (Vol. 2)",
+      "artista": "Don L",
+      "artistaId": "373cc355-ebd7-45a8-91a3-6ffeb5cbe222",
+      "data": "2021-11-26",
+      "decada": 2020,
+      "subgenero": "Rap",
+      "porque": "Um rapper de Fortaleza reescreve a história do Brasil em rima.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}
