@@ -1,7 +1,8 @@
 import '@testing-library/jest-dom/vitest'
 import 'fake-indexeddb/auto'
 import { cleanup, configure } from '@testing-library/react'
-import { afterAll, afterEach, beforeAll } from 'vitest'
+import { afterAll, afterEach, beforeAll, vi } from 'vitest'
+import { carregarEnquadramentos } from '../src/componentes/enquadramento'
 import { servidor } from './msw/servidor'
 
 // O primeiro teste de cada arquivo carrega o app frio no jsdom; com a suíte
@@ -34,6 +35,11 @@ if (typeof Element !== 'undefined') {
   Element.prototype.scrollBy ??= () => {}
   Element.prototype.scrollIntoView ??= () => {}
 }
+
+// A tabela dos rostos (decisão 0079) muda a cada rodada do script: aqui ela é
+// vazia, e chega antes, para a foto aparecer já no primeiro desenho.
+vi.mock('../src/dados/enquadramentos.json', () => ({ default: {} }))
+beforeAll(carregarEnquadramentos)
 
 // Testes nunca vão à rede: um pedido sem resposta gravada faz o teste falhar.
 beforeAll(() => servidor.listen({ onUnhandledFrame: 'error' }))
