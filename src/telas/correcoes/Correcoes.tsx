@@ -19,6 +19,7 @@ import {
   useMinhasCorrecoes,
 } from '../../conta/useCorrecoes'
 import { useConta } from '../../conta/useConta'
+import { nomeDaCorrecao } from '../../dominio/correcoes'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Adms } from './Adms'
 import { Denuncias } from './Denuncias'
@@ -65,8 +66,9 @@ export function Correcoes() {
         Correções
       </h1>
       <p className="mt-3 max-w-[60ch] text-tinta-suave">
-        Quem usa a Discoteca corrige a Discoteca. Para sugerir, abra um disco e
-        toque em Sugerir correção, no fim da página. Leia as{' '}
+        Quem usa a Discoteca corrige e completa a Discoteca. Para sugerir, abra
+        um disco e toque em Sugerir correção, no fim da página. Num artista com
+        dados faltando, toque em Completar informações. Leia as{' '}
         <Link to="/regras" className={LINK}>
           regras da comunidade
         </Link>
@@ -162,7 +164,11 @@ function AsSuas({ eu }: { eu: EuNasCorrecoes }) {
               <button
                 type="button"
                 disabled={ocupado}
-                aria-label={`Retirar a sugestão em ${c.retrato.titulo}`}
+                aria-label={
+                  c.artistaId
+                    ? `Retirar ${nomeDaCorrecao(c)}`
+                    : `Retirar a sugestão em ${c.retrato.titulo}`
+                }
                 onClick={() =>
                   void fazer((s) => s.retirar(c.id), 'Sugestão retirada.')
                 }
