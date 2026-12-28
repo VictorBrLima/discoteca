@@ -23,6 +23,7 @@ import { useAmbiente } from '../contextoAmbiente'
 import { useConferenciaAoAbrir } from '../dados/useConferenciaAoAbrir'
 import { usePushAoAbrir } from '../pwa/usePushAoAbrir'
 import { useSpotifyAoAbrir } from '../dados/useSpotifyAoAbrir'
+import { useBancoParado } from '../dados/vigiaDoBanco'
 import { contar } from '../dominio/numeros'
 import { comoApp } from '../telas/abertura/estado'
 import { Abertura } from '../telas/abertura/porDemanda'
@@ -48,6 +49,7 @@ import {
   IconeMusica,
   IconeRegistrar,
 } from './icones'
+import { BancoParado } from './BancoParado'
 import { BOTAO_PRIMARIO } from './estilos'
 import { FaixaQA } from './FaixaQA'
 import { FaixasDoApp } from './FaixasDoApp'
@@ -133,6 +135,7 @@ function Moldura({
   const primeiraTela = useRef(true)
   const topo = useRef<HTMLElement>(null)
   const topoEscondido = useTopoEscondido(topo, tela)
+  const bancoParado = useBancoParado(pathname)
   useConferenciaAoAbrir()
   usePushAoAbrir()
   useSpotifyAoAbrir()
@@ -278,6 +281,12 @@ function Moldura({
                     }`
               }
             >
+              {/* A página de quem não tem conta não lê o banco. */}
+              {bancoParado && !naApresentacao && (
+                <BancoParado
+                  className={manejo?.larguraTotal ? 'conteudo py-8' : 'mb-8'}
+                />
+              )}
               <Outlet />
               <AvisoDeArmazenamento />
             </main>
