@@ -315,7 +315,7 @@ function CabecalhoDoAlbum({
               aria-controls="album-edicao album-link"
               aria-label="Edição e link do Spotify"
               onClick={() => setMostrar(!mostrarEdicao)}
-              className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:bg-superficie min-[760px]:hidden ${mostrarEdicao || larga ? 'bg-superficie' : ''} ${mostrarEdicao ? 'border-tinta' : ''}`}
+              className={`relative inline-flex size-10 max-[760px]:size-11 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] max-[760px]:after:inset-0 hover:bg-superficie min-[760px]:hidden ${mostrarEdicao || larga ? 'bg-superficie' : ''} ${mostrarEdicao ? 'border-tinta' : ''}`}
             >
               <IconeReticencias />
             </button>
@@ -430,7 +430,7 @@ function MarcasDoAlbum({
   const [parametros] = useSearchParams()
   const [compartilhando, setCompartilhando] = useState(false)
   return (
-    <div className="col-start-2 row-start-1 flex min-h-10 flex-wrap items-center gap-2 max-[340px]:gap-1.5 max-[760px]:col-start-1 max-[760px]:row-start-auto max-[760px]:justify-center">
+    <div className="col-start-2 row-start-1 flex min-h-10 max-[760px]:min-h-11 flex-wrap items-center gap-2 max-[340px]:gap-1.5 max-[760px]:col-start-1 max-[760px]:row-start-auto max-[760px]:justify-center">
       {doUsuario && (
         <>
           <button
@@ -438,7 +438,7 @@ function MarcasDoAlbum({
             aria-pressed={favorito}
             aria-label={`Favoritar o álbum ${titulo}`}
             onClick={() => void favoritar(retrato)}
-            className={`relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:border-tinta hover:bg-superficie ${favorito ? 'text-coracao' : ''}`}
+            className={`relative inline-flex size-10 max-[760px]:size-11 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] max-[760px]:after:inset-0 hover:border-tinta hover:bg-superficie ${favorito ? 'text-coracao' : ''}`}
           >
             <IconeCoracao marcado={favorito} />
           </button>
@@ -465,7 +465,7 @@ function MarcasDoAlbum({
             aria-label={`Compartilhar ${titulo}`}
             title="Compartilhar"
             onClick={() => setCompartilhando(true)}
-            className="relative inline-flex size-10 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] hover:border-tinta hover:bg-superficie"
+            className="relative inline-flex size-10 max-[760px]:size-11 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] max-[760px]:after:inset-0 hover:border-tinta hover:bg-superficie"
           >
             <IconeCompartilhar />
           </button>

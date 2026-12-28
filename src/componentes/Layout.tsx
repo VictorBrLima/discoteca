@@ -339,7 +339,8 @@ function LinksDaBarra({ pathname, visitante }: PropsDosLinks) {
         aria-haspopup="dialog"
         aria-label="Registrar escuta"
         onClick={() => registro?.registrar()}
-        className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-md tipo-rotulo text-destaque"
+        // Em Ouvindo agora, o amarelo é o botão da tela.
+        className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md tipo-rotulo ${pathname.startsWith('/ouvindo/') ? 'text-tinta-suave' : 'text-destaque'}`}
       >
         <IconeRegistrar className="size-7" />
         <span className="text-xs leading-none">Registrar</span>

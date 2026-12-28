@@ -11,8 +11,8 @@ import { IconeSeta } from './icones'
 /**
  * O carrossel horizontal (DESIGN.md, Carrossel): os itens (cada um um <li>,
  * com a largura que quem usa escolhe) ficam numa linha que encaixa em cada
- * um, sem barra de rolagem. Setas de 44px passam um item; cada uma só
- * aparece quando há para onde passar. A seta fica na altura do meio do
+ * um, sem barra de rolagem. No computador, setas de 44px passam um item; cada
+ * uma só aparece quando há para onde passar. A seta fica na altura do meio do
  * elemento marcado com `data-ancora-da-seta` no primeiro item (a capa).
  */
 export function Carrossel({
@@ -121,7 +121,10 @@ export function useTrilho<T extends HTMLElement>(dependencias: DependencyList) {
   return { trilho, estado, medir, passar }
 }
 
-/** As setas sobre as bordas do trilho; o pai precisa ser `relative`. */
+/**
+ * As setas sobre as bordas do trilho; o pai precisa ser `relative`. No celular
+ * elas não aparecem: o dedo desliza a fileira (decisão 0097).
+ */
 export function SetasDoTrilho({
   estado,
   passar,
@@ -176,7 +179,7 @@ function Seta({
       title={nome}
       onClick={aoTocar}
       style={{ top: topo }}
-      className={`absolute z-10 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-contorno bg-superficie-elevada text-tinta shadow-menu transition-colors hover:border-tinta ${className}`}
+      className={`absolute z-10 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-contorno bg-superficie-elevada text-tinta shadow-menu transition-colors hover:border-tinta max-[760px]:hidden ${className}`}
     >
       <IconeSeta className={`size-5 ${iconeClassName}`} />
     </button>

@@ -79,3 +79,23 @@ test('do Início ao Ouvindo agora, com as telas do celular', async ({
   await expect(registrar).toBeInViewport({ ratio: 1 })
   await expect(page.getByText('Airbag')).toBeInViewport({ ratio: 1 })
 })
+
+test('na jornada do disco, do vizinho aparece só a capa, sem seta por cima', async ({
+  page,
+}) => {
+  await trocarRede(page)
+  await page.goto('/artista/a74b1b7f-71a5-4011-9441-d0b5e4122711')
+  await page.getByRole('button', { name: 'Começar jornada' }).click()
+  // Só depois de guardada a jornada.
+  await expect(
+    page.getByRole('button', { name: 'Começar jornada' }),
+  ).toHaveCount(0)
+  await page.goto('/album/b1392450-e666-3926-a536-22c65f834433')
+  const jornada = page.getByRole('navigation', { name: /^Jornada de/ })
+  await jornada.scrollIntoViewIfNeeded()
+  await expect(jornada.getByText('OK Computer')).toBeInViewport({ ratio: 1 })
+  await expect(jornada.getByText('Kid A')).not.toBeInViewport()
+  await expect(
+    jornada.getByRole('button', { name: 'Próximos discos' }),
+  ).toBeHidden()
+})

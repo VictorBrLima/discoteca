@@ -84,7 +84,11 @@ export function DiscoEntreOsVizinhos({
         <div className="col-span-full">
           <Escutar disco={disco} seguinte={jornada.seguinte} />
         </div>
-        <button type="button" onClick={aoRegistrar} className={ACAO}>
+        <button
+          type="button"
+          onClick={aoRegistrar}
+          className={`${ACAO} border-destaque! text-destaque`}
+        >
           <IconeRegistrar className="size-[22px]" />
           <span>
             Registrar <span className="max-[380px]:sr-only">escuta</span>

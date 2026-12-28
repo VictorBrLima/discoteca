@@ -183,3 +183,13 @@ export const NOMES_DAS_SITUACOES: Record<Situacao, string> = {
   ouvido: 'Ouvido',
   abandonado: 'Abandonado',
 }
+
+/** A nota e a anotação de uma faixa, para o nome acessível do botão. */
+export const estadoDaAnotacao = (
+  guardada: { nota?: Nota; texto?: string } | undefined,
+): string =>
+  guardada
+    ? [textoDasEstrelas(guardada.nota), guardada.texto && 'com anotação']
+        .filter(Boolean)
+        .join(', ')
+    : 'vazias'

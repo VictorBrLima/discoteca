@@ -95,7 +95,7 @@ export function MenuDeAcoes({
           evento.preventDefault()
           painel.alternar()
         }}
-        className={`inline-flex items-center justify-center rounded-md transition-colors hover:text-tinta ${naFaixa ? `relative size-10 border bg-superficie text-tinta after:absolute after:-inset-[3px] ${aberto ? 'border-tinta' : 'border-contorno'}` : `size-11 hover:bg-superficie-elevada ${aberto ? 'bg-superficie-elevada text-tinta' : 'text-tinta-suave'}`} ${alca ? 'cursor-grab touch-none active:cursor-grabbing' : ''}`}
+        className={`inline-flex items-center justify-center rounded-md transition-colors hover:text-tinta ${naFaixa ? `relative size-10 max-[760px]:size-11 border bg-superficie text-tinta after:absolute after:-inset-[3px] max-[760px]:after:inset-0 ${aberto ? 'border-tinta' : 'border-contorno'}` : `size-11 hover:bg-superficie-elevada ${aberto ? 'bg-superficie-elevada text-tinta' : 'text-tinta-suave'}`} ${alca ? 'cursor-grab touch-none active:cursor-grabbing' : ''}`}
       >
         {alca?.icone ?? <IconeReticencias />}
       </button>

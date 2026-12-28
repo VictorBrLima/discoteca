@@ -30,19 +30,18 @@ export function resultadoGuardado({
   }
 }
 
-/** Os últimos resultados abertos, o mais recente primeiro. */
-export function useBuscasRecentes(): ResultadoDaBusca[] {
+/**
+ * Os últimos resultados abertos, o mais recente primeiro; undefined enquanto o
+ * banco não responde.
+ */
+export function useBuscasRecentes(): ResultadoDaBusca[] | undefined {
   const banco = useBanco()
-  return useLiveQuery(
-    async () => {
-      const abertas = await banco.buscasAbertas
-        .orderBy('criadoEm')
-        .reverse()
-        .limit(LIMITE)
-        .toArray()
-      return abertas.flatMap((aberta) => resultadoGuardado(aberta) ?? [])
-    },
-    [banco],
-    [],
-  )
+  return useLiveQuery(async () => {
+    const abertas = await banco.buscasAbertas
+      .orderBy('criadoEm')
+      .reverse()
+      .limit(LIMITE)
+      .toArray()
+    return abertas.flatMap((aberta) => resultadoGuardado(aberta) ?? [])
+  }, [banco])
 }

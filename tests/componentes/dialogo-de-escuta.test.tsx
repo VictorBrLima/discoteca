@@ -39,7 +39,7 @@ function abrir(props: Partial<Props> = {}) {
 const dialogo = () => screen.getByRole('dialog')
 const data = () => screen.getByLabelText('Quando você ouviu')
 const trocarODia = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'Trocar o dia' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Mudar dia' }))
 const resenha = () => screen.getByLabelText(/Resenha/)
 const estrelas = () => screen.getByRole('slider', { name: 'Nota desta escuta' })
 const botao = (nome: string) => screen.getByRole('button', { name: nome })
@@ -62,7 +62,7 @@ describe('DialogoDeEscuta, registrar', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('Trocar abre o campo do dia, com o foco nele e hoje como limite', () => {
+  it('Mudar dia abre o campo do dia, com o foco nele e hoje como limite', () => {
     abrir()
     trocarODia()
     expect(data()).toHaveFocus()
