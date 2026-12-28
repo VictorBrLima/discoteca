@@ -14,7 +14,7 @@ import { Capa } from '../../componentes/Capa'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { NotaDeAgora } from '../../componentes/NotaDeAgora'
-import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import { Escutar } from '../../componentes/Escutar'
 import {
   RegistrarEscuta,
   type EscutaAberta,
@@ -113,7 +113,7 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
             </p>
           </div>
           <div className="mt-5 grid gap-3 max-[760px]:col-span-full">
-            <OuvirNoSpotify disco={disco} noAlbum={{ pedida }} />
+            <Escutar disco={disco} pedida={pedida} />
             {acesa && (
               <p className="text-sm text-tinta-suave max-[760px]:hidden">
                 A tela fica acesa enquanto esta página estiver aberta.

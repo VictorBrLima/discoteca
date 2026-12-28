@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -7,9 +8,10 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
+import { criarApple } from '../../src/api/apple'
 import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { Fila } from '../../src/api/fila'
@@ -46,6 +48,8 @@ let banco: BancoDoUsuario
 let registro: Registro
 
 beforeEach(() => {
+  // Quem já usa o Spotify: o botão vai direto a ele (decisão 0086).
+  localStorage.setItem('discoteca-ouvir', 'Spotify')
   // Um por teste: a resposta que chega depois do fim não vaza para o seguinte.
   cache = new Cache(`teste-inicio-${crypto.randomUUID()}`)
   banco = new BancoDoUsuario(`teste-inicio-usuario-${crypto.randomUUID()}`)
@@ -84,6 +88,7 @@ beforeEach(() => {
   )
 })
 afterEach(async () => {
+  localStorage.removeItem('discoteca-ouvir')
   await cache.apagarTudo()
   await banco.delete()
 })
@@ -132,6 +137,7 @@ function abrir(hash = '/', conta?: ServicoDeConta) {
       banco={banco}
       busca={{
         indice: criarIndice({ cliente, cache, arquivo: null, base: '/' }),
+        apple: criarApple(cliente, cache),
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
         wikipedia: criarWikipedia(cliente),
@@ -218,7 +224,9 @@ describe('Continue sua jornada (história 80)', () => {
     )
     expect(card.getByText('1997 · Disco 3 de 9')).toBeInTheDocument()
     expect(
-      await card.findByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+      await card.findByRole('link', {
+        name: 'Escutar no Spotify: OK Computer',
+      }),
     ).toHaveAttribute(
       'href',
       'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
@@ -246,7 +254,7 @@ describe('Continue sua jornada (história 80)', () => {
       abrir()
       const link = await (
         await lista()
-      ).findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
+      ).findByRole('link', { name: 'Escutar no Spotify: OK Computer' })
       return link.getAttribute('href')
     }
 
@@ -282,11 +290,95 @@ describe('Continue sua jornada (história 80)', () => {
       const card = await lista()
       expect(
         await card.findByText(
-          'A edição que você escolheu não tem link no Spotify.',
+          'A edição que você escolheu não tem link para escutar.',
         ),
       ).toBeInTheDocument()
       expect(card.queryByRole('link', { name: /Spotify/ })).toBeNull()
     })
+  })
+
+  it('o serviço escolhido na lista passa a ser o do botão (decisão 0091)', async () => {
+    localStorage.removeItem('discoteca-ouvir')
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+    abrir()
+    const card = await lista()
+    fireEvent.click(
+      await card.findByRole('button', { name: 'Escutar OK Computer' }),
+    )
+    fireEvent.click(
+      within(
+        await screen.findByRole('dialog', { name: 'Escutar OK Computer' }),
+      ).getByRole('link', { name: 'Escutar no Deezer' }),
+    )
+    expect(
+      card.getByRole('link', { name: 'Escutar no Deezer: OK Computer' }),
+    ).toBeInTheDocument()
+    expect(localStorage.getItem('discoteca-ouvir')).toBe('Deezer')
+  })
+
+  it('só procura na loja da Apple o disco que chegou à tela (decisão 0091)', async () => {
+    let chegar = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(aoMudar: (entradas: object[]) => void) {
+          chegar = () => aoMudar([{ isIntersecting: true }])
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    let pedidos = 0
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        HttpResponse.json({
+          'release-count': 1,
+          releases: [
+            {
+              id: 'aaaaaaaa-0000-4000-8000-000000000001',
+              title: 'OK Computer',
+              status: 'Official',
+              date: '1997-05-21',
+              barcode: '724385522925',
+              media: [{ format: 'CD', 'track-count': 12 }],
+            },
+          ],
+        }),
+      ),
+      http.get('https://itunes.apple.com/lookup', () => {
+        pedidos++
+        return HttpResponse.json({
+          results: [
+            {
+              wrapperType: 'collection',
+              collectionId: 1097861387,
+              collectionName: 'OK Computer',
+              artistId: 657515,
+              artistName: 'Radiohead',
+            },
+          ],
+        })
+      }),
+    )
+    try {
+      await comecarRadiohead()
+      await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+      abrir()
+      const card = await lista()
+      await card.findByText('Buscando onde escutar…')
+      await new Promise((pronto) => setTimeout(pronto, 300))
+      expect(pedidos).toBe(0)
+      act(() => chegar())
+      expect(
+        await card.findByRole('link', {
+          name: 'Escutar no Apple Music: OK Computer',
+        }),
+      ).toBeInTheDocument()
+      expect(pedidos).toBe(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('sem jornada, explica o ritual', async () => {

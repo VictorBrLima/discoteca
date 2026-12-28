@@ -16,3 +16,4 @@ prototipo
 .impeccable
 src/dados/explorar.json
 supabase/functions/atualizar-catalogo/index.ts
+src/dados/enquadramentos.json

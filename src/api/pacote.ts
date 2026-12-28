@@ -121,6 +121,7 @@ export function enxugar(tipo: TipoDeDado, resposta: unknown): unknown {
         date: e.date,
         country: e.country,
         status: e.status,
+        ...(e.barcode && { barcode: e.barcode }),
         ...(e['release-group'] && {
           'release-group': grupo(e['release-group']),
         }),

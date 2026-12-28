@@ -139,6 +139,23 @@ const secao = async (nome: string) =>
   within(await screen.findByRole('region', { name: nome }))
 
 describe('Novidades (Fase 6)', () => {
+  it('o Voltar leva ao Explorar, de um link direto ou pelo caminho', async () => {
+    const usuario = abrir('/novidades')
+    await usuario.click(
+      await screen.findByRole('link', { name: 'Voltar para Explorar' }),
+    )
+    await screen.findByRole('heading', { level: 1, name: 'Explorar' })
+
+    const portas = within(screen.getByRole('main'))
+    await usuario.click(portas.getByRole('link', { name: /^Novidades/ }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Voltar para Explorar' }),
+    )
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Explorar' }),
+    ).toBeInTheDocument()
+  })
+
   it('Em alta: o mundo pelo ListenBrainz e cada país pelo arquivo do dia', async () => {
     const usuario = abrir('/novidades')
     expect(

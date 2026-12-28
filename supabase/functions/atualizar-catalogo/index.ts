@@ -1625,6 +1625,7 @@ function enxugar(tipo, resposta) {
 				date: e.date,
 				country: e.country,
 				status: e.status,
+				...e.barcode && { barcode: e.barcode },
 				...e["release-group"] && { "release-group": grupo(e["release-group"]) },
 				relations: e.relations?.map(link),
 				media: e.media?.map((m) => ({

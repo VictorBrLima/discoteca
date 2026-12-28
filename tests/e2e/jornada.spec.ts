@@ -38,8 +38,8 @@ test('da busca ao próximo disco, e de volta pelo Início', async ({ page }) => 
     inicio.getByRole('link', { name: 'The Bends', exact: true }),
   ).toBeVisible()
   await expect(
-    inicio.getByRole('link', { name: /^Ouvir no Spotify/ }),
-  ).toHaveAttribute('href', /^https:\/\/open\.spotify\.com\/album\//)
+    inicio.getByRole('button', { name: 'Escutar The Bends', exact: true }),
+  ).toBeVisible()
 
   // O registro fica no navegador: recarregar não perde nada.
   await page.reload()

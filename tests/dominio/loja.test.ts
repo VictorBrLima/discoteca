@@ -10,6 +10,7 @@ import {
   grupoDaLoja,
   idDaLoja,
   mesmaFaixa,
+  mesmoTitulo,
   numeroNaLoja,
   perfisDoArtista,
   perfisNosLinks,
@@ -203,4 +204,9 @@ describe('o disco que entrou no MusicBrainz', () => {
     })
     expect(mesmaFaixa('Outra', lados)).toBeNull()
   })
+})
+
+it('mesmoTitulo aceita a edição no nome e recusa outro disco', () => {
+  expect(mesmoTitulo('OK Computer (Remastered)', 'OK Computer')).toBe(true)
+  expect(mesmoTitulo('Pablo Honey', 'OK Computer')).toBe(false)
 })

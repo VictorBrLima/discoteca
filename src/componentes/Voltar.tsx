@@ -22,23 +22,27 @@ function Seta() {
 }
 
 /**
- * Voltar do alto de Artista e Álbum (DESIGN.md, Navigation), com o nome da
+ * Voltar do alto das telas de dentro (DESIGN.md, Navigation), com o nome da
  * tela de destino. Volta pelo caminho percorrido; quem entrou direto volta
- * à tela de cima: do Álbum, o Artista; do Artista, o Início.
+ * à tela de cima: do Álbum, o Artista; do Artista, o Início; das Novidades e
+ * da Comunidade, o Explorar.
  */
 export function Voltar({
   acima = { para: '/', nome: 'Início' },
   soSetaNoCelular = false,
+  sobreACapa = false,
 }: {
   /** null enquanto a tela de cima não se sabe: o botão só guarda o lugar. */
   acima?: { para: string; nome: string } | null
   /** Na faixa curta do celular, só a seta; o nome acessível não muda. */
   soSetaNoCelular?: boolean
+  /** No celular, por cima da capa do disco: com fundo, para se ler. */
+  sobreACapa?: boolean
 }) {
   const { anterior } = useCaminho()
   const navegar = useNavigate()
 
-  const classes = `${CLASSES} ${soSetaNoCelular ? 'max-[760px]:size-10 max-[760px]:justify-center max-[760px]:px-0 max-[760px]:after:-inset-x-[2px]' : ''}`
+  const classes = `${CLASSES} ${soSetaNoCelular ? 'max-[760px]:size-10 max-[760px]:justify-center max-[760px]:px-0 max-[760px]:after:-inset-x-[2px]' : ''} ${sobreACapa ? 'max-[760px]:border-contorno max-[760px]:bg-superficie' : ''}`
   const nome = `truncate ${soSetaNoCelular ? 'max-[760px]:hidden' : ''}`
 
   if (!anterior) {

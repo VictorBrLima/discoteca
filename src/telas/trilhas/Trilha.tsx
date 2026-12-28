@@ -13,7 +13,7 @@ import { LinhaDeAtalhos } from '../../componentes/LinhaDeAtalhos'
 import { idDaDecada, TITULO_DA_DECADA } from '../../componentes/tituloDaDecada'
 import { MenuDeAcoes } from '../../componentes/MenuDeAcoes'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
-import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import { Escutar } from '../../componentes/Escutar'
 import {
   RegistrarEscuta,
   type EscutaAberta,
@@ -406,7 +406,7 @@ function DiscoDaVez({
       <div className="flex flex-col gap-4 max-[760px]:col-span-full">
         <PorqueEFonte disco={disco} className="min-[760px]:hidden" />
         <div className="flex flex-wrap items-start gap-3">
-          <OuvirNoSpotify
+          <Escutar
             disco={{
               id: disco.albumId,
               titulo: disco.titulo,
