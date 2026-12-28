@@ -27,7 +27,7 @@ export function JornadasCompletas({
           <div className="min-w-0">
             <Link
               to={jornada.para}
-              className="inline-flex min-h-6 items-center font-semibold break-words no-underline hover:underline"
+              className="line-clamp-2 min-h-6 font-semibold break-words no-underline hover:underline"
             >
               {jornada.nome}
             </Link>

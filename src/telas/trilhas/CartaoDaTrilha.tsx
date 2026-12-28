@@ -68,7 +68,7 @@ export function TrilhaEmPe({ lida }: { lida: TrilhaLida }) {
       className="group block rounded-sm no-underline outline-offset-4"
     >
       <Mosaico trilha={trilha} className="w-full" />
-      <span className="mt-2.5 block tipo-titulo break-words group-hover:underline">
+      <span className="mt-2.5 line-clamp-2 tipo-titulo break-words group-hover:underline">
         {trilha.nome}
       </span>{' '}
       {guardada ? (
@@ -91,7 +91,7 @@ export function TrilhaEmLinha({ lida }: { lida: TrilhaLida }) {
     >
       <Mosaico trilha={lida.trilha} className="w-18 flex-none" />
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold break-words group-hover:underline">
+        <span className="line-clamp-2 font-semibold break-words group-hover:underline">
           {lida.trilha.nome}
         </span>{' '}
         <Progresso progresso={lida.progresso} />
@@ -121,7 +121,7 @@ export function CartaoDaTrilha({
     >
       <Mosaico trilha={trilha} className="" />
       <span className="flex min-w-0 flex-col">
-        <span className="tipo-titulo break-words group-hover:text-destaque">
+        <span className="line-clamp-2 tipo-titulo break-words group-hover:text-destaque">
           {trilha.nome}
         </span>
         {!compacto && (

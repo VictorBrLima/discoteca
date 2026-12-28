@@ -62,13 +62,15 @@ export function CarrosselDeAlbuns({
           </span>
           <Link
             to={`/album/${a.id}`}
-            className="mt-3 block leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
+            className="mt-3 line-clamp-2 leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
           >
             {a.titulo}
           </Link>
-          <p className="text-sm break-words text-tinta-suave">{a.artista}</p>
+          <p className="line-clamp-2 text-sm break-words text-tinta-suave">
+            {a.artista}
+          </p>
           {a.meta && (
-            <p className="mt-0.5 text-sm break-words text-tinta-suave">
+            <p className="mt-0.5 line-clamp-2 text-sm break-words text-tinta-suave">
               {a.meta}
             </p>
           )}

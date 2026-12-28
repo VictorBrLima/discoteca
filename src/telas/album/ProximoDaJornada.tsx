@@ -39,7 +39,9 @@ export function ProximoDaJornada({
       Ver a crítica
     </button>
   )
-  const cabecalho = 'break-words outline-none tipo-headline'
+  // Três linhas, e não duas: “Agora vem” toma parte da primeira.
+  const cabecalho =
+    'line-clamp-3 break-words leading-[1.15]! outline-none tipo-headline'
   return (
     <section
       ref={bloco}

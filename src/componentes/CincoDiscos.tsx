@@ -19,11 +19,11 @@ export function CincoDiscos({
           <Capa titulo={d.titulo} releaseGroup={d.albumId} className="w-full" />
           <Link
             to={`/album/${d.albumId}`}
-            className="mt-2 block font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
+            className="mt-2 line-clamp-2 font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
           >
             {d.titulo}
           </Link>
-          <span className="block text-sm break-words text-tinta-suave">
+          <span className="line-clamp-2 text-sm break-words text-tinta-suave">
             {d.artista}
           </span>
         </li>

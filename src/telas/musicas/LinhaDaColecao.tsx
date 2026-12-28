@@ -51,10 +51,10 @@ export function LinhaDaColecao({
           className="size-10"
         />
         <span className="min-w-0">
-          <span className="block leading-snug font-semibold break-words group-hover:underline">
+          <span className="line-clamp-2 leading-snug font-semibold break-words group-hover:underline">
             {titulo}
           </span>{' '}
-          <span className="block text-sm break-words text-tinta-suave">
+          <span className="line-clamp-2 text-sm break-words text-tinta-suave">
             {comArtista && `${album.artista} · `}
             {album.titulo}
             {album.ano !== null && ` · ${album.ano}`}

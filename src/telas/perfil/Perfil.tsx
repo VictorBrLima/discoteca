@@ -281,7 +281,7 @@ function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
               <span className="min-w-0">
                 <Link
                   to={`/artista/${f.artistaId}`}
-                  className="block font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
+                  className="line-clamp-2 font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
                 >
                   {f.nome}
                 </Link>
@@ -388,11 +388,11 @@ function OQueOuviu({
             <span className="min-w-0">
               <Link
                 to={`/album/${d.albumId}`}
-                className="block font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
+                className="line-clamp-2 font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
               >
                 {d.titulo}
               </Link>
-              <span className="block text-sm break-words text-tinta-suave">
+              <span className="line-clamp-2 text-sm break-words text-tinta-suave">
                 {d.artista} ·{' '}
                 {datas.has(d.albumId)
                   ? formatarData(datas.get(d.albumId))
@@ -418,7 +418,7 @@ function OQueOuviu({
               >
                 <Link
                   to={`/artista/${j.artistaId}/jornada`}
-                  className={`font-semibold ${LINK}`}
+                  className={`line-clamp-2 font-semibold break-words ${LINK}`}
                 >
                   {j.nome}
                 </Link>

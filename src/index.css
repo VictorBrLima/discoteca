@@ -308,6 +308,16 @@
   text-transform: uppercase;
   text-wrap: balance;
 }
+/* Um título em cartaz num cartão: duas linhas e reticências (decisão 0108).
+   Com a entrelinha das outras, o corte levaria o acento da primeira linha e
+   deixaria à vista o da terceira. */
+@utility cartaz-em-duas-linhas {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15 !important;
+}
 @utility tipo-numeral {
   font: 700 48px / 1 var(--font-cartaz);
   font-variant-numeric: tabular-nums;

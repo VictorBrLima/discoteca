@@ -62,7 +62,7 @@ function CartaoDaJornada({
         ))}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="tipo-titulo break-words group-hover:text-destaque">
+        <span className="line-clamp-2 tipo-titulo break-words group-hover:text-destaque">
           {jornada.nome}
         </span>{' '}
         <span className="mt-1 text-sm text-tinta-suave">

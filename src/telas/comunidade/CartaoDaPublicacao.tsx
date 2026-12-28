@@ -74,7 +74,7 @@ export function CartaoDaPublicacao({
           )}
           <div className="min-w-0">
             {!semDisco && (
-              <p>
+              <p className="-mx-1 line-clamp-2 px-1 break-words">
                 <Link
                   to={`/album/${publicacao.albumId}`}
                   className="font-semibold hover:underline"
@@ -123,7 +123,7 @@ export function CartaoDaPublicacao({
             ))}
           </span>
           <span className="min-w-0">
-            <span className="block font-semibold group-hover:underline">
+            <span className="line-clamp-2 font-semibold break-words group-hover:underline">
               {publicacao.nome}
             </span>
             <span className="block text-sm text-tinta-suave">
