@@ -199,6 +199,8 @@ export interface Registro {
     faixa?: FaixaParaGuardar,
   ): Promise<{ lista: Lista; desfazer: Desfazer }>
   renomearLista(id: string, nome: string): Promise<Desfazer>
+  /** Liga ou desliga o ranking da lista (decisão 0092). */
+  ligarRanking(id: string, ligado: boolean): Promise<void>
   /** Apaga a lista e os itens dela. */
   apagarLista(id: string): Promise<Desfazer>
   /** Põe a faixa no fim; uma gravação que já está na lista fica como está. */
@@ -1013,14 +1015,28 @@ export function criarRegistro(
         banco.transaction('rw', listas, async () => {
           const atual = await listas.get(id)
           if (atual?.alteradoEm === alteradoEm) await listas.put(antes)
-          // Numa lista de discos, a ordem pode ter mudado depois do nome.
-          else if (atual?.discos && atual.nome === nome)
+          // A ordem ou o ranking podem ter mudado depois do nome.
+          else if (atual?.nome === nome)
             await listas.put({
               ...atual,
               nome: antes.nome,
               alteradoEm: agora().toISOString(),
             })
         })
+    },
+
+    async ligarRanking(id, ligado) {
+      const alteradoEm = agora().toISOString()
+      await banco.transaction('rw', listas, async () => {
+        const atual = await listas.get(id)
+        if (!atual) throw new RecusaDoRegistro(LISTA_SUMIU)
+        const { ranking: _, ...comum } = atual
+        await listas.put({
+          ...comum,
+          ...(ligado && { ranking: true }),
+          alteradoEm,
+        })
+      })
     },
 
     async apagarLista(id) {

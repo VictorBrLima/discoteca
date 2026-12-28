@@ -1,6 +1,6 @@
 // A tela de uma lista (história 78; decisões 0025, 0065 e 0090): as faixas ou
 // os discos, na ordem da pessoa, e o painel de adicionar, que já vem aberto
-// numa lista nova.
+// numa lista nova. No alto, o nome com o lápis e o Apagar (decisão 0092).
 
 import { useState, type ReactNode } from 'react'
 import { useLocation, useNavigationType, useParams } from 'react-router'
@@ -15,16 +15,16 @@ import { useListasDoUsuario } from '../../dados/consultasDasListas'
 import { useRegistro } from '../../dados/contextoBanco'
 import {
   avisoDeCopia,
-  contarAsFaixas,
-  contarOsDiscos,
   discosDaLista,
   itensEmOrdem,
+  tamanhoDaLista,
   textoParaCopiar,
 } from '../../dominio/colecoes'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BotaoCopiar } from './BotaoCopiar'
 import { BotoesDaListaNoSpotify } from './ListaNoSpotify'
 import { AcoesDaLista } from './AcoesDaLista'
+import { ApagarLista } from './ApagarLista'
 import { AdicionarDiscos } from './adicionar/AdicionarDiscos'
 import { AdicionarMusicas } from './adicionar/AdicionarMusicas'
 import { PainelDeAdicionar } from './adicionar/PainelDeAdicionar'
@@ -32,6 +32,7 @@ import { DiscosDaLista } from './DiscosDaLista'
 import { LinhaDaColecao } from './LinhaDaColecao'
 import { MosaicoDaLista } from './MosaicoDaLista'
 import { MudarDeLugar } from './MudarDeLugar'
+import { NomeDaLista } from './NomeDaLista'
 import { useFocoNaVizinha } from './useFocoNaVizinha'
 import { usePuxarLinha } from './usePuxarLinha'
 import { Vazio } from '../../componentes/Vazio'
@@ -41,7 +42,7 @@ const ID_DO_TITULO = 'lista-titulo'
 
 export function Lista() {
   const { id = '' } = useParams()
-  // A key fecha o campo de renomear quando só a lista muda.
+  // A key fecha o campo do nome quando só a lista muda.
   return <TelaDaLista key={id} id={id} />
 }
 
@@ -92,7 +93,13 @@ function TelaDaLista({ id }: { id: string }) {
       aria-labelledby={ID_DO_TITULO}
       className={adicionando ? 'max-w-[72rem]' : 'max-w-[48rem]'}
     >
-      <Voltar acima={LISTAS} />
+      <div className="flex items-center justify-between gap-3">
+        {/* O nome da tela de antes pode ser longo: ele encolhe, o Apagar não. */}
+        <div className="min-w-0">
+          <Voltar acima={LISTAS} />
+        </div>
+        {lista && <ApagarLista lista={lista} aoApagar={setApagando} />}
+      </div>
       <div className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-8 gap-y-5 max-[760px]:items-center max-[760px]:gap-x-4">
         {lista && (
           <MosaicoDaLista
@@ -102,19 +109,10 @@ function TelaDaLista({ id }: { id: string }) {
           />
         )}
         <div className="col-start-2 min-w-0">
-          <h1
-            id={ID_DO_TITULO}
-            tabIndex={-1}
-            // Um nome longo ocupa várias linhas: os acentos pedem mais espaço.
-            className="tipo-display-compacto leading-none! break-words outline-none"
-          >
-            {lista?.nome ?? <span className="sr-only">Lista</span>}
-          </h1>
+          <NomeDaLista idDoTitulo={ID_DO_TITULO} lista={lista} />
           {lista && (
             <p className="mt-3 text-tinta-suave max-[760px]:mt-2">
-              {deDiscos
-                ? contarOsDiscos(deDiscos.discos.length)
-                : contarAsFaixas(itens.length)}
+              {tamanhoDaLista({ ...lista, itens })}
             </p>
           )}
         </div>
@@ -127,15 +125,9 @@ function TelaDaLista({ id }: { id: string }) {
                 lista={deDiscos}
                 idDoTitulo={ID_DO_TITULO}
                 adicionar={adicionar}
-                aoApagar={setApagando}
               />
             ) : (
-              <Conteudo
-                lista={lista}
-                itens={itens}
-                adicionar={adicionar}
-                aoApagar={setApagando}
-              />
+              <Conteudo lista={lista} itens={itens} adicionar={adicionar} />
             )}
           </div>
           {adicionando && (
@@ -167,14 +159,12 @@ function Conteudo({
   lista,
   itens,
   adicionar,
-  aoApagar,
 }: {
   lista: ListaGuardada
   /** Na ordem da lista. */
   itens: ItemDeLista[]
   /** O botão que abre o painel. */
   adicionar: ReactNode
-  aoApagar: (apagando: boolean) => void
 }) {
   const registro = useRegistro()
   const avisar = useAvisar()
@@ -221,11 +211,10 @@ function Conteudo({
         <AcoesDaLista
           lista={lista}
           vazia={itens.length === 0}
-          aoApagar={aoApagar}
           principal={adicionar}
           copiar={
             <BotaoCopiar
-              texto={textoParaCopiar(itens)}
+              texto={textoParaCopiar(itens, lista.ranking)}
               aviso={avisoDeCopia(itens.length)}
             />
           }
@@ -257,6 +246,7 @@ function Conteudo({
                 faixa={item}
                 comArtista
                 lugar={i + 1}
+                ranking={lista.ranking}
                 data-faixa={item.id}
               >
                 {itens.length > 1 && (

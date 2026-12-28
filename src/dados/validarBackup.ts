@@ -150,6 +150,7 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     id,
     nome: texto,
     discos: opcional(discosSemRepetir(retratoDeAlbum)),
+    ranking: opcional(um(true)),
     ...alterado,
   },
   itensLista: { ...faixa, listaId: id },

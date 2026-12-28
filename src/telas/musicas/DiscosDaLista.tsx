@@ -26,13 +26,11 @@ export function DiscosDaLista({
   lista,
   idDoTitulo,
   adicionar,
-  aoApagar,
 }: {
   lista: ListaDeDiscos
   idDoTitulo: string
   /** O botão que abre o painel. */
   adicionar: ReactNode
-  aoApagar: (apagando: boolean) => void
 }) {
   const registro = useRegistro()
   const avisar = useAvisar()
@@ -78,11 +76,10 @@ export function DiscosDaLista({
         <AcoesDaLista
           lista={lista}
           vazia={discos.length === 0}
-          aoApagar={aoApagar}
           principal={adicionar}
           copiar={
             <BotaoCopiar
-              texto={discosParaCopiar(discos)}
+              texto={discosParaCopiar(discos, lista.ranking)}
               aviso={`${contarOsDiscos(discos.length)} ${discos.length === 1 ? 'copiado' : 'copiados'}.`}
             />
           }
@@ -108,6 +105,7 @@ export function DiscosDaLista({
                 key={disco.albumId}
                 disco={disco}
                 lugar={i + 1}
+                ranking={lista.ranking}
                 data-faixa={disco.albumId}
               >
                 {discos.length > 1 && (

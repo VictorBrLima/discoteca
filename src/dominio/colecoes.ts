@@ -62,15 +62,29 @@ export function faixasPorArtista<T extends FaixaDeColecao>(
 }
 
 /** "Artista — Faixa", uma por linha, na ordem recebida (história 77). */
-export function textoParaCopiar(faixas: readonly FaixaDeColecao[]): string {
-  return faixas
-    .map(({ retrato }) => `${retrato.album.artista} — ${retrato.titulo}`)
-    .join('\n')
+export function textoParaCopiar(
+  faixas: readonly FaixaDeColecao[],
+  ranking = false,
+): string {
+  return emLinhas(
+    faixas.map(({ retrato }) => `${retrato.album.artista} — ${retrato.titulo}`),
+    ranking,
+  )
 }
 
+/** Num ranking (decisão 0092), cada linha começa pelo lugar. */
+const emLinhas = (linhas: readonly string[], ranking: boolean): string =>
+  (ranking ? linhas.map((l, i) => `${i + 1}. ${l}`) : linhas).join('\n')
+
 /** "Artista — Disco", um por linha, na ordem recebida. */
-export function discosParaCopiar(discos: readonly RetratoDeAlbum[]): string {
-  return discos.map((d) => `${d.artista} — ${d.titulo}`).join('\n')
+export function discosParaCopiar(
+  discos: readonly RetratoDeAlbum[],
+  ranking = false,
+): string {
+  return emLinhas(
+    discos.map((d) => `${d.artista} — ${d.titulo}`),
+    ranking,
+  )
 }
 
 /** "Nenhuma faixa", "1 faixa", "12 faixas". */
@@ -210,14 +224,17 @@ export function contarOsDiscos(quantos: number): string {
   return quantos === 1 ? '1 disco' : `${quantos} discos`
 }
 
-/** O tamanho de uma lista publicada: "12 discos" ou "12 faixas". */
-export const tamanhoDaLista = (lista: {
+/** "12 discos", "12 faixas" ou, num ranking, "Ranking · 12 faixas". */
+export function tamanhoDaLista(lista: {
   discos?: readonly unknown[]
   itens: readonly unknown[]
-}): string =>
-  lista.discos
+  ranking?: boolean
+}): string {
+  const quantos = lista.discos
     ? contarOsDiscos(lista.discos.length)
     : contarAsFaixas(lista.itens.length)
+  return lista.ranking ? `Ranking · ${quantos}` : quantos
+}
 
 /** Em ordem alfabética; as de nome igual, da mais antiga à mais nova. */
 export function listasEmOrdem(listas: readonly Lista[]): Lista[] {
