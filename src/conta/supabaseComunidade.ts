@@ -60,6 +60,7 @@ export function publicacaoDe(l: LinhaDaPublicacao): Publicacao {
       tipo: 'lista',
       nome: String(l.dados.nome ?? ''),
       discos: discosDe(l.dados.discos),
+      ranking: l.dados.ranking === true ? true : undefined,
       itens: (l.itens ?? []).map(
         ({ gravacaoId, albumId, edicaoId, retrato }) => ({
           gravacaoId,

@@ -67,6 +67,8 @@ export interface ListaPublica extends BaseDaPublicacao {
   nome: string
   /** Só numa lista de discos (decisão 0065), na ordem de quem a fez. */
   discos?: RetratoDeAlbum[]
+  /** Quem a fez pôs como ranking (decisão 0092). */
+  ranking?: true
   /** As faixas; vazia numa lista de discos. */
   itens: Pick<ItemDeLista, 'gravacaoId' | 'albumId' | 'edicaoId' | 'retrato'>[]
 }

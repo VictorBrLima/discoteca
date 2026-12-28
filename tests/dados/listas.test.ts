@@ -132,6 +132,35 @@ describe('renomearLista', () => {
   })
 })
 
+describe('ligarRanking (decisão 0092)', () => {
+  it('liga e desliga sem mexer no resto; recusa a lista que sumiu', async () => {
+    const { lista } = await registro.criarLista('Calmas')
+    await registro.ligarRanking(lista.id, true)
+    const ligada = await banco.listas.get(lista.id)
+    expect(ligada).toMatchObject({ nome: 'Calmas', ranking: true })
+    expect(ligada?.alteradoEm).not.toBe(lista.alteradoEm)
+    await registro.ligarRanking(lista.id, false)
+    expect(await banco.listas.get(lista.id)).toEqual({
+      ...lista,
+      alteradoEm: expect.any(String),
+    })
+    await expect(registro.ligarRanking('sumiu', true)).rejects.toThrow(
+      'Esta lista não existe mais.',
+    )
+  })
+
+  it('desfazer o nome, depois, mantém o ranking', async () => {
+    const id = await criar('A')
+    const desfazer = await registro.renomearLista(id, 'B')
+    await registro.ligarRanking(id, true)
+    await desfazer()
+    expect(await banco.listas.get(id)).toMatchObject({
+      nome: 'A',
+      ranking: true,
+    })
+  })
+})
+
 describe('porNaLista e tirarDaLista', () => {
   it('guarda na ordem de inclusão; a mesma faixa cabe em várias listas', async () => {
     const [a, b] = [await criar('A'), await criar('B')]

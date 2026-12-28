@@ -291,7 +291,7 @@ describe('Lista › Levar ao Spotify', () => {
 
   it('desconectado, a lista não mostra o botão', async () => {
     abrirApp('/listas/l1')
-    await screen.findByRole('button', { name: 'Renomear' })
+    await screen.findByRole('button', { name: 'Renomear a lista' })
     expect(
       screen.queryByRole('button', { name: 'Levar ao Spotify' }),
     ).not.toBeInTheDocument()

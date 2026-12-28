@@ -117,6 +117,8 @@ export interface Lista {
    * o campo, é uma lista de faixas, que ficam em `itensLista`.
    */
   discos?: RetratoDeAlbum[]
+  /** A ordem vale como ranking (decisão 0092). Sem o campo, lista comum. */
+  ranking?: true
   criadoEm: string
   alteradoEm: string
 }
