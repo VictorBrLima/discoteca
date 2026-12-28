@@ -1,5 +1,7 @@
 # 0062. A imagem para compartilhar um disco
 
+Mudada em parte pela [0094](0094-folha-de-compartilhar.md): o tamanho, os modelos e as cores.
+
 Data: 25/12/2026. Entrega 3 do plano, "Fazer circular", pedida pelo usuário a partir da crítica do produto.
 
 ## Decisões
