@@ -22,6 +22,7 @@ import { naSuaVez, type DiscoNaVez } from '../dominio/naSuaVez'
 import { retratoDoDisco } from '../dominio/registro'
 import { retratoDoAlbum } from '../telas/album/retratoDoAlbum'
 import { useFontesDaBusca } from './busca/fontes'
+import { TentarDeNovo } from './busca/BotaoDaBusca'
 import { useBusca } from './busca/useBusca'
 import { Capa } from './Capa'
 import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from './estilos'
@@ -190,7 +191,7 @@ function EscolherDisco({
   const [alta, setAlta] = useState(false)
   const { musicbrainz } = useFontesDaBusca()
   const consultas = useQueryClient()
-  const { resultados, buscandoRemotos, erroRemoto } = useBusca(
+  const { resultados, buscandoRemotos, erroRemoto, tentarDeNovo } = useBusca(
     texto,
     'albuns',
     true,
@@ -230,7 +231,7 @@ function EscolherDisco({
       ? buscandoRemotos
         ? 'Buscando…'
         : erroRemoto
-          ? 'A Discoteca não conseguiu buscar agora. Tente de novo.'
+          ? 'A Discoteca não conseguiu buscar agora.'
           : 'Nenhum disco com esse nome.'
       : undefined
 
@@ -286,6 +287,9 @@ function EscolherDisco({
       <p role="status" className="mt-3 min-h-6 text-sm text-tinta-suave">
         {erro ?? situacao}
       </p>
+      {!semTexto && albuns.length === 0 && !buscandoRemotos && erroRemoto && (
+        <TentarDeNovo aoTocar={tentarDeNovo} className="mt-2" />
+      )}
       {celular && semTexto && (
         <NaSuaVez
           abrindo={abrindo}

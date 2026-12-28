@@ -10,7 +10,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | --- | --- | --- | --- |
 | Início | `telas/Inicio.tsx`, `telas/DiscoDaVezNoInicio.tsx` (o alto no celular), `telas/ColunaDoInicio.tsx` e os blocos soltos em `telas/` | `dominio/inicio.ts`, `dados/discosRecomendados.ts` | fase-1 "Início"; 0032, 0043, 0051, 0074, 0076, 0095 |
 | Início sem conta | `telas/apresentacao/` (`rolagem.ts` guia as cenas; os exemplos, em `exemplos.ts`) | | 0069, 0073, 0082 |
-| Busca | `componentes/busca/` | `dominio/{busca,descricaoDoArtista,descricoesProntas}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075, 0078, 0084, 0093 |
+| Busca | `componentes/busca/` | `dominio/{busca,descricaoDoArtista,descricoesProntas}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075, 0078, 0084, 0093, 0098 |
 | Artista | `telas/artista/` (o alto em `CabecalhoDoArtista.tsx`; no celular, `CabecalhoNoCelular.tsx`) | `dominio/{artista,discografia,biografia,carreira}.ts` | fase-1 "Artista", fase-4; 0017, 0023, 0041, 0046, 0052, 0054, 0057, 0095 |
 | Jornada | `telas/artista/{Jornada,DiscoEntreOsVizinhos,SuaJornada,EscolhaDoModo}.tsx`, `telas/album/JornadaDoAlbum.tsx` | `dominio/jornada.ts`, `dados/consultasDaJornada.ts` | fase-1 "Jornada"; 0021, 0040, 0050, 0051, 0056, 0095 |
 | Jornadas criadas pela pessoa | `telas/jornadas/` (`GradeDaOrdem.tsx` tem o arrastar), `telas/jornadasDoInicio.ts` | `dominio/jornadasProprias.ts`, `dados/consultasDasJornadasProprias.ts` | 0089 |
@@ -19,12 +19,12 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Nota, escuta, resenha, ♥ | `componentes/{SuaNota,Estrelas,DialogoDeEscuta,MenuDeSituacao}.tsx` | `dados/registro.ts`, `dominio/registro.ts` | fase-1 "Registro"; 0003, 0009, 0019, 0045, 0047, 0058, 0082 |
 | Ouvindo agora | `telas/ouvindo/` | `dominio/faixas.ts` | 0029, 0047, 0048, 0095 |
 | Barra do celular e registro de escuta | `componentes/{Layout,RegistrarUmDisco,RegistrarEscuta,DialogoDeEscuta}.tsx`, `componentes/useCelular.ts` | `dominio/naSuaVez.ts` | 0019, 0032, 0082, 0093 |
-| Biblioteca (abas no celular em `DaBiblioteca.tsx`), Diário | `telas/biblioteca/`, `telas/diario/` | `dominio/{biblioteca,diario}.ts` | 0026, 0030, 0093 |
-| Minhas Músicas e listas | `telas/musicas/` (pôr na lista, em `adicionar/`) | `dados/consultasDasListas.ts`, `dominio/{colecoes,musicas}.ts` | 0025, 0065, 0083, 0090, 0092 |
+| Biblioteca (as quatro abas em `DaBiblioteca.tsx`), Diário | `telas/biblioteca/`, `telas/diario/` | `dominio/{biblioteca,diario}.ts` | 0026, 0030, 0093, 0098 |
+| Músicas e listas (abas da Biblioteca) | `telas/musicas/` (pôr na lista, em `adicionar/`) | `dados/consultasDasListas.ts`, `dominio/{colecoes,musicas}.ts` | 0025, 0065, 0083, 0090, 0092, 0098 |
 | Perfil, Números | `telas/perfil/`, `telas/numeros/` | `dominio/{perfil,numeros}.ts` | fase-2, fase-3; 0065, 0075 |
 | Trilhas | `telas/trilhas/` | `dados/trilhas/`, `dominio/trilhas.ts` | fase-5; 0034, 0044, 0059, 0075, 0084, 0095 |
-| Explorar (no celular, `Buscar.tsx`), gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074, 0082, 0093 |
-| Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035, 0075 |
+| Buscar (a página, em `/explorar`), gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074, 0082, 0093, 0098 |
+| Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035, 0075, 0098 |
 | App instalável, avisos | `telas/AppEAvisos.tsx` | `pwa/`, `sw.ts` | fase-7; 0036 |
 | Configurações | `telas/{Configuracoes,SecaoDasConfiguracoes}.tsx`; cada seção na sua área | `dados/opiniao.ts`, `tema.ts` | 0053, 0087 |
 | Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060, 0070 |

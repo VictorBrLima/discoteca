@@ -4,6 +4,8 @@
 
 import { createContext, useContext } from 'react'
 import {
+  ErroApi,
+  naoExisteNaFonte,
   apple,
   capas,
   catalogo,
@@ -87,7 +89,24 @@ export interface FontesDaBusca {
    * que está demorando; padrão de 6 s. Os testes usam um tempo curto.
    */
   avisoDeDemoraMs?: number
+  /** A espera antes de repetir sozinha uma busca que falhou; padrão de 1,5 s. */
+  esperaDaRepeticaoMs?: number
 }
+
+const ESPERA_DA_REPETICAO_MS = 1500
+
+/**
+ * A busca que falha se repete sozinha uma vez (decisão 0098), além das novas
+ * tentativas de cada pedido. Sem rede no aparelho, repetir não adianta.
+ */
+export const repetirUmaVez = (espera = ESPERA_DA_REPETICAO_MS) => ({
+  retry: (falhas: number, erro: Error) =>
+    falhas < 1 &&
+    erro instanceof ErroApi &&
+    !naoExisteNaFonte(erro) &&
+    navigator.onLine,
+  retryDelay: espera,
+})
 
 const PADRAO: FontesDaBusca = {
   indice,

@@ -469,14 +469,17 @@ const ESTATISTICAS = "https://api.listenbrainz.org/1/stats/sitewide";
 const PARECIDOS = "https://labs.api.listenbrainz.org/similar-artists/json";
 /** O algoritmo que a página de artista do ListenBrainz usa. */
 const ALGORITMO = "session_based_days_7500_session_300_contribution_5_threshold_10_limit_100_filter_True_skip_30";
-/** Quantos de cada lista o Início mostra; pede a mais porque há itens sem id. */
-const EM_ALTA = 5;
+/**
+* Quantos álbuns do ranking da semana são lidos: a tela mostra 12, um por
+* artista ou grupo, e um lançamento forte ocupa dezenas de posições.
+*/
+const EM_ALTA = 100;
 /** Quantas faixas o bloco mostra. */
 const QUANTAS_FAIXAS = 5;
 /** Os mais ouvidos da semana com id no MusicBrainz, sem repetir. */
 function primeirosComId(itens) {
 	const vistos = /* @__PURE__ */ new Set();
-	return itens.filter((i) => i.id && !vistos.has(i.id) && vistos.add(i.id)).slice(0, EM_ALTA);
+	return itens.filter((i) => i.id && !vistos.has(i.id) && vistos.add(i.id));
 }
 /** As primeiras; a mesma música em duas gravações conta uma vez. */
 function resumirFaixas(resposta) {
@@ -524,34 +527,25 @@ function criarListenBrainz(cliente) {
 			};
 		},
 		/**
-		* Os álbuns e os artistas mais ouvidos da semana no ListenBrainz (F1-16).
+		* Os álbuns mais ouvidos da semana no ListenBrainz (F1-16).
 		* Antes de a estatística da semana sair, a resposta vem sem a lista.
 		*/
 		async emAltaNaSemana(opcoes = {}) {
-			const pedir = (lista, resumir) => cliente.obter({
+			const albuns = await cliente.obter({
 				...opcoes,
 				fonte: "ListenBrainz",
 				tipo: "novidades",
-				url: `${ESTATISTICAS}/${lista}?range=week&count=20`,
-				resumir
+				url: `${ESTATISTICAS}/release-groups?range=week&count=${EM_ALTA}`,
+				resumir: (resposta) => primeirosComId((resposta.payload?.release_groups ?? []).map((a) => ({
+					id: a.release_group_mbid,
+					titulo: a.release_group_name,
+					artista: a.artist_name,
+					...a.artist_mbids?.[0] && { artistaId: a.artist_mbids[0] }
+				})))
 			});
-			const albuns = await pedir("release-groups", (resposta) => primeirosComId((resposta.payload?.release_groups ?? []).map((a) => ({
-				id: a.release_group_mbid,
-				titulo: a.release_group_name,
-				artista: a.artist_name,
-				...a.artist_mbids?.[0] && { artistaId: a.artist_mbids[0] }
-			}))));
-			const artistas = await pedir("artists", (resposta) => primeirosComId((resposta.payload?.artists ?? []).map((a) => ({
-				id: a.artist_mbid,
-				nome: a.artist_name
-			}))));
 			return {
-				vencido: albuns.vencido || artistas.vencido,
-				erro: albuns.erro ?? artistas.erro,
-				dado: {
-					albuns: albuns.dado,
-					artistas: artistas.dado
-				}
+				...albuns,
+				dado: { albuns: albuns.dado }
 			};
 		},
 		/** Os artistas parecidos, do mais ao menos parecido (ListenBrainz Labs). */
@@ -1256,6 +1250,20 @@ function fotosDaResposta(resposta) {
 	}
 	return fotos;
 }
+/** De quais grupos (P463) cada artista faz parte, tudo pelo MBID. */
+function urlDosGrupos(mbids) {
+	const valores = mbids.map((id) => JSON.stringify(id)).join(" ");
+	const url = new URL("https://query.wikidata.org/sparql");
+	url.searchParams.set("format", "json");
+	url.searchParams.set("query", `SELECT DISTINCT ?mbid ?grupo WHERE { VALUES ?mbid { ${valores} } ?item wdt:P434 ?mbid ; wdt:P463 ?g . ?g wdt:P434 ?grupo . }`);
+	return url.toString();
+}
+/** MBID do artista → MBIDs dos grupos dele; quem não tem fica de fora. */
+function gruposDaResposta(resposta) {
+	const grupos = /* @__PURE__ */ new Map();
+	for (const { mbid, grupo } of resposta.results?.bindings ?? []) grupos.set(mbid.value, [...grupos.get(mbid.value) ?? [], grupo.value]);
+	return grupos;
+}
 /** Ao vivo, coletânea, remix e EP: não são discos originais. */
 const FORA_DOS_ORIGINAIS = [
 	"Q209939",
@@ -1455,6 +1463,23 @@ function criarWikidata(cliente) {
 			return {
 				...r,
 				dado: fotosDaResposta(r.dado)
+			};
+		},
+		/** Os grupos de cada artista, por MBID; quem não tem fica de fora. */
+		async gruposDosArtistas(mbids, opcoes = {}) {
+			if (mbids.length === 0) return {
+				dado: /* @__PURE__ */ new Map(),
+				vencido: false
+			};
+			const r = await cliente.obter({
+				...opcoes,
+				fonte: "Wikidata",
+				tipo: "wikidata",
+				url: urlDosGrupos(mbids)
+			});
+			return {
+				...r,
+				dado: gruposDaResposta(r.dado)
 			};
 		},
 		/** Os álbuns de cada artista, por MBID; quem não tem fica de fora. */

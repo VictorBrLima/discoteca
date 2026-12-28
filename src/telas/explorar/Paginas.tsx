@@ -27,7 +27,7 @@ import { contar } from '../../dominio/numeros'
 import { retratoDoDisco } from '../../dominio/registro'
 import { decadaNaFrase, nomeDaDecada, type Trilha } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
-import { useExplorarAcima } from '../acima'
+import { BUSCAR_ACIMA } from '../acima'
 import { Discos } from '../biblioteca/Discos'
 import { CartaoDaTrilha } from '../trilhas/CartaoDaTrilha'
 import { Etiqueta, EtiquetaDoGenero, Etiquetas } from './Etiquetas'
@@ -37,7 +37,7 @@ const comMaiuscula = (texto: string) =>
 
 export function PaginaDoGenero() {
   const { id = '' } = useParams()
-  const acima = useExplorarAcima()
+  const acima = BUSCAR_ACIMA
   const genero = generoPeloId(id)
   const nome = genero && nomeDoGenero(genero.nome)
   useTituloDaPagina(nome ? comMaiuscula(nome) : 'Gênero não encontrado')
@@ -90,7 +90,7 @@ export function PaginaDoGenero() {
 
 export function PaginaDaDecada() {
   const { ano = '' } = useParams()
-  const acima = useExplorarAcima()
+  const acima = BUSCAR_ACIMA
   const lugar = EXPLORAR.decadas.findIndex((d) => String(d) === ano)
   const decada = EXPLORAR.decadas[lugar]
   useTituloDaPagina(decada ? nomeDaDecada(decada) : 'Década não encontrada')
@@ -146,7 +146,7 @@ function Pagina({
   children: (discos: DiscoDoExplorar[]) => ReactNode
 }) {
   const { indice } = useFontesDaBusca()
-  const acima = useExplorarAcima()
+  const acima = BUSCAR_ACIMA
   const consulta = useQuery({
     queryKey: ['explorar', arquivo],
     queryFn: ({ signal }) => indice.paginaDoExplorar(arquivo, { signal }),

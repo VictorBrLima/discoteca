@@ -2,6 +2,11 @@
 // na Apple Music de cada país, achados no MusicBrainz. Roda no job diário de
 // publicação, porque o ranking da Apple não pode ser lido pelo navegador.
 
+import {
+  gruposDaResposta,
+  urlDosGrupos,
+  type RespostaDosGrupos,
+} from '../../src/api/wikidata.ts'
 import type {
   AlbumEmAltaNoPais,
   EmAltaPorPais,
@@ -122,6 +127,30 @@ async function json(
   throw new Error(`não respondeu: ${url}`)
 }
 
+/** Diz de que grupo é cada artista, para a lista ter um disco de cada (0098). */
+async function porGrupos(
+  dep: Dependencias,
+  paises: EmAltaPorPais['paises'],
+): Promise<void> {
+  const albuns = paises.flatMap((p) => p.albuns)
+  if (albuns.length === 0) return
+  try {
+    const grupos = gruposDaResposta(
+      (await json(
+        dep,
+        urlDosGrupos([...new Set(albuns.map((a) => a.artistaId))]),
+      )) as RespostaDosGrupos,
+    )
+    for (const album of albuns) {
+      const dele = grupos.get(album.artistaId)
+      if (dele) album.grupos = dele
+    }
+  } catch (erro) {
+    // Sem os grupos, a lista ainda separa por artista.
+    dep.avisar((erro as Error).message)
+  }
+}
+
 /** Lê os rankings e acha cada álbum no MusicBrainz, a 1 req/s. */
 export async function gerarEmAlta(dep: Dependencias): Promise<EmAltaPorPais> {
   const achados = new Map<string, AlbumEmAltaNoPais | null>()
@@ -184,5 +213,6 @@ export async function gerarEmAlta(dep: Dependencias): Promise<EmAltaPorPais> {
     paises.push({ codigo, nome, albuns })
   }
   if (paises.length === 0) throw new Error('nenhum ranking respondeu')
+  await porGrupos(dep, paises)
   return { geradoEm: dep.agora().toISOString(), paises }
 }

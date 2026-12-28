@@ -74,7 +74,7 @@ export function DiscoEntreOsVizinhos({
           ref={titulo}
           id="jornada-titulo"
           tabIndex={-1}
-          className="tipo-display break-words outline-none max-[760px]:text-[2.75rem] max-[340px]:text-[2.1rem]"
+          className="tipo-display break-words outline-none max-[340px]:text-[2.1rem]"
         >
           {disco.titulo}
         </h2>

@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router'
 import { useRegistro } from '../../dados/contextoBanco'
 import type { BuscaAberta, RetratoDaBusca } from '../../dados/banco'
 import { IconeFechar } from '../icones'
+import { BotaoDaBusca, TentarDeNovo } from './BotaoDaBusca'
 import { LinhaDeResultado } from './LinhaDeResultado'
 import {
   enderecoDoResultado,
@@ -122,11 +123,14 @@ export function Busca({
   const [usada, setUsada] = useState(false)
   const [ativa, setAtiva] = useState(-1)
 
-  const { resultados, buscandoRemotos, erroRemoto, demorando } = useBusca(
-    texto,
-    aba,
-    usada,
-  )
+  const {
+    resultados,
+    buscandoRemotos,
+    erroRemoto,
+    demorando,
+    tentarDeNovo,
+    procurarOutros,
+  } = useBusca(texto, aba, usada)
 
   // A barra leva à busca de qualquer tela, menos enquanto se escreve ou com um
   // diálogo aberto.
@@ -258,17 +262,19 @@ export function Busca({
       Home: 0,
       End: ABAS.length - 1,
     }[evento.key]
-    if (destino === undefined) {
-      if (evento.key === 'Escape') {
-        if (naPagina) return fecharATela()
-        setAberto(false)
-        campo.current?.focus()
-      }
-      return
-    }
+    if (destino === undefined) return
     evento.preventDefault()
     trocarDeAba(ABAS[destino].aba)
     abasRef.current[destino]?.focus()
+  }
+
+  /** Nas abas e nos botões do menu; o campo trata o Esc dele. */
+  function aoTeclarNoMenu(evento: KeyboardEvent<HTMLDivElement>) {
+    if (evento.key !== 'Escape' || evento.defaultPrevented) return
+    if (naPagina) return fecharATela()
+    // O foco no campo abre o menu: fechar vem depois.
+    campo.current?.focus()
+    setAberto(false)
   }
 
   // O menu fecha quando o foco sai da busca (campo, abas e lista). Na página,
@@ -294,6 +300,7 @@ export function Busca({
   return (
     <div ref={caixa} onBlur={aoSairDaCaixa} className="contents">
       <div
+        data-busca
         data-busca-aberta={telaCheia || undefined}
         className={
           telaCheia
@@ -388,7 +395,11 @@ export function Busca({
         )}
 
         {aberto && !sugerindo && (
-          <div data-menu-da-busca className={naPagina ? MENU_NA_PAGINA : MENU}>
+          <div
+            data-menu-da-busca
+            onKeyDown={aoTeclarNoMenu}
+            className={naPagina ? MENU_NA_PAGINA : MENU}
+          >
             <div
               role="tablist"
               aria-label="Tipo de resultado"
@@ -460,10 +471,7 @@ export function Busca({
               {mostrarLista && buscandoRemotos && <Esqueleto />}
 
               {mostrarLista && erroRemoto && (
-                <p
-                  role="status"
-                  className="m-1 mt-2 flex items-center gap-3 rounded-md border border-erro px-3 py-2.5 tipo-pequeno"
-                >
+                <div className="m-1 mt-2 flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-md border border-erro px-3 py-2.5 tipo-pequeno">
                   <svg
                     viewBox="0 0 24 24"
                     aria-hidden="true"
@@ -475,8 +483,17 @@ export function Busca({
                     <circle cx="12" cy="12" r="9" />
                     <path d="M12 7.5v5.5M12 16.5v.01" />
                   </svg>
-                  {erroRemoto.message}
-                </p>
+                  <p role="status" className="min-w-0 flex-1 basis-48">
+                    {erroRemoto.message}
+                  </p>
+                  <TentarDeNovo aoTocar={tentarDeNovo} />
+                </div>
+              )}
+
+              {mostrarLista && procurarOutros && (
+                <BotaoDaBusca aoTocar={procurarOutros} className="m-1 mt-2">
+                  Procurar outros artistas
+                </BotaoDaBusca>
               )}
 
               {mostrarLista &&

@@ -1,4 +1,4 @@
-// Os gêneros e as décadas, no fim do Explorar e do Buscar do celular.
+// Os gêneros e as décadas, no fim do Buscar.
 
 import { useState } from 'react'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
@@ -14,9 +14,9 @@ const GENEROS_NO_CELULAR = 8
 
 export const ID_DOS_GENEROS = 'explorar-generos'
 export const ID_DAS_DECADAS = 'explorar-decadas'
-/** O Buscar do celular leva o foco ao título, abaixo do campo preso. */
+/** O Buscar leva o foco ao título, abaixo do topo e, no celular, do campo. */
 const TITULO =
-  'mb-5 tipo-headline outline-none max-[760px]:scroll-mt-[calc(var(--topo)+5.5rem)]'
+  'mb-5 tipo-headline outline-none scroll-mt-[calc(var(--topo)+1.5rem)] max-[760px]:scroll-mt-[calc(var(--topo)+5.5rem)]'
 
 export function Decadas() {
   return (

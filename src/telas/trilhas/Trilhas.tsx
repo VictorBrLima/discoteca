@@ -9,7 +9,7 @@ import {
 } from '../../dados/consultasDasTrilhas'
 import { GRUPOS_DAS_TRILHAS, TRILHAS } from '../../dados/trilhas/catalogo'
 import { useTituloDaPagina } from '../../tituloDaPagina'
-import { useExplorarAcima } from '../acima'
+import { BUSCAR_ACIMA } from '../acima'
 import { CartaoDaTrilha } from './CartaoDaTrilha'
 
 export function Trilhas() {
@@ -17,7 +17,7 @@ export function Trilhas() {
   const lidas = useTrilhasLidas(TRILHAS)
   return (
     <div className="max-w-[64rem]">
-      <Voltar acima={useExplorarAcima()} />
+      <Voltar acima={BUSCAR_ACIMA} />
       <h1
         id="trilhas-titulo"
         tabIndex={-1}

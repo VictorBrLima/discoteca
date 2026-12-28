@@ -132,6 +132,7 @@ function abrirApp({
     wikipedia: criarWikipedia(cliente),
     listenbrainz: criarListenBrainz(cliente),
     avisoDeDemoraMs,
+    esperaDaRepeticaoMs: 0,
     catalogo,
   }
   render(
@@ -154,6 +155,12 @@ function abrirApp({
 function nomesNaLista(): string[] {
   return screen.getAllByRole('option').map((opcao) => opcao.dataset.nome ?? '')
 }
+
+/** Com um artista daqui na lista, os de fora só vêm a pedido (0098). */
+const pedirOutros = async (usuario: ReturnType<typeof userEvent.setup>) =>
+  usuario.click(
+    await screen.findByRole('button', { name: 'Procurar outros artistas' }),
+  )
 
 /** Espera a camada do MusicBrainz terminar (sem linhas de esqueleto). */
 async function esperarRemotos() {
@@ -278,6 +285,7 @@ describe('busca (F1-5)', () => {
   it('o MusicBrainz é consultado depois de 0,2 s sem digitar, só com o texto mais recente (6)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
+    await pedirOutros(usuario)
     await screen.findByRole('option', { name: /On a Friday/ })
 
     expect(consultasAoMB).toEqual([{ caminho: 'artist', query: 'radiohead' }])
@@ -288,6 +296,7 @@ describe('busca (F1-5)', () => {
     await usuario.type(campo, 'radiohead')
 
     const primeira = await screen.findByRole('option', { name: /Radiohead/ })
+    await pedirOutros(usuario)
     expect(screen.getAllByTestId('esqueleto').length).toBeGreaterThan(0)
 
     await screen.findByRole('option', { name: /On a Friday/ })
@@ -330,6 +339,7 @@ describe('busca (F1-5)', () => {
     servirMB('artist', () => new HttpResponse(null, { status: 503 }))
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
+    await pedirOutros(usuario)
 
     expect(
       await screen.findByText(
@@ -340,10 +350,97 @@ describe('busca (F1-5)', () => {
     expect(screen.queryByTestId('esqueleto')).not.toBeInTheDocument()
   })
 
+  it('um artista daqui dispensa o MusicBrainz, que só é consultado a pedido (0098)', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+    await screen.findByRole('button', { name: 'Procurar outros artistas' })
+    await new Promise((resolver) => setTimeout(resolver, 300))
+    expect(consultasAoMB).toEqual([])
+    expect(screen.queryByTestId('esqueleto')).not.toBeInTheDocument()
+
+    // O foco, que estava no botão, volta ao campo quando ele some.
+    screen.getByRole('button', { name: 'Procurar outros artistas' }).focus()
+    await usuario.keyboard('{Enter}')
+    await screen.findByRole('option', { name: /On a Friday/ })
+    expect(campo).toHaveFocus()
+    expect(
+      screen.queryByRole('button', { name: 'Procurar outros artistas' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('Esc fecha a busca a partir do botão, com o foco no campo (0098)', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+    const botao = await screen.findByRole('button', {
+      name: 'Procurar outros artistas',
+    })
+    botao.focus()
+    await usuario.keyboard('{Escape}')
+    expect(botao).not.toBeInTheDocument()
+    expect(campo).toHaveFocus()
+  })
+
+  it('com o índice demorando, o MusicBrainz espera para saber quem é daqui (0098)', async () => {
+    servidor.use(
+      http.get(endereco(`/${ARQUIVO}`), async () => {
+        await delay(500)
+        return HttpResponse.json(indiceDeTeste)
+      }),
+    )
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+    await screen.findByRole('button', { name: 'Procurar outros artistas' })
+    expect(consultasAoMB).toEqual([])
+  })
+
+  it('um nome raro vai ao MusicBrainz sem pedir (0098)', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'on a friday')
+    await screen.findByRole('option', { name: /On a Friday/ })
+    expect(
+      screen.queryByRole('button', { name: 'Procurar outros artistas' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('a busca que falha se repete sozinha uma vez, sem mostrar a falha (0098)', async () => {
+    let fora = true
+    servirMB('artist', () => {
+      // As novas tentativas de um pedido falham todas; a repetição responde.
+      if (consultasAoMB.length > 3) fora = false
+      return fora
+        ? new HttpResponse(null, { status: 503 })
+        : HttpResponse.json(buscaArtistas)
+    })
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'on a friday')
+    await screen.findByRole('option', { name: /On a Friday/ })
+    expect(screen.queryByText(/não conseguiu/)).not.toBeInTheDocument()
+  })
+
+  it('Tentar de novo repete a busca e traz os resultados (0098)', async () => {
+    let fora = true
+    servirMB('artist', () =>
+      fora
+        ? new HttpResponse(null, { status: 503 })
+        : HttpResponse.json(buscaArtistas),
+    )
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'on a friday')
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' })
+    fora = false
+    await usuario.click(botao)
+    await screen.findByRole('option', { name: /On a Friday/ })
+    expect(
+      screen.queryByRole('button', { name: 'Tentar de novo' }),
+    ).not.toBeInTheDocument()
+    expect(campo).toHaveFocus()
+  })
+
   it('enquanto o MusicBrainz não responde, um aviso diz que a busca continua (crítica F4)', async () => {
     servirMB('artist', () => delay('infinite') as never)
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
+    await pedirOutros(usuario)
 
     const aviso = await screen.findByText('Buscando…')
     expect(aviso).toHaveAttribute('role', 'status')
@@ -354,6 +451,7 @@ describe('busca (F1-5)', () => {
     servirMB('artist', () => delay('infinite') as never)
     const { usuario, campo } = abrirApp({ avisoDeDemoraMs: 50 })
     await usuario.type(campo, 'radiohead')
+    await pedirOutros(usuario)
 
     expect(
       await screen.findByText(
@@ -387,6 +485,7 @@ describe('busca (F1-5)', () => {
     })
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
+    await pedirOutros(usuario)
     await screen.findByRole('option', { name: /On a Friday/ })
     await esperarRemotos()
 
@@ -448,6 +547,7 @@ describe('busca (F1-5)', () => {
   it('artista sem foto mostra as iniciais (8)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
+    await pedirOutros(usuario)
 
     const friday = await screen.findByRole('option', { name: /On a Friday/ })
     expect(
@@ -574,6 +674,7 @@ describe('busca (F1-5)', () => {
   it('artista que já tem foto no índice não vai ao Wikidata', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
+    await pedirOutros(usuario)
     await screen.findByRole('option', { name: /On a Friday/ })
     await waitFor(() => expect(consultasDeFotos).toHaveLength(1))
 
@@ -584,6 +685,7 @@ describe('busca (F1-5)', () => {
     servirFotos(() => new HttpResponse(null, { status: 503 }))
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
+    await pedirOutros(usuario)
 
     const friday = await screen.findByRole('option', { name: /On a Friday/ })
     await waitFor(() => expect(consultasDeFotos.length).toBeGreaterThan(0))

@@ -1,11 +1,13 @@
-// Buscar (decisão 0093): no celular, a busca e o Explorar numa página só. O
-// campo fica preso no alto; embaixo, as portas do catálogo e as trilhas que a
-// pessoa ainda não começou. As dela ficam na Biblioteca.
+// Buscar (decisões 0093 e 0098): a busca e as portas do catálogo. No celular, o
+// campo fica preso no alto da página; no computador, ele já está no topo do
+// app. Embaixo, as trilhas que a pessoa ainda não começou; as dela ficam na
+// Biblioteca.
 
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { BuscaDaPagina } from '../../componentes/busca/Busca'
 import { Capa } from '../../componentes/Capa'
+import { useCelular } from '../../componentes/useCelular'
 import {
   useTrilhasLidas,
   type TrilhaLida,
@@ -36,17 +38,25 @@ export function Buscar() {
   useTituloDaPagina('Buscar')
   const lidas = useTrilhasLidas(TRILHAS)
   const comunidade = useServicoDaComunidade()
+  const celular = useCelular()
   return (
     <div>
       <h1 tabIndex={-1} className="tipo-display outline-none">
         Buscar
       </h1>
-      {/* Aberta, a busca cobre a tela toda, com a barra. */}
-      <div className="sticky top-(--topo) z-10 -mx-4 mt-2 min-h-18 bg-fundo px-4 py-3 transition-[top] duration-200 has-[[data-busca-aberta]]:z-60 motion-reduce:transition-none">
-        <BuscaDaPagina />
-      </div>
+      {celular ? (
+        // Aberta, a busca cobre a tela toda, com a barra.
+        <div className="sticky top-(--topo) z-10 -mx-4 mt-2 min-h-18 bg-fundo px-4 py-3 transition-[top] duration-200 has-[[data-busca-aberta]]:z-60 motion-reduce:transition-none">
+          <BuscaDaPagina />
+        </div>
+      ) : (
+        <p className="mt-3 mb-8 max-w-[60ch] text-tinta-suave">
+          Procure pelo nome no campo do alto ou comece por uma trilha, um
+          gênero, uma década ou o que acabou de sair.
+        </p>
+      )}
 
-      <ul className="mt-1 grid grid-cols-2 gap-2.5">
+      <ul className="mt-1 grid grid-cols-4 gap-4 max-[760px]:grid-cols-2 max-[760px]:gap-2.5">
         <Porta nome="Novidades" para="/novidades" capa={CAPAS.novidades} />
         <Porta
           nome="Em alta"
@@ -56,7 +66,7 @@ export function Buscar() {
         <Porta nome="Gêneros" secao={ID_DOS_GENEROS} capa={CAPAS.generos} />
         <Porta nome="Décadas" secao={ID_DAS_DECADAS} capa={CAPAS.decadas} />
         {comunidade !== null && (
-          <li className="relative col-span-2 flex min-h-14 items-center justify-between gap-3 rounded-md bg-superficie-elevada px-3">
+          <li className="relative col-span-full flex min-h-14 items-center justify-between gap-3 rounded-md bg-superficie-elevada px-3">
             <Link
               to="/comunidade"
               className="tipo-titulo no-underline after:absolute after:inset-0 after:rounded-md"
@@ -68,7 +78,10 @@ export function Buscar() {
         )}
       </ul>
 
-      <section aria-labelledby="explorar-trilhas" className="mt-10">
+      <section
+        aria-labelledby="explorar-trilhas"
+        className="mt-12 max-[760px]:mt-10"
+      >
         <h2 id="explorar-trilhas" className="tipo-headline">
           Trilhas de gênero
         </h2>
@@ -110,7 +123,7 @@ function Grupo({
       <h3 id={id} className="mb-3 tipo-titulo">
         {nome}
       </h3>
-      <ul className="grid grid-cols-2 gap-x-3.5 gap-y-5">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-5 gap-y-7 max-[760px]:grid-cols-2 max-[760px]:gap-x-3.5 max-[760px]:gap-y-5">
         {lidas.map((lida) => (
           <li key={lida.trilha.id} className="min-w-0">
             <TrilhaEmPe lida={lida} />

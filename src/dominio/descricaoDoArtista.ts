@@ -1,7 +1,7 @@
 // A descrição que diferencia artistas na busca vem do MusicBrainz em inglês e
 // segue quase sempre a mesma fórmula: origem, gêneros e o que a pessoa ou o
-// grupo faz ("US indie rock band"). Traduz só o que entende inteiro: um nome
-// próprio ou uma frase livre ficam como estão, nunca meio traduzidos. As
+// grupo faz ("US indie rock band"). Traduz só o que entende inteiro: o resto não
+// aparece, porque o país e o tipo já estão na linha de baixo. As
 // frases livres do índice têm a tradução pronta em descricoesProntas.ts.
 //
 // Quem canta, compõe ou produz aparece pelo verbo, porque a fonte não diz o
@@ -18,7 +18,7 @@ const ORIGENS: Readonly<Record<string, readonly [string, string]>> = {
   ...porPais('Áustria', 'da Áustria', 'austrian'),
   ...porPais('Barbados', 'de Barbados', 'barbadian'),
   ...porPais('Bélgica', 'da Bélgica', 'belgian'),
-  ...porPais('Brasil', 'do Brasil', 'brazilian'),
+  ...porPais('Brasil', 'do Brasil', 'brazilian', 'brazillian', 'brazil'),
   ...porPais('Canadá', 'do Canadá', 'canadian', 'ca'),
   ...porPais('Chile', 'do Chile', 'chilean'),
   ...porPais('Colômbia', 'da Colômbia', 'colombian'),
@@ -110,14 +110,14 @@ const OFICIOS = [...Object.keys(NOMES), ...Object.keys(VERBOS)].sort(
 
 /** Os gêneros das descrições que ficam com o nome de fora. */
 const DE_FORA: ReadonlySet<string> = new Set(
-  `alt-country|ambient|art pop|art rock|black metal|blues|blues rock|breakcore|britpop|
+  `alt-country|ambient|art pop|art rock|axé|baile funk|black metal|blues|blues rock|bossa nova|breakcore|britpop|
   chillwave|chiptune|country|country rock|dance|digital hardcore|dancehall|death metal|doom metal|dream pop|drum and bass|dubstep|electro house|electro swing|
-  edm|electropop|emo|folk|funk|glam rock|groove metal|grunge|hard rock|hardcore|
+  edm|electropop|emo|eurodance|folk|forró|funk|glam rock|groove metal|grunge|hard rock|hardcore|
   hardcore punk|heavy metal|hip hop|hip-hop|house|idm|indie|indie folk|
-  indie pop|indie rock|jazz|k-pop|melodic death metal|metal|metalcore|
-  new wave|noise rock|nu metal|pop|pop punk|pop rock|post-hardcore|
+  indie pop|indie rock|jazz|k-pop|math rock|melodic death metal|melodic hardcore|metal|metalcore|mpb|
+  new wave|noise rock|nu metal|pagode|pop|pop punk|pop rock|post-hardcore|
   post-metal|post-punk|post-rock|power metal|power pop|prog rock|punk|punk rock|r&b|
-  rap|reggae|rock|shoegaze|ska|ska punk|slowcore|sludge metal|soft rock|soul|synthpop|
+  rap|reggae|rock|samba|samba-reggae|samba-rock|sertanejo|shoegaze|ska|ska punk|slowcore|sludge metal|soft rock|soul|stoner rock|synthpop|
   synth-pop|synthwave|techno|thrash metal|trance|trap|trip hop|trip-hop`
     .split('|')
     .map((g) => g.trim()),
@@ -127,6 +127,7 @@ const DE_FORA: ReadonlySet<string> = new Set(
 const COM_MUSICA: Readonly<Record<string, string>> = {
   electronic: 'música eletrônica',
   experimental: 'música experimental',
+  christian: 'música cristã',
 }
 
 function genero(nome: string): string | null {
@@ -206,6 +207,10 @@ function lerFormula(texto: string) {
   return frase ? { origem, frase } : null
 }
 
+/** Quem catalogou já escreveu em português: "cantora brasileira". */
+const EM_PORTUGUES =
+  /^(?!.*\b(?:and|brazilian|by|duo|from|in|of|singer|the|with)\b).*\b(?:brasileir[ao]s?|cantora?|dupla|sertanej[ao]s?)\b/i
+
 /** "US rapper Colson Baker": a fórmula e, no fim, o nome de batismo. */
 const COM_NOME = new RegExp(
   `^(.*\\b(?:${OFICIOS.join('|')})) ((?:\\p{Lu}[\\p{L}'’.-]+ ?){2,4})$`,
@@ -213,8 +218,8 @@ const COM_NOME = new RegExp(
 )
 
 /**
- * A descrição em português, ou como veio se não for a fórmula conhecida.
- * Vazia quando só repetiria a linha de baixo (`meta`: "Suécia • Banda").
+ * A descrição em português; vazia sem tradução (decisão 0098) ou quando só
+ * repetiria a linha de baixo (`meta`: "Suécia • Banda").
  */
 export function descricaoDoArtistaNaBusca(
   original: string,
@@ -230,7 +235,7 @@ export function descricaoDoArtistaNaBusca(
   const [, comNome, nome] = COM_NOME.exec(texto) ?? []
   const [, comLugar, lugar] = /^([^,]+) from (\p{Lu}.+)$/u.exec(texto) ?? []
   const lida = lerFormula(comNome ?? comLugar ?? texto)
-  if (!lida) return original
+  if (!lida) return EM_PORTUGUES.test(texto) ? texto : undefined
 
   const { origem, frase } = lida
   const jaDiz = (parte: string) =>
