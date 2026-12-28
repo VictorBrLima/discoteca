@@ -11,7 +11,7 @@ O Escutar só existia na página do disco. A pessoa dona do projeto pediu para t
 - **O texto é "Escutar no Deezer",** com o mesmo verbo do botão sem serviço.
 - **O botão ocupa a linha toda onde é estreito:** nos cards do Início com mais de uma jornada e no cabeçalho do artista no celular, que dizia só "Ouvir". O cabeçalho cresce uma linha, para o nome do serviço caber.
 - **A loja da Apple só é procurada para o disco que chegou à tela.** Ela aceita cerca de 20 pedidos por minuto, e o carrossel do Início tem um disco por jornada.
-- **Quem usa o Apple Music espera a procura terminar,** para o botão não trocar debaixo do dedo.
+- **O botão espera a procura na Apple quando a resposta o mudaria:** para quem usa o Apple Music, e num disco com um lugar só que não é o de sempre. Assim ele não troca debaixo do dedo.
 
 ## Fica como está
 

@@ -430,7 +430,7 @@ describe('edição e Escutar no Spotify (histórias 34 a 36)', () => {
     )
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
     const deNovo = await screen.findByRole('button', {
-      name: 'Buscar de novo',
+      name: /^Buscar de novo onde escutar/,
     })
     expect(
       screen.getByRole('heading', { level: 1, name: 'OK Computer' }),
@@ -2673,6 +2673,59 @@ describe('Escutar em qualquer streaming (decisão 0086)', () => {
   it('sem o serviço lembrado neste disco, o botão volta a abrir a lista', async () => {
     localStorage.setItem('discoteca-ouvir', 'SoundCloud')
     abrirApp(`/album/${OK_COMPUTER}`)
+    expect(await escutar()).toBeInTheDocument()
+  })
+
+  it('com um lugar só, espera a loja da Apple antes de mostrar o botão', async () => {
+    let responder = () => {}
+    const espera = new Promise<void>((pronto) => (responder = pronto))
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        HttpResponse.json({
+          'release-count': 1,
+          releases: [
+            {
+              id: 'aaaaaaaa-0000-4000-8000-000000000001',
+              title: 'OK Computer',
+              status: 'Official',
+              date: '1997-05-21',
+              barcode: '724385522925',
+              media: [{ format: 'Digital Media', 'track-count': 12 }],
+              relations: [
+                {
+                  type: 'free streaming',
+                  ended: false,
+                  url: {
+                    resource:
+                      'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
+                  },
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+      http.get('https://itunes.apple.com/lookup', async () => {
+        await espera
+        return HttpResponse.json({
+          results: [
+            {
+              wrapperType: 'collection',
+              collectionId: 1097861387,
+              collectionName: 'OK Computer',
+              artistId: 657515,
+              artistName: 'Radiohead',
+            },
+          ],
+        })
+      }),
+    )
+    abrirApp(`/album/${OK_COMPUTER}`)
+    // O link do Spotify já chegou: o cabeçalho oferece corrigi-lo.
+    await screen.findByRole('button', { name: /Corrigir o link do Spotify/ })
+    expect(screen.getByText('Buscando onde escutar…')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Escutar no/ })).toBeNull()
+    responder()
     expect(await escutar()).toBeInTheDocument()
   })
 

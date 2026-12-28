@@ -840,7 +840,7 @@ describe('Escutar no disco da vez (histórias 34 e 36)', () => {
     await comecar()
     const usuario = abrir()
     const tentar = await within(await coluna()).findByRole('button', {
-      name: 'Buscar de novo',
+      name: /^Buscar de novo onde escutar/,
     })
     responderEdicoes({ [PABLO_HONEY]: edicoesOkComputer })
     await usuario.click(tentar)

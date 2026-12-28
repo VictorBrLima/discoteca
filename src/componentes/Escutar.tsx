@@ -85,6 +85,7 @@ export function Escutar({
         Não deu para buscar onde escutar este disco.{' '}
         <button
           type="button"
+          aria-label={`Buscar de novo onde escutar ${disco.titulo}`}
           onClick={() => void consulta.refetch()}
           className={ACAO_NA_FAIXA}
         >
@@ -93,9 +94,14 @@ export function Escutar({
       </p>
     )
 
-  // Quem usa a Apple espera por ela: o botão não troca debaixo do dedo.
-  const faltaADeSempre = lembrado === 'Apple Music' && !semApple
-  if (!lido || (procurando && (lugares.length === 0 || faltaADeSempre)))
+  // Se a resposta da Apple mudaria o botão, ele espera por ela, para não
+  // trocar debaixo do dedo: com um lugar só que não é o de sempre, a chegada
+  // dela abriria a escolha.
+  const mudaria =
+    !semApple &&
+    (lembrado === 'Apple Music' ||
+      (lugares.length === 1 && lugares[0].servico !== lembrado))
+  if (!lido || (procurando && (lugares.length === 0 || mudaria)))
     return (
       <p
         ref={aoMontar}
