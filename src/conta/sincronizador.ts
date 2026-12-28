@@ -3,7 +3,7 @@
 // conexão, ao voltar ao app e a cada 5 minutos com ele aberto. Uma rodada por
 // vez; um pedido no meio de uma rodada vira mais uma no fim dela. Em segundo
 // plano só termina o que a pessoa acabou de gravar: uma aba que o celular para
-// no meio de uma rodada segura o banco para as outras (decisão 0107).
+// no meio de uma rodada segura o banco para as outras (decisão 0109).
 
 import Dexie from 'dexie'
 import type { BancoDoUsuario } from '../dados/banco'

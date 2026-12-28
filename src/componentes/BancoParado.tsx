@@ -1,7 +1,7 @@
 import { BOTAO_SECUNDARIO } from './estilos'
 import { IconeAlerta } from './icones'
 
-/** Acima da tela que ficaria vazia esperando o banco (decisão 0107). */
+/** Acima da tela que ficaria vazia esperando o banco (decisão 0109). */
 export function BancoParado({ className = '' }: { className?: string }) {
   return (
     <div role="alert" className={className}>

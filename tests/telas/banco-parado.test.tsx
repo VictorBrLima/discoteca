@@ -1,4 +1,4 @@
-// O banco do navegador que não responde (decisão 0107): a tela diz o que houve
+// O banco do navegador que não responde (decisão 0109): a tela diz o que houve
 // em vez de ficar vazia.
 import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -84,11 +84,16 @@ it('escondida, a aba solta o banco; de volta, ele abre de novo', async () => {
   try {
     abrirPerfil()
     expect(await screen.findByText(PRIMEIRA_ESCUTA)).toBeVisible()
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     mudar('hidden')
     vi.advanceTimersByTime(ESPERA_PARA_SOLTAR_MS - 1)
     expect(banco.isOpen()).toBe(true)
     vi.advanceTimersByTime(1)
+    expect(banco.isOpen()).toBe(false)
+    // Uma leitura escondida o abre, e a aba o solta de novo.
+    await banco.escutas.count()
+    expect(banco.isOpen()).toBe(true)
+    vi.advanceTimersByTime(ESPERA_PARA_SOLTAR_MS)
     expect(banco.isOpen()).toBe(false)
     vi.useRealTimers()
 
@@ -108,4 +113,20 @@ it('escondida, a aba solta o banco; de volta, ele abre de novo', async () => {
     vi.useRealTimers()
     desligar()
   }
+})
+
+it('um banco que só abre depois do aviso traz a tela de volta', async () => {
+  const abrir = indexedDB.open.bind(indexedDB)
+  let quebrado = true
+  vi.spyOn(indexedDB, 'open').mockImplementation((nome, versao) => {
+    if (nome === banco.name && quebrado)
+      throw new DOMException('Internal error', 'InvalidStateError')
+    return abrir(nome, versao)
+  })
+  abrirPerfil()
+  expect(await screen.findByText(AVISO)).toBeVisible()
+  quebrado = false
+  document.dispatchEvent(new Event('visibilitychange'))
+  expect(await screen.findByText(PRIMEIRA_ESCUTA)).toBeVisible()
+  await waitFor(() => expect(screen.queryByText(AVISO)).toBeNull())
 })

@@ -1,4 +1,4 @@
-# 0107. Quando os dados do aparelho não abrem
+# 0109. Quando os dados do aparelho não abrem
 
 28 dez 2026 · aceita · completa a [0036](0036-app-instalavel-e-avisos-locais.md) e a [0037](0037-conta-no-supabase.md)
 
@@ -13,7 +13,7 @@ Qual dos dois aconteceu no aparelho não se sabe: não há registro de lá.
 
 ## Decidido
 
-- **Escondida por 5 segundos, a aba solta os bancos.** A próxima leitura os abre de novo. O tempo dá para a última gravação subir à conta.
+- **Escondida, a aba solta os bancos a cada 5 segundos.** A próxima leitura os abre de novo, e o que outra aba grava provoca leituras. O tempo dá para a última gravação subir à conta.
 - **Em segundo plano, a sincronização não começa uma rodada** pelo relógio, pela volta da conexão nem pelo que outra aba grava. O que a pessoa gravou antes de sair ainda sobe.
 - **O app confere o banco** ao abrir, a cada tela e ao voltar a ele. Se a abertura falhou, tenta de novo sozinho e refaz as leituras da tela.
 - **Depois de 3 segundos sem resposta, a tela diz o que houve,** pede para fechar as outras abas e oferece "Tentar de novo". O aviso some sozinho se o banco responder.
@@ -21,6 +21,8 @@ Qual dos dois aconteceu no aparelho não se sabe: não há registro de lá.
 ## Limites
 
 - Uma aba já parada não solta o banco a pedido de outra: só fechá-la resolve. Vale também para as abas abertas com a versão de antes desta.
+
+- Uma gravação grande, como importar um backup, também pode passar dos 3 segundos e mostrar o aviso, que some quando ela termina.
 
 ## Descartado
 

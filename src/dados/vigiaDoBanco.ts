@@ -1,4 +1,4 @@
-// O banco do navegador pode não responder (decisão 0107): outra aba da
+// O banco do navegador pode não responder (decisão 0109): outra aba da
 // Discoteca, que o celular parou em segundo plano, segura os dados, ou o
 // navegador não o abriu. O Dexie não avisa, e a tela esperaria calada.
 
@@ -35,6 +35,7 @@ export function useBancoParado(tela: string): boolean {
   const [parado, setParado] = useState(false)
   const montado = useRef(false)
   const conferindo = useRef(false)
+  const falhou = useRef(false)
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const conferir = useEffectEvent(async () => {
@@ -51,10 +52,10 @@ export function useBancoParado(tela: string): boolean {
       await ler(banco)
     } catch {
       if (!montado.current) return
+      falhou.current = true
       try {
         soltar(banco)
         await ler(banco)
-        lerDeNovo()
       } catch {
         respondeu = false
       }
@@ -62,7 +63,13 @@ export function useBancoParado(tela: string): boolean {
       conferindo.current = false
     }
     clearTimeout(relogio.current)
-    if (montado.current) setParado(!respondeu)
+    if (!montado.current) return
+    setParado(!respondeu)
+    // Também quando ele só volta numa conferência depois da que falhou.
+    if (respondeu && falhou.current) {
+      falhou.current = false
+      lerDeNovo()
+    }
   })
 
   useEffect(() => {
@@ -87,23 +94,22 @@ export const ESPERA_PARA_SOLTAR_MS = 5000
 
 /**
  * O celular para as abas em segundo plano sem fechar os bancos delas, e a que
- * está aberta espera para sempre. Escondida, a aba os solta antes; a próxima
- * leitura os abre de novo.
+ * está aberta espera para sempre. Escondida, a aba os solta antes, e de novo a
+ * cada 5 segundos: o que outra aba grava a faz ler, e a leitura os abre.
  */
 export function soltarBancosEmSegundoPlano(): () => void {
-  let relogio: ReturnType<typeof setTimeout> | undefined
+  let relogio: ReturnType<typeof setInterval> | undefined
   let soltou = false
   const soltarTodos = () => {
-    clearTimeout(relogio)
     soltou = true
     // Fora dos tipos do Dexie; fechar tira o banco da própria lista.
     const { connections } = Dexie as unknown as { connections: Dexie[] }
     for (const banco of [...connections]) soltar(banco)
   }
   const aoMudar = () => {
-    clearTimeout(relogio)
+    clearInterval(relogio)
     if (escondido()) {
-      relogio = setTimeout(soltarTodos, ESPERA_PARA_SOLTAR_MS)
+      relogio = setInterval(soltarTodos, ESPERA_PARA_SOLTAR_MS)
     } else if (soltou) {
       soltou = false
       lerDeNovo()
@@ -112,7 +118,7 @@ export function soltarBancosEmSegundoPlano(): () => void {
   document.addEventListener('visibilitychange', aoMudar)
   document.addEventListener('freeze', soltarTodos)
   return () => {
-    clearTimeout(relogio)
+    clearInterval(relogio)
     document.removeEventListener('visibilitychange', aoMudar)
     document.removeEventListener('freeze', soltarTodos)
   }

@@ -27,7 +27,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Buscar (a página, em `/explorar`), gênero, década | `telas/explorar/` | `dominio/explorar.ts`, `dados/explorar.json`, `public/paginas/` | 0058, 0067, 0074, 0082, 0093, 0098 |
 | Novidades, Em alta | `telas/novidades/` | `dominio/novidades.ts`, `scripts/em-alta/` | fase-6; 0035, 0075, 0098, 0104, 0106 |
 | App instalável, avisos | `telas/{AppEAvisos,ConviteParaInstalar}.tsx`, `componentes/useAtalhoDoIcone.ts` | `pwa/`, `sw.ts`, `api/{conexao,salvos}.ts`; o manifesto em `vite.config.ts` | fase-7; 0036, 0099 |
-| Banco do navegador que não responde | `componentes/BancoParado.tsx` | `dados/vigiaDoBanco.ts` | 0107 |
+| Banco do navegador que não responde | `componentes/BancoParado.tsx` | `dados/vigiaDoBanco.ts` | 0109 |
 | Configurações | `telas/{Configuracoes,SecaoDasConfiguracoes}.tsx`; cada seção na sua área | `dados/opiniao.ts`, `tema.ts` | 0053, 0087 |
 | Conta e sincronização | `telas/conta/` | `conta/`, `dados/sincronizacao.ts` | fase-8; 0018, 0037, 0060, 0070 |
 | Comunidade | `telas/comunidade/`, `telas/album/{ComunidadeDoDisco,ConversaDoDisco}.tsx` | `conta/{comunidade,conversa}.ts`, `supabase/` | fase-9; 0038, 0065, 0068, 0074 |
