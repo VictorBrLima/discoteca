@@ -122,6 +122,33 @@ describe('Comunidade (Fase 9)', () => {
     expect(document.title).toBe('@caio_som · Discoteca')
   })
 
+  it('o Voltar sai da Comunidade, mesmo depois de ver os destaques', async () => {
+    const usuario = comConta('/explorar')
+    const portas = within(await screen.findByRole('main'))
+    await usuario.click(
+      await portas.findByRole('link', { name: /^Comunidade/ }),
+    )
+    await usuario.click(
+      await screen.findByRole('link', { name: 'Ver as resenhas em destaque' }),
+    )
+    expect(
+      await screen.findByRole('tab', { name: 'Em destaque', selected: true }),
+    ).toBeInTheDocument()
+    await usuario.click(
+      screen.getByRole('button', { name: 'Voltar para Explorar' }),
+    )
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Explorar' }),
+    ).toBeInTheDocument()
+  })
+
+  it('de um link direto, o Voltar leva ao Explorar', async () => {
+    comConta('/comunidade')
+    expect(
+      await screen.findByRole('link', { name: 'Voltar para Explorar' }),
+    ).toHaveAttribute('href', expect.stringContaining('/explorar'))
+  })
+
   it('sem ninguém seguido, o feed explica como começar', async () => {
     comConta('/comunidade')
     expect(await screen.findByText('Nada por aqui ainda')).toBeInTheDocument()
