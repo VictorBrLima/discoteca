@@ -1,0 +1,200 @@
+{
+  "id": "forro-e-baiao",
+  "nome": "Forró e baião",
+  "descricao": "Sanfona, zabumba e triângulo, de Gonzagão ao forró de hoje.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Forró",
+      "url": "https://pt.wikipedia.org/wiki/Forr%C3%B3"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "32a2b358-23bf-4ecb-9d97-b438482c664d",
+      "titulo": "Luiz Gonzaga canta seus sucessos com Zé Dantas",
+      "artista": "Luiz Gonzaga",
+      "artistaId": "712fcc0f-25f5-45bf-bbb8-2601872d08e1",
+      "data": "1959",
+      "decada": 1950,
+      "subgenero": "Baião",
+      "porque": "O Rei do Baião reúne em LP parte do repertório que levou o Nordeste ao rádio.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "d940bc50-a0b0-4434-9035-1ac601e94a9d",
+      "titulo": "Jackson do Pandeiro",
+      "artista": "Jackson do Pandeiro",
+      "artistaId": "64cb1159-2bda-458b-9127-a86fe5269339",
+      "data": "1959",
+      "decada": 1950,
+      "subgenero": "Coco",
+      "porque": "Ritmo, humor e uma divisão que cantor nenhum conseguiu copiar.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "2db69a4d-9574-4345-8311-7fcd2d7288c9",
+      "titulo": "Aquarela Nordestina",
+      "artista": "Marinês e Sua Gente",
+      "artistaId": "ec058148-8550-447d-a882-f77e1bb082ea",
+      "data": "1959",
+      "decada": 1950,
+      "subgenero": "Xaxado",
+      "porque": "A Rainha do Xaxado, uma das primeiras mulheres à frente de um grupo de forró.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "45db7860-7d5d-48dc-8295-bd3402e89ed2",
+      "titulo": "No Meio das Meninas",
+      "artista": "Trio Nordestino",
+      "artistaId": "4380b41d-9b68-465c-9cb8-15d3da5d9f9a",
+      "data": "1970",
+      "decada": 1970,
+      "subgenero": "Forró pé de serra",
+      "porque": "O disco de Procurando Tu, com sanfona, zabumba e triângulo na formação clássica.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "c5a6f289-b8e3-4ca0-ae0d-1893bad2e60b",
+      "titulo": "O canto jovem de Luiz Gonzaga",
+      "artista": "Luiz Gonzaga",
+      "artistaId": "712fcc0f-25f5-45bf-bbb8-2601872d08e1",
+      "data": "1971",
+      "decada": 1970,
+      "subgenero": "Baião",
+      "porque": "Gonzagão grava a geração que ele próprio formou.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "2821d787-a3e2-45d8-8565-c80dc48477ca",
+      "titulo": "Quinteto Violado",
+      "artista": "Quinteto Violado",
+      "artistaId": "23c07df4-b3bb-42e8-8bea-098c0b09fb90",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "Regional",
+      "porque": "Asa Branca com arranjo de câmara: a tradição como música de concerto.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "c9f50bf3-4dbb-3874-9497-d4034726bbc4",
+      "titulo": "Sivuca",
+      "artista": "Sivuca",
+      "artistaId": "130ba5d4-4d6f-4224-86bc-0f4a0cfb6b22",
+      "data": "1973",
+      "decada": 1970,
+      "subgenero": "Forró instrumental",
+      "porque": "A sanfona paraibana em conversa com o jazz.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "88ca0381-a118-4405-a14a-ad6638ae7d84",
+      "titulo": "Aqui Tem Catimberê",
+      "artista": "Genival Lacerda",
+      "artistaId": "8e05f928-9277-4cbc-85f7-17b744f3a721",
+      "data": "1975",
+      "decada": 1970,
+      "subgenero": "Forró",
+      "porque": "O duplo sentido que virou marca do forró de festa.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "6e85f4bb-e3c4-4d13-b1f6-42966e5974b7",
+      "titulo": "Vivo !",
+      "artista": "Alceu Valença",
+      "artistaId": "7a08d4fb-e5c1-4c39-a99b-1908ca2e83b4",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "Rock nordestino",
+      "porque": "Alceu junta repente, coco e guitarra num palco em chamas.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "6cb76a42-4697-498d-b952-98c949c04a9c",
+      "titulo": "Oi, Lá Vou Eu!",
+      "artista": "Dominguinhos",
+      "artistaId": "d5956a2f-bab9-4aa3-a9be-ad393518e5b0",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Forró",
+      "porque": "O herdeiro de Gonzaga, com sanfona de mestre e melodia de MPB.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "90f24a22-0385-334e-8065-98de02dc3d1a",
+      "titulo": "Zé Ramalho",
+      "artista": "Zé Ramalho",
+      "artistaId": "5e2c3b33-b734-41ba-ac71-2148338840f6",
+      "data": "1978",
+      "decada": 1970,
+      "subgenero": "Folk nordestino",
+      "porque": "Avôhai: cordel, viola e profecia.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "7409612e-8598-44f7-9e12-e88f78dad5d0",
+      "titulo": "Ave de Prata",
+      "artista": "Elba Ramalho",
+      "artistaId": "fd655963-c774-4ef2-b683-5fb73235ef40",
+      "data": "1979",
+      "decada": 1970,
+      "subgenero": "Forró",
+      "porque": "A estreia de uma voz que levaria o forró a todo o país.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "d4167565-59b6-41e5-8b3e-9427a0fe657f",
+      "titulo": "Cavalo de Pau",
+      "artista": "Alceu Valença",
+      "artistaId": "7a08d4fb-e5c1-4c39-a99b-1908ca2e83b4",
+      "data": "1982",
+      "decada": 1980,
+      "subgenero": "Forró",
+      "porque": "Tropicana e Como Dois Animais: o Nordeste no topo das paradas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "45f67397-2b53-4b56-8093-757c388baf63",
+      "titulo": "Só Pra Xamegar",
+      "artista": "Mastruz com Leite",
+      "artistaId": "df4aace3-a8dc-43fe-9e02-2b67fd5904dd",
+      "data": "1993-05",
+      "decada": 1990,
+      "subgenero": "Forró eletrônico",
+      "porque": "Teclado, metais e bailarinas: o forró vira espetáculo.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "78aa28dc-d2a9-3a26-bc73-16f6538d381f",
+      "titulo": "Deixa Entrar...",
+      "artista": "Falamansa",
+      "artistaId": "ff139832-b7c8-4246-b601-e4b0714a80cd",
+      "data": "2000",
+      "decada": 2000,
+      "subgenero": "Forró universitário",
+      "porque": "Xote dos Milagres leva o pé de serra às cidades do Sudeste.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "3d1594c8-7f2a-3cf2-adac-f4e851201a61",
+      "titulo": "Cordel do fogo encantado",
+      "artista": "Cordel do Fogo Encantado",
+      "artistaId": "338e7529-963e-4c0a-9271-905833c374c0",
+      "data": "2001",
+      "decada": 2000,
+      "subgenero": "Regional",
+      "porque": "Poesia do sertão de Pernambuco com percussão e teatro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9297821b-8478-4cf7-ba7b-1f9e365320ac",
+      "titulo": "Lucy Alves & Clã Brasil No Forró do Seu Rosil",
+      "artista": "Lucy Alves & Clã Brasil",
+      "artistaId": "29ad91cc-57b1-4b78-882d-40d9648d5d27",
+      "data": "2015-12-18",
+      "decada": 2010,
+      "subgenero": "Forró",
+      "porque": "A sanfona passa às mãos de uma nova geração da Paraíba.",
+      "fonte": "Artigo do artista na Wikipedia"
+    }
+  ]
+}

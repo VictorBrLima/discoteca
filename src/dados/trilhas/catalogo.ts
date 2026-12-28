@@ -4,6 +4,16 @@
 
 import type { Trilha } from '../../dominio/trilhas'
 import mpb from './mpb.json'
+import samba from './samba.json'
+import bossaNova from './bossa-nova.json'
+import soulEFunkBrasileiro from './soul-e-funk-brasileiro.json'
+import rockBrasileiro from './rock-brasileiro.json'
+import rapNacional from './rap-nacional.json'
+import sertanejo from './sertanejo.json'
+import forroEBaiao from './forro-e-baiao.json'
+import pagode from './pagode.json'
+import axeEMusicaBaiana from './axe-e-musica-baiana.json'
+import novaMpb from './nova-mpb.json'
 import rockAlternativo from './rock-alternativo.json'
 import pop from './pop.json'
 import rockClassico from './rock-classico.json'
@@ -21,7 +31,22 @@ export const GRUPOS_DAS_TRILHAS: readonly {
   nome: string
   trilhas: readonly Trilha[]
 }[] = [
-  { nome: 'Do Brasil', trilhas: [mpb] },
+  {
+    nome: 'Do Brasil',
+    trilhas: [
+      mpb,
+      samba,
+      bossaNova,
+      soulEFunkBrasileiro,
+      rockBrasileiro,
+      rapNacional,
+      sertanejo,
+      forroEBaiao,
+      pagode,
+      axeEMusicaBaiana,
+      novaMpb,
+    ],
+  },
   {
     nome: 'Do mundo',
     trilhas: [
@@ -40,9 +65,15 @@ export const GRUPOS_DAS_TRILHAS: readonly {
   },
 ]
 
-export const TRILHAS: readonly Trilha[] = GRUPOS_DAS_TRILHAS.flatMap(
-  (g) => g.trilhas,
+/**
+ * Todas, com os grupos intercalados: o Início e o Explorar mostram só as
+ * primeiras, e assim aparecem o Brasil e o mundo.
+ */
+export const TRILHAS: readonly Trilha[] = GRUPOS_DAS_TRILHAS.flatMap((g) =>
+  g.trilhas.map((trilha, posicao) => ({ trilha, posicao })),
 )
+  .sort((a, b) => a.posicao - b.posicao)
+  .map((t) => t.trilha)
 
 export function trilhaPeloId(id: string): Trilha | undefined {
   return TRILHAS.find((t) => t.id === id)

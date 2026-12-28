@@ -6,8 +6,8 @@
 // Saída: src/dados/trilhas/<id>.json, para as que ficam com 15 discos ou mais.
 //        Depois, cada uma ganha a sua linha em src/dados/trilhas/catalogo.ts.
 //
-// Precisa de acesso a musicbrainz.org e www.wikidata.org. A 1 pedido por
-// segundo, leva de 3 a 5 segundos por disco.
+// Precisa de acesso a musicbrainz.org e query.wikidata.org. São uns 5 pedidos
+// por trilha, e o MusicBrainz, quando está cheio, recusa boa parte deles.
 
 import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -30,6 +30,7 @@ if (escolhidas.length === 0) {
 const rede = {
   obter: fetch,
   esperar: (ms) => new Promise((resolver) => setTimeout(resolver, ms)),
+  tentativas: 12,
 }
 for (const curada of escolhidas) {
   const { trilha, fora } = await resolverTrilha(curada, rede)

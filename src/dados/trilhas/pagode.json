@@ -1,0 +1,200 @@
+{
+  "id": "pagode",
+  "nome": "Pagode",
+  "descricao": "Do fundo de quintal do Cacique de Ramos ao romântico das paradas.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Pagode",
+      "url": "https://pt.wikipedia.org/wiki/Pagode"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "cf4ff5a2-9ce6-42a3-898b-8efa2d60cb5a",
+      "titulo": "Samba é no Fundo do Quintal",
+      "artista": "Grupo Fundo de Quintal",
+      "artistaId": "04f71d27-a65f-4516-acc0-e078839b4db0",
+      "data": "1980",
+      "decada": 1980,
+      "subgenero": "Pagode de raiz",
+      "porque": "Tantã, repique de mão e banjo: o grupo cria os instrumentos do pagode.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "1b32846e-1bdc-4e23-a6c5-1f531a6bcdb1",
+      "titulo": "O Suburbano",
+      "artista": "Almir Guineto",
+      "artistaId": "8351ba2d-2532-4787-b4be-532644ecfd0c",
+      "data": "1981",
+      "decada": 1980,
+      "subgenero": "Pagode de raiz",
+      "porque": "O dono do banjo no samba em carreira solo.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "fa02e7de-b940-4ed0-b5d4-d51a2e427458",
+      "titulo": "Leci Brandão",
+      "artista": "Leci Brandão",
+      "artistaId": "e2a0c0f5-dd8d-4653-ba1d-1bcf1354092b",
+      "data": "1985-07-01",
+      "decada": 1980,
+      "subgenero": "Samba",
+      "porque": "Samba com assunto social, de uma pioneira.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "167466ca-519e-4164-a21e-2e47c1476952",
+      "titulo": "Pérola Negra",
+      "artista": "Jovelina Pérola Negra",
+      "artistaId": "43a6ea51-d35a-4372-b1f4-5f3a318575d3",
+      "data": "1986",
+      "decada": 1980,
+      "subgenero": "Pagode de raiz",
+      "porque": "A força do partido-alto na voz de uma das grandes damas do pagode.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "30f9dce7-0359-42e4-ad1f-6fcf1772bcbe",
+      "titulo": "Almir Guinéto",
+      "artista": "Almir Guineto",
+      "artistaId": "8351ba2d-2532-4787-b4be-532644ecfd0c",
+      "data": "1986",
+      "decada": 1980,
+      "subgenero": "Pagode de raiz",
+      "porque": "Mel na Boca e Caxambu no ano em que o pagode tomou o rádio.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "7b8b230c-1463-433a-b9ac-8a9b22d7e409",
+      "titulo": "O mapa da mina",
+      "artista": "Grupo Fundo de Quintal",
+      "artistaId": "04f71d27-a65f-4516-acc0-e078839b4db0",
+      "data": "1986-01-01",
+      "decada": 1980,
+      "subgenero": "Pagode de raiz",
+      "porque": "O grupo no auge do movimento que criou.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "1f2e0754-5ff8-44b0-b8f3-7316eb931648",
+      "titulo": "Coisa de Pele",
+      "artista": "Jorge Aragão",
+      "artistaId": "23751694-aad0-45f7-b3bf-bdade42466f6",
+      "data": "1986-01-01",
+      "decada": 1980,
+      "subgenero": "Pagode de raiz",
+      "porque": "O compositor de tantos sucessos alheios assume o microfone.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "c4cd5ba3-5cdf-3cfe-a354-78245307bc75",
+      "titulo": "Zeca Pagodinho",
+      "artista": "Zeca Pagodinho",
+      "artistaId": "7d3d9d52-a44f-4ba1-a080-cf64698912c0",
+      "data": "1986-02",
+      "decada": 1980,
+      "subgenero": "Pagode de raiz",
+      "porque": "A estreia de Zeca, uma das vozes que fizeram o pagode estourar.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "78ca9789-21e4-4555-927d-b207f8d07284",
+      "titulo": "Raça Negra",
+      "artista": "Raça Negra",
+      "artistaId": "1bc73091-5d48-45ba-a929-56b852dbd1ae",
+      "data": "1991",
+      "decada": 1990,
+      "subgenero": "Pagode romântico",
+      "porque": "Teclado e saxofone no lugar do banjo: nasce o pagode romântico.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "23106cb1-1478-4b4d-ae71-01146fec5339",
+      "titulo": "Só Pra Contrariar",
+      "artista": "Só Pra Contrariar",
+      "artistaId": "25e9d889-b583-489f-8bf5-b880af8593e0",
+      "data": "1994",
+      "decada": 1990,
+      "subgenero": "Pagode romântico",
+      "porque": "É Bom Demais e a voz de Alexandre Pires, no caminho até o topo das paradas.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ab8c95b1-930c-4a17-8676-d92c042fa39c",
+      "titulo": "Encanto",
+      "artista": "Exaltasamba",
+      "artistaId": "0b9d0a89-bb03-44ef-b6f8-ccd47f4f5962",
+      "data": "1994-05-16",
+      "decada": 1990,
+      "subgenero": "Pagode romântico",
+      "porque": "O começo de um dos grupos mais longevos do gênero.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "ec95255b-eb50-458c-bbc4-d6e663ba6f7f",
+      "titulo": "Nova Era",
+      "artista": "Art Popular",
+      "artistaId": "9c9d31ec-01ac-4d4e-a4b5-fce93b6b2618",
+      "data": "1995",
+      "decada": 1990,
+      "subgenero": "Pagode",
+      "porque": "O disco de Valeu Demais: pagode com sotaque paulista e refrão pop.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "91805de3-9046-31f8-841d-2401b05858df",
+      "titulo": "No Compasso Do Criador",
+      "artista": "Katinguelê",
+      "artistaId": "3b72c1fa-34cd-4b28-b9dc-bf4e15a303df",
+      "data": "1996",
+      "decada": 1990,
+      "subgenero": "Pagode romântico",
+      "porque": "Recado à Minha Amada: a melodia do pagode dos anos 90 em estado puro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "d8efd418-4fa1-3ab3-9b33-adfbf87f369b",
+      "titulo": "Só Pra Contrariar",
+      "artista": "Só Pra Contrariar",
+      "artistaId": "25e9d889-b583-489f-8bf5-b880af8593e0",
+      "data": "1997",
+      "decada": 1990,
+      "subgenero": "Pagode romântico",
+      "porque": "Depois do Prazer, num dos discos mais vendidos da história do país.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "3e86311b-513f-4a5c-b555-27928c4c38be",
+      "titulo": "Os Travessos",
+      "artista": "Os Travessos",
+      "artistaId": "a2676689-89b6-4d8c-ba30-f1b894f4ea93",
+      "data": "2000",
+      "decada": 2000,
+      "subgenero": "Pagode romântico",
+      "porque": "Tô Te Filmando (Sorria) e Meu Querubim: pagode com coreografia e público adolescente.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "c850348a-4493-3f88-8e90-6e647244100f",
+      "titulo": "Alegrando a Massa",
+      "artista": "Exaltasamba",
+      "artistaId": "0b9d0a89-bb03-44ef-b6f8-ccd47f4f5962",
+      "data": "2003-01-01",
+      "decada": 2000,
+      "subgenero": "Pagode",
+      "porque": "O grupo atravessa a década com Péricles e Thiaguinho no horizonte.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "36fa7fa0-1562-4702-9c56-3689c9273821",
+      "titulo": "Climatizar",
+      "artista": "Ferrugem",
+      "artistaId": "4677c3cf-cc38-4e88-9969-bd3d3bf9fda1",
+      "data": "2015-02-09",
+      "decada": 2010,
+      "subgenero": "Pagode",
+      "porque": "Uma voz nova recoloca o pagode no centro das paradas.",
+      "fonte": "Artigo do artista na Wikipedia"
+    }
+  ]
+}

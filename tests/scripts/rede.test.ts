@@ -70,6 +70,14 @@ describe('baixarTexto', () => {
     expect(esperas).toEqual([3000])
   })
 
+  it('o script pode pedir mais tentativas', async () => {
+    const { rede } = falsa([
+      ...Array.from({ length: 5 }, () => ({ status: 503, corpo: '' })),
+      { status: 200, corpo: 'ok' },
+    ])
+    expect(await baixarTexto(URL_A, { ...rede, tentativas: 6 })).toBe('ok')
+  })
+
   it('depois de 4 tentativas com 503, desiste', async () => {
     const { rede, pedidos } = falsa(
       Array.from({ length: 4 }, () => ({ status: 503, corpo: '' })),
