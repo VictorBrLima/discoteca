@@ -1,4 +1,4 @@
--- A busca nas listas publicadas (decisão 0102).
+-- A busca nas listas publicadas (decisão 0103).
 -- Rode depois de comunidade.sql e perfil-e-listas.sql, tudo de uma vez, no SQL
 -- Editor. Pode rodar de novo: cada comando substitui o anterior.
 --

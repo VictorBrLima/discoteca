@@ -17,7 +17,7 @@ import type {
 
 export type Aba = 'artistas' | 'albuns' | 'musicas'
 
-/** O que a ordem por importância lê (decisão 0102); ausente no que é de fora. */
+/** O que a ordem por importância lê (decisão 0103); ausente no que é de fora. */
 interface Importancia {
   posicao?: number
   doUsuario?: boolean
@@ -91,7 +91,7 @@ export function enderecoDoResultado(resultado: ResultadoDaBusca): string {
   if (resultado.aba === 'artistas') return `/artista/${resultado.mbid}`
   if (resultado.aba === 'albuns') return `/album/${resultado.mbid}`
   const { albumMbid, edicaoMbid, mbid } = resultado
-  // Sem a edição, o disco abre na original (decisão 0102).
+  // Sem a edição, o disco abre na original (decisão 0103).
   const edicao = edicaoMbid ? `edicao=${edicaoMbid}&` : ''
   return `/album/${albumMbid}?${edicao}faixa=${mbid}`
 }

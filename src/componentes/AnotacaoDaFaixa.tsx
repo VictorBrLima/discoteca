@@ -1,6 +1,6 @@
 // A nota e a anotação de uma faixa (decisão 0047), no Álbum e em Ouvindo agora:
-// o botão da linha (lápis; com nota, a estrela e o número) e a janela que ele
-// abre, ao lado da lista no computador e no pé da tela no celular.
+// a janela que o "···" da linha abre, ao lado da lista no computador e no pé da
+// tela no celular.
 
 import {
   useId,
@@ -15,16 +15,11 @@ import type { AnotacaoDaFaixa as Anotacao } from '../dados/banco'
 import { useRegistro } from '../dados/contextoBanco'
 import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { formatarData } from '../dominio/datas'
-import {
-  LIMITE_DA_ANOTACAO,
-  estadoDaAnotacao,
-  hojeLocal,
-  textoDaNota,
-} from '../dominio/registro'
+import { LIMITE_DA_ANOTACAO, hojeLocal, textoDaNota } from '../dominio/registro'
 import { useAvisar } from './avisos'
 import { EstrelasInterativas } from './Estrelas'
 import { BOTAO_FANTASMA, BOTAO_PRIMARIO } from './estilos'
-import { IconeEditar, IconeEstrela, IconeFechar } from './icones'
+import { IconeFechar } from './icones'
 
 export interface PropsDaAnotacao {
   faixa: FaixaParaGuardar
@@ -32,38 +27,6 @@ export interface PropsDaAnotacao {
   onde: string
   /** As que caem nesta faixa, da mais nova à mais antiga; vale a primeira. */
   guardadas: readonly Anotacao[]
-}
-
-/** O botão da linha, no computador, entre o ♥ e o + das listas. */
-export function BotaoDaAnotacao({
-  titulo,
-  guardada,
-  aoAbrir,
-}: {
-  titulo: string
-  guardada: Anotacao | undefined
-  aoAbrir: () => void
-}) {
-  return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      aria-label={`Nota e anotação de ${titulo}: ${estadoDaAnotacao(guardada)}`}
-      onClick={aoAbrir}
-      className={`inline-flex h-11 w-14 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${guardada ? '' : 'text-tinta-suave hover:text-tinta'}`}
-    >
-      {guardada?.nota !== undefined ? (
-        <span className="inline-flex items-center gap-1 font-semibold">
-          <IconeEstrela className="size-4" />
-          {textoDaNota(guardada.nota)}
-        </span>
-      ) : (
-        <IconeEditar
-          className={`size-[18px] ${guardada ? 'text-destaque' : ''}`}
-        />
-      )}
-    </button>
-  )
 }
 
 const FOLGA = 12

@@ -18,7 +18,7 @@ const ordem = (texto: string, achados: Achado[]) =>
     (a) => `${a.tipo}: ${a.nome}`,
   )
 
-describe('a ordem por importância (0102)', () => {
+describe('a ordem por importância (0103)', () => {
   it('o nome igual vem antes do que só começa pelo texto', () => {
     expect(
       ordem('amarelo', [

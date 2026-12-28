@@ -171,7 +171,7 @@ export interface ServicoDaComunidade {
   buscarPessoas(texto: string): Promise<Perfil[]>
   /**
    * As listas dos outros que a pessoa pode ver, pelo nome ou por um artista,
-   * disco ou música que está nelas (decisão 0102). O texto vem de `normalizar`.
+   * disco ou música que está nelas (decisão 0103). O texto vem de `normalizar`.
    */
   buscarListas(texto: string): Promise<ListaPublica[]>
   seguir(id: string): Promise<void>

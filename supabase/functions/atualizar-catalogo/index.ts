@@ -896,7 +896,7 @@ function criarMusicBrainz(cliente) {
 		},
 		/**
 		* Artistas pelo texto digitado, na ordem de relevância do MusicBrainz.
-		* As três buscas convivem na fila (decisão 0102); a de um texto que já
+		* As três buscas convivem na fila (decisão 0103); a de um texto que já
 		* mudou sai dela pelo `signal`.
 		*/
 		async buscarArtistas(texto, opcoes = {}) {

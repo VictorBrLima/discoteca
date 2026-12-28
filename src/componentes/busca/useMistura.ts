@@ -1,5 +1,5 @@
 // Tudo o que responde ao texto, de todos os tipos, na ordem do que mais importa
-// (decisão 0102): as sugestões ao digitar e a página de resultados.
+// (decisão 0103): as sugestões ao digitar e a página de resultados.
 
 import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'

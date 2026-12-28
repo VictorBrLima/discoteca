@@ -1,4 +1,4 @@
-// As coleções que a busca acha (decisão 0102): trilhas, jornadas, listas e
+// As coleções que a busca acha (decisão 0103): trilhas, jornadas, listas e
 // pessoas. Aqui, cada uma vira uma linha ou um cartão; a ordem é de
 // src/dominio/relevancia.ts.
 

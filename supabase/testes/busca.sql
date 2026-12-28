@@ -1,4 +1,4 @@
--- A busca nas listas publicadas (decisão 0102), depois de
+-- A busca nas listas publicadas (decisão 0103), depois de
 -- perfil-e-listas.sql, que cria as pessoas. Roda de novo: começa limpando.
 \set ON_ERROR_STOP on
 set client_min_messages = warning;

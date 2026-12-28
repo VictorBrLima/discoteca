@@ -1,4 +1,4 @@
-// A página de resultados (decisão 0102): tudo o que responde ao texto, com o
+// A página de resultados (decisão 0103): tudo o que responde ao texto, com o
 // mais importante no alto e uma seção para cada tipo. O filtro mostra um tipo
 // só, com todos os achados dele.
 

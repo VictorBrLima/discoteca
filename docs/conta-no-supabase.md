@@ -142,7 +142,7 @@ Vale para o QA e a produção, que dividem o servidor; a produção só mostra o
 
 ## A busca nas listas dos outros
 
-Feito uma vez, depois do `perfil-e-listas.sql` ([0102](decisoes/0102-busca-com-pagina-de-resultados.md)). Sem este passo, a busca funciona e só não mostra as listas publicadas.
+Feito uma vez, depois do `perfil-e-listas.sql` ([0103](decisoes/0103-busca-com-pagina-de-resultados.md)). Sem este passo, a busca funciona e só não mostra as listas publicadas.
 
 1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/busca.sql`](../supabase/busca.sql) e clique em **Run**.
 2. No fim aparece "Pronto: a busca acha as listas publicadas".

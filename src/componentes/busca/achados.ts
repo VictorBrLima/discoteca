@@ -1,5 +1,5 @@
 // Um achado de qualquer tipo, para a lista misturada das sugestões e a página
-// de resultados (decisão 0102).
+// de resultados (decisão 0103).
 
 import type { Achado } from '../../dominio/relevancia'
 import { juntar } from '../metaDoArtista'

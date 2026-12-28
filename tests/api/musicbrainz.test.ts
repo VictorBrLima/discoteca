@@ -183,7 +183,7 @@ describe('busca no MusicBrainz (F1-5)', () => {
     expect(erro).toMatchObject({ fonte: 'MusicBrainz', tipo: 'fora' })
   })
 
-  it('a busca de um texto que já mudou sai da fila, e as de tipos diferentes convivem (0102)', async () => {
+  it('a busca de um texto que já mudou sai da fila, e as de tipos diferentes convivem (0103)', async () => {
     const mbComFila = criarMusicBrainz(
       criarCliente({
         cache,

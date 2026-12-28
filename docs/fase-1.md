@@ -61,7 +61,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 1. Como ouvinte, quero buscar artistas, álbuns e músicas num só campo, para chegar a qualquer coisa a partir da tela inicial.
 2. Como ouvinte, quero ver resultados desde a primeira letra digitada, sem aviso de mínimo de letras: os resultados locais aparecem em até 100 ms após cada tecla, para a busca parecer instantânea.
 3. Como ouvinte, quero que a busca tolere erros de digitação e acentos, para achar “Beyoncé” digitando “Beyonce” ou “Beyonse”. Nos resultados do MusicBrainz, vale a tolerância da busca dele.
-4. Como ouvinte, quero ver uma lista só, com artistas, discos, músicas, trilhas, jornadas, listas e pessoas, o mais importante para o que escrevi primeiro ([0102](decisoes/0102-busca-com-pagina-de-resultados.md)).
+4. Como ouvinte, quero ver uma lista só, com artistas, discos, músicas, trilhas, jornadas, listas e pessoas, o mais importante para o que escrevi primeiro ([0103](decisoes/0103-busca-com-pagina-de-resultados.md)).
 5. Como ouvinte, quero que os artistas, álbuns e músicas que já fazem parte da minha história (jornadas, escutas, ♥, buscas anteriores) apareçam primeiro, para reencontrá-los rápido.
 6. Como ouvinte, quero que os resultados do MusicBrainz entrem abaixo dos que já estão na tela, sem que os itens já mostrados pulem de lugar.
 7. Como ouvinte, quero que a busca continue funcionando com os resultados locais quando o MusicBrainz estiver ocupado ou fora.
@@ -72,7 +72,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 12. Como ouvinte, quero que versões ao vivo, remixes, demos e regravações de outros artistas fiquem escondidas nos resultados de músicas.
 13. Como ouvinte, quero que clicar numa música abra o álbum original com a faixa destacada e visível, pronta para o ♥.
 14. Como ouvinte, quero que clicar num álbum abra a página do álbum, com atalho para o artista, e que uma escuta registrada ali conte na minha jornada com esse artista, se eu tiver uma.
-15. Como ouvinte, quero que Enter abra uma página com tudo sobre o que escrevi, com um filtro para cada tipo ([0102](decisoes/0102-busca-com-pagina-de-resultados.md)).
+15. Como ouvinte, quero que Enter abra uma página com tudo sobre o que escrevi, com um filtro para cada tipo ([0103](decisoes/0103-busca-com-pagina-de-resultados.md)).
 
 ### Artista
 
@@ -388,15 +388,15 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
   - caso de aceite: “Beyonse” e “Beyonce” acham “Beyoncé”;
   - não usa biblioteca: 3000 itens cabem no limite de 100 ms.
 - **Camada MusicBrainz:**
-  - consultada depois de 0,2 s sem digitação, só para o texto mais recente e, nas sugestões, só se nada daqui responde pelo nome ([0102](decisoes/0102-busca-com-pagina-de-resultados.md));
+  - consultada depois de 0,2 s sem digitação, só para o texto mais recente e, nas sugestões, só se nada daqui responde pelo nome ([0103](decisoes/0103-busca-com-pagina-de-resultados.md));
   - as buscas antigas saem da fila;
   - na página de resultados, cada filtro consulta só o tipo dele;
   - traz até 25 resultados, com linhas de esqueleto enquanto chegam;
   - enquanto ela não responde, um aviso acima do esqueleto diz “Buscando…”; depois de 6 s, “Está demorando. Os resultados locais continuam aqui.” O leitor de tela anuncia os dois;
   - resultados com um MBID já mostrado são descartados;
   - artistas de propósito especial do MusicBrainz (`[unknown]`, `[no artist]`, Various Artists e outros, que catalogam discos sem artista definido) ficam fora dos resultados.
-- **Uma lista só, com o tipo em cada linha,** até oito; Enter abre a página de resultados ([0102](decisoes/0102-busca-com-pagina-de-resultados.md)).
-- **Ordem dentro de cada tipo** (entre eles, vale a da [0102](decisoes/0102-busca-com-pagina-de-resultados.md)):
+- **Uma lista só, com o tipo em cada linha,** até oito; Enter abre a página de resultados ([0103](decisoes/0103-busca-com-pagina-de-resultados.md)).
+- **Ordem dentro de cada tipo** (entre eles, vale a da [0103](decisoes/0103-busca-com-pagina-de-resultados.md)):
   1. itens do usuário;
   2. relevância: a nota `score` da busca do MusicBrainz e, para itens locais, a qualidade do casamento;
   3. popularidade: a posição no índice. Itens que só vieram do MusicBrainz não têm popularidade e mantêm a ordem dele.

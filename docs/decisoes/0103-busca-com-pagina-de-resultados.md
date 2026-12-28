@@ -1,4 +1,4 @@
-# 0102. A busca com sugestões de todos os tipos e uma página de resultados
+# 0103. A busca com sugestões de todos os tipos e uma página de resultados
 
 28 dez 2026 · aceita · muda a [0007](0007-busca-em-duas-camadas.md) e a [0098](0098-o-mesmo-app-em-toda-tela-e-busca-da-casa.md), e a história 15 da [fase-1](../fase-1.md)
 

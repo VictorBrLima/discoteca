@@ -1,4 +1,4 @@
-// Do campo à página de resultados e de volta (decisão 0102).
+// Do campo à página de resultados e de volta (decisão 0103).
 import { expect, test } from '@playwright/test'
 import { trocarRede } from './rede.ts'
 

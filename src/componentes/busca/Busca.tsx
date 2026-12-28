@@ -79,7 +79,7 @@ export function BuscaDaPagina({
 /**
  * A busca do topo (DESIGN.md, Navigation e "Linha de resultado de busca"):
  * um combobox com as sugestões embaixo, de todos os tipos, as que mais importam
- * primeiro (decisão 0102). Setas escolhem e Enter abre a escolhida; sem
+ * primeiro (decisão 0103). Setas escolhem e Enter abre a escolhida; sem
  * escolha, Enter abre a página de resultados. Esc fecha. No celular, ela mora
  * na página Buscar e, aberta, ocupa a tela (decisão 0093).
  */

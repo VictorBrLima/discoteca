@@ -66,7 +66,8 @@ let consultasAoMB: Array<{ caminho: string; query: string | null }>
 let pedidosDoIndice: number
 
 beforeEach(() => {
-  cache = new Cache('teste-busca')
+  // Um por teste: o índice que ainda baixava no anterior seria gravado neste.
+  cache = new Cache(`teste-busca-${crypto.randomUUID()}`)
   banco = new BancoDoUsuario(`teste-busca-usuario-${crypto.randomUUID()}`)
   consultasAoMB = []
   pedidosDoIndice = 0
@@ -173,7 +174,7 @@ function nomesNaLista(): string[] {
   return screen.getAllByRole('option').map((opcao) => opcao.dataset.nome ?? '')
 }
 
-/** A página de resultados, no filtro de um tipo (decisão 0102). */
+/** A página de resultados, no filtro de um tipo (decisão 0103). */
 function abrirFiltro(
   tipo: 'artistas' | 'discos' | 'musicas',
   texto: string,
@@ -289,7 +290,7 @@ describe('busca (F1-5)', () => {
     ).toBeInTheDocument()
   })
 
-  it('uma lista só, com o tipo em cada linha, e a página no fim (0102)', async () => {
+  it('uma lista só, com o tipo em cada linha, e a página no fim (0103)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
 
@@ -316,7 +317,7 @@ describe('busca (F1-5)', () => {
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   })
 
-  it('o que se chama assim vem antes, seja qual for o tipo (0102)', async () => {
+  it('o que se chama assim vem antes, seja qual for o tipo (0103)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'ok computer')
     await screen.findByRole('option', { name: /^OK Computer, Disco/ })
@@ -387,7 +388,7 @@ describe('busca (F1-5)', () => {
     expect(await achado(/^Radiohead/)).toBeVisible()
   })
 
-  it('nas sugestões, quem já é daqui dispensa a fonte de fora (0098, 0102)', async () => {
+  it('nas sugestões, quem já é daqui dispensa a fonte de fora (0098, 0103)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'radiohead')
     await screen.findByRole('option', { name: /^Radiohead,/ })
@@ -643,7 +644,7 @@ describe('busca (F1-5)', () => {
     await waitFor(() => expect(rotaAtual()).toBe(`/album/${DIVIDE}`))
   })
 
-  it('Enter abre a página de resultados, com o texto no campo e fora dela o campo vazio (0102)', async () => {
+  it('Enter abre a página de resultados, com o texto no campo e fora dela o campo vazio (0103)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'nirvana ')
     await screen.findByRole('option', { name: /^Nirvana,/ })
@@ -663,7 +664,7 @@ describe('busca (F1-5)', () => {
     await waitFor(() => expect(campo).toHaveValue(''))
   })
 
-  it('a última linha também abre a página, pelas setas (0102)', async () => {
+  it('a última linha também abre a página, pelas setas (0103)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'nirvana')
     await screen.findByRole('option', { name: /^Nirvana,/ })
@@ -1064,7 +1065,7 @@ describe('as músicas (F1-15)', () => {
   })
 })
 
-describe('a página de resultados (0102)', () => {
+describe('a página de resultados (0103)', () => {
   const QUANDO = '2026-12-17T15:00:00.000Z'
   const CAIO = { id: 'conta-caio', arroba: 'caio_som', nome: 'Caio' }
   const listaDoCaio: ListaPublica = {

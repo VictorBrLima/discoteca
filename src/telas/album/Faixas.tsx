@@ -1,6 +1,6 @@
 // As faixas da edição exibida, com o ♥ e o + das listas (histórias 33 e 38 a
 // 41): os dois são da gravação, então o dado numa edição aparece nas outras.
-// No celular, só o ♥ fica à vista (decisão 0097).
+// À vista fica só o ♥, e o resto, no "···" (decisões 0097 e 0102).
 
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -27,7 +27,6 @@ import {
   IconeNaLista,
 } from '../../componentes/icones'
 import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
-import { useCelular } from '../../componentes/useCelular'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
 import type {
   AnotacaoDaFaixa as Anotacao,
@@ -206,7 +205,6 @@ function ListaDeFaixas({
   grande: boolean
 }) {
   const alternar = useAlternarFavorita()
-  const celular = useCelular()
   const total = discos.reduce((n, d) => n + d.faixas.length, 0)
   const rola = !grande && total > FAIXAS_SEM_ROLAGEM
   const lista = useAlturaMinima(rola, edicaoId)
@@ -283,13 +281,11 @@ function ListaDeFaixas({
                       }
                       anotacao={grande ? undefined : daFaixa[0]?.texto}
                       marcas={
-                        celular && (
-                          <MarcasDaFaixa
-                            anotacao={daFaixa[0]}
-                            naLista={itens.length > 0}
-                            comLapis={grande}
-                          />
-                        )
+                        <MarcasDaFaixa
+                          anotacao={daFaixa[0]}
+                          naLista={itens.length > 0}
+                          comLapis={grande}
+                        />
                       }
                     >
                       <AcoesDaFaixa
@@ -367,20 +363,20 @@ function MarcasDaFaixa({
   return (
     <>
       {anotacao?.nota !== undefined && (
-        <span className="ml-2.5 inline-flex items-center gap-1 align-bottom font-semibold text-tinta">
+        <span className="inline-flex items-center gap-1 font-semibold text-tinta normal-nums">
           <IconeEstrela className="size-3.5" />
           <span className="sr-only">Sua nota: </span>
           {textoDaNota(anotacao.nota)}
         </span>
       )}
       {comLapis && anotacao?.texto && (
-        <span className="ml-2.5 inline-flex align-text-bottom text-destaque">
+        <span className="inline-flex text-destaque">
           <IconeEditar className="size-4" />
           <span className="sr-only">Com anotação</span>
         </span>
       )}
       {naLista && (
-        <span className="ml-2.5 inline-flex align-text-bottom text-destaque">
+        <span className="inline-flex text-destaque">
           <IconeNaLista className="size-4" />
           <span className="sr-only">Numa lista</span>
         </span>
@@ -408,9 +404,9 @@ function LinhaDaFaixa({
   aoAlternar: () => void
   /** No Álbum, o começo do texto aparece embaixo da linha. */
   anotacao: string | undefined
-  /** No celular, ao lado da duração: o que se guardou pelo menu. */
+  /** Ao lado da duração: o que se guardou pelo menu. */
   marcas: ReactNode
-  /** O lápis da anotação e o + das listas; no celular, o menu com os dois. */
+  /** O menu com a nota e anotação e as listas. */
   children: ReactNode
 }) {
   return (
@@ -429,8 +425,13 @@ function LinhaDaFaixa({
       >
         {faixa.titulo}
       </span>{' '}
-      <span className="text-sm text-tinta-suave tabular-nums max-[480px]:col-start-2 max-[480px]:row-start-2 max-[480px]:pb-2">
-        {faixa.duracao !== null && <Duracao ms={faixa.duracao} />}
+      {/* Ao lado do título, as marcas vêm antes, e as durações se alinham. */}
+      <span className="flex items-center gap-2.5 text-sm text-tinta-suave tabular-nums max-[480px]:col-start-2 max-[480px]:row-start-2 max-[480px]:pb-2 min-[481px]:flex-row-reverse">
+        {faixa.duracao !== null && (
+          <span>
+            <Duracao ms={faixa.duracao} />
+          </span>
+        )}
         {marcas}
       </span>
       <div className="flex max-[480px]:col-start-3 max-[480px]:row-span-2 max-[480px]:row-start-1">

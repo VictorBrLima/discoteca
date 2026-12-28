@@ -1,4 +1,4 @@
-// A ordem dos resultados de tipos diferentes numa lista só (decisão 0102): o
+// A ordem dos resultados de tipos diferentes numa lista só (decisão 0103): o
 // que mais combina com o texto vem primeiro. Regras puras; quem junta os
 // achados é src/componentes/busca/useMistura.ts.
 
