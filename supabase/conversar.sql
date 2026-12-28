@@ -480,7 +480,8 @@ begin
     raise exception 'sem sessão';
   end if;
   delete from public.correcoes
-  where quem = uid and estado <> 'aceita'
+  where quem = uid
+    and (estado <> 'aceita' or valor ->> 'origem' = 'propria')
     and (p_ambiente = 'prd' or ambiente = p_ambiente);
   update public.correcoes set quem = null, comentario = null
   where quem = uid and (p_ambiente = 'prd' or ambiente = p_ambiente);

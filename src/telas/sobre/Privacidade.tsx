@@ -14,7 +14,7 @@ export function Privacidade() {
             'Sem conta, o catálogo só é lido. O que você escolhe no aparelho, como o tema, fica no navegador.',
             'Com conta: o seu e-mail e, se você entra com o Google, o nome e a foto que ele informa.',
             'O que você registra: escutas, notas, resenhas, favoritas, listas e jornadas. Fica no navegador e numa cópia na conta, para abrir em outros aparelhos.',
-            'Na comunidade: o seu @, quem você segue, o que curtiu, o que comentou, quem bloqueou, as denúncias que fez e as correções que sugeriu, com o link e o comentário.',
+            'Na comunidade: o seu @, quem você segue, o que curtiu, o que comentou, quem bloqueou, as denúncias que fez e as correções que sugeriu, com o link e o comentário. Também o que enviou para completar um artista, como a foto, guardada sem o lugar e a data que a câmera anota.',
             'Com os avisos ligados, o endereço que o navegador cria para receber as notificações deste aparelho.',
             'Com o Spotify conectado, a permissão dele fica só no aparelho e não vai para o servidor da Discoteca.',
           ],
@@ -27,7 +27,7 @@ export function Privacidade() {
             'A comparação de gosto com outra pessoa usa só as notas que ela já deixou você ver.',
             'Ao publicar, comentar ou sugerir uma correção pela primeira vez, você escolhe um @. A partir daí, quem tem conta pode achar o seu @, o nome e a foto na busca de pessoas.',
             'Os cinco discos do seu perfil só aparecem para os outros se você escolher mostrar.',
-            'As suas sugestões de correção, com o link e o comentário, são lidas pelos adms de informações. As aceitas mostram o seu @ para quem tem conta.',
+            'As suas sugestões de correção, com o link e o comentário, são lidas pelos adms de informações. As aceitas mostram o seu @ para quem tem conta. Numa foto aceita, o nome de quem fotografou aparece para todos.',
             'Os discos em alta somam as escutas de todas as contas, até as que ninguém publicou, sem dizer de quem são.',
             'Quem é responsável pela Discoteca tem acesso ao banco de dados, para manter o serviço e cuidar das denúncias.',
           ],
@@ -51,7 +51,7 @@ export function Privacidade() {
               </Link>{' '}
               das Configurações.
             </>,
-            'Apagar a conta, na aba Conta das Configurações. Saem os seus registros, o que você publicou e comentou, as sugestões à espera e as recusadas. As correções aceitas ficam no disco, sem o seu nome.',
+            'Apagar a conta, na aba Conta das Configurações. Saem os seus registros, o que você publicou e comentou, as sugestões à espera e as recusadas. As correções aceitas ficam, sem o seu nome, menos as fotos que você tirou, que saem também.',
             'Corrigir ou apagar cada registro a qualquer momento.',
           ],
         },

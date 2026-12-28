@@ -7,9 +7,15 @@ import type { MotivoDaDenuncia, Perfil, Publicacao } from './comunidade'
 export type EstadoDaCorrecao = 'pendente' | 'aceita' | 'recusada' | 'desfeita'
 
 export type NovaCorrecao = Correcao & {
+  /** O disco ou, num campo `artista_*`, o artista. */
   albumId: string
+  /** De quem são as informações, ao completar um artista (decisão 0088). */
+  artistaId?: string
   retrato: { titulo: string; artista: string }
-  /** O link que mostra que está certo; na crítica, é o dela. */
+  /**
+   * O link que mostra que está certo; na crítica, é o dela. Vazio na foto de
+   * quem a tirou, que vale pela declaração.
+   */
   prova: string
   comentario?: string
 }
@@ -74,7 +80,10 @@ export interface ServicoDeCorrecoes {
   /** Todas as que valem agora; também sem conta. */
   aceitas(): Promise<CorrecaoAceita[]>
   eu(): Promise<EuNasCorrecoes>
-  sugerir(correcao: NovaCorrecao): Promise<void>
+  /** `foto`: o JPEG em base64, só em `artista_foto`. */
+  sugerir(correcao: NovaCorrecao, foto?: string): Promise<void>
+  /** O JPEG em base64; null se ela saiu ou não é para esta pessoa. */
+  foto(id: string): Promise<string | null>
   retirar(id: string): Promise<void>
   /** Da mais nova. */
   minhas(): Promise<MinhaCorrecao[]>
