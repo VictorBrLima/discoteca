@@ -6,7 +6,7 @@ import { useVisitante } from '../../conta/useVisitante'
 import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import type { AlbumDaBuscaMB } from '../../api/musicbrainz'
 import { useAvisar } from '../../componentes/avisos'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
@@ -40,12 +40,14 @@ import { contar } from '../../dominio/numeros'
 import { hojeLocal } from '../../dominio/registro'
 import { nomeDaDecada } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { useExplorarAcima } from '../acima'
 import {
   CarrosselDeAlbuns,
   EsqueletoDoCarrossel,
   type AlbumDaLista,
 } from '../CarrosselDeAlbuns'
 import { Recomendados } from '../Recomendados'
+import { TITULO_DO_EM_ALTA } from './emAlta'
 import {
   useEmAltaNaDiscoteca,
   useServicoDaComunidade,
@@ -89,7 +91,7 @@ export function Novidades() {
 
   return (
     <div>
-      <Voltar acima={{ para: '/explorar', nome: 'Explorar' }} />
+      <Voltar acima={useExplorarAcima()} />
       <h1
         id="novidades-titulo"
         tabIndex={-1}
@@ -148,7 +150,11 @@ function Secao({
   const id = idDoTitulo ?? gerado
   return (
     <section aria-labelledby={id} className="@container">
-      <h2 id={id} tabIndex={-1} className="tipo-headline outline-none">
+      <h2
+        id={id}
+        tabIndex={-1}
+        className="scroll-mt-[calc(var(--topo)+1.5rem)] tipo-headline outline-none"
+      >
         {titulo}
       </h2>
       <p className="mt-1 mb-5 max-w-[60ch] text-tinta-suave">{texto}</p>
@@ -286,6 +292,15 @@ const RECORTES_DO_EM_ALTA = [
 ] as const
 
 function EmAlta() {
+  const { hash } = useLocation()
+  // A porta Em alta do Buscar chega direto aqui (decisão 0093).
+  const direto = hash === `#${TITULO_DO_EM_ALTA}`
+  useEffect(() => {
+    if (!direto) return
+    const titulo = document.getElementById(TITULO_DO_EM_ALTA)
+    titulo?.scrollIntoView({ block: 'start' })
+    titulo?.focus({ preventScroll: true })
+  }, [direto])
   const { listenbrainz, indice } = useFontesDaBusca()
   const [recorte, setRecorte] = useState<string>('mundo')
   const mundo = useQuery({
@@ -357,7 +372,7 @@ function EmAlta() {
     )
   }
   return (
-    <Secao titulo="Em alta" texto={fonte}>
+    <Secao idDoTitulo={TITULO_DO_EM_ALTA} titulo="Em alta" texto={fonte}>
       <Recortes
         rotulo="Recorte do Em alta"
         opcoes={RECORTES_DO_EM_ALTA}

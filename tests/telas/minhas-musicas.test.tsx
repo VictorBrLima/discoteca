@@ -549,7 +549,8 @@ describe('a tela de uma lista (história 78)', () => {
 
   it('renomear começa pelo nome atual e tem Desfazer', async () => {
     const usuario = abrirApp(`/listas/${await comTres()}`)
-    const renomear = () => screen.findByRole('button', { name: 'Renomear' })
+    const renomear = () =>
+      screen.findByRole('button', { name: 'Renomear a lista' })
     await usuario.click(await renomear())
     const campo = screen.getByRole('textbox', { name: 'Nome da lista' })
     expect(campo).toHaveValue('Calmas')
@@ -593,6 +594,22 @@ describe('a tela de uma lista (história 78)', () => {
     )
   })
 
+  it('Ranking liga e desliga: a contagem diz, e a cópia leva os lugares', async () => {
+    const usuario = abrirApp(`/listas/${await comTres()}`)
+    const ranking = await screen.findByRole('button', { name: 'Ranking' })
+    expect(ranking).toHaveAttribute('aria-pressed', 'false')
+    await usuario.click(ranking)
+    expect(await screen.findByText('Ranking · 3 faixas')).toBeInTheDocument()
+    expect(ranking).toHaveAttribute('aria-pressed', 'true')
+    await usuario.click(screen.getByRole('button', { name: 'Copiar' }))
+    await screen.findByText('3 faixas copiadas.')
+    expect(await navigator.clipboard.readText()).toBe(
+      '1. Radiohead — Lucky\n2. Radiohead — Idioteque\n3. Björk — Hyperballad',
+    )
+    await usuario.click(ranking)
+    expect(await screen.findByText('3 faixas')).toBeInTheDocument()
+  })
+
   it('uma lista que não existe diz isso, com a volta para Listas', async () => {
     abrirApp('/listas/sumiu')
     expect(await titulo('Lista não encontrada')).toBeInTheDocument()
@@ -619,7 +636,9 @@ describe('a tela de uma lista (história 78)', () => {
     const a = await comTres()
     const { lista: b } = await registro.criarLista('Viagem')
     const usuario = abrirApp(`/listas/${a}`)
-    await usuario.click(await screen.findByRole('button', { name: 'Renomear' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Renomear a lista' }),
+    )
     irPara(`/listas/${b.id}`)
     expect(await titulo('Viagem')).toBeInTheDocument()
     expect(screen.queryByRole('textbox', { name: 'Nome da lista' })).toBeNull()

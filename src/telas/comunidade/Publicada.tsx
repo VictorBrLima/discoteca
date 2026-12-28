@@ -72,14 +72,25 @@ export function Publicada() {
       {data.tipo === 'lista' && data.discos && data.discos.length > 0 && (
         <ol aria-label="Discos da lista" className="mt-4 border-y border-linha">
           {data.discos.map((disco, i) => (
-            <LinhaDoDisco key={disco.albumId} disco={disco} lugar={i + 1} />
+            <LinhaDoDisco
+              key={disco.albumId}
+              disco={disco}
+              lugar={i + 1}
+              ranking={data.ranking}
+            />
           ))}
         </ol>
       )}
       {data.tipo === 'lista' && data.itens.length > 0 && (
         <ol aria-label="Faixas da lista" className="mt-4 border-y border-linha">
-          {data.itens.map((item) => (
-            <LinhaDaColecao key={item.gravacaoId} faixa={item} comArtista>
+          {data.itens.map((item, i) => (
+            <LinhaDaColecao
+              key={item.gravacaoId}
+              faixa={item}
+              comArtista
+              lugar={data.ranking && i + 1}
+              ranking={data.ranking}
+            >
               {null}
             </LinhaDaColecao>
           ))}

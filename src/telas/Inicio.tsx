@@ -1,13 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import {
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { Suspense, useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { BotaoRegistrarUmaEscuta } from '../componentes/RegistrarUmDisco'
 import { IconeCadeado } from '../componentes/icones'
 import { Sulcos } from '../componentes/Sulcos'
 import { useVisitante } from '../conta/useVisitante'
@@ -29,7 +23,6 @@ import { LembreteDeBackup } from './LembreteDeBackup'
 import { QueroOuvir } from './QueroOuvir'
 import { ColunaDoInicio } from './ColunaDoInicio'
 import { Recomendados } from './Recomendados'
-import { BotaoRegistrarUmaEscuta, RegistrarUmDisco } from './RegistrarUmDisco'
 import { LinkDasNovidades } from './novidades/LinkDasNovidades'
 import { TrilhasNoInicio } from './TrilhasNoInicio'
 import { UltimasResenhas } from './UltimasResenhas'
@@ -67,7 +60,6 @@ export function Inicio() {
   const visitante = useVisitante()
   const escutas = useLiveQuery(() => banco.escutas.toArray(), [banco])
   const focoNoProvisorio = useRef(false)
-  const [buscando, setBuscando] = useState(false)
   // Tudo junto: nada pode entrar depois e empurrar a tela.
   const lendo =
     jornadas === undefined ||
@@ -159,11 +151,9 @@ export function Inicio() {
           ) : (
             <SuaDiscoteca />
           )}
-          <div className="min-[1000px]:hidden">
-            <BotaoRegistrarUmaEscuta
-              aoTocar={() => setBuscando(true)}
-              primario={emAndamento.length === 0}
-            />
+          {/* No celular, o Registrar fica na barra (decisão 0093). */}
+          <div className="max-[760px]:hidden min-[1000px]:hidden">
+            <BotaoRegistrarUmaEscuta primario={emAndamento.length === 0} />
           </div>
           {fileiras('')}
           <UltimasResenhas escutas={escutas} />
@@ -176,15 +166,9 @@ export function Inicio() {
         <ColunaDoInicio
           escutas={escutas}
           jornadas={jornadas}
-          aoRegistrar={() => setBuscando(true)}
           registrarPrimario={emAndamento.length === 0}
         />
       </div>
-      <RegistrarUmDisco
-        escutas={escutas}
-        buscando={buscando}
-        aoFecharABusca={() => setBuscando(false)}
-      />
     </>
   )
 }

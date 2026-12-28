@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import type { FaixaParaGuardar } from '../../dados/registro'
+import { LugarNaLista } from './LugarNaLista'
 
 /** O álbum na edição em que a faixa foi guardada, com ela destacada. */
 function enderecoDaFaixa(faixa: FaixaParaGuardar): string {
@@ -17,6 +18,7 @@ export function LinhaDaColecao({
   faixa,
   comArtista = false,
   lugar,
+  ranking,
   children,
   ...resto
 }: {
@@ -25,6 +27,8 @@ export function LinhaDaColecao({
   comArtista?: boolean
   /** Numa lista, a posição, a partir de 1. */
   lugar?: number
+  /** A lista é um ranking (decisão 0092). */
+  ranking?: boolean
   /** Os botões da linha. */
   children: ReactNode
 } & ComponentProps<'li'>) {
@@ -38,14 +42,8 @@ export function LinhaDaColecao({
         to={enderecoDaFaixa(faixa)}
         className="group flex min-w-0 flex-1 items-center gap-3 rounded-sm py-2 no-underline -outline-offset-2"
       >
-        {/* O <ol> já diz o lugar ao leitor de tela. */}
         {lugar !== undefined && (
-          <span
-            aria-hidden="true"
-            className="w-7 flex-none max-[480px]:w-5 text-right font-cartaz text-xl font-extrabold text-tinta-suave tabular-nums"
-          >
-            {lugar}
-          </span>
+          <LugarNaLista lugar={lugar} ranking={ranking} />
         )}
         <Capa
           titulo={album.titulo}

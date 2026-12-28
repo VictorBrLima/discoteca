@@ -7,7 +7,6 @@ import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
 import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { IconeEditar, IconeVisto } from '../../componentes/icones'
-import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Voltar } from '../../componentes/Voltar'
 import type { DiscoDaJornadaPropria } from '../../dados/banco'
 import {
@@ -22,12 +21,12 @@ import {
   textoDaOrdem,
 } from '../../dominio/jornadasProprias'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { useJornadasAcima } from '../acima'
 import './caminho.css'
-import { JORNADA_NAO_ENCONTRADA } from './naoEncontrada'
+import { JornadaNaoEncontrada } from './JornadaNaoEncontrada'
 
 /** Some a jornada inteira, e a tela muda: o Desfazer fica mais tempo. */
 const DURACAO_AO_APAGAR = 10_000
-const EXPLORAR = { para: '/explorar', nome: 'Explorar' }
 
 export function JornadaPropria() {
   const { id = '' } = useParams()
@@ -44,7 +43,7 @@ function Tela({ id }: { id: string }) {
   if (sumiu)
     return (
       <div className="conteudo pt-12 max-[760px]:pt-8">
-        <NaoEncontrado {...JORNADA_NAO_ENCONTRADA} />
+        <JornadaNaoEncontrada />
       </div>
     )
   if (!lida) return <h1 className="sr-only">Jornada</h1>
@@ -61,6 +60,7 @@ function Conteudo({
   const registro = useRegistro()
   const avisar = useAvisar()
   const navegar = useNavigate()
+  const acima = useJornadasAcima()
   const [porData, setPorData] = useState(false)
   const propria = jornada.ordem === 'propria'
   const { proximo } = progresso
@@ -75,7 +75,7 @@ function Conteudo({
     try {
       const desfazer = await registro.apagarJornadaPropria(jornada.id)
       // Substitui o endereço: o Voltar não leva a uma jornada que não existe.
-      void navegar(EXPLORAR.para, { replace: true })
+      void navegar(acima.para, { replace: true })
       avisar({
         texto: `Jornada ${jornada.nome} apagada.`,
         desfazer,
@@ -92,7 +92,7 @@ function Conteudo({
     <>
       <section aria-labelledby="jornada-titulo" className="faixa">
         <div className="conteudo pt-4 pb-10 max-[760px]:pb-7">
-          <Voltar acima={EXPLORAR} />
+          <Voltar acima={acima} />
           <div className="mt-6 grid grid-cols-2 items-center gap-x-12 max-[1000px]:grid-cols-1">
             <div className="min-w-0">
               <div

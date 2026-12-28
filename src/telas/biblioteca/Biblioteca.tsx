@@ -35,8 +35,6 @@ import {
 
 export function Biblioteca() {
   useTituloDaPagina('Biblioteca')
-  const biblioteca = useBiblioteca()
-
   return (
     <section aria-labelledby="biblioteca-titulo">
       <h1
@@ -47,24 +45,30 @@ export function Biblioteca() {
         Biblioteca
       </h1>
       <div className="mt-6 max-[760px]:mt-4">
-        {biblioteca &&
-          (biblioteca.discos.length === 0 ? (
-            <Vazio
-              titulo="Nenhum disco ainda"
-              texto="Dê a um disco uma situação, uma nota ou o ♥, ou registre uma escuta, e ele aparece aqui."
-            >
-              <div className="flex flex-wrap gap-3">
-                <BuscarUmArtista />
-                <Link to="/importar" className={BOTAO_SECUNDARIO}>
-                  Trazer de outro site
-                </Link>
-              </div>
-            </Vazio>
-          ) : (
-            <Colecao {...biblioteca} />
-          ))}
+        <DiscosGuardados />
       </div>
     </section>
+  )
+}
+
+/** Os discos com registro; no celular, a aba Discos (decisão 0093). */
+export function DiscosGuardados() {
+  const biblioteca = useBiblioteca()
+  if (!biblioteca) return null
+  return biblioteca.discos.length === 0 ? (
+    <Vazio
+      titulo="Nenhum disco ainda"
+      texto="Dê a um disco uma situação, uma nota ou o ♥, ou registre uma escuta, e ele aparece aqui."
+    >
+      <div className="flex flex-wrap gap-3">
+        <BuscarUmArtista />
+        <Link to="/importar" className={BOTAO_SECUNDARIO}>
+          Trazer de outro site
+        </Link>
+      </div>
+    </Vazio>
+  ) : (
+    <Colecao {...biblioteca} />
   )
 }
 
@@ -106,7 +110,7 @@ function Colecao({ discos, visao }: BibliotecaDoUsuario) {
         ref={filtros}
         role="group"
         aria-label="Filtros"
-        className={`${LINHA_DE_CHIPS} items-center border-t border-linha pt-3.5 max-[760px]:pt-3.5`}
+        className={`${LINHA_DE_CHIPS} items-center border-linha min-[760px]:border-t min-[760px]:pt-3.5`}
       >
         <div role="group" aria-label="Situação" className="contents">
           <Chip

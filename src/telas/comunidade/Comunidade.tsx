@@ -12,6 +12,7 @@ import { BOTAO_SECUNDARIO, CAMPO } from '../../componentes/estilos'
 import { Vazio } from '../../componentes/Vazio'
 import { Voltar } from '../../componentes/Voltar'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { useExplorarAcima } from '../acima'
 import { Avatar } from './Avatar'
 import { Avisos } from './Avisos'
 import { CartaoDaPublicacao } from './CartaoDaPublicacao'
@@ -39,7 +40,7 @@ export function Comunidade() {
 
   return (
     <section aria-labelledby="comunidade-titulo">
-      <Voltar acima={{ para: '/explorar', nome: 'Explorar' }} />
+      <Voltar acima={useExplorarAcima()} />
       <h1
         id="comunidade-titulo"
         tabIndex={-1}

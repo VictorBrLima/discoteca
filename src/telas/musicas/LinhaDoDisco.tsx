@@ -2,17 +2,21 @@ import type { ComponentProps, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import type { RetratoDeAlbum } from '../../dados/banco'
+import { LugarNaLista } from './LugarNaLista'
 
 /** Um disco de uma lista (decisão 0065): o lugar, a capa e o nome num link. */
 export function LinhaDoDisco({
   disco,
   lugar,
+  ranking,
   children,
   ...resto
 }: {
   disco: RetratoDeAlbum
   /** A partir de 1. */
   lugar: number
+  /** A lista é um ranking (decisão 0092). */
+  ranking?: boolean
   /** Os botões da linha. */
   children?: ReactNode
 } & ComponentProps<'li'>) {
@@ -25,13 +29,7 @@ export function LinhaDoDisco({
         to={`/album/${disco.albumId}`}
         className="group flex min-w-0 flex-1 items-center gap-3 rounded-sm py-2 no-underline -outline-offset-2"
       >
-        {/* O <ol> já diz o lugar ao leitor de tela. */}
-        <span
-          aria-hidden="true"
-          className="w-8 flex-none max-[480px]:w-5 text-right font-cartaz text-xl font-extrabold text-tinta-suave tabular-nums"
-        >
-          {lugar}
-        </span>
+        <LugarNaLista lugar={lugar} ranking={ranking} />
         <Capa
           titulo={disco.titulo}
           releaseGroup={disco.albumId}
