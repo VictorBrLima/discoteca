@@ -45,3 +45,11 @@ public/dados/
 
 # Chaves do push (nunca no repositório)
 chaves-do-push.txt
+
+# O .apk (android/): a chave nunca entra; o que a build gera, também não
+*.jks
+*.keystore
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

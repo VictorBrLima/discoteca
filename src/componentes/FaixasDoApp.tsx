@@ -13,11 +13,11 @@ export function FaixasDoApp() {
     <>
       <div aria-live="polite">
         {!conectado && (
-          <div className="border-b border-linha bg-superficie">
-            <p className="conteudo flex items-center gap-3 py-2.5 tipo-pequeno">
+          // Cinza e numa linha só, até em 320px (decisão 0100).
+          <div className="border-b border-linha bg-superficie-elevada">
+            <p className="conteudo flex items-center gap-2 py-2 tipo-pequeno whitespace-nowrap max-[360px]:text-[13px]">
               <IconeSemRede className="size-5 text-tinta-suave" />
-              Sem internet. O que você já abriu continua aqui; o resto volta com
-              a conexão.
+              Sem internet: conecte-se para usar tudo
             </p>
           </div>
         )}
