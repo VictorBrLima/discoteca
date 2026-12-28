@@ -112,7 +112,11 @@ describe('Configurações (F1-7, história 84)', () => {
   it('o topo leva às Configurações', async () => {
     const usuario = abrirApp('/')
 
-    await usuario.click(screen.getByRole('link', { name: 'Configurações' }))
+    await usuario.click(
+      screen.getByRole('button', { name: 'Perfil e configurações' }),
+    )
+    await usuario.click(screen.getByRole('menuitem', { name: 'Configurações' }))
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Configurações' }),
@@ -200,7 +204,7 @@ describe('Configurações (F1-7, história 84)', () => {
 
     cleanup()
     abrirApp('/')
-    await screen.findByRole('link', { name: 'Configurações' })
+    await screen.findByRole('button', { name: 'Perfil e configurações' })
     await new Promise((r) => setTimeout(r, 50))
     expect(
       screen.queryByText(/pode apagar seus registros/),

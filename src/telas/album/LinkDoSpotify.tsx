@@ -7,9 +7,11 @@ import { useAvisar } from '../../componentes/avisos'
 import { ACAO_NA_FAIXA } from '../../componentes/estilos'
 import { IconeAlerta } from '../../componentes/icones'
 import { useRegistro } from '../../dados/contextoBanco'
-import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
 import { textoDaFalha, type EdicaoDoLink } from '../../dados/registro'
+
+/** O botão que abre o campo, para o foco voltar a ele. */
+export const ID_DO_BOTAO_DO_LINK = 'album-link-botao'
 
 const BOTAO =
   'inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold transition-colors'
@@ -19,6 +21,9 @@ export function LinkDoSpotify({
   edicao,
   temLink,
   colado,
+  aberto,
+  aoMudar,
+  aoTirar,
 }: {
   titulo: string
   edicao: EdicaoDoLink
@@ -26,31 +31,29 @@ export function LinkDoSpotify({
   temLink: boolean
   /** O link em uso foi colado pelo usuário. */
   colado: boolean
+  /** O campo está à vista. O cabeçalho o guarda: o menu dele também o abre. */
+  aberto: boolean
+  aoMudar: (aberto: boolean) => void
+  /** O link colado saiu, e no computador este bloco pode sair com ele. */
+  aoTirar: () => void
 }) {
   const registro = useRegistro()
   const avisar = useAvisar()
   const exigirConta = useExigirConta()
   const id = useId()
-  const [aberto, setAberto] = useState(false)
-  useAoEntrar('link', () => setAberto(true))
   const [texto, setTexto] = useState('')
   const [erro, setErro] = useState<string>()
   const campo = useRef<HTMLInputElement>(null)
-  const botao = useRef<HTMLButtonElement>(null)
-  const jaAbriu = useRef(false)
 
-  // Ao abrir, o foco vai ao campo; ao fechar, volta ao botão que o abriu.
+  // Ao abrir, o foco vai ao campo; ao fechar, o cabeçalho o devolve.
   useEffect(() => {
-    if (aberto) {
-      jaAbriu.current = true
-      campo.current?.focus()
-    } else if (jaAbriu.current) botao.current?.focus()
+    if (aberto) campo.current?.focus()
   }, [aberto])
 
   const muda = [`link:${edicao.albumId}`]
 
   function fechar() {
-    setAberto(false)
+    aoMudar(false)
     setTexto('')
     setErro(undefined)
   }
@@ -72,7 +75,7 @@ export function LinkDoSpotify({
   async function tirar() {
     try {
       const desfazer = await registro.tirarLink(edicao)
-      botao.current?.focus()
+      aoTirar()
       avisar({ texto: `Link de ${titulo} tirado.`, desfazer, muda })
     } catch {
       avisar({ texto: 'Não deu para tirar o link. Tente de novo.' })
@@ -84,12 +87,11 @@ export function LinkDoSpotify({
       <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-tinta-suave">
         {colado && <span>Link do Spotify colado por você.</span>}
         <button
-          ref={botao}
+          id={ID_DO_BOTAO_DO_LINK}
           type="button"
           aria-label={colado ? 'Trocar o link colado' : undefined}
           onClick={() => {
-            if (!exigirConta('guardar o link', { tipo: 'link' }))
-              setAberto(true)
+            if (!exigirConta('guardar o link', { tipo: 'link' })) aoMudar(true)
           }}
           className={ACAO_NA_FAIXA}
         >

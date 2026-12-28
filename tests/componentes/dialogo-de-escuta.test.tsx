@@ -50,7 +50,7 @@ describe('DialogoDeEscuta, registrar', () => {
 
     expect(dialogo()).toHaveAccessibleName('Registrar escuta')
     expect(dialogo()).toHaveAccessibleDescription(
-      'OK Computer · Radiohead, 1997',
+      'OK Computer Radiohead · 1997',
     )
     expect(screen.getByText('Hoje')).toBeInTheDocument()
     expect(estrelas()).toHaveAttribute('aria-valuetext', 'Sem nota')
@@ -172,10 +172,10 @@ describe('DialogoDeEscuta, registrar', () => {
     )
   })
 
-  it('Cancelar fecha sem salvar', async () => {
+  it('o X fecha sem salvar', async () => {
     const { usuario, aoSalvar, aoFechar } = abrir()
 
-    await usuario.click(botao('Cancelar'))
+    await usuario.click(botao('Fechar'))
 
     expect(aoSalvar).not.toHaveBeenCalled()
     expect(aoFechar).toHaveBeenCalledTimes(1)

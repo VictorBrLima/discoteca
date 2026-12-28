@@ -5,6 +5,8 @@ interface Props {
   /** Nome acessível; sem ele, a imagem é decorativa (o nome já está ao lado). */
   rotulo?: string
   redondo: boolean
+  /** Só a primeira letra, no meio: a foto de uma pessoa. */
+  umaLetra?: boolean
   /** Tamanho e posição; as iniciais crescem com a largura (34% dela). */
   className?: string
 }
@@ -14,7 +16,13 @@ interface Props {
  * cuja cor sai do texto, escuro o bastante para o papel ter 4,5:1 em qualquer
  * matiz. Serve à capa de disco e à foto de artista que faltam.
  */
-export function Iniciais({ texto, rotulo, redondo, className = '' }: Props) {
+export function Iniciais({
+  texto,
+  rotulo,
+  redondo,
+  umaLetra = false,
+  className = '',
+}: Props) {
   const h = matiz(texto)
   return (
     <span
@@ -30,11 +38,13 @@ export function Iniciais({ texto, rotulo, redondo, className = '' }: Props) {
       } ${className}`}
     >
       <span
-        className={`flex size-full p-[9%] font-cartaz leading-none font-extrabold [font-size:34cqi] ${
-          redondo ? 'items-end justify-center pb-[27%]' : 'items-end'
+        className={`flex size-full font-cartaz leading-none font-extrabold ${
+          umaLetra
+            ? 'items-center justify-center [font-size:58cqi]'
+            : `p-[9%] [font-size:34cqi] ${redondo ? 'items-end justify-center pb-[27%]' : 'items-end'}`
         }`}
       >
-        {iniciais(texto)}
+        {umaLetra ? [...iniciais(texto)][0] : iniciais(texto)}
       </span>
     </span>
   )
