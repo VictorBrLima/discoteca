@@ -116,6 +116,8 @@ Feito uma vez, depois dos passos da Fase 9 ([correcoes.md](correcoes.md), [0063]
 select privado.definir_dono('o_seu_arroba');
 ```
 
+Rodou `correcoes.sql` antes de 28/12/2026? Rode-o de novo, inteiro, para completar os artistas ([0088](decisoes/0088-completar-o-artista.md)); o que já foi sugerido continua lá.
+
 Rodou `esquema.sql` ou `comunidade.sql` de novo? Rode `correcoes.sql`, `perfil-e-listas.sql` e `conversar.sql` depois, nesta ordem. Para devolver uma publicação tirada do ar, apague a linha dela em `publicacoes_retiradas`, no Table Editor.
 
 ## Quem vê cada publicação e os cinco discos

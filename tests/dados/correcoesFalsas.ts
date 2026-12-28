@@ -22,8 +22,13 @@ export class CorrecoesFalsas implements ServicoDeCorrecoes {
   gente: PessoaDasCorrecoes[] = []
   denunciadas: PublicacaoDenunciada[] = []
   respostas: { publicacaoId: string; motivo?: string }[] = []
+  fotos = new Map<string, string>()
   /** Faz a próxima ação falhar. */
   falhar?: MotivoDoErroNaCorrecao
+  /** Quantas sugestões cabem; a seguinte passa do limite. */
+  cabem = Infinity
+  /** A leitura das aceitas falha. */
+  foraDoAr = false
 
   private conferir() {
     const motivo = this.falhar
@@ -38,6 +43,7 @@ export class CorrecoesFalsas implements ServicoDeCorrecoes {
   }
 
   async aceitas(): Promise<CorrecaoAceita[]> {
+    if (this.foraDoAr) throw new ErroDaCorrecao('outro')
     return this.todas.filter((c) => c.estado === 'aceita')
   }
 
@@ -59,16 +65,23 @@ export class CorrecoesFalsas implements ServicoDeCorrecoes {
     }
   }
 
-  async sugerir(nova: NovaCorrecao) {
+  async sugerir(nova: NovaCorrecao, foto?: string) {
     this.conferir()
+    if (this.todas.length >= this.cabem) throw new ErroDaCorrecao('limite')
+    const id = crypto.randomUUID()
+    if (foto) this.fotos.set(id, foto)
     this.todas.push({
       ...nova,
-      id: crypto.randomUUID(),
+      id,
       estado: 'pendente',
       criadaEm: '2026-12-25T12:00:00.000Z',
       minha: true,
       arroba: 'ana',
     })
+  }
+
+  async foto(id: string) {
+    return this.fotos.get(id) ?? null
   }
 
   async retirar(id: string) {

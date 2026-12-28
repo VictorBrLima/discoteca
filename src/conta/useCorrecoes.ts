@@ -3,7 +3,7 @@
 // nenhum disco espera por elas. Sem servidor, ou se ele falhar, a Discoteca
 // mostra só o que veio das fontes.
 
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useMemo } from 'react'
 import { useBanco } from '../dados/contextoBanco'
@@ -15,6 +15,11 @@ import {
   type CorrecaoAceita,
   type CorrecoesDoDisco,
 } from '../dominio/correcoes'
+import {
+  dadosDoArtista,
+  NADA_DA_COMUNIDADE,
+  type DadosDaComunidade,
+} from '../dominio/completarArtista'
 import type { Trilha } from '../dominio/trilhas'
 import type { ServicoDeCorrecoes } from './correcoes'
 import { useConta } from './useConta'
@@ -33,6 +38,8 @@ interface MapaDeCorrecoes {
   /** O servidor respondeu: dá para sugerir. */
   ligado: boolean
   doDisco(albumId: string): CorrecoesDoDisco
+  /** O que a comunidade completou de um artista (decisão 0088). */
+  doArtista(mbid: string): DadosDaComunidade
   fora: ReadonlyMap<string, ReadonlySet<string>>
 }
 
@@ -46,8 +53,14 @@ function mapaDe(aceitas: readonly CorrecaoAceita[]): MapaDeCorrecoes {
   const prontas = new Map(
     [...porDisco].map(([id, lista]) => [id, correcoesDoDisco(lista)]),
   )
+  const artistas = new Map(
+    [...porDisco]
+      .filter(([, lista]) => lista[0].campo.startsWith('artista_'))
+      .map(([id, lista]) => [id, dadosDoArtista(lista)]),
+  )
   return {
     ligado: true,
+    doArtista: (id) => artistas.get(id) ?? NADA_DA_COMUNIDADE,
     doDisco: (id) => prontas.get(id) ?? SEM_CORRECOES,
     fora: foraDasTrilhas(aceitas),
   }
@@ -55,22 +68,61 @@ function mapaDe(aceitas: readonly CorrecaoAceita[]): MapaDeCorrecoes {
 
 const VAZIO: MapaDeCorrecoes = { ...mapaDe([]), ligado: false }
 
-export function useMapaDeCorrecoes(): MapaDeCorrecoes {
+/** A leitura das aceitas, para a tela que não anda sem elas. */
+export function useCorrecoesAceitas() {
   const servico = useServicoDeCorrecoes()
   // O @ de quem sugeriu só vem com a conta: entrar busca de novo.
   const usuario = useConta()?.usuario.id ?? null
-  const { data } = useQuery({
+  return useQuery({
     queryKey: [RAIZ, 'aceitas', usuario],
     queryFn: () => servico!.aceitas(),
     select: mapaDe,
     enabled: servico !== null,
     staleTime: 5 * 60_000,
   })
-  return data ?? VAZIO
 }
+
+export const useMapaDeCorrecoes = (): MapaDeCorrecoes =>
+  useCorrecoesAceitas().data ?? VAZIO
 
 export const useCorrecoesDoDisco = (albumId: string): CorrecoesDoDisco =>
   useMapaDeCorrecoes().doDisco(albumId)
+
+const consultaDaFoto = (servico: ServicoDeCorrecoes | null, id: string) => ({
+  queryKey: ['foto-da-correcao', id],
+  queryFn: async () => {
+    const jpeg = await servico!.foto(id)
+    return jpeg && `data:image/jpeg;base64,${jpeg}`
+  },
+  enabled: servico !== null && id !== '',
+  staleTime: Infinity,
+  retry: false,
+})
+
+/** A foto de uma sugestão, para quem a enviou e para os adms. */
+export const useFotoDaCorrecao = (id: string) =>
+  useQuery(consultaDaFoto(useServicoDeCorrecoes(), id))
+
+/** As fotos que a comunidade enviou, das que já chegaram, por artista. */
+export function useFotosDaComunidade(
+  ids: readonly string[],
+): ReadonlyMap<string, string> {
+  const servico = useServicoDeCorrecoes()
+  const { doArtista } = useMapaDeCorrecoes()
+  const comFoto = ids.flatMap((id) => {
+    const foto = doArtista(id).foto
+    return foto ? [{ artista: id, foto: foto.id }] : []
+  })
+  const lidas = useQueries({
+    queries: comFoto.map((c) => consultaDaFoto(servico, c.foto)),
+  })
+  return new Map(
+    comFoto.flatMap(({ artista }, i) => {
+      const foto = lidas[i].data
+      return foto ? [[artista, foto] as const] : []
+    }),
+  )
+}
 
 /** Sem os discos tirados; a mesma trilha (ou lista) se nada mudou. */
 export function useTrilhasCorrigidas<T extends Trilha | readonly Trilha[]>(

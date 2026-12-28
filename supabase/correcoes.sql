@@ -27,14 +27,13 @@ create table if not exists public.correcoes (
   ambiente text not null check (ambiente in ('dev', 'qa', 'prd')),
   -- Quem apagou a conta deixa as correções aceitas, sem o nome.
   quem uuid references auth.users (id) on delete set null,
+  -- O que se corrige: o disco ou, num campo artista_*, o artista.
   album_id text not null check (
     album_id ~ '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$'
   ),
   -- O título e o artista, para a fila não consultar o MusicBrainz.
   retrato jsonb not null,
-  campo text not null check (
-    campo in ('genero', 'tags', 'spotify', 'edicao', 'critica', 'trilha')
-  ),
+  campo text not null,
   -- O que o campo tem mais de um: a edição do link, a página da crítica, a
   -- trilha. Vale a última aceita de cada disco, campo e chave.
   chave text not null default '',
@@ -49,6 +48,26 @@ create table if not exists public.correcoes (
   decidida_por uuid references auth.users (id) on delete set null,
   decidida_em timestamptz
 );
+-- Completar o artista (decisão 0088). À parte, para quem já tinha a tabela.
+alter table public.correcoes
+  -- De quem são as informações, para a fila as juntar.
+  add column if not exists artista_id text check (
+    artista_id ~ '^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$'
+  ),
+  drop constraint if exists correcoes_campo_check,
+  add constraint correcoes_campo_check check (campo in (
+    'genero', 'tags', 'spotify', 'edicao', 'critica', 'trilha', 'disco_data',
+    'artista_foto', 'artista_bio', 'artista_inicio', 'artista_origem',
+    'artista_genero'
+  ));
+-- A foto fica fora da lista das aceitas, que vem inteira a cada visita. Ela
+-- some com a sugestão, e também quando a sugestão é recusada ou desfeita.
+create table if not exists public.fotos_de_artistas (
+  correcao_id uuid primary key
+    references public.correcoes (id) on delete cascade,
+  jpeg bytea not null check (octet_length(jpeg) <= 500000)
+);
+
 create index if not exists correcoes_por_estado
   on public.correcoes (ambiente, estado, criada_em);
 create index if not exists correcoes_por_pessoa
@@ -125,10 +144,12 @@ create table if not exists public.publicacoes_retiradas (
 
 alter table public.papeis enable row level security;
 alter table public.correcoes enable row level security;
+alter table public.fotos_de_artistas enable row level security;
 alter table public.pedidos_de_adm enable row level security;
 alter table public.publicacoes_retiradas enable row level security;
 revoke all on public.papeis, public.correcoes, public.pedidos_de_adm,
-  public.publicacoes_retiradas from anon, authenticated;
+  public.publicacoes_retiradas, public.fotos_de_artistas
+  from anon, authenticated;
 
 -- As publicações no ar com denúncia sem resposta, com o conteúdo atual.
 create or replace function privado.denunciadas(p_ambiente text)
@@ -231,13 +252,57 @@ begin
 end;
 $$;
 
+-- "1997", "1997-06" ou "1997-06-16", de verdade e que já passou.
+create or replace function privado.data_parcial(p_texto text)
+returns text
+language plpgsql
+stable
+set search_path = ''
+as $$
+begin
+  if coalesce(p_texto, '') !~ '^[1-2][0-9]{3}(-[0-9]{2}(-[0-9]{2})?)?$'
+    -- Um dia a mais: o servidor pode estar atrás do fuso de quem envia.
+    or (p_texto || substr('-01-01', char_length(p_texto) - 3))::date
+      > current_date + 1
+  then
+    raise exception 'invalida';
+  end if;
+  return p_texto;
+exception
+  when datetime_field_overflow or invalid_datetime_format then
+    raise exception 'invalida';
+end;
+$$;
+
+-- O texto da biografia, com os parágrafos.
+create or replace function privado.paragrafos(
+  p_texto text, p_minimo int, p_maximo int
+)
+returns text
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  limpo text := btrim(regexp_replace(regexp_replace(
+    coalesce(p_texto, ''), '[^\S\n]+', ' ', 'g'),
+    ' ?\n\s*', E'\n\n', 'g'), E' \n');
+begin
+  -- A linha em branco é daqui: conta como a quebra que a pessoa escreveu.
+  if char_length(replace(limpo, E'\n\n', E'\n')) not between p_minimo and p_maximo then
+    raise exception 'invalida';
+  end if;
+  return limpo;
+end;
+$$;
+
 -- O valor de cada campo, só com o que se espera: ele vai para a tela de todos.
 create or replace function privado.valor_da_correcao(
   p_campo text, p_valor jsonb
 )
 returns jsonb
 language plpgsql
-immutable
+stable
 set search_path = ''
 as $$
 declare
@@ -296,6 +361,26 @@ begin
     end if;
     return jsonb_build_object('trilhaId', p_valor ->> 'trilhaId',
       'trilha', privado.texto_entre(p_valor ->> 'trilha', 1, 60));
+  when 'disco_data', 'artista_inicio' then
+    return jsonb_build_object(
+      'data', privado.data_parcial(p_valor ->> 'data'));
+  when 'artista_origem', 'artista_genero' then
+    return jsonb_build_object(
+      'nome', privado.texto_entre(p_valor ->> 'nome', 2, 60));
+  when 'artista_bio' then
+    return jsonb_build_object(
+      'texto', privado.paragrafos(p_valor ->> 'texto', 80, 1500));
+  when 'artista_foto' then
+    -- De quem a tirou, que deixa usar, ou com licença livre, com a página que
+    -- a diz.
+    if coalesce(p_valor ->> 'origem', '') not in ('propria', 'livre') then
+      raise exception 'invalida';
+    end if;
+    return jsonb_strip_nulls(jsonb_build_object(
+      'origem', p_valor ->> 'origem',
+      'credito', privado.texto_entre(p_valor ->> 'credito', 2, 80),
+      'url', case when p_valor ->> 'origem' = 'livre'
+        then privado.endereco_https(p_valor ->> 'url') end));
   else
     raise exception 'invalida';
   end case;
@@ -303,13 +388,19 @@ end;
 $$;
 
 revoke all on function privado.texto_entre(text, int, int),
-  privado.endereco_https(text), privado.valor_da_correcao(text, jsonb)
+  privado.endereco_https(text), privado.data_parcial(text),
+  privado.paragrafos(text, int, int), privado.valor_da_correcao(text, jsonb)
   from public, anon, authenticated;
 
--- Sugerir. A crítica é a própria prova; nos outros campos, o link vem à parte.
+-- Sugerir. A crítica e a foto com licença livre são a própria prova; a foto de
+-- quem a tirou não tem uma, e vale a declaração; nos outros, o link vem à
+-- parte. A foto chega em base64, já diminuída pelo app.
+drop function if exists
+  public.sugerir_correcao(text, text, jsonb, text, jsonb, text, text);
 create or replace function public.sugerir_correcao(
   p_ambiente text, p_album_id text, p_retrato jsonb, p_campo text,
-  p_valor jsonb, p_prova text, p_comentario text default null
+  p_valor jsonb, p_prova text, p_comentario text default null,
+  p_artista_id text default null, p_foto text default null
 )
 returns uuid
 language plpgsql
@@ -320,6 +411,7 @@ declare
   uid uuid := auth.uid();
   limpo jsonb;
   nova uuid;
+  jpeg bytea;
 begin
   if uid is null then
     raise exception 'sem_sessao';
@@ -330,15 +422,35 @@ begin
   -- Uma por vez por pessoa: dois pedidos juntos não furam o limite.
   perform pg_advisory_xact_lock(hashtextextended('correcoes' || uid, 0));
   if (select count(*) from public.correcoes
-    where quem = uid and ambiente = p_ambiente and estado = 'pendente') >= 20
+    where quem = uid and ambiente = p_ambiente and estado = 'pendente') >= 50
   then
     raise exception 'limite';
   end if;
   limpo := privado.valor_da_correcao(p_campo, p_valor);
+  -- O artista vem com o que é dele, e só com isso. A data só se diz aqui num
+  -- disco da loja (decisão 0080): as outras se corrigem na fonte.
+  if (p_campo like 'artista\_%' and p_artista_id is distinct from p_album_id)
+    or (p_campo = 'disco_data' and (p_artista_id is null
+      or p_album_id !~ '^a991e000-0001-'))
+    or (p_campo !~ '^(artista_|disco_data$)' and p_artista_id is not null)
+    or (p_campo = 'artista_foto') <> (p_foto is not null)
+  then
+    raise exception 'invalida';
+  end if;
+  if p_foto is not null then
+    if char_length(p_foto) > 700000 then
+      raise exception 'invalida';
+    end if;
+    jpeg := decode(p_foto, 'base64');
+    if substr(jpeg, 1, 3) <> '\xffd8ff'::bytea then
+      raise exception 'invalida';
+    end if;
+  end if;
   insert into public.correcoes
-    (ambiente, quem, album_id, retrato, campo, chave, valor, prova, comentario)
+    (ambiente, quem, album_id, artista_id, retrato, campo, chave, valor, prova,
+      comentario)
   values (
-    p_ambiente, uid, p_album_id,
+    p_ambiente, uid, p_album_id, p_artista_id,
     jsonb_build_object(
       'titulo', privado.texto_entre(p_retrato ->> 'titulo', 1, 300),
       'artista', privado.texto_entre(p_retrato ->> 'artista', 1, 300)),
@@ -350,16 +462,20 @@ begin
       else ''
     end,
     limpo,
-    case p_campo when 'critica' then limpo ->> 'url'
+    case when p_campo in ('critica', 'artista_foto')
+      then coalesce(limpo ->> 'url', '')
       else privado.endereco_https(p_prova) end,
     nullif(trim(p_comentario), '')
   )
   returning id into nova;
+  if jpeg is not null then
+    insert into public.fotos_de_artistas values (nova, jpeg);
+  end if;
   return nova;
 exception
   when unique_violation then
     raise exception 'repetida';
-  when check_violation or not_null_violation then
+  when check_violation or not_null_violation or invalid_parameter_value then
     raise exception 'invalida';
 end;
 $$;
@@ -411,6 +527,9 @@ begin
     decidida_por = uid,
     decidida_em = clock_timestamp()
   where id = p_id;
+  if not p_aceitar then
+    delete from public.fotos_de_artistas where correcao_id = p_id;
+  end if;
 end;
 $$;
 
@@ -439,8 +558,29 @@ begin
   set estado = 'desfeita', motivo = trim(p_motivo), decidida_por = uid,
     decidida_em = clock_timestamp()
   where id = p_id;
+  delete from public.fotos_de_artistas where correcao_id = p_id;
 end;
 $$;
+
+-- A foto em base64: a aceita, para todos; as outras, para quem a enviou e para
+-- os adms.
+create or replace function public.foto_da_correcao(p_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select translate(encode(f.jpeg, 'base64'), E'\n', '')
+  from public.fotos_de_artistas f
+  join public.correcoes c on c.id = f.correcao_id
+  where f.correcao_id = p_id and (
+    c.estado = 'aceita' or c.quem = auth.uid()
+    or privado.papel_de(auth.uid(), c.ambiente) is not null
+  );
+$$;
+revoke all on function public.foto_da_correcao(uuid) from public;
+grant execute on function public.foto_da_correcao(uuid) to anon, authenticated;
 
 -- O que vale agora, para todos, até sem conta. O @ de quem sugeriu só aparece
 -- para quem entrou, como o resto da comunidade.
@@ -461,7 +601,8 @@ order by c.ambiente, c.album_id, c.campo, c.chave, c.decidida_em desc, c.id;
 
 drop view if exists public.minhas_correcoes;
 create view public.minhas_correcoes as
-select c.id, c.ambiente, c.album_id, c.retrato, c.campo, c.valor, c.prova,
+select c.id, c.ambiente, c.album_id, c.artista_id, c.retrato, c.campo,
+  c.valor, c.prova,
   c.comentario, c.estado, c.motivo, c.criada_em, c.decidida_em
 from public.correcoes c
 where c.quem = auth.uid();
@@ -469,7 +610,8 @@ where c.quem = auth.uid();
 -- A fila e as já decididas, só para quem é adm naquele ambiente.
 drop view if exists public.fila_de_correcoes;
 create view public.fila_de_correcoes as
-select c.id, c.ambiente, c.album_id, c.retrato, c.campo, c.valor, c.prova,
+select c.id, c.ambiente, c.album_id, c.artista_id, c.retrato, c.campo,
+  c.valor, c.prova,
   c.comentario, c.estado, c.motivo, c.criada_em, c.decidida_em,
   c.quem is not distinct from auth.uid() as minha,
   p.arroba,
@@ -724,7 +866,8 @@ create policy "dono lê" on public.publicacoes_retiradas
 grant select on public.publicacoes_retiradas to authenticated;
 
 revoke execute on function
-  public.sugerir_correcao(text, text, jsonb, text, jsonb, text, text),
+  public.sugerir_correcao(
+    text, text, jsonb, text, jsonb, text, text, text, text),
   public.retirar_correcao(uuid),
   public.decidir_correcao(uuid, boolean, text),
   public.desfazer_correcao(uuid, text),
@@ -739,7 +882,8 @@ revoke execute on function
   public.ao_denunciar()
   from public, anon, authenticated;
 grant execute on function
-  public.sugerir_correcao(text, text, jsonb, text, jsonb, text, text),
+  public.sugerir_correcao(
+    text, text, jsonb, text, jsonb, text, text, text, text),
   public.retirar_correcao(uuid),
   public.decidir_correcao(uuid, boolean, text),
   public.desfazer_correcao(uuid, text),
@@ -754,7 +898,8 @@ grant execute on function
 
 -- Apagar a conta, agora com as correções (substitui a de comunidade.sql; o
 -- conversar.sql traz uma cópia igual, para quem rodou esta antes dele). As
--- aceitas ficam no disco, sem o nome e sem o comentário; o resto sai.
+-- aceitas ficam, sem o nome e sem o comentário; o resto sai, e a foto que a
+-- própria pessoa tirou também.
 create or replace function public.apagar_conta(p_ambiente text)
 returns void
 language plpgsql
@@ -768,7 +913,8 @@ begin
     raise exception 'sem sessão';
   end if;
   delete from public.correcoes
-  where quem = uid and estado <> 'aceita'
+  where quem = uid
+    and (estado <> 'aceita' or valor ->> 'origem' = 'propria')
     and (p_ambiente = 'prd' or ambiente = p_ambiente);
   update public.correcoes set quem = null, comentario = null
   where quem = uid and (p_ambiente = 'prd' or ambiente = p_ambiente);
@@ -801,3 +947,6 @@ $$;
 
 revoke execute on function public.apagar_conta(text) from public, anon;
 grant execute on function public.apagar_conta(text) to authenticated;
+
+-- A API do Supabase relê as tabelas e as funções.
+notify pgrst, 'reload schema';

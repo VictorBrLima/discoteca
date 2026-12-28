@@ -14,7 +14,6 @@ import {
 import { IconeAlerta } from '../../componentes/icones'
 import { useAvisar } from '../../componentes/avisos'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
-import { ErroDaCorrecao } from '../../conta/correcoes'
 import { useAcaoNasCorrecoes } from '../../conta/useCorrecoes'
 import { ehDaLoja } from '../../dominio/loja'
 import { TRILHAS } from '../../dados/trilhas/catalogo'
@@ -30,17 +29,9 @@ import {
 import { notaDe0a100 } from '../../dominio/critica'
 import { nomeDaEdicao } from '../../dominio/edicoes'
 import { normalizarLinkSpotify } from '../../dominio/spotify'
+import { Problema, textoDoErro } from './errosDoEnvio'
 
 type Escolha = CampoDaCorrecao | 'musicbrainz'
-
-/** O primeiro campo com problema e o que dizer dele. */
-class Problema extends Error {
-  readonly campo: string
-  constructor(campo: string, mensagem: string) {
-    super(mensagem)
-    this.campo = campo
-  }
-}
 
 export function SugerirCorrecao({
   disco,
@@ -442,19 +433,6 @@ export function SugerirCorrecao({
       </form>
     </dialog>
   )
-}
-
-function textoDoErro(erro: unknown): string {
-  switch (erro instanceof ErroDaCorrecao && erro.motivo) {
-    case 'limite':
-      return 'Você tem 20 sugestões à espera. Aguarde as respostas ou retire alguma em Correções.'
-    case 'repetida':
-      return 'Você já sugeriu isso neste disco, e a sugestão está à espera.'
-    case 'invalida':
-      return 'A Discoteca não aceitou um dos campos. Confira os links e tente de novo.'
-    default:
-      return 'Não deu para enviar. Tente de novo.'
-  }
 }
 
 function NoMusicBrainz({
