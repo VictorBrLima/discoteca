@@ -49,7 +49,7 @@ export interface EscolhaDoLink {
 }
 
 /**
- * O link do botão "Ouvir no Spotify", nesta ordem: o colado para a edição
+ * O link do Spotify no botão Escutar, nesta ordem: o colado para a edição
  * exibida; o que a comunidade corrigiu; o do MusicBrainz da edição exibida; se a exibida for a original,
  * o do mesmo disco relançado ou, sem ele, o da edição mais antiga que tiver,
  * com a edição para o aviso. Sem nenhum, null: o botão nunca vira busca.

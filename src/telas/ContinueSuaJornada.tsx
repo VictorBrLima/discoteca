@@ -3,7 +3,7 @@ import { Capa } from '../componentes/Capa'
 import { Carrossel } from '../componentes/Carrossel'
 import { IconeSeta } from '../componentes/icones'
 import { useAdiantarDiscos } from '../componentes/useAdiantarDiscos'
-import { OuvirNoSpotify } from '../componentes/OuvirNoSpotify'
+import { Escutar } from '../componentes/Escutar'
 import { anoDe } from '../dominio/datas'
 import type { JornadaEmAndamento } from './jornadasDoInicio'
 
@@ -74,7 +74,7 @@ function CardDaJornada({
           tabIndex={-1}
           aria-hidden="true"
           data-ancora-da-seta
-          className="row-span-2 self-start max-[760px]:row-span-1"
+          className={`self-start max-[760px]:row-span-1 ${sozinho ? 'row-span-2' : ''}`}
         >
           <Capa
             key={proximo.id}
@@ -83,7 +83,9 @@ function CardDaJornada({
             className="w-full"
           />
         </Link>
-        <div className="min-w-0 max-[760px]:self-center">
+        <div
+          className={`min-w-0 max-[760px]:self-center ${sozinho ? '' : 'self-center'}`}
+        >
           <h2 className="tipo-headline break-words">
             <Link
               to={`/album/${proximo.id}`}
@@ -99,8 +101,11 @@ function CardDaJornada({
           </p>
           {criadaPorVoce && <p className="mt-1 text-sm">Criada por você</p>}
         </div>
-        <div className="flex flex-wrap gap-2 max-[760px]:col-span-full">
-          <OuvirNoSpotify disco={proximo} />
+        {/* Num card estreito, o botão ocupa a linha toda, embaixo da capa. */}
+        <div
+          className={`flex flex-wrap gap-2 max-[760px]:col-span-full ${sozinho ? '' : 'col-span-full'}`}
+        >
+          <Escutar disco={proximo} className={sozinho ? '' : 'w-full'} />
         </div>
       </div>
     </li>

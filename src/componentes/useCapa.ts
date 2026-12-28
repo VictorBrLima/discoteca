@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { enderecoDireto } from '../api/capas'
+import { enderecoDireto, type LadoDaCapa } from '../api/capas'
 import { useFontesDaBusca } from './busca/fontes'
 import { enderecoDaCapa } from './busca/resultados'
 
 /** Quanto a capa espera o servidor antes de ir ao Cover Art Archive. */
 const ESPERA_MS = 1200
 
-type Endereco = (lado: 250 | 500) => string
+type Endereco = (lado: LadoDaCapa) => string
 
 /**
  * De onde vem a capa: do endereço direto, se o servidor o conhece; senão, do

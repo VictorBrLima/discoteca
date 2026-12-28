@@ -174,6 +174,15 @@ export function grupoDaLoja(disco: DiscoDaLoja): GrupoDaDiscografiaMB {
 const chaveDoTitulo = (titulo: string) =>
   normalizar(tituloSemEdicao(titulo)) || titulo.toLowerCase()
 
+/** O nome na loja traz a edição: "OK Computer (Remastered)". */
+export function mesmoTitulo(naLoja: string, aqui: string): boolean {
+  const [a, b] = [
+    chaveDoTitulo(naLoja.replace(TIPO_NO_NOME, '')),
+    chaveDoTitulo(aqui),
+  ]
+  return a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `)
+}
+
 /**
  * Os discos dos perfis, um por título: na loja, o remaster, a edição especial
  * e a versão sem palavrões são discos à parte. Fica o mais antigo.

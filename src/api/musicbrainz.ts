@@ -27,6 +27,8 @@ export interface EdicaoMB {
   date?: string
   country?: string | null
   status?: string | null
+  /** Vazio quando a edição não tem; ausente no que o servidor guardou antes. */
+  barcode?: string | null
   'release-group'?: {
     id: string
     'primary-type'?: string | null

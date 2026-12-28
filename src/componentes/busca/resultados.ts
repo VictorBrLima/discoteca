@@ -1,6 +1,7 @@
 // As linhas de resultado da busca, montadas a partir do índice, dos itens do
 // usuário ou do MusicBrainz, já com os textos em português.
 
+import type { LadoDaCapa } from '../../api/capas'
 import type { AlbumDaBuscaMB, ArtistaDaBuscaMB } from '../../api/musicbrainz'
 import type { NomeDoCatalogo } from '../../api/catalogo'
 import { anoDe } from '../../dominio/datas'
@@ -219,7 +220,7 @@ export function enderecoDaFoto(arquivo: string, largura = 88): string {
 /** A capa do disco original no Cover Art Archive, em 250px. */
 export function enderecoDaCapa(
   releaseGroup: string,
-  lado: 250 | 500 = 250,
+  lado: LadoDaCapa = 250,
 ): string {
   return `https://coverartarchive.org/release-group/${releaseGroup}/front-${lado}`
 }

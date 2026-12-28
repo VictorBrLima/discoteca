@@ -12,9 +12,12 @@ test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
   page,
 }) => {
   const semResposta = await trocarRede(page)
+  await page.addInitScript(() =>
+    localStorage.setItem('discoteca-ouvir', 'Spotify'),
+  )
   await page.goto(ALBUM)
   const ouvir = page.getByRole('link', {
-    name: 'Ouvir no Spotify: OK Computer',
+    name: 'Escutar no Spotify: OK Computer',
   })
   const edicao = page.getByRole('combobox', { name: 'Edição exibida' })
   const faixas = page.getByRole('region', { name: 'Faixas' })
@@ -100,4 +103,44 @@ for (const [tela, viewport] of [
     await expect(faixa).toContainText('Lift')
     await expect(faixa).toBeInViewport({ ratio: 1 })
     expect(semResposta).toEqual([])
+  })
+
+for (const [onde, width] of [
+  ['celular', 390],
+  ['computador', 1280],
+] as const)
+  test(`no ${onde}, o Escutar abre a lista e depois lembra o serviço`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await trocarRede(page)
+    // O link abre fora do app: aqui, basta não ir à rede.
+    await page
+      .context()
+      .route(/deezer\.com/, (rota) => rota.fulfill({ body: '' }))
+    await page.goto(ALBUM)
+    const escutar = page.getByRole('button', {
+      name: 'Escutar OK Computer',
+      exact: true,
+    })
+    await escutar.click()
+    const lista = page.getByRole('dialog', { name: 'Escutar OK Computer' })
+    await expect(lista.getByRole('link', { name: /Tidal/ })).toBeHidden()
+    await lista.getByText(/^Mais \d+:/).click()
+    await expect(lista.getByRole('link', { name: /Tidal/ })).toBeVisible()
+    await lista.getByRole('link', { name: 'Escutar no Deezer' }).click()
+    await expect(lista).toBeHidden()
+    await expect(
+      page.getByRole('button', { name: 'Escutar OK Computer em outro lugar' }),
+    ).toBeFocused()
+
+    await page.reload()
+    await expect(
+      page.getByRole('link', { name: 'Escutar no Deezer: OK Computer' }),
+    ).toBeInViewport()
+    await expect(escutar).toHaveCount(0)
+    await page
+      .getByRole('button', { name: 'Escutar OK Computer em outro lugar' })
+      .click()
+    await expect(lista.getByText('No botão')).toBeVisible()
   })

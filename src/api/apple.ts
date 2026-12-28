@@ -9,6 +9,7 @@ import {
   enderecoNaLoja,
   faixasDaLoja,
   idDaLoja,
+  mesmoTitulo,
   numeroNaLoja,
   perfisDoArtista,
   perfisNosLinks,
@@ -61,7 +62,7 @@ export function criarApple(cliente: Cliente, cache: Cache) {
   const pedir = (
     caminho: 'search' | 'lookup',
     parametros: Record<string, string>,
-    tipo: 'discografia' | 'faixas',
+    tipo: 'discografia' | 'faixas' | 'edicoes',
     opcoes: Opcoes,
   ): Promise<Resultado<ItemDaLoja[]>> =>
     cliente.obter<ItemDaLoja[]>({
@@ -157,6 +158,27 @@ export function criarApple(cliente: Cliente, cache: Cache) {
         ),
       )
       return { discos, pagina: enderecoNaLoja('artist', perfis[0]) }
+    },
+
+    /**
+     * O disco com um destes códigos de barras; null se a loja não o tem
+     * (decisão 0086). O título confere o código, que às vezes vem trocado.
+     */
+    async porCodigo(
+      codigos: readonly string[],
+      titulo: string,
+      opcoes: Opcoes = {},
+    ): Promise<number | null> {
+      const r = await pedir(
+        'lookup',
+        { upc: codigos.join(','), entity: 'album' },
+        'edicoes',
+        opcoes,
+      )
+      const achado = discosDaLoja(r.dado).find((d) =>
+        mesmoTitulo(d.titulo, titulo),
+      )
+      return achado?.numero ?? null
     },
 
     /** O artista do disco, se este navegador já abriu a página dele. */
