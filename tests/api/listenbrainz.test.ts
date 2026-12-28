@@ -10,7 +10,6 @@ import {
   criarListenBrainz,
   type ListenBrainz,
 } from '../../src/api/listenbrainz'
-import albuns from '../fixtures/listenbrainz/albuns-populares-radiohead-30-primeiros.json'
 import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
 import emAltaArtistas from '../fixtures/listenbrainz/em-alta-artistas.json'
 import parecidos from '../fixtures/listenbrainz/parecidos-radiohead.json'
@@ -20,7 +19,6 @@ import { servidor } from '../msw/servidor'
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const BASE = 'https://api.listenbrainz.org/1/popularity'
 const URL_FAIXAS = `${BASE}/top-recordings-for-artist/${RADIOHEAD}`
-const URL_ALBUNS = `${BASE}/top-release-groups-for-artist/${RADIOHEAD}`
 
 let cache: Cache
 let lb: ListenBrainz
@@ -71,23 +69,20 @@ describe('ListenBrainz: Primeiras impressões', () => {
     ])
   })
 
-  it('traz o álbum mais ouvido, pelo release group', async () => {
-    servidor.use(http.get(URL_ALBUNS, () => HttpResponse.json(albuns)))
-    const { dado } = await lb.albumMaisOuvido(RADIOHEAD)
-    expect(dado).toEqual({
-      id: '6e335887-60ba-38f0-95af-fae7774336bf',
-      titulo: 'In Rainbows',
-      ano: 2007,
-    })
-  })
-
-  it('o álbum mais ouvido sai com o ano certo quando a fonte erra (decisão 0072)', async () => {
-    const theBends = {
-      release_group_mbid: 'b8048f24-c026-3398-b23a-b5e50716cbc7',
-      release_group: { name: 'The Bends', date: '1994-11-29' },
-    }
-    servidor.use(http.get(URL_ALBUNS, () => HttpResponse.json([theBends])))
-    expect((await lb.albumMaisOuvido(RADIOHEAD)).dado?.ano).toBe(1995)
+  it('as escutas de vários álbuns vêm num pedido só, por POST', async () => {
+    const corpos: unknown[] = []
+    servidor.use(
+      http.post(`${BASE}/release-group`, async ({ request }) => {
+        corpos.push(await request.json())
+        return HttpResponse.json([
+          { release_group_mbid: 'a', total_listen_count: 7 },
+          { release_group_mbid: 'b', total_listen_count: null },
+        ])
+      }),
+    )
+    const { dado } = await lb.escutasDosAlbuns(['a', 'b'])
+    expect(dado).toEqual(new Map([['a', 7]]))
+    expect(corpos).toEqual([{ release_group_mbids: ['a', 'b'] }])
   })
 
   it('as escutas de várias gravações vêm num pedido só, por POST, e ficam no cache', async () => {
@@ -163,13 +158,9 @@ describe('ListenBrainz: Primeiras impressões', () => {
     })
   })
 
-  it('artista sem dados: nenhuma faixa e nenhum álbum, sem erro', async () => {
-    servidor.use(
-      http.get(URL_FAIXAS, () => HttpResponse.json([])),
-      http.get(URL_ALBUNS, () => HttpResponse.json([])),
-    )
+  it('artista sem dados: nenhuma faixa, sem erro', async () => {
+    servidor.use(http.get(URL_FAIXAS, () => HttpResponse.json([])))
     expect((await lb.faixasMaisOuvidas(RADIOHEAD)).dado).toEqual([])
-    expect((await lb.albumMaisOuvido(RADIOHEAD)).dado).toBeNull()
   })
 
   it('guarda no cache só o resumo, não a resposta inteira', async () => {

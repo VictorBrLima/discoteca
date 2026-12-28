@@ -23,7 +23,6 @@ import {
   gruposDaRadiohead,
   paginasDaRadiohead,
 } from '../fixtures/musicbrainz/discografia-radiohead-completa'
-import albunsPopulares from '../fixtures/listenbrainz/albuns-populares-radiohead-30-primeiros.json'
 import faixasPopulares from '../fixtures/listenbrainz/faixas-populares-radiohead-30-primeiras.json'
 import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import edicoesSurferRosa from '../fixtures/musicbrainz/edicoes-surfer-rosa.json'
@@ -50,11 +49,18 @@ function responderPopulares(faixas: object[] = [], albuns: object[] = []) {
     http.get(`${base}/top-recordings-for-artist/:mbid`, () =>
       HttpResponse.json(faixas),
     ),
-    http.get(`${base}/top-release-groups-for-artist/:mbid`, () =>
-      HttpResponse.json(albuns),
-    ),
+    http.post(`${base}/release-group`, () => HttpResponse.json(albuns)),
   )
 }
+
+/** As escutas de dois discos de estúdio: In Rainbows é o mais ouvido. */
+const albunsPopulares = [
+  { release_group_mbid: OK_COMPUTER, total_listen_count: 1781830 },
+  {
+    release_group_mbid: '6e335887-60ba-38f0-95af-fae7774336bf',
+    total_listen_count: 1900000,
+  },
+]
 
 /** As edições de cada disco; sem entrada, o MusicBrainz não tem nenhuma. */
 function responderEdicoes(porDisco: Record<string, object>) {
@@ -592,7 +598,7 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
   ])('%s, o bloco não aparece nem mostra erro', async (_, resposta) => {
     let respostas = 0
     servidor.use(
-      http.get('https://api.listenbrainz.org/1/popularity/*', () => {
+      http.all('https://api.listenbrainz.org/1/popularity/*', () => {
         respostas++
         return resposta()
       }),

@@ -43,6 +43,67 @@ export function fotosDaResposta(
 
 type Campo = { value: string }
 
+export interface DiscoConhecido {
+  /** O release group no MusicBrainz. */
+  id: string
+  titulo: string
+}
+
+export interface RespostaDosDiscos {
+  results?: {
+    bindings: Array<{ artista: Campo; disco: Campo; titulo?: Campo }>
+  }
+}
+
+/** Ao vivo, coletânea, remix e EP: não são discos originais. */
+const FORA_DOS_ORIGINAIS = ['Q209939', 'Q222910', 'Q963099', 'Q169930']
+
+/**
+ * Os álbuns (P31) com release group (P436) de cada artista (P175), o que tem
+ * artigo em mais Wikipedias primeiro.
+ */
+export function urlDosDiscos(artistas: readonly string[]): string {
+  const valores = artistas.map((id) => JSON.stringify(id)).join(' ')
+  const fora = FORA_DOS_ORIGINAIS.map((id) => `wd:${id}`).join(' ')
+  const consulta =
+    `SELECT ?artista ?disco (SAMPLE(COALESCE(?pt, ?en, ?mul)) AS ?titulo) (MAX(?n) AS ?artigos) WHERE { ` +
+    `VALUES ?artista { ${valores} } ?a wdt:P434 ?artista . ` +
+    `?album wdt:P175 ?a ; wdt:P31 wd:Q482994 ; wdt:P436 ?disco ; wikibase:sitelinks ?n . ` +
+    ['pt', 'en', 'mul']
+      .map(
+        (l) =>
+          `OPTIONAL { ?album rdfs:label ?${l} FILTER(LANG(?${l}) = "${l}") } `,
+      )
+      .join('') +
+    `FILTER NOT EXISTS { VALUES ?fora { ${fora} } ?album (wdt:P31|wdt:P7937) ?fora } ` +
+    `} GROUP BY ?artista ?disco ORDER BY DESC(?artigos) ?disco`
+  const url = new URL('https://query.wikidata.org/sparql')
+  url.searchParams.set('format', 'json')
+  url.searchParams.set('query', consulta)
+  return url.toString()
+}
+
+/** "Criolo Doido Live in SP": o ao vivo que o Wikidata não marca como tal. */
+const AO_VIVO = /\b(ao vivo|live (at|from|in))\b/i
+
+/** Os discos por artista, na ordem da resposta; sem título, fica de fora. */
+function discosDaResposta(
+  resposta: RespostaDosDiscos,
+): Map<string, DiscoConhecido[]> {
+  const porArtista = new Map<string, DiscoConhecido[]>()
+  for (const { artista, disco, titulo } of resposta.results?.bindings ?? []) {
+    if (!titulo || AO_VIVO.test(titulo.value)) continue
+    const discos = porArtista.get(artista.value) ?? []
+    discos.push({
+      id: disco.value,
+      // "Transa (álbum)": o parêntese só separa homônimos.
+      titulo: titulo.value.replace(/\s*\((?:álbum|album)[^)]*\)$/i, ''),
+    })
+    porArtista.set(artista.value, discos)
+  }
+  return porArtista
+}
+
 /** A descrição curta do artista em português, pelo MBID (P434). */
 export function urlDaDescricaoDoArtista(mbid: string): string {
   const consulta =
@@ -329,6 +390,20 @@ export function criarWikidata(cliente: Cliente) {
         url: urlDasFotos(mbids),
       })
       return { ...r, dado: fotosDaResposta(r.dado) }
+    },
+
+    /** Os álbuns de cada artista, por MBID; quem não tem fica de fora. */
+    async discosDosArtistas(
+      artistas: readonly string[],
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<Map<string, DiscoConhecido[]>>> {
+      const r = await cliente.obter<RespostaDosDiscos>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: urlDosDiscos(artistas),
+      })
+      return { ...r, dado: discosDaResposta(r.dado) }
     },
 
     /** O que o artista é, em português ("Rapper brasileiro"); null sem ela. */

@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -6,7 +5,8 @@ import { Capa } from '../../componentes/Capa'
 import { CincoDiscos } from '../../componentes/CincoDiscos'
 import { Iniciais } from '../../componentes/Iniciais'
 import { Vazio } from '../../componentes/Vazio'
-import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { FotoDoArtista } from '../../componentes/FotoDoArtista'
+import { useFotosDosArtistas } from '../../componentes/useFotosDosArtistas'
 import { useConta } from '../../conta/useConta'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import type { Escuta, RetratoDeAlbum } from '../../dados/banco'
@@ -254,17 +254,7 @@ function Vitrine({
 }
 
 function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
-  const { wikidata } = useFontesDaBusca()
-  const ids = favoritos.map((f) => f.artistaId)
-  const fotos = useQuery({
-    queryKey: ['fotos', ids],
-    // A mesma chave e a mesma forma (o Map) da busca.
-    queryFn: async ({ signal }) =>
-      (await wikidata.fotosDosArtistas(ids, { signal })).dado,
-    enabled: ids.length > 0,
-    staleTime: Infinity,
-    retry: false,
-  }).data
+  const { fotos } = useFotosDosArtistas(favoritos.map((f) => f.artistaId))
   return (
     <Secao id="artistas-favoritos-titulo" titulo="Artistas favoritos">
       {favoritos.length === 0 ? (
@@ -282,7 +272,12 @@ function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
               <span className="w-6 flex-none text-right font-cartaz text-xl font-extrabold text-tinta-suave tabular-nums">
                 {i + 1}
               </span>
-              <FotoDoArtista nome={f.nome} foto={fotos?.get(f.artistaId)} />
+              <FotoDoArtista
+                nome={f.nome}
+                foto={fotos?.get(f.artistaId)}
+                largura={112}
+                className="size-14"
+              />
               <span className="min-w-0">
                 <Link
                   to={`/artista/${f.artistaId}`}
@@ -300,22 +295,6 @@ function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
         </ol>
       )}
     </Secao>
-  )
-}
-
-/** A foto do Wikidata ou, sem ela ou quando não carrega, as iniciais. */
-function FotoDoArtista({ nome, foto }: { nome: string; foto?: string }) {
-  const [falhou, setFalhou] = useState(false)
-  return foto && !falhou ? (
-    <img
-      src={foto}
-      alt=""
-      loading="lazy"
-      onError={() => setFalhou(true)}
-      className="size-14 flex-none rounded-full object-cover"
-    />
-  ) : (
-    <Iniciais texto={nome} redondo className="size-14 flex-none" />
   )
 }
 
