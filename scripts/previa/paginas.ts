@@ -118,6 +118,13 @@ export function paginasComPrevia(
       tipo: 'website',
     },
     {
+      rota: 'buscar',
+      arquivo: 'buscar.html',
+      titulo: 'Buscar',
+      descricao: 'Artistas, discos, músicas, trilhas e listas num lugar só.',
+      tipo: 'website',
+    },
+    {
       rota: 'novidades',
       arquivo: 'novidades.html',
       titulo: 'Novidades',

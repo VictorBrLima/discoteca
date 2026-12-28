@@ -896,14 +896,14 @@ function criarMusicBrainz(cliente) {
 		},
 		/**
 		* Artistas pelo texto digitado, na ordem de relevância do MusicBrainz.
-		* Uma busca nova tira da fila a que ainda esperava (grupo `'busca'`).
+		* As três buscas convivem na fila (decisão 0103); a de um texto que já
+		* mudou sai dela pelo `signal`.
 		*/
 		async buscarArtistas(texto, opcoes = {}) {
 			const r = await cliente.obter({
 				...opcoes,
 				fonte: "MusicBrainz",
 				tipo: "busca",
-				grupo: "busca",
 				url: endereco("artist", {
 					query: termoDaBusca(texto),
 					limit: String(LIMITE_DA_BUSCA)
@@ -924,7 +924,6 @@ function criarMusicBrainz(cliente) {
 				...opcoes,
 				fonte: "MusicBrainz",
 				tipo: "busca",
-				grupo: "busca",
 				url: endereco("release-group", {
 					query: `(${termoDaBusca(texto)}) AND primarytype:album`,
 					limit: String(LIMITE_DA_BUSCA)
@@ -1033,7 +1032,6 @@ function criarMusicBrainz(cliente) {
 				...opcoes,
 				fonte: "MusicBrainz",
 				tipo: "busca",
-				grupo: "busca",
 				url: endereco("recording", {
 					query: consultaDeMusicas(texto),
 					limit: String(LIMITE_DE_GRAVACOES)

@@ -29,12 +29,13 @@ export function useServicoDaComunidade(): ServicoDaComunidade | null {
 function useConsulta<T>(
   chave: readonly unknown[],
   ler: (c: ServicoDaComunidade) => Promise<T>,
+  ligada = true,
 ) {
   const comunidade = useServicoDaComunidade()
   return useQuery({
     queryKey: [RAIZ, ...chave],
     queryFn: () => ler(comunidade!),
-    enabled: comunidade !== null,
+    enabled: ligada && comunidade !== null,
     staleTime: 30_000,
   })
 }
@@ -64,7 +65,19 @@ export const usePublicacao = (id: string) =>
   useConsulta(['publicacao', id], (c) => c.publicacao(id))
 
 export const useBuscaDePessoas = (texto: string) =>
-  useConsulta(['busca', texto.trim()], (c) => c.buscarPessoas(texto))
+  useConsulta(
+    ['busca', texto.trim()],
+    (c) => c.buscarPessoas(texto),
+    texto.trim().length >= 2,
+  )
+
+/** O texto já passou por `normalizar`; com uma letra só, não procura. */
+export const useBuscaDeListas = (texto: string) =>
+  useConsulta(
+    ['busca-listas', texto],
+    (c) => c.buscarListas(texto),
+    texto.length >= 2,
+  )
 
 export const useCurtidasRecebidas = () =>
   useConsulta(['curtidas-recebidas'], (c) => c.curtidasRecebidas())

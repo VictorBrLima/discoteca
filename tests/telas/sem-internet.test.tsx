@@ -130,7 +130,7 @@ describe('a busca', () => {
 
     await usuario.type(campo, 'radiohead')
     expect(
-      await screen.findByRole('option', { name: /Radiohead/ }),
+      await screen.findByRole('option', { name: /^Radiohead,/ }),
     ).toBeInTheDocument()
     expect(
       screen.getByText('Sem internet: conecte-se para buscar'),

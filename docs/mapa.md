@@ -10,7 +10,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | --- | --- | --- | --- |
 | Início | `telas/Inicio.tsx`, `telas/DiscoDaVezNoInicio.tsx` (o alto no celular), `telas/ColunaDoInicio.tsx` e os blocos soltos em `telas/` | `dominio/inicio.ts`, `dados/discosRecomendados.ts` | fase-1 "Início"; 0032, 0043, 0051, 0074, 0076, 0095 |
 | Início sem conta | `telas/apresentacao/` (`rolagem.ts` guia as cenas; os exemplos, em `exemplos.ts`) | | 0069, 0073, 0082 |
-| Busca | `componentes/busca/` | `dominio/{busca,descricaoDoArtista,descricoesProntas}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075, 0078, 0084, 0093, 0097, 0098 |
+| Busca e página de resultados | `componentes/busca/` (`useMistura.ts` junta os tipos), `telas/busca/` | `dominio/{busca,relevancia,descricaoDoArtista,descricoesProntas}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075, 0078, 0084, 0093, 0097, 0098, 0103 |
 | Artista | `telas/artista/` (o alto em `CabecalhoDoArtista.tsx`; no celular, `CabecalhoNoCelular.tsx`) | `dominio/{artista,discografia,biografia,carreira}.ts` | fase-1 "Artista", fase-4; 0017, 0023, 0041, 0046, 0052, 0054, 0057, 0095 |
 | Jornada | `telas/artista/{Jornada,DiscoEntreOsVizinhos,SuaJornada,EscolhaDoModo}.tsx`, `telas/album/JornadaDoAlbum.tsx` | `dominio/jornada.ts`, `dados/consultasDaJornada.ts` | fase-1 "Jornada"; 0021, 0040, 0050, 0051, 0056, 0095 |
 | Jornadas criadas pela pessoa | `telas/jornadas/` (`GradeDaOrdem.tsx` tem o arrastar), `telas/jornadasDoInicio.ts` | `dominio/jornadasProprias.ts`, `dados/consultasDasJornadasProprias.ts` | 0089 |

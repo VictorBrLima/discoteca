@@ -10,6 +10,7 @@ import {
   fotoPermitida,
   ErroDaComunidade,
   POR_PAGINA_DO_FEED,
+  type ListaPublica,
   type Perfil,
   type Publicacao,
   type QuemVe,
@@ -417,6 +418,21 @@ export function criarComunidade(
         .limit(20)
       if (error) falha(error)
       return ((data ?? []) as LinhaDoPerfil[]).map(perfilDe)
+    },
+
+    async buscarListas(texto) {
+      if (texto.length < 2) return []
+      const { s } = await cliente()
+      const { data, error } = await s.rpc('buscar_listas', {
+        p_texto: texto.slice(0, 100),
+        p_ambiente: ambiente,
+      })
+      // Sem o busca.sql no servidor, a busca segue sem as listas dos outros.
+      if (servidorAntigo(error)) return []
+      if (error) falha(error)
+      return ((data ?? []) as LinhaDaPublicacao[])
+        .map(publicacaoDe)
+        .filter((p): p is ListaPublica => p.tipo === 'lista')
     },
 
     async seguir(id) {

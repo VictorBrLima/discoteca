@@ -94,6 +94,17 @@ export function useBusca(
   texto: string,
   aba: Aba,
   ativa: boolean,
+  {
+    semFonte = false,
+    aguardar = false,
+    maximoDeLocais = LIMITE_LOCAIS,
+  }: {
+    /** Outro tipo já respondeu ao texto: a fonte de fora não é consultada. */
+    semFonte?: boolean
+    /** Ainda não se sabe se a fonte de fora é precisa. */
+    aguardar?: boolean
+    maximoDeLocais?: number
+  } = {},
 ): EstadoDaBusca {
   const {
     indice,
@@ -107,8 +118,8 @@ export function useBusca(
   } = useFontesDaBusca()
   const semInternet = !useConectado()
   // Sem internet, o corte vem depois de saber quais estão salvos.
-  const limite = semInternet ? Infinity : LIMITE_LOCAIS
-  const itensDoUsuario = useItensDoUsuario()
+  const limite = semInternet ? Infinity : maximoDeLocais
+  const itensDoUsuario = useItensDoUsuario(ativa)
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const textoLimpo = texto.trim()
 
@@ -218,7 +229,7 @@ export function useBusca(
       daDiscoteca.some((r) => nomeResponde(consulta, r.nome)),
     [aba, consulta, daDiscoteca],
   )
-  const dispensada = conhecido && pediuOutros !== textoLimpo
+  const dispensada = semFonte || (conhecido && pediuOutros !== textoLimpo)
 
   const remota = useQuery({
     ...repetirUmaVez(esperaDaRepeticaoMs),
@@ -274,6 +285,7 @@ export function useBusca(
       ativa &&
       textoEstavel !== '' &&
       !dispensada &&
+      !aguardar &&
       !(aba === 'artistas' && lendoOIndice),
     staleTime: (consultada) =>
       consultada.state.data?.provisoria ? 0 : Infinity,
@@ -298,7 +310,9 @@ export function useBusca(
   )
   const discos = useDiscosDaBusca({
     aba,
-    texto: ativa && emDia ? textoEstavel : '',
+    // As faixas do disco também vêm da fonte.
+    texto:
+      ativa && emDia && !(semFonte && aba === 'musicas') ? textoEstavel : '',
     albuns: albunsConhecidos,
     nomeDoArtista,
     procurarNaFonte:
@@ -458,6 +472,7 @@ export function useBusca(
       if (discos.erro) discos.tentarDeNovo()
     },
     ...(dispensada &&
+      !semFonte &&
       !semInternet &&
       !remotos && {
         procurarOutros: () => setPediuOutros(textoLimpo),

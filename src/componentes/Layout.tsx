@@ -298,8 +298,8 @@ const NA_BIBLIOTECA = /^\/(biblioteca|minhas-musicas|listas|jornadas)(\/|$)/
 /** O que se acha pelo Buscar; sem conta, Trilhas e Novidades estão no menu. */
 const noBuscar = (visitante: boolean) =>
   visitante
-    ? /^\/(explorar|genero|decada)(\/|$)/
-    : /^\/(explorar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/
+    ? /^\/(explorar|buscar|genero|decada)(\/|$)/
+    : /^\/(explorar|buscar|genero|decada|trilhas|novidades|comunidade|correcoes)(\/|$)/
 
 /** Na própria página, Buscar abre o campo, como o toque nele. */
 function tocarEmBuscar(evento: MouseEvent) {

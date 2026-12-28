@@ -69,6 +69,14 @@ export function criarRoteador(base = '/') {
                 }),
               },
               {
+                // O que se escreveu está em `q` (decisão 0103).
+                path: 'buscar',
+                lazy: async () => ({
+                  Component: (await import('./telas/busca/Resultados'))
+                    .Resultados,
+                }),
+              },
+              {
                 path: 'genero/:id',
                 lazy: async () => ({
                   Component: (await import('./telas/explorar/Paginas'))

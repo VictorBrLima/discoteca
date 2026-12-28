@@ -10,7 +10,7 @@ export function MosaicoDaLista({
   className = '',
 }: {
   /** Na ordem da lista, sem repetir. */
-  discos: readonly RetratoDeAlbum[]
+  discos: ReadonlyArray<Pick<RetratoDeAlbum, 'albumId' | 'titulo'>>
   deDiscos: boolean
   className?: string
 }) {

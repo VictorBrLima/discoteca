@@ -153,16 +153,14 @@ describe('página do álbum', () => {
     ).toBeInTheDocument()
   })
 
-  it('chega pela busca, na aba Álbuns', async () => {
+  it('chega pela busca', async () => {
     const usuario = abrirApp('/')
     const campo = screen.getByRole('combobox', {
       name: 'Buscar artistas, álbuns e músicas',
     })
-    await usuario.click(campo)
-    await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))
     await usuario.type(campo, 'ok computer')
     await usuario.click(
-      await screen.findByRole('option', { name: /^OK Computer, 1997/ }),
+      await screen.findByRole('option', { name: /^OK Computer, Disco • 1997/ }),
     )
 
     expect(
@@ -480,7 +478,7 @@ describe('colar o link do Spotify (histórias 36 e 37)', () => {
     await esperarLink(COLADO)
     expect(screen.queryByRole('textbox', { name: /Spotify/ })).toBeNull()
     expect(
-      screen.getByText(/Link do Spotify colado por você/),
+      await screen.findByText(/Link do Spotify colado por você/),
     ).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: /^Desfazer/ }))
     await esperarLink(LINK_2016)

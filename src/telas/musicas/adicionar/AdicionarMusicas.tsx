@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ErroApi } from '../../../api'
 import { useFontesDaBusca } from '../../../componentes/busca/fontes'
-import type { ResultadoDeMusica } from '../../../componentes/busca/resultados'
+import { completarMusica } from '../../../componentes/busca/completarMusica'
 import { useBusca } from '../../../componentes/busca/useBusca'
 import { Chip } from '../../../componentes/Chip'
 import { BOTAO_FANTASMA } from '../../../componentes/estilos'
@@ -15,12 +15,8 @@ import type { ItemDeLista, Lista, RetratoDeAlbum } from '../../../dados/banco'
 import { useBiblioteca } from '../../../dados/consultasDaBiblioteca'
 import { useFavoritas } from '../../../dados/consultasDasListas'
 import { useRegistro } from '../../../dados/contextoBanco'
+import type { FaixaParaGuardar } from '../../../dados/registro'
 import {
-  RecusaDoRegistro,
-  type FaixaParaGuardar,
-} from '../../../dados/registro'
-import {
-  acharFaixa,
   discosPorArtista,
   faixasParaGuardar,
   faixasPorArtista,
@@ -28,7 +24,6 @@ import {
 } from '../../../dominio/colecoes'
 import { mesmaFaixa } from '../../../dominio/favoritas'
 import { faixasDaEdicao } from '../../../dominio/faixas'
-import { retratoDoAlbum } from '../../album/retratoDoAlbum'
 import {
   CampoDeBusca,
   LinhaDeAdicionar,
@@ -123,33 +118,6 @@ function DaBusca({ texto, itens, erro, alternar }: Partes & { texto: string }) {
   const busca = useBusca(texto, 'musicas', true)
   const musicas = busca.resultados.filter((r) => r.aba === 'musicas')
 
-  /** O resultado não traz a posição nem a data do disco: elas vêm da edição. */
-  async function completar(musica: ResultadoDeMusica) {
-    const [edicao, album] = await Promise.all([
-      consultas.fetchQuery({
-        queryKey: ['faixas', musica.edicaoMbid],
-        queryFn: () => musicbrainz.faixas(musica.edicaoMbid),
-        staleTime: Infinity,
-      }),
-      consultas.fetchQuery({
-        queryKey: ['album', musica.albumMbid],
-        queryFn: () => musicbrainz.album(musica.albumMbid),
-        staleTime: Infinity,
-      }),
-    ])
-    const achada = acharFaixa(
-      { gravacaoId: musica.mbid, titulo: musica.nome },
-      faixasParaGuardar(
-        retratoDoAlbum(musica.albumMbid, album.dado),
-        musica.edicaoMbid,
-        faixasDaEdicao(edicao.dado),
-      ),
-    )
-    if (!achada)
-      throw new RecusaDoRegistro('A Discoteca não achou essa faixa no disco.')
-    return achada
-  }
-
   const status =
     erro ||
     (busca.buscandoRemotos
@@ -180,7 +148,11 @@ function DaBusca({ texto, itens, erro, alternar }: Partes & { texto: string }) {
             albumId={musica.albumMbid}
             disco={musica.nome}
             nela={guardados.length > 0}
-            aoAlternar={() => alternar(guardados, () => completar(musica))}
+            aoAlternar={() =>
+              alternar(guardados, () =>
+                completarMusica(musica, consultas, musicbrainz),
+              )
+            }
           />
         )
       })}
