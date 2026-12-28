@@ -1,20 +1,12 @@
-// Os botões de uma faixa, depois do ♥: no computador, o lápis da anotação e o +
-// das listas; no celular, um "···" com os dois (decisão 0097). A janela da
-// anotação fica aqui, e não no botão que a abriu: virar o aparelho troca os
-// botões, e o que a pessoa está escrevendo continua.
+// O que se faz com uma faixa depois do ♥, em toda largura (decisões 0097 e
+// 0102): o "···" e a janela da nota e anotação, que ele abre.
 
 import { useRef, useState } from 'react'
 import { useAoEntrar } from '../conta/useAoEntrar'
 import { useExigirConta } from '../conta/useVisitante'
 import type { ItemDeLista, Lista } from '../dados/banco'
-import {
-  BotaoDaAnotacao,
-  JanelaDaAnotacao,
-  type PropsDaAnotacao,
-} from './AnotacaoDaFaixa'
+import { JanelaDaAnotacao, type PropsDaAnotacao } from './AnotacaoDaFaixa'
 import { MenuDaFaixa } from './MenuDaFaixa'
-import { MenuDeListas } from './MenuDeListas'
-import { useCelular } from './useCelular'
 
 export function AcoesDaFaixa({
   listas,
@@ -26,7 +18,6 @@ export function AcoesDaFaixa({
   /** Os itens desta faixa, em todas as listas. */
   itens: readonly ItemDeLista[]
 }) {
-  const celular = useCelular()
   const exigirConta = useExigirConta()
   const botoes = useRef<HTMLDivElement>(null)
   const [anotando, setAnotando] = useState(false)
@@ -42,21 +33,15 @@ export function AcoesDaFaixa({
       setAnotando(true)
   }
 
-  const comuns = { faixa, listas, itens }
   return (
     <div ref={botoes} className="contents">
-      {celular ? (
-        <MenuDaFaixa {...comuns} guardada={guardadas[0]} aoAnotar={anotar} />
-      ) : (
-        <>
-          <BotaoDaAnotacao
-            titulo={faixa.retrato.titulo}
-            guardada={guardadas[0]}
-            aoAbrir={anotar}
-          />
-          <MenuDeListas {...comuns} />
-        </>
-      )}
+      <MenuDaFaixa
+        faixa={faixa}
+        listas={listas}
+        itens={itens}
+        guardada={guardadas[0]}
+        aoAnotar={anotar}
+      />
       {anotando && (
         <JanelaDaAnotacao
           {...anotacao}

@@ -60,7 +60,8 @@ let consultasAoMB: Array<{ caminho: string; query: string | null }>
 let pedidosDoIndice: number
 
 beforeEach(() => {
-  cache = new Cache('teste-busca')
+  // Um por teste: o índice que ainda baixava no anterior seria gravado neste.
+  cache = new Cache(`teste-busca-${crypto.randomUUID()}`)
   banco = new BancoDoUsuario(`teste-busca-usuario-${crypto.randomUUID()}`)
   consultasAoMB = []
   pedidosDoIndice = 0

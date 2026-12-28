@@ -1416,9 +1416,22 @@ describe('faixas (histórias 33, 38 e 39)', () => {
   })
 })
 
-describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
-  const mais = (titulo: string) =>
-    screen.findByRole('button', { name: new RegExp(`^Listas de ${titulo}:`) })
+/** O "···" de uma faixa, igual em toda largura (decisão 0102). */
+const menuDe = (faixa: string) =>
+  screen.findByRole('button', { name: `Mais opções de ${faixa}` })
+const porNumaLista = async (
+  usuario: ReturnType<typeof abrirApp>,
+  faixa: string,
+) => {
+  await usuario.click(await menuDe(faixa))
+  await usuario.click(
+    await screen.findByRole('button', { name: /^Pôr numa lista/ }),
+  )
+}
+
+describe('as listas no "···" das faixas (histórias 40 e 41, decisões 0025 e 0102)', () => {
+  const linhaDe = async (titulo: string) =>
+    (await menuDe(titulo)).closest('li')!
   const painel = () => screen.findByRole('dialog', { name: /^Listas de / })
   const marca = async (nome: string) =>
     within(await painel()).findByRole('checkbox', { name: nome })
@@ -1431,7 +1444,7 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
 
   it('sem lista nenhuma, abre no campo do nome; criar já põe a faixa', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     const nome = within(await painel()).getByRole('textbox', {
       name: 'Nome da lista',
     })
@@ -1439,15 +1452,8 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
     await usuario.type(nome, 'Calmas{Enter}')
 
     expect(await marca('Calmas')).toBeChecked()
-    expect(await mais('Let Down')).toHaveAccessibleName(
-      'Listas de Let Down: 1 lista',
-    )
-    // Na lista, o ícone muda de forma, e não só de cor (WCAG 1.4.1).
-    const icone = async (titulo: string) => (await mais(titulo)).innerHTML
-    expect(await icone('Let Down')).not.toBe(await icone('Airbag'))
-    expect(await mais('Airbag')).toHaveAccessibleName(
-      'Listas de Airbag: nenhuma',
-    )
+    expect(await linhaDe('Let Down')).toHaveTextContent('Numa lista')
+    expect(await linhaDe('Airbag')).not.toHaveTextContent('Numa lista')
     const [item] = await banco.itensLista.toArray()
     expect(item).toMatchObject({
       gravacaoId: faixasDe1997.media[0].tracks[4].recording.id,
@@ -1468,7 +1474,7 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
 
   it('nome vazio é recusado com mensagem, e o campo continua aberto', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     await usuario.click(
       within(await painel()).getByRole('button', { name: 'Criar' }),
     )
@@ -1485,7 +1491,7 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
       await criar('Calmas'),
     ]
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     // No celular o painel cobre as linhas: ele diz de qual faixa é.
     expect(within(await painel()).getByText('Let Down')).toBeInTheDocument()
     const nomes = within(await painel())
@@ -1514,7 +1520,7 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
   it('Ctrl+Z desfaz com o foco na marca que acabou de mudar', async () => {
     const calmas = await criar('Calmas')
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     await waitFor(async () => expect(await marca('Calmas')).toHaveFocus())
     await usuario.keyboard(' ')
     await screen.findByText('Let Down está na lista Calmas.')
@@ -1526,16 +1532,16 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
   it('a faixa posta numa edição aparece marcada em outra, e sai das duas', async () => {
     const calmas = await criar('Calmas')
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     await usuario.click(await marca('Calmas'))
     await waitFor(async () => expect(await faixasDa(calmas)).toHaveLength(1))
     await usuario.selectOptions(
       await seletor(),
       'Edição especial (digital, 2017), 23 faixas',
     )
-    await screen.findByRole('button', { name: 'Listas de Lift: nenhuma' })
-    expect(await mais('Let Down')).toHaveAccessibleName(/1 lista$/)
-    await usuario.click(await mais('Let Down'))
+    expect(await linhaDe('Lift')).not.toHaveTextContent('Numa lista')
+    expect(await linhaDe('Let Down')).toHaveTextContent('Numa lista')
+    await porNumaLista(usuario, 'Let Down')
     expect(await marca('Calmas')).toBeChecked()
     await usuario.click(await marca('Calmas'))
     await waitFor(async () => expect(await faixasDa(calmas)).toEqual([]))
@@ -1547,18 +1553,18 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
     const fechado = () =>
       waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     await painel()
-    await usuario.click(await mais('Let Down'))
+    await usuario.click(await menuDe('Let Down'))
     await fechado()
 
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     await painel()
     await usuario.keyboard('{Escape}')
     await fechado()
-    expect(await mais('Let Down')).toHaveFocus()
+    expect(await menuDe('Let Down')).toHaveFocus()
 
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     await painel()
     await usuario.click(screen.getByRole('heading', { name: 'Faixas' }))
     await fechado()
@@ -1566,7 +1572,7 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
 
   it('a primeira lista aparece antes de a criação terminar: o foco fica no painel e o Esc fecha', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     const nome = within(await painel()).getByRole('textbox', {
       name: 'Nome da lista',
     })
@@ -1590,13 +1596,13 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
     expect(screen.getByRole('button', { name: 'Nova lista' })).toHaveFocus()
     await usuario.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: /^Listas de / })).toBeNull()
-    expect(await mais('Let Down')).toHaveFocus()
+    expect(await menuDe('Let Down')).toHaveFocus()
   })
 
   it('com listas, Nova lista abre o campo ali mesmo e depois devolve o foco', async () => {
     await criar('Calmas')
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await mais('Let Down'))
+    await porNumaLista(usuario, 'Let Down')
     await marca('Calmas')
     await usuario.click(screen.getByRole('button', { name: 'Nova lista' }))
     await usuario.type(
@@ -2033,15 +2039,23 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     expect(await banco.escutas.count()).toBe(0)
   })
 
-  const botaoDe = (faixa: string, estado: string) =>
-    screen.findByRole('button', {
-      name: `Nota e anotação de ${faixa}: ${estado}`,
-    })
+  const anotar = async (
+    usuario: ReturnType<typeof abrirApp>,
+    faixa: string,
+    estado: string,
+  ) => {
+    await usuario.click(await menuDe(faixa))
+    await usuario.click(
+      await screen.findByRole('button', { name: `Nota e anotação: ${estado}` }),
+    )
+  }
+  const linhaDe = async (faixa: string) =>
+    within((await menuDe(faixa)).closest('li')!)
   const janela = async () => within(await screen.findByRole('dialog'))
 
   it('a faixa guarda nota e anotação, que se mudam, se apagam e se desfazem', async () => {
     const usuario = abrirApp(OUVINDO)
-    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    await anotar(usuario, 'Lucky', 'vazias')
     let dentro = await janela()
     expect(dentro.getByText(/^Faixa 11 · \d+ \w{3} \d{4}$/)).toBeInTheDocument()
     expect(dentro.queryByRole('button', { name: 'Apagar' })).toBeNull()
@@ -2050,26 +2064,27 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
     await usuario.type(dentro.getByLabelText('Anotação'), '  A guitarra.  ')
     await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
 
-    const comNota = await botaoDe('Lucky', '4,5 de 5 estrelas, com anotação')
-    expect(comNota).toHaveTextContent('4,5')
+    const linha = await linhaDe('Lucky')
+    expect(await linha.findByText('4,5')).toBeInTheDocument()
+    expect(linha.getByText('Com anotação')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(await banco.anotacoes.toArray()).toMatchObject([
       { albumId: OK_COMPUTER, nota: 4.5, texto: 'A guitarra.' },
     ])
 
-    await usuario.click(comNota)
+    await anotar(usuario, 'Lucky', '4,5 de 5 estrelas, com anotação')
     dentro = await janela()
     expect(dentro.getByLabelText('Anotação')).toHaveValue('A guitarra.')
     await usuario.click(dentro.getByRole('button', { name: 'Apagar' }))
-    await botaoDe('Lucky', 'vazias')
+    await waitFor(() => expect(linha.queryByText('4,5')).toBeNull())
     expect(await banco.anotacoes.count()).toBe(0)
     await usuario.click(await screen.findByRole('button', { name: 'Desfazer' }))
-    await botaoDe('Lucky', '4,5 de 5 estrelas, com anotação')
+    expect(await linha.findByText('4,5')).toBeInTheDocument()
   })
 
   it('fechar com algo por salvar avisa antes', async () => {
     const usuario = abrirApp(OUVINDO)
-    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    await anotar(usuario, 'Lucky', 'vazias')
     const dentro = await janela()
     await usuario.type(dentro.getByLabelText('Anotação'), 'Quase')
     await usuario.click(dentro.getByRole('button', { name: 'Fechar' }))
@@ -2094,34 +2109,34 @@ describe('Ouvindo agora (histórias 64 a 67, decisão 0029)', () => {
       { texto: 'Do remaster.' },
     )
     const usuario = abrirApp(OUVINDO)
-    await usuario.click(await botaoDe('Lucky', 'Sem nota, com anotação'))
+    await anotar(usuario, 'Lucky', 'Sem nota, com anotação')
     const dentro = await janela()
     act(() => dentro.getByRole('slider').focus())
     await usuario.keyboard('{End}')
     await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
-    await botaoDe('Lucky', '5 de 5 estrelas, com anotação')
+    expect(
+      await (await linhaDe('Lucky')).findByText('Sua nota:'),
+    ).toBeInTheDocument()
     expect(await banco.anotacoes.toArray()).toMatchObject([
       { gravacaoId: 'outra-gravacao', nota: 5, texto: 'Do remaster.' },
     ])
   })
 
-  it('no Álbum, o mesmo lápis, com o texto embaixo da linha', async () => {
+  it('no Álbum, o mesmo menu, com o texto embaixo da linha', async () => {
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)
-    await usuario.click(await botaoDe('Lucky', 'vazias'))
+    await anotar(usuario, 'Lucky', 'vazias')
     const dentro = await janela()
     await usuario.type(dentro.getByLabelText('Anotação'), 'A guitarra.')
     await usuario.click(dentro.getByRole('button', { name: 'Salvar' }))
-    await botaoDe('Lucky', 'Sem nota, com anotação')
-    const linha = screen.getByRole('button', { name: 'Favoritar Lucky' })
-    expect(linha.closest('li')).toHaveTextContent('A guitarra.')
+    expect(
+      await (await linhaDe('Lucky')).findByText('A guitarra.'),
+    ).toBeInTheDocument()
   })
 
-  it('o + das listas fica ao lado do lápis em Ouvindo agora', async () => {
+  it('o menu leva às listas também em Ouvindo agora', async () => {
     const { lista } = await registro.criarLista('Viagem')
     const usuario = abrirApp(OUVINDO)
-    await usuario.click(
-      await screen.findByRole('button', { name: 'Listas de Lucky: nenhuma' }),
-    )
+    await porNumaLista(usuario, 'Lucky')
     await usuario.click(await screen.findByRole('checkbox', { name: 'Viagem' }))
     await waitFor(async () =>
       expect(await banco.itensLista.toArray()).toMatchObject([
@@ -2511,10 +2526,9 @@ describe('Comunidade no álbum (Fase 9)', () => {
       nome: 'Discos da vida',
       discos: [{ albumId: OK_COMPUTER, titulo: 'OK Computer' }],
     })
-    // Uma lista de discos não entra no + das faixas.
-    await usuario.click(
-      (await screen.findAllByRole('button', { name: /^Listas de Airbag/ }))[0]!,
-    )
+    // Uma lista de discos não entra nas das faixas.
+    await porNumaLista(usuario, 'Airbag')
+    await screen.findByRole('dialog', { name: 'Listas de Airbag' })
     expect(
       screen.queryByRole('checkbox', { name: 'Discos da vida' }),
     ).toBeNull()
@@ -2546,8 +2560,10 @@ describe('Álbum sem conta (decisão 0060)', () => {
     }
     await pede('Favoritar o álbum OK Computer', 'guardar seus favoritos')
     await pede('Registrar escuta', 'registrar sua escuta')
-    await pede(/^Nota e anotação de Airbag/, 'anotar suas faixas')
-    await pede(/^Listas de Airbag/, 'montar suas listas')
+    await usuario.click(await menuDe('Airbag'))
+    await pede(/^Nota e anotação/, 'anotar suas faixas')
+    await usuario.click(await menuDe('Airbag'))
+    await pede('Pôr numa lista', 'montar suas listas')
     expect(await vazias()).toBe(true)
   })
 
