@@ -4,12 +4,21 @@
 
 import { createContext, useContext } from 'react'
 import {
+  ErroApi,
+  naoExisteNaFonte,
+  apple,
+  capas,
+  catalogo,
   indice,
   listenbrainz,
   musicbrainz,
+  salvos,
   wikidata,
   wikipedia,
 } from '../../api'
+import type { Apple } from '../../api/apple'
+import type { Capas } from '../../api/capas'
+import type { Catalogo } from '../../api/catalogo'
 import type {
   AlbumDoIndice,
   ArtistaDoIndice,
@@ -18,6 +27,7 @@ import type {
 } from '../../api/indice'
 import type { ListenBrainz } from '../../api/listenbrainz'
 import type { MusicBrainz } from '../../api/musicbrainz'
+import type { Salvos } from '../../api/salvos'
 import type { Wikidata } from '../../api/wikidata'
 import type { Wikipedia } from '../../api/wikipedia'
 
@@ -70,12 +80,37 @@ export interface FontesDaBusca {
   wikipedia: Wikipedia
   /** As Primeiras impressões (aba Jornada). */
   listenbrainz: ListenBrainz
+  /** Os nomes guardados no servidor (decisão 0077); sem ele, ausente. */
+  catalogo?: Pick<Catalogo, 'buscar'> & Partial<Pick<Catalogo, 'aindaNaoTem'>>
+  /** As capas dos discos da Apple (0080) e os links pelo código (0086). */
+  apple?: Pick<Apple, 'capa'> & Partial<Pick<Apple, 'porCodigo'>>
+  /** Onde está a capa de cada disco; sem isto, no Cover Art Archive. */
+  capas?: Capas
+  /** Quais artistas e discos abrem sem internet (decisão 0099). */
+  salvos?: Salvos
   /**
    * Depois de quanto tempo sem resposta do MusicBrainz o aviso passa a dizer
    * que está demorando; padrão de 6 s. Os testes usam um tempo curto.
    */
   avisoDeDemoraMs?: number
+  /** A espera antes de repetir sozinha uma busca que falhou; padrão de 1,5 s. */
+  esperaDaRepeticaoMs?: number
 }
+
+const ESPERA_DA_REPETICAO_MS = 1500
+
+/**
+ * A busca que falha se repete sozinha uma vez (decisão 0098), além das novas
+ * tentativas de cada pedido. Sem rede no aparelho, repetir não adianta.
+ */
+export const repetirUmaVez = (espera = ESPERA_DA_REPETICAO_MS) => ({
+  retry: (falhas: number, erro: Error) =>
+    falhas < 1 &&
+    erro instanceof ErroApi &&
+    !naoExisteNaFonte(erro) &&
+    navigator.onLine,
+  retryDelay: espera,
+})
 
 const PADRAO: FontesDaBusca = {
   indice,
@@ -83,6 +118,10 @@ const PADRAO: FontesDaBusca = {
   wikidata,
   wikipedia,
   listenbrainz,
+  catalogo,
+  capas,
+  apple,
+  salvos,
 }
 
 export const ContextoBusca = createContext<FontesDaBusca>(PADRAO)

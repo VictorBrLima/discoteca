@@ -104,13 +104,14 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
           </ul>
           <EscolhendoODisco
             texto="Carregando os discos…"
+            pedido={{ tipo: 'artista', id: mbid }}
             className="absolute inset-x-0 top-0 mx-auto w-fit rounded-md bg-fundo px-6 py-5"
           />
         </div>
       ) : estudio.length === 0 ? (
         <div className="max-w-[60ch]">
           <p>
-            O MusicBrainz não lista discos de estúdio
+            A Discoteca não tem discos de estúdio
             {nome ? ` de ${nome}` : ''}.
           </p>
           <Link
@@ -153,7 +154,7 @@ function DiscosDeEstudio({ mbid, nome }: { mbid: string; nome?: string }) {
                     releaseGroup={disco.id}
                     className="mb-1.5 w-full transition-opacity group-hover:opacity-85"
                   />
-                  <span className="leading-tight font-semibold group-hover:underline">
+                  <span className="line-clamp-2 leading-tight font-semibold break-words group-hover:underline">
                     {disco.titulo}
                   </span>
                   {/* O número da carreira, o mesmo Nº da Discografia (F4). */}

@@ -2,6 +2,7 @@
 // discos que o usuário tirou, sem rede e sem nada guardado pronto.
 
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useTrilhasCorrigidas } from '../conta/useCorrecoes'
 import {
   progressoDaTrilha,
   type ProgressoDaTrilha,
@@ -15,6 +16,8 @@ export interface TrilhaLida {
   /** null enquanto a trilha não foi começada. */
   guardada: TrilhaGuardada | null
   progresso: ProgressoDaTrilha
+  /** A última mexida: começo, ajuste ou escuta de um disco dela. */
+  mexidaEm: string
 }
 
 async function lerTrilha(
@@ -29,6 +32,10 @@ async function lerTrilha(
   return {
     trilha,
     guardada: guardada ?? null,
+    mexidaEm: escutas.reduce(
+      (maior, e) => (e.criadoEm > maior ? e.criadoEm : maior),
+      guardada?.alteradoEm ?? '',
+    ),
     progresso: progressoDaTrilha(
       trilha,
       new Set(escutas.map((e) => e.albumId)),
@@ -40,7 +47,8 @@ async function lerTrilha(
 /** Ao vivo: undefined enquanto o banco lê. */
 export function useTrilhaLida(trilha: Trilha): TrilhaLida | undefined {
   const banco = useBanco()
-  return useLiveQuery(() => lerTrilha(banco, trilha), [banco, trilha])
+  const corrigida = useTrilhasCorrigidas(trilha)
+  return useLiveQuery(() => lerTrilha(banco, corrigida), [banco, corrigida])
 }
 
 /** Todas, as começadas primeiro, na ordem do catálogo. */
@@ -48,10 +56,17 @@ export function useTrilhasLidas(
   trilhas: readonly Trilha[],
 ): TrilhaLida[] | undefined {
   const banco = useBanco()
+  const corrigidas = useTrilhasCorrigidas(trilhas)
   return useLiveQuery(async () => {
-    const lidas = await Promise.all(trilhas.map((t) => lerTrilha(banco, t)))
+    const lidas = await Promise.all(corrigidas.map((t) => lerTrilha(banco, t)))
     return lidas.sort(
       (a, b) => Number(b.guardada !== null) - Number(a.guardada !== null),
     )
-  }, [banco, trilhas])
+  }, [banco, corrigidas])
 }
+
+/** As começadas, a mexida por último primeiro. */
+export const suasTrilhas = (lidas: readonly TrilhaLida[]): TrilhaLida[] =>
+  lidas
+    .filter((l) => l.guardada !== null)
+    .sort((a, b) => b.mexidaEm.localeCompare(a.mexidaEm))

@@ -38,7 +38,7 @@ describe('aviso de erro (história 89)', () => {
     )
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
+      'A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.',
     )
     await usuario.click(screen.getByRole('button', { name: 'Tentar de novo' }))
     expect(aoTentarDeNovo).toHaveBeenCalledTimes(1)
@@ -53,7 +53,7 @@ describe('aviso de erro (história 89)', () => {
       />,
     )
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Muitas consultas seguidas. Aguarde alguns segundos.',
+      'Muitos pedidos seguidos. Aguarde alguns segundos.',
     )
   })
 
@@ -66,10 +66,7 @@ describe('aviso de erro (história 89)', () => {
       />,
     )
     const alerta = screen.getByRole('alert')
-    expect(alerta).toHaveTextContent('Sem internet.')
-    expect(alerta).toHaveTextContent(
-      'Este conteúdo ainda não foi salvo neste aparelho.',
-    )
+    expect(alerta).toHaveTextContent('Sem internet: conecte-se para abrir')
     expect(alerta).not.toHaveTextContent('Mostrando o que já estava salvo')
   })
 })

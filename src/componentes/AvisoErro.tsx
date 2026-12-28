@@ -1,5 +1,5 @@
 import type { ErroApi } from '../api'
-import { IconeAlerta } from './icones'
+import { IconeAlerta, IconeSemRede } from './icones'
 
 interface Props {
   erro: ErroApi
@@ -27,17 +27,20 @@ export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
 
   // Sem nada salvo, "Mostrando o que já estava salvo" não seria verdade.
   const semRede = erro.tipo === 'sem-rede'
-  const titulo = semRede ? 'Sem internet.' : erro.message
-  const detalhe = semRede
-    ? 'Este conteúdo ainda não foi salvo neste aparelho.'
-    : undefined
 
   return (
     <div role="alert" className="flex max-w-[60ch] items-start gap-3 py-6">
-      <IconeAlerta className="size-5 text-erro" />
+      {semRede ? (
+        <IconeSemRede className="size-5 text-tinta-suave" />
+      ) : (
+        <IconeAlerta className="size-5 text-erro" />
+      )}
       <div>
-        <p className="tipo-titulo">{titulo}</p>
-        {detalhe && <p className="mt-1 text-tinta-suave">{detalhe}</p>}
+        {semRede ? (
+          <p className="tipo-rotulo">Sem internet: conecte-se para abrir</p>
+        ) : (
+          <p className="tipo-titulo">{erro.message}</p>
+        )}
         <button
           type="button"
           onClick={aoTentarDeNovo}

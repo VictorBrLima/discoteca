@@ -4,6 +4,8 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
+import { NaoCarregou } from '../../componentes/NaoCarregou'
+import { CincoDiscos } from '../../componentes/CincoDiscos'
 import { useAvisar } from '../../componentes/avisos'
 import {
   BOTAO_FANTASMA,
@@ -12,17 +14,22 @@ import {
 } from '../../componentes/estilos'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Vazio } from '../../componentes/Vazio'
+import { Voltar } from '../../componentes/Voltar'
 import { useConta } from '../../conta/useConta'
 import { contar } from '../../dominio/numeros'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { Avatar } from './Avatar'
 import { CartaoDaPublicacao } from './CartaoDaPublicacao'
+import { GostoEmComum } from './GostoEmComum'
 import { useAcoesDaComunidade, useDaPessoa } from './useComunidade'
+
+const COMUNIDADE = { para: '/comunidade', nome: 'Comunidade' }
 
 export function Pessoa() {
   const { arroba = '' } = useParams()
   useTituloDaPagina(`@${arroba}`)
-  const { data, isPending, isError } = useDaPessoa(arroba)
+  const consulta = useDaPessoa(arroba)
+  const { data, isPending, isError } = consulta
   const acoes = useAcoesDaComunidade()
   const eu = useConta()?.usuario.id
   const avisar = useAvisar()
@@ -30,25 +37,34 @@ export function Pessoa() {
 
   if (!acoes)
     return (
-      <Vazio
-        titulo="A comunidade precisa da conta"
-        texto="Entre com a sua conta para ver as pessoas da comunidade."
-      />
+      <>
+        <Voltar acima={COMUNIDADE} />
+        <Vazio
+          titulo="A comunidade precisa da conta"
+          texto="Entre com a sua conta para ver as pessoas da comunidade."
+        />
+      </>
     )
   if (isPending)
-    return <EscolhendoODisco texto="Carregando…" className="py-8" />
+    return (
+      <>
+        <Voltar acima={COMUNIDADE} />
+        <EscolhendoODisco texto="Carregando…" className="py-8" />
+      </>
+    )
   if (isError)
     return (
-      <p className="text-tinta-suave">
-        Não deu para carregar. Confira a conexão e tente de novo.
-      </p>
+      <>
+        <Voltar acima={COMUNIDADE} />
+        <NaoCarregou oQue="este perfil" consultas={[consulta]} />
+      </>
     )
   if (!data)
     return (
       <NaoEncontrado
         titulo="Pessoa não encontrada"
         texto={`Ninguém na comunidade usa @${arroba}.`}
-        volta={{ para: '/comunidade', nome: 'Comunidade' }}
+        volta={COMUNIDADE}
       />
     )
 
@@ -68,7 +84,8 @@ export function Pessoa() {
 
   return (
     <section aria-labelledby="pessoa-titulo" className="max-w-[48rem]">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+      <Voltar acima={COMUNIDADE} />
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
         <Avatar perfil={perfil} className="size-20 max-[760px]:size-16" />
         <div className="min-w-0">
           <h1
@@ -143,25 +160,41 @@ export function Pessoa() {
           não podem se seguir.
         </p>
       ) : (
-        <section aria-labelledby="pessoa-publicacoes" className="mt-10">
-          <h2
-            id="pessoa-publicacoes"
-            className="border-b border-linha pb-2 tipo-titulo"
-          >
-            Publicações
-          </h2>
-          {data.publicacoes.length === 0 ? (
-            <p className="mt-4 text-tinta-suave">
-              {minha
-                ? 'Você ainda não publicou nada. Use Publicar numa escuta ou numa lista.'
-                : `@${perfil.arroba} ainda não publicou nada.`}
-            </p>
-          ) : (
-            data.publicacoes.map((p) => (
-              <CartaoDaPublicacao key={p.id} publicacao={p} semAutor />
-            ))
+        <>
+          {!minha && <GostoEmComum pessoa={perfil} />}
+          {data.cincoDiscos.length > 0 && (
+            <section aria-labelledby="pessoa-cinco" className="mt-10">
+              <h2
+                id="pessoa-cinco"
+                className="border-b border-linha pb-2 tipo-titulo"
+              >
+                Discos escolhidos
+              </h2>
+              <div className="mt-5">
+                <CincoDiscos discos={data.cincoDiscos} />
+              </div>
+            </section>
           )}
-        </section>
+          <section aria-labelledby="pessoa-publicacoes" className="mt-10">
+            <h2
+              id="pessoa-publicacoes"
+              className="border-b border-linha pb-2 tipo-titulo"
+            >
+              Publicações
+            </h2>
+            {data.publicacoes.length === 0 ? (
+              <p className="mt-4 text-tinta-suave">
+                {minha
+                  ? 'Você ainda não publicou nada. Use Publicar numa escuta ou numa lista.'
+                  : `@${perfil.arroba} ainda não publicou nada.`}
+              </p>
+            ) : (
+              data.publicacoes.map((p) => (
+                <CartaoDaPublicacao key={p.id} publicacao={p} semAutor />
+              ))
+            )}
+          </section>
+        </>
       )}
     </section>
   )

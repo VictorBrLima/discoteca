@@ -1,6 +1,6 @@
 // A nota e a anotação de uma faixa (decisão 0047), no Álbum e em Ouvindo agora:
-// o botão da linha (lápis; com nota, a estrela e o número) e a janela que ele
-// abre, ao lado da lista no computador e no pé da tela no celular.
+// a janela que o "···" da linha abre, ao lado da lista no computador e no pé da
+// tela no celular.
 
 import {
   useId,
@@ -13,79 +13,20 @@ import {
 } from 'react'
 import type { AnotacaoDaFaixa as Anotacao } from '../dados/banco'
 import { useRegistro } from '../dados/contextoBanco'
-import { useExigirConta } from '../conta/useVisitante'
 import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { formatarData } from '../dominio/datas'
-import {
-  LIMITE_DA_ANOTACAO,
-  hojeLocal,
-  textoDaNota,
-  textoDasEstrelas,
-} from '../dominio/registro'
+import { LIMITE_DA_ANOTACAO, hojeLocal, textoDaNota } from '../dominio/registro'
 import { useAvisar } from './avisos'
 import { EstrelasInterativas } from './Estrelas'
 import { BOTAO_FANTASMA, BOTAO_PRIMARIO } from './estilos'
-import { CAMINHO_DA_ESTRELA, IconeEditar, IconeFechar } from './icones'
+import { IconeFechar } from './icones'
 
-interface Props {
+export interface PropsDaAnotacao {
   faixa: FaixaParaGuardar
   /** "Faixa 1" ou, com mais de um disco, "Disco 2, faixa 1". */
   onde: string
   /** As que caem nesta faixa, da mais nova à mais antiga; vale a primeira. */
   guardadas: readonly Anotacao[]
-}
-
-const estadoDe = (guardada: Anotacao | undefined) =>
-  guardada
-    ? [textoDasEstrelas(guardada.nota), guardada.texto && 'com anotação']
-        .filter(Boolean)
-        .join(', ')
-    : 'vazias'
-
-/** O botão da linha, entre o ♥ e o + das listas. */
-export function AnotacaoDaFaixa(props: Props) {
-  const [aberta, setAberta] = useState(false)
-  const botao = useRef<HTMLButtonElement>(null)
-  const [guardada] = props.guardadas
-  const exigirConta = useExigirConta()
-
-  return (
-    <>
-      <button
-        ref={botao}
-        type="button"
-        aria-haspopup="dialog"
-        aria-label={`Nota e anotação de ${props.faixa.retrato.titulo}: ${estadoDe(guardada)}`}
-        onClick={() => {
-          if (!exigirConta('anotar suas faixas')) setAberta(true)
-        }}
-        className={`inline-flex h-11 w-14 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada max-[340px]:w-12 ${guardada ? '' : 'text-tinta-suave hover:text-tinta'}`}
-      >
-        {guardada?.nota !== undefined ? (
-          <span className="inline-flex items-center gap-1 font-semibold">
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable="false"
-              className="size-4 fill-estrela stroke-estrela-contorno"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            >
-              <path d={CAMINHO_DA_ESTRELA} />
-            </svg>
-            {textoDaNota(guardada.nota)}
-          </span>
-        ) : (
-          <IconeEditar
-            className={`size-[18px] ${guardada ? 'text-destaque' : ''}`}
-          />
-        )}
-      </button>
-      {aberta && (
-        <Janela {...props} gatilho={botao} aoFechar={() => setAberta(false)} />
-      )}
-    </>
-  )
 }
 
 const FOLGA = 12
@@ -128,13 +69,13 @@ function useAoLado(
   return posicao
 }
 
-function Janela({
+export function JanelaDaAnotacao({
   faixa,
   onde,
   guardadas,
   gatilho,
   aoFechar,
-}: Props & {
+}: PropsDaAnotacao & {
   gatilho: RefObject<HTMLElement | null>
   aoFechar: () => void
 }) {

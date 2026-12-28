@@ -5,6 +5,7 @@ import { criarCliente } from '../../src/api/cliente'
 import { criarWikidata, type Wikidata } from '../../src/api/wikidata'
 import artigosOkComputer from '../fixtures/wikidata/artigos-ok-computer.json'
 import avaliacoesWastingLight from '../fixtures/wikidata/avaliacoes-wasting-light.json'
+import discos from '../fixtures/wikidata/discos-dos-artistas.json'
 import fotos from '../fixtures/wikidata/fotos-dos-artistas.json'
 import linksRadiohead from '../fixtures/wikidata/links-radiohead.json'
 import { servidor } from '../msw/servidor'
@@ -21,6 +22,38 @@ beforeEach(() => {
 })
 afterEach(async () => {
   await cache.apagarTudo()
+})
+
+describe('discos dos artistas no Wikidata (decisão 0076)', () => {
+  it('os álbuns de cada artista, num pedido só, sem ao vivo nem sem título', async () => {
+    const pedidos: Request[] = []
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', ({ request }) => {
+        pedidos.push(request)
+        return HttpResponse.json(discos)
+      }),
+    )
+    const [CRIOLO, RAEL, NIRVANA] = [
+      '51af0b6a-083a-4da7-99ee-3a94843269c2',
+      'fd4c2460-5641-43d4-bf55-109e60b4ea50',
+      '5b11f4ce-a62d-471e-81fc-a69a8278c7da',
+    ]
+    const { dado } = await wikidata.discosDosArtistas([CRIOLO, RAEL, NIRVANA])
+
+    expect(pedidos).toHaveLength(1)
+    expect(dado.get(NIRVANA)?.[0]).toEqual({
+      id: '1b022e01-4da6-387b-8658-8678046e4cef',
+      titulo: 'Nevermind',
+    })
+    expect(dado.get(RAEL)).toHaveLength(2)
+    // "Criolo Doido Live in SP" fica de fora.
+    expect(dado.get(CRIOLO)?.map((d) => d.titulo)).toEqual([
+      'Nó na Orelha',
+      'Ainda Há Tempo',
+      'Convoque seu Buda',
+      'Espiral de Ilusão',
+    ])
+  })
 })
 
 describe('fotos dos artistas no Wikidata (decisão 0016)', () => {
@@ -122,7 +155,7 @@ describe('notas e prêmios de um álbum (F1-11, decisão 0027)', () => {
     expect(pedidos).toHaveLength(1)
     const consulta = new URL(pedidos[0].url).searchParams.get('query')!
     expect(consulta).toContain(`wdt:P436 "${WASTING_LIGHT}"`)
-    expect(consulta).toContain('wikibase:language "pt-br,pt,en"')
+    expect(consulta).toContain('wikibase:language "pt-br,pt,mul,en"')
     expect(dado).toHaveLength(6)
     expect(dado).toContainEqual({
       tipo: 'nota',

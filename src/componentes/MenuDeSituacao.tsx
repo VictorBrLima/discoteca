@@ -197,7 +197,7 @@ export function MenuDeSituacao({
         // mockup): a tabela não repete uma moldura em cada linha.
         className={`relative inline-flex items-center after:absolute after:-inset-x-px border font-semibold whitespace-nowrap transition-colors hover:border-tinta hover:bg-superficie hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destaque ${
           naFaixa
-            ? 'min-h-10 gap-2 rounded-md py-0 pr-2 pl-3 text-[15px] after:-inset-y-[3px]'
+            ? 'min-h-10 max-[760px]:min-h-11 gap-2 rounded-md py-0 pr-2 pl-3 text-[15px] after:-inset-y-[3px] max-[760px]:after:inset-y-0'
             : 'min-h-8 gap-1.5 rounded-sm py-0.5 pr-1 pl-2 text-sm max-[380px]:text-xs after:-inset-y-[7px]'
         } ${
           situacao || naFaixa
@@ -206,7 +206,14 @@ export function MenuDeSituacao({
         }`}
       >
         <MarcaDaSituacao situacao={situacao} />
-        {naFaixa && !situacao ? 'Marcar situação' : nome}
+        {naFaixa && !situacao ? (
+          // Até 340px, só "Situação": os quatro botões cabem numa linha.
+          <span className="inline-block first-letter:uppercase">
+            <span className="max-[340px]:hidden">Marcar </span>situação
+          </span>
+        ) : (
+          nome
+        )}
         {/* Em telas muito estreitas, o lugar da seta é da nota. */}
         <IconeAbrir className="size-4 text-tinta-suave max-[380px]:hidden" />
       </button>

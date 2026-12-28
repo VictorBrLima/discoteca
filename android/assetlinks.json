@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.victorbrlima.discoteca",
+      "sha256_cert_fingerprints": [
+        "AD:EE:3F:69:F7:72:94:87:11:96:C6:1A:53:E2:F5:31:22:99:80:F3:38:77:ED:BD:05:80:14:E0:D0:7A:AB:B3"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.victorbrlima.discoteca.qa",
+      "sha256_cert_fingerprints": [
+        "AD:EE:3F:69:F7:72:94:87:11:96:C6:1A:53:E2:F5:31:22:99:80:F3:38:77:ED:BD:05:80:14:E0:D0:7A:AB:B3"
+      ]
+    }
+  }
+]

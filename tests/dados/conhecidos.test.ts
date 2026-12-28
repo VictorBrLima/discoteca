@@ -94,7 +94,6 @@ describe('o que já se sabe do disco (0055)', () => {
         vencido: false,
         dado: {
           albuns: [{ id: 'd1', titulo: 'ARIRANG', artista: 'BTS', artistaId }],
-          artistas: [],
         },
       })
     emAlta()

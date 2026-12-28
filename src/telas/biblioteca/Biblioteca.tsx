@@ -2,7 +2,7 @@
 // registrou, com filtros, contagens e ordem. Mostra e abre; não edita.
 
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
 import { Chip, LINHA_DE_CHIPS } from '../../componentes/Chip'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
@@ -23,7 +23,6 @@ import {
   type OrdemDaBiblioteca,
 } from '../../dominio/biblioteca'
 import { NOMES_DAS_SITUACOES } from '../../dominio/registro'
-import { useTituloDaPagina } from '../../tituloDaPagina'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { Discos } from './Discos'
 import {
@@ -33,33 +32,24 @@ import {
   type EscolhasDaBiblioteca,
 } from './endereco'
 
-export function Biblioteca() {
-  useTituloDaPagina('Biblioteca')
+/** Os discos com registro: a aba Discos. */
+export function DiscosGuardados() {
   const biblioteca = useBiblioteca()
-
-  return (
-    <section aria-labelledby="biblioteca-titulo">
-      <h1
-        id="biblioteca-titulo"
-        tabIndex={-1}
-        className="tipo-display outline-none"
-      >
-        Biblioteca
-      </h1>
-      <div className="mt-6 max-[760px]:mt-4">
-        {biblioteca &&
-          (biblioteca.discos.length === 0 ? (
-            <Vazio
-              titulo="Nenhum disco ainda"
-              texto="Dê a um disco uma situação, uma nota ou o ♥, ou registre uma escuta, e ele aparece aqui."
-            >
-              <BuscarUmArtista />
-            </Vazio>
-          ) : (
-            <Colecao {...biblioteca} />
-          ))}
+  if (!biblioteca) return null
+  return biblioteca.discos.length === 0 ? (
+    <Vazio
+      titulo="Nenhum disco ainda"
+      texto="Dê a um disco uma situação, uma nota ou o ♥, ou registre uma escuta, e ele aparece aqui."
+    >
+      <div className="flex flex-wrap gap-3">
+        <BuscarUmArtista />
+        <Link to="/importar" className={BOTAO_SECUNDARIO}>
+          Trazer de outro site
+        </Link>
       </div>
-    </section>
+    </Vazio>
+  ) : (
+    <Colecao {...biblioteca} />
   )
 }
 
@@ -101,7 +91,7 @@ function Colecao({ discos, visao }: BibliotecaDoUsuario) {
         ref={filtros}
         role="group"
         aria-label="Filtros"
-        className={`${LINHA_DE_CHIPS} items-center border-t border-linha pt-3.5 max-[760px]:pt-3.5`}
+        className={`${LINHA_DE_CHIPS} items-center`}
       >
         <div role="group" aria-label="Situação" className="contents">
           <Chip

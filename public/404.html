@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Discoteca</title>
+    <script>
+      // O GitHub Pages mostra este arquivo quando o endereço não tem o seu
+      // (decisão 0061). A rota vai depois do #, e o app a devolve ao lugar.
+      // Só o da raiz do site vale: ele atende o PRD e o QA.
+      ;(function () {
+        var base = '/discoteca/'
+        var caminho = location.pathname
+        if ((caminho + '/').indexOf(base + 'qa/') === 0) base += 'qa/'
+        var rota = caminho.slice(base.length).replace(/\/$/, '')
+        location.replace(base + '#/' + rota + location.search)
+      })()
+    </script>
+  </head>
+  <body>
+    <p>Abrindo a <a href="/discoteca/">Discoteca</a>…</p>
+  </body>
+</html>

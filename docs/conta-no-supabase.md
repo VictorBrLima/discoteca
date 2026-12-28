@@ -5,7 +5,7 @@ Passo a passo para pôr no ar o servidor da Fase 8 ([fase-8.md](fase-8.md), [003
 ## 1. O projeto
 
 1. Crie uma conta em https://supabase.com (pode ser com o GitHub).
-2. **New project:** nome `discoteca`, uma senha forte (Senha: O3h9zTXPzSHJuHDo) para o banco (guarde-a; o app não precisa dela) e a região **South America (São Paulo)**.
+2. **New project:** nome `discoteca`, uma senha forte para o banco (guarde-a; o app não precisa dela) e a região **South America (São Paulo)**.
 3. Espere o projeto ficar pronto.
 
 ## 2. O banco
@@ -104,6 +104,78 @@ As chaves VAPID e o segredo da tarefa vêm num arquivo fora do repositório. Nun
 
 No **SQL Editor**, rode [`supabase/push.sql`](../supabase/push.sql) trocando `COLE_AQUI_O_SEGREDO` pelo mesmo `SEGREDO_DA_TAREFA`. Ele guarda o segredo no Vault e chama a função aos 40 minutos de cada hora. Para conferir: `select * from cron.job_run_details order by start_time desc limit 5;` e `select status_code, content from net._http_response order by created desc limit 5;` (200 com `{"enviados":…}` é o esperado).
 
+## As correções da comunidade
+
+Feito uma vez, depois dos passos da Fase 9 ([correcoes.md](correcoes.md), [0063](decisoes/0063-correcoes-da-comunidade.md)).
+
+1. Na Discoteca, escolha o seu @, se ainda não tem: ele é pedido ao publicar uma resenha ou ao tocar em Sugerir correção.
+2. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/correcoes.sql`](../supabase/correcoes.sql) e clique em **Run**.
+3. Numa consulta nova, rode a linha abaixo com o seu @. Ela diz que a Discoteca é sua, no QA e na produção:
+
+```sql
+select privado.definir_dono('o_seu_arroba');
+```
+
+Rodou `correcoes.sql` antes de 28/12/2026? Rode-o de novo, inteiro, para completar os artistas ([0088](decisoes/0088-completar-o-artista.md)); o que já foi sugerido continua lá.
+
+Rodou `esquema.sql` ou `comunidade.sql` de novo? Rode `correcoes.sql`, `perfil-e-listas.sql` e `conversar.sql` depois, nesta ordem. Para devolver uma publicação tirada do ar, apague a linha dela em `publicacoes_retiradas`, no Table Editor.
+
+## Quem vê cada publicação e os cinco discos
+
+Feito uma vez, depois das correções ([0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md)).
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/perfil-e-listas.sql`](../supabase/perfil-e-listas.sql) e clique em **Run**.
+2. O painel avisa que a consulta tem uma operação destrutiva: é a troca da view das publicações, que não guarda dados. Confirme.
+3. No fim aparece "Pronto: quem vê cada publicação e os cinco discos no perfil".
+
+Vale para o QA e a produção, que dividem o servidor. Nada do que já está publicado muda: continua de todos. Pode rodar de novo.
+
+## Os comentários por disco
+
+Feito uma vez, depois das correções ([0068](decisoes/0068-conversar.md)). Não depende do `perfil-e-listas.sql`.
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/conversar.sql`](../supabase/conversar.sql) e clique em **Run**.
+2. O painel avisa que a consulta tem uma operação destrutiva: são a troca da view dos comentários e as funções que apagam o que a própria pessoa escreveu. Confirme.
+3. No fim aparece "Pronto: os comentários por disco".
+
+Vale para o QA e a produção, que dividem o servidor; a produção só mostra os comentários quando o app dela for promovido. Pode rodar de novo.
+
+## A busca nas listas dos outros
+
+Feito uma vez, depois do `perfil-e-listas.sql` ([0103](decisoes/0103-busca-com-pagina-de-resultados.md)). Sem este passo, a busca funciona e só não mostra as listas publicadas.
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/busca.sql`](../supabase/busca.sql) e clique em **Run**.
+2. No fim aparece "Pronto: a busca acha as listas publicadas".
+
+Vale para o QA e a produção, que dividem o servidor. Não muda nem apaga nada; pode rodar de novo.
+
+## O link das jornadas
+
+Depois do `perfil-e-listas.sql`, do `correcoes.sql` e do `busca.sql` ([0107](decisoes/0107-link-das-jornadas.md) e [0110](decisoes/0110-jornadas-para-todos.md)). Sem este passo, as jornadas funcionam e só não se compartilham. Quem colou a versão de antes do Público geral cola de novo: os links continuam os mesmos.
+
+1. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/jornadas.sql`](../supabase/jornadas.sql) e clique em **Run**. No fim aparece "Pronto: as jornadas já podem ser compartilhadas".
+2. Se o Supabase avisar que o script tem operações destrutivas, confirme: ele só troca as próprias regras.
+
+## O catálogo guardado
+
+Feito uma vez, depois dos passos da Fase 9 ([0077](decisoes/0077-catalogo-no-servidor.md)). Leva uns dez minutos. Faça na ordem: o SQL já começa a chamar a função.
+
+1. Em [Edge Functions](https://supabase.com/dashboard/project/_/functions), clique em **Deploy a new function › Via Editor** e dê o nome `atualizar-catalogo`.
+2. Apague o exemplo do `index.ts`, cole todo o conteúdo de [`supabase/functions/atualizar-catalogo/index.ts`](../supabase/functions/atualizar-catalogo/index.ts) e publique.
+3. Nos detalhes da função, desligue **Verify JWT** (Enforce JWT verification) e salve. Ela usa o `SEGREDO_DA_TAREFA`, que já está lá.
+4. No [SQL Editor](https://supabase.com/dashboard/project/_/sql/new), cole todo o conteúdo de [`supabase/catalogo.sql`](../supabase/catalogo.sql) e clique em **Run**. No fim aparece "Pronto: o catálogo está na fila, com 1007 itens".
+5. Uns cinco minutos depois, rode a consulta abaixo. O número de guardados deve crescer a cada vez.
+
+```sql
+select (select count(*) from catalogo) as guardados,
+  (select count(*) from catalogo_capas) as capas,
+  (select count(*) from catalogo_fila) as na_fila,
+  (select status_code || ' ' || content from net._http_response
+   order by created desc limit 1) as ultima_resposta;
+```
+
+A carga inicial leva perto de um dia, sozinha; a fila cresce no começo, porque cada artista traz os discos dele. Vale para o QA e a produção. Os dois arquivos podem ser colados de novo, sem perder nada.
+
 ## Se algo der errado
 
 - **"redirect_uri_mismatch" no Google:** o endereço do passo 5.3 não é o que o Supabase mostra.
@@ -113,4 +185,4 @@ No **SQL Editor**, rode [`supabase/push.sql`](../supabase/push.sql) trocando `CO
 - **A função responde 401:** o segredo do `push.sql` não é o `SEGREDO_DA_TAREFA` das Edge Functions. Rode o `push.sql` de novo com o certo.
 - **A função responde 500 com "permission denied for table":** o `comunidade.sql` que rodou é anterior aos direitos da `service_role`. Rode a versão atual de novo.
 - **A função responde 500 com "MusicBrainz 503":** o MusicBrainz recusou por excesso; a próxima hora tenta de novo.
-- **Nenhum aviso chega:** confira se a notificação está ligada em Configurações › App e avisos no aparelho, com a conta dentro, e se a tabela `inscricoes_push` tem uma linha para ele.
+- **Nenhum aviso chega:** confira se a notificação está ligada em Configurações › Preferências › App e avisos no aparelho, com a conta dentro, e se a tabela `inscricoes_push` tem uma linha para ele.

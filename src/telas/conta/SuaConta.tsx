@@ -1,15 +1,15 @@
 // Configurações › Sua conta (Fase 8, docs/fase-8.md, F8-3): quem está dentro,
 // como anda a sincronização, sair deste navegador e apagar a conta. Exportar
-// é o backup, logo abaixo.
+// é o backup, na aba dele.
 
 import { useState } from 'react'
 import { Confirmar } from '../../componentes/Confirmar'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
-import { Iniciais } from '../../componentes/Iniciais'
+import { FotoDaPessoa } from '../../componentes/FotoDaPessoa'
 import { useConta, useSincronizacao } from '../../conta/useConta'
 import type { EstadoDoSincronizador } from '../../conta/sincronizador'
 import { useAmbiente } from '../../contextoAmbiente'
-import { ComunidadeNaConta } from '../comunidade/ComunidadeNaConta'
+import { SecaoDasConfiguracoes } from '../SecaoDasConfiguracoes'
 
 function textoDa({ situacao, ultimaEm }: EstadoDoSincronizador): string {
   const hora = ultimaEm?.toLocaleTimeString('pt-BR', {
@@ -63,28 +63,13 @@ export function SuaConta() {
   }
 
   return (
-    <section
-      aria-labelledby="conta-titulo"
-      className="mt-10 max-w-[60ch] max-[760px]:mt-8"
-    >
-      <h2 id="conta-titulo" className="tipo-headline">
-        Sua conta
-      </h2>
-      <div className="mt-4 flex items-center gap-4">
-        {usuario.foto ? (
-          <img
-            src={usuario.foto}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="size-12 flex-none rounded-full bg-superficie object-cover"
-          />
-        ) : (
-          <Iniciais
-            texto={usuario.nome ?? usuario.email ?? '?'}
-            redondo
-            className="size-12 flex-none"
-          />
-        )}
+    <SecaoDasConfiguracoes id="conta-titulo" titulo="Sua conta">
+      <div className="flex items-center gap-4">
+        <FotoDaPessoa
+          nome={usuario.nome ?? usuario.email ?? '?'}
+          foto={usuario.foto}
+          className="size-12"
+        />
         <div className="min-w-0">
           {usuario.nome && <p className="font-semibold">{usuario.nome}</p>}
           <p className="break-all text-tinta-suave">{usuario.email}</p>
@@ -126,7 +111,6 @@ export function SuaConta() {
           {mensagem}
         </p>
       )}
-      <ComunidadeNaConta />
 
       {pergunta === 'sair' && (
         <Confirmar
@@ -153,6 +137,6 @@ export function SuaConta() {
             : 'No QA, apaga só os dados de testes deste ambiente; a conta continua valendo para a Discoteca. Não tem como desfazer.'}
         </Confirmar>
       )}
-    </section>
+    </SecaoDasConfiguracoes>
   )
 }

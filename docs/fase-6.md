@@ -12,7 +12,7 @@ A coluna do Início mostra o Em alta da semana e os lançamentos dos artistas qu
 
 ## Solução
 
-Uma página **Novidades** (`#/novidades`) e o botão **Seguir** na página do artista. A página reúne:
+Uma página **Novidades** (`/novidades`) e o botão **Seguir** na página do artista. A página reúne:
 - o Em alta do mundo e de quatro países;
 - os lançamentos e o Por vir dos seus artistas e de cada país;
 - Talvez você goste;
@@ -25,7 +25,7 @@ Uma página **Novidades** (`#/novidades`) e o botão **Seguir** na página do ar
 | --- | --- |
 | F6-1 Seguir | O botão Seguir no artista e a tabela `seguidos` (versão 4) |
 | F6-2 Em alta por país | O job diário que gera `dados/em-alta.json` a partir da Apple Music e do MusicBrainz |
-| F6-3 Novidades | A página `#/novidades` e os links no Início |
+| F6-3 Novidades | A página `/novidades` e os links no Início |
 
 ## Histórias de usuário
 
@@ -42,13 +42,13 @@ Uma página **Novidades** (`#/novidades`) e o botão **Seguir** na página do ar
 - **Seus artistas:** primeiro os seguidos, do seguido por último ao mais antigo; depois os das jornadas e os das escutas. São no máximo 25, sem repetir. Valem para os lançamentos e o Por vir, aqui e no Início.
 - **Lançamentos de um país:** os álbuns oficiais com edição naquele país no último mês, pela busca de edições do MusicBrainz. Ficam de fora os tipos secundários (ao vivo, coletânea, remix), e cada álbum aparece uma vez. Junta até 3 páginas de 100 edições antes de ordenar.
 - **Por vir:** do dia seguinte até um ano à frente, o mais próximo primeiro.
-- **Em alta por país:** os 25 álbuns mais tocados na Apple Music em cada país, achados no MusicBrainz. Um álbum que não é achado fica de fora. O arquivo é gerado uma vez por dia; uma geração que falha mantém o do dia anterior. Sem arquivo, a seção avisa e o Em alta do mundo continua funcionando.
+- **Em alta por país:** os 25 álbuns mais tocados na Apple Music em cada país, achados no MusicBrainz. Um álbum que não é achado fica de fora. O arquivo é gerado uma vez por dia, a partir do anterior, e o que faltar é tentado de novo no mesmo dia ([0106](decisoes/0106-em-alta-que-nao-para.md)); uma geração que falha mantém o do dia anterior. Sem arquivo, a seção avisa e o Em alta do mundo continua funcionando.
 - **Saia da caixa:** seis discos sem escuta. Começa pela trilha menos ouvida, com um disco de cada década por vez.
 - **Banco:** a tabela `seguidos` (`artistaId`, `nome`, `seguidoEm`) é a versão 4 do banco e entra no backup. Um backup antigo, sem ela, continua válido.
 
 ## Telas
 
-- **Novidades (`#/novidades`):** o título em display e uma frase. Cada seção tem o título em Headline e a frase da fonte. Os recortes ficam numa linha de chips: Mundo e os países no Em alta, e Seus artistas e os países nos lançamentos e no Por vir. Os álbuns ficam em carrossel, como nas Recomendações. A seção dos seguidos é uma lista com Deixar de seguir e, embaixo, "Seguir ‹artista›" para os artistas das jornadas.
+- **Novidades (`/novidades`):** o título em display e uma frase. Cada seção tem o título em Headline e a frase da fonte. Os recortes ficam numa linha de chips: Mundo e os países no Em alta, e Seus artistas e os países nos lançamentos e no Por vir. Os álbuns ficam em carrossel, como nas Recomendações. A seção dos seguidos é uma lista com Deixar de seguir e, embaixo, "Seguir ‹artista›" para os artistas das jornadas.
 - **Artista:** o botão Seguir (`aria-pressed`) em "Seu registro".
 - **Início:** "Ver as novidades" no fim da coluna e no Início de quem ainda não registrou nada.
 

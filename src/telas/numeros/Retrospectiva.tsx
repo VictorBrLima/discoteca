@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router'
 import { Capa } from '../../componentes/Capa'
 import { EstrelasDeLeitura } from '../../componentes/Estrelas'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
+import { Voltar } from '../../componentes/Voltar'
 import { IconeSeta } from '../../componentes/icones'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import type { Escuta } from '../../dados/banco'
@@ -62,11 +63,12 @@ function DoAno({
 
   return (
     <article aria-labelledby="retrospectiva-titulo">
+      <Voltar acima={{ para: `/numeros?ano=${ano}`, nome: 'Seus números' }} />
       <h1
         id="retrospectiva-titulo"
         aria-label={`Retrospectiva de ${ano}`}
         tabIndex={-1}
-        className="tipo-display outline-none"
+        className="mt-6 tipo-display outline-none"
       >
         {ano}
       </h1>
@@ -223,11 +225,11 @@ function Disco({ escuta, children }: { escuta: Escuta; children?: ReactNode }) {
       <div className="min-w-0">
         <Link
           to={`/album/${retrato.albumId}`}
-          className="block text-lg font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
+          className="line-clamp-2 text-lg font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
         >
           {retrato.titulo}
         </Link>
-        <p className="text-sm break-words text-tinta-suave">
+        <p className="line-clamp-2 text-sm break-words text-tinta-suave">
           {retrato.artista} · {formatarData(escuta.data)}
         </p>
         {children && <div className="mt-1.5">{children}</div>}

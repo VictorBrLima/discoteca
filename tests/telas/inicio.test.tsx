@@ -1,9 +1,17 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
+import { criarApple } from '../../src/api/apple'
 import { Cache } from '../../src/api/cache'
 import { criarCliente } from '../../src/api/cliente'
 import { Fila } from '../../src/api/fila'
@@ -16,10 +24,10 @@ import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { discosDaDiscografia } from '../../src/dominio/discografia'
+import { hojeLocal } from '../../src/dominio/registro'
 import { criarRoteador } from '../../src/rotas'
 import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
 import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
-import emAltaArtistas from '../fixtures/listenbrainz/em-alta-artistas.json'
 import parecidosRadiohead from '../fixtures/listenbrainz/parecidos-radiohead.json'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import buscaOkComputer from '../fixtures/musicbrainz/busca-album-ok-computer.json'
@@ -27,6 +35,7 @@ import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import { servidor } from '../msw/servidor'
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
 import { ANA, contaFalsa } from './contaFalsa'
+import { irPara } from '../endereco'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const DISCOS = discosDaDiscografia(gruposDaRadiohead)
@@ -38,7 +47,10 @@ let banco: BancoDoUsuario
 let registro: Registro
 
 beforeEach(() => {
-  cache = new Cache('teste-inicio')
+  // Quem já usa o Spotify: o botão vai direto a ele (decisão 0086).
+  localStorage.setItem('discoteca-ouvir', 'Spotify')
+  // Um por teste: a resposta que chega depois do fim não vaza para o seguinte.
+  cache = new Cache(`teste-inicio-${crypto.randomUUID()}`)
   banco = new BancoDoUsuario(`teste-inicio-usuario-${crypto.randomUUID()}`)
   registro = criarRegistro(banco, { persistir: undefined })
   servidor.use(
@@ -59,29 +71,73 @@ beforeEach(() => {
       HttpResponse.json({ results: { bindings: [] } }),
     ),
     // A coluna e as recomendações do Início (F1-16).
-    http.get(
-      'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
-      () => HttpResponse.json(emAltaAlbuns),
-    ),
-    http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
-      HttpResponse.json(emAltaArtistas),
+    http.get(new URL('/dados/em-alta.json', location.href).href, () =>
+      HttpResponse.json(EM_ALTA),
     ),
     http.get('https://labs.api.listenbrainz.org/similar-artists/json', () =>
       HttpResponse.json(parecidosRadiohead),
     ),
-    http.get(
-      'https://api.listenbrainz.org/1/popularity/top-release-groups-for-artist/:id',
-      () => HttpResponse.json([]),
+    http.post('https://api.listenbrainz.org/1/popularity/release-group', () =>
+      HttpResponse.json([]),
     ),
   )
 })
 afterEach(async () => {
+  localStorage.removeItem('discoteca-ouvir')
   await cache.apagarTudo()
   await banco.delete()
 })
 
-function abrir(hash = '#/', conta?: ServicoDeConta) {
-  window.location.hash = hash
+/** O Em alta do dia: os dois primeiros são do mesmo artista. */
+const EM_ALTA = {
+  geradoEm: '2026-12-22T09:00:00.000Z',
+  paises: [
+    {
+      codigo: 'br',
+      nome: 'Brasil',
+      albuns: Array.from({ length: 12 }, (_, i) => i + 1).map((n) => ({
+        posicao: n,
+        albumId: `em-alta-${n}`,
+        titulo: `Disco ${n}`,
+        artista: `Artista ${n}`,
+        artistaId: `artista-${Math.max(2, n)}`,
+      })),
+    },
+  ],
+}
+
+/** As fotos por artista e os discos ([artista, disco, título]) do Wikidata. */
+function responderWikidata({
+  fotos = {},
+  discos = [],
+}: {
+  fotos?: Record<string, string>
+  discos?: [string, string, string][]
+}) {
+  servidor.use(
+    http.get('https://query.wikidata.org/sparql', ({ request }) => {
+      const consulta = new URL(request.url).searchParams.get('query') ?? ''
+      const bindings = consulta.includes('wd:Q482994')
+        ? discos.map(([artista, disco, titulo]) => ({
+            artista: { value: artista },
+            disco: { value: disco },
+            titulo: { value: titulo },
+          }))
+        : Object.entries(fotos)
+            .filter(([id]) => consulta.includes(id))
+            .map(([id, arquivo]) => ({
+              mbid: { value: id },
+              foto: {
+                value: `http://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}`,
+              },
+            }))
+      return HttpResponse.json({ results: { bindings } })
+    }),
+  )
+}
+
+function abrir(hash = '/', conta?: ServicoDeConta) {
+  irPara(hash)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -94,6 +150,7 @@ function abrir(hash = '#/', conta?: ServicoDeConta) {
       banco={banco}
       busca={{
         indice: criarIndice({ cliente, cache, arquivo: null, base: '/' }),
+        apple: criarApple(cliente, cache),
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
         wikipedia: criarWikipedia(cliente),
@@ -142,7 +199,7 @@ const ouvir = async (ids: string[]) => {
 }
 /** As seções do Início, na ordem da tela, pelo primeiro título de cada uma. */
 const nomesDasSecoes = async () => {
-  await screen.findByRole('region', { name: 'Em alta na semana' })
+  await screen.findByRole('region', { name: 'Em alta' })
   // As trilhas leem o banco e podem chegar depois das outras.
   await screen.findByRole('region', { name: 'Trilhas de gênero' })
   return screen
@@ -172,15 +229,17 @@ describe('Continue sua jornada (história 80)', () => {
     const card = within((await lista()).getByRole('listitem'))
     expect(card.getByRole('link', { name: 'Radiohead' })).toHaveAttribute(
       'href',
-      `#/artista/${RADIOHEAD}`,
+      `/artista/${RADIOHEAD}`,
     )
     expect(card.getByRole('link', { name: 'OK Computer' })).toHaveAttribute(
       'href',
-      `#/album/${OK_COMPUTER}`,
+      `/album/${OK_COMPUTER}`,
     )
     expect(card.getByText('1997 · Disco 3 de 9')).toBeInTheDocument()
     expect(
-      await card.findByRole('link', { name: 'Ouvir no Spotify: OK Computer' }),
+      await card.findByRole('link', {
+        name: 'Escutar no Spotify: OK Computer',
+      }),
     ).toHaveAttribute(
       'href',
       'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE',
@@ -208,7 +267,7 @@ describe('Continue sua jornada (história 80)', () => {
       abrir()
       const link = await (
         await lista()
-      ).findByRole('link', { name: 'Ouvir no Spotify: OK Computer' })
+      ).findByRole('link', { name: 'Escutar no Spotify: OK Computer' })
       return link.getAttribute('href')
     }
 
@@ -244,11 +303,95 @@ describe('Continue sua jornada (história 80)', () => {
       const card = await lista()
       expect(
         await card.findByText(
-          'A edição que você escolheu não tem link no Spotify.',
+          'A edição que você escolheu não tem link para escutar.',
         ),
       ).toBeInTheDocument()
       expect(card.queryByRole('link', { name: /Spotify/ })).toBeNull()
     })
+  })
+
+  it('o serviço escolhido na lista passa a ser o do botão (decisão 0091)', async () => {
+    localStorage.removeItem('discoteca-ouvir')
+    await comecarRadiohead()
+    await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+    abrir()
+    const card = await lista()
+    fireEvent.click(
+      await card.findByRole('button', { name: 'Escutar OK Computer' }),
+    )
+    fireEvent.click(
+      within(
+        await screen.findByRole('dialog', { name: 'Escutar OK Computer' }),
+      ).getByRole('link', { name: 'Escutar no Deezer' }),
+    )
+    expect(
+      card.getByRole('link', { name: 'Escutar no Deezer: OK Computer' }),
+    ).toBeInTheDocument()
+    expect(localStorage.getItem('discoteca-ouvir')).toBe('Deezer')
+  })
+
+  it('só procura na loja da Apple o disco que chegou à tela (decisão 0091)', async () => {
+    let chegar = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(aoMudar: (entradas: object[]) => void) {
+          chegar = () => aoMudar([{ isIntersecting: true }])
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    let pedidos = 0
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release', () =>
+        HttpResponse.json({
+          'release-count': 1,
+          releases: [
+            {
+              id: 'aaaaaaaa-0000-4000-8000-000000000001',
+              title: 'OK Computer',
+              status: 'Official',
+              date: '1997-05-21',
+              barcode: '724385522925',
+              media: [{ format: 'CD', 'track-count': 12 }],
+            },
+          ],
+        }),
+      ),
+      http.get('https://itunes.apple.com/lookup', () => {
+        pedidos++
+        return HttpResponse.json({
+          results: [
+            {
+              wrapperType: 'collection',
+              collectionId: 1097861387,
+              collectionName: 'OK Computer',
+              artistId: 657515,
+              artistName: 'Radiohead',
+            },
+          ],
+        })
+      }),
+    )
+    try {
+      await comecarRadiohead()
+      await ouvir(ESTUDIO.slice(0, 2).map((d) => d.id))
+      abrir()
+      const card = await lista()
+      await card.findByText('Buscando onde escutar…')
+      await new Promise((pronto) => setTimeout(pronto, 300))
+      expect(pedidos).toBe(0)
+      act(() => chegar())
+      expect(
+        await card.findByRole('link', {
+          name: 'Escutar no Apple Music: OK Computer',
+        }),
+      ).toBeInTheDocument()
+      expect(pedidos).toBe(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('sem jornada, explica o ritual', async () => {
@@ -281,7 +424,7 @@ describe('Continue sua jornada (história 80)', () => {
     expect(completas.getByRole('heading', { level: 2 })).toBeInTheDocument()
     expect(completas.getByRole('link', { name: 'Radiohead' })).toHaveAttribute(
       'href',
-      `#/artista/${RADIOHEAD}/jornada`,
+      `/artista/${RADIOHEAD}/jornada`,
     )
     expect(
       completas.getByText('Essencial · 9 de 9 ouvidos'),
@@ -327,7 +470,7 @@ describe('Continue sua jornada (história 80)', () => {
 
   it('ao voltar ao Início, o foco vai para o título', async () => {
     await comecarOutra('Pixies')
-    const usuario = abrir('#/endereco-que-nao-existe')
+    const usuario = abrir('/endereco-que-nao-existe')
     await usuario.click(
       await screen.findByRole('link', { name: 'Voltar ao Início' }),
     )
@@ -371,13 +514,32 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
     expect(discos).toHaveLength(2)
     expect(discos[0]).toHaveAccessibleName('Bossanova Pixies · 1989')
     expect(discos[1]).toHaveAccessibleName('Doolittle Pixies · 1989')
-    expect(discos[0]).toHaveAttribute('href', '#/album/disco-Bossanova')
+    expect(discos[0]).toHaveAttribute('href', '/album/disco-Bossanova')
     // O nome acessível: as iniciais no círculo do artista são decorativas.
     const artistas = (await fileira('Quero conhecer')).getAllByRole('link')
     expect(artistas).toHaveLength(2)
     expect(artistas[0]).toHaveAccessibleName('Air Artista')
     expect(artistas[1]).toHaveAccessibleName('Björk Artista')
-    expect(artistas[1]).toHaveAttribute('href', '#/artista/id-Björk')
+    expect(artistas[1]).toHaveAttribute('href', '/artista/id-Björk')
+  })
+
+  it('Quero conhecer mostra a foto de cada artista; sem ela, as iniciais', async () => {
+    responderWikidata({ fotos: { 'id-Björk': 'Björk em 2015.jpg' } })
+    await registro.alternarArtistaQueroOuvir('id-Björk', 'Björk')
+    await registro.alternarArtistaQueroOuvir('id-Air', 'Air')
+    abrir()
+    const links = await fileira('Quero conhecer')
+    const imagem = (nome: string) =>
+      links.getByRole('link', { name: `${nome} Artista` }).querySelector('img')
+    await waitFor(() =>
+      expect(imagem('Björk')?.src).toContain(
+        encodeURIComponent('Björk em 2015.jpg'),
+      ),
+    )
+    expect(imagem('Air')).toBeNull()
+    // A foto que não carrega dá lugar às iniciais.
+    fireEvent.error(imagem('Björk')!)
+    expect(imagem('Björk')).toBeNull()
   })
 
   it('só com artistas, a fileira dos discos não aparece', async () => {
@@ -423,7 +585,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Recomendados para você',
       'Trilhas de gênero',
       'Jornada completa',
-      'Em alta na semana',
+      'Em alta',
       'Lançamentos dos seus artistas',
     ])
   })
@@ -453,7 +615,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Quero ouvir',
       'Recomendados para você',
       'Trilhas de gênero',
-      'Em alta na semana',
+      'Em alta',
       'Lançamentos dos seus artistas',
     ])
   })
@@ -471,6 +633,28 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
       },
       { data: '2026-12-01', nota: 5, resenha: 'Volto a ele todo ano.' },
     )
+
+  it('lembra o que a pessoa ouviu neste dia, em outro ano', async () => {
+    // Quatro anos atrás também existe em 29 de fevereiro.
+    const hoje = hojeLocal(new Date())
+    const data = `${Number(hoje.slice(0, 4)) - 4}${hoje.slice(4)}`
+    await registro.registrarEscuta(
+      {
+        albumId: 'a1',
+        titulo: 'Kid A',
+        artista: 'Radiohead',
+        artistaId: 'r1',
+        ano: 2000,
+      },
+      { data },
+    )
+    abrir()
+    const bloco = within(
+      await screen.findByRole('region', { name: 'Neste dia' }),
+    )
+    expect(bloco.getByRole('link', { name: 'Kid A' })).toBeInTheDocument()
+    expect(bloco.getByText('Você ouviu há 4 anos')).toBeInTheDocument()
+  })
 
   it('sem jornada, com escutas: sua discoteca, resenhas, recomendações e a coluna', async () => {
     await comResenha()
@@ -490,17 +674,102 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     )
     expect(
       await recomendados.findByRole('link', { name: 'Nirvana' }),
-    ).toHaveAttribute('href', '#/artista/5b11f4ce-a62d-471e-81fc-a69a8278c7da')
+    ).toHaveAttribute('href', '/artista/5b11f4ce-a62d-471e-81fc-a69a8278c7da')
     expect(
       recomendados.getAllByText('Porque você ouviu Radiohead'),
     ).toHaveLength(6)
-    const emAlta = within(
-      screen.getByRole('region', { name: 'Em alta na semana' }),
-    )
-    expect(await emAlta.findAllByRole('listitem')).toHaveLength(10)
+    const emAlta = within(screen.getByRole('region', { name: 'Em alta' }))
+    // Dez discos, sem o segundo do mesmo artista, numerados sem pular.
+    expect(
+      (await emAlta.findAllByRole('listitem')).map((li) => li.textContent),
+    ).toEqual([
+      '1Disco 1Artista 1',
+      '2Disco 3Artista 3',
+      '3Disco 4Artista 4',
+      '4Disco 5Artista 5',
+      '5Disco 6Artista 6',
+      '6Disco 7Artista 7',
+      '7Disco 8Artista 8',
+      '8Disco 9Artista 9',
+      '9Disco 10Artista 10',
+      '10Disco 11Artista 11',
+    ])
   })
 
-  it('o botão acha o disco e abre o registro de escuta', async () => {
+  it('Em alta: o Mundo troca a lista, com a fonte dela', async () => {
+    servidor.use(
+      http.get(
+        'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
+        () => HttpResponse.json(emAltaAlbuns),
+      ),
+    )
+    await comResenha()
+    abrir()
+    const emAlta = within(
+      await screen.findByRole('region', { name: 'Em alta' }),
+    )
+    expect(emAlta.getByRole('button', { name: 'Brasil' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(emAlta.getByText(/na Apple Music/)).toBeInTheDocument()
+    await userEvent.click(emAlta.getByRole('button', { name: 'Mundo' }))
+    expect(
+      emAlta
+        .getAllByRole('button', { pressed: true })
+        .map((b) => b.textContent),
+    ).toEqual(['Mundo'])
+    expect(await emAlta.findAllByText('BTS')).toHaveLength(1)
+    expect(emAlta.getAllByRole('listitem')[0]).toHaveTextContent(/^1/)
+    expect(emAlta.getByText(/por quem usa o ListenBrainz/)).toBeInTheDocument()
+  })
+
+  it('recomendados: o disco mais ouvido de cada artista; sem disco, a foto dele', async () => {
+    const NIRVANA = '5b11f4ce-a62d-471e-81fc-a69a8278c7da'
+    const segundo = parecidosRadiohead.find((a) => a.artist_mbid !== NIRVANA)!
+    responderWikidata({
+      discos: [
+        [NIRVANA, 'bleach', 'Bleach'],
+        [NIRVANA, 'nevermind', 'Nevermind (álbum)'],
+      ],
+      fotos: { [segundo.artist_mbid]: 'Outro artista.jpg' },
+    })
+    servidor.use(
+      http.post('https://api.listenbrainz.org/1/popularity/release-group', () =>
+        HttpResponse.json([
+          { release_group_mbid: 'bleach', total_listen_count: 10 },
+          { release_group_mbid: 'nevermind', total_listen_count: 90 },
+        ]),
+      ),
+    )
+    await comResenha()
+    abrir()
+    const bloco = within(
+      await screen.findByRole('region', { name: 'Recomendados para você' }),
+    )
+    expect(
+      await bloco.findByRole('link', { name: 'Nevermind' }),
+    ).toHaveAttribute('href', '/album/nevermind')
+    const outro = bloco.getByRole('link', { name: segundo.name }).closest('li')!
+    await waitFor(() =>
+      expect(outro.querySelector('img')?.src).toContain('Outro%20artista.jpg'),
+    )
+  })
+
+  it('o Registrar fica no topo, sem outro no corpo do Início', async () => {
+    await comResenha()
+    await comecarRadiohead()
+    abrir()
+    await screen.findByRole('region', { name: 'Continue sua jornada' })
+    expect(screen.getAllByRole('button', { name: /^Registrar/ })).toEqual([
+      within(screen.getByRole('navigation', { name: 'Principal' })).getByRole(
+        'button',
+        { name: 'Registrar' },
+      ),
+    ])
+  })
+
+  it('o Registrar do topo acha o disco e abre o registro de escuta', async () => {
     servidor.use(
       http.get('https://musicbrainz.org/ws/2/release-group', () =>
         HttpResponse.json(buscaOkComputer),
@@ -512,10 +781,9 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     )
     await comResenha()
     const usuario = abrir()
-    const [botao] = await screen.findAllByRole('button', {
-      name: 'Registrar escuta',
-    })
-    await usuario.click(botao)
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Registrar' }),
+    )
     await usuario.type(
       screen.getByLabelText('Qual disco você ouviu?'),
       'ok computer',
@@ -526,8 +794,27 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     const dialogo = await screen.findByRole('dialog', {
       name: 'Registrar reescuta',
     })
+    expect(dialogo).toHaveAccessibleDescription('OK Computer Radiohead · 1997')
+  })
+
+  it('no topo, Registrar sugere o disco da vez, e Trocar volta à escolha', async () => {
+    await comecarRadiohead()
+    const usuario = abrir()
+    await screen.findByRole('region', { name: 'Continue sua jornada' })
+    const topo = screen.getByRole('navigation', { name: 'Principal' })
+    await usuario.click(within(topo).getByRole('button', { name: 'Registrar' }))
+    const escolha = await screen.findByRole('dialog')
+    expect(within(escolha).getByRole('searchbox')).toHaveFocus()
+    await usuario.click(
+      await within(escolha).findByRole('button', {
+        name: /Próximo da jornada · Radiohead/,
+      }),
+    )
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Trocar disco' }),
+    )
     expect(
-      within(dialogo).getByText(/OK Computer · Radiohead/),
+      await screen.findByRole('searchbox', { name: 'Qual disco você ouviu?' }),
     ).toBeInTheDocument()
   })
 
@@ -590,16 +877,18 @@ describe('Comunidade no Início (Fase 9)', () => {
       },
       { data: '2026-12-01' },
     )
-    abrir('#/', contaFalsa(ANA, comunidade).servico)
+    abrir('/', contaFalsa(ANA, comunidade).servico)
     const bloco = await screen.findByRole('region', { name: /^Comunidade/ })
     expect(
       await within(bloco).findByRole('link', { name: 'Para a estrada' }),
-    ).toHaveAttribute('href', '#/comunidade/p-lista')
-    expect(within(bloco).getByText('1 curtida nova')).toBeInTheDocument()
+    ).toHaveAttribute('href', '/comunidade/p-lista')
+    expect(
+      await within(bloco).findByRole('link', { name: '1 aviso novo' }),
+    ).toHaveAttribute('href', '/comunidade?aba=avisos')
   })
 
   it('sem conta, o bloco não aparece', async () => {
-    abrir('#/')
+    abrir('/')
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByRole('region', { name: /^Comunidade/ })).toBeNull()
   })

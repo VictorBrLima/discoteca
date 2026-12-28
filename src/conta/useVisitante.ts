@@ -2,15 +2,16 @@
 // (decisão 0060). O PortaoDaConta fornece o pedido, que abre o Entrar.
 
 import { createContext, useCallback, useContext } from 'react'
+import type { Intencao } from './intencao'
 import type { ServicoDeConta } from './tipos'
 
 export interface Visitante {
   servico: ServicoDeConta
   /**
    * Abre o Entrar por cima da tela. `para` completa "Crie a conta para…";
-   * sem ele, é só entrar.
+   * sem ele, é só entrar. A `intencao` se conclui depois do login (useAoEntrar).
    */
-  pedirConta(para?: string): void
+  pedirConta(para?: string, intencao?: Intencao): void
 }
 
 export const ContextoVisitante = createContext<Visitante | null>(null)
@@ -22,13 +23,16 @@ export function useVisitante(): Visitante | null {
 
 /**
  * Antes de guardar: devolve true, e abre o Entrar, se falta a conta.
- * `if (exigirConta('guardar sua nota')) return`
+ * `if (exigirConta('guardar sua nota', { tipo: 'nota', … })) return`
  */
-export function useExigirConta(): (para: string) => boolean {
+export function useExigirConta(): (
+  para: string,
+  intencao: Intencao,
+) => boolean {
   const visitante = useVisitante()
   return useCallback(
-    (para) => {
-      visitante?.pedirConta(para)
+    (para, intencao) => {
+      visitante?.pedirConta(para, intencao)
       return visitante !== null
     },
     [visitante],

@@ -5,7 +5,9 @@ import {
   edicoesDoAlbum,
   type OpcaoDeEdicao,
 } from '../dominio/edicoes'
+import { codigosDeBarras, ondeOuvir } from '../dominio/ondeOuvir'
 import { escolherLinkDoBotao, linkColadoDa } from '../dominio/spotify'
+import { useCorrecoesDoDisco } from '../conta/useCorrecoes'
 import { useFontesDaBusca } from './busca/fontes'
 
 /**
@@ -26,6 +28,7 @@ export function useEdicaoDoAlbum(
     enabled: ativa,
   })
   const escolhas = useEscolhasDoAlbum(disco.id)
+  const correcoes = useCorrecoesDoDisco(disco.id)
   if (!consulta.data || !escolhas) return { consulta, lido: undefined }
 
   const id = pedida ?? escolhas.edicaoPreferida
@@ -37,17 +40,25 @@ export function useEdicaoDoAlbum(
     (daResposta?.length ?? 0) > (disco.data?.length ?? 0)
       ? daResposta
       : disco.data
-  const album = edicoesDoAlbum(consulta.data.dado, data, id)
+  const album = edicoesDoAlbum(consulta.data.dado, data, id, correcoes.original)
   const exibida = edicaoExibida(album, id)
   const escolherPara = (opcao: OpcaoDeEdicao) =>
     escolherLinkDoBotao({
       ...album,
       exibida: opcao,
       colado: linkColadoDa(opcao, escolhas.linksColados),
+      corrigido: linkColadoDa(opcao, correcoes.links),
     })
   const colado = exibida && linkColadoDa(exibida, escolhas.linksColados)
   const escolha = exibida && escolherPara(exibida)
-  const semLink = album.seletor.filter((opcao) => !escolherPara(opcao))
+  const naTela = (opcao: OpcaoDeEdicao) => ({
+    edicoes: album.emOrdem,
+    exibidas: opcao.equivalentes,
+    exibeAOriginal: opcao === album.original,
+  })
+  const semLink = album.seletor.filter(
+    (opcao) => !escolherPara(opcao) && ondeOuvir(naTela(opcao)).length === 0,
+  )
   return {
     consulta,
     lido: {
@@ -56,6 +67,10 @@ export function useEdicaoDoAlbum(
       exibida,
       colado,
       escolha,
+      /** Os outros streamings (decisão 0064). */
+      outrosLugares: exibida ? ondeOuvir(naTela(exibida)) : [],
+      /** Para achar o disco na loja da Apple (decisão 0086). */
+      codigos: exibida ? codigosDeBarras(naTela(exibida)) : [],
       /**
        * As opções em que o botão não teria o que abrir. Se são todas, a lista
        * fica vazia: a marca não ajudaria a escolher.

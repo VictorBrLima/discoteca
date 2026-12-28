@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { PAGINAS_DA_PREVIA, paginasDaPrevia } from './scripts/previa/plugin.ts'
 import { ambienteDoModo } from './src/ambiente.ts'
 
 // O modo do Vite escolhe o ambiente (Dev, QA ou PRD); ver src/ambiente.ts.
@@ -23,6 +24,23 @@ function exigirConta(mode: string) {
     throw new Error(
       `Falta ${faltam.join(' e ')}: sem eles, o ${mode} sairia sem login (docs/conta-no-supabase.md).`,
     )
+}
+
+const iconeDoAtalho = (nome: string) => ({
+  src: `atalho-${nome}.png`,
+  sizes: '192x192',
+  type: 'image/png',
+})
+
+function imagemDaInstalacao(nome: string, label: string) {
+  const larga = nome === 'computador'
+  return {
+    src: `instalar/${nome}.jpg`,
+    sizes: larga ? '1280x800' : '780x1560',
+    type: 'image/jpeg',
+    form_factor: larga ? ('wide' as const) : ('narrow' as const),
+    label,
+  }
 }
 
 export default defineConfig(({ mode }) => {
@@ -74,6 +92,30 @@ export default defineConfig(({ mode }) => {
                 purpose: 'maskable',
               },
             ],
+            // Quem segura o ícone do app (decisão 0099); src/componentes/
+            // useAtalhoDoIcone.ts lê o endereço.
+            shortcuts: [
+              {
+                name: 'Registrar escuta',
+                short_name: 'Registrar',
+                url: './?atalho=registrar',
+                icons: [iconeDoAtalho('registrar')],
+              },
+              {
+                name: 'Buscar',
+                url: './explorar?atalho=buscar',
+                icons: [iconeDoAtalho('buscar')],
+              },
+            ],
+            // O que o Android e o Chrome mostram ao instalar; tiradas por
+            // scripts/imagens-do-app.mjs.
+            screenshots: [
+              imagemDaInstalacao('inicio', 'O próximo disco da sua jornada'),
+              imagemDaInstalacao('jornada', 'Os discos na ordem em que saíram'),
+              imagemDaInstalacao('album', 'Sua nota, sua resenha e as faixas'),
+              imagemDaInstalacao('busca', 'Artistas, álbuns e músicas'),
+              imagemDaInstalacao('computador', 'A Discoteca no computador'),
+            ],
           },
           injectManifest: {
             // O app, os ícones e as fontes dos alfabetos latinos. O índice da
@@ -84,8 +126,11 @@ export default defineConfig(({ mode }) => {
               'apple-touch-icon.png',
               '**/*latin*.woff2',
             ],
+            globIgnores: PAGINAS_DA_PREVIA,
           },
         }),
+      // Depois do PWA, que guarda só o index.html (decisão 0061).
+      mode !== 'test' && paginasDaPrevia(ambienteDoModo(mode)),
     ],
     test: {
       environment: 'jsdom',

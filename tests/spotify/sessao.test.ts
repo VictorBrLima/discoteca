@@ -21,7 +21,7 @@ beforeEach(() => {
   config = configuracaoDoSpotify(AMBIENTE, 'cliente-teste')!
   localStorage.clear()
   sessionStorage.clear()
-  history.replaceState(null, '', '/discoteca/qa/#/configuracoes')
+  history.replaceState(null, '', '/discoteca/qa/configuracoes')
 })
 afterEach(() => {
   localStorage.clear()
@@ -38,7 +38,7 @@ function respostaJson(status: number, corpo: unknown): Response {
 /** Simula a volta do Spotify ao endereço do app. */
 async function voltarDoSpotify(busca: Record<string, string>) {
   history.replaceState(null, '', `/discoteca/qa/?${new URLSearchParams(busca)}`)
-  recolherRetorno(config)
+  recolherRetorno(config, AMBIENTE)
 }
 
 describe('configuracaoDoSpotify', () => {
@@ -55,7 +55,7 @@ describe('configuracaoDoSpotify', () => {
 
 describe('a conexão (PKCE)', () => {
   it('pede só os escopos da fase, com o desafio do verificador', async () => {
-    const url = new URL(await enderecoDeConexao(config, '#/listas/l1'))
+    const url = new URL(await enderecoDeConexao(config, '/listas/l1'))
     expect(url.origin + url.pathname).toBe(
       'https://accounts.spotify.com/authorize',
     )
@@ -77,13 +77,13 @@ describe('a conexão (PKCE)', () => {
   })
 
   it('a volta tira o ?code= do endereço antes da conta e troca pelos tokens', async () => {
-    const url = new URL(await enderecoDeConexao(config, '#/listas/l1'))
+    const url = new URL(await enderecoDeConexao(config, '/listas/l1'))
     await voltarDoSpotify({
       code: 'codigo',
       state: url.searchParams.get('state')!,
     })
     expect(location.search).toBe('')
-    expect(location.hash).toBe('#/listas/l1')
+    expect(location.pathname).toBe('/discoteca/qa/listas/l1')
 
     const buscar = vi.fn(async (_: unknown, init?: RequestInit) => {
       const corpo = new URLSearchParams(init?.body as URLSearchParams)
@@ -110,13 +110,13 @@ describe('a conexão (PKCE)', () => {
   })
 
   it('recusa uma volta com outro state e avisa quem cancelou', async () => {
-    await enderecoDeConexao(config, '#/configuracoes')
+    await enderecoDeConexao(config, '/configuracoes')
     await voltarDoSpotify({ code: 'codigo', state: 'spotify-outro' })
     const buscar = vi.fn()
     expect(await concluirConexao(config, buscar as typeof fetch)).toBe('erro')
     expect(buscar).not.toHaveBeenCalled()
 
-    await enderecoDeConexao(config, '#/configuracoes')
+    await enderecoDeConexao(config, '/configuracoes')
     await voltarDoSpotify({ error: 'access_denied', state: 'spotify-x' })
     expect(await concluirConexao(config, buscar as typeof fetch)).toBe(
       'recusado',
@@ -125,7 +125,7 @@ describe('a conexão (PKCE)', () => {
 
   it('não mexe na volta do login da conta (sem o state do Spotify)', () => {
     history.replaceState(null, '', '/discoteca/qa/?code=da-conta')
-    recolherRetorno(config)
+    recolherRetorno(config, AMBIENTE)
     expect(location.search).toBe('?code=da-conta')
   })
 })
@@ -239,7 +239,7 @@ describe('sair da conta durante a renovação', () => {
 describe('a conexão presa à conta da Discoteca', () => {
   it('uma volta pedida por outra conta da Discoteca não vale', async () => {
     const url = new URL(
-      await enderecoDeConexao(config, '#/configuracoes', 'u-ana'),
+      await enderecoDeConexao(config, '/configuracoes', 'u-ana'),
     )
     await voltarDoSpotify({ code: 'c', state: url.searchParams.get('state')! })
     const buscar = vi.fn()
@@ -250,7 +250,7 @@ describe('a conexão presa à conta da Discoteca', () => {
   })
 
   it('sair esquece os tokens e a conexão pela metade', async () => {
-    await enderecoDeConexao(config, '#/configuracoes', 'u-ana')
+    await enderecoDeConexao(config, '/configuracoes', 'u-ana')
     localStorage.setItem(
       config.chave,
       JSON.stringify({ acesso: 'a', renovacao: 'r', venceEm: 9e12 }),
@@ -263,7 +263,7 @@ describe('a conexão presa à conta da Discoteca', () => {
 
 describe('tokens presos à conta e à conexão', () => {
   it('sair durante a troca do código não guarda os tokens', async () => {
-    const url = new URL(await enderecoDeConexao(config, '#/configuracoes'))
+    const url = new URL(await enderecoDeConexao(config, '/configuracoes'))
     await voltarDoSpotify({ code: 'c', state: url.searchParams.get('state')! })
     const buscar = vi.fn(async () => {
       esquecerSpotify('discoteca-qa') // Saiu da conta enquanto trocava.

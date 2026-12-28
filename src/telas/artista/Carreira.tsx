@@ -139,7 +139,7 @@ function PremiosDaCarreira({ mbid }: { mbid: string }) {
     conteudo =
       todosOsPremios.length === 0 ? (
         <p className="text-tinta-suave">
-          O Wikidata não tem prêmios registrados para este artista.
+          A Discoteca não tem prêmios registrados para este artista.
         </p>
       ) : (
         <>
@@ -173,7 +173,6 @@ function PremiosDaCarreira({ mbid }: { mbid: string }) {
               {todos ? 'Ver menos' : `Ver todos os ${premios.length}`}
             </button>
           )}
-          <p className="mt-3 text-sm text-tinta-suave">Fonte: Wikidata.</p>
         </>
       )
   }
@@ -246,8 +245,7 @@ function Participacoes({ mbid }: { mbid: string }) {
     conteudo =
       todas.length === 0 ? (
         <p className="text-tinta-suave">
-          O MusicBrainz não lista discos de outros artistas com este nos
-          créditos.
+          A Discoteca não tem discos de outros artistas com este nos créditos.
         </p>
       ) : (
         <>
@@ -305,11 +303,11 @@ function Participacoes({ mbid }: { mbid: string }) {
                   <span className="flex min-w-0 flex-col">
                     <Link
                       to={`/album/${disco.id}`}
-                      className="inline-flex min-h-6 items-center self-start break-words underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+                      className="line-clamp-2 min-h-6 self-start break-words underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
                     >
                       {disco.titulo}
                     </Link>
-                    <span className="text-sm break-words text-tinta-suave">
+                    <span className="line-clamp-2 text-sm break-words text-tinta-suave">
                       {credito}
                       {disco.tipo !== 'estudio' &&
                         ` · ${nomeDoTipo(disco.tipo)}`}
@@ -433,7 +431,8 @@ function EstudoAberto({
   else if (consulta.data === null)
     artigo = (
       <p className="text-tinta-suave">
-        A Wikipedia não tem um artigo sobre {artista?.name ?? 'este artista'}.
+        A Discoteca ainda não tem um estudo sobre{' '}
+        {artista?.name ?? 'este artista'}.
       </p>
     )
   const estudo = consulta.data && estudoDoArtista(consulta.data.biografia)

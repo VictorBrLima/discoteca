@@ -2,7 +2,7 @@
 // consulta SPARQL por lote: a mesma no script do índice e na busca (decisão
 // 0016). O cliente acrescenta o Api-User-Agent (decisão 0014).
 
-import type { AvaliacaoDoDisco } from '../dominio/critica'
+import { enderecoWeb, type AvaliacaoDoDisco } from '../dominio/critica.ts'
 import { normalizar } from '../dominio/texto.ts'
 import type { Cliente, Pedido, Resultado } from './cliente'
 
@@ -43,6 +43,94 @@ export function fotosDaResposta(
 
 type Campo = { value: string }
 
+export interface RespostaDosGrupos {
+  results?: { bindings: Array<{ mbid: Campo; grupo: Campo }> }
+}
+
+/** De quais grupos (P463) cada artista faz parte, tudo pelo MBID. */
+export function urlDosGrupos(mbids: readonly string[]): string {
+  const valores = mbids.map((id) => JSON.stringify(id)).join(' ')
+  const url = new URL('https://query.wikidata.org/sparql')
+  url.searchParams.set('format', 'json')
+  url.searchParams.set(
+    'query',
+    `SELECT DISTINCT ?mbid ?grupo WHERE { VALUES ?mbid { ${valores} } ` +
+      `?item wdt:P434 ?mbid ; wdt:P463 ?g . ?g wdt:P434 ?grupo . }`,
+  )
+  return url.toString()
+}
+
+/** MBID do artista → MBIDs dos grupos dele; quem não tem fica de fora. */
+export function gruposDaResposta(
+  resposta: RespostaDosGrupos,
+): Map<string, string[]> {
+  const grupos = new Map<string, string[]>()
+  for (const { mbid, grupo } of resposta.results?.bindings ?? [])
+    grupos.set(mbid.value, [...(grupos.get(mbid.value) ?? []), grupo.value])
+  return grupos
+}
+
+export interface DiscoConhecido {
+  /** O release group no MusicBrainz. */
+  id: string
+  titulo: string
+}
+
+export interface RespostaDosDiscos {
+  results?: {
+    bindings: Array<{ artista: Campo; disco: Campo; titulo?: Campo }>
+  }
+}
+
+/** Ao vivo, coletânea, remix e EP: não são discos originais. */
+const FORA_DOS_ORIGINAIS = ['Q209939', 'Q222910', 'Q963099', 'Q169930']
+
+/**
+ * Os álbuns (P31) com release group (P436) de cada artista (P175), o que tem
+ * artigo em mais Wikipedias primeiro.
+ */
+export function urlDosDiscos(artistas: readonly string[]): string {
+  const valores = artistas.map((id) => JSON.stringify(id)).join(' ')
+  const fora = FORA_DOS_ORIGINAIS.map((id) => `wd:${id}`).join(' ')
+  const consulta =
+    `SELECT ?artista ?disco (SAMPLE(COALESCE(?pt, ?en, ?mul)) AS ?titulo) (MAX(?n) AS ?artigos) WHERE { ` +
+    `VALUES ?artista { ${valores} } ?a wdt:P434 ?artista . ` +
+    `?album wdt:P175 ?a ; wdt:P31 wd:Q482994 ; wdt:P436 ?disco ; wikibase:sitelinks ?n . ` +
+    ['pt', 'en', 'mul']
+      .map(
+        (l) =>
+          `OPTIONAL { ?album rdfs:label ?${l} FILTER(LANG(?${l}) = "${l}") } `,
+      )
+      .join('') +
+    `FILTER NOT EXISTS { VALUES ?fora { ${fora} } ?album (wdt:P31|wdt:P7937) ?fora } ` +
+    `} GROUP BY ?artista ?disco ORDER BY DESC(?artigos) ?disco`
+  const url = new URL('https://query.wikidata.org/sparql')
+  url.searchParams.set('format', 'json')
+  url.searchParams.set('query', consulta)
+  return url.toString()
+}
+
+/** "Criolo Doido Live in SP": o ao vivo que o Wikidata não marca como tal. */
+const AO_VIVO = /\b(ao vivo|live (at|from|in))\b/i
+
+/** Os discos por artista, na ordem da resposta; sem título, fica de fora. */
+function discosDaResposta(
+  resposta: RespostaDosDiscos,
+): Map<string, DiscoConhecido[]> {
+  const porArtista = new Map<string, DiscoConhecido[]>()
+  for (const { artista, disco, titulo } of resposta.results?.bindings ?? []) {
+    if (!titulo || AO_VIVO.test(titulo.value)) continue
+    const discos = porArtista.get(artista.value) ?? []
+    discos.push({
+      id: disco.value,
+      // "Transa (álbum)": o parêntese só separa homônimos.
+      titulo: titulo.value.replace(/\s*\((?:álbum|album)[^)]*\)$/i, ''),
+    })
+    porArtista.set(artista.value, discos)
+  }
+  return porArtista
+}
+
 /** A descrição curta do artista em português, pelo MBID (P434). */
 export function urlDaDescricaoDoArtista(mbid: string): string {
   const consulta =
@@ -71,8 +159,10 @@ interface LinhaDasAvaliacoes {
   tipo: Campo
   item?: Campo
   itemLabel?: Campo
+  /** Em `pagina`, o código do disco no site da fonte. */
   nota?: Campo
   quando?: Campo
+  url?: Campo
 }
 
 export interface RespostaDasAvaliacoes {
@@ -80,25 +170,76 @@ export interface RespostaDasAvaliacoes {
 }
 
 /**
+ * A página do disco em cada fonte que o Wikidata liga por código: o item da
+ * fonte, a propriedade e o endereço.
+ */
+const PAGINAS: Readonly<
+  Record<string, { propriedade: string; url: (codigo: string) => string }>
+> = {
+  // AllMusic
+  Q31181: {
+    propriedade: 'P1729',
+    url: (c) => `https://www.allmusic.com/album/${c}`,
+  },
+  // Album of the Year
+  Q48989591: {
+    propriedade: 'P7067',
+    url: (c) => `https://www.albumoftheyear.org/album/${c}`,
+  },
+  // Metacritic
+  Q150248: {
+    propriedade: 'P1712',
+    url: (c) => `https://www.metacritic.com/${c}`,
+  },
+  // AnyDecentMusic?
+  Q4778122: {
+    propriedade: 'P8435',
+    url: (c) => `http://www.anydecentmusic.com/review/${c}/_.aspx`,
+  },
+}
+
+/**
  * Notas da crítica (P444), prêmios (P166) e indicações (P1411) do álbum, pelo
- * release group (P436), com os rótulos em português ou, sem ele, em inglês.
+ * release group (P436), com os rótulos em português ou, sem ele, em inglês. A
+ * nota traz o link da referência (P854), e as páginas das fontes vêm à parte,
+ * porque há disco com a página e sem a nota (decisão 0064).
  */
 export function urlDasAvaliacoes(releaseGroup: string): string {
+  const paginas = Object.entries(PAGINAS)
+    .map(([id, { propriedade }]) => `(wdt:${propriedade} wd:${id})`)
+    .join(' ')
   const consulta =
-    `SELECT ?tipo ?item ?itemLabel ?nota ?quando WHERE { ` +
+    `SELECT ?tipo ?item ?itemLabel ?nota ?quando ?url WHERE { ` +
     `?album wdt:P436 ${JSON.stringify(releaseGroup)} . ` +
     `{ ?album p:P166 ?d . ?d ps:P166 ?item . BIND("premio" AS ?tipo) } ` +
     `UNION { ?album p:P1411 ?d . ?d ps:P1411 ?item . BIND("indicacao" AS ?tipo) } ` +
-    `UNION { ?album p:P444 ?d . ?d ps:P444 ?nota . OPTIONAL { ?d pq:P447 ?item } BIND("nota" AS ?tipo) } ` +
+    `UNION { ?album p:P444 ?d . ?d ps:P444 ?nota . OPTIONAL { ?d pq:P447 ?item } ` +
+    `OPTIONAL { ?d prov:wasDerivedFrom/pr:P854 ?url } BIND("nota" AS ?tipo) } ` +
+    `UNION { VALUES (?ligacao ?item) { ${paginas} } ?album ?ligacao ?nota . ` +
+    // Sem o ?d, o OPTIONAL da data abaixo leria o Wikidata inteiro.
+    `BIND(?album AS ?d) BIND("pagina" AS ?tipo) } ` +
     `OPTIONAL { ?d pq:P585 ?quando } ` +
-    `SERVICE wikibase:label { bd:serviceParam wikibase:language "pt-br,pt,en" . } }`
+    `SERVICE wikibase:label { bd:serviceParam wikibase:language "pt-br,pt,mul,en" . } }`
   const url = new URL('https://query.wikidata.org/sparql')
   url.searchParams.set('format', 'json')
   url.searchParams.set('query', consulta)
   return url.toString()
 }
 
-const TIPOS = ['nota', 'premio', 'indicacao'] as const
+const TIPOS = ['nota', 'premio', 'indicacao', 'pagina'] as const
+
+/** O link da nota ou o da página; null se não der para confiar nele. */
+function linkDaAvaliacao(
+  tipo: (typeof TIPOS)[number],
+  id: string | null,
+  { nota, url }: LinhaDasAvaliacoes,
+): string | null {
+  if (tipo === 'nota') return enderecoWeb(url?.value)
+  if (tipo !== 'pagina' || !id || !Object.hasOwn(PAGINAS, id)) return null
+  return nota && /^[\w./-]+$/.test(nota.value)
+    ? PAGINAS[id].url(nota.value)
+    : null
+}
 
 export function avaliacoesDaResposta(
   resposta: RespostaDasAvaliacoes,
@@ -108,6 +249,8 @@ export function avaliacoesDaResposta(
     if (!tipo) return []
     const id = linha.item?.value.split('/').at(-1) ?? null
     const rotulo = linha.itemLabel?.value
+    const url = linkDaAvaliacao(tipo, id, linha)
+    if (tipo === 'pagina' && !url) return []
     return [
       {
         tipo,
@@ -115,7 +258,8 @@ export function avaliacoesDaResposta(
         // Sem rótulo nas três línguas, o serviço devolve o próprio QID.
         nome: rotulo && rotulo !== id ? rotulo : null,
         ano: anoDoWikidata(linha.quando),
-        ...(linha.nota ? { nota: linha.nota.value } : {}),
+        ...(linha.nota && tipo !== 'pagina' ? { nota: linha.nota.value } : {}),
+        ...(url ? { url } : {}),
       },
     ]
   })
@@ -273,6 +417,35 @@ export function criarWikidata(cliente: Cliente) {
         url: urlDasFotos(mbids),
       })
       return { ...r, dado: fotosDaResposta(r.dado) }
+    },
+
+    /** Os grupos de cada artista, por MBID; quem não tem fica de fora. */
+    async gruposDosArtistas(
+      mbids: readonly string[],
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<Map<string, string[]>>> {
+      if (mbids.length === 0) return { dado: new Map(), vencido: false }
+      const r = await cliente.obter<RespostaDosGrupos>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: urlDosGrupos(mbids),
+      })
+      return { ...r, dado: gruposDaResposta(r.dado) }
+    },
+
+    /** Os álbuns de cada artista, por MBID; quem não tem fica de fora. */
+    async discosDosArtistas(
+      artistas: readonly string[],
+      opcoes: Opcoes = {},
+    ): Promise<Resultado<Map<string, DiscoConhecido[]>>> {
+      const r = await cliente.obter<RespostaDosDiscos>({
+        ...opcoes,
+        fonte: 'Wikidata',
+        tipo: 'wikidata',
+        url: urlDosDiscos(artistas),
+      })
+      return { ...r, dado: discosDaResposta(r.dado) }
     },
 
     /** O que o artista é, em português ("Rapper brasileiro"); null sem ela. */

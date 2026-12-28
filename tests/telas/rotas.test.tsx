@@ -4,20 +4,21 @@ import { describe, expect, it } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo, type Ambiente } from '../../src/ambiente'
 import { criarRoteador } from '../../src/rotas'
+import { irPara, rotaAtual } from '../endereco'
 
 const prd = ambienteDoModo('production')
 const qa = ambienteDoModo('qa')
 
 // Abrir o app num endereço é o mesmo que digitá-lo ou recarregar a página:
-// o roteador nasce lendo o que vem depois do # na URL.
+// o roteador nasce lendo o caminho da URL.
 function abrirApp(hash: string, ambiente: Ambiente = prd) {
-  window.location.hash = hash
+  irPara(hash)
   return render(<App ambiente={ambiente} roteador={criarRoteador()} />)
 }
 
-describe('rotas com #', () => {
-  it('#/ abre o Início', async () => {
-    abrirApp('#/')
+describe('rotas', () => {
+  it('/ abre o Início', async () => {
+    abrirApp('/')
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
@@ -26,7 +27,7 @@ describe('rotas com #', () => {
 
   it('um endereço desconhecido mostra uma mensagem em português com link para o Início', async () => {
     const usuario = userEvent.setup()
-    abrirApp('#/endereco-que-nao-existe')
+    abrirApp('/endereco-que-nao-existe')
 
     expect(
       await screen.findByRole('heading', { name: 'Página não encontrada' }),
@@ -37,12 +38,12 @@ describe('rotas com #', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
     ).toBeInTheDocument()
-    expect(window.location.hash).toBe('#/')
+    expect(rotaAtual()).toBe('/')
   })
 
   it('ao trocar de tela, o foco vai para o título da tela nova', async () => {
     const usuario = userEvent.setup()
-    abrirApp('#/endereco-que-nao-existe')
+    abrirApp('/endereco-que-nao-existe')
 
     await usuario.click(
       await screen.findByRole('link', { name: 'Voltar ao Início' }),
@@ -55,8 +56,8 @@ describe('rotas com #', () => {
     await waitFor(() => expect(titulo).toHaveFocus())
   })
 
-  it('recarregar a página mantém a tela do endereço com # (história 91)', async () => {
-    const antes = abrirApp('#/endereco-que-nao-existe')
+  it('recarregar a página mantém a tela do endereço (história 91)', async () => {
+    const antes = abrirApp('/endereco-que-nao-existe')
     await screen.findByRole('heading', { name: 'Página não encontrada' })
     antes.unmount()
 
@@ -71,13 +72,13 @@ describe('rotas com #', () => {
 
 describe('faixa QA', () => {
   it('aparece no ambiente de QA', async () => {
-    abrirApp('#/', qa)
+    abrirApp('/', qa)
 
     expect(await screen.findByText(/ambiente de testes/i)).toBeInTheDocument()
   })
 
   it('não aparece no PRD', async () => {
-    abrirApp('#/', prd)
+    abrirApp('/', prd)
 
     await screen.findByRole('heading', { level: 1, name: 'Disco por disco' })
     expect(screen.queryByText(/ambiente de testes/i)).not.toBeInTheDocument()

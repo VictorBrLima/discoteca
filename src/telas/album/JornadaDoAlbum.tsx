@@ -6,7 +6,7 @@ import { anoDe } from '../../dominio/datas'
 import { enderecoDaAba } from '../artista/abas'
 
 const LINK =
-  'relative tipo-titulo break-words underline decoration-contorno/60 decoration-1 after:absolute after:-inset-x-2 after:-inset-y-2.5 hover:decoration-destaque'
+  'relative block tipo-titulo break-words underline decoration-contorno/60 decoration-1 after:absolute after:-inset-x-2 after:-inset-y-2.5 hover:decoration-destaque'
 
 /**
  * A coluna da jornada no cabeçalho do álbum (decisão 0052): o disco que vem
@@ -52,7 +52,7 @@ export function JornadaDoAlbum({
       className="max-[760px]:hidden"
     >
       <Link to={`/album/${vem.id}`} className={LINK}>
-        {vem.titulo}
+        <span className="line-clamp-2">{vem.titulo}</span>
       </Link>
       <p className="mt-1 text-sm text-tinta-suave tabular-nums">
         {[

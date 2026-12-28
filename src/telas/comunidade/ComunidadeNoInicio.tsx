@@ -1,16 +1,14 @@
 // A Comunidade na coluna do Início (Fase 9, docs/fase-9.md): as três
-// publicações mais novas de quem você segue e as curtidas novas. Sem conta,
+// publicações mais novas de quem você segue e os avisos novos. Sem conta,
 // não aparece.
 
 import { Link } from 'react-router'
 import type { Publicacao } from '../../conta/comunidade'
-import { contar } from '../../dominio/numeros'
+import { LINK } from '../../componentes/estilos'
+import { useAvisosDasCorrecoes } from '../correcoes/useAvisosDasCorrecoes'
 import { Avatar } from './Avatar'
-import {
-  useCurtidasNovas,
-  useFeed,
-  useServicoDaComunidade,
-} from './useComunidade'
+import { AvisosNovos } from './AvisosNovos'
+import { useFeed, useServicoDaComunidade } from './useComunidade'
 
 const NO_INICIO = 3
 
@@ -21,7 +19,7 @@ export function ComunidadeNoInicio() {
 
 function Bloco() {
   const { data, isError } = useFeed()
-  const novas = useCurtidasNovas()
+  const avisos = useAvisosDasCorrecoes()
   const publicacoes = data?.pages[0]?.slice(0, NO_INICIO)
   return (
     <section aria-labelledby="coluna-comunidade">
@@ -32,12 +30,15 @@ function Bloco() {
         <Link to="/comunidade" className="hover:underline">
           Comunidade
         </Link>
-        {novas > 0 && (
-          <span className="ml-auto rounded-full bg-primario px-2 text-sm font-semibold text-primario-tinta tabular-nums">
-            {contar(novas, 'curtida nova', 'curtidas novas')}
-          </span>
-        )}
+        <AvisosNovos className="ml-auto" />
       </h2>
+      {avisos.map((a) => (
+        <p key={a.para} className="mt-3 text-sm font-semibold">
+          <Link to={a.para} className={LINK}>
+            {a.texto}
+          </Link>
+        </p>
+      ))}
       {isError ? (
         <p className="mt-3 text-sm text-tinta-suave">
           Não deu para carregar agora.
@@ -73,7 +74,7 @@ function LinhaDoInicio({ publicacao }: { publicacao: Publicacao }) {
   return (
     <li className="flex items-center gap-3 border-linha/60 py-2 not-first:border-t">
       <Avatar perfil={publicacao.autor} className="size-8" />
-      <p className="min-w-0 text-sm leading-snug">
+      <p className="-mx-1 line-clamp-2 min-w-0 px-1 text-sm leading-snug">
         <Link
           to={`/pessoa/${publicacao.autor.arroba}`}
           className="font-semibold hover:underline"

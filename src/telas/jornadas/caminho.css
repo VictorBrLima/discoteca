@@ -1,0 +1,95 @@
+/*
+ * O caminho de uma jornada criada pela pessoa (decisão 0089): no celular, uma
+ * linha de cima para baixo; no computador, fileiras de quatro, em que a linha
+ * sai pela direita depois do quarto e volta pela esquerda até o quinto.
+ */
+.caminho > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 26px;
+}
+.caminho > li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 21px;
+  width: 2px;
+  background: var(--linha);
+}
+.caminho > li:last-child::before {
+  bottom: auto;
+  height: 20px;
+}
+.caminho-numero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--contorno);
+  border-radius: 50%;
+  background: var(--fundo);
+  font: 700 24px / 1 var(--font-cartaz);
+  font-variant-numeric: tabular-nums;
+}
+.caminho > [data-estado='ouvido'] > .caminho-numero {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--fundo);
+}
+.caminho > [data-estado='atual'] > .caminho-numero {
+  border-color: var(--color-mostarda);
+  background: var(--color-mostarda);
+  color: var(--color-vinil);
+}
+.caminho-disco {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+@media (min-width: 1000px) {
+  .caminho {
+    --vao: 24px;
+    /* A de .conteudo, que corta a linha onde ela sai e volta. */
+    --margem: clamp(16px, 3.4vw, 48px);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 40px var(--vao);
+  }
+  .caminho > li {
+    display: block;
+    padding: 0;
+  }
+  .caminho > li::before {
+    inset: 21px calc(-1 * var(--vao)) auto 0;
+    width: auto;
+    height: 2px;
+  }
+  .caminho > li:nth-child(4n)::before {
+    right: calc(-1 * var(--margem));
+  }
+  .caminho > li:nth-child(4n + 1):not(:first-child)::before {
+    left: calc(-1 * var(--margem));
+  }
+  .caminho > li:last-child::before {
+    right: auto;
+    width: 22px;
+    height: 2px;
+  }
+  .caminho > li:last-child:nth-child(4n + 1):not(:first-child)::before {
+    width: calc(var(--margem) + 22px);
+  }
+  .caminho-disco {
+    display: block;
+    margin-top: 14px;
+  }
+  .caminho-disco > :last-child {
+    display: block;
+    margin-top: 10px;
+  }
+}

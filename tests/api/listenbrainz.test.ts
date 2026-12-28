@@ -10,9 +10,7 @@ import {
   criarListenBrainz,
   type ListenBrainz,
 } from '../../src/api/listenbrainz'
-import albuns from '../fixtures/listenbrainz/albuns-populares-radiohead-30-primeiros.json'
 import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
-import emAltaArtistas from '../fixtures/listenbrainz/em-alta-artistas.json'
 import parecidos from '../fixtures/listenbrainz/parecidos-radiohead.json'
 import faixas from '../fixtures/listenbrainz/faixas-populares-radiohead-30-primeiras.json'
 import { servidor } from '../msw/servidor'
@@ -20,7 +18,6 @@ import { servidor } from '../msw/servidor'
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const BASE = 'https://api.listenbrainz.org/1/popularity'
 const URL_FAIXAS = `${BASE}/top-recordings-for-artist/${RADIOHEAD}`
-const URL_ALBUNS = `${BASE}/top-release-groups-for-artist/${RADIOHEAD}`
 
 let cache: Cache
 let lb: ListenBrainz
@@ -71,14 +68,20 @@ describe('ListenBrainz: Primeiras impressões', () => {
     ])
   })
 
-  it('traz o álbum mais ouvido, pelo release group', async () => {
-    servidor.use(http.get(URL_ALBUNS, () => HttpResponse.json(albuns)))
-    const { dado } = await lb.albumMaisOuvido(RADIOHEAD)
-    expect(dado).toEqual({
-      id: '6e335887-60ba-38f0-95af-fae7774336bf',
-      titulo: 'In Rainbows',
-      ano: 2007,
-    })
+  it('as escutas de vários álbuns vêm num pedido só, por POST', async () => {
+    const corpos: unknown[] = []
+    servidor.use(
+      http.post(`${BASE}/release-group`, async ({ request }) => {
+        corpos.push(await request.json())
+        return HttpResponse.json([
+          { release_group_mbid: 'a', total_listen_count: 7 },
+          { release_group_mbid: 'b', total_listen_count: null },
+        ])
+      }),
+    )
+    const { dado } = await lb.escutasDosAlbuns(['a', 'b'])
+    expect(dado).toEqual(new Map([['a', 7]]))
+    expect(corpos).toEqual([{ release_group_mbids: ['a', 'b'] }])
   })
 
   it('as escutas de várias gravações vêm num pedido só, por POST, e ficam no cache', async () => {
@@ -101,27 +104,22 @@ describe('ListenBrainz: Primeiras impressões', () => {
     expect(corpos).toHaveLength(2)
   })
 
-  it('Em alta na semana: cinco álbuns e cinco artistas, só os com id (F1-16)', async () => {
+  it('Em alta na semana: os álbuns do ranking, só os com id e sem repetir (F1-16)', async () => {
     servidor.use(
       http.get(
         'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
         () => HttpResponse.json(emAltaAlbuns),
       ),
-      http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
-        HttpResponse.json(emAltaArtistas),
-      ),
     )
     const { dado } = await lb.emAltaNaSemana()
-    expect(dado.albuns).toHaveLength(5)
-    expect(dado.artistas).toHaveLength(5)
+    expect(new Set(dado.albuns.map((a) => a.id)).size).toBe(dado.albuns.length)
+    expect(dado.albuns.every((a) => a.id)).toBe(true)
     expect(dado.albuns[0]).toEqual({
       id: '21159e3f-172e-43f6-aa7d-8e06a81fea49',
       titulo: 'ARIRANG',
       artista: 'BTS',
       artistaId: '0d79fe8e-ba27-4859-bb8c-2f255f346853',
     })
-    // A gravação tem itens sem id (CODE KUNST, Jung Kook): ficam de fora.
-    expect(dado.artistas.every((a) => a.id)).toBe(true)
   })
 
   it('Em alta antes de a lista da semana sair: nada, sem erro', async () => {
@@ -130,14 +128,8 @@ describe('ListenBrainz: Primeiras impressões', () => {
         'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
         () => HttpResponse.json({ payload: {} }),
       ),
-      http.get('https://api.listenbrainz.org/1/stats/sitewide/artists', () =>
-        HttpResponse.json({}),
-      ),
     )
-    expect((await lb.emAltaNaSemana()).dado).toEqual({
-      albuns: [],
-      artistas: [],
-    })
+    expect((await lb.emAltaNaSemana()).dado).toEqual({ albuns: [] })
   })
 
   it('artistas parecidos: os vinte primeiros, na ordem do ListenBrainz Labs (F1-16)', async () => {
@@ -154,13 +146,9 @@ describe('ListenBrainz: Primeiras impressões', () => {
     })
   })
 
-  it('artista sem dados: nenhuma faixa e nenhum álbum, sem erro', async () => {
-    servidor.use(
-      http.get(URL_FAIXAS, () => HttpResponse.json([])),
-      http.get(URL_ALBUNS, () => HttpResponse.json([])),
-    )
+  it('artista sem dados: nenhuma faixa, sem erro', async () => {
+    servidor.use(http.get(URL_FAIXAS, () => HttpResponse.json([])))
     expect((await lb.faixasMaisOuvidas(RADIOHEAD)).dado).toEqual([])
-    expect((await lb.albumMaisOuvido(RADIOHEAD)).dado).toBeNull()
   })
 
   it('guarda no cache só o resumo, não a resposta inteira', async () => {

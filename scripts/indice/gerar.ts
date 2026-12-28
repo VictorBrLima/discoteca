@@ -17,6 +17,7 @@ import {
   type RespostaDasFotos,
 } from '../../src/api/wikidata.ts'
 import { INTERVALO, obterJson, paginarRanking, type Rede } from '../rede.ts'
+import { acrescentarArtistas, artistasDaCasa } from './casa.ts'
 import {
   artistasDosAlbuns,
   completarArtistas,
@@ -52,6 +53,8 @@ export interface Dependencias extends Rede {
   listarPublic: () => Promise<string[]>
   /** O índice para onde src/api/indice-atual.json aponta; null se não há. */
   lerIndiceAtual: () => Promise<IndiceDeBusca | null>
+  /** Os MBIDs que entram sempre: os das trilhas e os da lista à mão. */
+  lerArtistasCertos: () => Promise<string[]>
   /** Caminhos relativos à raiz do projeto. */
   escrever: (caminho: string, texto: string) => Promise<void>
   apagar: (caminho: string) => Promise<void>
@@ -144,7 +147,18 @@ async function completar(
   deps: Dependencias,
 ): Promise<ArtistaDoIndice[]> {
   const ids = artistas.map((a) => a.mbid)
+  const artistasMB = await consultarArtistas(ids, deps)
+  return completarArtistas(
+    artistas,
+    artistasMB,
+    await consultarFotos(ids, deps),
+  )
+}
 
+async function consultarArtistas(
+  ids: readonly string[],
+  deps: Dependencias,
+): Promise<ArtistaMB[]> {
   const artistasMB: ArtistaMB[] = []
   const mb = await emLotesTolerantes(
     ids,
@@ -162,7 +176,13 @@ async function completar(
     deps.avisar(
       `A busca de artistas do MusicBrainz falhou (${mensagem(mb.erro)}): ${mb.semResposta} artistas ficam sem país, tipo e desambiguação.`,
     )
+  return artistasMB
+}
 
+async function consultarFotos(
+  ids: readonly string[],
+  deps: Dependencias,
+): Promise<Map<string, string>> {
   const fotos = new Map<string, string>()
   const wikidata = await emLotesTolerantes(
     ids,
@@ -181,8 +201,41 @@ async function completar(
     deps.avisar(
       `O Wikidata falhou (${mensagem(wikidata.erro)}): ${wikidata.semResposta} artistas ficam sem foto.`,
     )
+  return fotos
+}
 
-  return completarArtistas(artistas, artistasMB, fotos)
+/**
+ * Os artistas das trilhas e os brasileiros mais ouvidos que faltam, já com os
+ * dados deles. São um extra: numa falha, a lista fica como está, com um aviso.
+ */
+async function comOsDaCasa(
+  artistas: readonly ArtistaDoIndice[],
+  deps: Dependencias,
+): Promise<ArtistaDoIndice[]> {
+  try {
+    const novos = await artistasDaCasa(
+      await deps.lerArtistasCertos(),
+      new Set(artistas.map((a) => a.mbid)),
+      deps,
+    )
+    const artistasMB = await consultarArtistas(novos, deps)
+    const todos = acrescentarArtistas(
+      artistas,
+      novos,
+      new Map(artistasMB.map((a) => [a.id, a.name])),
+    )
+    const acrescentados = todos.slice(artistas.length)
+    const fotos = await consultarFotos(
+      acrescentados.map((a) => a.mbid),
+      deps,
+    )
+    return [...artistas, ...completarArtistas(acrescentados, artistasMB, fotos)]
+  } catch (erro) {
+    deps.avisar(
+      `Os artistas das trilhas e os brasileiros não entraram (${mensagem(erro)}).`,
+    )
+    return [...artistas]
+  }
 }
 
 /** O motivo da falha, sem a URL, que num lote tem 100 MBIDs. */
@@ -325,7 +378,8 @@ export async function gerarIndice(deps: Dependencias): Promise<Resumo> {
 
   // 2. Rede: as músicas e os dados dos artistas. 3. Disco.
   const musicas = await consultarMusicas(deps)
-  return gravar(await completar(artistas, deps), albuns, musicas, tirados, deps)
+  const completos = await comOsDaCasa(await completar(artistas, deps), deps)
+  return gravar(completos, albuns, musicas, tirados, deps)
 }
 
 async function indicePublicado(deps: Dependencias): Promise<IndiceDeBusca> {
@@ -341,6 +395,12 @@ async function indicePublicado(deps: Dependencias): Promise<IndiceDeBusca> {
 export async function atualizarMusicas(deps: Dependencias): Promise<Resumo> {
   const { artistas, albuns } = await indicePublicado(deps)
   return gravar(artistas, albuns, await consultarMusicas(deps), false, deps)
+}
+
+/** Só os artistas das trilhas e os brasileiros que faltam (decisão 0098). */
+export async function acrescentarOsDaCasa(deps: Dependencias): Promise<Resumo> {
+  const { artistas, albuns, musicas = [] } = await indicePublicado(deps)
+  return gravar(await comOsDaCasa(artistas, deps), albuns, musicas, false, deps)
 }
 
 /**

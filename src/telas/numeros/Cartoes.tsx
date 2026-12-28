@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { Barras, CartaoDoGrafico, type Dado } from '../../componentes/Graficos'
 import { LINK } from '../../componentes/estilos'
 import type { Escuta } from '../../dados/banco'
+import { generoPeloNome } from '../../dados/explorar'
 import { nomeDoGenero } from '../../dominio/generos'
 import {
   contar,
@@ -14,6 +15,7 @@ import {
   discosOuvidos,
   generosFavoritos,
 } from '../../dominio/perfil'
+import { nomeDaDecada } from '../../dominio/trilhas'
 import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
 import { useDuracoes } from './useDuracoes'
 
@@ -22,7 +24,7 @@ import { useDuracoes } from './useDuracoes'
 export function Decadas({ escutas }: { escutas: Escuta[] }) {
   const dados: Dado[] = decadas(escutas).map(({ decada, discos }) => ({
     chave: String(decada),
-    rotulo: decada === null ? 'Sem data' : `Anos ${decada}`,
+    rotulo: decada === null ? 'Sem data' : nomeDaDecada(decada),
     valor: discos,
     valorEmTexto: contar(discos, 'disco', 'discos'),
   }))
@@ -39,6 +41,11 @@ export function Decadas({ escutas }: { escutas: Escuta[] }) {
   )
 }
 
+function enderecoDoGenero(nome: string): string | undefined {
+  const genero = generoPeloNome(nome)
+  return genero && `/genero/${genero.id}`
+}
+
 export function Generos({ escutas }: { escutas: Escuta[] }) {
   const artistas = artistasMaisOuvidos(escutas)
   // A mesma consulta da página do artista e do Perfil.
@@ -46,6 +53,7 @@ export function Generos({ escutas }: { escutas: Escuta[] }) {
   const dados: Dado[] = generosFavoritos(artistas, generos).map((g) => ({
     chave: g.nome,
     rotulo: nomeDoGenero(g.nome),
+    para: enderecoDoGenero(g.nome),
     valor: Math.round(g.peso * 10) / 10,
     valorEmTexto: `peso ${g.peso.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}`,
   }))
@@ -57,9 +65,9 @@ export function Generos({ escutas }: { escutas: Escuta[] }) {
       resumo={
         <span role="status" aria-live={faltam ? 'off' : 'polite'}>
           {faltam
-            ? `Lendo os gêneros no MusicBrainz: ${lidos} de ${artistas.length} artistas.`
+            ? `Lendo os gêneros: ${lidos} de ${artistas.length} artistas.`
             : dados.length === 0
-              ? 'O MusicBrainz ainda não tem gêneros para estes artistas.'
+              ? 'A Discoteca ainda não tem gêneros para estes artistas.'
               : 'O peso soma os discos ouvidos de cada artista do gênero.'}
         </span>
       }
@@ -90,9 +98,9 @@ export function TempoOuvido({ escutas }: { escutas: Escuta[] }) {
           ? `${discos.length - faltam} de ${contar(discos.length, 'disco', 'discos')}.`
           : [
               semDuracao > 0 &&
-                `${contar(semDuracao, 'disco ficou', 'discos ficaram')} de fora: o MusicBrainz não tem a duração.`,
+                `${contar(semDuracao, 'disco ficou', 'discos ficaram')} de fora: a Discoteca não tem a duração.`,
               falharam > 0 &&
-                `${contar(falharam, 'disco não respondeu', 'discos não responderam')} agora.`,
+                `${contar(falharam, 'disco não carregou', 'discos não carregaram')} agora.`,
             ]
               .filter(Boolean)
               .join(' ')}

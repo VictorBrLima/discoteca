@@ -1,0 +1,51 @@
+import type { ComponentProps, ReactNode } from 'react'
+import { Link } from 'react-router'
+import { Capa } from '../../componentes/Capa'
+import type { RetratoDeAlbum } from '../../dados/banco'
+import { LugarNaLista } from './LugarNaLista'
+
+/** Um disco de uma lista (decisão 0065): o lugar, a capa e o nome num link. */
+export function LinhaDoDisco({
+  disco,
+  lugar,
+  ranking,
+  children,
+  ...resto
+}: {
+  disco: RetratoDeAlbum
+  /** A partir de 1. */
+  lugar: number
+  /** A lista é um ranking (decisão 0092). */
+  ranking?: boolean
+  /** Os botões da linha. */
+  children?: ReactNode
+} & ComponentProps<'li'>) {
+  return (
+    <li
+      {...resto}
+      className="flex min-h-16 items-center gap-2 border-linha/60 not-first:border-t"
+    >
+      <Link
+        to={`/album/${disco.albumId}`}
+        className="group flex min-w-0 flex-1 items-center gap-3 rounded-sm py-2 no-underline -outline-offset-2"
+      >
+        <LugarNaLista lugar={lugar} ranking={ranking} />
+        <Capa
+          titulo={disco.titulo}
+          releaseGroup={disco.albumId}
+          className="size-14 max-[480px]:size-11"
+        />
+        <span className="min-w-0">
+          <span className="line-clamp-2 leading-snug font-semibold break-words group-hover:underline">
+            {disco.titulo}
+          </span>{' '}
+          <span className="line-clamp-2 text-sm break-words text-tinta-suave">
+            {disco.artista}
+            {disco.ano !== null && ` · ${disco.ano}`}
+          </span>
+        </span>
+      </Link>
+      {children && <div className="flex flex-none">{children}</div>}
+    </li>
+  )
+}

@@ -40,10 +40,46 @@ describe('escolherGrupo', () => {
     expect(escolherGrupo(DISCO, aoVivo)).toBeUndefined()
     expect(escolherGrupo({ ...DISCO, aoVivo: true }, aoVivo)?.id).toBe('v')
   })
+
+  it('aceita o tipo que a lista diz estar errado no MusicBrainz, e só ele', () => {
+    const disco = { ...DISCO, tipoErrado: 'Audiobook' }
+    expect(escolherGrupo(disco, [grupo('a', '1976', ['Audiobook'])])?.id).toBe(
+      'a',
+    )
+    expect(escolherGrupo(disco, [grupo('r', '1976', ['Remix'])])).toBe(
+      undefined,
+    )
+  })
+
+  it('entre homônimos de anos vizinhos, fica com o do ano exato', () => {
+    const achado = escolherGrupo(DISCO, [
+      grupo('de-1975', '1975'),
+      grupo('de-1976', '1976'),
+    ])
+    expect(achado?.id).toBe('de-1976')
+  })
+
+  it.each([
+    ['Os Mutantes', ['Mutantes'], true],
+    ['Tião Carreiro & Pardinho', ['Tião Carreiro e Pardinho'], true],
+    ['Stan Getz & João Gilberto', ['Stan Getz', 'João Gilberto', 'Tom'], true],
+    ['Leandro & Leonardo', ['Leonardo'], false],
+  ])('%s com o crédito %j: %s', (artista, nomes, vale) => {
+    const g = {
+      ...grupo('g', '1976'),
+      'artist-credit': nomes.map((name) => ({
+        name,
+        artist: { id: name, name },
+      })),
+    }
+    expect(escolherGrupo({ ...DISCO, artista }, [g])?.id).toBe(
+      vale ? 'g' : undefined,
+    )
+  })
 })
 
 describe('resolverTrilha', () => {
-  it('cita o artigo do disco, ou do artista, e relata o que ficou de fora', async () => {
+  const resolver = async (comArtigo: string[]) => {
     const curada: TrilhaCurada = {
       id: 'samba',
       nome: 'Samba',
@@ -52,41 +88,52 @@ describe('resolverTrilha', () => {
       discos: [DISCO, { ...DISCO, titulo: 'Não existe' }],
     }
     const esperas: number[] = []
-    const { trilha, fora } = await resolverTrilha(curada, {
+    const resultado = await resolverTrilha(curada, {
       esperar: async (ms) => void esperas.push(ms),
-      obter: async (url) => {
-        const endereco = new URL(url)
-        const corpo = endereco.searchParams.has('query')
-          ? { 'release-groups': [grupo('rg1', '1976-10')] }
-          : endereco.pathname.includes('/release-group/')
-            ? { relations: [] }
-            : endereco.pathname.includes('/artist/')
+      obter: async (url) =>
+        new Response(
+          JSON.stringify(
+            new URL(url).hostname === 'query.wikidata.org'
               ? {
-                  relations: [
-                    {
-                      type: 'wikidata',
-                      url: { resource: 'https://www.wikidata.org/wiki/Q1' },
-                    },
-                  ],
+                  results: {
+                    bindings: comArtigo.map((value) => ({ id: { value } })),
+                  },
                 }
-              : { entities: { Q1: { sitelinks: { ptwiki: {} } } } }
-        return new Response(JSON.stringify(corpo))
-      },
+              : { 'release-groups': [grupo('rg1', '1976-10')] },
+          ),
+        ),
     })
+    return { ...resultado, esperas }
+  }
+  const NAO_ACHADO = 'Cartola — Não existe (1976): não achei no MusicBrainz'
+
+  it('resolve os discos numa busca só e relata o que ficou de fora', async () => {
+    const { trilha, fora, esperas } = await resolver(['rg1', 'a1'])
     expect(problemasDaTrilha(trilha)).toEqual([])
     expect(trilha.discos).toMatchObject([
       {
         albumId: 'rg1',
         artistaId: 'a1',
         decada: 1970,
-        fonte: 'Artigo do artista na Wikipedia',
+        fonte: 'Artigo do disco na Wikipedia',
       },
     ])
-    expect(fora).toEqual([
-      'Cartola — Não existe (1976): não achei no MusicBrainz',
+    expect(fora).toEqual([NAO_ACHADO])
+    // Uma busca no MusicBrainz e uma no Wikidata, com o intervalo de cada uma.
+    expect(esperas).toHaveLength(2)
+  })
+
+  it('sem artigo do disco, cita o do artista; sem nenhum, o disco sai', async () => {
+    const doArtista = await resolver(['a1'])
+    expect(doArtista.trilha.discos[0].fonte).toBe(
+      'Artigo do artista na Wikipedia',
+    )
+    const semArtigo = await resolver([])
+    expect(semArtigo.trilha.discos).toEqual([])
+    expect(semArtigo.fora).toEqual([
+      NAO_ACHADO,
+      'Cartola — Cartola (1976): sem artigo na Wikipedia para citar',
     ])
-    // Um intervalo por pedido: 1 req/s.
-    expect(esperas).toHaveLength(5)
   })
 })
 

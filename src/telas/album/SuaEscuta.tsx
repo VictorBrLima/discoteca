@@ -4,13 +4,13 @@
 import { TextoDaResenha } from '../../componentes/TextoDaResenha'
 import { useId, useRef } from 'react'
 import { EstrelasDeLeitura } from '../../componentes/Estrelas'
-import { IconeMais, IconeNovamente } from '../../componentes/icones'
+import { IconeRegistrar } from '../../componentes/icones'
 import { NotaDeAgora } from '../../componentes/NotaDeAgora'
 import { useFocoAoEncurtar } from '../../componentes/useFocoAoEncurtar'
 import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
-import type { Escuta } from '../../dados/banco'
+import type { Escuta, Nota } from '../../dados/banco'
 import { formatarData } from '../../dominio/datas'
-import { textoDaNota } from '../../dominio/registro'
+import { temUmaNotaSo, textoDaNota } from '../../dominio/registro'
 import { BotaoPublicar } from '../comunidade/BotaoPublicar'
 
 const TEXTO =
@@ -18,16 +18,17 @@ const TEXTO =
 
 export function SuaEscuta({
   nota,
-  jaOuviu,
+  escutas,
   ouvindo,
   aoRegistrar,
 }: {
   nota: EntradaDaNota
-  jaOuviu: boolean
+  escutas: readonly Escuta[]
   ouvindo: boolean
   aoRegistrar: () => void
 }) {
   const id = useId()
+  const jaOuviu = escutas.length > 0
   return (
     <section aria-labelledby={`${id}-titulo`}>
       {/* A aba já mostra este nome. */}
@@ -36,16 +37,21 @@ export function SuaEscuta({
       </h2>
       <NotaDeAgora
         entrada={nota}
-        explicacao="Sua opinião de agora, salva no toque. A nota de cada escuta fica no histórico."
+        // Com uma nota só, não há o que distinguir (decisão 0082).
+        explicacao={
+          temUmaNotaSo(escutas, nota.nota)
+            ? undefined
+            : 'Sua opinião de agora, salva no toque. A nota de cada escuta fica no histórico.'
+        }
       />
       <button
         type="button"
         onClick={aoRegistrar}
         // Um amarelo por vez (decisão 0052): antes de ouvir, o do Spotify;
         // ouvindo, este; depois, o do próximo disco.
-        className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-semibold transition-colors max-[480px]:w-full max-[480px]:justify-center ${ouvindo ? 'bg-primario text-primario-tinta hover:bg-primario-hover' : 'border border-contorno hover:border-tinta hover:bg-superficie'}`}
+        className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-md px-4 font-semibold transition-colors max-[480px]:w-full max-[480px]:justify-center ${ouvindo ? 'bg-primario text-primario-tinta hover:bg-primario-hover' : 'border border-destaque text-destaque hover:bg-superficie'}`}
       >
-        {jaOuviu ? <IconeNovamente /> : <IconeMais />}
+        <IconeRegistrar />
         {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}
       </button>
     </section>
@@ -58,11 +64,13 @@ export function SuaEscuta({
  */
 export function Historico({
   escutas,
+  suaNota,
   dialogoAberto,
   aoEditar,
 }: {
   /** A mais recente primeiro. */
   escutas: readonly Escuta[]
+  suaNota: Nota | undefined
   dialogoAberto: boolean
   aoEditar: (escuta: Escuta) => void
 }) {
@@ -100,6 +108,7 @@ export function Historico({
               key={escuta.id}
               escuta={escuta}
               primeira={i === escutas.length - 1}
+              mostrarNota={!temUmaNotaSo(escutas, suaNota)}
               aoEditar={() => aoEditar(escuta)}
             />
           ))}
@@ -112,10 +121,13 @@ export function Historico({
 function LinhaDaEscuta({
   escuta,
   primeira,
+  mostrarNota,
   aoEditar,
 }: {
   escuta: Escuta
   primeira: boolean
+  /** Numa nota só, ela já está em Sua nota (decisão 0082). */
+  mostrarNota: boolean
   aoEditar: () => void
 }) {
   const { data } = escuta
@@ -157,7 +169,7 @@ function LinhaDaEscuta({
           </button>
         </span>
       </div>
-      {escuta.nota === undefined ? (
+      {!mostrarNota ? null : escuta.nota === undefined ? (
         <p className="text-sm text-tinta-suave">Sem nota</p>
       ) : (
         <p className="flex items-center gap-2 text-sm font-semibold">

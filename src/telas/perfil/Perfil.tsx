@@ -1,11 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../../componentes/Capa'
-import { Iniciais } from '../../componentes/Iniciais'
+import { CincoDiscos } from '../../componentes/CincoDiscos'
+import { FotoDaPessoa } from '../../componentes/FotoDaPessoa'
 import { Vazio } from '../../componentes/Vazio'
-import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { FotoDoArtista } from '../../componentes/FotoDoArtista'
+import { useFotosDosArtistas } from '../../componentes/useFotosDosArtistas'
 import { useConta } from '../../conta/useConta'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import type { Escuta, RetratoDeAlbum } from '../../dados/banco'
@@ -13,7 +14,6 @@ import { useBiblioteca, useQueroOuvir } from '../../dados/consultasDaBiblioteca'
 import { useJornadas, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useBanco } from '../../dados/contextoBanco'
 import { formatarData } from '../../dominio/datas'
-import { nomeDoGenero } from '../../dominio/generos'
 import { contar } from '../../dominio/numeros'
 import {
   artistasFavoritos,
@@ -29,9 +29,11 @@ import {
 } from '../../dominio/perfil'
 import { comData, textoDaMedia } from '../../dominio/registro'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { NomeDoGenero } from '../../componentes/NomeDoGenero'
 import { BuscarUmArtista } from '../BuscarUmArtista'
 import { useGenerosDosArtistas } from '../useGenerosDosArtistas'
 import { EditarVitrine } from './EditarVitrine'
+import { QuemVeOsCinco } from './QuemVeOsCinco'
 
 /** O que o Perfil lê do banco de uma vez. */
 interface DadosDoPerfil {
@@ -225,25 +227,7 @@ function Vitrine({
         </button>
       }
     >
-      <ol className="grid grid-cols-5 gap-4 max-[480px]:grid-cols-3">
-        {discos.map((d) => (
-          <li key={d.albumId} className="relative min-w-0">
-            <Capa
-              titulo={d.titulo}
-              releaseGroup={d.albumId}
-              className="w-full"
-            />
-            <Link
-              to={`/album/${d.albumId}`}
-              className="mt-2 block font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
-            >
-              {d.titulo}
-            </Link>
-            <span className="block text-sm break-words text-tinta-suave">
-              {d.artista}
-            </span>
-          </li>
-        ))}
+      <CincoDiscos discos={discos}>
         {Array.from({ length: vagas }, (_, i) => (
           <li
             key={`vaga-${i}`}
@@ -251,7 +235,8 @@ function Vitrine({
             className="aspect-square rounded-[2px] border border-dashed border-contorno"
           />
         ))}
-      </ol>
+      </CincoDiscos>
+      {discos.length > 0 && <QuemVeOsCinco />}
       {discos.length === 0 && (
         <p className="mt-4 text-tinta-suave">
           Escolha até cinco discos que você já ouviu para dizer quem você é.
@@ -269,17 +254,7 @@ function Vitrine({
 }
 
 function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
-  const { wikidata } = useFontesDaBusca()
-  const ids = favoritos.map((f) => f.artistaId)
-  const fotos = useQuery({
-    queryKey: ['fotos', ids],
-    // A mesma chave e a mesma forma (o Map) da busca.
-    queryFn: async ({ signal }) =>
-      (await wikidata.fotosDosArtistas(ids, { signal })).dado,
-    enabled: ids.length > 0,
-    staleTime: Infinity,
-    retry: false,
-  }).data
+  const { fotos } = useFotosDosArtistas(favoritos.map((f) => f.artistaId))
   return (
     <Secao id="artistas-favoritos-titulo" titulo="Artistas favoritos">
       {favoritos.length === 0 ? (
@@ -297,11 +272,16 @@ function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
               <span className="w-6 flex-none text-right font-cartaz text-xl font-extrabold text-tinta-suave tabular-nums">
                 {i + 1}
               </span>
-              <FotoDoArtista nome={f.nome} foto={fotos?.get(f.artistaId)} />
+              <FotoDoArtista
+                nome={f.nome}
+                foto={fotos?.get(f.artistaId)}
+                largura={112}
+                className="size-14"
+              />
               <span className="min-w-0">
                 <Link
                   to={`/artista/${f.artistaId}`}
-                  className="block font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
+                  className="line-clamp-2 font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
                 >
                   {f.nome}
                 </Link>
@@ -318,59 +298,56 @@ function ArtistasFavoritos({ favoritos }: { favoritos: ArtistaFavorito[] }) {
   )
 }
 
-/** A foto do Wikidata ou, sem ela ou quando não carrega, as iniciais. */
-function FotoDoArtista({ nome, foto }: { nome: string; foto?: string }) {
-  const [falhou, setFalhou] = useState(false)
-  return foto && !falhou ? (
-    <img
-      src={foto}
-      alt=""
-      loading="lazy"
-      onError={() => setFalhou(true)}
-      className="size-14 flex-none rounded-full object-cover"
-    />
-  ) : (
-    <Iniciais texto={nome} redondo className="size-14 flex-none" />
-  )
-}
-
 function GenerosFavoritos({ artistas }: { artistas: ArtistaOuvido[] }) {
   // A mesma consulta da página do artista: o que já foi aberto vem do cache.
   const { generos, lidos } = useGenerosDosArtistas(artistas)
-  const favoritos = generosFavoritos(artistas, generos)
+  // Só os primeiros: o gráfico inteiro é de Seus números (decisão 0075).
+  const favoritos = generosFavoritos(artistas, generos, 3)
   const faltam = lidos < artistas.length
 
   return (
-    <Secao id="generos-titulo" titulo="Gêneros favoritos">
+    <Secao
+      id="generos-titulo"
+      titulo="Gêneros favoritos"
+      acao={
+        favoritos.length > 0 && (
+          <Link
+            to="/numeros?ano=todos"
+            aria-label="Ver todos os gêneros em Seus números"
+            className={LINK}
+          >
+            Ver todos
+          </Link>
+        )
+      }
+    >
       <p
         role="status"
         aria-live={faltam ? 'off' : 'polite'}
         className="mb-4 min-h-6 text-sm text-tinta-suave"
       >
         {faltam
-          ? `Lendo os gêneros no MusicBrainz: ${lidos} de ${artistas.length} artistas.`
+          ? `Lendo os gêneros: ${lidos} de ${artistas.length} artistas.`
           : favoritos.length === 0
-            ? 'O MusicBrainz ainda não tem gêneros para os artistas que você ouve.'
-            : 'Pelos gêneros que o MusicBrainz dá aos artistas que você mais ouve.'}
+            ? 'A Discoteca ainda não tem gêneros para os artistas que você ouve.'
+            : 'Pelos gêneros dos artistas que você mais ouve, do MusicBrainz.'}
       </p>
       {favoritos.length > 0 && (
-        <ol className="flex flex-col gap-3">
-          {favoritos.map((g) => (
+        <ol className="flex flex-col gap-2">
+          {favoritos.map((g, i) => (
             <li
               key={g.nome}
-              className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-center gap-4 max-[480px]:grid-cols-[minmax(0,1fr)] max-[480px]:gap-1.5"
+              className="flex items-baseline gap-3 font-semibold"
             >
-              <span className="font-semibold break-words first-letter:uppercase">
-                {nomeDoGenero(g.nome)}
-                <span className="sr-only">
-                  : {Math.round(g.relativo * 100)}% do primeiro
-                </span>
-              </span>
               <span
                 aria-hidden="true"
-                className="block h-3 rounded-[2px] bg-destaque"
-                style={{ width: `${Math.max(4, g.relativo * 100)}%` }}
-              />
+                className="w-4 flex-none text-tinta-suave tabular-nums"
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0 break-words first-letter:uppercase">
+                <NomeDoGenero nome={g.nome} />
+              </span>
             </li>
           ))}
         </ol>
@@ -411,11 +388,11 @@ function OQueOuviu({
             <span className="min-w-0">
               <Link
                 to={`/album/${d.albumId}`}
-                className="block font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
+                className="line-clamp-2 font-semibold break-words no-underline after:absolute after:inset-0 hover:text-destaque"
               >
                 {d.titulo}
               </Link>
-              <span className="block text-sm break-words text-tinta-suave">
+              <span className="line-clamp-2 text-sm break-words text-tinta-suave">
                 {d.artista} ·{' '}
                 {datas.has(d.albumId)
                   ? formatarData(datas.get(d.albumId))
@@ -441,7 +418,7 @@ function OQueOuviu({
               >
                 <Link
                   to={`/artista/${j.artistaId}/jornada`}
-                  className={`font-semibold ${LINK}`}
+                  className={`line-clamp-2 font-semibold break-words ${LINK}`}
                 >
                   {j.nome}
                 </Link>
@@ -527,20 +504,7 @@ function QuemE() {
   const { nome, email, foto } = conta.usuario
   return (
     <p className="mt-4 flex items-center gap-3 tipo-rotulo">
-      {foto ? (
-        <img
-          src={foto}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="size-10 flex-none rounded-full bg-superficie object-cover"
-        />
-      ) : (
-        <Iniciais
-          texto={nome ?? email ?? '?'}
-          redondo
-          className="size-10 flex-none"
-        />
-      )}
+      <FotoDaPessoa nome={nome ?? email ?? '?'} foto={foto} />
       <span className="min-w-0 break-words">{nome ?? email}</span>
       {/* A porta da comunidade (Fase 9): o topo já não tem espaço. */}
       <Link

@@ -1,4 +1,4 @@
-import { CAMINHO_DA_ESTRELA } from './icones'
+import { IconeEstrela } from './icones'
 import { MarcaDaSituacao } from './MenuDeSituacao'
 import type { RegistroDoDisco } from '../dados/consultasDoRegistro'
 import { NOMES_DAS_SITUACOES, textoDaNota } from '../dominio/registro'
@@ -20,15 +20,7 @@ export function SituacaoComNota({
     <>
       <MarcaDaSituacao situacao="ouvido" />
       <span className="sr-only">Ouvido, nota </span>
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        focusable="false"
-        className="ml-1 size-3.5 fill-estrela stroke-estrela-contorno"
-        strokeWidth="1.4"
-      >
-        <path d={CAMINHO_DA_ESTRELA} />
-      </svg>
+      <IconeEstrela className="ml-1 size-3.5" />
       {textoDaNota(nota)}
     </>
   )

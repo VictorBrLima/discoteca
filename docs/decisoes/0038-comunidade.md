@@ -1,6 +1,6 @@
 # 0038 — Comunidade: publicar uma a uma, ponteiros e push pelo servidor
 
-Data: 24/12/2026. Fase 9 ([fase-9.md](../fase-9.md)). Completa a [0018](0018-conta-obrigatoria-na-fase-8.md) (a comunidade é opcional) e a [0037](0037-conta-no-supabase.md) (o servidor).
+Data: 24/12/2026. Fase 9 ([fase-9.md](../fase-9.md)). A [0065](0065-perfil-publico-listas-de-discos-e-quem-ve.md) acrescenta quem vê cada publicação e os cinco discos no perfil público. Completa a [0018](0018-conta-obrigatoria-na-fase-8.md) (a comunidade é opcional) e a [0037](0037-conta-no-supabase.md) (o servidor).
 
 ## Decisões
 
@@ -14,7 +14,7 @@ Data: 24/12/2026. Fase 9 ([fase-9.md](../fase-9.md)). Completa a [0018](0018-con
 - **A entrada pela coluna do Início e pelo Perfil.** O topo já tem cinco ícones no celular de 320px; um sexto não cabe. O título do bloco Comunidade no Início leva à página, como a [0032](0032-inicio-em-duas-colunas.md) previa.
 - **O que cada um vê.** Quem segue quem e quem curtiu o quê só aparecem para os envolvidos; as contagens vêm pelas views e por `numeros_da_pessoa()`. As checagens que precisam enxergar os bloqueios do outro lado (seguir, curtir) ficam em funções `security definer` no esquema `privado`, que a API não publica. Bloquear desfaz os seguimentos e as curtidas entre os dois.
 - **Nada do navegador entra cru no servidor.** A foto do perfil só vale se é a do Google; a inscrição do push, só nos serviços de push dos navegadores (no banco e de novo na função, que usa a chave de serviço); os ids de artista, só no formato do MusicBrainz; as notas, só de 0 a 5, uma por pessoa e disco.
-- **Moderação mínima.** Denunciar grava a denúncia; bloquear tira a pessoa da sua vista e desfaz os seguimentos. A revisão das denúncias é feita no painel do Supabase.
+- **Moderação mínima.** Denunciar grava a denúncia; bloquear tira a pessoa da sua vista e desfaz os seguimentos. A revisão das denúncias era feita no painel do Supabase; desde a [0063](0063-correcoes-da-comunidade.md), numa tela.
 
 ## Limites aceitos
 

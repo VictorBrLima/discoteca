@@ -1,6 +1,11 @@
-// As listas de faixas no banco (histórias 40, 41 e 78; decisão 0025).
+// As listas de faixas (histórias 40, 41 e 78; decisão 0025) e de discos
+// (decisão 0065) no banco.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { BancoDoUsuario, type RetratoDeAlbum } from '../../src/dados/banco'
+import { importarBackup } from '../../src/dados/backup'
+import { lerBackup } from '../../src/dados/validarBackup'
+import { TABELAS } from '../../src/dados/banco'
+import { LIMITE_DE_DISCOS_NA_LISTA } from '../../src/dominio/colecoes'
 import {
   criarRegistro,
   type FaixaParaGuardar,
@@ -127,6 +132,35 @@ describe('renomearLista', () => {
   })
 })
 
+describe('ligarRanking (decisão 0092)', () => {
+  it('liga e desliga sem mexer no resto; recusa a lista que sumiu', async () => {
+    const { lista } = await registro.criarLista('Calmas')
+    await registro.ligarRanking(lista.id, true)
+    const ligada = await banco.listas.get(lista.id)
+    expect(ligada).toMatchObject({ nome: 'Calmas', ranking: true })
+    expect(ligada?.alteradoEm).not.toBe(lista.alteradoEm)
+    await registro.ligarRanking(lista.id, false)
+    expect(await banco.listas.get(lista.id)).toEqual({
+      ...lista,
+      alteradoEm: expect.any(String),
+    })
+    await expect(registro.ligarRanking('sumiu', true)).rejects.toThrow(
+      'Esta lista não existe mais.',
+    )
+  })
+
+  it('desfazer o nome, depois, mantém o ranking', async () => {
+    const id = await criar('A')
+    const desfazer = await registro.renomearLista(id, 'B')
+    await registro.ligarRanking(id, true)
+    await desfazer()
+    expect(await banco.listas.get(id)).toMatchObject({
+      nome: 'A',
+      ranking: true,
+    })
+  })
+})
+
 describe('porNaLista e tirarDaLista', () => {
   it('guarda na ordem de inclusão; a mesma faixa cabe em várias listas', async () => {
     const [a, b] = [await criar('A'), await criar('B')]
@@ -240,5 +274,138 @@ describe('atualizarRetratos nas listas', () => {
       { titulo: 'idioteque', posicao: '1.8', album: kidA },
       { titulo: 'lucky', posicao: '1.5', album: comData },
     ])
+  })
+})
+
+describe('as listas de discos (decisão 0065)', () => {
+  const disco = (albumId: string): RetratoDeAlbum => ({
+    ...OK_COMPUTER,
+    albumId,
+    titulo: albumId,
+  })
+  const ids = async (listaId: string) =>
+    (await banco.listas.get(listaId))?.discos?.map((d) => d.albumId)
+  const criarCom = async (...discos: string[]) => {
+    const { lista } = await registro.criarListaDeDiscos('Da vida')
+    await registro.porDiscosNaLista(lista.id, discos.map(disco))
+    return lista.id
+  }
+
+  it('um disco repetido fica onde está; desfazer volta o de antes', async () => {
+    const id = await criarCom('a', 'b')
+    const desfazer = await registro.porDiscosNaLista(id, [
+      disco('a'),
+      disco('c'),
+    ])
+    expect(await ids(id)).toEqual(['a', 'b', 'c'])
+    await desfazer()
+    expect(await ids(id)).toEqual(['a', 'b'])
+  })
+
+  it('o Desfazer volta só o que ele mudou, mesmo com outra mudança depois', async () => {
+    const id = await criarCom('a', 'b')
+    const desfazer = await registro.tirarDiscoDaLista(id, 'a')
+    await registro.porDiscosNaLista(id, [disco('c')])
+    await desfazer()
+    expect(await ids(id)).toEqual(['a', 'b', 'c'])
+    const nome = await registro.renomearLista(id, 'Outra')
+    await registro.moverDiscoNaLista(id, 'c', 1)
+    await nome()
+    expect(await nomes()).toEqual(['Da vida'])
+    expect(await ids(id)).toEqual(['a', 'c', 'b'])
+  })
+
+  it('leva o disco ao lugar e ignora um lugar que não existe', async () => {
+    const id = await criarCom('a', 'b', 'c')
+    await registro.moverDiscoNaLista(id, 'c', 0)
+    expect(await ids(id)).toEqual(['c', 'a', 'b'])
+    await registro.moverDiscoNaLista(id, 'a', -1)
+    expect(await ids(id)).toEqual(['c', 'a', 'b'])
+  })
+
+  it('recusa acima do limite e numa lista de faixas', async () => {
+    const id = await criarCom(
+      ...Array.from({ length: LIMITE_DE_DISCOS_NA_LISTA }, (_, i) => `d${i}`),
+    )
+    await expect(
+      registro.porDiscosNaLista(id, [disco('mais')]),
+    ).rejects.toThrow('Uma lista tem até 300 discos.')
+    await expect(
+      registro.porDiscosNaLista(await criar('Faixas'), [disco('a')]),
+    ).rejects.toThrow('Esta lista não existe mais.')
+  })
+
+  it('os retratos novos do MusicBrainz chegam à lista', async () => {
+    const id = await criarCom('a', 'b')
+    await registro.atualizarRetratos([{ ...disco('b'), titulo: 'Novo' }])
+    expect((await banco.listas.get(id))?.discos?.map((d) => d.titulo)).toEqual([
+      'a',
+      'Novo',
+    ])
+  })
+
+  it('vão e voltam no backup; um disco repetido é recusado', async () => {
+    const id = await criarCom('a', 'b')
+    const lista = (await banco.listas.get(id))!
+    const arquivo = (listas: unknown[]) =>
+      JSON.stringify({
+        formato: 'discoteca-backup',
+        versao: 1,
+        exportadoEm: '2026-12-20T12:00:00.000Z',
+        dados: {
+          ...Object.fromEntries(TABELAS.map((t) => [t, []])),
+          listas,
+          configuracoes: [{ chave: 'vitrinePublica', valor: 'seguidos' }],
+        },
+      })
+    const backup = lerBackup(arquivo([lista]))
+    await banco.configuracoes.put({ chave: 'vitrinePublica', valor: 'ninguem' })
+    await importarBackup(banco, backup)
+    expect(await banco.listas.toArray()).toEqual([lista])
+    // Importar não volta a mostrar os cinco discos.
+    expect((await banco.configuracoes.get('vitrinePublica'))?.valor).toBe(
+      'ninguem',
+    )
+    expect(() =>
+      lerBackup(
+        arquivo([{ ...lista, discos: [lista.discos![0], lista.discos![0]] }]),
+      ),
+    ).toThrow(/tabela listas, registro 1, campo discos/)
+  })
+})
+
+describe('mudar a ordem das faixas (decisão 0090)', () => {
+  it('faixas com a mesma hora também trocam, e a nova entra no fim', async () => {
+    const { lista } = await registro.criarLista('Calmas')
+    const criadoEm = '2026-12-28T10:00:00.000Z'
+    const album = {
+      albumId: 'd',
+      titulo: 'D',
+      artista: 'A',
+      artistaId: 'a',
+      ano: 2000,
+    }
+    await banco.itensLista.bulkAdd(
+      ['1', '2', '3'].map((id) => ({
+        id,
+        listaId: lista.id,
+        gravacaoId: `g${id}`,
+        albumId: 'd',
+        edicaoId: 'e',
+        retrato: { titulo: id, posicao: `1.${id}`, album },
+        criadoEm,
+      })),
+    )
+    const ordem = async () =>
+      (await banco.itensLista.where('listaId').equals(lista.id).toArray())
+        .sort((a, b) => (a.criadoEm < b.criadoEm ? -1 : 1))
+        .map((i) => i.id)
+    await registro.moverFaixaNaLista(lista.id, '3', 0)
+    expect(await ordem()).toEqual(['3', '1', '2'])
+    await registro.moverFaixaNaLista(lista.id, '3', 1)
+    expect(await ordem()).toEqual(['1', '3', '2'])
+    // Um lugar que não existe não muda nada.
+    await registro.moverFaixaNaLista(lista.id, '3', 9)
+    expect(await ordem()).toEqual(['1', '3', '2'])
   })
 })

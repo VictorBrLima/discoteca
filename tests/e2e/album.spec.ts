@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { trocarRede } from './rede.ts'
 
-const ALBUM = '/#/album/b1392450-e666-3926-a536-22c65f834433'
+const ALBUM = '/album/b1392450-e666-3926-a536-22c65f834433'
 const LINK_2016 = 'https://open.spotify.com/album/6dVIqQ8qmQ5GBnJ9shOYGE'
 const LINK_OKNOTOK = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
 const LIFT = 'd48778df-68a1-43ed-a4e0-b82f09bccf86'
@@ -12,9 +12,12 @@ test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
   page,
 }) => {
   const semResposta = await trocarRede(page)
+  await page.addInitScript(() =>
+    localStorage.setItem('discoteca-ouvir', 'Spotify'),
+  )
   await page.goto(ALBUM)
   const ouvir = page.getByRole('link', {
-    name: 'Ouvir no Spotify: OK Computer',
+    name: 'Escutar no Spotify: OK Computer',
   })
   const edicao = page.getByRole('combobox', { name: 'Edição exibida' })
   const faixas = page.getByRole('region', { name: 'Faixas' })
@@ -30,7 +33,15 @@ test('edição, nota, escuta e ♥ ficam guardados ao recarregar', async ({
     label: 'Edição especial (digital, 2017), 23 faixas',
   })
   await expect(ouvir).toHaveAttribute('href', LINK_OKNOTOK)
-  await expect(faixas.getByRole('listitem')).toHaveCount(23)
+  // A edição longa rola por dentro, com dez faixas à vista (decisão 0079).
+  const linhas = faixas.getByRole('listitem')
+  await expect(linhas).toHaveCount(23)
+  expect((await faixas.boundingBox())?.height).toBeLessThan(700)
+  await expect(linhas.nth(9)).toBeInViewport({ ratio: 0.9 })
+  await expect(linhas.nth(11)).not.toBeInViewport()
+  await linhas.last().scrollIntoViewIfNeeded()
+  await expect(linhas.last()).toBeInViewport({ ratio: 0.9 })
+  await expect(linhas.first()).not.toBeInViewport()
 
   await nota.focus()
   await page.keyboard.press('End')
@@ -92,4 +103,81 @@ for (const [tela, viewport] of [
     await expect(faixa).toContainText('Lift')
     await expect(faixa).toBeInViewport({ ratio: 1 })
     expect(semResposta).toEqual([])
+  })
+
+test('no celular, o aviso da escuta salva não cobre Sua nota', async ({
+  page,
+}) => {
+  // Nesta altura, Sua nota começa bem embaixo do aviso.
+  await page.setViewportSize({ width: 390, height: 932 })
+  await trocarRede(page)
+  await page.goto('./album/b1392450-e666-3926-a536-22c65f834433')
+  const registrar = async (situacao: RegExp, item: RegExp, dialogo: string) => {
+    await page.getByRole('button', { name: situacao }).click()
+    await page.getByRole('menuitem', { name: item }).click()
+    const janela = page.getByRole('dialog', { name: dialogo })
+    await janela.getByRole('slider').press('End')
+    await janela.getByRole('button', { name: 'Salvar escuta' }).click()
+    await expect(janela).toBeHidden()
+  }
+  await registrar(
+    /^Marcar situação de OK Computer/,
+    /^Ouvido/,
+    'Registrar escuta',
+  )
+  await page.reload()
+  await page.getByRole('tab', { name: 'Sua escuta' }).click()
+  await page.evaluate('window.scrollTo(0, 0)')
+  await registrar(/^Situação de OK Computer/, /reescuta/i, 'Registrar reescuta')
+
+  const aviso = page.getByRole('status').getByText(/^Reescuta de OK Computer/)
+  await expect(aviso).toBeVisible()
+  const estrelas = page.getByRole('slider', { name: 'Sua nota' })
+  await expect
+    .poll(async () => {
+      const cobre = (await aviso.boundingBox())?.y ?? 0
+      const nota = await estrelas.boundingBox()
+      return nota !== null && nota.y > 0 && nota.y + nota.height < cobre
+    })
+    .toBe(true)
+})
+
+for (const [onde, width] of [
+  ['celular', 390],
+  ['computador', 1280],
+] as const)
+  test(`no ${onde}, o Escutar abre a lista e depois lembra o serviço`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await trocarRede(page)
+    // O link abre fora do app: aqui, basta não ir à rede.
+    await page
+      .context()
+      .route(/deezer\.com/, (rota) => rota.fulfill({ body: '' }))
+    await page.goto(ALBUM)
+    const escutar = page.getByRole('button', {
+      name: 'Escutar OK Computer',
+      exact: true,
+    })
+    await escutar.click()
+    const lista = page.getByRole('dialog', { name: 'Escutar OK Computer' })
+    await expect(lista.getByRole('link', { name: /Tidal/ })).toBeHidden()
+    await lista.getByText(/^Mais \d+:/).click()
+    await expect(lista.getByRole('link', { name: /Tidal/ })).toBeVisible()
+    await lista.getByRole('link', { name: 'Escutar no Deezer' }).click()
+    await expect(lista).toBeHidden()
+    await expect(
+      page.getByRole('button', { name: 'Escutar OK Computer em outro lugar' }),
+    ).toBeFocused()
+
+    await page.reload()
+    await expect(
+      page.getByRole('link', { name: 'Escutar no Deezer: OK Computer' }),
+    ).toBeInViewport()
+    await expect(escutar).toHaveCount(0)
+    await page
+      .getByRole('button', { name: 'Escutar OK Computer em outro lugar' })
+      .click()
+    await expect(lista.getByText('No botão')).toBeVisible()
   })

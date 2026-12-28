@@ -18,7 +18,7 @@ const NOMES: Readonly<Record<string, string>> = {
   'baroque pop': 'pop barroco',
   'brazilian rock': 'rock brasileiro',
   'chamber pop': 'pop de câmara',
-  classical: 'clássica',
+  classical: 'música clássica',
   'classic rock': 'rock clássico',
   'conscious hip hop': 'hip hop consciente',
   'contemporary classical': 'clássica contemporânea',
@@ -40,7 +40,8 @@ const NOMES: Readonly<Record<string, string>> = {
   'indie electronic': 'indie eletrônico',
   'industrial metal': 'metal industrial',
   'industrial rock': 'rock industrial',
-  latin: 'latina',
+  // Sozinhos, "latina" e "clássica" soavam cortados (decisão 0084).
+  latin: 'música latina',
   'latin jazz': 'jazz latino',
   'latin pop': 'pop latino',
   'latin rock': 'rock latino',
@@ -87,8 +88,9 @@ const SIGLAS: ReadonlySet<string> = new Set([
  * o mostra no começo da linha põe a maiúscula (`first-letter:uppercase`).
  */
 export function nomeDoGenero(nome: string): string {
-  const traduzido = NOMES[nome.toLowerCase()]
-  if (traduzido) return traduzido
+  const chave = nome.toLowerCase()
+  // Só as chaves daqui: a palavra "constructor" acharia a do objeto.
+  if (Object.hasOwn(NOMES, chave)) return NOMES[chave]
   return nome
     .split(' ')
     .map((palavra) =>

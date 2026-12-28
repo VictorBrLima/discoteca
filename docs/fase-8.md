@@ -51,7 +51,7 @@ Os dados ficam presos ao navegador em que foram registrados. O celular e o compu
 - **Sair:** antes, uma rodada; depois dela, nenhuma outra grava no navegador. Se ela falhar, a Discoteca pergunta, porque sair apaga a cópia deste navegador e o que não subiu se perde. Sair vale só para este navegador.
 - **Apagar a conta:** com confirmação. No PRD, apaga tudo e a conta. No QA (e no Dev), apaga só os dados daquele ambiente, e a conta continua. Se o pedido falhar, a sincronização continua ligada.
 - **Ambientes:** Dev, QA e PRD usam o mesmo projeto do Supabase e a mesma conta, com os dados separados pela coluna `ambiente`. Cada ambiente guarda a própria sessão no navegador.
-- **Boas-vindas:** depois da primeira rodada da sessão, se a conta ainda não as viu. Abrir já conta como visto (`configuracoes.boasVindas`), e a marca sincroniza: o outro aparelho não as mostra de novo.
+- **Boas-vindas:** depois da primeira rodada da sessão, se a conta ainda não as viu. Abrir já conta como visto (`configuracoes.boasVindas`), e a marca sincroniza: o outro aparelho não as mostra de novo. Se a pessoa criou a conta para fazer algo, a tela conclui o que ela tocou, e as boas-vindas ficam para a próxima visita ([0070](decisoes/0070-concluir-depois-do-login-e-textos-da-discoteca.md)).
 
 ## Telas
 
@@ -60,7 +60,7 @@ Os dados ficam presos ao navegador em que foram registrados. O celular e o compu
   - com registros neste navegador, o aviso de que eles sobem ao entrar;
   - um cartão com "Entrar com o Google", "ou com o e-mail", o campo E-mail e "Receber o código";
   - depois do pedido, "Confira o e-mail", o campo Código, "Entrar", "Mandar de novo" e "Usar outro e-mail".
-- **Boas-vindas** (`#/boas-vindas`): "Boas-vindas, ‹nome›", "Em todo lugar" e "Disco por disco", com "1 de 3", Voltar e Continuar; na última, "Ir para o Início".
+- **Boas-vindas** (`/boas-vindas`): "Boas-vindas, ‹nome›", "Em todo lugar" e "Disco por disco", com "1 de 3", Voltar e Continuar; na última, "Ir para o Início".
 - **Configurações › Sua conta**, no alto: a foto (ou as iniciais), o nome e o e-mail; a situação da sincronização; Sincronizar agora, Sair e, em texto na cor de erro, Apagar a conta.
 - **Perfil:** a foto e o nome abaixo do título.
 

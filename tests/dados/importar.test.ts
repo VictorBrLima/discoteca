@@ -92,6 +92,17 @@ async function encher() {
     nome: 'Radiohead',
     seguidoEm: '2026-12-01T12:00:00.000Z',
   })
+  await r.guardarJornadaPropria({
+    nome: 'Para começar',
+    descricao: 'Dois discos.',
+    discos: [
+      { ...RETRATO, motivo: 'O mais famoso.' },
+      { ...RETRATO, albumId: 'd2', ano: 1995 },
+    ],
+    ordem: 'propria',
+    montada: true,
+    fraseDaOrdem: 'do novo ao antigo',
+  })
   await banco.trilhas.put({
     trilhaId: 'mpb',
     escondidos: ['d3'],
@@ -192,6 +203,35 @@ describe('importarBackup (histórias 85 e 86)', () => {
     delete antigo.dados.anotacoes
     const lido = lerBackup(JSON.stringify(antigo))
     expect(lido.dados.anotacoes).toEqual([])
+  })
+
+  it('um backup de antes das jornadas próprias continua válido', async () => {
+    await encher()
+    const { conteudo } = await exportarBackup(banco)
+    const antigo = JSON.parse(conteudo)
+    delete antigo.dados.jornadasProprias
+    const lido = lerBackup(JSON.stringify(antigo))
+    expect(lido.dados.jornadasProprias).toEqual([])
+  })
+
+  it('a jornada começada pelo link de alguém volta com o crédito (0107)', async () => {
+    await encher()
+    const [jornada] = await banco.jornadasProprias.toArray()
+    const de = { codigo: 'a1', autor: 'Bia' }
+    await banco.jornadasProprias.update(jornada.id, { de })
+    const lido = lerBackup((await exportarBackup(banco)).conteudo)
+    expect(lido.dados.jornadasProprias[0]).toMatchObject({ de })
+  })
+
+  it('recusa uma jornada com o mesmo disco duas vezes', async () => {
+    await encher()
+    const { conteudo } = await exportarBackup(banco)
+    const errado = JSON.parse(conteudo)
+    const [jornada] = errado.dados.jornadasProprias
+    jornada.discos.push(jornada.discos[0])
+    expect(() => lerBackup(JSON.stringify(errado))).toThrow(
+      /jornadasProprias, registro 1, campo discos/,
+    )
   })
 
   it('exportar e importar, ida e volta: tudo igual', async () => {

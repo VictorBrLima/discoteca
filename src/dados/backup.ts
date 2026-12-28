@@ -1,6 +1,7 @@
 // O backup do usuário (fase-1.md, Backup; história 84): um JSON com todas as
 // tabelas do banco do usuário e nunca o cache, que mora em outro banco.
 
+import type { MeuComentario } from '../conta/conversa'
 import { hojeLocal } from '../dominio/registro'
 import { TABELAS, type BancoDoUsuario, type NomeDaTabela } from './banco'
 
@@ -13,6 +14,11 @@ export interface Backup {
   /** ISO 8601. */
   exportadoEm: string
   dados: Record<NomeDaTabela, unknown[]>
+  /**
+   * Os comentários da pessoa, que só existem no servidor (decisão 0068): uma
+   * cópia para ela, que a importação não lê.
+   */
+  comentarios?: MeuComentario[]
 }
 
 export interface ArquivoDeBackup {
@@ -27,6 +33,7 @@ export interface ArquivoDeBackup {
 export async function exportarBackup(
   banco: BancoDoUsuario,
   agora: Date = new Date(),
+  comentarios: MeuComentario[] = [],
 ): Promise<ArquivoDeBackup> {
   const exportadoEm = agora.toISOString()
   const tabelas = await banco.transaction('r', [...TABELAS], () =>
@@ -39,6 +46,7 @@ export async function exportarBackup(
     dados: Object.fromEntries(
       TABELAS.map((nome, i) => [nome, tabelas[i]]),
     ) as Backup['dados'],
+    ...(comentarios.length > 0 && { comentarios }),
   }
   return {
     nome: `discoteca-backup-${hojeLocal(agora)}.json`,
@@ -70,6 +78,8 @@ export const DO_NAVEGADOR: readonly string[] = [
   'sincronizacao',
   // Fase 9: a inscrição do push é deste aparelho.
   'pushAtivo',
+  // O convite para instalar foi dispensado neste aparelho.
+  'conviteParaInstalar',
   // Fase 10: a conexão com o Spotify é deste aparelho (as playlists ligadas
   // às listas, não: playlistsDoSpotify vai com a pessoa).
   'spotifyCurtidas',
@@ -86,15 +96,17 @@ export async function importarBackup(
   banco: BancoDoUsuario,
   { dados, exportadoEm }: Backup,
 ): Promise<void> {
+  // Um backup antigo não pode voltar a mostrar os cinco discos (decisão 0065).
+  const ficam = [...DO_NAVEGADOR, 'vitrinePublica']
   await banco.transaction('rw', [...TABELAS], async () => {
     const doNavegador = (
-      await banco.configuracoes.bulkGet(DO_NAVEGADOR as never[])
+      await banco.configuracoes.bulkGet(ficam as never[])
     ).filter((c) => c !== undefined)
     for (const nome of TABELAS) {
       await banco.table(nome).clear()
       await banco.table(nome).bulkAdd(dados[nome])
     }
-    await banco.configuracoes.bulkDelete([...DO_NAVEGADOR] as never[])
+    await banco.configuracoes.bulkDelete(ficam as never[])
     await banco.configuracoes.bulkPut([
       ...doNavegador,
       { chave: 'ultimaExportacao', valor: exportadoEm },
@@ -116,6 +128,7 @@ const REGISTROS = [
   'trilhas',
   'seguidos',
   'anotacoes',
+  'jornadasProprias',
 ] as const satisfies readonly NomeDaTabela[]
 
 const DIA = 24 * 60 * 60 * 1000

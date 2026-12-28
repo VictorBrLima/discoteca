@@ -4,16 +4,21 @@
 import {
   ErroDaComunidade,
   type CurtidaRecebida,
+  type ListaPublica,
   type DiscoEmAltaNaDiscoteca,
   type MinhaPublicacao,
   type MotivoDaDenuncia,
   type NumerosDoDisco,
   type Perfil,
   type Publicacao,
+  type QuemVe,
   type ResenhaPublica,
   type ServicoDaComunidade,
   type TipoDaPublicacao,
 } from '../../src/conta/comunidade'
+import type { RetratoDeAlbum } from '../../src/dados/banco'
+import type { NotaPublicada } from '../../src/dominio/gosto'
+import { normalizar } from '../../src/dominio/texto'
 
 export class ComunidadeFalsa implements ServicoDaComunidade {
   readonly eu: string
@@ -24,6 +29,12 @@ export class ComunidadeFalsa implements ServicoDaComunidade {
   seguidores = new Map<string, number>()
   bloqueei = new Set<string>()
   curtidas: CurtidaRecebida[] = []
+  /** Os cinco discos que cada pessoa mostra, por id. */
+  cincoDiscos = new Map<string, RetratoDeAlbum[]>()
+  /** As notas publicadas de cada pessoa, por id. */
+  notas = new Map<string, NotaPublicada[]>()
+  /** Antes do perfil-e-listas.sql: só dá para publicar para todos. */
+  servidorAntigo = false
   numeros = new Map<string, NumerosDoDisco>()
   alta: DiscoEmAltaNaDiscoteca[] = []
   denuncias: {
@@ -66,13 +77,18 @@ export class ComunidadeFalsa implements ServicoDaComunidade {
   }
 
   async minhasPublicacoes() {
-    return [...this.minhas]
+    return this.minhas.map((m) => ({ ...m }))
   }
 
-  async publicar(tipo: TipoDaPublicacao, origemId: string) {
+  async publicar(tipo: TipoDaPublicacao, origemId: string, quemVe: QuemVe) {
     await this.conferir()
-    if (!this.minhas.some((m) => m.tipo === tipo && m.origemId === origemId))
-      this.minhas.push({ id: crypto.randomUUID(), tipo, origemId })
+    if (this.servidorAntigo && quemVe !== 'todos')
+      throw new ErroDaComunidade('servidor-antigo')
+    const minha = this.minhas.find(
+      (m) => m.tipo === tipo && m.origemId === origemId,
+    )
+    if (minha) minha.quemVe = quemVe
+    else this.minhas.push({ id: crypto.randomUUID(), tipo, origemId, quemVe })
   }
 
   async tirar(tipo: TipoDaPublicacao, origemId: string) {
@@ -100,6 +116,19 @@ export class ComunidadeFalsa implements ServicoDaComunidade {
     }
   }
 
+  async emDestaque() {
+    await this.conferir()
+    return this.visiveis()
+      .filter(
+        (p): p is ResenhaPublica => p.tipo === 'resenha' && p.curtidas > 0,
+      )
+      .sort((a, b) => b.curtidas - a.curtidas)
+  }
+
+  async notasDaPessoa(id: string) {
+    return this.notas.get(id) ?? []
+  }
+
   async daPessoa(arroba: string) {
     await this.conferir()
     const perfil = this.perfis.find((p) => p.arroba === arroba)
@@ -111,10 +140,15 @@ export class ComunidadeFalsa implements ServicoDaComunidade {
       seguindo: 0,
       euSigo: this.sigo.has(perfil.id),
       bloqueei,
+      cincoDiscos: bloqueei ? [] : (this.cincoDiscos.get(perfil.id) ?? []),
       publicacoes: bloqueei
         ? []
         : this.visiveis().filter((p) => p.autor.id === perfil.id),
     }
+  }
+
+  async mostraCincoDiscos() {
+    return !this.servidorAntigo
   }
 
   async publicacao(id: string) {
@@ -130,6 +164,16 @@ export class ComunidadeFalsa implements ServicoDaComunidade {
         p.id !== this.eu &&
         !this.bloqueei.has(p.id) &&
         (p.arroba.includes(t) || p.nome?.toLowerCase().includes(t)),
+    )
+  }
+
+  async buscarListas(texto: string) {
+    await this.conferir()
+    return this.visiveis().filter(
+      (p): p is ListaPublica =>
+        p.tipo === 'lista' &&
+        p.autor.id !== this.eu &&
+        normalizar(JSON.stringify([p.nome, p.discos, p.itens])).includes(texto),
     )
   }
 

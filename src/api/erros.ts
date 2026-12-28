@@ -7,19 +7,22 @@ export type Fonte =
   | 'Wikipedia'
   | 'Wikidata'
   | 'ListenBrainz'
+  /** Os discos de quem não os tem no MusicBrainz (decisão 0080). */
+  | 'Apple Music'
   /** Arquivos do próprio app, como o índice de busca. */
   | 'Discoteca'
 
 export type TipoErro = 'sem-rede' | 'fora' | 'limite'
 
-function mensagem(tipo: TipoErro, fonte: Fonte): string {
+/** Em nome da Discoteca: quem lê não sabe das fontes (decisão 0070). */
+function mensagem(tipo: TipoErro): string {
   switch (tipo) {
     case 'sem-rede':
       return 'Sem internet. Mostrando o que já estava salvo.'
     case 'fora':
-      return `${fonte} não respondeu. Tente de novo em alguns minutos.`
+      return 'A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.'
     case 'limite':
-      return 'Muitas consultas seguidas. Aguarde alguns segundos.'
+      return 'Muitos pedidos seguidos. Aguarde alguns segundos.'
   }
 }
 
@@ -30,13 +33,20 @@ export class ErroApi extends Error {
   readonly status?: number
 
   constructor(tipo: TipoErro, fonte: Fonte, status?: number) {
-    super(mensagem(tipo, fonte))
+    super(mensagem(tipo))
     this.name = 'ErroApi'
     this.tipo = tipo
     this.fonte = fonte
     this.status = status
   }
 }
+
+/**
+ * O endereço aberto não é de ninguém: a fonte não tem o id (404) ou ele nem
+ * tem a forma de um id, como num link cortado (400). Tentar de novo não adianta.
+ */
+export const naoExisteNaFonte = (erro: unknown): boolean =>
+  erro instanceof ErroApi && (erro.status === 404 || erro.status === 400)
 
 /** Erro de uma resposta HTTP que não deu certo. */
 export function erroDaResposta(fonte: Fonte, status: number): ErroApi {

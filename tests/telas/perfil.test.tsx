@@ -17,6 +17,7 @@ import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
 import artistaRadiohead from '../fixtures/musicbrainz/artista-radiohead.json'
 import { servidor } from '../msw/servidor'
+import { irPara } from '../endereco'
 
 const RH = artistaRadiohead.id
 const disco = (albumId: string, titulo: string, ano: number) => ({
@@ -51,8 +52,8 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrir(hash = '#/perfil') {
-  window.location.hash = hash
+function abrir(hash = '/perfil') {
+  irPara(hash)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -86,9 +87,12 @@ async function tresDiscos() {
 }
 
 describe('Perfil (Fase 2, docs/fase-2.md)', () => {
-  it('o ícone do topo leva ao Perfil', async () => {
-    const usuario = abrir('#/')
-    await usuario.click(await screen.findByRole('link', { name: 'Perfil' }))
+  it('o menu do topo leva ao Perfil', async () => {
+    const usuario = abrir('/')
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Perfil e configurações' }),
+    )
+    await usuario.click(screen.getByRole('menuitem', { name: 'Perfil' }))
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Seu perfil' }),
     ).toBeInTheDocument()
@@ -99,6 +103,37 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
     expect(
       await screen.findByText('Seu perfil começa na primeira escuta'),
     ).toBeInTheDocument()
+  })
+
+  it('o artista favorito aparece com a foto, no endereço do Commons', async () => {
+    servidor.use(
+      http.get('https://query.wikidata.org/sparql', () =>
+        HttpResponse.json({
+          results: {
+            bindings: [
+              {
+                mbid: { value: RH },
+                foto: {
+                  value:
+                    'http://commons.wikimedia.org/wiki/Special:FilePath/Radiohead%202016.jpg',
+                },
+              },
+            ],
+          },
+        }),
+      ),
+    )
+    await tresDiscos()
+    abrir()
+    const artistas = await screen.findByRole('region', {
+      name: 'Artistas favoritos',
+    })
+    await waitFor(() =>
+      expect(artistas.querySelector('img')).toHaveAttribute(
+        'src',
+        'https://commons.wikimedia.org/wiki/Special:FilePath/Radiohead%202016.jpg?width=112',
+      ),
+    )
   })
 
   it('mostra os números, o artista favorito e os gêneros', async () => {
@@ -120,9 +155,16 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
       name: 'Gêneros favoritos',
     })
     expect(
-      await within(generos).findByText(/Pelos gêneros que o MusicBrainz dá/),
+      await within(generos).findByText(
+        /Pelos gêneros dos artistas que você mais ouve/,
+      ),
     ).toBeInTheDocument()
-    expect(within(generos).getAllByRole('listitem').length).toBeGreaterThan(0)
+    expect(within(generos).getAllByRole('listitem')).toHaveLength(3)
+    expect(
+      within(generos).getByRole('link', {
+        name: 'Ver todos os gêneros em Seus números',
+      }),
+    ).toHaveAttribute('href', '/numeros?ano=todos')
   })
 
   it('escolhe, reordena e tira discos da vitrine', async () => {
@@ -189,7 +231,7 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
     })
     expect(
       within(ouviu).getByRole('link', { name: 'Ver o Diário' }),
-    ).toHaveAttribute('href', '#/diario')
+    ).toHaveAttribute('href', '/diario')
     const quer = screen.getByRole('region', { name: 'O que você quer ouvir' })
     expect(
       await within(quer).findByText(
@@ -198,6 +240,6 @@ describe('Perfil (Fase 2, docs/fase-2.md)', () => {
     ).toBeInTheDocument()
     expect(
       within(quer).getByRole('link', { name: 'Ver na Biblioteca' }),
-    ).toHaveAttribute('href', '#/biblioteca?situacao=quero-ouvir')
+    ).toHaveAttribute('href', '/biblioteca?situacao=quero-ouvir')
   })
 })

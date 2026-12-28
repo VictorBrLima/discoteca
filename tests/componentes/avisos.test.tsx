@@ -201,11 +201,13 @@ describe('dois avisos', () => {
     expect(regiao()).toHaveTextContent('Quatro.')
   })
 
+  const aoAbrir = vi.fn()
+
   it('um aviso com link dura o que pede e não sai para dar lugar', async () => {
     montarVarios([
       {
         texto: 'Seus dados correm risco.',
-        link: { texto: 'Ver', href: '#/configuracoes' },
+        link: { texto: 'Ver', href: '/configuracoes', aoAbrir },
         duracao: 15000,
       },
       { texto: 'Um.', desfazer: vi.fn() },
@@ -217,7 +219,7 @@ describe('dois avisos', () => {
 
     expect(screen.getByRole('link', { name: 'Ver' })).toHaveAttribute(
       'href',
-      '#/configuracoes',
+      '/configuracoes',
     )
     expect(regiao()).not.toHaveTextContent('Um.')
     expect(regiao()).toHaveTextContent('Dois.')
@@ -229,10 +231,14 @@ describe('dois avisos', () => {
 
   it('o link tira o aviso da tela', async () => {
     montarVarios([
-      { texto: 'Risco.', link: { texto: 'Ver', href: '#/configuracoes' } },
+      {
+        texto: 'Risco.',
+        link: { texto: 'Ver', href: '/configuracoes', aoAbrir },
+      },
     ])
     await clicar('Risco.')
     await act(async () => fireEvent.click(screen.getByRole('link')))
+    expect(aoAbrir).toHaveBeenCalledOnce()
     expect(regiao()).toHaveTextContent('')
   })
 

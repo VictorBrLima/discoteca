@@ -9,10 +9,13 @@ export function useFocoNaVizinha(idDoTitulo: string) {
   const [alvo, setAlvo] = useState<{ id: string | undefined }>()
   useEffect(() => {
     if (!alvo) return
-    const elemento = alvo.id
-      ? linhas.current?.querySelector<HTMLElement>(
-          `[data-faixa="${alvo.id}"] button`,
-        )
+    const linha =
+      alvo.id &&
+      linhas.current?.querySelector<HTMLElement>(`[data-faixa="${alvo.id}"]`)
+    const elemento = linha
+      ? // Numa lista, a alça vem antes do X: quem tira em série quer o X.
+        (linha.querySelector<HTMLElement>('[data-tirar]') ??
+        linha.querySelector<HTMLElement>('button'))
       : document.getElementById(idDoTitulo)
     elemento?.focus()
   }, [alvo, idDoTitulo])

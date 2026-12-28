@@ -30,7 +30,7 @@ test('seguir um artista e vê-lo nas Novidades, com o Em alta do Brasil', async 
   await page.route('**/dados/em-alta.json', (rota) =>
     rota.fulfill({ json: EM_ALTA_POR_PAIS }),
   )
-  await page.goto(`/#/artista/${RADIOHEAD}`)
+  await page.goto(`/artista/${RADIOHEAD}`)
   const seguir = page.getByRole('button', { name: 'Seguir', exact: true })
   await seguir.click()
   await expect(

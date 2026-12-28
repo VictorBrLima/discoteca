@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErroApi } from '../../src/api/erros'
 import { comTentativas } from '../../src/api/tentativas'
 
-// Relógio falso: as esperas de 3 s, 6 s, 9 s passam sem esperar de verdade.
+// Relógio falso: as esperas de 1 s, 3 s, 6 s passam sem esperar de verdade.
 beforeEach(() => {
   vi.useFakeTimers()
 })
@@ -35,17 +35,17 @@ describe('comTentativas', () => {
     expect(fazer).toHaveBeenCalledTimes(1)
   })
 
-  it('503 tenta de novo depois de 3 s × número da tentativa', async () => {
+  it('503 tenta de novo depois de 1 s e, se preciso, de 3 s', async () => {
     const fazer = sequencia(503, 503, 200)
     const promessa = comTentativas('MusicBrainz', fazer)
 
-    await vi.advanceTimersByTimeAsync(2999)
+    await vi.advanceTimersByTimeAsync(999)
     expect(fazer).toHaveBeenCalledTimes(1)
-    await vi.advanceTimersByTimeAsync(1) // 3 s depois da 1ª
+    await vi.advanceTimersByTimeAsync(1) // 1 s depois da 1ª
     expect(fazer).toHaveBeenCalledTimes(2)
-    await vi.advanceTimersByTimeAsync(5999)
+    await vi.advanceTimersByTimeAsync(2999)
     expect(fazer).toHaveBeenCalledTimes(2)
-    await vi.advanceTimersByTimeAsync(1) // 6 s depois da 2ª
+    await vi.advanceTimersByTimeAsync(1) // 3 s depois da 2ª
     expect(fazer).toHaveBeenCalledTimes(3)
 
     expect((await promessa).status).toBe(200)
@@ -82,7 +82,7 @@ describe('comTentativas', () => {
       fonte: 'MusicBrainz',
       status: 502,
     })
-    await vi.advanceTimersByTimeAsync(3000 + 6000 + 9000)
+    await vi.advanceTimersByTimeAsync(1000 + 3000 + 6000)
     await conferencia
     expect(fazer).toHaveBeenCalledTimes(4)
   })
@@ -134,7 +134,7 @@ describe('comTentativas', () => {
       name: 'AbortError',
     })
 
-    await vi.advanceTimersByTimeAsync(1000)
+    await vi.advanceTimersByTimeAsync(500)
     controle.abort()
     await conferencia
     await vi.advanceTimersByTimeAsync(5000)

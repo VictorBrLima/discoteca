@@ -7,10 +7,10 @@ describe('ErroApi', () => {
       'Sem internet. Mostrando o que já estava salvo.',
     )
     expect(new ErroApi('fora', 'Wikipedia').message).toBe(
-      'Wikipedia não respondeu. Tente de novo em alguns minutos.',
+      'A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.',
     )
     expect(new ErroApi('limite', 'MusicBrainz').message).toBe(
-      'Muitas consultas seguidas. Aguarde alguns segundos.',
+      'Muitos pedidos seguidos. Aguarde alguns segundos.',
     )
   })
 

@@ -22,16 +22,28 @@ import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
 import type { FontesDaBusca } from '../../src/componentes/busca/fontes'
+import type { ListaPublica } from '../../src/conta/comunidade'
+import type { JornadaPublica } from '../../src/conta/jornadas'
+import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
 import buscaAlbuns from '../fixtures/musicbrainz/busca-album-ok-computer.json'
 import buscaArtistas from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import buscaMusicas from '../fixtures/musicbrainz/busca-musica-karma-police-recorte.json'
+import buscaAlbumNoNaOrelha from '../fixtures/musicbrainz/busca-album-no-na-orelha.json'
+import buscaArtistaNoNaOrelha from '../fixtures/musicbrainz/busca-artista-no-na-orelha.json'
+import edicoesNoNaOrelha from '../fixtures/musicbrainz/edicoes-no-na-orelha.json'
+import faixasNoNaOrelha from '../fixtures/musicbrainz/faixas-no-na-orelha.json'
 import fotosGravadas from '../fixtures/wikidata/fotos-dos-artistas.json'
 import { servidor } from '../msw/servidor'
 // Itens copiados do índice publicado em 16 dez 2026 (Radiohead, Beyoncé,
 // Nirvana, MØ, OK Computer, ÷, × e outros), com os dados reais dos artistas.
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
+import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
+import { ANA, contaFalsa } from './contaFalsa'
+import { paginasDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
+import populares from '../fixtures/listenbrainz/faixas-populares-radiohead-30-primeiras.json'
+import { irPara, rotaAtual } from '../endereco'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const NIRVANA = '5b11f4ce-a62d-471e-81fc-a69a8278c7da'
@@ -55,7 +67,8 @@ let consultasAoMB: Array<{ caminho: string; query: string | null }>
 let pedidosDoIndice: number
 
 beforeEach(() => {
-  cache = new Cache('teste-busca')
+  // Um por teste: o índice que ainda baixava no anterior seria gravado neste.
+  cache = new Cache(`teste-busca-${crypto.randomUUID()}`)
   banco = new BancoDoUsuario(`teste-busca-usuario-${crypto.randomUUID()}`)
   consultasAoMB = []
   pedidosDoIndice = 0
@@ -108,14 +121,23 @@ function servirFotos(resposta: () => Response) {
 function abrirApp({
   arquivo = ARQUIVO,
   avisoDeDemoraMs,
+  catalogo,
+  rota = '/',
+  conta,
+  filaMs = 0,
 }: {
   arquivo?: string
   avisoDeDemoraMs?: number
+  catalogo?: FontesDaBusca['catalogo']
+  rota?: string
+  conta?: ServicoDeConta
+  /** O intervalo entre os pedidos ao MusicBrainz. */
+  filaMs?: number
 } = {}) {
-  window.location.hash = '#/'
+  irPara(rota)
   const cliente = criarCliente({
     cache,
-    filas: { MusicBrainz: new Fila(0), ListenBrainz: new Fila(0) },
+    filas: { MusicBrainz: new Fila(filaMs), ListenBrainz: new Fila(0) },
     esperaBaseMs: 0,
   })
   const busca: FontesDaBusca = {
@@ -125,6 +147,8 @@ function abrirApp({
     wikipedia: criarWikipedia(cliente),
     listenbrainz: criarListenBrainz(cliente),
     avisoDeDemoraMs,
+    esperaDaRepeticaoMs: 0,
+    catalogo,
   }
   render(
     <App
@@ -132,13 +156,17 @@ function abrirApp({
       roteador={criarRoteador()}
       busca={busca}
       banco={banco}
+      conta={conta}
     />,
   )
   return {
     usuario: userEvent.setup(),
-    campo: screen.getByRole('combobox', {
-      name: 'Buscar artistas, álbuns e músicas',
-    }),
+    // Lido na hora: a página de resultados chega um instante depois.
+    get campo() {
+      return screen.getByRole('combobox', {
+        name: 'Buscar artistas, álbuns e músicas',
+      })
+    },
   }
 }
 
@@ -147,12 +175,34 @@ function nomesNaLista(): string[] {
   return screen.getAllByRole('option').map((opcao) => opcao.dataset.nome ?? '')
 }
 
-/** Espera a camada do MusicBrainz terminar (sem linhas de esqueleto). */
-async function esperarRemotos() {
-  await waitFor(() =>
-    expect(screen.queryByTestId('esqueleto')).not.toBeInTheDocument(),
-  )
+/** A página de resultados, no filtro de um tipo (decisão 0103). */
+function abrirFiltro(
+  tipo: 'artistas' | 'discos' | 'musicas',
+  texto: string,
+  opcoes: Parameters<typeof abrirApp>[0] = {},
+) {
+  const rota = `/buscar?${new URLSearchParams({ q: texto, tipo })}`
+  return abrirApp({ ...opcoes, rota }).usuario
 }
+
+const naPagina = () => screen.findByRole('main')
+const achado = async (nome: string | RegExp) =>
+  within(await naPagina()).findByRole('link', { name: nome })
+
+/** Os achados da página, na ordem da tela. */
+const nomesNaPagina = () =>
+  [...document.querySelectorAll<HTMLElement>('main [data-nome]')].map(
+    (link) => link.dataset.nome,
+  )
+
+/** Espera todas as respostas da página. */
+const esperarAPagina = () => screen.findByText('Resultados prontos.')
+
+/** Com um artista daqui na lista, os de fora só vêm a pedido (0098). */
+const pedirOutros = async (usuario: ReturnType<typeof userEvent.setup>) =>
+  usuario.click(
+    await screen.findByRole('button', { name: 'Procurar outros artistas' }),
+  )
 
 describe('busca (F1-5)', () => {
   it('um só campo de busca, no topo do Início (1)', async () => {
@@ -164,6 +214,34 @@ describe('busca (F1-5)', () => {
     ).toHaveLength(1)
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Disco por disco' }),
+    ).toBeInTheDocument()
+  })
+
+  it('os nomes guardados no servidor aparecem sem esperar o MusicBrainz (0077)', async () => {
+    servirMB('artist', () => new Response(null, { status: 503 }))
+    const { usuario, campo } = abrirApp({
+      catalogo: {
+        buscar: async (tipo, texto) =>
+          tipo === 'artista' && texto === 'nacao zu'
+            ? [
+                {
+                  id: 'nacao-zumbi',
+                  nome: 'Nação Zumbi',
+                  artista: null,
+                  ano: null,
+                  pais: 'BR',
+                  tipo_do_artista: 'Group',
+                  desambiguacao: null,
+                },
+              ]
+            : [],
+      },
+    })
+    await usuario.type(campo, 'Nação Zu')
+    expect(
+      await screen.findByRole('option', {
+        name: 'Nação Zumbi, Artista • Brasil • Banda',
+      }),
     ).toBeInTheDocument()
   })
 
@@ -190,9 +268,15 @@ describe('busca (F1-5)', () => {
     // Mede só o app: do evento de digitação até a lista desenhada. O React
     // desenha dentro do act do fireEvent; achar a linha fica fora da conta.
     for (const texto of ['r', 'ra', 'rad']) {
-      const inicio = performance.now()
-      fireEvent.change(campo, { target: { value: texto } })
-      const tempo = performance.now() - inicio
+      // O menor de três: com outros testes ao lado, um só mede também a
+      // máquina.
+      let tempo = Infinity
+      for (let vez = 0; vez < 3; vez++) {
+        fireEvent.change(campo, { target: { value: '' } })
+        const inicio = performance.now()
+        fireEvent.change(campo, { target: { value: texto } })
+        tempo = Math.min(tempo, performance.now() - inicio)
+      }
       expect(screen.getByRole('option', { name: /^Radiohead,/ })).toBeVisible()
       expect(tempo).toBeLessThan(100)
     }
@@ -203,24 +287,42 @@ describe('busca (F1-5)', () => {
     await usuario.type(campo, 'Beyonse')
 
     expect(
-      await screen.findByRole('option', { name: /Beyoncé/ }),
+      await screen.findByRole('option', { name: /^Beyoncé,/ }),
     ).toBeInTheDocument()
   })
 
-  it('abas Artistas (aberta), Álbuns e Músicas (4)', async () => {
+  it('uma lista só, com o tipo em cada linha, e a página no fim (0103)', async () => {
     const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'r')
+    await usuario.type(campo, 'radiohead')
 
-    const abas = await screen.findAllByRole('tab')
-    expect(abas.map((aba) => aba.textContent)).toEqual([
-      'Artistas',
-      'Álbuns',
-      'Músicas',
-    ])
-    expect(screen.getByRole('tab', { name: 'Artistas' })).toHaveAttribute(
-      'aria-selected',
-      'true',
+    expect(
+      await screen.findByRole('option', {
+        name: 'Radiohead, Artista • Reino Unido • Banda',
+      }),
+    ).toBeInTheDocument()
+    // Quem se procura traz a obra e a trilha em que está.
+    expect(
+      screen.getByRole('option', {
+        name: 'OK Computer, Disco • 1997 • Radiohead',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('option', {
+        name: /^Rock alternativo, Trilha da Discoteca • /,
+      }),
+    ).toBeInTheDocument()
+    expect(nomesNaLista()[0]).toBe('Radiohead')
+    expect(screen.getAllByRole('option').at(-1)).toHaveTextContent(
+      'Ver tudo sobre “radiohead”',
     )
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  })
+
+  it('o que se chama assim vem antes, seja qual for o tipo (0103)', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'ok computer')
+    await screen.findByRole('option', { name: /^OK Computer, Disco/ })
+    expect(nomesNaLista()[0]).toBe('OK Computer')
   })
 
   it('itens da história do usuário vêm primeiro (5): um artista Quero ouvir', async () => {
@@ -239,91 +341,172 @@ describe('busca (F1-5)', () => {
     ])
   })
 
-  it('o MusicBrainz é consultado depois de 0,2 s sem digitar, só com o texto mais recente (6)', async () => {
+  it('a fonte é consultada depois de 0,2 s sem digitar, só com o texto mais recente (6)', async () => {
     const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radiohead')
+    await usuario.type(campo, 'on a friday')
     await screen.findByRole('option', { name: /On a Friday/ })
 
-    expect(consultasAoMB).toEqual([{ caminho: 'artist', query: 'radiohead' }])
+    const artistas = consultasAoMB.filter((c) => c.caminho === 'artist')
+    expect(artistas).toEqual([{ caminho: 'artist', query: 'on a friday' }])
   })
 
-  it('os resultados do MusicBrainz entram abaixo, sem deslocar os locais nem repetir MBID (6)', async () => {
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radiohead')
+  it('os artistas de fora entram abaixo dos daqui, sem repetir (6)', async () => {
+    const usuario = abrirFiltro('artistas', 'radiohead')
+    await achado(/^Radiohead/)
+    await pedirOutros(usuario)
+    await achado(/^On a Friday/)
+    await esperarAPagina()
 
-    const primeira = await screen.findByRole('option', { name: /Radiohead/ })
-    expect(screen.getAllByTestId('esqueleto').length).toBeGreaterThan(0)
-
-    await screen.findByRole('option', { name: /On a Friday/ })
-    await esperarRemotos()
-    const opcoes = screen.getAllByRole('option')
-    expect(opcoes[0]).toBe(primeira)
-    expect(nomesNaLista().filter((nome) => nome === 'Radiohead')).toHaveLength(
-      1,
-    )
-    expect(nomesNaLista()[1]).toBe('On a Friday')
+    expect(nomesNaPagina()[0]).toBe('Radiohead')
+    expect(nomesNaPagina().filter((n) => n === 'Radiohead')).toHaveLength(1)
   })
 
-  it('trocar de aba consulta aquele tipo no MusicBrainz e mostra só discos originais (4, 9)', async () => {
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'ok computer')
-    await esperarRemotos()
+  it('o filtro Discos mostra só discos originais (4, 9)', async () => {
+    abrirFiltro('discos', 'ok computer')
+    await achado(/OK Computer Part 2/)
 
-    await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))
-
-    expect(screen.getByRole('tab', { name: 'Álbuns' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    expect(
-      await screen.findByRole('option', { name: /OK Computer Part 2/ }),
-    ).toBeInTheDocument()
-    await esperarRemotos()
-    expect(consultasAoMB.at(-1)).toEqual({
+    expect(consultasAoMB).toContainEqual({
       caminho: 'release-group',
       query: '(ok computer) AND primarytype:album',
     })
-    const nomes = nomesNaLista()
+    const nomes = nomesNaPagina()
     expect(nomes[0]).toBe('OK Computer')
     expect(nomes.filter((nome) => nome === 'OK Computer')).toHaveLength(1)
     expect(nomes).not.toContain('OK Computer (8-bit)') // Remix
     expect(nomes).not.toContain('A Tribute to OK Computer') // Compilation
   })
 
-  it('com o MusicBrainz fora, os resultados locais continuam e a faixa de erro aparece (7)', async () => {
+  it('com a fonte fora, os resultados daqui continuam e o aviso aparece (7)', async () => {
     servirMB('artist', () => new HttpResponse(null, { status: 503 }))
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radiohead')
+    const usuario = abrirFiltro('artistas', 'radiohead')
+    await pedirOutros(usuario)
 
     expect(
       await screen.findByText(
-        'MusicBrainz não respondeu. Tente de novo em alguns minutos.',
+        'A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: /Radiohead/ })).toBeVisible()
+    expect(await achado(/^Radiohead/)).toBeVisible()
+  })
+
+  it('nas sugestões, quem já é daqui dispensa a fonte de fora (0098, 0103)', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+    await screen.findByRole('option', { name: /^Radiohead,/ })
+    await new Promise((resolver) => setTimeout(resolver, 300))
+    expect(consultasAoMB).toEqual([])
     expect(screen.queryByTestId('esqueleto')).not.toBeInTheDocument()
   })
 
-  it('enquanto o MusicBrainz não responde, um aviso diz que a busca continua (crítica F4)', async () => {
-    servirMB('artist', () => delay('infinite') as never)
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radiohead')
-
-    const aviso = await screen.findByText('Buscando no MusicBrainz…')
-    expect(aviso).toHaveAttribute('role', 'status')
-    expect(screen.getByRole('option', { name: /Radiohead/ })).toBeVisible()
+  it('na página, os outros artistas vêm a pedido, e o foco não se perde (0098)', async () => {
+    const usuario = abrirFiltro('artistas', 'radiohead')
+    const botao = await screen.findByRole('button', {
+      name: 'Procurar outros artistas',
+    })
+    expect(consultasAoMB.map((c) => c.caminho)).not.toContain('artist')
+    botao.focus()
+    await usuario.keyboard('{Enter}')
+    await achado(/^On a Friday/)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+    expect(botao).not.toBeInTheDocument()
   })
 
-  it('se o MusicBrainz demora, o aviso diz que os resultados locais continuam (crítica F4)', async () => {
+  it('Esc fecha a busca a partir do botão, com o foco no campo (0098)', async () => {
+    for (const caminho of ['artist', 'release-group', 'recording'])
+      servirMB(caminho, () => new HttpResponse(null, { status: 503 }))
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'on a friday')
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' })
+    botao.focus()
+    await usuario.keyboard('{Escape}')
+    expect(botao).not.toBeInTheDocument()
+    expect(campo).toHaveFocus()
+  })
+
+  it('com o índice demorando, o MusicBrainz espera para saber quem é daqui (0098)', async () => {
+    servidor.use(
+      http.get(endereco(`/${ARQUIVO}`), async () => {
+        await delay(500)
+        return HttpResponse.json(indiceDeTeste)
+      }),
+    )
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'radiohead')
+    await screen.findByRole('option', { name: /^Radiohead,/ })
+    expect(consultasAoMB).toEqual([])
+  })
+
+  it('um nome raro vai ao MusicBrainz sem pedir (0098)', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'on a friday')
+    await screen.findByRole('option', { name: /On a Friday/ })
+    expect(
+      screen.queryByRole('button', { name: 'Procurar outros artistas' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('a busca que falha se repete sozinha uma vez, sem mostrar a falha (0098)', async () => {
+    let fora = true
+    servirMB('artist', () => {
+      // As novas tentativas de um pedido falham todas; a repetição responde.
+      if (consultasAoMB.length > 3) fora = false
+      return fora
+        ? new HttpResponse(null, { status: 503 })
+        : HttpResponse.json(buscaArtistas)
+    })
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'on a friday')
+    await screen.findByRole('option', { name: /On a Friday/ })
+    expect(screen.queryByText(/não conseguiu/)).not.toBeInTheDocument()
+  })
+
+  it('Tentar de novo repete a busca e traz os resultados (0098)', async () => {
+    let fora = true
+    const respostas = {
+      artist: buscaArtistas,
+      'release-group': { 'release-groups': [] },
+      recording: { recordings: [] },
+    }
+    for (const [caminho, corpo] of Object.entries(respostas))
+      servirMB(caminho, () =>
+        fora
+          ? new HttpResponse(null, { status: 503 })
+          : HttpResponse.json(corpo),
+      )
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'on a friday')
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' })
+    fora = false
+    await usuario.click(botao)
+    await screen.findByRole('option', { name: /On a Friday/ })
+    expect(
+      screen.queryByRole('button', { name: 'Tentar de novo' }),
+    ).not.toBeInTheDocument()
+    expect(campo).toHaveFocus()
+  })
+
+  it('enquanto a fonte não responde, um aviso diz que a busca continua (crítica F4)', async () => {
+    servirMB('artist', () => delay('infinite') as never)
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'on a friday')
+
+    expect(await screen.findByText('Buscando…')).toHaveAttribute(
+      'role',
+      'status',
+    )
+  })
+
+  it('se a fonte demora, o aviso diz isso, nas sugestões e na página (crítica F4)', async () => {
     servirMB('artist', () => delay('infinite') as never)
     const { usuario, campo } = abrirApp({ avisoDeDemoraMs: 50 })
-    await usuario.type(campo, 'radiohead')
+    await usuario.type(campo, 'on a friday')
+    const aviso = /^Está demorando\. /
+    expect(await screen.findByText(aviso)).toHaveAttribute('role', 'status')
 
+    await usuario.keyboard('{Enter}')
     expect(
-      await screen.findByText(
-        'Está demorando. Os resultados locais continuam aqui.',
-      ),
-    ).toHaveAttribute('role', 'status')
+      await screen.findByText('Está demorando. A busca continua.'),
+    ).toBeVisible()
   })
 
   it('artistas de propósito especial do MusicBrainz ficam fora dos resultados (crítica F6)', async () => {
@@ -349,12 +532,12 @@ describe('busca (F1-5)', () => {
       ...buscaArtistas,
       artists: [...buscaArtistas.artists, ...especiais],
     })
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radiohead')
-    await screen.findByRole('option', { name: /On a Friday/ })
-    await esperarRemotos()
+    const usuario = abrirFiltro('artistas', 'radiohead')
+    await pedirOutros(usuario)
+    await achado(/^On a Friday/)
+    await esperarAPagina()
 
-    const nomes = nomesNaLista()
+    const nomes = nomesNaPagina()
     expect(nomes).not.toContain('[unknown]')
     expect(nomes).not.toContain('[no artist]')
     expect(nomes).not.toContain('[radio special]')
@@ -389,7 +572,7 @@ describe('busca (F1-5)', () => {
     await usuario.type(campo, 'radiohead')
 
     expect(
-      await screen.findByRole('option', { name: /On a Friday/ }),
+      await screen.findByRole('option', { name: /^Radiohead,/ }),
     ).toBeInTheDocument()
     expect(screen.queryByText(/não respondeu/)).not.toBeInTheDocument()
   })
@@ -398,9 +581,9 @@ describe('busca (F1-5)', () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'nirvana')
 
-    const nirvana = await screen.findByRole('option', { name: /Nirvana/ })
+    const nirvana = await screen.findByRole('option', { name: /^Nirvana,/ })
     expect(nirvana).toHaveAccessibleName(
-      'Nirvana, 1980s–1990s US grunge band, Estados Unidos • Banda',
+      'Nirvana, banda de grunge dos anos 80 e 90, Artista • Estados Unidos • Banda',
     )
     const foto = within(nirvana).getByRole('img', { name: 'Foto de Nirvana' })
     expect(foto).toHaveAttribute(
@@ -410,23 +593,21 @@ describe('busca (F1-5)', () => {
   })
 
   it('artista sem foto mostra as iniciais (8)', async () => {
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radiohead')
+    const usuario = abrirFiltro('artistas', 'radiohead')
+    await pedirOutros(usuario)
 
-    const friday = await screen.findByRole('option', { name: /On a Friday/ })
+    const friday = await achado(/^On a Friday/)
     expect(
-      within(friday).getByRole('img', { name: 'On a Friday' }),
+      within(friday).getByRole('img', { name: 'On a Friday', hidden: true }),
     ).toHaveTextContent('OA')
   })
 
   it('álbum: capa com texto alternativo, nome, ano • artista (9)', async () => {
     const { usuario, campo } = abrirApp()
-    await usuario.click(campo)
-    await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))
     await usuario.type(campo, 'ok comp')
 
     const ok = await screen.findByRole('option', { name: /^OK Computer,/ })
-    expect(ok).toHaveAccessibleName('OK Computer, 1997 • Radiohead')
+    expect(ok).toHaveAccessibleName('OK Computer, Disco • 1997 • Radiohead')
     expect(
       within(ok).getByRole('img', { name: 'Capa de OK Computer' }),
     ).toHaveAttribute(
@@ -437,12 +618,10 @@ describe('busca (F1-5)', () => {
 
   it('"÷" acha o álbum "÷", que normaliza para texto vazio (comentário da #8)', async () => {
     const { usuario, campo } = abrirApp()
-    await usuario.click(campo)
-    await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))
     await usuario.type(campo, '÷')
 
     const divide = await screen.findByRole('option', { name: /^÷,/ })
-    expect(divide).toHaveAccessibleName('÷, 2017 • Ed Sheeran')
+    expect(divide).toHaveAccessibleName('÷, Disco • 2017 • Ed Sheeran')
     expect(nomesNaLista()[0]).toBe('÷')
     expect(nomesNaLista()).not.toContain('×')
   })
@@ -450,29 +629,48 @@ describe('busca (F1-5)', () => {
   it('clicar num artista abre #/artista/<mbid> (14)', async () => {
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'nirvana')
-    await usuario.click(await screen.findByRole('option', { name: /Nirvana/ }))
+    await usuario.click(
+      await screen.findByRole('option', { name: /^Nirvana,/ }),
+    )
 
-    expect(window.location.hash).toBe(`#/artista/${NIRVANA}`)
+    await waitFor(() => expect(rotaAtual()).toBe(`/artista/${NIRVANA}`))
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
   })
 
   it('clicar num álbum abre #/album/<release group> (14)', async () => {
     const { usuario, campo } = abrirApp()
-    await usuario.click(campo)
-    await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))
     await usuario.type(campo, '÷')
     await usuario.click(await screen.findByRole('option', { name: /^÷,/ }))
 
-    expect(window.location.hash).toBe(`#/album/${DIVIDE}`)
+    await waitFor(() => expect(rotaAtual()).toBe(`/album/${DIVIDE}`))
   })
 
-  it('Enter abre o primeiro resultado da aba ativa (15)', async () => {
+  it('Enter abre a página de resultados, com o texto no campo e fora dela o campo vazio (0103)', async () => {
     const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radio')
-    await screen.findByRole('option', { name: /Radiohead/ })
+    await usuario.type(campo, 'nirvana ')
+    await screen.findByRole('option', { name: /^Nirvana,/ })
     await usuario.keyboard('{Enter}')
 
-    expect(window.location.hash).toBe(`#/artista/${RADIOHEAD}`)
+    await waitFor(() => expect(rotaAtual()).toBe('/buscar?q=nirvana'))
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Resultados para “nirvana”',
+      }),
+    ).toHaveFocus()
+    expect(campo).toHaveValue('nirvana')
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+
+    await usuario.click(screen.getAllByRole('link', { name: 'Diário' })[0])
+    await waitFor(() => expect(campo).toHaveValue(''))
+  })
+
+  it('a última linha também abre a página, pelas setas (0103)', async () => {
+    const { usuario, campo } = abrirApp()
+    await usuario.type(campo, 'nirvana')
+    await screen.findByRole('option', { name: /^Nirvana,/ })
+    await usuario.keyboard('{ArrowUp}{Enter}')
+    await waitFor(() => expect(rotaAtual()).toBe('/buscar?q=nirvana'))
   })
 
   it('setas escolhem o resultado, Enter abre o escolhido e Esc fecha o menu', async () => {
@@ -495,21 +693,10 @@ describe('busca (F1-5)', () => {
     expect(campo).toHaveFocus()
 
     await usuario.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{Enter}')
-    expect(window.location.hash).toMatch(/^#\/artista\//)
-    expect(window.location.hash).not.toBe(`#/artista/${RADIOHEAD}`)
-  })
-
-  it('as abas também mudam pelo teclado, com as setas', async () => {
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'r')
-    await usuario.click(screen.getByRole('tab', { name: 'Artistas' }))
-
-    await usuario.keyboard('{ArrowRight}')
-    expect(screen.getByRole('tab', { name: 'Álbuns' })).toHaveFocus()
-    expect(screen.getByRole('tab', { name: 'Álbuns' })).toHaveAttribute(
-      'aria-selected',
-      'true',
+    await waitFor(() =>
+      expect(rotaAtual()).toMatch(/^\/(artista|album|trilhas)\//),
     )
+    expect(rotaAtual()).not.toBe(`/artista/${RADIOHEAD}`)
   })
 
   it('artista que só veio do MusicBrainz ganha a foto do Wikidata no lugar das iniciais (8)', async () => {
@@ -536,9 +723,9 @@ describe('busca (F1-5)', () => {
   })
 
   it('artista que já tem foto no índice não vai ao Wikidata', async () => {
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radiohead')
-    await screen.findByRole('option', { name: /On a Friday/ })
+    const usuario = abrirFiltro('artistas', 'radiohead')
+    await pedirOutros(usuario)
+    await achado(/^On a Friday/)
     await waitFor(() => expect(consultasDeFotos).toHaveLength(1))
 
     expect(consultasDeFotos[0]).not.toContain(`"${RADIOHEAD}"`)
@@ -546,13 +733,13 @@ describe('busca (F1-5)', () => {
 
   it('com o Wikidata fora, ficam as iniciais, sem faixa de erro', async () => {
     servirFotos(() => new HttpResponse(null, { status: 503 }))
-    const { usuario, campo } = abrirApp()
-    await usuario.type(campo, 'radiohead')
+    const usuario = abrirFiltro('artistas', 'radiohead')
+    await pedirOutros(usuario)
 
-    const friday = await screen.findByRole('option', { name: /On a Friday/ })
+    const friday = await achado(/^On a Friday/)
     await waitFor(() => expect(consultasDeFotos.length).toBeGreaterThan(0))
     expect(
-      within(friday).getByRole('img', { name: 'On a Friday' }),
+      within(friday).getByRole('img', { name: 'On a Friday', hidden: true }),
     ).toHaveTextContent('OA')
     expect(screen.queryByText(/não respondeu/)).not.toBeInTheDocument()
   })
@@ -561,7 +748,7 @@ describe('busca (F1-5)', () => {
 describe('itens do usuário na busca (F1-7)', () => {
   const QUANDO = '2026-12-17T15:00:00.000Z'
 
-  it('um disco com situação entra na aba Álbuns, com o ano e o artista do registro', async () => {
+  it('um disco com situação entra com o ano e o artista do registro', async () => {
     const retrato = {
       albumId: 'disco-inventado',
       titulo: 'Disco Inventado',
@@ -578,11 +765,10 @@ describe('itens do usuário na busca (F1-7)', () => {
     })
     const { usuario, campo } = abrirApp()
     await usuario.type(campo, 'disco inv')
-    await usuario.click(screen.getByRole('tab', { name: 'Álbuns' }))
 
     expect(
       await screen.findByRole('option', {
-        name: 'Disco Inventado, 1999 • Artista Inventada',
+        name: 'Disco Inventado, Disco • 1999 • Artista Inventada',
       }),
     ).toBeInTheDocument()
     expect(nomesNaLista()[0]).toBe('Disco Inventado')
@@ -601,7 +787,7 @@ describe('itens do usuário na busca (F1-7)', () => {
 
     expect(
       await screen.findByRole('option', {
-        name: 'Banda Inventada, Brasil • Banda',
+        name: 'Banda Inventada, Artista • Brasil • Banda',
       }),
     ).toBeInTheDocument()
   })
@@ -617,7 +803,7 @@ describe('itens do usuário na busca (F1-7)', () => {
 
     expect(
       await screen.findByRole('option', {
-        name: 'Radiohead, Reino Unido • Banda',
+        name: 'Radiohead, Artista • Reino Unido • Banda',
       }),
     ).toBeInTheDocument()
   })
@@ -627,7 +813,7 @@ describe('itens do usuário na busca (F1-7)', () => {
     await usuario.type(campo, 'radiohead')
     await usuario.click(
       await screen.findByRole('option', {
-        name: 'Radiohead, Reino Unido • Banda',
+        name: 'Radiohead, Artista • Reino Unido • Banda',
       }),
     )
 
@@ -646,7 +832,140 @@ describe('itens do usuário na busca (F1-7)', () => {
   })
 })
 
-describe('aba Músicas (F1-15)', () => {
+describe('o texto é o nome de um disco (0078)', () => {
+  const CRIOLO = '51af0b6a-083a-4da7-99ee-3a94843269c2'
+  const NO_NA_ORELHA = '01a74c45-f95f-4104-9d28-aa4075cbfb32'
+  const ORIGINAL = '56dd32d4-ad92-4bb5-9167-676457ef1f05'
+  const FAIXAS = [
+    'Bogotá',
+    'Subirusdoistiozin',
+    'Não existe amor em SP',
+    'Mariô',
+    'Freguês da meia-noite',
+    'Grajauex',
+    'Samba-sambei',
+    'Sucrilhos',
+    'Lion man',
+    'Linha de frente',
+  ]
+  beforeEach(() => {
+    servirMB('artist', buscaArtistaNoNaOrelha)
+    servirMB('release-group', buscaAlbumNoNaOrelha)
+    servirMB('recording', { recordings: [] })
+    servirMB('release', edicoesNoNaOrelha)
+    servirMB(`release/${ORIGINAL}`, faixasNoNaOrelha)
+  })
+  it('Artistas: quem gravou o disco vem antes dos nomes só parecidos', async () => {
+    const usuario = abrirFiltro('artistas', 'nó na orelha')
+    const criolo = await achado('Criolo Disco: Nó na orelha')
+    await esperarAPagina()
+    expect(nomesNaPagina().slice(0, 2)).toEqual(['Criolo', 'NA‐NO'])
+    expect(nomesNaPagina().filter((n) => n === 'Criolo')).toHaveLength(1)
+    await usuario.click(criolo)
+    expect(rotaAtual()).toBe(`/artista/${CRIOLO}`)
+  })
+
+  it('Músicas: as faixas da edição original, na ordem, com disco e artista', async () => {
+    const usuario = abrirFiltro('musicas', 'nó na orelha')
+    const faixa = await achado('Não existe amor em SP')
+    await esperarAPagina()
+    expect(nomesNaPagina()).toEqual(FAIXAS)
+    await usuario.click(faixa)
+    const gravacao = faixasNoNaOrelha.media[0].tracks[2].recording.id
+    expect(rotaAtual()).toBe(
+      `/album/${NO_NA_ORELHA}?edicao=${ORIGINAL}&faixa=${gravacao}`,
+    )
+  })
+
+  it('o disco guardado no servidor dispensa a busca de discos na fonte', async () => {
+    servirMB(
+      `release-group/${NO_NA_ORELHA}`,
+      buscaAlbumNoNaOrelha['release-groups'][0],
+    )
+    abrirFiltro('artistas', 'nó na orelha', {
+      catalogo: {
+        buscar: async (tipo, texto) =>
+          tipo === 'album' && texto === 'no na orelha'
+            ? [
+                {
+                  id: NO_NA_ORELHA,
+                  nome: 'Nó na orelha',
+                  artista: 'Criolo',
+                  ano: 2011,
+                  pais: null,
+                  tipo_do_artista: null,
+                  desambiguacao: null,
+                },
+              ]
+            : [],
+      },
+    })
+    await achado(/^Criolo/)
+    await esperarAPagina()
+    expect(nomesNaPagina()[0]).toBe('Criolo')
+    expect(consultasAoMB.map((c) => c.caminho)).not.toContain('release-group')
+  })
+
+  it('um disco do índice traz o artista na hora, sem outro pedido', async () => {
+    servirMB('artist', { artists: [] })
+    abrirFiltro('artistas', 'ok computer')
+    expect(
+      await achado('Radiohead Reino Unido • Banda • Disco: OK Computer'),
+    ).toBeInTheDocument()
+    await esperarAPagina()
+    expect(consultasAoMB.map((c) => c.caminho)).toEqual(['artist'])
+  })
+
+  it('com a busca de artistas demorando, o disco guardado não espera por ela; o que chega depois entra abaixo', async () => {
+    let soltar = () => {}
+    const presa = new Promise<void>((resolver) => (soltar = resolver))
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/artist', async () => {
+        await presa
+        return HttpResponse.json({
+          artists: [{ id: 'homonimo', name: 'Nó na Orelha', score: 100 }],
+        })
+      }),
+    )
+    servirMB(
+      `release-group/${NO_NA_ORELHA}`,
+      buscaAlbumNoNaOrelha['release-groups'][0],
+    )
+    abrirFiltro('artistas', 'nó na orelha', {
+      catalogo: {
+        buscar: async (tipo) =>
+          tipo === 'album'
+            ? [
+                {
+                  id: NO_NA_ORELHA,
+                  nome: 'Nó na orelha',
+                  artista: 'Criolo',
+                  ano: 2011,
+                  pais: null,
+                  tipo_do_artista: null,
+                  desambiguacao: null,
+                },
+              ]
+            : [],
+      },
+    })
+    await achado(/^Criolo/)
+    expect(nomesNaPagina()).toEqual(['Criolo'])
+    soltar()
+    await esperarAPagina()
+    expect(nomesNaPagina()).toEqual(['Criolo', 'Nó na Orelha'])
+  })
+
+  it('sem resposta para o disco, ficam os artistas parecidos e o aviso de falha', async () => {
+    servirMB('release-group', () => new HttpResponse(null, { status: 503 }))
+    abrirFiltro('artistas', 'nó na orelha')
+    await achado(/^NOFX/)
+    await esperarAPagina()
+    expect(screen.getByText(/não conseguiu/i)).toBeInTheDocument()
+  })
+})
+
+describe('as músicas (F1-15)', () => {
   const KARMA_POLICE = '9e2ad5bc-c6f9-40d2-a36f-3122ee2072a3'
   const EASY_STAR = '77282331'
   const PIERCE = '06b3d902'
@@ -670,50 +989,39 @@ describe('aba Músicas (F1-15)', () => {
       ),
     )
   }
-  async function buscarMusica(texto: string) {
-    const { usuario, campo } = abrirApp()
-    await usuario.click(campo)
-    await usuario.click(await screen.findByRole('tab', { name: 'Músicas' }))
-    await usuario.type(campo, texto)
-    return usuario
-  }
+  const buscarMusica = (texto: string) => abrirFiltro('musicas', texto)
   beforeEach(() => servirMB('recording', buscaMusicas))
 
   it('cada música uma vez, com "álbum • artista", das mais ouvidas para as menos (10 a 12)', async () => {
     servirEscutas({ '9e2ad5bc': 9000, [EASY_STAR]: 1000, [PIERCE]: 2000 })
-    await buscarMusica('karma police')
-    await esperarRemotos()
+    buscarMusica('karma police')
+    await esperarAPagina()
 
-    const linhas = screen.getAllByRole('option')
+    const linhas = within(await naPagina()).getAllByRole('listitem')
     // A do índice primeiro; o cover para ninar (sem escutas) não aparece.
-    expect(linhas.map((l) => l.getAttribute('aria-label'))).toEqual([
-      'Karma Police, OK Computer • Radiohead',
-      expect.stringMatching(/^Karma Police, .+ • Pierce the Veil$/),
-      expect.stringMatching(/^Karma Police, Radiodread • Easy Star All/),
+    expect(linhas.map((l) => l.textContent)).toEqual([
+      expect.stringMatching(/Karma PoliceOK Computer • Radiohead$/),
+      expect.stringMatching(/Karma Police.+ • Pierce the Veil$/),
+      expect.stringMatching(/Karma PoliceRadiodread • Easy Star All/),
       // Casa pelo artista: "karma" + "(French) Police".
-      expect.stringMatching(/^Karma, .+ • French Police$/),
+      expect.stringMatching(/Karma.+ • French Police$/),
     ])
-    expect(
-      within(linhas[0]).getByRole('img', { name: 'Capa de Karma Police' }),
-    ).toBeInTheDocument()
   })
 
   it('sem o ListenBrainz, mostra tudo na ordem do MusicBrainz, sem erro', async () => {
     servirEscutas(null)
-    await buscarMusica('karma police')
-    await esperarRemotos()
-    expect(nomesNaLista().length).toBeGreaterThan(3)
+    buscarMusica('karma police')
+    await esperarAPagina()
+    expect(nomesNaPagina().length).toBeGreaterThan(3)
     expect(screen.queryByText(/ListenBrainz/)).not.toBeInTheDocument()
   })
 
   it('clicar abre o álbum original na edição e na faixa, e a busca a lembra (13)', async () => {
     servirEscutas({})
-    const usuario = await buscarMusica('karma')
-    await usuario.click(
-      await screen.findByRole('option', { name: /OK Computer • Radiohead/ }),
-    )
-    expect(window.location.hash).toBe(
-      `#/album/${OK_COMPUTER}?edicao=1834eae1-741b-3c03-9ca5-0df3decb43ea&faixa=${KARMA_POLICE}`,
+    const usuario = buscarMusica('karma')
+    await usuario.click(await achado('Karma Police'))
+    expect(rotaAtual()).toBe(
+      `/album/${OK_COMPUTER}?edicao=1834eae1-741b-3c03-9ca5-0df3decb43ea&faixa=${KARMA_POLICE}`,
     )
     await waitFor(async () =>
       expect(await banco.buscasAbertas.toArray()).toEqual([
@@ -752,8 +1060,241 @@ describe('aba Músicas (F1-15)', () => {
       },
       criadoEm: '2026-12-17T15:00:00.000Z',
     })
-    await buscarMusica('karma police')
-    await esperarRemotos()
-    expect(nomesNaLista()).toEqual(['Karma Police (remastered)', 'Karma'])
+    buscarMusica('karma police')
+    await esperarAPagina()
+    expect(nomesNaPagina()).toEqual(['Karma Police (remastered)', 'Karma'])
+  })
+})
+
+describe('a página de resultados (0103)', () => {
+  const QUANDO = '2026-12-17T15:00:00.000Z'
+  const CAIO = { id: 'conta-caio', arroba: 'caio_som', nome: 'Caio' }
+  const listaDoCaio: ListaPublica = {
+    id: 'p-caio',
+    tipo: 'lista',
+    autor: CAIO,
+    publicadaEm: QUANDO,
+    curtidas: 0,
+    curti: false,
+    nome: 'Para a estrada',
+    itens: [],
+    discos: [
+      {
+        albumId: OK_COMPUTER,
+        titulo: 'OK Computer',
+        artista: 'Radiohead',
+        artistaId: RADIOHEAD,
+        ano: 1997,
+      },
+    ],
+  }
+  const secao = (name: string) => screen.findByRole('region', { name })
+
+  beforeEach(() => {
+    servidor.use(
+      http.get('https://musicbrainz.org/ws/2/release-group', ({ request }) => {
+        const url = new URL(request.url)
+        if (!url.searchParams.has('artist'))
+          return HttpResponse.json({ 'release-groups': [] })
+        const offset = Number(url.searchParams.get('offset') ?? 0)
+        return HttpResponse.json(
+          paginasDaRadiohead.find((p) => p['release-group-offset'] === offset),
+        )
+      }),
+      http.get(
+        `https://api.listenbrainz.org/1/popularity/top-recordings-for-artist/${RADIOHEAD}`,
+        () => HttpResponse.json(populares),
+      ),
+    )
+  })
+
+  function comComunidade() {
+    const comunidade = new ComunidadeFalsa(ANA.id)
+    comunidade.perfis.push(CAIO)
+    comunidade.publicacoes.push(listaDoCaio)
+    return { comunidade, conta: contaFalsa(ANA, comunidade).servico }
+  }
+
+  it('um artista: a obra na ordem de lançamento, as músicas, a trilha e as listas dos outros', async () => {
+    const { conta } = comComunidade()
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    abrirApp({ rota: '/buscar?q=radiohead', conta })
+
+    expect(
+      await screen.findByRole('link', { name: 'Ver o artista' }),
+    ).toHaveAttribute('href', `/artista/${RADIOHEAD}`)
+    const melhor = await secao('Melhor resultado')
+    const discos = await secao('Discos')
+    await within(discos).findByRole('link', { name: /^Pablo Honey/ })
+    expect(
+      within(discos)
+        .getAllByRole('link')
+        .map((l) => l.dataset.nome)
+        .filter(Boolean)
+        .slice(0, 3),
+    ).toEqual(['Pablo Honey', 'The Bends', 'OK Computer'])
+    expect(within(melhor).getByText(/^0 de \d+ discos ouvidos$/)).toBeVisible()
+    expect(within(await secao('Músicas')).getAllByRole('listitem').length).toBe(
+      4,
+    )
+    expect(
+      within(await secao('Trilhas e jornadas')).getByRole('link', {
+        name: /^Rock alternativo/,
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(await secao('Listas')).getByRole('link', {
+        name: /^Para a estrada/,
+      }),
+    ).toHaveAttribute('href', '/comunidade/p-caio')
+    // O nome já responde: nada de procurar os homônimos lá fora.
+    expect(consultasAoMB).toEqual([])
+  })
+
+  it('com a jornada começada, a ação principal leva a ela', async () => {
+    await banco.jornadas.put({
+      artistaId: RADIOHEAD,
+      nome: 'Radiohead',
+      modo: 'completo',
+      discos: [{ id: OK_COMPUTER, titulo: 'OK Computer', data: '1997-05-21' }],
+      criadoEm: QUANDO,
+      alteradoEm: QUANDO,
+    } as never)
+    abrirApp({ rota: '/buscar?q=radiohead' })
+    expect(
+      await screen.findByRole('link', { name: 'Abrir a jornada' }),
+    ).toHaveAttribute('href', `/artista/${RADIOHEAD}/jornada`)
+  })
+
+  it('as jornadas e as listas da pessoa também aparecem, e uma pessoa pelo nome', async () => {
+    const { conta } = comComunidade()
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    await banco.jornadasProprias.put({
+      id: 'j1',
+      nome: 'Caio e a estrada',
+      discos: [],
+      ordem: 'propria',
+      criadoEm: QUANDO,
+      alteradoEm: QUANDO,
+    })
+    servirMB('artist', { artists: [] })
+    servirMB('recording', { recordings: [] })
+    abrirApp({ rota: '/buscar?q=caio&tipo=pessoas', conta })
+    expect(await achado(/^Caio/)).toHaveAttribute('href', '/pessoa/caio_som')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Jornadas' }))
+    expect(await achado(/^Caio e a estrada/)).toHaveAttribute(
+      'href',
+      '/jornadas/j1',
+    )
+    expect(rotaAtual()).toBe('/buscar?q=caio&tipo=jornadas')
+  })
+
+  it('sem conta, acha as jornadas para todos; a que já se começou não se repete', async () => {
+    const conta = contaFalsa(null)
+    const publica = (letra: string, nome: string): JornadaPublica => ({
+      codigo: letra.repeat(32),
+      autor: 'Bia',
+      jornada: { nome, ordem: 'propria', discos: listaDoCaio.discos! },
+    })
+    conta.jornadas.publicas = [
+      publica('a', 'Zyx para começar'),
+      publica('b', 'Zyx de novo'),
+    ]
+    await banco.jornadasProprias.put({
+      ...conta.jornadas.publicas[1].jornada,
+      id: 'j-copia',
+      de: { codigo: 'b'.repeat(32), autor: 'Bia' },
+      criadoEm: QUANDO,
+      alteradoEm: QUANDO,
+    })
+    servirMB('artist', { artists: [] })
+    servirMB('recording', { recordings: [] })
+    abrirApp({ rota: '/buscar?q=zyx&tipo=jornadas', conta: conta.servico })
+    expect(await achado(/^Zyx para começar.*Jornada de Bia/)).toHaveAttribute(
+      'href',
+      `/jornada?ver=zyx-para-comecar-${'a'.repeat(32)}`,
+    )
+    expect(screen.getAllByRole('link', { name: /^Zyx de novo/ })).toHaveLength(
+      1,
+    )
+  })
+
+  it('o ♥ da música tirado e dado sem sair da página', async () => {
+    const album = listaDoCaio.discos![0]
+    await banco.favoritas.add({
+      id: 'f1',
+      gravacaoId: 'gr-1',
+      albumId: album.albumId,
+      edicaoId: 'ed-1',
+      retrato: { titulo: 'Karma Police', posicao: '1.6', album },
+      criadoEm: QUANDO,
+    })
+    servirMB('recording', { recordings: [] })
+    abrirFiltro('musicas', 'karma police')
+    const coracao = await screen.findByRole('button', {
+      name: 'Favoritar Karma Police',
+    })
+    await waitFor(() => expect(coracao).toHaveAttribute('aria-pressed', 'true'))
+    // Sem o ♥, a linha só continua se o índice já a trouxe também.
+    await screen.findByText('Resultados prontos.')
+    await userEvent.click(coracao)
+    await waitFor(async () => expect(await banco.favoritas.count()).toBe(0))
+    await waitFor(() =>
+      expect(coracao).toHaveAttribute('aria-pressed', 'false'),
+    )
+  })
+
+  it('sem conta, o filtro Listas chama para entrar, e não há Pessoas', async () => {
+    abrirApp({
+      rota: '/buscar?q=estrada&tipo=listas',
+      conta: contaFalsa(null).servico,
+    })
+    expect(
+      await screen.findByText('As listas aparecem com a sua conta'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Pessoas' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('com a fila de verdade, as buscas de cada tipo não se descartam', async () => {
+    servirMB('artist', { artists: [] })
+    servirMB('recording', { recordings: [] })
+    abrirApp({ rota: '/buscar?q=zzxqw', filaMs: 60 })
+    expect(
+      await screen.findByText('Nada encontrado para “zzxqw”'),
+    ).toBeInTheDocument()
+  })
+
+  it('uma lista com o nome procurado não dispensa a busca do artista', async () => {
+    const { conta, comunidade } = comComunidade()
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    comunidade.publicacoes.push({
+      ...listaDoCaio,
+      id: 'p-2',
+      nome: 'On a Friday',
+    })
+    servirMB('recording', { recordings: [] })
+    abrirApp({ conta })
+    const campo = await screen.findByRole('combobox')
+    await userEvent.type(campo, 'on a friday')
+    expect(
+      await screen.findByRole('option', { name: /^On a Friday, Artista/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('nada encontrado diz isso', async () => {
+    servirMB('artist', { artists: [] })
+    servirMB('recording', { recordings: [] })
+    abrirApp({ rota: '/buscar?q=zzxqw' })
+    expect(
+      await screen.findByText('Nada encontrado para “zzxqw”'),
+    ).toBeInTheDocument()
+  })
+
+  it('sem texto, a página convida a escrever', async () => {
+    abrirApp({ rota: '/buscar' })
+    expect(await screen.findByText('O que você quer achar?')).toBeVisible()
   })
 })

@@ -2,12 +2,14 @@
 // década a década. As começadas vêm primeiro; as outras, por origem.
 
 import { useId } from 'react'
+import { Voltar } from '../../componentes/Voltar'
 import {
   useTrilhasLidas,
   type TrilhaLida,
 } from '../../dados/consultasDasTrilhas'
 import { GRUPOS_DAS_TRILHAS, TRILHAS } from '../../dados/trilhas/catalogo'
 import { useTituloDaPagina } from '../../tituloDaPagina'
+import { BUSCAR_ACIMA } from '../acima'
 import { CartaoDaTrilha } from './CartaoDaTrilha'
 
 export function Trilhas() {
@@ -15,10 +17,11 @@ export function Trilhas() {
   const lidas = useTrilhasLidas(TRILHAS)
   return (
     <div className="max-w-[64rem]">
+      <Voltar acima={BUSCAR_ACIMA} />
       <h1
         id="trilhas-titulo"
         tabIndex={-1}
-        className="tipo-display outline-none"
+        className="mt-6 tipo-display outline-none"
       >
         Trilhas de gênero
       </h1>
@@ -37,7 +40,9 @@ export function Trilhas() {
               key={nome}
               nome={nome}
               lidas={lidas.filter(
-                (l) => l.guardada === null && trilhas.includes(l.trilha),
+                (l) =>
+                  l.guardada === null &&
+                  trilhas.some((t) => t.id === l.trilha.id),
               )}
             />
           ))}

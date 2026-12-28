@@ -4,10 +4,18 @@
 // chama. Nada grava sem uma chamada explícita (história 51).
 
 import {
+  comAsHorasNaOrdem,
   conferirNomeDaLista,
+  itensEmOrdem,
+  LIMITE_DE_DISCOS_NA_LISTA,
   LIMITE_DO_NOME_DA_LISTA,
+  porNoLugar,
 } from '../dominio/colecoes'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
+import {
+  conferirJornada,
+  type DadosDaJornada,
+} from '../dominio/jornadasProprias'
 import {
   diaValido,
   escutaAtualizaSuaNota,
@@ -15,6 +23,7 @@ import {
   LIMITE_DA_ANOTACAO,
   anotacaoValida,
   notaValida,
+  temUmaNotaSo,
 } from '../dominio/registro'
 import { normalizarLinkSpotify } from '../dominio/spotify'
 import type {
@@ -26,6 +35,7 @@ import type {
   ItemDaBiblioteca,
   ItemDeLista,
   Jornada,
+  JornadaPropria,
   Lista,
   ModoDaJornada,
   Nota,
@@ -58,6 +68,8 @@ export interface DadosDaEscuta {
   /** AAAA-MM-DD, até hoje; ausente num disco já conhecido (decisão 0051). */
   data?: string
   nota?: Nota
+  /** A pessoa tirou a nota no diálogo em que ela era uma só (decisão 0082). */
+  tiraSuaNota?: boolean
   resenha?: string
 }
 
@@ -71,6 +83,11 @@ export interface EscutaSalva {
 export interface DiscoConhecido {
   retrato: RetratoDeAlbum
   nota?: Nota
+}
+
+/** Um disco que veio do arquivo de outro site (decisão 0066). */
+export interface DiscoTrazido extends DiscoConhecido {
+  resenha?: string
 }
 
 /** Como ficou o pedido de armazenamento persistente (configuração `persistencia`). */
@@ -110,6 +127,15 @@ export interface Registro {
   registrarConhecidos(
     discos: readonly DiscoConhecido[],
   ): Promise<{ quantos: number; desfazer: Desfazer }>
+  /**
+   * Os discos de outro site, de uma vez (decisão 0066): os ouvidos ganham uma
+   * escuta sem data, e os outros vão para o Quero ouvir. Nada do que já está
+   * aqui muda: nem um disco com escuta, nem Sua nota, nem uma situação.
+   */
+  trazerDiscos(
+    ouvidos: readonly DiscoTrazido[],
+    queroOuvir: readonly RetratoDeAlbum[],
+  ): Promise<{ ouvidos: number; queroOuvir: number; desfazer: Desfazer }>
   editarEscuta(id: string, dados: DadosDaEscuta): Promise<EscutaSalva>
   apagarEscuta(id: string): Promise<Desfazer>
   /** undefined tira a situação. */
@@ -120,7 +146,10 @@ export interface Registro {
   alternarFavorito(
     retrato: RetratoDeAlbum,
   ): Promise<{ favorito: boolean; desfazer: Desfazer }>
-  /** Sua nota; undefined tira a nota. */
+  /**
+   * Sua nota; undefined tira a nota. Até a primeira reescuta, a nota da escuta
+   * muda junto (decisão 0082).
+   */
   darNota(retrato: RetratoDeAlbum, nota: Nota | undefined): Promise<Desfazer>
   /** Dá ♥ à faixa; uma gravação que já tem ♥ fica como está. */
   favoritarFaixa(faixa: FaixaParaGuardar): Promise<Desfazer>
@@ -170,15 +199,55 @@ export interface Registro {
     faixa?: FaixaParaGuardar,
   ): Promise<{ lista: Lista; desfazer: Desfazer }>
   renomearLista(id: string, nome: string): Promise<Desfazer>
+  /** Liga ou desliga o ranking da lista (decisão 0092). */
+  ligarRanking(id: string, ligado: boolean): Promise<void>
   /** Apaga a lista e os itens dela. */
   apagarLista(id: string): Promise<Desfazer>
   /** Põe a faixa no fim; uma gravação que já está na lista fica como está. */
   porNaLista(listaId: string, faixa: FaixaParaGuardar): Promise<Desfazer>
+  /** Uma lista de discos (decisão 0065), vazia ou já com um. */
+  criarListaDeDiscos(
+    nome: string,
+    disco?: RetratoDeAlbum,
+  ): Promise<{ lista: Lista; desfazer: Desfazer }>
+  /** Põe no fim da lista; os que já estão nela ficam onde estão. */
+  porDiscosNaLista(
+    listaId: string,
+    discos: readonly RetratoDeAlbum[],
+  ): Promise<Desfazer>
+  tirarDiscoDaLista(listaId: string, albumId: string): Promise<Desfazer>
+  /** Leva o disco ao lugar, a partir de 0. */
+  moverDiscoNaLista(
+    listaId: string,
+    albumId: string,
+    lugar: number,
+  ): Promise<void>
+  /** Leva a faixa ao lugar, a partir de 0, pelo id do item. */
+  moverFaixaNaLista(
+    listaId: string,
+    itemId: string,
+    lugar: number,
+  ): Promise<void>
   /** Cria a lista já com as faixas, nesta ordem (Melhores de, Fase 4). */
   criarListaComFaixas(
     nome: string,
     faixas: readonly FaixaParaGuardar[],
   ): Promise<{ lista: Lista; desfazer: Desfazer }>
+  /**
+   * Cria uma jornada da pessoa (decisão 0089) ou, com o id, troca o que ela
+   * tem; recusa sem nome ou com menos de dois discos.
+   */
+  guardarJornadaPropria(
+    dados: DadosDaJornada,
+    id?: string,
+  ): Promise<{ jornada: JornadaPropria; desfazer: Desfazer }>
+  /** Apaga só a jornada; escutas e notas ficam. */
+  apagarJornadaPropria(id: string): Promise<Desfazer>
+  /** Começa a jornada de um link; a que já começou volta como está. */
+  comecarJornadaRecebida(
+    dados: DadosDaJornada,
+    de: { codigo: string; autor: string },
+  ): Promise<JornadaPropria>
   /** Segue ou deixa de seguir o artista (Fase 6). */
   alternarSeguir(
     artistaId: string,
@@ -246,6 +315,15 @@ export function criarRegistro(
     })
   }
 
+  /** As tabelas de `gravar`, e as do desfazer dele. */
+  const tabelas = [
+    escutas,
+    biblioteca,
+    banco.artistasQueroOuvir,
+    jornadas,
+    linksSpotify,
+  ]
+
   /** Grava numa transação e devolve o desfazer, que volta só o que ela mudou. */
   async function gravar<T>(
     mudar: (instante: string) => Promise<T>,
@@ -259,7 +337,6 @@ export function criarRegistro(
     },
   ): Promise<{ resultado: T; desfazer: Desfazer }> {
     const { artistasQueroOuvir: artistas } = banco
-    const tabelas = [escutas, biblioteca, artistas, jornadas, linksSpotify]
     const ler = async () => ({
       escutas: await escutas.bulkGet(chaves.escutas ?? []),
       biblioteca: await biblioteca.bulkGet(chaves.biblioteca ?? []),
@@ -283,10 +360,9 @@ export function criarRegistro(
         await restaurar(
           escutas,
           chaves.escutas ?? [],
-          antes.escutas,
-          (i) =>
-            agoraNoBanco.escutas[i]?.alteradoEm ===
-            depois.escutas[i]?.alteradoEm,
+          antes.escutas.map((escuta, i) =>
+            escutaDesfeita(escuta, depois.escutas[i], agoraNoBanco.escutas[i]),
+          ),
         )
         await restaurar(
           artistas,
@@ -327,6 +403,31 @@ export function criarRegistro(
     return { resultado, desfazer }
   }
 
+  /** Muda os discos de uma lista de discos (decisão 0065). */
+  async function mudarDiscos(
+    listaId: string,
+    mudar: (atuais: RetratoDeAlbum[]) => RetratoDeAlbum[],
+  ): Promise<void> {
+    const alteradoEm = agora().toISOString()
+    await banco.transaction('rw', listas, async () => {
+      const atual = await listas.get(listaId)
+      // Outra aba pode ter apagado a lista.
+      if (!atual?.discos) throw new RecusaDoRegistro(LISTA_SUMIU)
+      await listas.put({ ...atual, discos: mudar(atual.discos), alteradoEm })
+    })
+    garantirPersistencia()
+  }
+
+  /** O desfazer de uma mudança nos discos: sem a lista, nada a desfazer. */
+  const desfazerDiscos =
+    (
+      listaId: string,
+      mudar: (atuais: RetratoDeAlbum[]) => RetratoDeAlbum[],
+    ): Desfazer =>
+    async () => {
+      if (await listas.get(listaId)) await mudarDiscos(listaId, mudar)
+    }
+
   /** Muda o item do álbum na biblioteca; sem marca nenhuma, ele sai dela. */
   async function mudarItem(
     retrato: RetratoDeAlbum,
@@ -345,6 +446,15 @@ export function criarRegistro(
     return novo
   }
 
+  const mudarSuaNota = (
+    retrato: RetratoDeAlbum,
+    instante: string,
+    nota: Nota | undefined,
+  ) =>
+    mudarItem(retrato, instante, ({ nota: _antiga, ...item }) =>
+      nota === undefined ? item : { ...item, nota },
+    )
+
   /**
    * Depois de salvar uma escuta: Sua nota segue a mais recente (0019).
    * Devolve a nova nota, ou undefined se ela já era essa ou não muda.
@@ -352,7 +462,12 @@ export function criarRegistro(
   async function seguirSuaNota(
     escuta: Escuta,
     instante: string,
+    tiraSuaNota = false,
   ): Promise<Nota | undefined> {
+    if (tiraSuaNota) {
+      await mudarSuaNota(escuta.retrato, instante, undefined)
+      return undefined
+    }
     const doDisco = await escutas
       .where('albumId')
       .equals(escuta.albumId)
@@ -360,10 +475,7 @@ export function criarRegistro(
     if (!escutaAtualizaSuaNota(doDisco, escuta)) return undefined
     const anterior = (await biblioteca.get(escuta.albumId))?.nota
     if (anterior === escuta.nota) return undefined
-    await mudarItem(escuta.retrato, instante, (item) => ({
-      ...item,
-      nota: escuta.nota,
-    }))
+    await mudarSuaNota(escuta.retrato, instante, escuta.nota)
     return escuta.nota
   }
 
@@ -468,7 +580,10 @@ export function criarRegistro(
             alteradoEm: instante,
           }
           await escutas.add(escuta)
-          return { escuta, suaNota: await seguirSuaNota(escuta, instante) }
+          return {
+            escuta,
+            suaNota: await seguirSuaNota(escuta, instante, dados.tiraSuaNota),
+          }
         },
         { escutas: [id], biblioteca: [retrato.albumId] },
       )
@@ -506,6 +621,72 @@ export function criarRegistro(
       return { quantos: resultado, desfazer }
     },
 
+    async trazerDiscos(ouvidos, queroOuvir) {
+      for (const { nota, resenha } of ouvidos) validar({ nota, resenha })
+      const novas = ouvidos.map((disco) => ({ ...disco, id: novoId() }))
+      const albuns = [
+        ...new Set([
+          ...ouvidos.map((d) => d.retrato.albumId),
+          ...queroOuvir.map((r) => r.albumId),
+        ]),
+      ]
+      const { resultado, desfazer } = await gravar(
+        async (instante) => {
+          const total = { ouvidos: 0, queroOuvir: 0 }
+          for (const { id, retrato: trazido, nota, resenha } of novas) {
+            const { albumId } = trazido
+            if (await escutas.where('albumId').equals(albumId).count()) continue
+            const item = await biblioteca.get(albumId)
+            const retrato = item?.retrato ?? trazido
+            const escuta: Escuta = {
+              id,
+              albumId,
+              ...camposDaEscuta({ nota, resenha }),
+              retrato,
+              criadoEm: instante,
+              alteradoEm: instante,
+            }
+            await escutas.add(escuta)
+            if (item?.nota === undefined) await seguirSuaNota(escuta, instante)
+            total.ouvidos++
+          }
+          for (const trazido of queroOuvir) {
+            const { albumId } = trazido
+            if (await escutas.where('albumId').equals(albumId).count()) continue
+            const item = await biblioteca.get(albumId)
+            if (item?.situacao) continue
+            await mudarItem(item?.retrato ?? trazido, instante, (atual) => ({
+              ...atual,
+              situacao: 'quero-ouvir',
+            }))
+            total.queroOuvir++
+          }
+          return total
+        },
+        {
+          escutas: novas.map((n) => n.id),
+          biblioteca: albuns,
+        },
+      )
+      return {
+        ...resultado,
+        // O Desfazer fica na tela sem prazo: a escuta que a pessoa mudou nesse
+        // meio-tempo fica, e com ela a nota.
+        desfazer: () =>
+          banco.transaction('rw', tabelas, async () => {
+            const itens = await biblioteca.bulkGet(albuns)
+            await desfazer()
+            const ficaram = new Set(
+              (await escutas.bulkGet(novas.map((n) => n.id))).map(
+                (e) => e?.albumId,
+              ),
+            )
+            for (const item of itens)
+              if (item && ficaram.has(item.albumId)) await biblioteca.put(item)
+          }),
+      }
+    },
+
     async editarEscuta(id, dados) {
       // Aqui, só para validar e saber o disco, que nunca muda; o resto é lido
       // na transação, porque outra aba pode ter mexido na escuta.
@@ -529,7 +710,7 @@ export function criarRegistro(
             alteradoEm: instante,
           }
           await escutas.put(editada)
-          return seguirSuaNota(editada, instante)
+          return seguirSuaNota(editada, instante, dados.tiraSuaNota)
         },
         { escutas: [id], biblioteca: [albumId] },
       )
@@ -573,12 +754,31 @@ export function criarRegistro(
     async darNota(retrato, nota) {
       if (nota !== undefined && !notaValida(nota))
         throw new RecusaDoRegistro(NOTA_INVALIDA)
+      const { albumId } = retrato
+      const lerEscutas = () =>
+        escutas.where('albumId').equals(albumId).toArray()
+      const ids = (await lerEscutas()).map((e) => e.id)
       const { desfazer } = await gravar(
-        (instante) =>
-          mudarItem(retrato, instante, ({ nota: _antiga, ...item }) =>
-            nota === undefined ? item : { ...item, nota },
-          ),
-        { biblioteca: [retrato.albumId] },
+        async (instante) => {
+          // Lidas de novo na transação: outra aba pode ter mexido nelas. Uma
+          // escuta que chegou no meio não está nas chaves do Desfazer.
+          const doDisco = await lerEscutas()
+          const antes = (await biblioteca.get(albumId))?.nota
+          if (
+            doDisco.length === 1 &&
+            ids.includes(doDisco[0].id) &&
+            temUmaNotaSo(doDisco, antes)
+          ) {
+            const { nota: _antiga, ...escuta } = doDisco[0]
+            await escutas.put({
+              ...escuta,
+              ...(nota === undefined ? {} : { nota }),
+              alteradoEm: instante,
+            })
+          }
+          await mudarSuaNota(retrato, instante, nota)
+        },
+        { escutas: ids, biblioteca: [albumId] },
       )
       return desfazer
     },
@@ -818,9 +1018,30 @@ export function criarRegistro(
       })
       return () =>
         banco.transaction('rw', listas, async () => {
-          if ((await listas.get(id))?.alteradoEm === alteradoEm)
-            await listas.put(antes)
+          const atual = await listas.get(id)
+          if (atual?.alteradoEm === alteradoEm) await listas.put(antes)
+          // A ordem ou o ranking podem ter mudado depois do nome.
+          else if (atual?.nome === nome)
+            await listas.put({
+              ...atual,
+              nome: antes.nome,
+              alteradoEm: agora().toISOString(),
+            })
         })
+    },
+
+    async ligarRanking(id, ligado) {
+      const alteradoEm = agora().toISOString()
+      await banco.transaction('rw', listas, async () => {
+        const atual = await listas.get(id)
+        if (!atual) throw new RecusaDoRegistro(LISTA_SUMIU)
+        const { ranking: _, ...comum } = atual
+        await listas.put({
+          ...comum,
+          ...(ligado && { ranking: true }),
+          alteradoEm,
+        })
+      })
     },
 
     async apagarLista(id) {
@@ -888,6 +1109,167 @@ export function criarRegistro(
           await itensLista.bulkDelete([...ids])
         })
       return { lista, desfazer }
+    },
+
+    async criarListaDeDiscos(texto, disco) {
+      const instante = agora().toISOString()
+      const lista: Lista = {
+        id: novoId(),
+        nome: nomeParaGuardar(texto),
+        discos: disco ? [disco] : [],
+        criadoEm: instante,
+        alteradoEm: instante,
+      }
+      await listas.add(lista)
+      garantirPersistencia()
+      const desfazer = () =>
+        banco.transaction('rw', listas, async () => {
+          // Renomeada ou com outro disco, a lista já é de uma ação nova.
+          if ((await listas.get(lista.id))?.alteradoEm === instante)
+            await listas.delete(lista.id)
+        })
+      return { lista, desfazer }
+    },
+
+    async porDiscosNaLista(listaId, discos) {
+      let novos: RetratoDeAlbum[] = []
+      await mudarDiscos(listaId, (atuais) => {
+        const nela = new Set(atuais.map((d) => d.albumId))
+        novos = discos.filter((d) => !nela.has(d.albumId))
+        if (atuais.length + novos.length > LIMITE_DE_DISCOS_NA_LISTA)
+          throw new RecusaDoRegistro(
+            `Uma lista tem até ${LIMITE_DE_DISCOS_NA_LISTA} discos.`,
+          )
+        return [...atuais, ...novos]
+      })
+      // Tira só os que entraram agora: a ordem pode ter mudado depois.
+      const postos = new Set(novos.map((d) => d.albumId))
+      return desfazerDiscos(listaId, (atuais) =>
+        atuais.filter((d) => !postos.has(d.albumId)),
+      )
+    },
+
+    async tirarDiscoDaLista(listaId, albumId) {
+      let lugar = -1
+      let tirado: RetratoDeAlbum | undefined
+      await mudarDiscos(listaId, (atuais) => {
+        lugar = atuais.findIndex((d) => d.albumId === albumId)
+        tirado = atuais[lugar]
+        return atuais.filter((d) => d.albumId !== albumId)
+      })
+      // Volta ao lugar de antes, sem mexer no que mudou depois.
+      return desfazerDiscos(listaId, (atuais) =>
+        !tirado || atuais.some((d) => d.albumId === albumId)
+          ? atuais
+          : atuais.toSpliced(lugar, 0, tirado),
+      )
+    },
+
+    moverDiscoNaLista: (listaId, albumId, lugar) =>
+      mudarDiscos(listaId, (atuais) =>
+        porNoLugar(
+          atuais,
+          atuais.findIndex((d) => d.albumId === albumId),
+          lugar,
+        ),
+      ),
+
+    async moverFaixaNaLista(listaId, itemId, lugar) {
+      await banco.transaction('rw', itensLista, async () => {
+        const antes = itensEmOrdem(await itensDaLista(listaId))
+        const depois = comAsHorasNaOrdem(
+          porNoLugar(
+            antes,
+            antes.findIndex((i) => i.id === itemId),
+            lugar,
+          ),
+        )
+        const horas = new Map(antes.map((i) => [i.id, i.criadoEm]))
+        await itensLista.bulkPut(
+          depois.filter((i) => horas.get(i.id) !== i.criadoEm),
+        )
+      })
+    },
+
+    async guardarJornadaPropria(rascunho, id) {
+      const { jornadasProprias } = banco
+      const conferida = conferirJornada(rascunho)
+      if ('recusa' in conferida) throw new RecusaDoRegistro(conferida.recusa)
+      const instante = agora().toISOString()
+      const { jornada, antes } = await banco.transaction(
+        'rw',
+        jornadasProprias,
+        async () => {
+          const antes =
+            id === undefined ? undefined : await jornadasProprias.get(id)
+          // Outra aba, ou outro aparelho, pode ter apagado a jornada.
+          if (id !== undefined && !antes)
+            throw new RecusaDoRegistro(JORNADA_SUMIU)
+          const jornada: JornadaPropria = {
+            id: id ?? novoId(),
+            ...conferida.dados,
+            ...(antes?.de && { de: antes.de }),
+            criadoEm: antes?.criadoEm ?? instante,
+            alteradoEm: instante,
+          }
+          await jornadasProprias.put(jornada)
+          return { jornada, antes }
+        },
+      )
+      garantirPersistencia()
+      const desfazer = () =>
+        banco.transaction('rw', jornadasProprias, async () => {
+          // Editada depois, a jornada já é de uma ação mais nova.
+          const atual = await jornadasProprias.get(jornada.id)
+          if (atual?.alteradoEm !== instante) return
+          if (antes) await jornadasProprias.put(antes)
+          else await jornadasProprias.delete(jornada.id)
+        })
+      return { jornada, desfazer }
+    },
+
+    async comecarJornadaRecebida(dados, de) {
+      const { jornadasProprias } = banco
+      const conferida = conferirJornada(dados)
+      if ('recusa' in conferida) throw new RecusaDoRegistro(conferida.recusa)
+      const jornada = await banco.transaction(
+        'rw',
+        jornadasProprias,
+        async () => {
+          const jaComecada = await jornadasProprias
+            .filter((j) => j.de?.codigo === de.codigo)
+            .first()
+          if (jaComecada) return jaComecada
+          const instante = agora().toISOString()
+          const nova: JornadaPropria = {
+            id: novoId(),
+            ...conferida.dados,
+            de: { codigo: de.codigo, autor: de.autor },
+            criadoEm: instante,
+            alteradoEm: instante,
+          }
+          await jornadasProprias.add(nova)
+          return nova
+        },
+      )
+      garantirPersistencia()
+      return jornada
+    },
+
+    async apagarJornadaPropria(id) {
+      const { jornadasProprias } = banco
+      const antes = await banco.transaction(
+        'rw',
+        jornadasProprias,
+        async () => {
+          const atual = await jornadasProprias.get(id)
+          await jornadasProprias.delete(id)
+          return atual
+        },
+      )
+      return async () => {
+        if (antes) await jornadasProprias.put(antes)
+      }
     },
 
     async alternarSeguir(artistaId, nome) {
@@ -992,7 +1374,15 @@ export function criarRegistro(
 
     async atualizarRetratos(retratos) {
       const { favoritas, anotacoes } = banco
-      const tabelas = [escutas, biblioteca, favoritas, anotacoes, itensLista]
+      const tabelas = [
+        escutas,
+        biblioteca,
+        favoritas,
+        anotacoes,
+        listas,
+        itensLista,
+        banco.jornadasProprias,
+      ]
       const porAlbum = new Map(retratos.map((r) => [r.albumId, r]))
       await banco.transaction('rw', tabelas, async () => {
         for (const retrato of retratos) {
@@ -1015,6 +1405,21 @@ export function criarRegistro(
           .filter((item) => porAlbum.has(item.albumId))
           .modify((item) => {
             item.retrato.album = porAlbum.get(item.albumId)!
+          })
+        await banco.jornadasProprias
+          .filter((j) => j.discos.some((d) => porAlbum.has(d.albumId)))
+          .modify((j) => {
+            j.discos = j.discos.map((d) => ({
+              ...d,
+              ...porAlbum.get(d.albumId),
+            }))
+          })
+        await listas
+          .filter(
+            (l) => l.discos?.some((d) => porAlbum.has(d.albumId)) === true,
+          )
+          .modify((l) => {
+            l.discos = l.discos!.map((d) => porAlbum.get(d.albumId) ?? d)
           })
       })
     },
@@ -1041,6 +1446,7 @@ const discoGuardado = (d: DiscoDaDiscografia): DiscoDaDiscografia => ({
 })
 
 const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
+const JORNADA_SUMIU = 'Esta jornada não existe mais.'
 const LISTA_SUMIU = 'Esta lista não existe mais.'
 const LINK_INVALIDO =
   'Cole o link de um álbum do Spotify, como https://open.spotify.com/album/…'
@@ -1068,6 +1474,37 @@ function itemVazio(item: ItemDaBiblioteca): boolean {
 }
 
 const MARCAS = ['situacao', 'favorito', 'nota', 'edicaoPreferida'] as const
+
+/**
+ * A escuta depois do desfazer: volta só o que a operação mudou. A nota pode
+ * ter mudado depois, com Sua nota (decisão 0082), sem que a pessoa mexesse na
+ * escuta: isso não segura o Desfazer do registro.
+ */
+function escutaDesfeita(
+  antes: Escuta | undefined,
+  depois: Escuta | undefined,
+  atual: Escuta | undefined,
+): Escuta | undefined {
+  // Apagada, volta, se ninguém a pôs de novo.
+  if (!depois) return atual ?? antes
+  // Apagada depois da operação, continua apagada.
+  if (!atual) return undefined
+  const mesmoTexto =
+    atual.data === depois.data && atual.resenha === depois.resenha
+  if (!antes) return mesmoTexto ? undefined : atual
+  if (mesmoTexto && atual.nota === depois.nota) return antes
+  const { data: _d, nota: _n, resenha: _r, ...resto } = atual
+  const data = atual.data === depois.data ? antes.data : atual.data
+  const nota = atual.nota === depois.nota ? antes.nota : atual.nota
+  const resenha =
+    atual.resenha === depois.resenha ? antes.resenha : atual.resenha
+  return {
+    ...resto,
+    ...(data === undefined ? {} : { data }),
+    ...(nota === undefined ? {} : { nota }),
+    ...(resenha === undefined ? {} : { resenha }),
+  }
+}
 
 /**
  * O item do álbum sem o que a operação mudou: cada marca volta ao que era,

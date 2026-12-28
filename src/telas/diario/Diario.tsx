@@ -166,7 +166,7 @@ function LinhaDoDiario({
 }) {
   const { retrato, data, nota, resenha } = escuta
   return (
-    <li className="grid grid-cols-[2.75rem_64px_minmax(0,1fr)_auto] items-start gap-x-4 border-linha/60 py-4 not-first:border-t max-[480px]:grid-cols-[2rem_48px_minmax(0,1fr)] max-[480px]:gap-x-3">
+    <li className="grid grid-cols-[2.75rem_64px_minmax(0,1fr)_auto] items-start gap-x-4 border-linha/60 py-4 not-first:border-t max-[480px]:grid-cols-[2.625rem_48px_minmax(0,1fr)] max-[480px]:gap-x-3">
       <time dateTime={data} className="tipo-numeral text-[36px]">
         <span className="sr-only">{formatarData(data)}</span>
         <span aria-hidden="true">{Number(data.slice(8))}</span>
@@ -181,9 +181,9 @@ function LinhaDoDiario({
           to={`/album/${escuta.albumId}`}
           className="relative block leading-snug font-semibold break-words no-underline after:absolute after:-inset-y-1.5 after:inset-x-0 hover:underline"
         >
-          {retrato.titulo}
+          <span className="line-clamp-2">{retrato.titulo}</span>
         </Link>
-        <p className="text-sm break-words text-tinta-suave">
+        <p className="line-clamp-2 text-sm break-words text-tinta-suave">
           {retrato.artista}
           {retrato.ano !== null && ` · ${retrato.ano}`}
         </p>

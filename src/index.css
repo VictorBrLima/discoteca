@@ -18,6 +18,9 @@
   color-scheme: dark;
   /* A altura da barra do celular; zero no computador. */
   --barra: 0px;
+  /* A altura do topo fixo, para o que fica preso embaixo dele. O
+     Layout a zera no celular quando o topo some. */
+  --topo: 85px;
   --fundo: #16130f;
   --superficie: #1f1b16;
   --superficie-elevada: #29241d;
@@ -78,6 +81,7 @@
 @media (width < 760px) {
   :root {
     --barra: calc(60px + env(safe-area-inset-bottom, 0px));
+    --topo: 65px;
   }
 }
 
@@ -190,15 +194,31 @@
 /* O campo que ainda está chegando: um degradê passa da esquerda à direita. */
 @utility esqueleto {
   animation: esqueleto 1.5s linear infinite;
-  background: linear-gradient(
-      100deg,
-      transparent 35%,
-      color-mix(in oklab, var(--tinta) 16%, transparent) 50%,
-      transparent 65%
-    )
-    var(--superficie-elevada);
+  --degrade: linear-gradient(
+    100deg,
+    transparent 35%,
+    color-mix(in oklab, var(--tinta) 16%, transparent) 50%,
+    transparent 65%
+  );
+  background: var(--degrade) var(--superficie-elevada);
   background-size: 250% 100%;
-  border-radius: 3px;
+  border-radius: 4px;
+}
+/* A tela pedida ainda vem: só aparece se passar de um instante (0071). */
+@utility chegando {
+  @apply esqueleto;
+  animation:
+    esqueleto 1.5s linear infinite,
+    chegando 0.2s 0.25s both;
+  height: 4px;
+  inset: 0 0 auto;
+  position: fixed;
+  z-index: 60;
+}
+@keyframes chegando {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes esqueleto {
   from {
@@ -287,6 +307,16 @@
   letter-spacing: 0.005em;
   text-transform: uppercase;
   text-wrap: balance;
+}
+/* Um título em cartaz num cartão: duas linhas e reticências (decisão 0108).
+   Com a entrelinha das outras, o corte levaria o acento da primeira linha e
+   deixaria à vista o da terceira. */
+@utility cartaz-em-duas-linhas {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15 !important;
 }
 @utility tipo-numeral {
   font: 700 48px / 1 var(--font-cartaz);
@@ -407,4 +437,23 @@
     scroll-behavior: auto !important;
     transition: none !important;
   }
+}
+
+/* A barra de quem espera uma procura longa (decisão 0066), nas cores do tema. */
+.barra-de-progresso {
+  appearance: none;
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--superficie-elevada);
+}
+.barra-de-progresso::-webkit-progress-bar {
+  background: var(--superficie-elevada);
+}
+.barra-de-progresso::-webkit-progress-value {
+  background: var(--sulco-atual);
+}
+.barra-de-progresso::-moz-progress-bar {
+  background: var(--sulco-atual);
 }

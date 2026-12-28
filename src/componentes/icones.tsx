@@ -30,6 +30,22 @@ function Icone({
 export const CAMINHO_DA_ESTRELA =
   'M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z'
 
+/** A estrela cheia ao lado do número de uma nota. */
+export function IconeEstrela({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      className={`fill-estrela stroke-estrela-contorno ${className}`}
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+    >
+      <path d={CAMINHO_DA_ESTRELA} />
+    </svg>
+  )
+}
+
 export function IconeCoracao({
   marcado,
   className,
@@ -41,6 +57,39 @@ export function IconeCoracao({
     <Icone className={className} preenchido={marcado}>
       <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" />
     </Icone>
+  )
+}
+
+/** O G do Google, nas cores da marca, para o botão de entrar com ele. */
+export function IconeDoGoogle({
+  className = 'size-5',
+}: {
+  className?: string
+}) {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      focusable="false"
+      className={`flex-none ${className}`}
+    >
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
   )
 }
 
@@ -140,7 +189,43 @@ export function IconeDiario({ className }: { className?: string }) {
   )
 }
 
-/** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
+/** A lupa da barra do celular. */
+export function IconeBuscar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </Icone>
+  )
+}
+
+/**
+ * Um vinil com o + no selo: registrar uma escuta (decisão 0093). É o mesmo em
+ * todo lugar onde se registra, no celular.
+ */
+export function IconeRegistrar({
+  className = 'size-[22px]',
+}: {
+  className?: string
+}) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      aria-hidden="true"
+      focusable="false"
+      className={`flex-none fill-none stroke-current ${className}`}
+      strokeLinecap="round"
+    >
+      <circle cx="16" cy="16" r="13.5" strokeWidth="2.2" />
+      <path
+        d="M6.8 16a9.2 9.2 0 0 1 9.2-9.2M25.2 16a9.2 9.2 0 0 1-9.2 9.2"
+        strokeWidth="1.7"
+      />
+      <path d="M16 11.2v9.6M11.2 16h9.6" strokeWidth="2.8" />
+    </svg>
+  )
+}
+
 export function IconeInicio({ className }: { className?: string }) {
   return (
     <Icone className={className}>
@@ -149,6 +234,7 @@ export function IconeInicio({ className }: { className?: string }) {
   )
 }
 
+/** Discos em pé numa prateleira, o último encostado: a Biblioteca. */
 export function IconeBiblioteca({ className }: { className?: string }) {
   return (
     <Icone className={className}>
@@ -187,12 +273,20 @@ export function IconeMusica({ className }: { className?: string }) {
   )
 }
 
-/** A bússola do Explorar. */
-export function IconeExplorar({ className }: { className?: string }) {
+/** Um pódio: a lista que é um ranking. */
+export function IconeRanking({ className }: { className?: string }) {
   return (
     <Icone className={className}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="m15.5 8.5-2 5-5 2 2-5z" />
+      <path d="M3 20v-7h6M15 16h6v4M9 20V6h6v14M2 20h20" />
+    </Icone>
+  )
+}
+
+/** Duas linhas: a alça que arrasta uma linha da lista. */
+export function IconeAlca({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M5 9h14M5 15h14" />
     </Icone>
   )
 }
@@ -255,10 +349,64 @@ export function IconeBaixar({ className }: { className?: string }) {
   )
 }
 
+/** Os seis pontos de onde se pega algo para arrastar. */
+export function IconePegar({ className }: { className?: string }) {
+  return (
+    <Icone className={className} preenchido>
+      {[6, 12, 18].map((y) => (
+        <path key={y} d={`M8.6 ${y}h.01M15.4 ${y}h.01`} strokeWidth="3.4" />
+      ))}
+    </Icone>
+  )
+}
+
+/** Compartilhar: a seta para cima, saindo da caixa. */
+export function IconeCompartilhar({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 12v7.5h14V12" />
+    </Icone>
+  )
+}
+
+export function IconeLink({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" />
+    </Icone>
+  )
+}
+
+export function IconeWhatsApp({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M4 20l1.2-4.1A8.3 8.3 0 1 1 8.3 18.9zM9.2 8.3c-.7.7-.7 1.8.3 3.3 1.2 1.7 2.6 2.9 4.3 3.4 1 .3 1.8 0 2.2-.9l-2-1.2-1 .9c-1-.5-1.8-1.3-2.3-2.3l.8-.9z" />
+    </Icone>
+  )
+}
+
 export function IconeReticencias({ className }: { className?: string }) {
   return (
     <Icone className={className}>
       <path strokeWidth="3" d="M5 12h.01M12 12h.01M19 12h.01" />
+    </Icone>
+  )
+}
+
+/** Um link que abre outro app ou site. */
+export function IconeForaDoApp({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9" />
+    </Icone>
+  )
+}
+
+export function IconeCamera({ className }: { className?: string }) {
+  return (
+    <Icone className={className}>
+      <path d="M3 8h4l1.6-2.5h6.8L17 8h4v11H3z" />
+      <circle cx="12" cy="13" r="3.6" />
     </Icone>
   )
 }

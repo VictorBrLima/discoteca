@@ -2,6 +2,8 @@
 
 Roteiro e ciclo em [fase-1.md](fase-1.md#roteiro). Decisões desta fase em [0038](decisoes/0038-comunidade.md). Como configurar o servidor: [conta-no-supabase.md](conta-no-supabase.md#fase-9-a-comunidade).
 
+Quem vê cada publicação, os cinco discos na página da pessoa e as listas de discos vieram depois, na [0065](decisoes/0065-perfil-publico-listas-de-discos-e-quem-ve.md). Os comentários por disco, os avisos, as resenhas em destaque e o gosto em comum estão na [0068](decisoes/0068-conversar.md).
+
 ## Problema
 
 As resenhas e as listas ficam só com quem as escreveu. Não há como saber o que as pessoas de gosto parecido estão ouvindo, nem como mostrar uma lista a um amigo dentro da Discoteca.
@@ -9,8 +11,8 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 ## Solução
 
 - **Publicar uma a uma:** tudo continua privado. Cada escuta com nota ou resenha, e cada lista, ganha um botão Publicar. Na primeira publicação, a pessoa escolhe o seu @.
-- **Pessoas:** a página pública de cada pessoa (`#/pessoa/:arroba`), com Seguir, o número de seguidores e o que ela publicou.
-- **Feed:** a página Comunidade (`#/comunidade`) traz as publicações de quem você segue, a busca de pessoas e quem curtiu o que você publicou. No Início, a coluna da direita mostra as três mais novas.
+- **Pessoas:** a página pública de cada pessoa (`/pessoa/:arroba`), com Seguir, o número de seguidores e o que ela publicou.
+- **Feed:** a página Comunidade (`/comunidade`) traz as publicações de quem você segue, a busca de pessoas e quem curtiu o que você publicou. No Início, a coluna da direita mostra as três mais novas.
 - **No Álbum:** a aba Comunidade, trancada até a primeira escuta como a Crítica, com as resenhas publicadas e os números da Discoteca (quantas resenhas, a média).
 - **Números do site:** "Em alta na Discoteca" nas Novidades, os discos que mais gente registrou nos últimos 7 dias.
 - **Curtir, denunciar e bloquear:** curtir resenhas e listas; denunciar uma publicação; bloquear uma pessoa.
@@ -20,7 +22,7 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 
 | Entrega | Conteúdo |
 | --- | --- |
-| F9-1 Publicar e pessoas | O servidor (`supabase/comunidade.sql`), o @, Publicar nas escutas e nas listas, a página da pessoa, Seguir, a publicação aberta (`#/comunidade/:id`) |
+| F9-1 Publicar e pessoas | O servidor (`supabase/comunidade.sql`), o @, Publicar nas escutas e nas listas, a página da pessoa, Seguir, a publicação aberta (`/comunidade/:id`) |
 | F9-2 Feed e Álbum | A página Comunidade, o bloco do Início, a aba Comunidade do Álbum com os números, Em alta na Discoteca |
 | F9-3 Curtir, denunciar e bloquear | As curtidas (com as recebidas), a denúncia, o bloqueio e as pessoas bloqueadas em Configurações › Sua conta |
 | F9-4 Push | A inscrição do aparelho, o service worker, a Edge Function `conferir-lancamentos` e o agendamento (`supabase/push.sql`) |
@@ -32,7 +34,7 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 3. Publico uma das minhas listas; quem abre vê as faixas, e cada faixa leva ao álbum na edição certa.
 4. Procuro uma pessoa pelo nome ou pelo @, abro a página dela e a sigo.
 5. Na Comunidade, vejo as resenhas e as listas de quem sigo, da mais nova, e carrego mais no fim.
-6. No Início, a coluna da direita mostra as três publicações mais novas e quantas curtidas novas recebi.
+6. No Início, a coluna da direita mostra as três publicações mais novas e quantos avisos novos tenho.
 7. Na aba Comunidade de um disco que já ouvi, vejo quantas resenhas há na Discoteca, a média e as resenhas.
 8. Nas Novidades, vejo os discos em alta na Discoteca na última semana.
 9. Curto uma resenha. Na Comunidade, vejo quem curtiu as minhas.
@@ -50,15 +52,15 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 - **Ambientes:** o QA e o PRD têm comunidades separadas, como os dados da conta. O @ é da pessoa, o mesmo nos dois.
 - **Números do site:** recalculados de hora em hora no servidor. Em alta na Discoteca conta pessoas distintas, e cada disco precisa de pelo menos 2 no PRD (1 no QA e no Dev, para testar). A média do disco usa as notas das resenhas publicadas.
 - **Curtir:** não se curte o que é seu. A curtida aparece na hora e volta atrás se o servidor recusar.
-- **Bloquear:** desfaz os seguimentos nos dois sentidos, e a pessoa bloqueada some do feed, da busca, do Álbum e da sua página para quem bloqueou. As denúncias ficam no servidor para revisão.
+- **Bloquear:** desfaz os seguimentos nos dois sentidos, e a pessoa bloqueada some do feed, da busca, do Álbum e da sua página para quem bloqueou. As denúncias são respondidas em Correções › Denúncias ([0063](decisoes/0063-correcoes-da-comunidade.md)).
 - **Push:** só com conta, a notificação ligada e a chave VAPID no build. Com o push, a conferência local da Fase 7 continua registrando os discos novos no Início e nas Novidades, mas não mostra a notificação, para não avisar duas vezes. Cada disco é avisado uma vez por pessoa. Apagar a conta apaga as inscrições.
 - **Sem conta:** os testes e o Dev sem servidor ficam como antes; a comunidade explica que precisa da conta.
 
 ## Telas
 
-- **Comunidade (`#/comunidade`):** De quem você segue (o feed), Encontrar pessoas e Curtiram o que você publicou. A entrada fica no Início (o título do bloco) e no Perfil; o topo já não tem espaço no celular.
-- **Pessoa (`#/pessoa/:arroba`):** a foto, o nome, o @, os seguidores, Seguir e Bloquear, e as publicações.
-- **Publicação (`#/comunidade/:id`):** a lista com as faixas, ou a resenha com o disco.
+- **Comunidade (`/comunidade`):** três abas, Seguindo (o feed), Em destaque e Avisos; ao lado, Encontrar pessoas e Correções. A entrada fica no Início (o título do bloco) e no Perfil; o topo já não tem espaço no celular.
+- **Pessoa (`/pessoa/:arroba`):** a foto, o nome, o @, os seguidores, Seguir e Bloquear, e as publicações.
+- **Publicação (`/comunidade/:id`):** a lista com as faixas, ou a resenha com o disco.
 - **Álbum:** a terceira aba, Comunidade, só com conta.
 - **Início:** o bloco Comunidade na coluna da direita, logo abaixo do botão de registrar ([0032](decisoes/0032-inicio-em-duas-colunas.md)).
 - **Novidades:** Em alta na Discoteca, depois de Em alta.
@@ -66,10 +68,10 @@ As resenhas e as listas ficam só com quem as escreveu. Não há como saber o qu
 
 ## Fora do escopo
 
-- Comentários e respostas a resenhas.
+- Comentários em cada resenha: a conversa é do disco ([0068](decisoes/0068-conversar.md)).
 - Mensagens entre pessoas.
-- Notificação de curtidas e de novos seguidores (ficam no Início e na Comunidade).
-- Moderação pela interface: as denúncias são lidas no painel do Supabase.
+- Notificação de curtidas e de novos seguidores com o app fechado (as curtidas ficam no Início e na Comunidade).
+- Moderação pela interface: veio depois, com as correções ([correcoes.md](correcoes.md)).
 - Publicar em outras redes.
 
 ## Decisões de teste

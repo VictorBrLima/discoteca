@@ -3,7 +3,7 @@
 // ambiente (decisão 0011). Cada mudança de esquema é uma versão nova do Dexie,
 // com teste.
 
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Transaction } from 'dexie'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
 import type { Modo } from '../dominio/tipos'
 
@@ -112,6 +112,13 @@ export interface AnotacaoDaFaixa {
 export interface Lista {
   id: string
   nome: string
+  /**
+   * Só numa lista de discos (decisão 0065): os discos, na ordem da pessoa. Sem
+   * o campo, é uma lista de faixas, que ficam em `itensLista`.
+   */
+  discos?: RetratoDeAlbum[]
+  /** A ordem vale como ranking (decisão 0092). Sem o campo, lista comum. */
+  ranking?: true
   criadoEm: string
   alteradoEm: string
 }
@@ -177,6 +184,8 @@ export interface Configuracao {
     | 'avisoDeArmazenamento'
     | 'visaoDaBiblioteca'
     | 'vitrine'
+    // Quem vê a vitrine na página da pessoa, além dela; ausente, ninguém.
+    | 'vitrinePublica'
     // Fase 7: os avisos de lançamento e a notificação do sistema.
     | 'lancamentosAvisados'
     | 'notificarLancamentos'
@@ -186,7 +195,10 @@ export interface Configuracao {
     // Fase 9: até quando as curtidas recebidas foram vistas; e se este
     // aparelho recebe o push com o app fechado.
     | 'curtidasVistasAte'
+    | 'correcoesVistasAte'
     | 'pushAtivo'
+    // O "Agora não" do convite para instalar (decisão 0099).
+    | 'conviteParaInstalar'
     // Fase 10: a playlist de cada lista (vai com a pessoa); o que este
     // aparelho já levou às Curtidas e a última versão de cada playlist.
     | 'playlistsDoSpotify'
@@ -197,6 +209,8 @@ export interface Configuracao {
     // As Curtidas do Spotify já trazidas (vai com a pessoa, decisão 0042).
     | 'spotifyTrazidas'
   valor: unknown
+  /** Quando a escolha mudou; sem ele, vale a hora em que sobe à conta. */
+  alteradoEm?: string
 }
 
 /** A ordem que o usuário deu à discografia ao completar (Fase 4, ranking). */
@@ -213,6 +227,41 @@ export interface TrilhaGuardada {
   /** Os álbuns tirados da trilha, que não contam no progresso. */
   escondidos: string[]
   comecadaEm: string
+  alteradoEm: string
+}
+
+/** Um disco de uma jornada criada pela pessoa (decisão 0089). */
+export interface DiscoDaJornadaPropria extends RetratoDeAlbum {
+  /** Por que este disco. */
+  motivo?: string
+}
+
+/** Uma jornada criada pela pessoa, com discos de vários artistas. */
+export interface JornadaPropria {
+  id: string
+  nome: string
+  /** Para quem é. */
+  descricao?: string
+  /**
+   * Na ordem da pessoa, que fica guardada também quando a jornada mostra a de
+   * lançamento.
+   */
+  discos: DiscoDaJornadaPropria[]
+  /** Qual das duas ordens a jornada segue. */
+  ordem: 'lancamento' | 'propria'
+  /**
+   * A pessoa já montou a ordem de `discos`. Não dá para saber comparando com a
+   * de lançamento: uma data corrigida depois mudaria a resposta.
+   */
+  montada?: true
+  /** Que ordem é esta: "do mais fácil ao mais difícil". */
+  fraseDaOrdem?: string
+  /**
+   * Começada pelo link de outra pessoa (decisão 0107): é uma cópia, que não se
+   * edita, e o link que se passa adiante é o de quem criou.
+   */
+  de?: { codigo: string; autor: string }
+  criadoEm: string
   alteradoEm: string
 }
 
@@ -269,6 +318,7 @@ export const TABELAS = [
   'trilhas',
   'seguidos',
   'anotacoes',
+  'jornadasProprias',
 ] as const
 
 export type NomeDaTabela = (typeof TABELAS)[number]
@@ -289,6 +339,7 @@ export class BancoDoUsuario extends Dexie {
   trilhas!: EntityTable<TrilhaGuardada, 'trilhaId'>
   seguidos!: EntityTable<ArtistaSeguido, 'artistaId'>
   anotacoes!: EntityTable<AnotacaoDaFaixa, 'gravacaoId'>
+  jornadasProprias!: EntityTable<JornadaPropria, 'id'>
   espelho!: EntityTable<EspelhoDoRegistro, 'id'>
   faixasSpotify!: EntityTable<FaixaNoSpotify, 'gravacaoId'>
 
@@ -324,14 +375,20 @@ export class BancoDoUsuario extends Dexie {
     // cima das anotações vindas de outro aparelho.
     this.version(7)
       .stores({ anotacoes: 'gravacaoId, albumId' })
-      .upgrade((tx) =>
-        tx
-          .table<Configuracao, string>('configuracoes')
-          .where('chave')
-          .equals('sincronizacao')
-          .modify((guardada) => {
-            delete (guardada.valor as { recebidoAte?: string }).recebidoAte
-          }),
-      )
+      .upgrade(receberTudoDeNovo)
+    // As jornadas criadas pela pessoa (decisão 0089), pelo mesmo motivo.
+    this.version(8)
+      .stores({ jornadasProprias: 'id' })
+      .upgrade(receberTudoDeNovo)
   }
 }
+
+/** Esquece até onde este navegador já recebeu da conta. */
+const receberTudoDeNovo = (tx: Transaction) =>
+  tx
+    .table<Configuracao, string>('configuracoes')
+    .where('chave')
+    .equals('sincronizacao')
+    .modify((guardada) => {
+      delete (guardada.valor as { recebidoAte?: string }).recebidoAte
+    })

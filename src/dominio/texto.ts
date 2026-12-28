@@ -56,3 +56,12 @@ export function normalizar(texto: string): string {
       .trim()
   )
 }
+
+/** "Rap nacional: o começo" vira "rap-nacional-o-comeco"; pode dar vazio. */
+export const emEndereco = (texto: string): string =>
+  texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')

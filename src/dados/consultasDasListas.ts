@@ -1,14 +1,20 @@
-// As coleções de faixas do usuário, ao vivo (decisão 0025): as listas e
+// As coleções do usuário, ao vivo (decisão 0025): as listas e
 // todas as favoritas.
 
 import { useLiveQuery } from 'dexie-react-hooks'
-import { listasEmOrdem } from '../dominio/colecoes'
+import {
+  ehDeDiscos,
+  listasEmOrdem,
+  type ListaDeDiscos,
+} from '../dominio/colecoes'
 import type { Favorita, ItemDeLista, Lista } from './banco'
 import { useBanco } from './contextoBanco'
 
 export interface ListasDoUsuario {
-  /** Em ordem alfabética. */
+  /** As de faixas, em ordem alfabética. */
   listas: Lista[]
+  /** As de discos (decisão 0065), em ordem alfabética. */
+  deDiscos: ListaDeDiscos[]
   /** Os itens de todas as listas. */
   itens: ItemDeLista[]
 }
@@ -21,7 +27,12 @@ export function useListasDoUsuario(): ListasDoUsuario | undefined {
       banco.listas.toArray(),
       banco.itensLista.toArray(),
     ])
-    return { listas: listasEmOrdem(listas), itens }
+    const emOrdem = listasEmOrdem(listas)
+    return {
+      listas: emOrdem.filter((l) => !ehDeDiscos(l)),
+      deDiscos: emOrdem.filter(ehDeDiscos),
+      itens,
+    }
   }, [banco])
 }
 

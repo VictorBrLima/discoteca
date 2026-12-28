@@ -1,8 +1,11 @@
 // As linhas de resultado da busca, montadas a partir do índice, dos itens do
 // usuário ou do MusicBrainz, já com os textos em português.
 
+import type { LadoDaCapa } from '../../api/capas'
 import type { AlbumDaBuscaMB, ArtistaDaBuscaMB } from '../../api/musicbrainz'
+import type { NomeDoCatalogo } from '../../api/catalogo'
 import { anoDe } from '../../dominio/datas'
+import { descricaoDoArtistaNaBusca } from '../../dominio/descricaoDoArtista'
 import { chaveDaMusica } from '../../dominio/musicas'
 import { tipoDeLancamento } from '../../dominio/tipos'
 import { juntar, metaDoArtista } from '../metaDoArtista'
@@ -14,7 +17,13 @@ import type {
 
 export type Aba = 'artistas' | 'albuns' | 'musicas'
 
-export interface ResultadoDeArtista {
+/** O que a ordem por importância lê (decisão 0103); ausente no que é de fora. */
+interface Importancia {
+  posicao?: number
+  doUsuario?: boolean
+}
+
+export interface ResultadoDeArtista extends Importancia {
   aba: 'artistas'
   mbid: string
   nome: string
@@ -23,39 +32,53 @@ export interface ResultadoDeArtista {
   meta: string
   /** Nome do arquivo da foto no Commons. */
   foto?: string
+  /** O disco que o texto nomeia: por que este artista apareceu (0078). */
+  disco?: string
 }
 
-export interface ResultadoDeAlbum {
+export interface ResultadoDeAlbum extends Importancia {
   aba: 'albuns'
   mbid: string
   nome: string
   /** "1997 • Radiohead". */
   meta: string
+  artista?: string
 }
 
-export interface ResultadoDeMusica {
+export interface ResultadoDeMusica extends Importancia {
   aba: 'musicas'
   /** A gravação, destacada no álbum. */
   mbid: string
   nome: string
   /** "OK Computer • Radiohead". */
   meta: string
+  artista?: string
   /** A mesma música em outra gravação não aparece de novo. */
   chave: string
   artistaMbid: string
   albumMbid: string
+  /** Vazia quando só se sabe o disco. */
   edicaoMbid: string
 }
 
 export type ResultadoDaBusca =
   ResultadoDeArtista | ResultadoDeAlbum | ResultadoDeMusica
 
-export function musicaParaMostrar(musica: MusicaDoUsuario): ResultadoDeMusica {
+const importancia = ({ posicao, doUsuario }: Importancia): Importancia => ({
+  ...(posicao !== undefined && { posicao }),
+  ...(doUsuario && { doUsuario }),
+})
+
+export function musicaParaMostrar(
+  musica: MusicaDoUsuario & Importancia,
+): ResultadoDeMusica {
   return {
     aba: 'musicas',
     mbid: musica.mbid,
     nome: musica.nome,
     meta: musica.meta ?? juntar([musica.album, musica.artista]),
+    artista: musica.artista,
+    ...importancia(musica),
     chave: chaveDaMusica(musica),
     artistaMbid: musica.artistaMbid,
     albumMbid: musica.albumMbid,
@@ -68,10 +91,14 @@ export function enderecoDoResultado(resultado: ResultadoDaBusca): string {
   if (resultado.aba === 'artistas') return `/artista/${resultado.mbid}`
   if (resultado.aba === 'albuns') return `/album/${resultado.mbid}`
   const { albumMbid, edicaoMbid, mbid } = resultado
-  return `/album/${albumMbid}?edicao=${edicaoMbid}&faixa=${mbid}`
+  // Sem a edição, o disco abre na original (decisão 0103).
+  const edicao = edicaoMbid ? `edicao=${edicaoMbid}&` : ''
+  return `/album/${albumMbid}?${edicao}faixa=${mbid}`
 }
 
-export function artistaDoIndice(artista: ArtistaDoUsuario): ResultadoDeArtista {
+export function artistaDoIndice(
+  artista: ArtistaDoUsuario & Importancia,
+): ResultadoDeArtista {
   return {
     aba: 'artistas',
     mbid: artista.mbid,
@@ -79,6 +106,7 @@ export function artistaDoIndice(artista: ArtistaDoUsuario): ResultadoDeArtista {
     desambiguacao: artista.desambiguacao,
     meta: artista.meta ?? metaDoArtista(artista.pais, artista.tipo),
     foto: artista.foto,
+    ...importancia(artista),
   }
 }
 
@@ -110,7 +138,9 @@ const ARTISTAS_ESPECIAIS = new Set([
   '314e1c25-dde7-4e4d-b2f4-0a7b9f7c56dc', // [dialogue]
 ])
 
-function artistaEspecial(artista: ArtistaDaBuscaMB): boolean {
+export function artistaEspecial(
+  artista: Pick<ArtistaDaBuscaMB, 'id' | 'disambiguation'>,
+): boolean {
   return (
     ARTISTAS_ESPECIAIS.has(artista.id) ||
     /special purpose/i.test(artista.disambiguation ?? '')
@@ -126,12 +156,16 @@ export function artistasDoMusicBrainz(
     .map(artistaDoMusicBrainz)
 }
 
-export function albumDoIndice(album: AlbumDoUsuario): ResultadoDeAlbum {
+export function albumDoIndice(
+  album: AlbumDoUsuario & Importancia,
+): ResultadoDeAlbum {
   return {
     aba: 'albuns',
     mbid: album.mbid,
     nome: album.nome,
     meta: album.meta ?? juntar([album.ano, album.artista]),
+    artista: album.artista,
+    ...importancia(album),
   }
 }
 
@@ -154,12 +188,49 @@ export function albunsDoMusicBrainz(
     }))
 }
 
+/** Um nome guardado no servidor da Discoteca (decisão 0077). */
+export function resultadoDoCatalogo(
+  achado: NomeDoCatalogo,
+): ResultadoDeArtista | ResultadoDeAlbum {
+  return achado.artista === null
+    ? {
+        aba: 'artistas',
+        mbid: achado.id,
+        nome: achado.nome,
+        desambiguacao: achado.desambiguacao ?? undefined,
+        meta: metaDoArtista(achado.pais, achado.tipo_do_artista),
+      }
+    : {
+        aba: 'albuns',
+        mbid: achado.id,
+        nome: achado.nome,
+        meta: juntar([achado.ano, achado.artista]),
+      }
+}
+
+/** A descrição que diferencia o artista, em português (decisão 0075). */
+export function descricaoDoResultado(
+  resultado: ResultadoDaBusca,
+): string | undefined {
+  return resultado.aba === 'artistas' && resultado.desambiguacao
+    ? descricaoDoArtistaNaBusca(resultado.desambiguacao, resultado.meta)
+    : undefined
+}
+
+/** A linha de baixo; a do artista diz também o disco que o trouxe. */
+export function metadadoDoResultado(resultado: ResultadoDaBusca): string {
+  return resultado.aba === 'artistas' && resultado.disco
+    ? juntar([resultado.meta, `Disco: ${resultado.disco}`])
+    : resultado.meta
+}
+
 /** O nome acessível da linha: nome, desambiguação e metadado. */
 export function nomeAcessivel(resultado: ResultadoDaBusca): string {
   const partes = [resultado.nome]
-  if (resultado.aba === 'artistas' && resultado.desambiguacao)
-    partes.push(resultado.desambiguacao)
-  if (resultado.meta) partes.push(resultado.meta)
+  const descricao = descricaoDoResultado(resultado)
+  if (descricao) partes.push(descricao)
+  const metadado = metadadoDoResultado(resultado)
+  if (metadado) partes.push(metadado)
   return partes.join(', ')
 }
 
@@ -168,13 +239,15 @@ export function nomeAcessivel(resultado: ResultadoDaBusca): string {
  * resultado, para telas densas.
  */
 export function enderecoDaFoto(arquivo: string, largura = 88): string {
+  // A que a comunidade enviou já vem inteira (decisão 0088).
+  if (arquivo.startsWith('data:image/jpeg;')) return arquivo
   return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(arquivo)}?width=${largura}`
 }
 
 /** A capa do disco original no Cover Art Archive, em 250px. */
 export function enderecoDaCapa(
   releaseGroup: string,
-  lado: 250 | 500 = 250,
+  lado: LadoDaCapa = 250,
 ): string {
   return `https://coverartarchive.org/release-group/${releaseGroup}/front-${lado}`
 }

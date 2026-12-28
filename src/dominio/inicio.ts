@@ -3,7 +3,7 @@
 // busca de lançamentos. Tudo sem rede: as fontes ficam com as telas.
 
 import type { Escuta } from '../dados/banco'
-import { escutasEmOrdem } from './registro'
+import { comData, escutasEmOrdem, type EscutaComData } from './registro'
 
 /** Uma escuta com resenha, a mais nova primeiro. */
 export function ultimasResenhas(
@@ -47,8 +47,15 @@ export function artistasDeReferencia(
   return artistas
 }
 
+interface Parecido {
+  id: string
+  nome: string
+  /** O disco a mostrar, quando já veio com a lista (decisão 0077). */
+  disco?: { id: string; titulo: string } | null
+}
+
 export interface Recomendacao {
-  artista: { id: string; nome: string }
+  artista: Parecido
   /** O artista ouvido que levou a esta recomendação. */
   porque: ArtistaDeReferencia
 }
@@ -60,7 +67,7 @@ export interface Recomendacao {
 export function recomendar(
   parecidos: readonly {
     referencia: ArtistaDeReferencia
-    artistas: readonly { id: string; nome: string }[]
+    artistas: readonly Parecido[]
   }[],
   conhecidos: ReadonlySet<string>,
   quantas = 6,
@@ -86,6 +93,18 @@ export function recomendar(
   return recomendacoes
 }
 
+/** O de mais escutas; no empate ou sem escutas, o primeiro da lista. */
+export function maisOuvido<T extends { id: string }>(
+  discos: readonly T[],
+  escutas: ReadonlyMap<string, number>,
+): T | undefined {
+  const de = (disco: T) => escutas.get(disco.id) ?? 0
+  return discos.reduce<T | undefined>(
+    (melhor, disco) => (melhor && de(melhor) >= de(disco) ? melhor : disco),
+    undefined,
+  )
+}
+
 /** Quantos artistas entram na busca de lançamentos: a consulta tem limite. */
 export const ARTISTAS_DOS_LANCAMENTOS = 25
 
@@ -109,4 +128,21 @@ export function inicioDosLancamentos(hoje: string): string {
   const data = new Date(`${hoje}T12:00:00Z`)
   data.setUTCDate(data.getUTCDate() - DIAS_DE_LANCAMENTO)
   return data.toISOString().slice(0, 10)
+}
+
+/**
+ * O que a pessoa ouviu neste dia e mês em outros anos, do mais recente ao mais
+ * antigo; cada disco aparece uma vez.
+ */
+export function ouvidosNesteDia(
+  escutas: readonly Escuta[],
+  hoje: string,
+): EscutaComData[] {
+  const vistos = new Set<string>()
+  return comData(escutasEmOrdem(escutas))
+    .filter(
+      ({ data }) =>
+        data.slice(4) === hoje.slice(4) && data.slice(0, 4) < hoje.slice(0, 4),
+    )
+    .filter((e) => !vistos.has(e.albumId) && vistos.add(e.albumId))
 }

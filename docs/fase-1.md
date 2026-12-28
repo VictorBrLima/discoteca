@@ -52,7 +52,7 @@ A Fase 1 entrega a base do hub em 16 entregas, de F1-1 a F1-16 (lista em [Decis�
 
 Ficam para as fases do Roteiro: Perfil (Fase 2); Analytics e retrospectiva anual (Fase 3); abas Participações, Prêmios da carreira e Estudo do artista, ranking da discografia, playlist “Melhores de” e ramificações ao completar um artista (Fase 4); trilhas de gênero (Fase 5); seguir artistas, Por vir, Em alta e Lançamentos por país, Talvez você goste e Saia da caixa (Fase 6; Em alta na semana, os lançamentos dos seus artistas e uma versão simples das recomendações entram na F1-16); app instalável (PWA), funcionamento offline completo e avisos (Fase 7); conta e sincronização entre aparelhos (Fase 8); comunidade, feed e compartilhamento de resenhas e listas (Fase 9); login do Spotify, curtir no Spotify, criar e atualizar playlists (Fase 10).
 
-Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY; busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
+Sem fase definida: marcadores personalizados; status de artista além de Quero ouvir; fila ordenável do Quero ouvir; aba Álbum › Faixas; listas de álbuns, reordenação e comentário por item; re-escutas na interface; exportação CSV e importação do AOTY (a do Rate Your Music e do Last.fm é a [0066](decisoes/0066-trazer-as-notas-de-outros-sites.md)); busca nas resenhas; cores da capa; atalhos de teclado; cartão para compartilhar; Last.fm; importação dos dados do protótipo.
 
 ## Histórias de usuário
 
@@ -61,7 +61,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 1. Como ouvinte, quero buscar artistas, álbuns e músicas num só campo, para chegar a qualquer coisa a partir da tela inicial.
 2. Como ouvinte, quero ver resultados desde a primeira letra digitada, sem aviso de mínimo de letras: os resultados locais aparecem em até 100 ms após cada tecla, para a busca parecer instantânea.
 3. Como ouvinte, quero que a busca tolere erros de digitação e acentos, para achar “Beyoncé” digitando “Beyonce” ou “Beyonse”. Nos resultados do MusicBrainz, vale a tolerância da busca dele.
-4. Como ouvinte, quero alternar entre as abas Artistas, Álbuns e Músicas no menu da busca, com Artistas aberta por padrão.
+4. Como ouvinte, quero ver uma lista só, com artistas, discos, músicas, trilhas, jornadas, listas e pessoas, o mais importante para o que escrevi primeiro ([0103](decisoes/0103-busca-com-pagina-de-resultados.md)).
 5. Como ouvinte, quero que os artistas, álbuns e músicas que já fazem parte da minha história (jornadas, escutas, ♥, buscas anteriores) apareçam primeiro, para reencontrá-los rápido.
 6. Como ouvinte, quero que os resultados do MusicBrainz entrem abaixo dos que já estão na tela, sem que os itens já mostrados pulem de lugar.
 7. Como ouvinte, quero que a busca continue funcionando com os resultados locais quando o MusicBrainz estiver ocupado ou fora.
@@ -72,7 +72,7 @@ Sem fase definida: marcadores personalizados; status de artista além de Quero o
 12. Como ouvinte, quero que versões ao vivo, remixes, demos e regravações de outros artistas fiquem escondidas nos resultados de músicas.
 13. Como ouvinte, quero que clicar numa música abra o álbum original com a faixa destacada e visível, pronta para o ♥.
 14. Como ouvinte, quero que clicar num álbum abra a página do álbum, com atalho para o artista, e que uma escuta registrada ali conte na minha jornada com esse artista, se eu tiver uma.
-15. Como ouvinte, quero que Enter abra o primeiro resultado da aba ativa.
+15. Como ouvinte, quero que Enter abra uma página com tudo sobre o que escrevi, com um filtro para cada tipo ([0103](decisoes/0103-busca-com-pagina-de-resultados.md)).
 
 ### Artista
 
@@ -197,7 +197,7 @@ Parar a jornada, sem história própria, está na [0021](decisoes/0021-jornada-n
 | Decisão | Alternativa descartada | Motivo | Registro |
 | --- | --- | --- | --- |
 | Site estático no GitHub Pages, repositório público | GitHub Pro para Pages privado; serviço externo de previews | Custo; mais uma conta para manter | [0001](decisoes/0001-ambientes-e-github-pages.md) |
-| Rotas com `#` | `404.html` que redireciona para o app | Mais frágil | [0002](decisoes/0002-rotas-com-hash.md) |
+| Rotas com `#` (trocada pela [0061](decisoes/0061-enderecos-sem-hash-e-previa.md)) | `404.html` que redireciona para o app | Mais frágil | [0002](decisoes/0002-rotas-com-hash.md) |
 | Dados só no navegador até a Fase 8 | Servidor próprio desde a Fase 1 | O app continua estático e gratuito; o primeiro servidor só se justifica com conta e sincronização | Roteiro; [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md); [0018](decisoes/0018-conta-obrigatoria-na-fase-8.md) |
 | Cada escuta é um registro próprio | Campos ouvido, nota e resenha por álbum, como no protótipo | Não sustenta diário por data, data retroativa nem re-escutas sem migração | [0003](decisoes/0003-escutas-e-ids-do-musicbrainz.md) |
 | Cache das APIs persistente no IndexedDB | Cache só em memória, como no protótipo | Com 1 req/s, cada recarga refaria todas as consultas | [0004](decisoes/0004-cache-persistente.md) |
@@ -263,22 +263,24 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   - a faixa “QA” no topo.
 - **Workflow:** um único workflow do GitHub Actions dispara em push para `main` ou `qa`. Ele faz checkout dos dois branches, gera os dois builds, põe o do QA na subpasta `qa/` e publica tudo junto no GitHub Pages.
 - **Fluxo de trabalho:** o pull request de cada issue vai para `qa`. Depois do merge, o dono do app testa no QA. A promoção `qa → main` é decisão dele.
-- **Rotas com `#`:** o GitHub Pages não serve rotas de aplicação de página única ([0002](decisoes/0002-rotas-com-hash.md)). As rotas:
+- **Rotas sem `#`** desde a [0061](decisoes/0061-enderecos-sem-hash-e-previa.md), que substituiu a [0002](decisoes/0002-rotas-com-hash.md). As rotas:
 
   | Rota | Tela |
   | --- | --- |
-  | `#/` | Início |
-  | `#/artista/<mbid>` | Artista, na aba escolhida pelas histórias 18 e 19 |
-  | `#/artista/<mbid>/<aba>` | Artista na aba `jornada`, `discografia` ou `visao-geral` |
-  | `#/album/<release-group>` | Álbum, na edição preferida ou na original |
-  | `#/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
-  | `#/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
-  | `#/ouvindo/<release-group>` | Ouvindo agora |
-  | `#/biblioteca` | Biblioteca |
-  | `#/minhas-musicas` | Minhas Músicas |
-  | `#/listas` e `#/listas/<id>` | Listas |
-  | `#/diario?ano=<ano>` | Diário |
-  | `#/configuracoes` | Configurações |
+  | `/` | Início |
+  | `/artista/<mbid>` | Artista, na aba escolhida pelas histórias 18 e 19 |
+  | `/artista/<mbid>/<aba>` | Artista na aba `jornada`, `discografia` ou `visao-geral` |
+  | `/album/<release-group>` | Álbum, na edição preferida ou na original |
+  | `/album/<release-group>/estudo` | O estudo completo do disco ([0028](decisoes/0028-estudo-e-na-epoca.md)) |
+  | `/album/<release-group>?edicao=<release>&faixa=<recording>` | Álbum numa edição, com a faixa destacada |
+  | `/ouvindo/<release-group>` | Ouvindo agora |
+  | `/biblioteca` | Biblioteca; no celular, com as abas Discos, Músicas (`/minhas-musicas`), Listas (`/listas`) e Trilhas ([0093](decisoes/0093-navegacao-no-celular.md)) |
+  | `/biblioteca/trilhas` e `/biblioteca/trilhas/todas` | Suas trilhas |
+  | `/minhas-musicas` | Minhas Músicas |
+  | `/listas` e `/listas/<id>` | Listas |
+  | `/jornadas/nova`, `/jornadas/<id>` e `/jornadas/<id>/editar` | Jornadas criadas pela pessoa ([0089](decisoes/0089-jornadas-proprias.md)) |
+  | `/diario?ano=<ano>` | Diário |
+  | `/configuracoes` e `/configuracoes/<aba>` | Configurações, na aba `preferencias`, `conexoes` ou `backup`; sem aba, Conta ([0087](decisoes/0087-configuracoes-em-abas.md)) |
 
 - **Sem protótipos HTML por tela:** a aprovação visual acontece no QA.
 
@@ -298,7 +300,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   - **Outras fontes:** Wikipedia, Wikidata, ListenBrainz e Cover Art Archive não passam por essa fila, mas usam o mesmo cache e a mesma política de nova tentativa. O ListenBrainz tem fila própria, também de 1 req/s, porque o limite dele é o mesmo ([0014](decisoes/0014-identificacao-no-navegador.md)).
   - **Nova tentativa:**
     - até 4 tentativas para 503, 429, outros 5xx e erro de rede;
-    - a espera é de 3 s × número da tentativa, ou o tempo do `Retry-After` quando ele vier;
+    - a espera é de 1 s, 3 s e 6 s ([0077](decisoes/0077-catalogo-no-servidor.md)), ou o tempo do `Retry-After` quando ele vier;
     - cada nova tentativa volta à fila;
     - é a política de `scripts/levantamento-spotify.mjs`;
     - o TanStack Query roda com `retry: false`, para não multiplicar as tentativas.
@@ -345,8 +347,8 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
     | Tipo | Mensagem |
     | --- | --- |
     | `sem-rede` | “Sem internet. Mostrando o que já estava salvo.” |
-    | `fora` | “<fonte> não respondeu. Tente de novo em alguns minutos.” |
-    | `limite` | “Muitas consultas seguidas. Aguarde alguns segundos.” |
+    | `fora` | “A Discoteca não conseguiu acessar estas informações. Tente de novo em alguns minutos.” ([0070](decisoes/0070-concluir-depois-do-login-e-textos-da-discoteca.md)) |
+    | `limite` | “Muitos pedidos seguidos. Aguarde alguns segundos.” |
 
     Sem nada em cache, `sem-rede` não promete o que estava salvo: “Sem internet.” e, abaixo, “Este conteúdo ainda não foi salvo neste aparelho.”
 
@@ -362,7 +364,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
 Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não sustenta uma busca fluida. Medido em 6 dez 2026, cada busca levou de 0,5 s a 1,2 s, e metade das tentativas voltou “servidor ocupado” (503), além do limite de 1 req/s. Por isso a busca tem duas camadas.
 
 - **Índice local (F1-4; dados dos artistas na F1-5, [0016](decisoes/0016-dados-do-artista-no-indice.md)):**
-  - **Geração:** `node scripts/gerar-indice.mjs` gera `public/indice-busca-<AAAA-MM-DD>.json` e grava em `src/api/indice-atual.json` o nome desse arquivo, que o app importa no build; o índice da data anterior é apagado. A paginação do ranking e a nova tentativa ficam em `scripts/rede.ts`, as mesmas do levantamento de `scripts/levantamento-spotify.mjs`. Toda a rede acontece antes de qualquer escrita: com o ranking de álbuns bloqueado, nada é gravado. Com `--a-partir-do-atual`, o script parte do índice publicado em vez dos rankings: os mesmos artistas e álbuns, nas mesmas posições, com o nome sem acentos refeito e os dados dos artistas consultados de novo. Com `--so-musicas`, só as músicas são consultadas.
+  - **Geração:** `node scripts/gerar-indice.mjs` gera `public/indice-busca-<AAAA-MM-DD>.json` e grava em `src/api/indice-atual.json` o nome desse arquivo, que o app importa no build; o índice da data anterior é apagado. A paginação do ranking e a nova tentativa ficam em `scripts/rede.ts`, as mesmas do levantamento de `scripts/levantamento-spotify.mjs`. Toda a rede acontece antes de qualquer escrita: com o ranking de álbuns bloqueado, nada é gravado. Com `--a-partir-do-atual`, o script parte do índice publicado em vez dos rankings: os mesmos artistas e álbuns, nas mesmas posições, com o nome sem acentos refeito e os dados dos artistas consultados de novo. Com `--so-artistas`, só entram os artistas das trilhas e os brasileiros mais ouvidos que faltam ([0098](decisoes/0098-o-mesmo-app-em-toda-tela-e-busca-da-casa.md)). Com `--so-musicas`, só as músicas são consultadas.
   - **Álbuns:** os do ranking geral de álbuns do ListenBrainz que `tipoDeLancamento` classifica como disco de estúdio, com o tipo consultado no MusicBrainz em lotes de 100 (`release-group?query=rgid:A OR rgid:B …`). O script lê até 3000 posições do ranking para juntar 1000.
   - **Conteúdo:** até 1000 artistas, 1000 álbuns e 1000 músicas (F1-15). O formato fica em `src/api/indice.ts`:
     - artista: MBID, nome, nome sem acentos, posição no ranking e, quando a fonte tem o dado, país e tipo como o MusicBrainz os escreve (`GB`, `Group`), desambiguação e o nome do arquivo da foto no Commons;
@@ -377,7 +379,7 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
 - **Camada local:** o índice e os itens do usuário. Os itens do usuário são:
   - artistas com jornada ou Quero ouvir;
   - discos com escuta, situação, Sua nota ou ♥;
-  - faixas com ♥ ([0025](decisoes/0025-listas-e-minhas-musicas.md)), na aba Músicas;
+  - faixas com ♥ ([0025](decisoes/0025-listas-e-minhas-musicas.md));
   - resultados que o usuário abriu antes. “Buscas anteriores” são esses resultados, não o texto digitado. Cada um guarda o que a linha mostrava (nome, ano e artista ou país e tipo, foto), um por resultado, e a busca lembra os 100 mais recentes.
   - Um item do usuário que também está no índice ganha os dados de lá (país, tipo, foto); um disco com registro mostra o ano e o artista do registro.
 - **Comparação tolerante:**
@@ -386,25 +388,26 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
   - caso de aceite: “Beyonse” e “Beyonce” acham “Beyoncé”;
   - não usa biblioteca: 3000 itens cabem no limite de 100 ms.
 - **Camada MusicBrainz:**
-  - consultada depois de 0,2 s sem digitação, só para a aba ativa e só para o texto mais recente;
+  - consultada depois de 0,2 s sem digitação, só para o texto mais recente e, nas sugestões, só se nada daqui responde pelo nome ([0103](decisoes/0103-busca-com-pagina-de-resultados.md));
   - as buscas antigas saem da fila;
-  - trocar de aba consulta aquele tipo;
-  - traz até 25 resultados, que entram abaixo dos locais sem deslocá-los, com linhas de esqueleto enquanto chegam;
-  - enquanto ela não responde, um aviso acima do esqueleto diz “Buscando no MusicBrainz…”; depois de 6 s, “Está demorando. Os resultados locais continuam aqui.” O leitor de tela anuncia os dois;
+  - na página de resultados, cada filtro consulta só o tipo dele;
+  - traz até 25 resultados, com linhas de esqueleto enquanto chegam;
+  - enquanto ela não responde, um aviso acima do esqueleto diz “Buscando…”; depois de 6 s, “Está demorando. Os resultados locais continuam aqui.” O leitor de tela anuncia os dois;
   - resultados com um MBID já mostrado são descartados;
   - artistas de propósito especial do MusicBrainz (`[unknown]`, `[no artist]`, Various Artists e outros, que catalogam discos sem artista definido) ficam fora dos resultados.
-- **Abas:** Artistas (padrão) | Álbuns | Músicas. Enter abre o primeiro resultado da aba ativa.
-- **Ordem dos resultados:**
+- **Uma lista só, com o tipo em cada linha,** até oito; Enter abre a página de resultados ([0103](decisoes/0103-busca-com-pagina-de-resultados.md)).
+- **Ordem dentro de cada tipo** (entre eles, vale a da [0103](decisoes/0103-busca-com-pagina-de-resultados.md)):
   1. itens do usuário;
   2. relevância: a nota `score` da busca do MusicBrainz e, para itens locais, a qualidade do casamento;
   3. popularidade: a posição no índice. Itens que só vieram do MusicBrainz não têm popularidade e mantêm a ordem dele.
-- **O que cada aba mostra:**
+- **O que cada tipo mostra:**
   - **Artistas:** foto ou iniciais, nome, país • tipo, desambiguação.
   - **Álbuns:** capa, nome, ano • artista; só discos originais. Clicar abre a página do álbum.
   - **Músicas (F1-15, [0031](decisoes/0031-aba-musicas.md)):** cada música uma vez, com a capa do álbum de origem, o nome e “álbum • artista”. Clicar abre o álbum na edição mais antiga, com a faixa destacada.
     - Ficam escondidas as gravações ao vivo, remixes, demos e outras versões, e as de outro artista com o mesmo título e menos de 10% das escutas da mais ouvida.
     - As regravações do próprio artista vêm depois das originais; entre iguais no casamento, a mais ouvida vem antes (escutas do ListenBrainz, num pedido só).
     - O texto pode trazer o artista junto do título (“creep tlc”).
+- **O texto é o nome de um disco ([0078](decisoes/0078-busca-pelo-nome-do-disco.md)):** os artistas trazem quem o gravou, com “Disco: …” na linha, e as músicas, as faixas da edição original na ordem do disco. Entram antes dos resultados só parecidos, sem deslocar o que já está na tela.
 - **Sem selo de faixa explícita:** o MusicBrainz não fornece esse dado.
 
 ### Regras de domínio
@@ -499,6 +502,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 **Nota e escutas**
 - A nota vai de 0,5 a 5 em meias estrelas (dez valores); “sem nota” é a ausência de nota. O 0 dado antes da [0045](decisoes/0045-nota-minima-de-meia-estrela.md) continua valendo onde já está.
 - Sua nota é a opinião de agora, guardada no álbum (`biblioteca.nota`), e muda no toque das estrelas. Cada escuta tem a nota daquele dia.
+- Até a primeira reescuta, as duas são uma só: mudar Sua nota muda a da escuta, e tirar a nota no diálogo tira as duas. Um registro antigo em que elas já diferem fica como está ([0082](decisoes/0082-tres-achados-da-critica-final.md)).
 - Salvar a escuta mais recente com nota também põe essa nota em Sua nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
 - A nota média do artista é a média de Sua nota nos discos dele que têm nota.
 - A data de uma escuta é um dia e não pode ser no futuro. Um disco que a pessoa já conhecia pode ficar sem data: conta como Ouvido, vem antes de qualquer escuta com data e fica fora do Diário e dos Números ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)).
@@ -588,6 +592,7 @@ Ver [0008](decisoes/0008-hub-roteiro-e-opiniao-primeiro.md) e [0010](decisoes/00
   - não tem tocador nem controle do Spotify.
 - **Minhas Músicas** ([0025](decisoes/0025-listas-e-minhas-musicas.md)): um link no topo, com as abas Favoritas e Listas. Em Favoritas:
   - todos os ♥, agrupados por artista em ordem alfabética;
+  - o nome do artista fica no alto enquanto as faixas dele passam ([0083](decisoes/0083-nome-do-artista-acompanha-a-rolagem.md));
   - dentro de cada artista, na ordem de lançamento dos álbuns e de posição das faixas;
   - tocar numa faixa abre o álbum na edição em que ela foi guardada, com a faixa destacada;
   - o + ao lado de cada faixa, como no Álbum;

@@ -6,6 +6,7 @@ import { ambienteDoModo } from '../../src/ambiente'
 import { BancoDoUsuario, type RetratoDeAlbum } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { criarRoteador } from '../../src/rotas'
+import { irPara, rotaAtual } from '../endereco'
 
 const disco = (
   artista: string,
@@ -37,9 +38,9 @@ afterEach(async () => {
   await banco.delete()
 })
 
-function abrirApp(hash = '#/biblioteca') {
+function abrirApp(hash = '/biblioteca') {
   const usuario = userEvent.setup()
-  window.location.hash = hash
+  irPara(hash)
   const { unmount } = render(
     <App
       ambiente={ambienteDoModo('production')}
@@ -68,7 +69,7 @@ const discos = () => screen.findByRole('list', { name: 'Discos' })
 const titulos = async () =>
   within(await discos())
     .getAllByRole('link')
-    .map((link) => link.getAttribute('href')?.replace('#/album/disco-', ''))
+    .map((link) => link.getAttribute('href')?.replace('/album/disco-', ''))
 const mostra = (...esperados: string[]) =>
   waitFor(async () => expect(await titulos()).toEqual(esperados))
 const filtro = (name: string) => screen.findByRole('button', { name })
@@ -81,7 +82,7 @@ const itemDe = async (titulo: string) => {
 
 describe('chegar à Biblioteca', () => {
   it('o topo leva à Biblioteca e marca o link', async () => {
-    const { usuario } = abrirApp('#/')
+    const { usuario } = abrirApp('/')
     const link = () => screen.findByRole('link', { name: 'Biblioteca' })
     expect(await link()).not.toHaveAttribute('aria-current')
     await usuario.click(await link())
@@ -149,7 +150,7 @@ describe('os discos (história 73)', () => {
     const ok = await itemDe('OK Computer')
     expect(ok.getByRole('link')).toHaveAttribute(
       'href',
-      '#/album/disco-OK Computer',
+      '/album/disco-OK Computer',
     )
     expect(ok.queryByRole('button')).not.toBeInTheDocument()
   })
@@ -272,7 +273,7 @@ describe('os filtros e a ordem no endereço (decisão 0026)', () => {
       'Sua nota',
     )
     await mostra('OK Computer', 'Kid A')
-    expect(window.location.hash).toBe('#/biblioteca?situacao=ouvido&ordem=nota')
+    expect(rotaAtual()).toBe('/biblioteca?situacao=ouvido&ordem=nota')
 
     await usuario.click((await itemDe('Kid A')).getByRole('link'))
     await usuario.click(
@@ -283,18 +284,18 @@ describe('os filtros e a ordem no endereço (decisão 0026)', () => {
   })
 
   it('filtrar não tira o foco do filtro nem cria passos no Voltar', async () => {
-    const { usuario } = abrirApp('#/')
+    const { usuario } = abrirApp('/')
     await usuario.click(await screen.findByRole('link', { name: 'Biblioteca' }))
     const passos = window.history.length
     await usuario.click(await filtro('Favoritos, 2'))
     await mostra('OK Computer', 'Post')
     expect(await filtro('Favoritos, 2')).toHaveFocus()
     expect(window.history.length).toBe(passos)
-    expect(window.location.hash).toBe('#/biblioteca?favoritos=sim')
+    expect(rotaAtual()).toBe('/biblioteca?favoritos=sim')
   })
 
   it('valores desconhecidos no endereço são ignorados', async () => {
-    abrirApp('#/biblioteca?situacao=toString&ordem=constructor')
+    abrirApp('/biblioteca?situacao=toString&ordem=constructor')
     await mostra('Kid A', 'OK Computer', 'Post', 'Homogenic')
     expect(await filtro('Todos, 4')).toHaveAttribute('aria-pressed', 'true')
   })

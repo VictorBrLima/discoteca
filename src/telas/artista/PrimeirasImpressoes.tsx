@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
+import { maisOuvido } from '../../dominio/inicio'
 import { normalizar } from '../../dominio/texto'
 import { useDiscografia } from './useDiscografia'
 
@@ -18,12 +19,16 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
     queryKey: ['faixas-mais-ouvidas', mbid],
     queryFn: ({ signal }) => listenbrainz.faixasMaisOuvidas(mbid, { signal }),
   })
-  const consultaDoAlbum = useQuery({
-    queryKey: ['album-mais-ouvido', mbid],
-    queryFn: ({ signal }) => listenbrainz.albumMaisOuvido(mbid, { signal }),
-  })
   // O ListenBrainz só diz o nome do disco da faixa: o endereço vem daqui.
-  const discos = useDiscografia(mbid).data?.discos ?? []
+  const discografia = useDiscografia(mbid)
+  const discos = discografia.data?.discos ?? []
+  const deEstudio = discos.filter((d) => d.tipo === 'estudio')
+  const ids = deEstudio.map((d) => d.id)
+  const consultaDoAlbum = useQuery({
+    queryKey: ['escutas-dos-albuns', ids],
+    queryFn: ({ signal }) => listenbrainz.escutasDosAlbuns(ids, { signal }),
+    enabled: ids.length > 0,
+  })
   const enderecoDoDisco = (titulo: string) => {
     const iguais = discos.filter(
       (d) => normalizar(d.titulo) === normalizar(titulo),
@@ -32,10 +37,16 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
     const disco = iguais.find((d) => d.tipo === 'estudio') ?? iguais[0]
     return disco && `/album/${disco.id}`
   }
-  if (consultaDasFaixas.isPending || consultaDoAlbum.isPending) return null
+  if (
+    consultaDasFaixas.isPending ||
+    discografia.isPending ||
+    consultaDoAlbum.isLoading
+  )
+    return null
 
   const faixas = consultaDasFaixas.data?.dado ?? []
-  const album = consultaDoAlbum.data?.dado
+  const escutas = consultaDoAlbum.data?.dado
+  const album = escutas?.size ? maisOuvido(deEstudio, escutas) : undefined
   if (faixas.length === 0 && !album) return null
 
   // Só com o álbum, a capa pequena ao lado do título, como no celular.
@@ -47,7 +58,7 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
         Primeiras impressões
       </h2>
       <p className="mt-2 mb-5 text-tinta-suave">
-        O que mais se ouve deste artista no ListenBrainz.
+        O que mais se ouve deste artista.
       </p>
       <div className="flex flex-wrap items-start gap-x-12 gap-y-8">
         {faixas.length > 0 && (
@@ -68,7 +79,7 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
                     {i + 1}
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-semibold break-words">
+                    <span className="line-clamp-2 font-semibold break-words">
                       {faixa.titulo}
                     </span>{' '}
                     {faixa.disco && (
@@ -100,7 +111,7 @@ export function PrimeirasImpressoes({ mbid }: { mbid: string }) {
                 className={`transition-opacity group-hover:opacity-85 ${emColuna ? 'mb-1.5 w-full max-[760px]:mb-0 max-[760px]:w-24' : 'w-24'}`}
               />
               <span className="min-w-0">
-                <span className="block font-semibold break-words group-hover:underline">
+                <span className="line-clamp-2 font-semibold break-words group-hover:underline">
                   {album.titulo}
                 </span>{' '}
                 {album.ano !== null && (

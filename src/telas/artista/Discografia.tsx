@@ -12,6 +12,7 @@ import {
   RegistrarEscuta,
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
+import { useEscutaAoEntrar } from '../../componentes/useEscutaAoEntrar'
 import { SuaNota } from '../../componentes/SuaNota'
 import { useAcoesDoDisco } from '../../componentes/useAcoesDoDisco'
 import type { Escuta, Nota, SituacaoGuardada } from '../../dados/banco'
@@ -68,6 +69,7 @@ export function Discografia({ mbid, nome }: Props) {
   const registro = useRegistro()
   const { guardarSituacao, favoritar } = useAcoesDoDisco()
   const [dialogo, setDialogo] = useState<EscutaAberta>()
+  useEscutaAoEntrar(setDialogo)
   const discosLidos = consulta.data?.discos
   const doUsuario = useRegistroDosDiscos(discosLidos?.map((d) => d.id) ?? [])
   const daVez = useJornada(mbid)?.proximo?.id
@@ -92,7 +94,10 @@ export function Discografia({ mbid, nome }: Props) {
   if (!consulta.data)
     return (
       <div className="grid gap-10">
-        <EscolhendoODisco texto="Carregando a discografia…" />
+        <EscolhendoODisco
+          texto="Carregando a discografia…"
+          pedido={{ tipo: 'artista', id: mbid }}
+        />
         <EsqueletoDeLinhas quantas={5} />
       </div>
     )
@@ -101,7 +106,7 @@ export function Discografia({ mbid, nome }: Props) {
   if (discos.length === 0)
     return (
       <p className="text-tinta-suave">
-        O MusicBrainz não lista discos oficiais{nome ? ` de ${nome}` : ''}.
+        A Discoteca não tem discos oficiais{nome ? ` de ${nome}` : ''}.
       </p>
     )
   const contagem = contarPorTipo(discos)
@@ -187,7 +192,7 @@ export function Discografia({ mbid, nome }: Props) {
 
       {discos.length < total && (
         <p className="mb-4 text-sm text-tinta-suave">
-          O MusicBrainz lista {total} lançamentos oficiais; a Discoteca lê só{' '}
+          São {total} lançamentos oficiais; a Discoteca mostra só{' '}
           {discos.length}, e algum disco pode ficar de fora.
         </p>
       )}
@@ -312,7 +317,7 @@ function LinhaDoDisco({
           <span className="flex min-w-0 flex-col">
             <Link
               to={`/album/${disco.id}`}
-              className="inline-flex min-h-6 items-center self-start underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
+              className="line-clamp-2 min-h-6 self-start underline decoration-tinta-suave decoration-1 underline-offset-4 hover:text-destaque hover:decoration-destaque"
             >
               {disco.titulo}
             </Link>

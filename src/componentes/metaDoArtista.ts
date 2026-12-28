@@ -4,7 +4,9 @@
 const REGIOES = new Intl.DisplayNames(['pt-BR'], { type: 'region' })
 
 /** O nome do país em português; códigos que não são de país ("XW") somem. */
-function nomeDoPais(codigo: string | null | undefined): string | undefined {
+export function nomeDoPais(
+  codigo: string | null | undefined,
+): string | undefined {
   if (!codigo) return undefined
   try {
     const nome = REGIOES.of(codigo)

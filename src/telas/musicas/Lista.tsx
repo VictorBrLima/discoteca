@@ -1,46 +1,66 @@
-// A tela de uma lista (história 78; decisão 0025): as faixas na ordem de
-// inclusão, com renomear, apagar, tirar e copiar.
+// A tela de uma lista (história 78; decisões 0025, 0065 e 0090): as faixas ou
+// os discos, na ordem da pessoa, e o painel de adicionar, que já vem aberto
+// numa lista nova. No alto, o nome com o lápis e o Apagar (decisão 0092).
 
-import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useState, type ReactNode } from 'react'
+import { useLocation, useNavigationType, useParams } from 'react-router'
 import { useAvisar } from '../../componentes/avisos'
-import { FormularioDaLista } from '../../componentes/FormularioDaLista'
-import { IconeEditar, IconeFechar } from '../../componentes/icones'
+import { BOTAO_PRIMARIO } from '../../componentes/estilos'
+import { IconeFechar, IconeMais } from '../../componentes/icones'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { useFocoAoFechar } from '../../componentes/useFocoAoFechar'
 import { Voltar } from '../../componentes/Voltar'
 import type { ItemDeLista, Lista as ListaGuardada } from '../../dados/banco'
 import { useListasDoUsuario } from '../../dados/consultasDasListas'
 import { useRegistro } from '../../dados/contextoBanco'
-import { textoDaFalha } from '../../dados/registro'
-import { contarAsFaixas, itensEmOrdem } from '../../dominio/colecoes'
+import {
+  avisoDeCopia,
+  discosDaLista,
+  itensEmOrdem,
+  tamanhoDaLista,
+  textoParaCopiar,
+} from '../../dominio/colecoes'
 import { useTituloDaPagina } from '../../tituloDaPagina'
-import { BotaoPublicar } from '../comunidade/BotaoPublicar'
 import { BotaoCopiar } from './BotaoCopiar'
 import { BotoesDaListaNoSpotify } from './ListaNoSpotify'
-import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
+import { AcoesDaLista } from './AcoesDaLista'
+import { ApagarLista } from './ApagarLista'
+import { AdicionarDiscos } from './adicionar/AdicionarDiscos'
+import { AdicionarMusicas } from './adicionar/AdicionarMusicas'
+import { PainelDeAdicionar } from './adicionar/PainelDeAdicionar'
+import { DiscosDaLista } from './DiscosDaLista'
 import { LinhaDaColecao } from './LinhaDaColecao'
+import { MosaicoDaLista } from './MosaicoDaLista'
+import { MudarDeLugar } from './MudarDeLugar'
+import { NomeDaLista } from './NomeDaLista'
 import { useFocoNaVizinha } from './useFocoNaVizinha'
+import { usePuxarLinha } from './usePuxarLinha'
 import { Vazio } from '../../componentes/Vazio'
 
 const LISTAS = { para: '/listas', nome: 'Listas' }
 const ID_DO_TITULO = 'lista-titulo'
-/** Some a lista inteira, e a tela muda: o Desfazer fica mais tempo. */
-const DURACAO_AO_APAGAR = 10_000
 
 export function Lista() {
   const { id = '' } = useParams()
-  // A key fecha o campo de renomear quando só a lista muda.
+  // A key fecha o campo do nome quando só a lista muda.
   return <TelaDaLista key={id} id={id} />
 }
 
 function TelaDaLista({ id }: { id: string }) {
   const colecoes = useListasDoUsuario()
-  const lista = colecoes?.listas.find((l) => l.id === id)
+  const deDiscos = colecoes?.deDiscos.find((l) => l.id === id)
+  const lista = deDiscos ?? colecoes?.listas.find((l) => l.id === id)
   // Entre apagar e trocar de tela, a lista já não existe: não é um erro.
   const [apagando, setApagando] = useState(false)
   const sumiu = colecoes !== undefined && !lista && !apagando
   useTituloDaPagina(sumiu ? 'Lista não encontrada' : lista?.nome)
+  // Só na chegada: voltar a ela, ou recarregar, não abre o painel de novo.
+  const estado = useLocation().state as { adicionar?: boolean } | null
+  const chegando = useNavigationType() !== 'POP'
+  const [adicionando, setAdicionando] = useState(
+    chegando && estado?.adicionar === true,
+  )
+  const botao = useFocoAoFechar(adicionando)
 
   if (sumiu)
     return (
@@ -51,83 +71,122 @@ function TelaDaLista({ id }: { id: string }) {
       />
     )
 
+  const itens = itensEmOrdem(
+    (colecoes?.itens ?? []).filter((i) => i.listaId === id),
+  )
+  const oQue = deDiscos ? 'discos' : 'músicas'
+  // Aberto, quem fecha é o Pronto do painel: um botão primário por vez.
+  const adicionar = !adicionando && (
+    <button
+      ref={botao}
+      type="button"
+      onClick={() => setAdicionando(true)}
+      className={BOTAO_PRIMARIO}
+    >
+      <IconeMais className="size-[18px]" />
+      Adicionar {oQue}
+    </button>
+  )
+
   return (
-    <section aria-labelledby={ID_DO_TITULO} className="max-w-[48rem]">
-      <Voltar acima={LISTAS} />
-      <h1
-        id={ID_DO_TITULO}
-        tabIndex={-1}
-        // Um nome longo ocupa várias linhas: os acentos pedem mais espaço.
-        className="mt-6 tipo-display leading-none! break-words outline-none"
-      >
-        {lista?.nome ?? <span className="sr-only">Lista</span>}
-      </h1>
-      {lista && colecoes && (
-        <Conteudo
-          lista={lista}
-          itens={itensEmOrdem(colecoes.itens.filter((i) => i.listaId === id))}
-          aoApagar={setApagando}
-        />
+    <section
+      aria-labelledby={ID_DO_TITULO}
+      className={adicionando ? 'max-w-[72rem]' : 'max-w-[48rem]'}
+    >
+      <div className="flex items-center justify-between gap-3">
+        {/* O nome da tela de antes pode ser longo: ele encolhe, o Apagar não. */}
+        <div className="min-w-0">
+          <Voltar acima={LISTAS} />
+        </div>
+        {lista && <ApagarLista lista={lista} aoApagar={setApagando} />}
+      </div>
+      <div className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-8 gap-y-5 max-[760px]:items-center max-[760px]:gap-x-4">
+        {lista && (
+          <MosaicoDaLista
+            discos={discosDaLista(lista, itens)}
+            deDiscos={deDiscos !== undefined}
+            className="w-40 max-[760px]:w-26"
+          />
+        )}
+        <div className="col-start-2 min-w-0">
+          <NomeDaLista idDoTitulo={ID_DO_TITULO} lista={lista} />
+          {lista && (
+            <p className="mt-3 text-tinta-suave max-[760px]:mt-2">
+              {tamanhoDaLista({ ...lista, itens })}
+            </p>
+          )}
+        </div>
+      </div>
+      {lista && (
+        <div className={adicionando ? COM_PAINEL : ''}>
+          <div className="min-w-0">
+            {deDiscos ? (
+              <DiscosDaLista
+                lista={deDiscos}
+                idDoTitulo={ID_DO_TITULO}
+                adicionar={adicionar}
+              />
+            ) : (
+              <Conteudo lista={lista} itens={itens} adicionar={adicionar} />
+            )}
+          </div>
+          {adicionando && (
+            <PainelDeAdicionar
+              titulo={`Adicionar ${oQue}`}
+              aoFechar={() => setAdicionando(false)}
+            >
+              {deDiscos ? (
+                <AdicionarDiscos lista={deDiscos} />
+              ) : (
+                <AdicionarMusicas lista={lista} itens={itens} />
+              )}
+            </PainelDeAdicionar>
+          )}
+        </div>
       )}
     </section>
   )
 }
 
+/**
+ * A lista e, à esquerda, o painel. Na ordem do código, ela vem antes: no
+ * celular o painel é uma folha por cima e não ocupa lugar.
+ */
+const COM_PAINEL =
+  'min-[1001px]:grid min-[1001px]:grid-cols-2 min-[1001px]:gap-12 min-[1001px]:[&>section]:order-first min-[1001px]:[&>section]:mt-6'
+
 function Conteudo({
   lista,
   itens,
-  aoApagar,
+  adicionar,
 }: {
   lista: ListaGuardada
-  /** Na ordem de inclusão. */
+  /** Na ordem da lista. */
   itens: ItemDeLista[]
-  aoApagar: (apagando: boolean) => void
+  /** O botão que abre o painel. */
+  adicionar: ReactNode
 }) {
   const registro = useRegistro()
   const avisar = useAvisar()
-  const navegar = useNavigate()
   const { linhas, focarVizinha } = useFocoNaVizinha(ID_DO_TITULO)
-  const [renomeando, setRenomeando] = useState(false)
   const [noSpotify, setNoSpotify] = useState('')
-  const botaoRenomear = useFocoAoFechar(renomeando)
+  // O que mudou de lugar, para quem não vê a linha andar.
+  const [andou, setAndou] = useState('')
+  const puxar = usePuxarLinha(
+    itens.map((i) => i.id),
+    mover,
+  )
 
-  async function renomear(nome: string) {
-    if (nome.trim() === lista.nome) {
-      setRenomeando(false)
-      return
-    }
+  async function mover(de: number, para: number) {
+    const item = itens[de]
     try {
-      const desfazer = await registro.renomearLista(lista.id, nome)
-      setRenomeando(false)
-      avisar({
-        texto: `A lista agora se chama ${nome.trim()}.`,
-        desfazer,
-        muda: [`lista:${lista.id}`],
-      })
-    } catch (falha) {
-      return textoDaFalha(
-        falha,
-        'Não deu para renomear a lista. Tente de novo.',
+      await registro.moverFaixaNaLista(lista.id, item.id, para)
+      setAndou(
+        `${item.retrato.titulo} agora é a ${para + 1}ª de ${itens.length}.`,
       )
-    }
-  }
-
-  async function apagar() {
-    aoApagar(true)
-    try {
-      const desfazer = await registro.apagarLista(lista.id)
-      // Substitui o endereço: o Voltar não leva a uma lista que não existe.
-      void navegar(LISTAS.para, { replace: true })
-      avisar({
-        texto: `Lista ${lista.nome} apagada.`,
-        desfazer,
-        // Os avisos de antes, da lista e das faixas dela, já não valem.
-        muda: [`lista:${lista.id}`, 'faixa-na-lista'],
-        duracao: DURACAO_AO_APAGAR,
-      })
-    } catch {
-      aoApagar(false)
-      avisar({ texto: 'Não deu para apagar a lista. Tente de novo.' })
+    } catch (falha) {
+      avisar({ texto: 'Não deu para mudar a ordem. Tente de novo.' })
+      throw falha
     }
   }
 
@@ -148,71 +207,61 @@ function Conteudo({
 
   return (
     <>
-      <p className="mt-3 text-tinta-suave">{contarAsFaixas(itens.length)}</p>
       <div className="mt-6">
-        {renomeando ? (
-          <FormularioDaLista
-            acao="Salvar"
-            inicial={lista.nome}
-            aoEnviar={renomear}
-            aoCancelar={() => setRenomeando(false)}
-          />
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {itens.length > 0 && <BotaoCopiar faixas={itens} />}
-            <button
-              ref={botaoRenomear}
-              type="button"
-              onClick={() => setRenomeando(true)}
-              className={BOTAO_SECUNDARIO}
-            >
-              <IconeEditar className="size-[18px]" />
-              Renomear
-            </button>
-            {itens.length > 0 && (
-              <BotaoPublicar
-                tipo="lista"
-                origemId={lista.id}
-                sobre={`a lista ${lista.nome}`}
-                className="px-3"
-              />
-            )}
-            {itens.length > 0 && (
-              <BotoesDaListaNoSpotify lista={lista} aoMudar={setNoSpotify} />
-            )}
-            {/* No celular, uma linha só dela, com o texto na margem. */}
-            <div className="max-[760px]:w-full">
-              <button
-                type="button"
-                onClick={() => void apagar()}
-                className="inline-flex min-h-11 items-center rounded-md px-3 tipo-rotulo text-erro transition-colors hover:bg-superficie max-[760px]:-ml-3"
-              >
-                Apagar lista
-              </button>
-            </div>
-          </div>
-        )}
+        <AcoesDaLista
+          lista={lista}
+          vazia={itens.length === 0}
+          principal={adicionar}
+          copiar={
+            <BotaoCopiar
+              texto={textoParaCopiar(itens, lista.ranking)}
+              aviso={avisoDeCopia(itens.length)}
+            />
+          }
+        >
+          <BotoesDaListaNoSpotify lista={lista} aoMudar={setNoSpotify} />
+        </AcoesDaLista>
         <p role="status" className="mt-3 empty:hidden text-tinta-suave">
           {noSpotify}
         </p>
       </div>
+      <p role="status" className="sr-only">
+        {andou}
+      </p>
       <div ref={linhas} className="mt-8">
         {itens.length === 0 ? (
           <Vazio
             titulo="Nenhuma faixa ainda"
-            texto="Toque no + ao lado de uma faixa, na página de um álbum ou nas suas favoritas, e marque esta lista."
+            texto="Busque uma música ou escolha das suas favoritas. O + ao lado de uma faixa, na página de um álbum, também põe a faixa aqui."
           />
         ) : (
-          <ol aria-label="Faixas da lista" className="border-y border-linha">
-            {itens.map((item) => (
+          <ol
+            ref={puxar.lista}
+            aria-label="Faixas da lista"
+            className="border-y border-linha"
+          >
+            {itens.map((item, i) => (
               <LinhaDaColecao
                 key={item.id}
                 faixa={item}
                 comArtista
+                lugar={i + 1}
+                ranking={lista.ranking}
                 data-faixa={item.id}
               >
+                {itens.length > 1 && (
+                  <MudarDeLugar
+                    titulo={item.retrato.titulo}
+                    lugar={i}
+                    quantos={itens.length}
+                    aoPegar={(evento) => puxar.pegar(i, evento)}
+                    arrastou={puxar.arrastou}
+                    mover={(para) => void mover(i, para).catch(() => {})}
+                  />
+                )}
                 <button
                   type="button"
+                  data-tirar
                   aria-label={`Tirar ${item.retrato.titulo} da lista`}
                   title="Tirar da lista"
                   onClick={() => void tirar(item)}

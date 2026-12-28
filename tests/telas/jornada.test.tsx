@@ -12,6 +12,8 @@ import { criarListenBrainz } from '../../src/api/listenbrainz'
 import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import { guardarIntencao } from '../../src/conta/intencao'
+import type { ServicoDeConta } from '../../src/conta/tipos'
 import { BancoDoUsuario, type ModoDaJornada } from '../../src/dados/banco'
 import { criarRegistro, type Registro } from '../../src/dados/registro'
 import { discosDaDiscografia } from '../../src/dominio/discografia'
@@ -21,12 +23,13 @@ import {
   gruposDaRadiohead,
   paginasDaRadiohead,
 } from '../fixtures/musicbrainz/discografia-radiohead-completa'
-import albunsPopulares from '../fixtures/listenbrainz/albuns-populares-radiohead-30-primeiros.json'
 import faixasPopulares from '../fixtures/listenbrainz/faixas-populares-radiohead-30-primeiras.json'
 import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 import edicoesSurferRosa from '../fixtures/musicbrainz/edicoes-surfer-rosa.json'
 import indiceDeTeste from '../fixtures/indice-de-teste.json'
 import { servidor } from '../msw/servidor'
+import { irPara } from '../endereco'
+import { ANA, contaFalsa } from './contaFalsa'
 
 const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
 const PABLO_HONEY = 'cd76f76b-ff15-3784-a71d-4da3078a6851'
@@ -46,11 +49,18 @@ function responderPopulares(faixas: object[] = [], albuns: object[] = []) {
     http.get(`${base}/top-recordings-for-artist/:mbid`, () =>
       HttpResponse.json(faixas),
     ),
-    http.get(`${base}/top-release-groups-for-artist/:mbid`, () =>
-      HttpResponse.json(albuns),
-    ),
+    http.post(`${base}/release-group`, () => HttpResponse.json(albuns)),
   )
 }
+
+/** As escutas de dois discos de estúdio: In Rainbows é o mais ouvido. */
+const albunsPopulares = [
+  { release_group_mbid: OK_COMPUTER, total_listen_count: 1781830 },
+  {
+    release_group_mbid: '6e335887-60ba-38f0-95af-fae7774336bf',
+    total_listen_count: 1900000,
+  },
+]
 
 /** As edições de cada disco; sem entrada, o MusicBrainz não tem nenhuma. */
 function responderEdicoes(porDisco: Record<string, object>) {
@@ -65,6 +75,8 @@ function responderEdicoes(porDisco: Record<string, object>) {
 }
 
 beforeEach(() => {
+  // Quem já usa o Spotify: o botão vai direto a ele (decisão 0086).
+  localStorage.setItem('discoteca-ouvir', 'Spotify')
   cache = new Cache('teste-jornada-tela')
   banco = new BancoDoUsuario(
     `teste-jornada-tela-usuario-${crypto.randomUUID()}`,
@@ -91,12 +103,13 @@ beforeEach(() => {
   )
 })
 afterEach(async () => {
+  localStorage.removeItem('discoteca-ouvir')
   await cache.apagarTudo()
   await banco.delete()
 })
 
-function abrir(aba = '') {
-  window.location.hash = `#/artista/${RADIOHEAD}${aba}`
+function abrir(aba = '', conta?: ServicoDeConta) {
+  irPara(`/artista/${RADIOHEAD}${aba}`)
   const cliente = criarCliente({
     cache,
     filas: { MusicBrainz: new Fila(0) },
@@ -107,6 +120,7 @@ function abrir(aba = '') {
       ambiente={ambienteDoModo('production')}
       roteador={criarRoteador()}
       banco={banco}
+      conta={conta}
       busca={{
         indice: criarIndice({
           cliente,
@@ -201,6 +215,42 @@ describe('começar a jornada (histórias 18 e 26)', () => {
     expect((await banco.jornadas.get(RADIOHEAD))?.modo).toBe('completo')
   })
 
+  it('a aba Jornada mostra as de outras pessoas com o artista, sem conta', async () => {
+    const conta = contaFalsa(null)
+    const disco = (n: number, artistaId = RADIOHEAD) => ({
+      albumId: `d${n}`,
+      titulo: `Disco ${n}`,
+      artista: 'X',
+      artistaId,
+      ano: 2000 + n,
+    })
+    const publica = (n: number, artistaId?: string) => ({
+      codigo: String(n).repeat(32),
+      autor: 'Bia',
+      jornada: {
+        nome: `Jornada ${n}`,
+        ordem: 'lancamento' as const,
+        discos: [disco(1, artistaId), disco(2, 'outro')],
+      },
+    })
+    conta.jornadas.publicas = [
+      ...[1, 2, 3, 4, 5].map((n) => publica(n)),
+      publica(6, 'outro'),
+    ]
+    const usuario = abrir('/jornada', conta.servico)
+    const secao = within(
+      await screen.findByRole('region', { name: 'Jornadas com Radiohead' }),
+    )
+    expect(secao.getAllByRole('link')).toHaveLength(4)
+    expect(
+      secao.getByRole('link', {
+        name: 'Jornada 1 2 discos · Jornada de Bia Ordem de lançamento',
+      }),
+    ).toHaveAttribute('href', `/jornada?ver=jornada-1-${'1'.repeat(32)}`)
+    await usuario.click(secao.getByRole('button', { name: 'Ver todas (5)' }))
+    expect(secao.getAllByRole('link')).toHaveLength(5)
+  })
+
   it('a aba Jornada, sem jornada, também oferece começar', async () => {
     abrir('/jornada')
     // O botão primeiro: o título de enquanto os discos carregam é outro elemento.
@@ -278,7 +328,7 @@ describe('com jornada (histórias 19 e 28)', () => {
     ).toBeInTheDocument()
     expect(
       await visaoGeral.findByRole('link', {
-        name: 'The Bends, disco 2, 1994, próximo da jornada',
+        name: 'The Bends, disco 2, 1995, próximo da jornada',
       }),
     ).toHaveTextContent('Próximo da jornada')
   })
@@ -294,7 +344,7 @@ describe('com jornada (histórias 19 e 28)', () => {
     ).toBeInTheDocument()
     expect(dentro.getByRole('link', { name: 'The Bends' })).toHaveAttribute(
       'href',
-      `#/album/${THE_BENDS}`,
+      `/album/${THE_BENDS}`,
     )
   })
 })
@@ -318,7 +368,9 @@ describe('marcar como ouvido (história 29)', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
 
     expect(await titulo('OK Computer')).toBeInTheDocument()
     expect(await coluna()).toHaveTextContent('Disco 3 de 9 · 1 ouvido')
@@ -335,7 +387,9 @@ describe('marcar como ouvido (história 29)', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
 
     const completa = within(await painel('Jornada'))
     await waitFor(() =>
@@ -411,27 +465,6 @@ describe('jornada completa (decisão 0021)', () => {
   })
 })
 
-it('no celular, a faixa curta das outras abas abre com um botão', async () => {
-  const usuario = abrir('/biografia')
-  const mais = await screen.findByRole('button', {
-    name: 'Mais informações do artista',
-  })
-  expect(mais).toHaveAttribute('aria-expanded', 'false')
-  await usuario.click(mais)
-  expect(mais).toHaveAttribute('aria-expanded', 'true')
-  expect(mais).toHaveFocus()
-
-  // Continua aberta de uma aba para outra; a Visão geral já é inteira.
-  await usuario.click(screen.getByRole('tab', { name: 'Carreira' }))
-  expect(
-    screen.getByRole('button', { name: 'Mais informações do artista' }),
-  ).toHaveAttribute('aria-expanded', 'true')
-  await usuario.click(screen.getByRole('tab', { name: 'Visão geral' }))
-  expect(
-    screen.queryByRole('button', { name: 'Mais informações do artista' }),
-  ).not.toBeInTheDocument()
-})
-
 describe('trocar de modo e parar (história 27, decisão 0021)', () => {
   /** O modo é uma linha; Trocar abre os três (decisão 0052). */
   async function abrirOsModos(usuario: ReturnType<typeof abrir>) {
@@ -482,6 +515,26 @@ describe('trocar de modo e parar (história 27, decisão 0021)', () => {
     expect(screen.queryByText(/^Modo Completo/)).not.toBeInTheDocument()
   })
 
+  it('quem entrou para começar e já tinha a jornada pode pará-la (decisão 0070)', async () => {
+    await comecar()
+    await banco.configuracoes.put({ chave: 'boasVindas', valor: true })
+    irPara(`/artista/${RADIOHEAD}/jornada`)
+    guardarIntencao(ambienteDoModo('production'), {
+      tipo: 'jornada',
+      modo: 'completo',
+    })
+    const usuario = abrir('/jornada', contaFalsa(ANA).servico)
+    const parar = await screen.findByRole('button', { name: 'Parar jornada' })
+    // Recolhida: a sincronização terminou.
+    await waitFor(() =>
+      expect(localStorage.getItem('discoteca-prd-intencao')).toBeNull(),
+    )
+    await usuario.click(parar)
+    await screen.findByRole('button', { name: 'Começar jornada' })
+    await screen.findByText(/^Jornada de Radiohead parada/)
+    expect(await banco.jornadas.count()).toBe(0)
+  })
+
   it('Parar jornada tira o progresso; Desfazer devolve', async () => {
     await comecar()
     await ouvir(PABLO_HONEY)
@@ -518,11 +571,11 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     expect(faixas[0]).toHaveTextContent('OK Computer')
     expect(
       dentro.getByRole('link', { name: 'In Rainbows 2007' }),
-    ).toHaveAttribute('href', '#/album/6e335887-60ba-38f0-95af-fae7774336bf')
+    ).toHaveAttribute('href', '/album/6e335887-60ba-38f0-95af-fae7774336bf')
     // Cada faixa leva ao disco dela.
     expect(
       await within(faixas[0]).findByRole('link', { name: 'OK Computer' }),
-    ).toHaveAttribute('href', `#/album/${OK_COMPUTER}`)
+    ).toHaveAttribute('href', `/album/${OK_COMPUTER}`)
   })
 
   it('aparecem também antes de começar a jornada', async () => {
@@ -543,7 +596,9 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
     await within(await painel('Jornada')).findByRole('heading', {
       name: 'The Bends',
     })
@@ -567,7 +622,7 @@ describe('Primeiras impressões (histórias 30 a 32)', () => {
   ])('%s, o bloco não aparece nem mostra erro', async (_, resposta) => {
     let respostas = 0
     servidor.use(
-      http.get('https://api.listenbrainz.org/1/popularity/*', () => {
+      http.all('https://api.listenbrainz.org/1/popularity/*', () => {
         respostas++
         return resposta()
       }),
@@ -599,7 +654,7 @@ describe('linha do tempo na aba Jornada', () => {
     expect(itens[8]).toHaveTextContent(/A Moon Shaped Pool.*2016/)
     const daVez = dentro.getByRole('link', { current: 'step' })
     expect(daVez).toHaveTextContent('The Bends')
-    expect(daVez).toHaveAttribute('href', `#/album/${THE_BENDS}`)
+    expect(daVez).toHaveAttribute('href', `/album/${THE_BENDS}`)
   })
 
   it('diz quantos anos há até o próximo disco', async () => {
@@ -618,7 +673,9 @@ describe('linha do tempo na aba Jornada', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
     await titulo('The Bends')
     expect(
       (await linha()).getByRole('link', { current: 'step' }),
@@ -673,9 +730,9 @@ describe('linha do tempo na aba Jornada', () => {
   })
 })
 
-describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
+describe('Escutar no disco da vez (histórias 34 e 36)', () => {
   const linkNaColuna = async () =>
-    within(await coluna()).findByRole('link', { name: /^Ouvir no Spotify/ })
+    within(await coluna()).findByRole('link', { name: /^Escutar no Spotify/ })
 
   it('na aba Jornada, o botão fica só no disco da vez, não no cabeçalho', async () => {
     await comecar()
@@ -683,7 +740,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     const usuario = abrir('/jornada')
     expect(
       await within(await painel('Jornada')).findByRole('link', {
-        name: 'Ouvir no Spotify: OK Computer',
+        name: 'Escutar no Spotify: OK Computer',
       }),
     ).toBeInTheDocument()
     expect(
@@ -712,11 +769,13 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     await usuario.click(
       screen.getByRole('button', { name: 'Registrar escuta' }),
     )
-    await usuario.click(screen.getByRole('button', { name: 'Salvar escuta' }))
+    await usuario.click(
+      await screen.findByRole('button', { name: 'Salvar escuta' }),
+    )
     await titulo('The Bends')
     // Sem passar por "Buscando o link".
     expect(
-      screen.getByRole('link', { name: 'Ouvir no Spotify: The Bends' }),
+      screen.getByRole('link', { name: 'Escutar no Spotify: The Bends' }),
     ).toBeInTheDocument()
   })
 
@@ -754,7 +813,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     await ouvir(PABLO_HONEY, THE_BENDS)
     await registro.preferirEdicao(retrato, OKNOTOK)
     const usuario = abrir()
-    const link = { name: 'Ouvir no Spotify: OK Computer' }
+    const link = { name: 'Escutar no Spotify: OK Computer' }
     const noCabecalho = async () =>
       within(await coluna()).findByRole('link', link)
     const daEspecial = 'https://open.spotify.com/album/0tzfI6NFJqcJkWb23R3lRZ'
@@ -779,7 +838,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     abrir()
     expect(
       await within(await coluna()).findByText(
-        'O MusicBrainz não tem o link deste disco no Spotify.',
+        'A Discoteca não tem um link para escutar este disco.',
       ),
     ).toBeInTheDocument()
     expect(
@@ -796,7 +855,7 @@ describe('Ouvir no Spotify no disco da vez (histórias 34 e 36)', () => {
     await comecar()
     const usuario = abrir()
     const tentar = await within(await coluna()).findByRole('button', {
-      name: 'Buscar de novo o link do Spotify',
+      name: /^Buscar de novo onde escutar/,
     })
     responderEdicoes({ [PABLO_HONEY]: edicoesOkComputer })
     await usuario.click(tentar)

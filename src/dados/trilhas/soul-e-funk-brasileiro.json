@@ -1,0 +1,211 @@
+{
+  "id": "soul-e-funk-brasileiro",
+  "nome": "Soul e funk brasileiro",
+  "descricao": "Do baile black dos anos 70 ao groove de hoje.",
+  "fontes": [
+    {
+      "nome": "Wikipedia: Música soul no Brasil",
+      "url": "https://pt.wikipedia.org/wiki/Soul"
+    }
+  ],
+  "discos": [
+    {
+      "albumId": "d156251b-6197-44d0-b63c-41f154a77f8f",
+      "titulo": "Tim Maia",
+      "artista": "Tim Maia",
+      "artistaId": "446ac261-09ae-43f4-a7e1-2c753c0813ce",
+      "data": "1970",
+      "decada": 1970,
+      "subgenero": "Soul",
+      "porque": "Tim volta dos Estados Unidos com o soul na bagagem e faz dele música brasileira.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "c040f294-d25d-46bb-ba21-111cc1207671",
+      "titulo": "Tim Maia",
+      "artista": "Tim Maia",
+      "artistaId": "446ac261-09ae-43f4-a7e1-2c753c0813ce",
+      "data": "1971",
+      "decada": 1970,
+      "subgenero": "Soul",
+      "porque": "Não Quero Dinheiro e Não Vou Ficar: o balanço de Tim em plena forma.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "af4e67c4-139c-4bf7-9855-709b0cc5048b",
+      "titulo": "Toni Tornado",
+      "artista": "Toni Tornado",
+      "artistaId": "b2cf632e-4c9b-47d1-9ac9-23dab08565f6",
+      "data": "1972",
+      "decada": 1970,
+      "subgenero": "Soul",
+      "porque": "A postura e o grito de James Brown no Brasil da ditadura.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "9221bc22-4d3b-4651-8718-4ee738137026",
+      "titulo": "Apresentamos Nosso Cassiano",
+      "artista": "Cassiano",
+      "artistaId": "74a9fd54-13de-4aed-aada-31b992745865",
+      "data": "1973",
+      "decada": 1970,
+      "subgenero": "Soul",
+      "porque": "O compositor por trás de tantos sucessos do soul, no próprio nome.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "a3325ad9-0d5c-3a37-9121-9b7d70f60335",
+      "titulo": "Tim Maia Racional, Volume 1",
+      "artista": "Tim Maia",
+      "artistaId": "446ac261-09ae-43f4-a7e1-2c753c0813ce",
+      "data": "1974",
+      "decada": 1970,
+      "subgenero": "Funk",
+      "porque": "Na fase da Cultura Racional, Tim grava os grooves mais cobiçados da discografia.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "325cea9b-2578-4045-8290-4877cd5a0f79",
+      "titulo": "Na Rua, Na Chuva, Na Fazenda",
+      "artista": "Hyldon",
+      "artistaId": "88565ca6-ba92-4c71-898e-ef8ed80266d9",
+      "data": "1975",
+      "decada": 1970,
+      "subgenero": "Soul",
+      "porque": "Uma estreia de soul rural cuja faixa-título nunca saiu do rádio.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "a5e2f270-c00e-3309-84d1-2c4285565ee3",
+      "titulo": "África Brasil",
+      "artista": "Jorge Ben",
+      "artistaId": "19499124-36d4-4ccc-b28d-04dde3d2076f",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "Samba-funk",
+      "porque": "Jorge troca o violão pela guitarra e grava Ponta de Lança Africano e a nova Taj Mahal.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "ee576ac0-9304-4b7e-931b-01fcd31e5439",
+      "titulo": "Cuban Soul",
+      "artista": "Cassiano",
+      "artistaId": "74a9fd54-13de-4aed-aada-31b992745865",
+      "data": "1976",
+      "decada": 1970,
+      "subgenero": "Soul",
+      "porque": "O disco de A Lua e Eu, referência da balada soul brasileira.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "39a18408-4ff3-3aed-aa02-17955d7272ba",
+      "titulo": "Maria Fumaça",
+      "artista": "Banda Black Rio",
+      "artistaId": "2b99cd8e-55de-4a42-9cb8-6489f3195a4b",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Samba-funk",
+      "porque": "Gafieira, samba e funk instrumental, tocados por músicos de primeira.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "e1d003f7-8e65-462f-b020-9d1d7a42a9d0",
+      "titulo": "Gerson King Combo",
+      "artista": "Gerson King Combo",
+      "artistaId": "c201f708-007d-4a1e-b737-d63c089776d8",
+      "data": "1977",
+      "decada": 1970,
+      "subgenero": "Funk",
+      "porque": "O discurso dos bailes black do Rio em forma de disco.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "c4c5e185-82f9-4781-92ed-55b682418ac1",
+      "titulo": "Disco Club",
+      "artista": "Tim Maia",
+      "artistaId": "446ac261-09ae-43f4-a7e1-2c753c0813ce",
+      "data": "1978",
+      "decada": 1970,
+      "subgenero": "Disco",
+      "porque": "Sossego e a pista de dança: Tim encontra a disco music.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "8f7de1de-0dc2-4ee7-9615-16f67ea58526",
+      "titulo": "Sandra Sá",
+      "artista": "Sandra Sá",
+      "artistaId": "04547553-efb6-4be3-8190-37a76a1a4e35",
+      "data": "1982",
+      "decada": 1980,
+      "subgenero": "Soul",
+      "porque": "A nova voz do soul carioca, com Olhos Coloridos no repertório.",
+      "fonte": "Artigo do artista na Wikipedia"
+    },
+    {
+      "albumId": "566b2dbb-6b5b-4d02-9336-49ea3db66e4a",
+      "titulo": "Robson Jorge & Lincoln Olivetti",
+      "artista": "Lincoln Olivetti & Robson Jorge",
+      "artistaId": "6e1533aa-af4d-4e2f-b8c4-3d9c470b26a8",
+      "data": "1982",
+      "decada": 1980,
+      "subgenero": "Boogie",
+      "porque": "Os arranjadores do pop brasileiro assinam um disco próprio que virou raridade procurada.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "147342df-6531-4598-8554-9fc6d84e030c",
+      "titulo": "SLA Radical Dance Disco Club",
+      "artista": "Fernanda Abreu",
+      "artistaId": "1c75ad67-f542-4d55-a893-f1732cb26ac6",
+      "data": "1990",
+      "decada": 1990,
+      "subgenero": "Dance",
+      "porque": "Funk, samplers e Rio de Janeiro: a dança eletrônica em português.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "6f8534c3-7039-36dc-b996-223bc1fea3da",
+      "titulo": "Manual Prático para Festas, Bailes e Afins, Vol. 1",
+      "artista": "Ed Motta",
+      "artistaId": "ffdf7f27-a12c-40fe-8ae3-050b46fc2f79",
+      "data": "1997",
+      "decada": 1990,
+      "subgenero": "Soul",
+      "porque": "O sobrinho de Tim Maia atualiza o baile com arranjos ricos.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "9cf09258-e02a-326a-acb0-652da5d2c554",
+      "titulo": "Samba Esporte Fino",
+      "artista": "Seu Jorge",
+      "artistaId": "c73d651d-87c9-4c5e-8abb-4ec9c4077241",
+      "data": "2002-06-03",
+      "decada": 2000,
+      "subgenero": "Samba-soul",
+      "porque": "Carolina e o samba-soul carioca de volta ao centro.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "f2b12859-ace5-4b7e-846e-4b7e6a388bc0",
+      "titulo": "Remonta",
+      "artista": "Liniker e os Caramelows",
+      "artistaId": "32a2989f-d5cb-48bc-9907-15eee26d00c8",
+      "data": "2016-09-16",
+      "decada": 2010,
+      "subgenero": "Soul",
+      "porque": "Uma voz nova traz a tradição do soul brasileiro para a década de 2010.",
+      "fonte": "Artigo do disco na Wikipedia"
+    },
+    {
+      "albumId": "d5928952-1949-4b4a-9f22-ff0a4eb5d60a",
+      "titulo": "Indigo Borboleta Anil",
+      "artista": "Liniker",
+      "artistaId": "6c8806e3-9f74-4dd1-9fcb-63352d1ba2a0",
+      "data": "2021-09-09",
+      "decada": 2020,
+      "subgenero": "Soul",
+      "porque": "Soul, samba e orquestra num disco sobre afeto e memória.",
+      "fonte": "Artigo do disco na Wikipedia"
+    }
+  ]
+}

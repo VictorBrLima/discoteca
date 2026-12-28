@@ -1,0 +1,326 @@
+{
+  "head" : {
+    "vars" : [ "artista", "disco", "titulo", "artigos" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "1b022e01-4da6-387b-8658-8678046e4cef"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Nevermind"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "55"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "f1afec0b-26dd-3db5-9aa1-c91229a74a24"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Bleach"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "47"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "2a0981fb-9593-3019-864b-ce934d97a16e"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "In Utero"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "43"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "83d6f693-9545-377d-ab94-f5de03823eed"
+      },
+      "titulo" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Nevermind It's an Interview"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "9"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "51af0b6a-083a-4da7-99ee-3a94843269c2"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "013e59be-302b-4ee1-864e-226ba9984d68"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Criolo Doido Live in SP"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "51af0b6a-083a-4da7-99ee-3a94843269c2"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "01a74c45-f95f-4104-9d28-aa4075cbfb32"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Nó na Orelha"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "51af0b6a-083a-4da7-99ee-3a94843269c2"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "0c5f6f80-c3c6-4501-b7b4-9f656537dd59"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Ainda Há Tempo"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "51af0b6a-083a-4da7-99ee-3a94843269c2"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "2bde0f6a-97a9-412d-a175-c067b3ff2e45"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Convoque seu Buda"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "584b7e62-d8b5-378e-986c-dfc78e1fc06e"
+      },
+      "titulo" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Outcesticide II: The Needle & the Damage Done"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "5dba01ed-b4e9-394e-a875-c7c2ff052133"
+      },
+      "titulo" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Outcesticide III: The Final Solution"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "9f42e883-12a4-3790-b3c1-0e2982f2d832"
+      },
+      "titulo" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Outcesticide: In Memory of Kurt Cobain"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "d48f78b7-43ec-3418-8b82-61cc8c0e7a86"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "fd4c2460-5641-43d4-bf55-109e60b4ea50"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "dfd8714b-8959-4d2f-8e68-576c1ecd510f"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "MP3 - Música Popular do 3° Mundo"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "e1aa0917-d84a-36aa-92d1-880d2b994748"
+      },
+      "titulo" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Outcesticide IV: Rape of the Vaults"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "5b11f4ce-a62d-471e-81fc-a69a8278c7da"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "ee7695bc-fde5-3a84-8ebb-195fa5ee6c2d"
+      },
+      "titulo" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Outcesticide V: Disintegration"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "51af0b6a-083a-4da7-99ee-3a94843269c2"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "ff18211f-81a0-4990-8683-38c8aa10e67e"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Espiral de Ilusão"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "1"
+      }
+    }, {
+      "artista" : {
+        "type" : "literal",
+        "value" : "fd4c2460-5641-43d4-bf55-109e60b4ea50"
+      },
+      "disco" : {
+        "type" : "literal",
+        "value" : "4d4536d4-f928-42cf-9c5e-ba2c1c38a171"
+      },
+      "titulo" : {
+        "xml:lang" : "pt",
+        "type" : "literal",
+        "value" : "Ainda Bem Que Eu Segui As Batidas Do Meu Coração"
+      },
+      "artigos" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#integer",
+        "type" : "literal",
+        "value" : "0"
+      }
+    } ]
+  }
+}

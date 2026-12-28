@@ -1,27 +1,23 @@
-// O + de uma faixa (histórias 40 e 41; decisão 0025): um painel com as listas
+// O + de uma faixa (histórias 40 e 41; decisão 0025) ou de um disco (decisão
+// 0065): um painel com as listas
 // do usuário, para marcar uma ou várias, e "Nova lista" no fim. Caixas de
 // marcação, e não role="menu", que não aceita o campo do nome.
 
-import { useEffect, useRef, useState } from 'react'
-import type { ItemDeLista, Lista } from '../dados/banco'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ItemDeLista, Lista, RetratoDeAlbum } from '../dados/banco'
+import { useListasDoUsuario } from '../dados/consultasDasListas'
 import { useRegistro } from '../dados/contextoBanco'
+import { useAoEntrar } from '../conta/useAoEntrar'
 import { useExigirConta } from '../conta/useVisitante'
 import { textoDaFalha, type FaixaParaGuardar } from '../dados/registro'
 import { useAvisar } from './avisos'
 import { FormularioDaLista } from './FormularioDaLista'
-import { IconeMais, IconeNaLista } from './icones'
+import { IconeLista, IconeMais, IconeNaLista } from './icones'
 import { usePainelFlutuante } from './posicaoFlutuante'
+import { useListasDaFaixa, type PropsDasListas } from './useListasDaFaixa'
 
 /** Um aviso de lista por vez, como no ♥ de faixa: em série, eles cobririam a tela. */
 const MUDA = ['faixa-na-lista']
-
-interface Props {
-  faixa: FaixaParaGuardar
-  /** Em ordem alfabética. */
-  listas: readonly Lista[]
-  /** Os itens desta faixa, em todas as listas. */
-  itens: readonly ItemDeLista[]
-}
 
 function textoDoBotao(titulo: string, quantas: number): string {
   const onde =
@@ -29,11 +25,58 @@ function textoDoBotao(titulo: string, quantas: number): string {
   return `Listas de ${titulo}: ${onde}`
 }
 
-export function MenuDeListas(props: Props) {
-  const { titulo } = props.faixa.retrato
+export function MenuDeListas({
+  faixa,
+  listas,
+  itens,
+}: {
+  faixa: FaixaParaGuardar
+  /** As de faixas, em ordem alfabética. */
+  listas: readonly Lista[]
+  /** Os itens desta faixa, em todas as listas. */
+  itens: readonly ItemDeLista[]
+}) {
+  return <Menu {...useListasDaFaixa(faixa, listas, itens)} />
+}
+
+/** O mesmo painel no cabeçalho do Álbum, com as listas de discos. */
+export function MenuDeListasDoDisco({ retrato }: { retrato: RetratoDeAlbum }) {
+  const registro = useRegistro()
+  const colecoes = useListasDoUsuario()
+  if (!colecoes) return null
+  const { albumId, titulo } = retrato
+  const nelas = colecoes.deDiscos.filter((l) =>
+    l.discos.some((d) => d.albumId === albumId),
+  )
+  return (
+    <Menu
+      naFaixa
+      de={albumId}
+      titulo={titulo}
+      listas={colecoes.deDiscos}
+      nelas={new Set(nelas.map((l) => l.id))}
+      porNela={(lista) => registro.porDiscosNaLista(lista.id, [retrato])}
+      tirarDela={(lista) => registro.tirarDiscoDaLista(lista.id, albumId)}
+      criarCom={(nome) => registro.criarListaDeDiscos(nome, retrato)}
+    />
+  )
+}
+
+function Menu({
+  naFaixa = false,
+  ...props
+}: PropsDasListas & {
+  /** No cabeçalho em faixa, com contorno, como os botões ao lado. */
+  naFaixa?: boolean
+}) {
+  const { de, titulo } = props
   const painel = usePainelFlutuante()
   const exigirConta = useExigirConta()
-  const quantas = new Set(props.itens.map((i) => i.listaId)).size
+  const quantas = props.nelas.size
+  useAoEntrar('listas', (intencao) => {
+    if (intencao.de !== de) return false
+    if (!painel.aberto) painel.alternar()
+  })
 
   return (
     <div ref={painel.embrulho} onBlur={painel.sairDoFoco} className="flex">
@@ -44,11 +87,23 @@ export function MenuDeListas(props: Props) {
         aria-expanded={painel.aberto}
         aria-label={textoDoBotao(titulo, quantas)}
         onClick={() => {
-          if (!exigirConta('montar suas listas')) painel.alternar()
+          if (!exigirConta('montar suas listas', { tipo: 'listas', de }))
+            painel.alternar()
         }}
-        className={`inline-flex size-11 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${quantas > 0 ? 'text-destaque' : 'text-tinta-suave hover:text-tinta'}`}
+        title={naFaixa ? 'Suas listas de discos' : undefined}
+        className={
+          naFaixa
+            ? `relative inline-flex size-10 max-[760px]:size-11 flex-none items-center justify-center rounded-md border border-contorno/60 transition-colors after:absolute after:-inset-[3px] max-[760px]:after:inset-0 hover:border-tinta hover:bg-superficie ${quantas > 0 ? 'bg-superficie' : ''}`
+            : `inline-flex size-11 items-center justify-center rounded-md -outline-offset-4 transition-colors hover:bg-superficie-elevada ${quantas > 0 ? 'text-destaque' : 'text-tinta-suave hover:text-tinta'}`
+        }
       >
-        {quantas > 0 ? <IconeNaLista /> : <IconeMais />}
+        {naFaixa ? (
+          <IconeLista />
+        ) : quantas > 0 ? (
+          <IconeNaLista />
+        ) : (
+          <IconeMais />
+        )}
       </button>
       {painel.aberto && (
         <div
@@ -75,10 +130,15 @@ export function MenuDeListas(props: Props) {
   )
 }
 
-function ListasDoMenu({ faixa, listas, itens }: Props) {
-  const registro = useRegistro()
+export function ListasDoMenu({
+  titulo,
+  listas,
+  nelas,
+  porNela,
+  tirarDela,
+  criarCom,
+}: PropsDasListas) {
   const avisar = useAvisar()
-  const { titulo } = faixa.retrato
   // Sem lista nenhuma, o campo já vem aberto: é a única coisa a fazer.
   const [criando, setCriando] = useState(false)
   const comCampo = criando || listas.length === 0
@@ -90,25 +150,22 @@ function ListasDoMenu({ faixa, listas, itens }: Props) {
   useEffect(() => {
     grupo.current?.querySelector('input')?.focus()
   }, [])
-  // Criada a lista, o campo some, e o foco fica no painel.
-  useEffect(() => {
+  // Criada a lista, o campo some, e o foco fica no painel. No layout, para o
+  // foco não passar pelo body, de onde o Esc não chega ao painel.
+  useLayoutEffect(() => {
     if (comCampo || !criou.current) return
     criou.current = false
     novaLista.current?.focus()
   }, [comCampo])
 
   async function alternar(lista: Lista) {
-    const nela = itens.filter((i) => i.listaId === lista.id)
+    const estava = nelas.has(lista.id)
     try {
-      const desfazer =
-        nela.length > 0
-          ? await registro.tirarDaLista(nela.map((i) => i.id))
-          : await registro.porNaLista(lista.id, faixa)
+      const desfazer = await (estava ? tirarDela(lista) : porNela(lista))
       avisar({
-        texto:
-          nela.length > 0
-            ? `${titulo} saiu da lista ${lista.nome}.`
-            : `${titulo} está na lista ${lista.nome}.`,
+        texto: estava
+          ? `${titulo} saiu da lista ${lista.nome}.`
+          : `${titulo} está na lista ${lista.nome}.`,
         desfazer,
         muda: MUDA,
       })
@@ -124,9 +181,10 @@ function ListasDoMenu({ faixa, listas, itens }: Props) {
 
   /** Devolve a mensagem de erro, se a lista não foi criada. */
   async function criar(nome: string): Promise<string | undefined> {
+    // Antes da gravação: a leitura ao vivo pode trazer a lista antes do await.
+    criou.current = true
     try {
-      const { lista, desfazer } = await registro.criarLista(nome, faixa)
-      criou.current = true
+      const { lista, desfazer } = await criarCom(nome)
       setCriando(false)
       avisar({
         texto: `Lista ${lista.nome} criada com ${titulo}.`,
@@ -134,6 +192,7 @@ function ListasDoMenu({ faixa, listas, itens }: Props) {
         muda: MUDA,
       })
     } catch (falha) {
+      criou.current = false
       return textoDaFalha(falha, 'Não deu para criar a lista. Tente de novo.')
     }
   }
@@ -156,7 +215,7 @@ function ListasDoMenu({ faixa, listas, itens }: Props) {
             >
               <input
                 type="checkbox"
-                checked={itens.some((i) => i.listaId === lista.id)}
+                checked={nelas.has(lista.id)}
                 onChange={() => void alternar(lista)}
                 className="size-[18px] flex-none outline-none"
               />

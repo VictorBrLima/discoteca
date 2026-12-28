@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest'
 const MODULOS = [
   'scripts/rede.ts',
   'scripts/fixture/gravar.ts',
+  'scripts/explorar/coletar.ts',
   'scripts/indice/montar.ts',
   'scripts/indice/gerar.ts',
 ]

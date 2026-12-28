@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { enderecoDaFoto } from './busca/resultados'
 import { Esqueleto } from './Esqueleto'
+import { FotoEnquadrada } from './FotoEnquadrada'
 import { Iniciais } from './Iniciais'
 
 interface Props {
@@ -32,11 +32,12 @@ export function FotoComoLP({ nome, foto, largura, carregando }: Props) {
       {carregando ? (
         <Esqueleto className="size-full rounded-full" />
       ) : foto && !falhou ? (
-        <img
-          src={enderecoDaFoto(foto, largura * 2)}
+        <FotoEnquadrada
+          foto={foto}
+          largura={largura * 2}
           alt={`Foto de ${nome}`}
-          onError={() => setFalhou(true)}
-          className="size-full rounded-full bg-superficie-elevada object-cover shadow-[0_0_0_2px_#100e0b]"
+          aoFalhar={() => setFalhou(true)}
+          className="size-full rounded-full shadow-[0_0_0_2px_#100e0b]"
         />
       ) : (
         <Iniciais

@@ -100,7 +100,7 @@ export interface OpcaoDeEdicao extends EdicaoDoAlbum {
 }
 
 /** O formato do primeiro disco, sem as variações ("12\" Vinyl", "SHM-CD"). */
-function formatoDa(edicao: EdicaoComTitulo): string | null {
+export function formatoDa(edicao: EdicaoComTitulo): string | null {
   const formato = edicao.media?.[0]?.format
   if (!formato) return null
   if (/vinyl/i.test(formato)) return 'vinil'
@@ -163,6 +163,8 @@ export function edicoesDoAlbum(
   dataDoAlbum: string | null | undefined,
   /** O id da edição que o usuário escolheu: fica sempre no seletor. */
   preferida?: string | null,
+  /** A original que uma correção aceita apontou (decisão 0063). */
+  corrigida?: string | null,
 ): {
   original: OpcaoDeEdicao | null
   /** A original primeiro; depois, em ordem de data. */
@@ -172,6 +174,8 @@ export function edicoesDoAlbum(
    * disco; sem nenhuma, a mais antiga com link.
    */
   maisAntigaComLink: EdicaoDoAlbum | null
+  /** Todas as consideradas, em ordem de data. */
+  emOrdem: EdicaoDoAlbum[]
 } {
   const oficiais = edicoes.filter((e) => e.status === 'Official')
   const consideradas = oficiais.length > 0 ? oficiais : edicoes
@@ -192,13 +196,15 @@ export function edicoesDoAlbum(
         Number(b.link !== null) - Number(a.link !== null),
     )
 
+  // A da comunidade vem antes; uma edição que saiu do MusicBrainz não conta.
   // Uma data incompleta ("1969") conta como 1º de janeiro e passaria na
   // frente do lançamento de verdade: a data do álbum vem antes da ordem.
   const semMarca = emOrdem.filter((e) => e.marca === null)
   const escolhida =
-    semMarca.find((e) => dataDoAlbum && e.edicao.date === dataDoAlbum) ??
-    semMarca[0] ??
-    emOrdem[0]
+    (corrigida && emOrdem.find((e) => e.edicao.id === corrigida)) ||
+    (semMarca.find((e) => dataDoAlbum && e.edicao.date === dataDoAlbum) ??
+      semMarca[0] ??
+      emOrdem[0])
 
   const opcoes = juntarEquivalentes(
     emOrdem,
@@ -236,6 +242,7 @@ export function edicoesDoAlbum(
     seletor,
     maisAntigaComLink:
       comLink.find((e) => e.marca === null) ?? comLink[0] ?? null,
+    emOrdem,
   }
 }
 

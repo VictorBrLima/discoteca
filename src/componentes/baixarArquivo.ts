@@ -4,7 +4,12 @@ export function baixarArquivo(
   conteudo: string,
   tipo = 'application/json',
 ): void {
-  const endereco = URL.createObjectURL(new Blob([conteudo], { type: tipo }))
+  baixarBlob(nome, new Blob([conteudo], { type: tipo }))
+}
+
+/** O mesmo, para o que já é um arquivo (a imagem para compartilhar). */
+export function baixarBlob(nome: string, blob: Blob): void {
+  const endereco = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = endereco
   link.download = nome

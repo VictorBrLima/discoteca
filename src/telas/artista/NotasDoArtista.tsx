@@ -3,9 +3,12 @@
 // da escuta nada disso é consultado (decisão 0027).
 
 import { useQueries } from '@tanstack/react-query'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import type { RegistroDoArtista } from '../../dados/consultasDoRegistro'
+import { IconeAbrir } from '../../componentes/icones'
+import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
+import { comCriticasDaComunidade } from '../../dominio/correcoes'
 import { criticaDoDisco } from '../../dominio/critica'
 import { notaMedia, textoDaMedia } from '../../dominio/registro'
 
@@ -25,6 +28,53 @@ export function NotasDoArtista({ registro }: { registro: RegistroDoArtista }) {
     />
   ) : (
     <SuaMedia media={registro.media} quantos={registro.discosComNota} />
+  )
+}
+
+/**
+ * No celular (decisão 0095), a média num botão, que abre as três barras; sem
+ * disco para comparar, só o número. A crítica só é pedida ao abrir.
+ */
+export function MediaNoCelular({ registro }: { registro: RegistroDoArtista }) {
+  const id = useId()
+  const [aberta, setAberta] = useState(false)
+  if (registro.media === null) return null
+  const media = (
+    <>
+      Sua média{' '}
+      <span className="font-cartaz text-2xl leading-none font-bold text-sulco-atual">
+        {textoDaMedia(registro.media)}
+      </span>
+    </>
+  )
+  const classes =
+    'inline-flex min-h-11 items-center gap-2 rounded-md border border-contorno px-3 font-semibold'
+  if (registro.comparaveis.length === 0)
+    return <p className={classes}>{media}</p>
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={aberta}
+        aria-controls={id}
+        onClick={() => setAberta((a) => !a)}
+        className={`${classes} transition-colors hover:bg-superficie ${aberta ? 'bg-superficie' : ''}`}
+      >
+        {media}
+        <IconeAbrir
+          className={`size-5 transition-transform motion-reduce:transition-none ${aberta ? 'rotate-180' : ''}`}
+        />
+      </button>
+      <div id={id} hidden={!aberta} className="basis-full text-left">
+        {aberta && (
+          <Comparadas
+            media={registro.media}
+            quantos={registro.discosComNota}
+            ids={registro.comparaveis}
+          />
+        )}
+      </div>
+    </>
   )
 }
 
@@ -73,6 +123,7 @@ function Comparadas({
   ids: readonly string[]
 }) {
   const { musicbrainz, wikidata } = useFontesDaBusca()
+  const correcoes = useMapaDeCorrecoes()
   // As mesmas chaves da aba Crítica do álbum: o que já se leu não volta à
   // rede. A prioridade baixa deixa a página do artista passar na frente.
   const critica = useQueries({
@@ -80,7 +131,8 @@ function Comparadas({
       queryKey: ['critica', id],
       queryFn: async ({ signal }: { signal: AbortSignal }) =>
         criticaDoDisco((await wikidata.avaliacoes(id, { signal })).dado),
-      select: (dado: ReturnType<typeof criticaDoDisco>) => dado.media,
+      select: (dado: ReturnType<typeof criticaDoDisco>) =>
+        comCriticasDaComunidade(dado, correcoes.doDisco(id).criticas).media,
     })),
     combine: resumir,
   })

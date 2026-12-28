@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
 import { Carrossel } from '../componentes/Carrossel'
-import { Iniciais } from '../componentes/Iniciais'
+import { FotoDoArtista } from '../componentes/FotoDoArtista'
+import { useFotosDosArtistas } from '../componentes/useFotosDosArtistas'
 import type { ItemQueroOuvir } from '../dominio/biblioteca'
 
 /**
@@ -36,7 +37,7 @@ export function QueroOuvir({
 
 /**
  * Num carrossel com o último à vista pela metade. O artista é um círculo com
- * as iniciais: a foto não é guardada.
+ * a foto, que não é guardada com a marca: vem de uma consulta só (decisão 0076).
  */
 function Fileira({
   id,
@@ -49,6 +50,9 @@ function Fileira({
   itens: readonly ItemQueroOuvir[]
   className?: string
 }) {
+  const { fotos, carregando } = useFotosDosArtistas(
+    itens.flatMap((i) => (i.tipo === 'artista' ? [i.artistaId] : [])),
+  )
   if (itens.length === 0) return null
   return (
     <section aria-labelledby={id} className={`@container ${className}`}>
@@ -60,6 +64,10 @@ function Fileira({
           <Item
             key={item.tipo === 'disco' ? item.retrato.albumId : item.artistaId}
             item={item}
+            foto={
+              item.tipo === 'artista' ? fotos?.get(item.artistaId) : undefined
+            }
+            carregando={carregando}
           />
         ))}
       </Carrossel>
@@ -67,7 +75,15 @@ function Fileira({
   )
 }
 
-function Item({ item }: { item: ItemQueroOuvir }) {
+function Item({
+  item,
+  foto,
+  carregando,
+}: {
+  item: ItemQueroOuvir
+  foto?: string
+  carregando: boolean
+}) {
   const { para, nome, detalhe } =
     item.tipo === 'disco'
       ? {
@@ -97,17 +113,19 @@ function Item({ item }: { item: ItemQueroOuvir }) {
           </span>
         ) : (
           <span data-ancora-da-seta className="block">
-            <Iniciais
-              texto={nome}
-              redondo
+            <FotoDoArtista
+              nome={nome}
+              foto={foto}
+              largura={330}
+              carregando={carregando}
               className={`aspect-square ${imagem}`}
             />
           </span>
         )}
-        <span className="block leading-snug font-semibold break-words group-hover:underline">
+        <span className="line-clamp-2 leading-snug font-semibold break-words group-hover:underline">
           {nome}
         </span>{' '}
-        <span className="mt-0.5 block text-sm break-words text-tinta-suave">
+        <span className="mt-0.5 line-clamp-2 text-sm break-words text-tinta-suave">
           {detalhe}
         </span>
       </Link>

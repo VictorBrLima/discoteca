@@ -3,7 +3,7 @@
 
 import { useState } from 'react'
 import { useAvisar } from '../componentes/avisos'
-import { baixarBackup, textoDoBackup } from '../componentes/baixarBackup'
+import { useBaixarBackup } from '../componentes/baixarBackup'
 import { BOTAO_SECUNDARIO } from '../componentes/estilos'
 import { adiarLembrete } from '../dados/backup'
 import { useBanco } from '../dados/contextoBanco'
@@ -11,6 +11,7 @@ import { useBanco } from '../dados/contextoBanco'
 export function LembreteDeBackup() {
   const banco = useBanco()
   const avisar = useAvisar()
+  const baixarBackup = useBaixarBackup()
   const [ocupado, setOcupado] = useState(false)
 
   // A faixa some quando o banco muda: o foco vai ao título da tela.
@@ -40,8 +41,7 @@ export function LembreteDeBackup() {
           disabled={ocupado}
           onClick={() =>
             void executar(
-              async () =>
-                avisar({ texto: textoDoBackup(await baixarBackup(banco)) }),
+              async () => avisar({ texto: await baixarBackup() }),
               'Não deu para exportar o backup. Tente de novo.',
             )
           }

@@ -8,13 +8,17 @@ import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
-import { OuvirNoSpotify } from '../../componentes/OuvirNoSpotify'
+import { BOTAO_REGISTRAR } from '../../componentes/estilos'
+import { IconeRegistrar } from '../../componentes/icones'
+import { Escutar } from '../../componentes/Escutar'
 import {
   RegistrarEscuta,
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
+import { useCelular } from '../../componentes/useCelular'
 import { useJornada, type JornadaLida } from '../../dados/consultasDaJornada'
 import { useRegistroDosDiscos } from '../../dados/consultasDoRegistro'
+import { useAoEntrar } from '../../conta/useAoEntrar'
 import { useExigirConta } from '../../conta/useVisitante'
 import { useRegistro } from '../../dados/contextoBanco'
 import { anoDe } from '../../dominio/datas'
@@ -27,7 +31,9 @@ import {
 import { hojeLocal, retratoDoDisco } from '../../dominio/registro'
 import type { Modo } from '../../dominio/tipos'
 import { DialogoDosConhecidos } from './DialogoDosConhecidos'
+import { DiscoEntreOsVizinhos } from './DiscoEntreOsVizinhos'
 import { EscolhaDoModo } from './EscolhaDoModo'
+import { JornadasComOArtista } from './JornadasComOArtista'
 import { LinhaDoTempo } from './LinhaDoTempo'
 import { PrimeirasImpressoes } from './PrimeirasImpressoes'
 import {
@@ -43,7 +49,7 @@ import { VoceCompletou } from './VoceCompletou'
 const PRIMARIO =
   'inline-flex min-h-11 items-center justify-center rounded-md bg-primario px-4 font-semibold text-primario-tinta no-underline transition-colors hover:bg-primario-hover'
 const SECUNDARIO =
-  'inline-flex min-h-11 items-center justify-center rounded-md border border-contorno px-4 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-contorno px-4 font-semibold no-underline transition-colors hover:border-tinta hover:bg-superficie'
 const LINK_DE_ACAO =
   'min-h-11 font-semibold underline decoration-contorno decoration-1 underline-offset-4 hover:decoration-destaque'
 
@@ -102,7 +108,7 @@ export function JornadaNaVisaoGeral({ mbid, nome }: Props) {
     convidou.current = jornada === null
   }, [jornada])
 
-  if (jornada !== null) return null
+  if (jornada !== null) return jornada && <JaComecada />
   // Sem a discografia, a grade logo abaixo já diz que está carregando, que
   // falhou ou que não há discos.
   return data && data.discos.length > 0 && nome !== undefined ? (
@@ -113,6 +119,16 @@ export function JornadaNaVisaoGeral({ mbid, nome }: Props) {
       titulo={titulo}
     />
   ) : null
+}
+
+/**
+ * Quem entrou para começar a jornada e já a tinha na conta: não há o que
+ * concluir. Sem isto, parar a jornada a começaria de novo (decisão 0070).
+ */
+function JaComecada() {
+  useAoEntrar('jornada', () => {})
+  useAoEntrar('conhecidos', () => {})
+  return null
 }
 
 /** A aba Jornada. */
@@ -126,6 +142,7 @@ export function Jornada({ mbid, nome }: Props) {
       // O disco da vez, a linha do tempo e, antes da primeira escuta, as
       // Primeiras impressões; o modo em uma linha (decisão 0052).
       <div className="flex min-w-0 flex-col gap-12">
+        <JaComecada />
         <div className="flex flex-col gap-3">
           {jornada.proximo ? (
             <DiscoDaVez
@@ -151,12 +168,14 @@ export function Jornada({ mbid, nome }: Props) {
         {jornada.proximo && jornada.ouvidos === 0 && (
           <PrimeirasImpressoes mbid={mbid} />
         )}
+        <JornadasComOArtista mbid={mbid} nome={nome} />
       </div>
     )
   return (
     <div className="flex max-w-[64rem] flex-col gap-12">
       <SemJornada mbid={mbid} nome={nome} titulo={titulo} />
       <PrimeirasImpressoes mbid={mbid} />
+      <JornadasComOArtista mbid={mbid} nome={nome} />
     </div>
   )
 }
@@ -176,13 +195,17 @@ function SemJornada({ mbid, nome, titulo }: Props & { titulo: RefDoTitulo }) {
     return (
       <section aria-labelledby="jornada-titulo">
         <TituloDaJornada titulo={titulo}>Comece a jornada</TituloDaJornada>
-        <EscolhendoODisco texto="Carregando os discos…" className="py-10" />
+        <EscolhendoODisco
+          texto="Carregando os discos…"
+          pedido={{ tipo: 'artista', id: mbid }}
+          className="py-10"
+        />
       </section>
     )
   if (consulta.data.discos.length === 0)
     return (
       <p className="text-tinta-suave">
-        O MusicBrainz não lista discos oficiais de {nome}.
+        A Discoteca não tem discos oficiais de {nome}.
       </p>
     )
   return (
@@ -207,7 +230,7 @@ function TituloDaJornada({
       ref={titulo}
       id="jornada-titulo"
       tabIndex={-1}
-      className="tipo-headline break-words outline-none"
+      className="cartaz-em-duas-linhas tipo-headline break-words outline-none"
     >
       {children}
     </h2>
@@ -237,6 +260,14 @@ function ComecarJornada({
   const doUsuario = useRegistroDosDiscos(doModo.map((d) => d.id))
   const [marcando, setMarcando] = useState(false)
   const exigirConta = useExigirConta()
+  useAoEntrar('jornada', (intencao) => {
+    setEscolhido(intencao.modo)
+    void comecar(intencao.modo)
+  })
+  useAoEntrar('conhecidos', (intencao) => {
+    setEscolhido(intencao.modo)
+    setMarcando(true)
+  })
   if (!modo) return null
   const naoOuvidos = doModo.filter(
     (d) => doUsuario?.get(d.id)?.situacao !== 'ouvido',
@@ -271,7 +302,8 @@ function ComecarJornada({
         <button
           type="button"
           onClick={() => {
-            if (!exigirConta('começar a jornada')) void comecar(modo)
+            if (!exigirConta('começar a jornada', { tipo: 'jornada', modo }))
+              void comecar(modo)
           }}
           className={PRIMARIO}
         >
@@ -281,7 +313,9 @@ function ComecarJornada({
           <button
             type="button"
             onClick={() => {
-              if (!exigirConta('marcar o que você já ouviu')) setMarcando(true)
+              const intencao = { tipo: 'conhecidos', modo } as const
+              if (!exigirConta('marcar o que você já ouviu', intencao))
+                setMarcando(true)
             }}
             className={SECUNDARIO}
           >
@@ -289,7 +323,7 @@ function ComecarJornada({
           </button>
         )}
       </div>
-      {marcando && (
+      {marcando && doUsuario && (
         <DialogoDosConhecidos
           artistaId={mbid}
           nome={nome}
@@ -339,55 +373,67 @@ function DiscoDaVez({
   titulo: RefDoTitulo
 }) {
   const [aberta, setAberta] = useState<EscutaAberta>()
+  const celular = useCelular()
+  const registrar = () =>
+    setAberta({
+      modo: 'registrar',
+      retrato: retratoDoDisco(disco, jornada.nome, jornada.artistaId),
+    })
   return (
-    <section
-      aria-labelledby="jornada-titulo"
-      className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-7 gap-y-5 rounded-md border-2 border-sulco-atual bg-superficie p-6 max-[760px]:grid-cols-[120px_minmax(0,1fr)] max-[760px]:gap-4 max-[760px]:p-4"
-    >
-      <Capa
-        key={disco.id}
-        titulo={disco.titulo}
-        releaseGroup={disco.id}
-        className="row-span-2 w-full max-[760px]:row-span-1"
-      />
-      {/* Ao marcar como ouvido, o leitor de tela diz qual é o próximo. */}
-      <div
-        aria-live="polite"
-        className="min-w-0 self-end max-[760px]:self-center"
-      >
-        <TituloDaJornada titulo={titulo}>{disco.titulo}</TituloDaJornada>
-        <p className="mt-3 text-tinta-suave tabular-nums">
-          {metaDoDisco(disco, jornada)}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-start gap-3 max-[760px]:col-span-full">
-        <OuvirNoSpotify disco={disco} seguinte={jornada.seguinte} />
-        <button
-          type="button"
-          onClick={() =>
-            setAberta({
-              modo: 'registrar',
-              retrato: retratoDoDisco(disco, jornada.nome, jornada.artistaId),
-            })
-          }
-          className={SECUNDARIO}
+    <>
+      {celular ? (
+        <DiscoEntreOsVizinhos
+          jornada={jornada}
+          disco={disco}
+          meta={metaDoDisco(disco, jornada)}
+          titulo={titulo}
+          aoRegistrar={registrar}
+        />
+      ) : (
+        <section
+          aria-labelledby="jornada-titulo"
+          className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-7 gap-y-5 rounded-md border-2 border-sulco-atual bg-superficie p-6"
         >
-          Registrar escuta
-        </button>
-        <Link
-          to={`/album/${disco.id}`}
-          className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold no-underline transition-colors hover:bg-superficie-elevada"
-        >
-          Abrir disco
-        </Link>
-      </div>
+          <Capa
+            key={disco.id}
+            titulo={disco.titulo}
+            releaseGroup={disco.id}
+            className="row-span-2 w-full"
+          />
+          {/* Ao marcar como ouvido, o leitor de tela diz qual é o próximo. */}
+          <div aria-live="polite" className="min-w-0 self-end">
+            <TituloDaJornada titulo={titulo}>{disco.titulo}</TituloDaJornada>
+            <p className="mt-3 text-tinta-suave tabular-nums">
+              {metaDoDisco(disco, jornada)}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-start gap-3">
+            <Escutar disco={disco} seguinte={jornada.seguinte} />
+            <button
+              type="button"
+              onClick={registrar}
+              className={BOTAO_REGISTRAR}
+            >
+              <IconeRegistrar />
+              Registrar escuta
+            </button>
+            <Link
+              to={`/album/${disco.id}`}
+              className="inline-flex min-h-11 items-center rounded-md px-3 font-semibold no-underline transition-colors hover:bg-superficie-elevada"
+            >
+              Abrir disco
+            </Link>
+          </div>
+        </section>
+      )}
+      {/* Fora dos dois: virar o celular não perde o que se escreve. */}
       {aberta && (
         <RegistrarEscuta
           aberto={aberta}
           aoFechar={() => setAberta(undefined)}
         />
       )}
-    </section>
+    </>
   )
 }
 

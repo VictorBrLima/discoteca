@@ -1,4 +1,4 @@
-// A aba Músicas da busca (F1-15): da música ao ♥, no álbum original.
+// As músicas na busca (F1-15): da música ao ♥, no álbum original.
 import { expect, test } from '@playwright/test'
 import { trocarRede } from './rede.ts'
 
@@ -9,11 +9,11 @@ test('da música ao ♥, com a faixa à vista no álbum', async ({ page }) => {
   const campo = page.getByRole('combobox', {
     name: 'Buscar artistas, álbuns e músicas',
   })
-  await campo.click()
-  await page.getByRole('tab', { name: 'Músicas' }).click()
   await campo.fill('karma police')
   await page
-    .getByRole('option', { name: 'Karma Police, OK Computer • Radiohead' })
+    .getByRole('option', {
+      name: 'Karma Police, Música • OK Computer • Radiohead',
+    })
     .click()
 
   await expect(
@@ -27,7 +27,7 @@ test('da música ao ♥, com a faixa à vista no álbum', async ({ page }) => {
   await campo.click()
   await campo.fill('karma')
   await expect(page.getByRole('option').first()).toHaveAccessibleName(
-    'Karma Police, OK Computer • Radiohead',
+    'Karma Police, Música • OK Computer • Radiohead, nas suas favoritas',
   )
   expect(semResposta).toEqual([])
 })

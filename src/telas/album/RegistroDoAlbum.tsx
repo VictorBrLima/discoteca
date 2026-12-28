@@ -4,6 +4,7 @@ import {
   RegistrarEscuta,
   type EscutaAberta,
 } from '../../componentes/RegistrarEscuta'
+import { useRegistrarDaTela } from '../../componentes/registroDeEscuta'
 import type { RetratoDeAlbum } from '../../dados/banco'
 import { useAdiantarDiscos } from '../../componentes/useAdiantarDiscos'
 import type { JornadaLida } from '../../dados/consultasDaJornada'
@@ -12,6 +13,7 @@ import { useRegistro } from '../../dados/contextoBanco'
 import { useCriticaRevelada } from '../../dados/opiniao'
 import { EscutaECritica, ID_DA_ABA_CRITICA } from './EscutaECritica'
 import { Faixas } from './Faixas'
+import { InformacoesDoDisco } from './InformacoesDoDisco'
 import { JornadaLateral } from './JornadaLateral'
 import { ProximoDaJornada } from './ProximoDaJornada'
 import { SobreODisco } from './SobreODisco'
@@ -74,14 +76,18 @@ export function RegistroDoAlbum({
     [proximo, seguinte].flatMap((d) => (d && d.id !== albumId ? [d] : [])),
   )
 
-  // Sem as duas leituras, a coluna entraria depois e empurraria o resto.
-  if (jornada === undefined || !doUsuario) return null
-
   const registrar = () =>
     setAberta({
       modo: jaOuviu ? 'reescuta' : 'registrar',
       retrato,
     })
+  useRegistrarDaTela(
+    registrar,
+    jornada !== undefined && doUsuario !== undefined,
+  )
+
+  // Sem as duas leituras, a coluna entraria depois e empurraria o resto.
+  if (jornada === undefined || !doUsuario) return null
 
   const disco = { id: albumId, titulo, data, artistaId }
 
@@ -123,15 +129,17 @@ export function RegistroDoAlbum({
               nota: doUsuario.nota,
               aoSalvar: (nota) => registro.darNota(retrato, nota),
             }}
-            jaOuviu={jaOuviu}
+            escutas={doUsuario.escutas}
             ouvindo={doUsuario.situacao === 'ouvindo'}
             liberada={liberada}
             disco={disco}
+            retrato={retrato}
             aoRegistrar={registrar}
           />
           <Faixas disco={{ id: albumId, data }} retrato={retrato} />
           <Historico
             escutas={doUsuario.escutas}
+            suaNota={doUsuario.nota}
             dialogoAberto={aberta !== undefined}
             aoEditar={(escuta) =>
               setAberta({ modo: 'editar', retrato, escuta })
@@ -139,6 +147,9 @@ export function RegistroDoAlbum({
           />
         </div>
         {liberada && <SobreODisco disco={disco} />}
+        <InformacoesDoDisco
+          disco={{ id: albumId, titulo, artista: retrato.artista, data }}
+        />
       </div>
       {aberta && (
         <RegistrarEscuta

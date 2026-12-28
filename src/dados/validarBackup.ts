@@ -80,6 +80,13 @@ const retratoDeFaixa = objeto({
   posicao: texto,
   album: retratoDeAlbum,
 })
+/** Os discos de uma lista ou de uma jornada: cada um uma vez só. */
+const discosSemRepetir =
+  (disco: Regra): Regra =>
+  (v) =>
+    lista(disco)(v) &&
+    new Set((v as { albumId: string }[]).map((d) => d.albumId)).size ===
+      (v as unknown[]).length
 const nota = opcional(notaGuardadaValida)
 const criado = { criadoEm: instante }
 const alterado = { ...criado, alteradoEm: instante }
@@ -139,7 +146,13 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     ...alterado,
   },
   favoritas: faixa,
-  listas: { id, nome: texto, ...alterado },
+  listas: {
+    id,
+    nome: texto,
+    discos: opcional(discosSemRepetir(retratoDeAlbum)),
+    ranking: opcional(um(true)),
+    ...alterado,
+  },
   itensLista: { ...faixa, listaId: id },
   artistasQueroOuvir: { artistaId: id, retrato: texto, ...criado },
   linksSpotify: {
@@ -182,6 +195,19 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     texto: opcional((v) => typeof v === 'string' && anotacaoValida(v)),
     ...alterado,
   },
+  jornadasProprias: {
+    id,
+    nome: texto,
+    descricao: opcional(texto),
+    discos: discosSemRepetir(
+      (v) => retratoDeAlbum(v) && opcional(texto)((v as Registro).motivo),
+    ),
+    ordem: um('lancamento', 'propria'),
+    montada: opcional(um(true)),
+    fraseDaOrdem: opcional(texto),
+    de: opcional(objeto({ codigo: id, autor: texto })),
+    ...alterado,
+  },
   trilhas: {
     trilhaId: id,
     escondidos: lista(id),
@@ -198,6 +224,7 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   avisoDeArmazenamento: (v) => typeof v === 'boolean',
   visaoDaBiblioteca: um('grade', 'lista'),
   vitrine: vitrineValida,
+  vitrinePublica: um('todos', 'seguidos', 'ninguem'),
   lancamentosAvisados: objeto({
     conferidoEm: instante,
     artistas: opcional(lista(id)),
@@ -217,6 +244,7 @@ const VALORES_DAS_CONFIGURACOES: Record<string, Regra> = {
   sincronizacao: objeto({ conta: id, recebidoAte: opcional(texto) }),
   boasVindas: (v) => v === true,
   curtidasVistasAte: instante,
+  correcoesVistasAte: instante,
   pushAtivo: (v) => typeof v === 'boolean',
   playlistsDoSpotify: mapa(
     objeto({
@@ -260,6 +288,7 @@ const OPCIONAIS: readonly NomeDaTabela[] = [
   'trilhas',
   'seguidos',
   'anotacoes',
+  'jornadasProprias',
 ]
 
 const NAO_E_BACKUP =

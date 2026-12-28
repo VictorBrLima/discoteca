@@ -5,6 +5,7 @@
 import { useSearchParams } from 'react-router'
 import { Abas } from '../../componentes/Abas'
 import type { EntradaDaNota } from '../../componentes/useNotaNoToque'
+import type { Escuta, RetratoDeAlbum } from '../../dados/banco'
 import { useServicoDaComunidade } from '../comunidade/useComunidade'
 import { ComunidadeDoDisco } from './ComunidadeDoDisco'
 import { Critica, CriticaTrancada } from './Critica'
@@ -19,18 +20,20 @@ type Aba = 'escuta' | 'critica' | 'comunidade'
 
 export function EscutaECritica({
   nota,
-  jaOuviu,
+  escutas,
   ouvindo,
   liberada,
   disco,
+  retrato,
   aoRegistrar,
 }: {
   nota: EntradaDaNota
-  jaOuviu: boolean
+  escutas: readonly Escuta[]
   ouvindo: boolean
   /** A crítica pode aparecer; undefined enquanto o banco lê. */
   liberada: boolean | undefined
   disco: DiscoDoEstudo
+  retrato: RetratoDeAlbum
   aoRegistrar: () => void
 }) {
   const { albumId, titulo } = nota
@@ -46,6 +49,8 @@ export function EscutaECritica({
 
   const endereco = (aba: Aba) => {
     const novos = new URLSearchParams(parametros)
+    // O comentário a que um aviso levou é só da primeira vez.
+    novos.delete('comentario')
     if (aba === 'escuta') novos.delete('aba')
     else novos.set('aba', aba)
     return `/album/${albumId}${novos.size > 0 ? `?${novos}` : ''}`
@@ -100,7 +105,7 @@ export function EscutaECritica({
       >
         <SuaEscuta
           nota={nota}
-          jaOuviu={jaOuviu}
+          escutas={escutas}
           ouvindo={ouvindo}
           aoRegistrar={aoRegistrar}
         />
@@ -139,7 +144,7 @@ export function EscutaECritica({
           {naComunidade &&
             liberada !== undefined &&
             (liberada ? (
-              <ComunidadeDoDisco albumId={albumId} />
+              <ComunidadeDoDisco disco={retrato} />
             ) : (
               <CriticaTrancada
                 albumId={albumId}

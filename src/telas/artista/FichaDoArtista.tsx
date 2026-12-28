@@ -2,17 +2,15 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import {
-  fichaDoArtista,
+  ehPessoa,
   linksDoArtista,
   type Integrante,
   type LinkDoArtista,
 } from '../../dominio/artista'
+import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
+import { fichaCompleta } from '../../dominio/completarArtista'
 import { formatarData } from '../../dominio/datas'
-import { nomeDoGenero } from '../../dominio/generos'
-
-/** Pessoas nascem e morrem; bandas, orquestras e coros se formam e acabam. */
-const ehPessoa = (tipo?: string | null) =>
-  tipo === 'Person' || tipo === 'Character'
+import { NomesDosGeneros } from '../../componentes/NomeDoGenero'
 
 function periodo({ desde, ate }: Integrante): string {
   if (desde !== null && ate !== null) return `${desde}–${ate}`
@@ -69,7 +67,10 @@ function SetaParaFora() {
  * quando o MusicBrainz não tem o dado.
  */
 export function FichaDoArtista({ artista }: { artista: ArtistaMB }) {
-  const ficha = fichaDoArtista(artista)
+  const ficha = fichaCompleta(
+    artista,
+    useMapaDeCorrecoes().doArtista(artista.id),
+  )
   const links = linksDoArtista(artista)
   const pessoa = ehPessoa(artista.type)
 
@@ -113,7 +114,7 @@ export function FichaDoArtista({ artista }: { artista: ArtistaMB }) {
     linhas.push([
       'Gêneros',
       <span key="generos" className="inline-block first-letter:uppercase">
-        {ficha.generos.map(nomeDoGenero).join(', ')}
+        <NomesDosGeneros nomes={ficha.generos} />
       </span>,
     ])
 
@@ -140,7 +141,7 @@ export function FichaDoArtista({ artista }: { artista: ArtistaMB }) {
           </dl>
         ) : (
           <p className="text-tinta-suave">
-            O MusicBrainz ainda não tem dados deste artista.
+            A Discoteca ainda não tem dados deste artista.
           </p>
         )}
       </section>

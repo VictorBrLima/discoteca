@@ -3,38 +3,39 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Capa } from '../componentes/Capa'
 import { EsqueletoDeLinhas } from '../componentes/Esqueleto'
-import { Iniciais } from '../componentes/Iniciais'
 import { useFontesDaBusca } from '../componentes/busca/fontes'
 import type { Escuta } from '../dados/banco'
 import { useSeguidos } from '../dados/consultasDosSeguidos'
 import { formatarData } from '../dominio/datas'
-import { inicioDosLancamentos } from '../dominio/inicio'
+import { haQuantosAnos } from '../dominio/explorar'
+import { inicioDosLancamentos, ouvidosNesteDia } from '../dominio/inicio'
 import { artistasDasNovidades } from '../dominio/novidades'
 import { hojeLocal } from '../dominio/registro'
 import { ComunidadeNoInicio } from './comunidade/ComunidadeNoInicio'
 import { LinkDasNovidades } from './novidades/LinkDasNovidades'
-import { BotaoRegistrarUmaEscuta } from './RegistrarUmDisco'
+import { MUNDO, useEmAlta } from './novidades/useEmAlta'
 
 /** Quantos lançamentos a coluna mostra. */
 const LANCAMENTOS = 5
+/** Quantos discos do Em alta a coluna mostra. */
+const EM_ALTA = 10
+/** Quantas escutas de outros anos ela lembra. */
+const NESTE_DIA = 3
 /** A distância do topo fixo, em px, quando a coluna cabe na tela. */
 const DO_TOPO = 96
 /** A folga no fim da tela, em px, quando a coluna é mais alta que ela. */
 const DO_FIM = 24
 
 /**
- * A coluna da direita do Início (F1-16, decisão 0032): o registro de uma
- * escuta, a Comunidade (Fase 9), Em alta na semana e os lançamentos dos seus artistas. Rola com a
+ * A coluna da direita do Início (F1-16, decisão 0032): a Comunidade (Fase 9), Em alta e os lançamentos dos seus artistas. Rola com a
  * página até o fim dela aparecer e então para, até o fim do Início.
  */
 export function ColunaDoInicio({
   escutas,
   jornadas,
-  aoRegistrar,
 }: {
   escutas: readonly Escuta[]
   jornadas: readonly { artistaId: string }[]
-  aoRegistrar: () => void
 }) {
   const coluna = useColunaFixa()
   const seguidos = useSeguidos()
@@ -44,11 +45,8 @@ export function ColunaDoInicio({
       aria-label="Novidades"
       className="grid content-start gap-10 self-start min-[1000px]:sticky"
     >
-      {/* Abaixo de 1000px a coluna desce para o fim: o botão vai para o topo. */}
-      <div className="max-[1000px]:hidden">
-        <BotaoRegistrarUmaEscuta aoTocar={aoRegistrar} />
-      </div>
       <ComunidadeNoInicio />
+      <NesteDia escutas={escutas} />
       <EmAlta />
       <Lancamentos
         artistas={seguidos && artistasDasNovidades(seguidos, escutas, jornadas)}
@@ -92,99 +90,149 @@ function useColunaFixa() {
 function Bloco({
   titulo,
   nota,
+  aoLado,
   children,
 }: {
   titulo: string
   nota?: string
+  /** O que fica na linha do título, à direita. */
+  aoLado?: ReactNode
   children: ReactNode
 }) {
   const id = `coluna-${titulo.toLowerCase().replaceAll(' ', '-')}`
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="border-b border-linha pb-2 tipo-titulo">
-        {titulo}
-      </h2>
+      <div className="flex items-center justify-between gap-3 border-b border-linha pb-2">
+        <h2 id={id} className="tipo-titulo">
+          {titulo}
+        </h2>
+        {aoLado}
+      </div>
       {children}
       {nota && <p className="mt-3 text-sm text-tinta-suave">{nota}</p>}
     </section>
   )
 }
 
-function Carregando() {
+function Carregando({ quantas = 5 }: { quantas?: number }) {
   return (
     <div className="mt-4">
       <p className="sr-only">Carregando…</p>
-      <EsqueletoDeLinhas quantas={5} />
+      <EsqueletoDeLinhas quantas={quantas} />
     </div>
   )
 }
 
-function EmAlta() {
-  const { listenbrainz } = useFontesDaBusca()
-  const consulta = useQuery({
-    queryKey: ['em-alta'],
-    queryFn: ({ signal }) => listenbrainz.emAltaNaSemana({ signal }),
-    staleTime: Infinity,
-  })
-  const dado = consulta.data?.dado
+/** O que a pessoa ouviu neste dia, em outros anos (decisão 0067). */
+function NesteDia({ escutas }: { escutas: readonly Escuta[] }) {
+  const [hoje] = useState(() => hojeLocal(new Date()))
+  const ouvidos = ouvidosNesteDia(escutas, hoje).slice(0, NESTE_DIA)
+  if (ouvidos.length === 0) return null
   return (
-    <Bloco titulo="Em alta na semana" nota="Os mais ouvidos no ListenBrainz.">
-      {consulta.isError ? (
+    <Bloco titulo="Neste dia">
+      <ol className="mt-2">
+        {ouvidos.map(({ id, albumId, data, retrato }) => (
+          <Linha
+            key={id}
+            para={`/album/${albumId}`}
+            titulo={retrato.titulo}
+            meta={`Você ouviu ${haQuantosAnos(data, hoje)}`}
+            imagem={
+              <Capa
+                titulo={retrato.titulo}
+                releaseGroup={albumId}
+                className="size-11 flex-none"
+              />
+            }
+          />
+        ))}
+      </ol>
+    </Bloco>
+  )
+}
+
+const RECORTES_DO_EM_ALTA = [
+  { id: 'br', nome: 'Brasil' },
+  { id: MUNDO, nome: 'Mundo' },
+] as const
+type RecorteDoEmAlta = (typeof RECORTES_DO_EM_ALTA)[number]['id']
+
+const NOTA_DO_EM_ALTA: Record<RecorteDoEmAlta, string> = {
+  br: 'Os álbuns mais tocados da semana na Apple Music que a Discoteca tem, um por artista ou grupo.',
+  [MUNDO]:
+    'Os álbuns mais ouvidos da semana por quem usa o ListenBrainz, um por artista ou grupo.',
+}
+
+/** Abre no Brasil, como a página Novidades (decisões 0098 e 0104). */
+function EmAlta() {
+  const [recorte, setRecorte] = useState<RecorteDoEmAlta>('br')
+  const { albuns, falhou } = useEmAlta(recorte)
+  return (
+    <Bloco
+      titulo="Em alta"
+      nota={NOTA_DO_EM_ALTA[recorte]}
+      aoLado={<BrasilOuMundo atual={recorte} aoEscolher={setRecorte} />}
+    >
+      {!albuns && !falhou ? (
+        <Carregando quantas={EM_ALTA} />
+      ) : !albuns?.length ? (
         <p className="mt-3 text-sm text-tinta-suave">
           Não deu para ver o que está em alta agora.
         </p>
-      ) : !dado ? (
-        <Carregando />
-      ) : dado.albuns.length + dado.artistas.length === 0 ? (
-        <p className="mt-3 text-sm text-tinta-suave">
-          A lista da semana ainda não saiu.
-        </p>
       ) : (
-        <>
-          <h3 className="mt-4 text-sm font-semibold text-tinta-suave">
-            Álbuns
-          </h3>
-          <ol className="mt-1">
-            {dado.albuns.map((album, i) => (
-              <Linha
-                key={album.id}
-                posicao={i + 1}
-                para={`/album/${album.id}`}
-                titulo={album.titulo}
-                meta={album.artista}
-                imagem={
-                  <Capa
-                    titulo={album.titulo}
-                    releaseGroup={album.id}
-                    className="size-11 flex-none"
-                  />
-                }
-              />
-            ))}
-          </ol>
-          <h3 className="mt-5 text-sm font-semibold text-tinta-suave">
-            Artistas
-          </h3>
-          <ol className="mt-1">
-            {dado.artistas.map((artista, i) => (
-              <Linha
-                key={artista.id}
-                posicao={i + 1}
-                para={`/artista/${artista.id}`}
-                titulo={artista.nome}
-                imagem={
-                  <Iniciais
-                    texto={artista.nome}
-                    redondo
-                    className="size-11 flex-none text-sm"
-                  />
-                }
-              />
-            ))}
-          </ol>
-        </>
+        <ol className="mt-2">
+          {albuns.slice(0, EM_ALTA).map((album) => (
+            <Linha
+              key={album.id}
+              posicao={album.posicao}
+              para={`/album/${album.id}`}
+              titulo={album.titulo}
+              meta={album.artista}
+              imagem={
+                <Capa
+                  titulo={album.titulo}
+                  releaseGroup={album.id}
+                  className="size-11 flex-none"
+                />
+              }
+            />
+          ))}
+        </ol>
       )}
     </Bloco>
+  )
+}
+
+/** O escolhido fica em mostarda nos dois temas (decisão 0104). */
+function BrasilOuMundo({
+  atual,
+  aoEscolher,
+}: {
+  atual: RecorteDoEmAlta
+  aoEscolher: (recorte: RecorteDoEmAlta) => void
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Recorte do Em alta"
+      className="flex flex-none rounded-full bg-superficie"
+    >
+      {RECORTES_DO_EM_ALTA.map(({ id, nome }) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={id === atual}
+          onClick={() => aoEscolher(id)}
+          className={`min-h-9 rounded-full border px-3 text-sm font-semibold transition-colors max-[760px]:min-h-11 max-[760px]:px-4 ${
+            id === atual
+              ? 'border-estrela-contorno bg-mostarda text-vinil'
+              : 'border-transparent text-tinta-suave hover:text-tinta'
+          }`}
+        >
+          {nome}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -281,12 +329,12 @@ function Linha({
       <span className="min-w-0">
         <Link
           to={para}
-          className="block leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
+          className="line-clamp-2 leading-snug font-semibold break-words no-underline after:absolute after:inset-0 hover:underline"
         >
           {titulo}
         </Link>
         {meta && (
-          <span className="block text-sm break-words text-tinta-suave">
+          <span className="line-clamp-2 text-sm break-words text-tinta-suave">
             {meta}
           </span>
         )}

@@ -13,10 +13,17 @@ import {
   BOTAO_SECUNDARIO,
   CAMPO,
   DIALOGO,
+  LINK,
 } from '../../componentes/estilos'
-import { IconeAlerta, IconeCadeado } from '../../componentes/icones'
+import {
+  IconeAlerta,
+  IconeCadeado,
+  IconeDoGoogle,
+} from '../../componentes/icones'
 import type { ErroDaConta, ServicoDeConta } from '../../conta/tipos'
 import { useBanco } from '../../dados/contextoBanco'
+import { useAmbiente } from '../../contextoAmbiente'
+import { enderecoDaRota } from '../../enderecos'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 
 function mensagemDo(erro: unknown): string {
@@ -28,7 +35,7 @@ function mensagemDo(erro: unknown): string {
     case 'sem-rede':
       return 'Sem internet. Para entrar, a Discoteca precisa de conexão.'
     case 'servidor':
-      return 'O servidor da Discoteca não respondeu. Tente de novo em alguns instantes.'
+      return 'A Discoteca não respondeu. Tente de novo em alguns instantes.'
     default:
       return 'Não deu para entrar. Tente de novo.'
   }
@@ -39,13 +46,14 @@ function useTemDadosLocais(): boolean {
   const banco = useBanco()
   return (
     useLiveQuery(async () => {
-      const [escutas, jornadas, biblioteca, favoritas] = await Promise.all([
+      const totais = await Promise.all([
         banco.escutas.count(),
         banco.jornadas.count(),
+        banco.jornadasProprias.count(),
         banco.biblioteca.count(),
         banco.favoritas.count(),
       ])
-      return escutas + jornadas + biblioteca + favoritas > 0
+      return totais.some((n) => n > 0)
     }, [banco]) ?? false
   )
 }
@@ -181,6 +189,7 @@ function FormularioDeEntrar({
         onClick={() => void executar(() => servico.entrarComGoogle())}
         className={`w-full justify-center ${BOTAO_SECUNDARIO}`}
       >
+        <IconeDoGoogle />
         Entrar com o Google
       </button>
       <p className="my-6 flex items-center gap-3 tipo-pequeno text-tinta-suave before:h-px before:flex-1 before:bg-linha after:h-px after:flex-1 after:bg-linha">
@@ -217,12 +226,25 @@ function FormularioDeEntrar({
 /** O que a conta guarda e de quem são os dados. */
 function SobreAConta() {
   const temDados = useTemDadosLocais()
+  const ambiente = useAmbiente()
   return (
     <>
       <p className="mt-4 flex items-start gap-3 text-tinta-suave">
         <IconeCadeado className="mt-0.5 size-5 flex-none text-destaque" />
-        Os dados são seus: exportar o backup e apagar a conta ficam sempre nas
-        Configurações.
+        <span>
+          Os dados são seus: exportar o backup e apagar a conta ficam sempre nas
+          Configurações. Veja a{' '}
+          {/* O diálogo fica fora do roteador; noutra aba, nada se perde. */}
+          <a
+            href={enderecoDaRota(ambiente, 'privacidade')}
+            target="_blank"
+            rel="noreferrer"
+            className={LINK}
+          >
+            privacidade
+          </a>
+          .
+        </span>
       </p>
       {temDados && (
         <p className="mt-4 text-tinta-suave">
@@ -289,8 +311,8 @@ export function DialogoDeEntrar({
         {para ? `Crie a conta para ${para}` : 'Entrar ou criar a conta'}
       </h2>
       <p className="mt-2 text-tinta-suave">
-        É grátis, e quem já tem conta entra do mesmo jeito. Depois, você volta
-        para esta página.
+        É grátis, e quem já tem conta entra do mesmo jeito. Depois, você{' '}
+        {para ? 'continua de onde parou' : 'volta para esta página'}.
       </p>
       <div className="mt-6">
         <FormularioDeEntrar servico={servico} loginFalhou={loginFalhou} />

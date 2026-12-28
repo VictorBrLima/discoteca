@@ -12,7 +12,10 @@
     "test": "vitest",
     "e2e": "playwright test",
     "check": "oxlint && prettier --check . && tsc -b && vitest run",
-    "formatar": "prettier --write ."
+    "formatar": "prettier --write .",
+    "situacao": "node scripts/situacao.mjs",
+    "capturar": "node scripts/capturar.mjs",
+    "gerar-funcao": "node scripts/funcao-catalogo/gerar.ts"
   },
   "dependencies": {
     "@fontsource/big-shoulders-display": "^5.3.1",

@@ -28,6 +28,7 @@ function abrir(props: Partial<Props> = {}) {
       modo="registrar"
       retrato={OK_COMPUTER}
       hoje={HOJE}
+      umaNotaSo={false}
       {...acoes}
       {...props}
     />,
@@ -38,7 +39,7 @@ function abrir(props: Partial<Props> = {}) {
 const dialogo = () => screen.getByRole('dialog')
 const data = () => screen.getByLabelText('Quando você ouviu')
 const trocarODia = () =>
-  fireEvent.click(screen.getByRole('button', { name: 'Trocar o dia' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Mudar dia' }))
 const resenha = () => screen.getByLabelText(/Resenha/)
 const estrelas = () => screen.getByRole('slider', { name: 'Nota desta escuta' })
 const botao = (nome: string) => screen.getByRole('button', { name: nome })
@@ -49,7 +50,7 @@ describe('DialogoDeEscuta, registrar', () => {
 
     expect(dialogo()).toHaveAccessibleName('Registrar escuta')
     expect(dialogo()).toHaveAccessibleDescription(
-      'OK Computer · Radiohead, 1997',
+      'OK Computer Radiohead · 1997',
     )
     expect(screen.getByText('Hoje')).toBeInTheDocument()
     expect(estrelas()).toHaveAttribute('aria-valuetext', 'Sem nota')
@@ -61,7 +62,7 @@ describe('DialogoDeEscuta, registrar', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('Trocar abre o campo do dia, com o foco nele e hoje como limite', () => {
+  it('Mudar dia abre o campo do dia, com o foco nele e hoje como limite', () => {
     abrir()
     trocarODia()
     expect(data()).toHaveFocus()
@@ -171,10 +172,10 @@ describe('DialogoDeEscuta, registrar', () => {
     )
   })
 
-  it('Cancelar fecha sem salvar', async () => {
+  it('o X fecha sem salvar', async () => {
     const { usuario, aoSalvar, aoFechar } = abrir()
 
-    await usuario.click(botao('Cancelar'))
+    await usuario.click(botao('Fechar'))
 
     expect(aoSalvar).not.toHaveBeenCalled()
     expect(aoFechar).toHaveBeenCalledTimes(1)
@@ -186,6 +187,17 @@ describe('DialogoDeEscuta, reescuta e edição', () => {
     abrir({ modo: 'reescuta' })
 
     expect(dialogo()).toHaveAccessibleName('Registrar reescuta')
+  })
+
+  it('até a primeira reescuta, a nota é Sua nota, sem explicação', () => {
+    abrir({ umaNotaSo: true, inicial: { nota: 4 } })
+
+    expect(screen.getByRole('slider', { name: 'Sua nota' })).toHaveAttribute(
+      'aria-valuetext',
+      '4 de 5 estrelas',
+    )
+    expect(screen.queryByText(/a nota vira Sua nota/)).not.toBeInTheDocument()
+    expect(screen.getByText('Hoje')).toBeInTheDocument()
   })
 
   const EDICAO = {

@@ -1,7 +1,10 @@
 // Cliente das APIs (F1-2): toda chamada externa passa por aqui.
-// Ordem: cache → fila da fonte (se tiver) → novas tentativas → cache.
+// Ordem: cache → servidor da Discoteca (artistas e discos, decisão 0077) →
+// fila da fonte (se tiver) → novas tentativas → cache.
 
 import type { Cache, TipoDeDado } from './cache'
+import type { Catalogo, PedidoDePacote } from './catalogo'
+import { semInternet } from './conexao'
 import { erroDaFalha, ErroApi, type Fonte } from './erros'
 import type { Fila, Prioridade } from './fila'
 import { comTentativas } from './tentativas'
@@ -22,6 +25,8 @@ export interface Pedido {
   /** Pedidos do mesmo grupo se substituem na fila (ex.: `'busca'`). */
   grupo?: string
   signal?: AbortSignal
+  /** O artista ou o disco cujo pacote, no servidor, tem esta resposta. */
+  pacote?: PedidoDePacote
   /**
    * O que fica da resposta, no cache e para quem pediu. Para respostas muito
    * maiores do que o que a tela mostra.
@@ -59,6 +64,8 @@ export interface Dependencias {
   cache: Cache
   /** Fontes com limite de requisições (MusicBrainz e ListenBrainz). */
   filas: Partial<Record<Fonte, Fila>>
+  /** O catálogo do servidor; sem ele, o app vai direto à fonte. */
+  catalogo?: Pick<Catalogo, 'abrir'>
   /** Espera base das novas tentativas; só os testes mudam. */
   esperaBaseMs?: number
 }
@@ -84,6 +91,7 @@ function identificar(
 export function criarCliente({
   cache,
   filas,
+  catalogo,
   esperaBaseMs,
 }: Dependencias): Cliente {
   return {
@@ -99,18 +107,32 @@ export function criarCliente({
         return { dado: guardado.dado, vencido: false }
 
       // Sem internet (Fase 7), serve na hora o que estiver guardado, mesmo
-      // vencido. Sem nada guardado, tenta a rede assim mesmo: o navigator.onLine
+      // vencido. Sem nada guardado, tenta a rede uma vez: o navigator.onLine
       // às vezes diz "sem internet" com a conexão funcionando.
-      if (
-        guardado &&
-        typeof navigator !== 'undefined' &&
-        navigator.onLine === false
-      )
+      if (guardado && semInternet())
         return {
           dado: guardado.dado,
           vencido: true,
           erro: new ErroApi('sem-rede', fonte),
         }
+
+      // O pacote traz também o que a tela vai pedir a seguir: tudo vai para o
+      // cache, e as faixas do disco não custam outra ida ao servidor.
+      if (catalogo && pedido.pacote) {
+        const pacote = await catalogo.abrir(pedido.pacote)
+        signal?.throwIfAborted()
+        if (pacote) {
+          const { respostas, salvoEm } = pacote
+          await cache.guardarDoServidor(respostas, salvoEm)
+          // A cópia do servidor não é mais nova que a daqui, que venceu: só a
+          // fonte atualiza.
+          if (
+            Object.hasOwn(respostas, chave) &&
+            salvoEm > (guardado?.salvoEm ?? 0)
+          )
+            return { dado: respostas[chave].dado as T, vencido: false }
+        }
+      }
 
       const fila = filas[fonte]
       const endereco = identificar(fonte, url)
