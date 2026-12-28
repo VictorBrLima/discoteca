@@ -52,7 +52,7 @@ Nenhum depoimento nem número de uso existe. O logotipo Disco·Teca está no DES
 
 - **Ordem de lançamento original, sempre.** Remasters e reedições ficam dentro do disco original e nunca alteram a linha do tempo.
 - **Opinião própria primeiro.** O que é dos outros (crítica, prêmios, estudo) aparece depois da sua escuta, salvo se você revelar; a bio do artista fica numa aba própria, aberta só por escolha.
-- **Um toque leva ao álbum certo no Spotify.** Link direto, nunca uma busca.
+- **Um toque leva ao álbum certo, no streaming de cada um.** Link direto, nunca uma busca.
 - **Os dados são do usuário.** Ficam no navegador, com backup; conta é opcional e futura.
 - **O app registra, não decide.** Nada de marcação automática.
 

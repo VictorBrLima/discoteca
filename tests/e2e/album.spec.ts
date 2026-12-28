@@ -101,3 +101,33 @@ for (const [tela, viewport] of [
     await expect(faixa).toBeInViewport({ ratio: 1 })
     expect(semResposta).toEqual([])
   })
+
+test('no celular, o Escutar abre a lista e depois lembra o serviço', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await trocarRede(page)
+  // O link abre fora do app: aqui, basta não ir à rede.
+  await page
+    .context()
+    .route(/deezer\.com/, (rota) => rota.fulfill({ body: '' }))
+  await page.goto(ALBUM)
+  const escutar = page.getByRole('button', { name: 'Escutar OK Computer' })
+  await escutar.click()
+  const lista = page.getByRole('dialog', { name: 'Escutar OK Computer' })
+  await expect(lista.getByRole('link', { name: /Tidal/ })).toBeHidden()
+  await lista.getByText(/^Mais \d+:/).click()
+  await expect(lista.getByRole('link', { name: /Tidal/ })).toBeVisible()
+  await lista.getByRole('link', { name: 'Ouvir no Deezer' }).click()
+  await expect(lista).toBeHidden()
+
+  await page.reload()
+  await expect(
+    page.getByRole('link', { name: 'Ouvir no Deezer: OK Computer' }),
+  ).toBeInViewport()
+  await expect(escutar).toHaveCount(0)
+  await page
+    .getByRole('button', { name: 'Escutar OK Computer em outro lugar' })
+    .click()
+  await expect(lista.getByText('No botão')).toBeVisible()
+})

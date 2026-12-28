@@ -3,25 +3,11 @@
 // disco relançado (decisão 0024). Nunca uma busca: sem link, a tela diz isso.
 
 import { useQuery } from '@tanstack/react-query'
-import { anoDe } from '../dominio/datas'
-import type { EdicaoDoAlbum } from '../dominio/edicoes'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
+import { avisoDaEdicao } from './avisoDaEdicao'
 import { useFontesDaBusca } from './busca/fontes'
 import { IconeTocar } from './icones'
 import { useEdicaoDoAlbum } from './useEdicaoDoAlbum'
-
-const ARTIGOS = {
-  Remaster: 'o remaster',
-  'Edição especial': 'uma edição especial',
-  Reedição: 'uma reedição',
-} as const
-
-/** "O link abre o remaster de 2007." */
-function aviso({ edicao, marca }: EdicaoDoAlbum): string {
-  const ano = anoDe(edicao.date)
-  const qual = marca ? ARTIGOS[marca] : 'outra edição'
-  return `O link abre ${qual}${ano === null ? '' : ` de ${ano}`}.`
-}
 
 interface Props {
   disco: Pick<DiscoDaDiscografia, 'id' | 'titulo' | 'data'>
@@ -116,7 +102,7 @@ export function OuvirNoSpotify({
   return (
     <>
       {botao}
-      <p className={FRASE}>{aviso(escolha.edicao)}</p>
+      <p className={FRASE}>{avisoDaEdicao(escolha.edicao)}</p>
     </>
   )
 }

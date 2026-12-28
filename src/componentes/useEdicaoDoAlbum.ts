@@ -5,7 +5,7 @@ import {
   edicoesDoAlbum,
   type OpcaoDeEdicao,
 } from '../dominio/edicoes'
-import { ondeOuvir } from '../dominio/ondeOuvir'
+import { codigosDeBarras, ondeOuvir } from '../dominio/ondeOuvir'
 import { escolherLinkDoBotao, linkColadoDa } from '../dominio/spotify'
 import { useCorrecoesDoDisco } from '../conta/useCorrecoes'
 import { useFontesDaBusca } from './busca/fontes'
@@ -51,7 +51,14 @@ export function useEdicaoDoAlbum(
     })
   const colado = exibida && linkColadoDa(exibida, escolhas.linksColados)
   const escolha = exibida && escolherPara(exibida)
-  const semLink = album.seletor.filter((opcao) => !escolherPara(opcao))
+  const naTela = (opcao: OpcaoDeEdicao) => ({
+    edicoes: album.emOrdem,
+    exibidas: opcao.equivalentes,
+    exibeAOriginal: opcao === album.original,
+  })
+  const semLink = album.seletor.filter(
+    (opcao) => !escolherPara(opcao) && ondeOuvir(naTela(opcao)).length === 0,
+  )
   return {
     consulta,
     lido: {
@@ -61,13 +68,9 @@ export function useEdicaoDoAlbum(
       colado,
       escolha,
       /** Os outros streamings (decisão 0064). */
-      outrosLugares: exibida
-        ? ondeOuvir({
-            edicoes: album.emOrdem,
-            exibidas: exibida.equivalentes,
-            exibeAOriginal: exibida === album.original,
-          })
-        : [],
+      outrosLugares: exibida ? ondeOuvir(naTela(exibida)) : [],
+      /** Para achar o disco na loja da Apple (decisão 0083). */
+      codigos: exibida ? codigosDeBarras(naTela(exibida)) : [],
       /**
        * As opções em que o botão não teria o que abrir. Se são todas, a lista
        * fica vazia: a marca não ajudaria a escolher.

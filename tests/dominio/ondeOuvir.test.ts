@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { edicaoExibida, edicoesDoAlbum } from '../../src/dominio/edicoes'
-import { ondeOuvir } from '../../src/dominio/ondeOuvir'
+import {
+  codigosDeBarras,
+  juntarLugares,
+  ondeOuvir,
+  separarLugares,
+} from '../../src/dominio/ondeOuvir'
 import type { EdicaoMB } from '../../src/api/musicbrainz'
 import okComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
 
@@ -116,5 +121,61 @@ describe('ondeOuvir (decisão 0064)', () => {
     ])
     encerrada.relations![0].ended = true
     expect(lugares([encerrada], '1990')).toEqual([])
+  })
+})
+
+describe('Escutar (decisão 0083)', () => {
+  const comCodigo = (
+    id: string,
+    date: string,
+    barcode: string,
+    title?: string,
+  ) => ({
+    ...edicao(id, date, [], title),
+    media: [{ format: 'CD', 'track-count': 10 }],
+    barcode,
+  })
+  const codigos = (edicoes: EdicaoMB[], id?: string) => {
+    const album = edicoesDoAlbum(edicoes, '1990', id)
+    const exibida = edicaoExibida(album, id)!
+    return codigosDeBarras({
+      edicoes: album.emOrdem,
+      exibidas: exibida.equivalentes,
+      exibeAOriginal: exibida === album.original,
+    })
+  }
+  const edicoes = [
+    comCodigo('1', '1990', '111111111111'),
+    {
+      ...comCodigo('2', '2016', '222222222222'),
+      media: [{ format: 'Digital Media', 'track-count': 10 }],
+    },
+    comCodigo('3', '2010', '333333333333', 'Disco (Deluxe Edition)'),
+    comCodigo('4', '1990', 'sem código'),
+  ]
+
+  it('os códigos são os do mesmo disco, nunca os de outra edição', () => {
+    expect(codigos(edicoes)).toEqual(['111111111111', '222222222222'])
+    expect(codigos(edicoes, '3')).toEqual(['333333333333'])
+  })
+
+  it('o Spotify vem primeiro, e o da Apple só entra se faltava', () => {
+    const lugar = (servico: string) => ({ servico, url: servico })
+    const nomes = (lista: Array<{ servico: string }>) =>
+      lista.map((l) => l.servico)
+    const deezer = [lugar('Deezer'), lugar('Tidal')]
+    expect(nomes(juntarLugares(lugar('Spotify'), deezer, 'x'))).toEqual([
+      'Spotify',
+      'Apple Music',
+      'Deezer',
+      'Tidal',
+    ])
+    expect(juntarLugares(null, [lugar('Apple Music')], 'x')).toEqual([
+      lugar('Apple Music'),
+    ])
+    expect(nomes(separarLugares(deezer).principais)).toEqual(['Deezer'])
+    expect(nomes(separarLugares([lugar('Tidal')]).principais)).toEqual([
+      'Tidal',
+    ])
   })
 })

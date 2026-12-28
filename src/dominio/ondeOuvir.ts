@@ -117,18 +117,74 @@ export interface LugarParaOuvir {
   outraEdicao?: EdicaoDoAlbum
 }
 
-/**
- * Um link por serviço, em ordem alfabética, sem o Spotify, que tem o botão
- * dele. Vale o da edição exibida; se ela for a original, também o do mesmo
- * disco relançado ou, sem ele, o da edição mais antiga que tiver, com aviso.
- */
-export function ondeOuvir(album: {
+/** Os que têm botão no cabeçalho; os outros ficam em "Mais" (decisão 0083). */
+const PRINCIPAIS = new Set([
+  'Spotify',
+  'Apple Music',
+  'Deezer',
+  'YouTube Music',
+])
+
+/** Os que aparecem direto e os que ficam atrás de "Mais". */
+export function separarLugares(lugares: readonly LugarParaOuvir[]) {
+  const principais = lugares.filter((l) => PRINCIPAIS.has(l.servico))
+  // Sem nenhum dos quatro, não há o que esconder.
+  if (principais.length === 0) return { principais: [...lugares], outros: [] }
+  return {
+    principais,
+    outros: lugares.filter((l) => !PRINCIPAIS.has(l.servico)),
+  }
+}
+
+interface DiscoNaTela {
   /** Todas as edições consideradas, em ordem de data. */
   edicoes: readonly EdicaoDoAlbum[]
   /** As edições da opção exibida. */
   exibidas: readonly string[]
   exibeAOriginal: boolean
-}): LugarParaOuvir[] {
+}
+
+/**
+ * Os códigos de barras do disco na tela: os da edição exibida e, na original,
+ * os do mesmo disco relançado. Outra edição fica de fora, porque a loja não
+ * diz de qual código veio a resposta, e o aviso não teria o que dizer.
+ */
+export function codigosDeBarras(album: DiscoNaTela): string[] {
+  const { edicoes, exibidas, exibeAOriginal } = album
+  const codigos = edicoes
+    .filter(
+      (e) =>
+        exibidas.includes(e.edicao.id) || (exibeAOriginal && e.marca === null),
+    )
+    .map((e) => e.edicao.barcode ?? '')
+    .filter((codigo) => /^\d{12,14}$/.test(codigo))
+  return [...new Set(codigos)].slice(0, MAXIMO_DE_CODIGOS)
+}
+
+/** Um disco famoso tem dezenas de prensagens, e o endereço tem limite. */
+const MAXIMO_DE_CODIGOS = 20
+
+/** O Spotify primeiro; o que a loja da Apple achou entra no lugar dele. */
+export function juntarLugares(
+  spotify: LugarParaOuvir | null,
+  outros: readonly LugarParaOuvir[],
+  apple: string | null,
+): LugarParaOuvir[] {
+  const comApple =
+    apple && !outros.some((l) => l.servico === 'Apple Music')
+      ? [...outros, { servico: 'Apple Music', url: apple }].sort((a, b) =>
+          a.servico.localeCompare(b.servico),
+        )
+      : outros
+  return spotify ? [spotify, ...comApple] : [...comApple]
+}
+
+/**
+ * Um link por serviço, em ordem alfabética, sem o Spotify, que tem as
+ * regras dele (spotify.ts). Vale o da edição exibida; se ela for a original, também o do mesmo
+ * disco relançado ou, sem ele, o da edição mais antiga que tiver, com aviso.
+ */
+export function ondeOuvir(album: DiscoNaTela): LugarParaOuvir[] {
   const { edicoes, exibidas, exibeAOriginal } = album
   const daExibida = edicoes.filter((e) => exibidas.includes(e.edicao.id))
   const outras = exibeAOriginal

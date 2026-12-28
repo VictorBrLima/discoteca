@@ -93,7 +93,11 @@ export function LinkDoSpotify({
           }}
           className={ACAO_NA_FAIXA}
         >
-          {colado ? 'Trocar' : temLink ? 'Corrigir o link' : 'Colar o link'}
+          {colado
+            ? 'Trocar'
+            : temLink
+              ? 'Corrigir o link do Spotify'
+              : 'Colar o link do Spotify'}
         </button>
         {colado && (
           <button
