@@ -6,7 +6,7 @@ O Escutar só existia na página do disco. A pessoa dona do projeto pediu para t
 
 ## Decidido
 
-- **Um botão só, em toda tela que convida a ouvir:** Início, página do artista, aba Jornada, próximo disco, trilhas, Jornadas criadas pela pessoa, Ouvindo agora e página do disco. Na primeira vez, abre a lista; depois, vai direto ao último serviço usado, e a seta mostra os outros.
+- **Um botão só, em toda tela que convida a ouvir:** Início (com as jornadas criadas pela pessoa), página do artista, aba Jornada, próximo disco, trilhas, Ouvindo agora e página do disco. Na primeira vez, abre a lista; depois, vai direto ao último serviço usado, e a seta mostra os outros.
 - **No computador também.** A fila "Ou em Apple Music, Deezer…" da página do disco saiu: o Spotify deixava de ser exclusivo, mas continuava sempre na frente. A lista abre no centro da tela.
 - **O texto é "Escutar no Deezer",** com o mesmo verbo do botão sem serviço.
 - **O botão ocupa a linha toda onde é estreito:** nos cards do Início com mais de uma jornada e no cabeçalho do artista no celular, que dizia só "Ouvir". O cabeçalho cresce uma linha, para o nome do serviço caber.

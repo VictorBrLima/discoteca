@@ -4,14 +4,8 @@ import { Carrossel } from '../componentes/Carrossel'
 import { IconeSeta } from '../componentes/icones'
 import { useAdiantarDiscos } from '../componentes/useAdiantarDiscos'
 import { Escutar } from '../componentes/Escutar'
-import type { JornadaLida } from '../dados/consultasDaJornada'
 import { anoDe } from '../dominio/datas'
-import type { DiscoDaDiscografia } from '../dominio/jornada'
-import { textoDaPosicao } from './artista/textosDaJornada'
-
-export interface JornadaEmAndamento extends JornadaLida {
-  proximo: DiscoDaDiscografia
-}
+import type { JornadaEmAndamento } from './jornadasDoInicio'
 
 /**
  * O próximo disco de cada jornada em andamento (história 80; DESIGN.md, Card
@@ -35,12 +29,12 @@ export function ContinueSuaJornada({
         Continue sua jornada
       </h1>
       <p className="mt-4 mb-8 text-tinta-suave">
-        O próximo disco de cada artista, na ordem de lançamento.
+        O próximo disco de cada jornada.
       </p>
       <Carrossel anterior="Jornadas anteriores" proximo="Próximas jornadas">
         {jornadas.map((jornada) => (
           <CardDaJornada
-            key={jornada.artistaId}
+            key={jornada.para}
             jornada={jornada}
             sozinho={jornadas.length === 1}
           />
@@ -58,14 +52,14 @@ function CardDaJornada({
   /** Uma jornada só ocupa a largura toda, com a capa maior. */
   sozinho: boolean
 }) {
-  const { artistaId, nome, proximo } = jornada
+  const { para, nome, proximo, posicao, total, criadaPorVoce } = jornada
   const ano = anoDe(proximo.data)
   return (
     <li
       className={`flex flex-none snap-start flex-col ${sozinho ? 'w-full' : 'w-[calc((100%-3rem)/2.5)] @max-[36rem]:w-[calc((100%-1.5rem)/1.2)]'}`}
     >
       <Link
-        to={`/artista/${artistaId}`}
+        to={para}
         className="inline-flex min-h-11 max-w-[calc(100%-1.5rem)] items-center gap-1 self-start rounded-t-md bg-cobalto pr-2.5 pl-3.5 text-[15px] font-semibold text-papel no-underline transition-colors hover:bg-cobalto-fundo hover:underline"
       >
         <span className="truncate">{nome}</span>
@@ -101,10 +95,11 @@ function CardDaJornada({
             </Link>
           </h2>
           <p className="mt-2 text-sm text-tinta-suave tabular-nums">
-            {[ano, textoDaPosicao(jornada)]
+            {[ano, `Disco ${posicao} de ${total}`]
               .filter((parte) => parte !== null)
               .join(' · ')}
           </p>
+          {criadaPorVoce && <p className="mt-1 text-sm">Criada por você</p>}
         </div>
         {/* Num card estreito, o botão ocupa a linha toda, embaixo da capa. */}
         <div

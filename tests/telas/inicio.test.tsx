@@ -137,6 +137,7 @@ function abrir(hash = '/', conta?: ServicoDeConta) {
       banco={banco}
       busca={{
         indice: criarIndice({ cliente, cache, arquivo: null, base: '/' }),
+        apple: criarApple(cliente, cache),
         musicbrainz: criarMusicBrainz(cliente),
         wikidata: criarWikidata(cliente),
         wikipedia: criarWikipedia(cliente),

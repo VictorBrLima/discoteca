@@ -15,17 +15,16 @@ import { useBanco } from '../dados/contextoBanco'
 import { useLembreteDeBackup } from '../dados/useLembreteDeBackup'
 import { useQueroOuvir } from '../dados/consultasDaBiblioteca'
 import { useJornadas } from '../dados/consultasDaJornada'
+import { useJornadasProprias } from '../dados/consultasDasJornadasProprias'
 import { useSeguidos } from '../dados/consultasDosSeguidos'
 import type { EstadoNaJornada } from '../dominio/jornada'
 import { useTituloDaPagina } from '../tituloDaPagina'
 import { PARA_COMECAR_O_DIARIO } from './apresentacao/irPara'
 import { Apresentacao } from './apresentacao/porDemanda'
 import { BuscarUmArtista } from './BuscarUmArtista'
-import {
-  ContinueSuaJornada,
-  type JornadaEmAndamento,
-} from './ContinueSuaJornada'
+import { ContinueSuaJornada } from './ContinueSuaJornada'
 import { JornadasCompletas } from './JornadasCompletas'
+import { jornadasDoInicio } from './jornadasDoInicio'
 import { LembreteDeBackup } from './LembreteDeBackup'
 import { QueroOuvir } from './QueroOuvir'
 import { ColunaDoInicio } from './ColunaDoInicio'
@@ -60,6 +59,7 @@ const PASSOS = [
 export function Inicio() {
   useTituloDaPagina()
   const jornadas = useJornadas()
+  const proprias = useJornadasProprias()
   const queroOuvir = useQueroOuvir()
   const seguidos = useSeguidos()
   const lembrar = useLembreteDeBackup()
@@ -71,6 +71,7 @@ export function Inicio() {
   // Tudo junto: nada pode entrar depois e empurrar a tela.
   const lendo =
     jornadas === undefined ||
+    proprias === undefined ||
     queroOuvir === undefined ||
     lembrar === undefined ||
     seguidos === undefined ||
@@ -113,17 +114,14 @@ export function Inicio() {
       </Suspense>
     )
   if (lendo) return provisorio
-  const emAndamento = jornadas.filter(
-    (j): j is JornadaEmAndamento => j.proximo !== null,
-  )
-  const completas = jornadas.filter((j) => j.proximo === null)
+  const { emAndamento, completas } = jornadasDoInicio(jornadas, proprias)
   const fileiras = (className: string) => (
     <QueroOuvir itens={queroOuvir} className={className} />
   )
   const lembrete = lembrar && <LembreteDeBackup />
   // Sem nada registrado, o ritual explicado; na Fase 8, a última página das
   // boas-vindas depois do cadastro (decisão 0032).
-  if (escutas.length === 0 && jornadas.length === 0)
+  if (escutas.length + jornadas.length + proprias.length === 0)
     return (
       <>
         {lembrete}
@@ -141,6 +139,7 @@ export function Inicio() {
   const conhecidos = new Set([
     ...escutas.map((e) => e.retrato.artistaId),
     ...jornadas.map((j) => j.artistaId),
+    ...proprias.flatMap((p) => p.jornada.discos.map((d) => d.artistaId)),
     ...seguidos.map((s) => s.artistaId),
     ...queroOuvir.map((item) =>
       item.tipo === 'disco' ? item.retrato.artistaId : item.artistaId,

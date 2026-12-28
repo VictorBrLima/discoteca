@@ -54,7 +54,7 @@ import { RegistroDoAlbum } from './RegistroDoAlbum'
 import { retratoDoAlbum } from './retratoDoAlbum'
 
 // Página do álbum (F1-9, decisão 0024): cabeçalho na faixa cobalto, com a
-// capa, a edição exibida e Ouvir no Spotify; abaixo, a jornada lateral e o
+// capa, a edição exibida e o Escutar; abaixo, a jornada lateral e o
 // registro do usuário.
 export function Album() {
   const { id = '' } = useParams()

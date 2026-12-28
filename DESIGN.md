@@ -369,6 +369,9 @@ A foto vira o selo de um vinil: anel preto fino (6%) com os sulcos em volta, sem
 ### Sulcos da jornada
 Um anel por disco do artista, de fora para dentro: ouvidos em tinta, o atual em mostarda (ocre no claro), os que faltam apagados. O centro é um selo cobalto (mostarda dentro da faixa), com o furo na cor do que está atrás. Quando os discos são mais do que os anéis que cabem, cada anel reúne discos vizinhos: fica atual se contém o disco da vez e ouvido se a maioria foi ouvida. Sem jornada, o disco aparece com todos os sulcos apagados e sem rótulo, como marca do estado vazio do Início. Leva rótulo acessível ("Jornada: disco 5 de 12, 4 ouvidos").
 
+### Jornada criada pela pessoa
+Criar são três passos, em abas com um fio de 3px em cima: mostarda no atual, tinta nos já vistos, linha nos que faltam. No da ordem, uma grade de capas (quatro colunas, três até 1000px, duas até 760px) com o número do lugar num quadrado mostarda de 52px, que é um campo, e a marca de seis pontos no canto oposto. A capa presa ao dedo ganha um contorno de 3px na cor de destaque; as outras deslizam em 260ms, menos para quem pede menos movimento. Com o dedo, é preciso segurar por 220ms, para a página continuar rolando. Na página da jornada, a faixa cobalto traz o texto e o próximo disco lado a lado; embaixo, O caminho: círculos de 44px numerados, ligados por um fio de 2px (de cima para baixo no celular; em fileiras de quatro a partir de 1000px, com o fio saindo pela direita e voltando pela esquerda). O ouvido tem o círculo em tinta e o próximo, em mostarda, sempre com a palavra embaixo ([0089](docs/decisoes/0089-jornadas-proprias.md)).
+
 ### Escolha do modo
 Os três modos da jornada em lista de opções, com linhas finas: o nome em peso 600, o que entra em tinta suave e o total de discos à direita. A escolhida tem fundo de superfície. Um modo sem discos fica desativado.
 
