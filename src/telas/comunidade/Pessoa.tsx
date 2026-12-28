@@ -14,6 +14,7 @@ import {
 } from '../../componentes/estilos'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
 import { Vazio } from '../../componentes/Vazio'
+import { Voltar } from '../../componentes/Voltar'
 import { useConta } from '../../conta/useConta'
 import { contar } from '../../dominio/numeros'
 import { useTituloDaPagina } from '../../tituloDaPagina'
@@ -21,6 +22,8 @@ import { Avatar } from './Avatar'
 import { CartaoDaPublicacao } from './CartaoDaPublicacao'
 import { GostoEmComum } from './GostoEmComum'
 import { useAcoesDaComunidade, useDaPessoa } from './useComunidade'
+
+const COMUNIDADE = { para: '/comunidade', nome: 'Comunidade' }
 
 export function Pessoa() {
   const { arroba = '' } = useParams()
@@ -34,20 +37,34 @@ export function Pessoa() {
 
   if (!acoes)
     return (
-      <Vazio
-        titulo="A comunidade precisa da conta"
-        texto="Entre com a sua conta para ver as pessoas da comunidade."
-      />
+      <>
+        <Voltar acima={COMUNIDADE} />
+        <Vazio
+          titulo="A comunidade precisa da conta"
+          texto="Entre com a sua conta para ver as pessoas da comunidade."
+        />
+      </>
     )
   if (isPending)
-    return <EscolhendoODisco texto="Carregando…" className="py-8" />
-  if (isError) return <NaoCarregou oQue="este perfil" consultas={[consulta]} />
+    return (
+      <>
+        <Voltar acima={COMUNIDADE} />
+        <EscolhendoODisco texto="Carregando…" className="py-8" />
+      </>
+    )
+  if (isError)
+    return (
+      <>
+        <Voltar acima={COMUNIDADE} />
+        <NaoCarregou oQue="este perfil" consultas={[consulta]} />
+      </>
+    )
   if (!data)
     return (
       <NaoEncontrado
         titulo="Pessoa não encontrada"
         texto={`Ninguém na comunidade usa @${arroba}.`}
-        volta={{ para: '/comunidade', nome: 'Comunidade' }}
+        volta={COMUNIDADE}
       />
     )
 
@@ -67,7 +84,8 @@ export function Pessoa() {
 
   return (
     <section aria-labelledby="pessoa-titulo" className="max-w-[48rem]">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+      <Voltar acima={COMUNIDADE} />
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
         <Avatar perfil={perfil} className="size-20 max-[760px]:size-16" />
         <div className="min-w-0">
           <h1
