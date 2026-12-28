@@ -20,8 +20,14 @@ test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
   await page.goto(ALBUM)
   const faixas = page.getByRole('region', { name: 'Faixas' })
 
-  // Sem listas, o + abre no campo do nome, e criar já põe a faixa.
-  await faixas.getByRole('button', { name: 'Listas de Let Down' }).click()
+  // Sem listas, Pôr numa lista abre no campo do nome, e criar já põe a faixa.
+  const porNumaLista = async (faixa: string) => {
+    await faixas
+      .getByRole('button', { name: `Mais opções de ${faixa}` })
+      .click()
+    await page.getByRole('button', { name: 'Pôr numa lista' }).click()
+  }
+  await porNumaLista('Let Down')
   await page.keyboard.type('Calmas')
   // Quem tem o foco no instante em que a lista toma o lugar do campo: se for o
   // body, mesmo por alguns milissegundos, um Esc ali se perde.
@@ -46,11 +52,11 @@ test('do + à lista: copiar, abrir a faixa, apagar e desfazer', async ({
     .getByRole('combobox', { name: 'Edição exibida' })
     .selectOption({ label: 'Edição especial (digital, 2017), 23 faixas' })
   await faixas.getByRole('button', { name: 'Favoritar Lift' }).click()
-  await faixas.getByRole('button', { name: 'Listas de Lift' }).click()
+  await porNumaLista('Lift')
   await page.getByRole('checkbox', { name: 'Calmas' }).click()
   await expect(
-    faixas.getByRole('button', { name: 'Listas de Lift: 1 lista' }),
-  ).toBeVisible()
+    faixas.getByRole('listitem').filter({ hasText: 'Lift' }),
+  ).toContainText('Numa lista')
   await page.keyboard.press('Escape')
 
   await page.getByRole('link', { name: 'Biblioteca' }).click()

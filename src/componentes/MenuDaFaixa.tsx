@@ -1,5 +1,5 @@
-// No celular, o que se faz com uma faixa além do ♥ (decisão 0097): um "···"
-// com a nota e anotação e as listas. No computador, cada um tem o seu botão.
+// O que se faz com uma faixa além do ♥ (decisões 0097 e 0102): um "···" com a
+// nota e anotação e as listas.
 
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useAoEntrar } from '../conta/useAoEntrar'

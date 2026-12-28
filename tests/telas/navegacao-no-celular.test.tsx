@@ -390,7 +390,7 @@ describe('as faixas do disco (decisão 0097)', () => {
     })
     expect(
       await screen.findByRole('button', {
-        name: 'Nota e anotação de Airbag: vazias',
+        name: 'Mais opções de Airbag',
         hidden: true,
       }),
     ).toBeInTheDocument()
