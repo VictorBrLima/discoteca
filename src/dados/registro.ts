@@ -17,6 +17,7 @@ import {
   LIMITE_DA_ANOTACAO,
   anotacaoValida,
   notaValida,
+  temUmaNotaSo,
 } from '../dominio/registro'
 import { normalizarLinkSpotify } from '../dominio/spotify'
 import type {
@@ -60,6 +61,8 @@ export interface DadosDaEscuta {
   /** AAAA-MM-DD, até hoje; ausente num disco já conhecido (decisão 0051). */
   data?: string
   nota?: Nota
+  /** A pessoa tirou a nota no diálogo em que ela era uma só (decisão 0082). */
+  tiraSuaNota?: boolean
   resenha?: string
 }
 
@@ -136,7 +139,10 @@ export interface Registro {
   alternarFavorito(
     retrato: RetratoDeAlbum,
   ): Promise<{ favorito: boolean; desfazer: Desfazer }>
-  /** Sua nota; undefined tira a nota. */
+  /**
+   * Sua nota; undefined tira a nota. Até a primeira reescuta, a nota da escuta
+   * muda junto (decisão 0082).
+   */
   darNota(retrato: RetratoDeAlbum, nota: Nota | undefined): Promise<Desfazer>
   /** Dá ♥ à faixa; uma gravação que já tem ♥ fica como está. */
   favoritarFaixa(faixa: FaixaParaGuardar): Promise<Desfazer>
@@ -324,10 +330,9 @@ export function criarRegistro(
         await restaurar(
           escutas,
           chaves.escutas ?? [],
-          antes.escutas,
-          (i) =>
-            agoraNoBanco.escutas[i]?.alteradoEm ===
-            depois.escutas[i]?.alteradoEm,
+          antes.escutas.map((escuta, i) =>
+            escutaDesfeita(escuta, depois.escutas[i], agoraNoBanco.escutas[i]),
+          ),
         )
         await restaurar(
           artistas,
@@ -411,6 +416,15 @@ export function criarRegistro(
     return novo
   }
 
+  const mudarSuaNota = (
+    retrato: RetratoDeAlbum,
+    instante: string,
+    nota: Nota | undefined,
+  ) =>
+    mudarItem(retrato, instante, ({ nota: _antiga, ...item }) =>
+      nota === undefined ? item : { ...item, nota },
+    )
+
   /**
    * Depois de salvar uma escuta: Sua nota segue a mais recente (0019).
    * Devolve a nova nota, ou undefined se ela já era essa ou não muda.
@@ -418,7 +432,12 @@ export function criarRegistro(
   async function seguirSuaNota(
     escuta: Escuta,
     instante: string,
+    tiraSuaNota = false,
   ): Promise<Nota | undefined> {
+    if (tiraSuaNota) {
+      await mudarSuaNota(escuta.retrato, instante, undefined)
+      return undefined
+    }
     const doDisco = await escutas
       .where('albumId')
       .equals(escuta.albumId)
@@ -426,10 +445,7 @@ export function criarRegistro(
     if (!escutaAtualizaSuaNota(doDisco, escuta)) return undefined
     const anterior = (await biblioteca.get(escuta.albumId))?.nota
     if (anterior === escuta.nota) return undefined
-    await mudarItem(escuta.retrato, instante, (item) => ({
-      ...item,
-      nota: escuta.nota,
-    }))
+    await mudarSuaNota(escuta.retrato, instante, escuta.nota)
     return escuta.nota
   }
 
@@ -534,7 +550,10 @@ export function criarRegistro(
             alteradoEm: instante,
           }
           await escutas.add(escuta)
-          return { escuta, suaNota: await seguirSuaNota(escuta, instante) }
+          return {
+            escuta,
+            suaNota: await seguirSuaNota(escuta, instante, dados.tiraSuaNota),
+          }
         },
         { escutas: [id], biblioteca: [retrato.albumId] },
       )
@@ -661,7 +680,7 @@ export function criarRegistro(
             alteradoEm: instante,
           }
           await escutas.put(editada)
-          return seguirSuaNota(editada, instante)
+          return seguirSuaNota(editada, instante, dados.tiraSuaNota)
         },
         { escutas: [id], biblioteca: [albumId] },
       )
@@ -705,12 +724,31 @@ export function criarRegistro(
     async darNota(retrato, nota) {
       if (nota !== undefined && !notaValida(nota))
         throw new RecusaDoRegistro(NOTA_INVALIDA)
+      const { albumId } = retrato
+      const lerEscutas = () =>
+        escutas.where('albumId').equals(albumId).toArray()
+      const ids = (await lerEscutas()).map((e) => e.id)
       const { desfazer } = await gravar(
-        (instante) =>
-          mudarItem(retrato, instante, ({ nota: _antiga, ...item }) =>
-            nota === undefined ? item : { ...item, nota },
-          ),
-        { biblioteca: [retrato.albumId] },
+        async (instante) => {
+          // Lidas de novo na transação: outra aba pode ter mexido nelas. Uma
+          // escuta que chegou no meio não está nas chaves do Desfazer.
+          const doDisco = await lerEscutas()
+          const antes = (await biblioteca.get(albumId))?.nota
+          if (
+            doDisco.length === 1 &&
+            ids.includes(doDisco[0].id) &&
+            temUmaNotaSo(doDisco, antes)
+          ) {
+            const { nota: _antiga, ...escuta } = doDisco[0]
+            await escutas.put({
+              ...escuta,
+              ...(nota === undefined ? {} : { nota }),
+              alteradoEm: instante,
+            })
+          }
+          await mudarSuaNota(retrato, instante, nota)
+        },
+        { escutas: ids, biblioteca: [albumId] },
       )
       return desfazer
     },
@@ -1281,6 +1319,37 @@ function itemVazio(item: ItemDaBiblioteca): boolean {
 }
 
 const MARCAS = ['situacao', 'favorito', 'nota', 'edicaoPreferida'] as const
+
+/**
+ * A escuta depois do desfazer: volta só o que a operação mudou. A nota pode
+ * ter mudado depois, com Sua nota (decisão 0082), sem que a pessoa mexesse na
+ * escuta: isso não segura o Desfazer do registro.
+ */
+function escutaDesfeita(
+  antes: Escuta | undefined,
+  depois: Escuta | undefined,
+  atual: Escuta | undefined,
+): Escuta | undefined {
+  // Apagada, volta, se ninguém a pôs de novo.
+  if (!depois) return atual ?? antes
+  // Apagada depois da operação, continua apagada.
+  if (!atual) return undefined
+  const mesmoTexto =
+    atual.data === depois.data && atual.resenha === depois.resenha
+  if (!antes) return mesmoTexto ? undefined : atual
+  if (mesmoTexto && atual.nota === depois.nota) return antes
+  const { data: _d, nota: _n, resenha: _r, ...resto } = atual
+  const data = atual.data === depois.data ? antes.data : atual.data
+  const nota = atual.nota === depois.nota ? antes.nota : atual.nota
+  const resenha =
+    atual.resenha === depois.resenha ? antes.resenha : atual.resenha
+  return {
+    ...resto,
+    ...(data === undefined ? {} : { data }),
+    ...(nota === undefined ? {} : { nota }),
+    ...(resenha === undefined ? {} : { resenha }),
+  }
+}
 
 /**
  * O item do álbum sem o que a operação mudou: cada marca volta ao que era,

@@ -4,6 +4,7 @@ import { Busca, ID_DO_CAMPO_DA_BUSCA } from '../../componentes/busca/Busca'
 import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO } from '../../componentes/estilos'
 import { IconeFechar } from '../../componentes/icones'
 import { Logotipo } from '../../componentes/Logotipo'
+import { useAberturaAVista } from './aberturaAVista'
 import { SUGESTOES } from './exemplos'
 import { abrirABusca } from './irPara'
 
@@ -29,6 +30,8 @@ export function TopoDaApresentacao({
   /** O nome do ambiente de testes. */
   etiqueta?: ReactNode
 }) {
+  // Um amarelo por vez (decisão 0052): na abertura, o de escolher um artista.
+  const aberturaAVista = useAberturaAVista()
   const idDoMenu = useId()
   const topo = useRef<HTMLElement>(null)
   const botaoDoMenu = useRef<HTMLButtonElement>(null)
@@ -157,7 +160,7 @@ export function TopoDaApresentacao({
             type="button"
             aria-haspopup="dialog"
             onClick={aoCriarConta}
-            className={`${BOTAO_PRIMARIO} flex-none max-[900px]:px-3.5 max-[360px]:px-2.5`}
+            className={`${aberturaAVista ? BOTAO_SECUNDARIO : `${BOTAO_PRIMARIO} border border-transparent`} flex-none max-[900px]:px-3.5 max-[360px]:px-2.5`}
           >
             Criar conta
           </button>

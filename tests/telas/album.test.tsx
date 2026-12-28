@@ -306,7 +306,7 @@ describe('cabeçalho do álbum (história 33)', () => {
       await screen.findByRole('heading', { level: 1, name: 'OK Computer' }),
     ).toBeInTheDocument()
     expect(
-      await screen.findByText('Sua opinião de agora', { exact: false }),
+      await screen.findByRole('slider', { name: 'Sua nota' }),
     ).toBeInTheDocument()
     expect(await screen.findByText('Paranoid Android')).toBeInTheDocument()
     expect(
@@ -910,6 +910,52 @@ describe('Sua escuta no álbum (histórias 42 a 50)', () => {
       screen.getByRole('button', { name: 'Salvar alterações' }),
     )
     await waitFor(() => expect(historico).toHaveTextContent('Primeira escuta'))
+  })
+
+  it('até a primeira reescuta há uma nota só: o histórico não a repete, e o diálogo a traz', async () => {
+    await registro.registrarEscuta(RETRATO, { data: '2026-03-02', nota: 4.5 })
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
+    const historico = await regiao('Suas escutas')
+    await waitFor(() => expect(historico).toHaveTextContent('2 mar 2026'))
+    expect(historico).not.toHaveTextContent('4,5')
+    expect(
+      screen.queryByText('Sua opinião de agora', { exact: false }),
+    ).not.toBeInTheDocument()
+
+    await usuario.click(
+      within(historico).getByRole('button', {
+        name: 'Editar a escuta de 2 mar 2026',
+      }),
+    )
+    const dialogo = await screen.findByRole('dialog', { name: 'Editar escuta' })
+    await usuario.click(
+      within(dialogo).getByRole('slider', { name: 'Sua nota' }),
+    )
+    await usuario.keyboard('{End}{ArrowLeft}')
+    expect(
+      within(dialogo).getByRole('slider', { name: 'Sua nota' }),
+    ).toHaveAttribute('aria-valuetext', '4,5 de 5 estrelas')
+    await usuario.click(
+      within(dialogo).getByRole('button', { name: 'Cancelar' }),
+    )
+
+    // Na reescuta, a nota é a do dia: começa vazia.
+    await usuario.click(
+      screen.getByRole('button', { name: 'Registrar reescuta' }),
+    )
+    const reescuta = await screen.findByRole('dialog', {
+      name: 'Registrar reescuta',
+    })
+    expect(
+      within(reescuta).getByRole('slider', { name: 'Nota desta escuta' }),
+    ).toHaveAttribute('aria-valuetext', 'Sem nota')
+    await usuario.click(
+      within(reescuta).getByRole('button', { name: 'Salvar escuta' }),
+    )
+    await waitFor(() => expect(historico).toHaveTextContent('4,5'))
+    expect(
+      screen.getByText('Sua opinião de agora', { exact: false }),
+    ).toBeInTheDocument()
   })
 
   it('o histórico mostra a mais recente primeiro, com a nota e a resenha de cada dia', async () => {

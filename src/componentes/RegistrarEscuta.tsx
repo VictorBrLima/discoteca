@@ -4,10 +4,13 @@
 import { useEffect, useState } from 'react'
 import { useExigirConta, useVisitante } from '../conta/useVisitante'
 import type { Escuta, RetratoDeAlbum } from '../dados/banco'
-import { useRegistroDosDiscos } from '../dados/consultasDoRegistro'
+import {
+  useRegistroDosDiscos,
+  type RegistroDoDisco,
+} from '../dados/consultasDoRegistro'
 import { useRegistro } from '../dados/contextoBanco'
 import type { EscutaSalva } from '../dados/registro'
-import { hojeLocal, textoDaNota } from '../dominio/registro'
+import { hojeLocal, temUmaNotaSo, textoDaNota } from '../dominio/registro'
 import { useAvisar } from './avisos'
 import { DialogoDeEscuta, type ModoDoDialogo } from './DialogoDeEscuta'
 
@@ -30,8 +33,15 @@ export function RegistrarEscuta(props: Props) {
   return useVisitante() ? (
     <PedirConta retrato={props.aberto.retrato} aoFechar={props.aoFechar} />
   ) : (
-    <DialogoLigado {...props} />
+    <ComORegistro {...props} />
   )
+}
+
+/** O diálogo abre com a nota que o disco já tem: espera o banco dizer qual. */
+function ComORegistro(props: Props) {
+  const { albumId } = props.aberto.retrato
+  const doDisco = useRegistroDosDiscos([albumId])?.get(albumId)
+  return doDisco ? <DialogoLigado {...props} doDisco={doDisco} /> : null
 }
 
 function PedirConta({
@@ -52,19 +62,26 @@ function DialogoLigado({
   aberto: { modo, retrato, escuta },
   aoRegistrar,
   aoFechar,
-}: Props) {
+  doDisco: { escutas, nota: suaNotaDeAgora },
+}: Props & { doDisco: RegistroDoDisco }) {
   const registro = useRegistro()
   const avisar = useAvisar()
   // O dia de hoje fica fixo enquanto o diálogo está aberto.
   const [hoje] = useState(() => hojeLocal(new Date()))
   const { titulo } = retrato
+  // Fica como era ao abrir: salvar a escuta muda o registro com o diálogo
+  // ainda na tela.
+  // Registrando uma reescuta, já são duas.
+  const [umaNotaSo] = useState(() =>
+    escuta ? temUmaNotaSo(escutas, suaNotaDeAgora) : escutas.length === 0,
+  )
+  const [inicial] = useState(() =>
+    umaNotaSo ? { ...escuta, nota: suaNotaDeAgora } : escuta,
+  )
   // Uma reescuta tem sempre o dia (decisão 0051). A lista vem da mais recente
   // para a primeira.
-  const escutas = useRegistroDosDiscos([retrato.albumId])?.get(
-    retrato.albumId,
-  )?.escutas
   const podeSemDia = escuta
-    ? !escuta.data || escutas?.at(-1)?.id === escuta.id
+    ? !escuta.data || escutas.at(-1)?.id === escuta.id
     : modo === 'registrar'
   /** O aviso da escuta salva: diz também se Sua nota mudou junto. */
   function avisarSalva(
@@ -85,10 +102,20 @@ function DialogoLigado({
     <DialogoDeEscuta
       modo={modo}
       retrato={retrato}
-      inicial={escuta}
+      inicial={inicial}
+      umaNotaSo={umaNotaSo}
       podeSemDia={podeSemDia}
       hoje={hoje}
-      aoSalvar={async (dados) => {
+      aoSalvar={async (doDialogo) => {
+        const dados = {
+          ...doDialogo,
+          // Só quando havia uma nota à vista, e a pessoa a tirou.
+          ...(umaNotaSo &&
+          inicial?.nota !== undefined &&
+          doDialogo.nota === undefined
+            ? { tiraSuaNota: true }
+            : {}),
+        }
         if (escuta) {
           avisarSalva(
             escuta.id,

@@ -8,7 +8,7 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../src/App'
 import { ambienteDoModo } from '../../src/ambiente'
 import { BancoDoUsuario } from '../../src/dados/banco'
@@ -79,6 +79,48 @@ describe('Início sem conta (decisão 0069)', () => {
         '/artista/a74b1b7f-71a5-4011-9441-d0b5e4122711',
       ),
     )
+  })
+
+  it('na abertura só Escolher um artista é amarelo; quando ele sai da tela, o Criar conta do topo passa a ser', async () => {
+    const vigias: { alvo?: Element; avisar: (aVista: boolean) => void }[] = []
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        vigia: (typeof vigias)[number]
+        constructor(aoMudar: IntersectionObserverCallback) {
+          this.vigia = {
+            avisar: (isIntersecting) =>
+              aoMudar(
+                [{ isIntersecting } as IntersectionObserverEntry],
+                this as unknown as IntersectionObserver,
+              ),
+          }
+          vigias.push(this.vigia)
+        }
+        observe(alvo: Element) {
+          this.vigia.alvo = alvo
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    try {
+      await abrir()
+      const escolher = screen.getAllByRole('button', {
+        name: 'Escolher um artista',
+      })[0]
+      const criar = screen.getByRole('button', { name: 'Criar conta' })
+      const vigia = vigias.find((v) => v.alvo === escolher)!
+      expect(escolher).toHaveClass('bg-primario')
+      expect(criar).not.toHaveClass('bg-primario')
+      act(() => vigia.avisar(false))
+      expect(criar).toHaveClass('bg-primario')
+      act(() => vigia.avisar(true))
+      expect(criar).not.toHaveClass('bg-primario')
+    } finally {
+      cleanup()
+      vi.unstubAllGlobals()
+    }
   })
 
   it('sem a capa da abertura, ficam as iniciais, e não o ícone de imagem quebrada (F1)', async () => {

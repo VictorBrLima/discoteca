@@ -124,7 +124,7 @@ export function RegistroDoAlbum({
               nota: doUsuario.nota,
               aoSalvar: (nota) => registro.darNota(retrato, nota),
             }}
-            jaOuviu={jaOuviu}
+            escutas={doUsuario.escutas}
             ouvindo={doUsuario.situacao === 'ouvindo'}
             liberada={liberada}
             disco={disco}
@@ -134,6 +134,7 @@ export function RegistroDoAlbum({
           <Faixas disco={{ id: albumId, data }} retrato={retrato} />
           <Historico
             escutas={doUsuario.escutas}
+            suaNota={doUsuario.nota}
             dialogoAberto={aberta !== undefined}
             aoEditar={(escuta) =>
               setAberta({ modo: 'editar', retrato, escuta })

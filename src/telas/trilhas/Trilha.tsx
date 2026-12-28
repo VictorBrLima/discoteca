@@ -9,7 +9,7 @@ import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
 import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
 import { IconeVisto } from '../../componentes/icones'
-import { LinhaDasDecadas } from '../../componentes/LinhaDasDecadas'
+import { LinhaDeAtalhos } from '../../componentes/LinhaDeAtalhos'
 import { idDaDecada, TITULO_DA_DECADA } from '../../componentes/tituloDaDecada'
 import { MenuDeAcoes } from '../../componentes/MenuDeAcoes'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
@@ -339,10 +339,11 @@ function CabecalhoDaTrilha({
           </div>
         )}
         {lida && (
-          <LinhaDasDecadas
+          <LinhaDeAtalhos
             rotulo="Décadas da trilha"
-            decadas={lida.progresso.decadas.map((d) => ({
-              decada: d.decada,
+            atalhos={lida.progresso.decadas.map((d) => ({
+              id: idDaDecada(d.decada),
+              nome: nomeDaDecada(d.decada),
               resumo: `${d.ouvidos} de ${d.discos.length}`,
               completa: d.ouvidos === d.discos.length,
             }))}

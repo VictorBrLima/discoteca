@@ -321,6 +321,64 @@ describe('darNota', () => {
   })
 })
 
+describe('uma nota só até a primeira reescuta (decisão 0082)', () => {
+  const notasDasEscutas = async () =>
+    (await banco.escutas.orderBy('data').toArray()).map((e) => e.nota)
+
+  it('mudar Sua nota muda a da única escuta; desfazer volta as duas', async () => {
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-01', nota: 4 })
+    const desfazer = await registro.darNota(OK_COMPUTER, 5)
+    expect(await notasDasEscutas()).toEqual([5])
+
+    await desfazer()
+    expect(await notasDasEscutas()).toEqual([4])
+    expect(await suaNota()).toBe(4)
+  })
+
+  it('a escuta sem nota ganha a que se dá depois, e tirar a nota tira as duas', async () => {
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-01' })
+    await registro.darNota(OK_COMPUTER, 3)
+    expect(await notasDasEscutas()).toEqual([3])
+    await registro.darNota(OK_COMPUTER, undefined)
+    expect(await notasDasEscutas()).toEqual([undefined])
+  })
+
+  it('depois da reescuta, a nota de cada dia fica', async () => {
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-01', nota: 4 })
+    await registro.registrarEscuta(OK_COMPUTER, { data: '2026-12-10', nota: 3 })
+    await registro.darNota(OK_COMPUTER, 5)
+    expect(await notasDasEscutas()).toEqual([4, 3])
+  })
+
+  it('uma escuta antiga com nota diferente de Sua nota não é reescrita', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-01',
+      nota: 4,
+    })
+    // Como ficava antes da 0082: só Sua nota mudava.
+    await banco.biblioteca.update(escuta.albumId, { nota: 2 })
+    await registro.darNota(OK_COMPUTER, 5)
+    expect(await notasDasEscutas()).toEqual([4])
+    expect(await suaNota()).toBe(5)
+  })
+
+  it('tirar a nota no diálogo tira Sua nota; desfazer a devolve', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-01',
+      nota: 4,
+    })
+    const { desfazer } = await registro.editarEscuta(escuta.id, {
+      data: '2026-12-01',
+      tiraSuaNota: true,
+    })
+    expect(await notasDasEscutas()).toEqual([undefined])
+    expect(await suaNota()).toBeUndefined()
+    await desfazer()
+    expect(await notasDasEscutas()).toEqual([4])
+    expect(await suaNota()).toBe(4)
+  })
+})
+
 describe('dois Desfazer abertos no mesmo disco', () => {
   it('desfazer o mais antigo não leva a ação mais nova', async () => {
     const desfazerNota = await registro.darNota(OK_COMPUTER, 4)
@@ -360,6 +418,33 @@ describe('dois Desfazer abertos no mesmo disco', () => {
 
     expect(await banco.escutas.count()).toBe(0)
     expect(await suaNota()).toBe(5)
+  })
+
+  it('desfazer a edição da escuta volta a resenha e mantém a nota dada depois', async () => {
+    const { escuta } = await registro.registrarEscuta(OK_COMPUTER, {
+      data: '2026-12-17',
+      nota: 3,
+      resenha: 'Antes.',
+    })
+    const { desfazer } = await registro.editarEscuta(escuta.id, {
+      data: '2026-12-17',
+      nota: 3,
+      resenha: 'Depois.',
+    })
+    const desfazerNota = await registro.darNota(OK_COMPUTER, 5)
+
+    await desfazer()
+    expect(await banco.escutas.get(escuta.id)).toMatchObject({
+      nota: 5,
+      resenha: 'Antes.',
+    })
+
+    await desfazerNota()
+    expect(await banco.escutas.get(escuta.id)).toMatchObject({
+      nota: 3,
+      resenha: 'Antes.',
+    })
+    expect(await suaNota()).toBe(3)
   })
 
   it('desfazer o registro não apaga a escuta editada depois', async () => {

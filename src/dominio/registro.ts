@@ -137,6 +137,20 @@ export function escutaAtualizaSuaNota(
   )
 }
 
+/**
+ * Até a primeira reescuta, o disco tem uma nota só: a escuta e Sua nota são a
+ * mesma (decisão 0082). Um registro antigo em que as duas já diferem continua
+ * com duas.
+ */
+export function temUmaNotaSo(
+  escutasDoDisco: readonly Pick<Escuta, 'nota'>[],
+  suaNota: Nota | undefined,
+): boolean {
+  if (escutasDoDisco.length === 0) return true
+  const [{ nota }] = escutasDoDisco
+  return escutasDoDisco.length === 1 && (nota === undefined || nota === suaNota)
+}
+
 /** A média de Sua nota nos discos do artista, com uma casa; null sem nota. */
 export function notaMedia(notas: readonly Nota[]): number | null {
   if (notas.length === 0) return null

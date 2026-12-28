@@ -500,6 +500,7 @@ Migradas do protótipo, com testes, em `src/dominio`. Onde a migração diverge 
 **Nota e escutas**
 - A nota vai de 0,5 a 5 em meias estrelas (dez valores); “sem nota” é a ausência de nota. O 0 dado antes da [0045](decisoes/0045-nota-minima-de-meia-estrela.md) continua valendo onde já está.
 - Sua nota é a opinião de agora, guardada no álbum (`biblioteca.nota`), e muda no toque das estrelas. Cada escuta tem a nota daquele dia.
+- Até a primeira reescuta, as duas são uma só: mudar Sua nota muda a da escuta, e tirar a nota no diálogo tira as duas. Um registro antigo em que elas já diferem fica como está ([0082](decisoes/0082-tres-achados-da-critica-final.md)).
 - Salvar a escuta mais recente com nota também põe essa nota em Sua nota. “Mais recente” é pela data da escuta; no empate, pela data de criação.
 - A nota média do artista é a média de Sua nota nos discos dele que têm nota.
 - A data de uma escuta é um dia e não pode ser no futuro. Um disco que a pessoa já conhecia pode ficar sem data: conta como Ouvido, vem antes de qualquer escuta com data e fica fora do Diário e dos Números ([0051](decisoes/0051-proximo-disco-e-discos-ja-conhecidos.md)).
