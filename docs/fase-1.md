@@ -405,6 +405,7 @@ Ver [0007](decisoes/0007-busca-em-duas-camadas.md). O MusicBrainz sozinho não s
     - Ficam escondidas as gravações ao vivo, remixes, demos e outras versões, e as de outro artista com o mesmo título e menos de 10% das escutas da mais ouvida.
     - As regravações do próprio artista vêm depois das originais; entre iguais no casamento, a mais ouvida vem antes (escutas do ListenBrainz, num pedido só).
     - O texto pode trazer o artista junto do título (“creep tlc”).
+- **O texto é o nome de um disco ([0078](decisoes/0078-busca-pelo-nome-do-disco.md)):** a aba Artistas traz quem o gravou, com “Disco: …” na linha, e a aba Músicas, as faixas da edição original na ordem do disco. Entram antes dos resultados só parecidos, sem deslocar o que já está na tela.
 - **Sem selo de faixa explícita:** o MusicBrainz não fornece esse dado.
 
 ### Regras de domínio

@@ -1,0 +1,355 @@
+{
+  "created": "2026-12-28T01:46:18.273Z",
+  "count": 6141,
+  "offset": 0,
+  "artists": [
+    {
+      "id": "eec63d3c-3b81-4ad4-b1e4-7c147d4d2b61",
+      "type": "Other",
+      "type-id": "ac897045-5043-3294-969b-187360e45d86",
+      "score": 100,
+      "gender-id": "8cf3c8c8-4af9-4b53-bad4-e43c0450ba04",
+      "name": "[no artist]",
+      "sort-name": "[no artist]",
+      "gender": "not applicable",
+      "disambiguation": "Special Purpose Artist",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "c5e583da-7a6c-439c-9073-e2d75f2b87a6",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "score": 89,
+      "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+      "name": "NA‐NO",
+      "sort-name": "NA‐NO",
+      "gender": "male",
+      "country": "RO",
+      "disambiguation": "DJ/producer from Constanta, Romania",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "a9d21fba-5b7c-474e-9f12-8ca9910b2fac",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 89,
+      "name": "no na",
+      "sort-name": "no na",
+      "country": "ID",
+      "life-span": {
+        "begin": "2025-04-29",
+        "ended": null
+      }
+    },
+    {
+      "id": "86aa8b2d-be7e-489c-a1b7-80e814fb6815",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 87,
+      "name": "Sha Na Na",
+      "sort-name": "Sha Na Na",
+      "country": "US",
+      "disambiguation": "American rock and roll doo-wop group",
+      "isnis": [
+        "0000000121888756"
+      ],
+      "life-span": {
+        "begin": "1969",
+        "end": "2022-12-05",
+        "ended": true
+      }
+    },
+    {
+      "id": "4f305d57-ed93-4e22-99a6-871725da5066",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 85,
+      "name": "Orelha Negra",
+      "sort-name": "Negra, Orelha",
+      "country": "PT",
+      "life-span": {
+        "begin": "2009",
+        "ended": null
+      }
+    },
+    {
+      "id": "af3736a3-e7ed-4634-8496-fbd6e5a45788",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 85,
+      "name": "por-nó",
+      "sort-name": "por-nó",
+      "country": "XK",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "125ec42a-7229-4250-afc5-e057484327fe",
+      "type": "Other",
+      "type-id": "ac897045-5043-3294-969b-187360e45d86",
+      "score": 84,
+      "gender-id": "8cf3c8c8-4af9-4b53-bad4-e43c0450ba04",
+      "name": "[unknown]",
+      "sort-name": "[unknown]",
+      "gender": "not applicable",
+      "country": "XW",
+      "disambiguation": "Special Purpose Artist – Do not add releases here, if possible.",
+      "ipis": [
+        "01087899975"
+      ],
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "b12a62fd-ca97-4461-9f96-2e6a50f47aab",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "score": 82,
+      "name": "MC Orelha",
+      "sort-name": "Orelha, MC",
+      "country": "BR",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "dcaa4f81-bfb7-44eb-8594-4e74f004b6e4",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 81,
+      "name": "NOFX",
+      "sort-name": "NOFX",
+      "country": "US",
+      "disambiguation": "US punk rock band",
+      "isnis": [
+        "0000000110908109"
+      ],
+      "life-span": {
+        "begin": "1983",
+        "end": "2024",
+        "ended": true
+      }
+    },
+    {
+      "id": "ae00adff-d323-4a94-b7c9-76b736fc53ff",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 79,
+      "name": "na☆na☆na☆",
+      "sort-name": "na na na",
+      "country": "JP",
+      "life-span": {
+        "begin": "2022-02-11",
+        "end": "2023-05-14",
+        "ended": true
+      }
+    },
+    {
+      "id": "b15ebd71-a252-417d-9e1c-3e6863da68f8",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 78,
+      "name": "Faith No More",
+      "sort-name": "Faith No More",
+      "country": "US",
+      "isnis": [
+        "0000000121779453"
+      ],
+      "life-span": {
+        "begin": "1983-09",
+        "ended": null
+      }
+    },
+    {
+      "id": "fac2c67c-35c9-4cbe-8a44-705602b4f27d",
+      "score": 78,
+      "name": "Na-Na",
+      "sort-name": "Na-Na",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "37e9d7b2-7779-41b2-b2eb-3685351caad3",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 76,
+      "name": "NoMeansNo",
+      "sort-name": "NoMeansNo",
+      "country": "CA",
+      "disambiguation": "Canadian punk band",
+      "isnis": [
+        "0000000121634342"
+      ],
+      "life-span": {
+        "begin": "1979",
+        "end": "2016-09-24",
+        "ended": true
+      }
+    },
+    {
+      "id": "fbd2a255-1d57-4d31-ac11-65b671c19958",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 76,
+      "name": "No Doubt",
+      "sort-name": "No Doubt",
+      "country": "US",
+      "disambiguation": "American rock band",
+      "isnis": [
+        "0000000123699887"
+      ],
+      "life-span": {
+        "begin": "1986-12",
+        "ended": null
+      }
+    },
+    {
+      "id": "c73f57de-57d2-4086-94e9-7c24f7f89d96",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "score": 76,
+      "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+      "name": "Sean Na Na",
+      "sort-name": "Sean Na Na",
+      "gender": "male",
+      "country": "US",
+      "isnis": [
+        "0000000059782714"
+      ],
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "d90277e7-0f06-4a62-b7a4-7cda2f68f075",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 75,
+      "name": "Nó em Pingo D’Água",
+      "sort-name": "Nó em Pingo D’Água",
+      "country": "BR",
+      "life-span": {
+        "begin": "1979",
+        "ended": null
+      }
+    },
+    {
+      "id": "601d1c44-afa1-407d-9d5b-45f1fa42c0f9",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 75,
+      "name": "Lucas e Orelha",
+      "sort-name": "Lucas & Orelha",
+      "country": "BR",
+      "life-span": {
+        "begin": "2015",
+        "ended": null
+      }
+    },
+    {
+      "id": "316f74f9-a13f-4916-bc7e-82959885e59a",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 75,
+      "name": "Nā Leo Pilimehana",
+      "sort-name": "Nā Leo Pilimehana",
+      "life-span": {
+        "begin": "1984",
+        "ended": null
+      }
+    },
+    {
+      "id": "b1c4f3e8-e257-42b9-a1d2-df851cd0c1c6",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "score": 75,
+      "gender-id": "93452b5a-a947-30c8-934f-6a4056b151c2",
+      "name": "Na Na Tang",
+      "sort-name": "Na Na Tang",
+      "gender": "female",
+      "country": "TW",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "dff46cac-dba6-40e3-87f4-00033ecb510b",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 75,
+      "name": "Na",
+      "sort-name": "Na",
+      "country": "JP",
+      "disambiguation": "Japanese/American experimental rock band",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "3ac8ef64-be66-46bc-b47f-746dd48dbe30",
+      "score": 75,
+      "name": "N.A.",
+      "sort-name": "N.A.",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "107039b5-97af-43bd-8c3d-b7c3a1dff664",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 74,
+      "name": "[Na]",
+      "sort-name": "Na",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "0ba2884e-8c71-47d5-ac12-2abf7bd7bf0c",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "score": 74,
+      "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+      "name": "NA",
+      "sort-name": "NA",
+      "gender": "male",
+      "disambiguation": "NA is Daniel Pineda, aka 1/2 of Nguzunguzu",
+      "life-span": {
+        "ended": null
+      }
+    },
+    {
+      "id": "3a86733c-14ee-4880-8c9c-b23d90d887d0",
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+      "score": 74,
+      "name": "На-на",
+      "sort-name": "Na-na",
+      "country": "RU",
+      "disambiguation": "Russian boy band",
+      "life-span": {
+        "begin": "1989",
+        "ended": null
+      }
+    },
+    {
+      "id": "0c05cf92-dc94-4018-8ba5-fd1557cefb61",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+      "score": 74,
+      "name": "Na+",
+      "sort-name": "Na+",
+      "life-span": {
+        "ended": null
+      }
+    }
+  ]
+}

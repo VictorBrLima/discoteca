@@ -1,0 +1,1153 @@
+{
+  "created": "2026-12-28T01:41:48.116Z",
+  "count": 22969,
+  "offset": 0,
+  "release-groups": [
+    {
+      "id": "01a74c45-f95f-4104-9d28-aa4075cbfb32",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 100,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "8537a178-51d4-3ac4-88b3-bb96c4a6c94e",
+      "count": 2,
+      "title": "Nó na orelha",
+      "first-release-date": "2011-04-25",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Criolo",
+          "artist": {
+            "id": "51af0b6a-083a-4da7-99ee-3a94843269c2",
+            "name": "Criolo",
+            "sort-name": "Criolo",
+            "disambiguation": "Brazilian Rapper",
+            "aliases": [
+              {
+                "sort-name": "Criolo Doido",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Criolo Doido",
+                "locale": null,
+                "type": "Artist name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": "2011"
+              },
+              {
+                "sort-name": "Gomes, Kleber Cavalcante",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Kleber Cavalcante Gomes",
+                "locale": null,
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "56dd32d4-ad92-4bb5-9167-676457ef1f05",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó na orelha",
+          "status": "Official"
+        },
+        {
+          "id": "1743af7d-5d87-4edf-88a2-72d5d68ea7b7",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó na orelha",
+          "status": "Official"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "rap"
+        },
+        {
+          "count": 1,
+          "name": "jazz"
+        },
+        {
+          "count": 1,
+          "name": "hip-hop"
+        },
+        {
+          "count": 1,
+          "name": "hip hop"
+        },
+        {
+          "count": 1,
+          "name": "mpb"
+        },
+        {
+          "count": 1,
+          "name": "samba"
+        },
+        {
+          "count": 1,
+          "name": "latin"
+        },
+        {
+          "count": 1,
+          "name": "brazilian music"
+        },
+        {
+          "count": 1,
+          "name": "hardcore hip hop"
+        }
+      ]
+    },
+    {
+      "id": "6049d60a-7c11-4362-8107-6e16254de57f",
+      "type-id": "6fd474e2-6b58-3102-9d17-d6f7eb7da0a0",
+      "score": 63,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "8537a178-51d4-3ac4-88b3-bb96c4a6c94e",
+      "count": 1,
+      "title": "Nó na orelha ao vivo no Circo Voador",
+      "first-release-date": "2013-02-19",
+      "primary-type": "Album",
+      "secondary-types": [
+        "Live"
+      ],
+      "secondary-type-ids": [
+        "6fd474e2-6b58-3102-9d17-d6f7eb7da0a0"
+      ],
+      "artist-credit": [
+        {
+          "name": "Criolo",
+          "artist": {
+            "id": "51af0b6a-083a-4da7-99ee-3a94843269c2",
+            "name": "Criolo",
+            "sort-name": "Criolo",
+            "disambiguation": "Brazilian Rapper",
+            "aliases": [
+              {
+                "sort-name": "Criolo Doido",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Criolo Doido",
+                "locale": null,
+                "type": "Artist name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": "2011"
+              },
+              {
+                "sort-name": "Gomes, Kleber Cavalcante",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Kleber Cavalcante Gomes",
+                "locale": null,
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "71d820c4-9d1e-48e7-8a93-43338f997d4b",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó na orelha ao vivo no Circo Voador",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "8f7357cb-205f-4e24-84fe-1c318a582a41",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 29,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "57f79045-ef4f-3545-ba7f-4e49d363227c",
+      "count": 1,
+      "title": "Nó na Garganta",
+      "first-release-date": "1999",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Nó em Pingo D'Água",
+          "artist": {
+            "id": "d90277e7-0f06-4a62-b7a4-7cda2f68f075",
+            "name": "Nó em Pingo D’Água",
+            "sort-name": "Nó em Pingo D’Água"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "240ac8c7-7522-4ffe-8cd9-a1b39c6867ab",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó na Garganta",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "225b39d8-a1da-475a-97bb-9be23897dcbd",
+      "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+      "score": 29,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "654b73e3-d2ea-37c5-af50-ce4b575a5456",
+      "count": 1,
+      "title": "Nó Na Madeira",
+      "first-release-date": "2010",
+      "primary-type": "Album",
+      "secondary-types": [
+        "Compilation"
+      ],
+      "secondary-type-ids": [
+        "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+      ],
+      "artist-credit": [
+        {
+          "name": "João Nogueira",
+          "artist": {
+            "id": "bb89c03f-06c1-4b55-a8ab-a10c7a81dc96",
+            "name": "João Nogueira",
+            "sort-name": "Nogueira, João",
+            "aliases": [
+              {
+                "sort-name": "João Batista Nogueira Junior",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "João Batista Nogueira Junior",
+                "locale": null,
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "João Noguiera",
+                "name": "João Noguiera",
+                "locale": null,
+                "type": null,
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "f3cf00f5-dd74-43a5-a752-dfef55866002",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó Na Madeira",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "6cb2ddf5-4e40-4995-aa60-ce0ce7630b1e",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 25,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "9c60274d-c0d2-47b8-b632-9060d902f471",
+      "count": 1,
+      "title": "Nó",
+      "first-release-date": "2017-08-25",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Ekena",
+          "artist": {
+            "id": "12aa0438-981f-41b6-ba9d-8d8b84ef0531",
+            "name": "Ekena",
+            "sort-name": "Ekena"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "a94b7bd4-9ae2-4a3b-8b69-a30ce69b5448",
+          "title": "Nó"
+        }
+      ]
+    },
+    {
+      "id": "c7beabdd-e3c0-41bd-8ce9-ee2dda583be0",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 25,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "ef3ebdf5-87de-49bc-ae96-126468d9e31a",
+      "count": 1,
+      "title": "Nó",
+      "first-release-date": "2015-10-30",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Bandavoou",
+          "artist": {
+            "id": "b8904a70-1341-4326-b690-d01090363a51",
+            "name": "Bandavoou",
+            "sort-name": "Bandavoou"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "9d200bf1-2f7d-4e0d-8d4c-4427264b8cce",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "cb2a68d6-163e-4f6b-b281-9f30f4d15734",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 23,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "ed98b42c-f269-3a38-9e55-03eebdddce34",
+      "count": 2,
+      "title": "Orelha Negra",
+      "first-release-date": "2010-03-22",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Orelha Negra",
+          "artist": {
+            "id": "4f305d57-ed93-4e22-99a6-871725da5066",
+            "name": "Orelha Negra",
+            "sort-name": "Negra, Orelha"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "cf366eba-5c2c-4edb-8e79-6fb7212f46ea",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Orelha Negra",
+          "status": "Official"
+        },
+        {
+          "id": "406bf974-9c82-4386-9d50-3ad939f7c392",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Orelha Negra",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "ed3f30ee-dfa5-4b4f-8904-dca583b52b0d",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 23,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "ed98b42c-f269-3a38-9e55-03eebdddce34",
+      "count": 2,
+      "title": "Orelha Negra",
+      "disambiguation": "2012",
+      "first-release-date": "2012-05-21",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Orelha Negra",
+          "artist": {
+            "id": "4f305d57-ed93-4e22-99a6-871725da5066",
+            "name": "Orelha Negra",
+            "sort-name": "Negra, Orelha"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "fba103c5-8900-4df6-8707-f6f4088b0256",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Orelha Negra",
+          "status": "Official"
+        },
+        {
+          "id": "cf366eba-5c2c-4edb-8e79-6fb7212f46ea",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Orelha Negra",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "a33f53c2-ccc2-4e63-9da5-c5e8fc36db6d",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 21,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "5909734a-93c1-34af-bbc9-a921c9a8e675",
+      "count": 1,
+      "title": "Nó Central",
+      "first-release-date": "2022-04-28",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Forró Red Light",
+          "artist": {
+            "id": "01052f1f-bbfc-46cc-99c7-62e783805058",
+            "name": "Forró Red Light",
+            "sort-name": "Forró Red Light"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "b1ef650b-bf79-49a2-a845-9cee309d95fd",
+          "title": "Nó Central"
+        }
+      ]
+    },
+    {
+      "id": "9aa75e5e-eded-4316-98a8-cf9d887c462d",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 21,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "9150c13b-3b1d-35d1-926e-831f6f9b6318",
+      "count": 2,
+      "title": "Nó caipira",
+      "first-release-date": "1978",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Egberto Gismonti",
+          "artist": {
+            "id": "2c9bfd68-38d2-4e9f-9baa-7f99ce7f2f79",
+            "name": "Egberto Gismonti",
+            "sort-name": "Gismonti, Egberto",
+            "aliases": [
+              {
+                "sort-name": "Egberto Gismondi",
+                "name": "Egberto Gismondi",
+                "locale": null,
+                "type": null,
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Egberto Gismoti",
+                "name": "Egberto Gismoti",
+                "locale": null,
+                "type": null,
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "d20805b7-77f6-4954-b1a1-d22d25b984f2",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó caipira",
+          "status": "Official"
+        },
+        {
+          "id": "c7d0e78c-da3e-4e8e-baac-456572b3440a",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó caipira",
+          "status": "Official"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "jazz"
+        },
+        {
+          "count": 1,
+          "name": "contemporary jazz"
+        },
+        {
+          "count": 1,
+          "name": "samba-jazz"
+        }
+      ]
+    },
+    {
+      "id": "908fe801-c5e6-4ff2-9476-24927ac37068",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 20,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "ed98b42c-f269-3a38-9e55-03eebdddce34",
+      "count": 1,
+      "title": "Orelha Negra III",
+      "first-release-date": "2017-09-15",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Orelha Negra",
+          "artist": {
+            "id": "4f305d57-ed93-4e22-99a6-871725da5066",
+            "name": "Orelha Negra",
+            "sort-name": "Negra, Orelha"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "a64d3e9d-9333-48f1-970b-4e8cd41cc092",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Orelha Negra III",
+          "status": "Official"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "electronic"
+        },
+        {
+          "count": 1,
+          "name": "instrumental"
+        },
+        {
+          "count": 1,
+          "name": "hip hop"
+        },
+        {
+          "count": 1,
+          "name": "funk"
+        },
+        {
+          "count": 1,
+          "name": "soul"
+        }
+      ]
+    },
+    {
+      "id": "e224add9-c885-46c0-94e4-35c20ee97701",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 19,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "162f6679-10af-366a-b388-6ac41b313ba2",
+      "count": 3,
+      "title": "No Nagging (Na-Na, Na, Na, Na)",
+      "first-release-date": "2001-02-26",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Froggy Mix",
+          "artist": {
+            "id": "ffc54d7f-0e78-4a41-b705-4fe027239e59",
+            "name": "Froggy Mix",
+            "sort-name": "Froggy Mix",
+            "aliases": [
+              {
+                "sort-name": "Froggymix",
+                "name": "Froggymix",
+                "locale": null,
+                "type": null,
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "06e120f0-f33e-446d-823d-ffc43cbbd7b5",
+          "title": "No Nagging (Na-Na, Na, Na, Na)"
+        },
+        {
+          "id": "649be2d9-774d-449f-97bb-7bc7ed0828c5",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "No Nagging (Na-Na, Na, Na, Na)",
+          "status": "Official"
+        },
+        {
+          "id": "f51c4df0-60e6-486c-9ecd-cd76caade44a",
+          "title": "No Nagging (Na-Na, Na, Na, Na)"
+        }
+      ],
+      "tags": [
+        {
+          "count": 2,
+          "name": "electronic"
+        },
+        {
+          "count": 2,
+          "name": "disco"
+        },
+        {
+          "count": 1,
+          "name": "children"
+        },
+        {
+          "count": 2,
+          "name": "euro house"
+        },
+        {
+          "count": 1,
+          "name": "teen"
+        }
+      ]
+    },
+    {
+      "id": "bdebf566-5322-45a8-83c7-21245fa6aef8",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 18,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "b03dbdd4-cf31-3a5a-a4d3-9f69cc5286d3",
+      "count": 1,
+      "title": "Nó Và Tôi",
+      "first-release-date": "1995",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Trường Vũ",
+          "artist": {
+            "id": "9ceb46be-b89d-4223-a543-349334c342fd",
+            "name": "Trường Vũ",
+            "sort-name": "Trường Vũ"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "4969f0bf-50a9-4451-be12-10d16279af2a",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó Và Tôi",
+          "status": "Official"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "pop"
+        },
+        {
+          "count": 1,
+          "name": "ballad"
+        },
+        {
+          "count": 1,
+          "name": "nhạc vàng"
+        }
+      ]
+    },
+    {
+      "id": "5f6e7efd-482c-4c91-aa31-c51b876345b6",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 18,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "c7b58536-4778-4032-8faf-62246fa1b8a0",
+      "count": 1,
+      "title": "BẬT NÓ LÊN",
+      "first-release-date": "2024-06-25",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "SOOBIN",
+          "artist": {
+            "id": "84bc407f-5f9f-47b6-8b20-5999ad02c10e",
+            "name": "Soobin",
+            "sort-name": "Soobin",
+            "disambiguation": "Vietnamese Artist",
+            "aliases": [
+              {
+                "sort-name": "Nguyễn Huỳnh Sơn",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Nguyễn Huỳnh Sơn",
+                "locale": "vi",
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Soobin Hoàng Sơn",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Soobin Hoàng Sơn",
+                "locale": null,
+                "type": "Artist name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "31b5d790-61c5-459d-b5d0-0a84c2981131",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "BẬT NÓ LÊN",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "c0a743aa-d784-4def-980e-20e2300c2fa4",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 17,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "9d19c334-e25e-35a0-b916-0c2c8f2b6130",
+      "count": 1,
+      "title": "Ręce Na Kratach",
+      "first-release-date": "2009",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "No Se",
+          "artist": {
+            "id": "a865c1b5-608a-4b68-b60b-fa12c1481b90",
+            "name": "No Se",
+            "sort-name": "No Se",
+            "disambiguation": "Polish band"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "b5198e38-895e-47cb-8d9f-0a2e301ee302",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Ręce Na Kratach",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "62efd6b1-c1be-42b5-af67-b842fd6db4ed",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 17,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "9eb4f63d-6754-3578-909b-d6622d5c2a14",
+      "count": 1,
+      "title": "Na cesti bola",
+      "first-release-date": "2017-04-03",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "No Rules",
+          "artist": {
+            "id": "fa0e4915-22ca-4faf-8d13-8065d1c8cc96",
+            "name": "No Rules",
+            "sort-name": "No Rules",
+            "disambiguation": "Bosnian garage rock band"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "15ebb853-829a-4824-af74-508c31e106a2",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Na cesti bola",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "c0165ac0-8097-4f9b-a996-f4c0dfe99fcd",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "494225e5-129f-448c-bf51-ac14ee89f6d7",
+      "count": 1,
+      "title": "Nó Sem Ponto II",
+      "first-release-date": "2020-04-24",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Taco de Golfe",
+          "artist": {
+            "id": "62428f9e-35ae-4a5d-a1c7-154cef7193f5",
+            "name": "Taco de Golfe",
+            "sort-name": "Taco de Golfe"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "7ea328d6-a91b-4b86-95fb-671125443426",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Nó Sem Ponto II",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "62674511-70fb-3e5d-bc3a-a1542ce746d8",
+      "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "caa10dc2-579f-32f0-82a1-78b4b5e2cd31",
+      "count": 1,
+      "title": "Na Na Na",
+      "first-release-date": "1998",
+      "primary-type": "Album",
+      "secondary-types": [
+        "Compilation"
+      ],
+      "secondary-type-ids": [
+        "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+      ],
+      "artist-credit": [
+        {
+          "name": "The Shoes",
+          "artist": {
+            "id": "f527fc42-5905-4f48-976f-717080455ff9",
+            "name": "The Shoes",
+            "sort-name": "Shoes, The",
+            "disambiguation": "Dutch band",
+            "aliases": [
+              {
+                "sort-name": "White Shoes, The",
+                "name": "The White Shoes",
+                "locale": null,
+                "type": null,
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Shoes",
+                "name": "Shoes",
+                "locale": null,
+                "type": null,
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "07569f0e-5c3c-4fc9-aa99-9c302d2e0763",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Na Na Na",
+          "status": "Official"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "rock"
+        },
+        {
+          "count": 2,
+          "name": "pop"
+        }
+      ]
+    },
+    {
+      "id": "830b6781-984b-4e5e-a586-c14aafc2aa3b",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "ae1a3b24-5705-413e-a708-dcfa4503c223",
+      "count": 1,
+      "title": "Na Na Na",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Satellite Lovers",
+          "artist": {
+            "id": "f1d7d6e1-c901-4034-9491-e5a26182a261",
+            "name": "SATELLITE LOVERS",
+            "sort-name": "SATELLITE LOVERS",
+            "aliases": [
+              {
+                "sort-name": "SATELLITE LOVERS",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "SATELLITE LOVERS",
+                "locale": "en",
+                "type": "Artist name",
+                "primary": true,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "サテライト・ラヴァーズ",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "SATELLITE LOVERS",
+                "locale": "ja",
+                "type": "Artist name",
+                "primary": true,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "サテライト・ラヴァーズ",
+                "name": "サテライト・ラヴァーズ",
+                "locale": "ja",
+                "type": null,
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "01fdc7fd-e27d-428f-a74f-ba75d20e1883",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Na Na Na",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "767d7d08-151b-46ec-bad1-d9e3cfb2d110",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "82127d10-ae49-48c6-8d10-421777a6855d",
+      "count": 1,
+      "title": "BANANA NO NA",
+      "first-release-date": "2026-11-29",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "GREAT MONKEYS",
+          "artist": {
+            "id": "7070890b-740b-43f3-91a3-a957df5b2f57",
+            "name": "GREAT MONKEYS",
+            "sort-name": "GREAT MONKEYS",
+            "disambiguation": "Japanese idol group"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "ad8ef2a6-5613-44b7-a144-ec43f4d37fde",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "BANANA NO NA",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "b6738ebe-b9cd-4b28-8875-8623b02ed235",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "3c7fc8f9-d621-3858-a946-9764adb0e9af",
+      "count": 1,
+      "title": "Na Na",
+      "first-release-date": "2004",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Ciwan Haco",
+          "artist": {
+            "id": "4c59b128-ffc0-420c-bd60-9627f1d03701",
+            "name": "Ciwan Haco",
+            "sort-name": "Haco, Ciwan"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "12a7691b-62ef-42fa-812c-d905c8e0259f",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Na Na",
+          "status": "Official"
+        }
+      ]
+    },
+    {
+      "id": "17a580d0-c6c5-3c1c-b52c-2749f1a1680a",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "ebd0528c-a128-3356-9dc9-0af6b47ad10f",
+      "count": 2,
+      "title": "Na na",
+      "first-release-date": "1994",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Lady Pank",
+          "artist": {
+            "id": "922ddcf6-2b69-4bc4-9b40-153cb9fad712",
+            "name": "Lady Pank",
+            "sort-name": "Lady Pank"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "3e8e95f9-f826-41b0-b8b8-1892c22ad454",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Na na",
+          "status": "Official"
+        },
+        {
+          "id": "395aeda4-137a-41bd-9a6d-cf52115eeafc",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Na na",
+          "status": "Official"
+        }
+      ],
+      "tags": [
+        {
+          "count": 2,
+          "name": "rock"
+        },
+        {
+          "count": 1,
+          "name": "alternative rock"
+        },
+        {
+          "count": 2,
+          "name": "pop rock"
+        }
+      ]
+    },
+    {
+      "id": "ee7d1ee9-e150-40a4-8cd0-89cae59662d0",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "c0821388-384d-3bf4-b7cb-e00108ad8fc7",
+      "count": 1,
+      "title": "Raj Na Nebu... Pakao Na Zemlji",
+      "first-release-date": "2000",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Supernaut",
+          "artist": {
+            "id": "2ece83b1-1f7b-4d70-be6c-02e771b5ac3f",
+            "name": "Supernaut",
+            "sort-name": "Supernaut",
+            "disambiguation": "Serbian avant garde artist"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "8b3a96ef-3b96-4428-80f1-a64d49334e58",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Raj Na Nebu... Pakao Na Zemlji",
+          "status": "Official"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "rock"
+        },
+        {
+          "count": 1,
+          "name": "electronic"
+        },
+        {
+          "count": 1,
+          "name": "art rock"
+        },
+        {
+          "count": 1,
+          "name": "no wave"
+        }
+      ]
+    },
+    {
+      "id": "591af8db-bd5b-3a13-9e2b-a38792305826",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "c38898dd-b86b-36d8-8ca1-4b5e48edc738",
+      "count": 5,
+      "title": "Blodig alvor na na na na na",
+      "first-release-date": "1988",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "DumDum Boys",
+          "artist": {
+            "id": "b88a8ada-40da-4008-9ac5-87c38773ca09",
+            "name": "DumDum Boys",
+            "sort-name": "DumDum Boys",
+            "aliases": [
+              {
+                "sort-name": "Dum Dum Boys",
+                "name": "Dum Dum Boys",
+                "locale": null,
+                "type": null,
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              }
+            ]
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "2bb4369d-0679-4f44-9dbf-d3f174552536",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Blodig alvor na na na na na",
+          "status": "Official"
+        },
+        {
+          "id": "22788d5d-b059-43d1-95b5-f76af2051a42",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Blodig alvor na na na na na",
+          "status": "Official"
+        },
+        {
+          "id": "cc50e497-afd8-4844-a395-61dd72dda9d4",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Blodig alvor na na na na na",
+          "status": "Official"
+        },
+        {
+          "id": "24d5e759-3175-43e3-8bb2-5b16122e2559",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Blodig alvor",
+          "status": "Official"
+        },
+        {
+          "id": "32c7f9bc-c8a7-44b4-bc84-80625b90185f",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "Blodig alvor",
+          "status": "Official"
+        }
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "rock"
+        }
+      ]
+    },
+    {
+      "id": "c21096cf-8545-33de-8327-ff992a748a67",
+      "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "score": 16,
+      "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+      "artist-credit-id": "34f07840-2c95-3b05-b67d-1609852da9d3",
+      "count": 1,
+      "title": "No Tambor Na Casaca Na Guitarra",
+      "primary-type": "Album",
+      "artist-credit": [
+        {
+          "name": "Casaca",
+          "artist": {
+            "id": "d21c0497-b6cf-477d-be1b-b75220104056",
+            "name": "Casaca",
+            "sort-name": "Casaca"
+          }
+        }
+      ],
+      "releases": [
+        {
+          "id": "9d5e260a-cb62-482b-800e-1a8283290108",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "title": "No Tambor Na Casaca Na Guitarra",
+          "status": "Official"
+        }
+      ]
+    }
+  ]
+}

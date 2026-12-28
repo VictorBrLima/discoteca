@@ -3,10 +3,13 @@
 // só para a aba ativa e só para o texto mais recente, abaixo dos locais.
 
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ErroApi } from '../../api'
 import {
   acrescentarRemotos,
+  LIMITE_REMOTOS,
+  nomeIgual,
+  nomeResponde,
   prepararConsulta,
   resultadosLocais,
 } from '../../dominio/busca'
@@ -28,7 +31,9 @@ import {
   resultadoDoCatalogo,
   type Aba,
   type ResultadoDaBusca,
+  type ResultadoDeArtista,
 } from './resultados'
+import { useDiscosDaBusca } from './useDiscosDaBusca'
 
 interface RespostaRemota {
   resultados: ResultadoDaBusca[]
@@ -223,23 +228,103 @@ export function useBusca(
   const emDia = textoEstavel === textoLimpo
   const remotos = emDia ? remota.data?.resultados : undefined
   const guardados = emDia ? guardada.data : undefined
-  const semFotos = useMemo(() => {
-    const daDiscoteca = guardados
-      ? acrescentarRemotos(locais, guardados)
-      : locais
-    return remotos ? acrescentarRemotos(daDiscoteca, remotos) : daDiscoteca
-  }, [locais, guardados, remotos])
+  const daDiscoteca = useMemo(
+    () => (guardados ? acrescentarRemotos(locais, guardados) : locais),
+    [locais, guardados],
+  )
 
-  // Depois que o MusicBrainz responde, uma consulta ao Wikidata busca a foto
+  // O texto também pode ser o nome de um disco (decisão 0078). Um disco que a
+  // Discoteca não conhece custa mais um pedido à fonte: só depois da resposta
+  // pelo nome, e só se nada daqui se chama exatamente assim.
+  const artistasDoIndice = useMemo(
+    () => new Map(dadosDoIndice?.artistas.map((a) => [a.mbid, a])),
+    [dadosDoIndice],
+  )
+  const nomeDoArtista = useCallback(
+    (mbid: string) => artistasDoIndice.get(mbid)?.nome,
+    [artistasDoIndice],
+  )
+  const albunsConhecidos = useMemo(
+    () => [...doUsuario.albuns, ...(dadosDoIndice?.albuns ?? [])],
+    [doUsuario, dadosDoIndice],
+  )
+  const discos = useDiscosDaBusca({
+    aba,
+    texto: ativa && emDia ? textoEstavel : '',
+    albuns: albunsConhecidos,
+    nomeDoArtista,
+    procurarNaFonte:
+      remotos !== undefined &&
+      consulta !== null &&
+      !daDiscoteca.some((r) => nomeIgual(consulta, r.nome)),
+  })
+
+  // Os primeiros da fonte que respondem ao texto pelo nome. Do primeiro que é
+  // só parecido em diante, esperam: o disco entra entre os dois grupos, sem
+  // empurrar o que já foi mostrado (história 6).
+  const [pelosNomes, parecidos] = useMemo(() => {
+    if (!remotos || !consulta) return [[], []]
+    const responde = aba === 'artistas' ? nomeResponde : nomeIgual
+    const corte = remotos.findIndex((r) => !responde(consulta, r.nome))
+    return corte < 0
+      ? [remotos, []]
+      : [remotos.slice(0, corte), remotos.slice(corte)]
+  }, [remotos, consulta, aba])
+
+  const semFotos = useMemo(() => {
+    const doDisco: readonly ResultadoDaBusca[] =
+      aba === 'musicas'
+        ? discos.faixas
+        : discos.discos.flatMap((disco) =>
+            disco.artistas.map(({ mbid, nome }): ResultadoDeArtista => {
+              const doIndice = artistasDoIndice.get(mbid)
+              const remoto = remotos?.find(
+                (r): r is ResultadoDeArtista =>
+                  r.aba === 'artistas' && r.mbid === mbid,
+              )
+              return {
+                ...(doIndice
+                  ? artistaDoIndice(doIndice)
+                  : (remoto ?? { aba: 'artistas', mbid, nome, meta: '' })),
+                disco: disco.nome,
+              }
+            }),
+          )
+    // As faixas entram todas: um disco duplo passa do limite dos remotos.
+    const comDisco = (lista: readonly ResultadoDaBusca[]) =>
+      acrescentarRemotos(lista, doDisco, Infinity)
+    // Quem chegou primeiro fica acima: nada do que está na tela muda de lugar.
+    const comNomes =
+      discos.chegouEm <= remota.dataUpdatedAt
+        ? acrescentarRemotos(comDisco(daDiscoteca), pelosNomes)
+        : comDisco(acrescentarRemotos(daDiscoteca, pelosNomes))
+    return discos.buscando
+      ? comNomes
+      : acrescentarRemotos(
+          comNomes,
+          parecidos,
+          Math.max(0, LIMITE_REMOTOS - pelosNomes.length),
+        )
+  }, [
+    aba,
+    daDiscoteca,
+    discos,
+    artistasDoIndice,
+    remotos,
+    pelosNomes,
+    parecidos,
+  ])
+
+  // Depois que o MusicBrainz responde, com o disco já achado, uma consulta ao Wikidata busca a foto
   // dos artistas que não a têm. Falhou: ficam as iniciais, sem aviso.
   const mbidsSemFoto = useMemo(
     () =>
-      remotos
+      remotos && !discos.buscando
         ? semFotos.flatMap((r) =>
             r.aba === 'artistas' && !r.foto ? [r.mbid] : [],
           )
         : [],
-    [remotos, semFotos],
+    [remotos, discos.buscando, semFotos],
   )
   const { data: fotos } = useQuery({
     queryKey: ['fotos', mbidsSemFoto],
@@ -260,11 +345,17 @@ export function useBusca(
   )
 
   // Um pedido tirado da fila por um mais novo não é erro para a tela.
-  const erroRemoto =
+  const erroDaBusca =
     emDia && remota.error instanceof ErroApi ? remota.error : null
+  // A falha do disco só aparece quando nada respondeu ao texto pelo nome.
+  const erroRemoto =
+    erroDaBusca ??
+    (daDiscoteca.length === 0 && pelosNomes.length === 0 ? discos.erro : null)
 
   const buscandoRemotos =
-    ativa && textoLimpo !== '' && !erroRemoto && (!emDia || !remota.data)
+    ativa &&
+    textoLimpo !== '' &&
+    (discos.buscando || (!erroRemoto && (!emDia || !remota.data)))
 
   // O relógio do aviso recomeça a cada texto ou aba: a chave guarda para qual
   // busca ele venceu, e uma busca nova não herda o aviso da anterior.

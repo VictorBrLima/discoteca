@@ -10,7 +10,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | --- | --- | --- | --- |
 | Início | `telas/Inicio.tsx`, `telas/ColunaDoInicio.tsx` e os blocos soltos em `telas/` | `dominio/inicio.ts`, `dados/discosRecomendados.ts` | fase-1 "Início"; 0032, 0043, 0051, 0074, 0076 |
 | Início sem conta | `telas/apresentacao/` (`rolagem.ts` guia as cenas; os exemplos, em `exemplos.ts`) | | 0069, 0073 |
-| Busca | `componentes/busca/` | `dominio/{busca,descricaoDoArtista}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075 |
+| Busca | `componentes/busca/` | `dominio/{busca,descricaoDoArtista}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075, 0078 |
 | Artista | `telas/artista/` | `dominio/{artista,discografia,biografia,carreira}.ts` | fase-1 "Artista", fase-4; 0017, 0023, 0041, 0046, 0052, 0054, 0057 |
 | Jornada | `telas/artista/{Jornada,SuaJornada,EscolhaDoModo}.tsx`, `telas/album/JornadaDoAlbum.tsx` | `dominio/jornada.ts`, `dados/consultasDaJornada.ts` | fase-1 "Jornada"; 0021, 0040, 0050, 0051, 0056 |
 | Álbum | `telas/album/` | `dominio/{edicoes,faixas,fichaDoDisco,ondeOuvir}.ts`, `dados/consultasDoAlbum.ts` | fase-1 "Álbum"; 0020, 0024, 0046, 0047, 0055, 0064, 0074 |

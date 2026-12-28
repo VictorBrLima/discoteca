@@ -2,6 +2,7 @@ import { Capa } from '../Capa'
 import { FotoDoArtista } from '../FotoDoArtista'
 import {
   descricaoDoResultado,
+  metadadoDoResultado,
   nomeAcessivel,
   type ResultadoDaBusca,
 } from './resultados'
@@ -16,6 +17,7 @@ interface Props {
 /** Linha de resultado de busca do DESIGN.md: imagem de 44px, nome e metadado. */
 export function LinhaDeResultado({ resultado, id, ativa, aoEscolher }: Props) {
   const descricao = descricaoDoResultado(resultado)
+  const metadado = metadadoDoResultado(resultado)
   return (
     <li
       id={id}
@@ -56,9 +58,9 @@ export function LinhaDeResultado({ resultado, id, ativa, aoEscolher }: Props) {
             </span>
           )}
         </span>
-        {resultado.meta && (
+        {metadado && (
           <span className="block truncate tipo-pequeno text-tinta-suave">
-            {resultado.meta}
+            {metadado}
           </span>
         )}
       </span>

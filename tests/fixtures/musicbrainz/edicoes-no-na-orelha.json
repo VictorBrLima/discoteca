@@ -1,0 +1,222 @@
+{
+  "releases": [
+    {
+      "status": "Official",
+      "text-representation": {
+        "script": "Latn",
+        "language": "por"
+      },
+      "release-events": [
+        {
+          "area": {
+            "disambiguation": "",
+            "type": null,
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "type-id": null,
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom"
+          },
+          "date": "2012"
+        }
+      ],
+      "title": "Nó na orelha",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "release-group": {
+        "title": "Nó na orelha",
+        "first-release-date": "2011-04-25",
+        "secondary-type-ids": [],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "disambiguation": "",
+        "secondary-types": [],
+        "primary-type": "Album",
+        "id": "01a74c45-f95f-4104-9d28-aa4075cbfb32"
+      },
+      "barcode": "5017742301239",
+      "cover-art-archive": {
+        "front": true,
+        "back": false,
+        "count": 1,
+        "artwork": true,
+        "darkened": false
+      },
+      "asin": null,
+      "disambiguation": "",
+      "packaging": null,
+      "id": "1743af7d-5d87-4edf-88a2-72d5d68ea7b7",
+      "packaging-id": null,
+      "country": "GB",
+      "media": [
+        {
+          "position": 1,
+          "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31",
+          "format": "CD",
+          "id": "0f0d571f-8bbe-3da4-b674-1f66435ee829",
+          "track-count": 11,
+          "title": ""
+        }
+      ],
+      "quality": "normal",
+      "date": "2012",
+      "relations": [
+        {
+          "type-id": "4a78823c-1c53-4176-a5f3-58026c76f2bc",
+          "end": null,
+          "ended": false,
+          "target-credit": "",
+          "url": {
+            "id": "07c391e2-524d-499f-886b-7e8807ba0faf",
+            "resource": "https://www.discogs.com/release/7093753"
+          },
+          "direction": "forward",
+          "begin": null,
+          "type": "discogs",
+          "attributes": [],
+          "target-type": "url",
+          "source-credit": "",
+          "attribute-ids": {},
+          "attribute-values": {}
+        }
+      ]
+    },
+    {
+      "release-events": [
+        {
+          "area": {
+            "disambiguation": "",
+            "type": null,
+            "type-id": null,
+            "iso-3166-1-codes": [
+              "BR"
+            ],
+            "id": "f45b47f8-5796-386e-b172-6c31b009a5d8",
+            "name": "Brazil",
+            "sort-name": "Brazil"
+          },
+          "date": "2011-04-25"
+        }
+      ],
+      "text-representation": {
+        "language": "por",
+        "script": "Latn"
+      },
+      "status": "Official",
+      "asin": null,
+      "barcode": "",
+      "cover-art-archive": {
+        "darkened": false,
+        "count": 2,
+        "artwork": true,
+        "front": true,
+        "back": false
+      },
+      "release-group": {
+        "primary-type": "Album",
+        "id": "01a74c45-f95f-4104-9d28-aa4075cbfb32",
+        "secondary-types": [],
+        "disambiguation": "",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "secondary-type-ids": [],
+        "title": "Nó na orelha",
+        "first-release-date": "2011-04-25"
+      },
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "title": "Nó na orelha",
+      "packaging-id": null,
+      "id": "56dd32d4-ad92-4bb5-9167-676457ef1f05",
+      "disambiguation": "",
+      "packaging": null,
+      "date": "2011-04-25",
+      "relations": [
+        {
+          "type-id": "9896ecd0-6d29-482d-a21e-bd5d1b5e3425",
+          "end": null,
+          "target-credit": "",
+          "ended": false,
+          "begin": null,
+          "type": "download for free",
+          "attributes": [],
+          "url": {
+            "resource": "http://www.criolo.net/download/Criolo_No_Na_Orelha.zip",
+            "id": "1f3a9d30-9ebb-4c73-b811-291b9fe6a753"
+          },
+          "direction": "forward",
+          "attribute-values": {},
+          "target-type": "url",
+          "source-credit": "",
+          "attribute-ids": {}
+        },
+        {
+          "type-id": "9896ecd0-6d29-482d-a21e-bd5d1b5e3425",
+          "end": null,
+          "ended": false,
+          "target-credit": "",
+          "direction": "forward",
+          "url": {
+            "id": "7bb2161e-a75d-40cb-b8bb-3db2abce91e3",
+            "resource": "http://www.criolo.net/music.html"
+          },
+          "type": "download for free",
+          "attributes": [],
+          "begin": null,
+          "source-credit": "",
+          "attribute-ids": {},
+          "target-type": "url",
+          "attribute-values": {}
+        },
+        {
+          "attribute-values": {},
+          "target-type": "url",
+          "attribute-ids": {},
+          "source-credit": "",
+          "begin": null,
+          "attributes": [],
+          "type": "free streaming",
+          "url": {
+            "resource": "https://soundcloud.com/criolo_oficial/sets/n-na-orelha/",
+            "id": "9fb16f9e-4c23-465e-83cf-c64cc48a85c6"
+          },
+          "direction": "forward",
+          "target-credit": "",
+          "ended": false,
+          "end": null,
+          "type-id": "08445ccf-7b99-4438-9f9a-fb9ac18099ee"
+        },
+        {
+          "attribute-values": {},
+          "source-credit": "",
+          "attribute-ids": {},
+          "target-type": "url",
+          "type": "free streaming",
+          "attributes": [],
+          "begin": null,
+          "direction": "forward",
+          "url": {
+            "id": "288511e3-3893-4bd7-b603-e02da4891eca",
+            "resource": "http://www.criolo.net/en/music.html"
+          },
+          "target-credit": "",
+          "ended": false,
+          "type-id": "08445ccf-7b99-4438-9f9a-fb9ac18099ee",
+          "end": null
+        }
+      ],
+      "country": "BR",
+      "quality": "normal",
+      "media": [
+        {
+          "track-count": 10,
+          "title": "",
+          "position": 1,
+          "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+          "format": "Digital Media",
+          "id": "daaa27af-6f86-3fa9-8cf7-7efd3b183124"
+        }
+      ]
+    }
+  ],
+  "release-offset": 0,
+  "release-count": 2
+}

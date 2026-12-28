@@ -1,0 +1,206 @@
+{
+  "country": "BR",
+  "quality": "normal",
+  "packaging-id": null,
+  "relations": [],
+  "disambiguation": "",
+  "label-info": [],
+  "date": "2011-04-25",
+  "title": "Nó na orelha",
+  "cover-art-archive": {
+    "count": 2,
+    "darkened": false,
+    "front": true,
+    "artwork": true,
+    "back": false
+  },
+  "barcode": "",
+  "release-events": [
+    {
+      "date": "2011-04-25",
+      "area": {
+        "id": "f45b47f8-5796-386e-b172-6c31b009a5d8",
+        "disambiguation": "",
+        "name": "Brazil",
+        "sort-name": "Brazil",
+        "iso-3166-1-codes": [
+          "BR"
+        ],
+        "type": null,
+        "type-id": null
+      }
+    }
+  ],
+  "status": "Official",
+  "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+  "packaging": null,
+  "text-representation": {
+    "language": "por",
+    "script": "Latn"
+  },
+  "asin": null,
+  "media": [
+    {
+      "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+      "tracks": [
+        {
+          "id": "c3228ff6-53cd-36f4-afa0-6b8051165ab9",
+          "recording": {
+            "title": "Bogotá",
+            "id": "85ec7692-cb97-4274-8dcf-860df320bf8e",
+            "disambiguation": "",
+            "first-release-date": "2011-04-25",
+            "length": 280000,
+            "video": false
+          },
+          "number": "1",
+          "length": 280000,
+          "title": "Bogotá",
+          "position": 1
+        },
+        {
+          "title": "Subirusdoistiozin",
+          "position": 2,
+          "number": "2",
+          "recording": {
+            "title": "Subirusdoistiozin",
+            "id": "902b5d20-3f32-4f2c-9484-5c4724f35b25",
+            "disambiguation": "",
+            "first-release-date": "2011-04-25",
+            "length": 213000,
+            "video": false
+          },
+          "length": 213000,
+          "id": "015a9c22-e405-3549-b77e-5f6e96865bf2"
+        },
+        {
+          "id": "9fda524f-acf0-3351-8c32-16cd136c777d",
+          "recording": {
+            "first-release-date": "2011-04-25",
+            "video": false,
+            "length": 281000,
+            "title": "Não existe amor em SP",
+            "id": "95597fde-43ae-4247-a901-aca0de626a14",
+            "disambiguation": ""
+          },
+          "number": "3",
+          "length": 280000,
+          "title": "Não existe amor em SP",
+          "position": 3
+        },
+        {
+          "length": 217000,
+          "number": "4",
+          "recording": {
+            "first-release-date": "2011-04-25",
+            "video": false,
+            "length": 217000,
+            "disambiguation": "",
+            "title": "Mariô",
+            "id": "96b60a1f-c04c-47cf-8049-0d35ecb22d75"
+          },
+          "position": 4,
+          "title": "Mariô",
+          "id": "c2b95d32-3283-35d6-a626-3d0e2800df5f"
+        },
+        {
+          "id": "68b12089-5249-397a-a31d-b46dd95080b7",
+          "length": 249000,
+          "number": "5",
+          "recording": {
+            "id": "b5f5f447-c450-4280-ba68-314646d9f432",
+            "title": "Freguês da meia-noite",
+            "disambiguation": "",
+            "length": 249000,
+            "video": false,
+            "first-release-date": "2011-04-25"
+          },
+          "position": 5,
+          "title": "Freguês da meia-noite"
+        },
+        {
+          "title": "Grajauex",
+          "position": 6,
+          "recording": {
+            "disambiguation": "",
+            "title": "Grajauex",
+            "id": "eb762ded-4a1b-4ecc-875d-2eff7500b3b0",
+            "first-release-date": "2011-04-25",
+            "length": 156000,
+            "video": false
+          },
+          "number": "6",
+          "length": 156000,
+          "id": "1beebcf9-8c94-311d-8b68-22d17f11a0e3"
+        },
+        {
+          "id": "48843db6-8315-3ad3-8963-7fc7bdcde303",
+          "title": "Samba-sambei",
+          "position": 7,
+          "recording": {
+            "length": 222000,
+            "video": false,
+            "first-release-date": "2011-04-25",
+            "disambiguation": "",
+            "id": "3d5275a0-650d-4dc6-a611-7810f63d9e07",
+            "title": "Samba-sambei"
+          },
+          "number": "7",
+          "length": 222000
+        },
+        {
+          "id": "a7982d92-7dde-3477-9447-2d50b7c655ee",
+          "recording": {
+            "first-release-date": "2011-04-25",
+            "video": false,
+            "length": 240000,
+            "disambiguation": "",
+            "title": "Sucrilhos",
+            "id": "67003416-bd0a-42c0-8466-b2901eee1109"
+          },
+          "number": "8",
+          "length": 240000,
+          "title": "Sucrilhos",
+          "position": 8
+        },
+        {
+          "id": "7c205c3d-4e8e-390f-8c90-0c6b1d6ed924",
+          "number": "9",
+          "recording": {
+            "disambiguation": "",
+            "title": "Lion man",
+            "id": "c5f65c26-d459-47ae-858d-d766304b1ead",
+            "first-release-date": "2011-04-25",
+            "length": 205000,
+            "video": false
+          },
+          "length": 205000,
+          "title": "Lion man",
+          "position": 9
+        },
+        {
+          "length": 270000,
+          "number": "10",
+          "recording": {
+            "first-release-date": "2011-04-25",
+            "video": false,
+            "length": 270000,
+            "disambiguation": "",
+            "title": "Linha de frente",
+            "id": "6fd223a2-01fa-4f70-b35f-da94fe196080"
+          },
+          "position": 10,
+          "title": "Linha de frente",
+          "id": "2a64492e-150b-3585-b195-304ed6ca92f5"
+        }
+      ],
+      "position": 1,
+      "title": "",
+      "format": "Digital Media",
+      "track-offset": 0,
+      "id": "daaa27af-6f86-3fa9-8cf7-7efd3b183124",
+      "track-count": 10
+    }
+  ],
+  "id": "56dd32d4-ad92-4bb5-9167-676457ef1f05"
+}
