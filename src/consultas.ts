@@ -18,7 +18,11 @@ export function criarClienteDeConsultas(): QueryClient {
       queries: {
         retry: false,
         networkMode: 'always',
-        refetchOnReconnect: true,
+        // Também o que veio vencido, por falta de rede, e não tem prazo aqui.
+        refetchOnReconnect: ({ state }) =>
+          (state.data as { vencido?: boolean } | null | undefined)?.vencido
+            ? 'always'
+            : true,
       },
       mutations: { retry: false, networkMode: 'always' },
     },

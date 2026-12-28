@@ -13,6 +13,7 @@ import { discosDoTexto, prepararConsulta } from '../../dominio/busca'
 import { edicaoExibida, edicoesDoAlbum } from '../../dominio/edicoes'
 import { normalizar } from '../../dominio/texto'
 import { tipoDeLancamento } from '../../dominio/tipos'
+import { useConectado } from '../../pwa/conexao'
 import { useFontesDaBusca, type AlbumDoUsuario } from './fontes'
 import {
   artistaEspecial,
@@ -125,6 +126,7 @@ export function useDiscosDaBusca({
   procurarNaFonte,
 }: Pedido): DiscosDaBusca {
   const { catalogo, musicbrainz } = useFontesDaBusca()
+  const conectado = useConectado()
   const consultas = useQueryClient()
   const consulta = useMemo(() => prepararConsulta(texto), [texto])
   const ligada = aba !== 'albuns' && consulta !== null
@@ -172,6 +174,7 @@ export function useDiscosDaBusca({
     },
     enabled:
       ligada &&
+      conectado &&
       catalogo !== undefined &&
       locais.length === 0 &&
       textoDoCatalogo.length >= 2,

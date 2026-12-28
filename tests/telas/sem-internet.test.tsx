@@ -13,6 +13,7 @@ import { criarMusicBrainz } from '../../src/api/musicbrainz'
 import { criarSalvos } from '../../src/api/salvos'
 import { criarWikidata } from '../../src/api/wikidata'
 import { criarWikipedia } from '../../src/api/wikipedia'
+import type { FontesDaBusca } from '../../src/componentes/busca/fontes'
 import { BancoDoUsuario } from '../../src/dados/banco'
 import { criarRoteador } from '../../src/rotas'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
@@ -41,7 +42,7 @@ afterEach(async () => {
 })
 
 /** Com a espera de verdade entre as tentativas: só uma cabe no teste. */
-function abrir(rota: string) {
+function abrir(rota: string, catalogo?: FontesDaBusca['catalogo']) {
   irPara(rota)
   const cliente = criarCliente({
     cache,
@@ -59,6 +60,7 @@ function abrir(rota: string) {
         wikipedia: criarWikipedia(cliente),
         listenbrainz: criarListenBrainz(cliente),
         salvos: criarSalvos(cache),
+        catalogo,
       }}
     />,
   )
@@ -152,5 +154,30 @@ describe('a busca', () => {
         screen.queryByText(/A busca completa precisa de conexão/),
       ).not.toBeInTheDocument(),
     )
+  })
+
+  it('na volta, traz também o que o servidor da Discoteca tem', async () => {
+    const usuario = abrir('/regras', {
+      buscar: async (tipo) =>
+        navigator.onLine && tipo === 'artista'
+          ? [
+              {
+                id: '11111111-1111-4111-8111-111111111111',
+                nome: 'Elza Soares',
+                artista: null,
+                ano: null,
+                pais: 'BR',
+                tipo_do_artista: 'Person',
+                desambiguacao: null,
+              },
+            ]
+          : [],
+    })
+    await usuario.type(await screen.findByRole('combobox'), 'elza soares')
+    await screen.findByText('Nada salvo neste aparelho para “elza soares”.')
+    voltarAConexao()
+    expect(
+      await screen.findByRole('option', { name: /Elza Soares/ }),
+    ).toBeInTheDocument()
   })
 })

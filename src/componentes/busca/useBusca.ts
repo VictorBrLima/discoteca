@@ -2,7 +2,7 @@
 // responde a cada tecla; o MusicBrainz entra depois de 0,2 s sem digitação,
 // só para a aba ativa e só para o texto mais recente, abaixo dos locais.
 
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ErroApi } from '../../api'
 import {
@@ -73,6 +73,8 @@ export interface EstadoDaBusca {
    * e a busca não diz que está esperando nem que falhou.
    */
   semInternet: boolean
+  /** Ainda não se sabe o que abre sem internet: não é hora de dizer "nada". */
+  conferindoSalvos: boolean
 }
 
 /**
@@ -231,8 +233,10 @@ export function useBusca(
           textoDoCatalogo,
         )
       ).map(resultadoDoCatalogo),
+    // Sem internet, viria vazia, e o vazio ficaria valendo depois da volta.
     enabled:
       ativa &&
+      !semInternet &&
       catalogo !== undefined &&
       aba !== 'musicas' &&
       textoDoCatalogo.length >= 2,
@@ -359,12 +363,19 @@ export function useBusca(
     [semFotos, fotos],
   )
 
-  const { data: abremAgora } = useQuery({
+  const { data: abremAgora, isPlaceholderData: abriamAntes } = useQuery({
     queryKey: ['salvos', aba, comFotos.map(paginaDe)],
     queryFn: () =>
       salvos!(aba === 'artistas' ? 'artista' : 'album', comFotos.map(paginaDe)),
     enabled: semInternet && salvos !== undefined && comFotos.length > 0,
+    // A lista não pisca a cada letra.
+    placeholderData: keepPreviousData,
   })
+  const conferindoSalvos =
+    semInternet &&
+    salvos !== undefined &&
+    comFotos.length > 0 &&
+    (abremAgora === undefined || abriamAntes)
   const resultados = useMemo(() => {
     if (!semInternet || !salvos) return comFotos
     // O que a fonte respondeu fica: o aparelho pode ter errado sobre a conexão.
@@ -404,5 +415,6 @@ export function useBusca(
     erroRemoto: semInternet ? null : erroRemoto,
     demorando: buscandoRemotos && demorouEm === chave,
     semInternet,
+    conferindoSalvos,
   }
 }

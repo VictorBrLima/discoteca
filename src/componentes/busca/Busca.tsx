@@ -122,8 +122,14 @@ export function Busca({
   const [usada, setUsada] = useState(false)
   const [ativa, setAtiva] = useState(-1)
 
-  const { resultados, buscandoRemotos, erroRemoto, demorando, semInternet } =
-    useBusca(texto, aba, usada)
+  const {
+    resultados,
+    buscandoRemotos,
+    erroRemoto,
+    demorando,
+    semInternet,
+    conferindoSalvos,
+  } = useBusca(texto, aba, usada)
 
   // A barra leva à busca de qualquer tela, menos enquanto se escreve ou com um
   // diálogo aberto.
@@ -489,6 +495,7 @@ export function Busca({
               {mostrarLista &&
                 !buscandoRemotos &&
                 !erroRemoto &&
+                !conferindoSalvos &&
                 resultados.length === 0 && (
                   <p className="px-3 py-4 tipo-pequeno text-tinta-suave">
                     {semInternet
