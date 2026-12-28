@@ -25,6 +25,9 @@ import { discosEmOrdem } from '../../src/dominio/trilhas'
 import { criarRoteador } from '../../src/rotas'
 import { irPara, rotaAtual } from '../endereco'
 import edicoesOkComputer from '../fixtures/musicbrainz/edicoes-ok-computer.json'
+import discografiaRadiohead2 from '../fixtures/musicbrainz/discografia-radiohead-2.json'
+import discografiaRadiohead from '../fixtures/musicbrainz/discografia-radiohead.json'
+import buscaRadiohead from '../fixtures/musicbrainz/busca-artista-radiohead.json'
 import faixasOkComputer from '../fixtures/musicbrainz/faixas-ok-computer.json'
 import okComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import indiceTeste from '../fixtures/indice-de-teste.json'
@@ -294,6 +297,152 @@ describe('Registrar escuta', () => {
         screen.getByRole('checkbox', { name: /não sei o dia/ }),
       ).toBeChecked()
     }
+  })
+
+  describe('com o nome de um artista (decisão 0110)', () => {
+    const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
+    const DE_ESTUDIO = [
+      'Pablo Honey',
+      'The Bends',
+      'OK Computer',
+      'Kid A',
+      'Amnesiac',
+      'Hail to the Thief',
+      'In Rainbows',
+      'The King of Limbs',
+      'A Moon Shaped Pool',
+    ]
+    /** A discografia responde; a busca por disco não acha nada. */
+    const comDiscografia = (falhar = () => false) =>
+      servidor.use(
+        http.get(
+          'https://musicbrainz.org/ws/2/release-group',
+          ({ request }) => {
+            const { searchParams } = new URL(request.url)
+            if (searchParams.has('query'))
+              return HttpResponse.json({ count: 0, 'release-groups': [] })
+            if (falhar()) return new HttpResponse(null, { status: 404 })
+            return HttpResponse.json(
+              searchParams.get('offset') === '100'
+                ? discografiaRadiohead2
+                : discografiaRadiohead,
+            )
+          },
+        ),
+      )
+    const escrever = async (texto: string) => {
+      const usuario = abrir('/diario')
+      await tocarEmRegistrar(usuario)
+      await usuario.type(
+        await screen.findByRole('searchbox', {
+          name: 'Qual disco você ouviu?',
+        }),
+        texto,
+      )
+      return usuario
+    }
+    const titulos = () =>
+      within(screen.getByRole('dialog'))
+        .queryAllByRole('listitem')
+        .map((linha) => linha.querySelector('.font-semibold')?.textContent)
+
+    it('mostra os discos de estúdio dele, na ordem de lançamento', async () => {
+      comDiscografia()
+      await escrever('radiohead')
+      await waitFor(() => expect(titulos()).toEqual(DE_ESTUDIO))
+    })
+
+    it('o começo do nome já traz os que a Discoteca conhece', async () => {
+      await escrever('radioh')
+      await waitFor(() => expect(titulos()).toContain('OK Computer'))
+    })
+
+    it('acha também quem só existe fora da Discoteca', async () => {
+      const deFora = 'a0000000-0000-4000-8000-000000000001'
+      comDiscografia()
+      servidor.use(
+        http.get('https://musicbrainz.org/ws/2/artist', () =>
+          HttpResponse.json({
+            artists: [
+              {
+                ...buscaRadiohead.artists[0],
+                id: deFora,
+                name: 'Radiohea',
+              },
+            ],
+          }),
+        ),
+      )
+      // Um conhecido de nome parecido não impede a procura.
+      await escrever('radiohea')
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: /Pablo Honey.*Radiohea$/ }),
+        ).toBeInTheDocument(),
+      )
+      expect(titulos()).toEqual(DE_ESTUDIO)
+    })
+
+    it('se a busca dos discos falha, avisa mesmo com os do artista na lista', async () => {
+      comDiscografia()
+      servidor.use(
+        http.get('https://musicbrainz.org/ws/2/release-group', ({ request }) =>
+          new URL(request.url).searchParams.has('query')
+            ? new HttpResponse(null, { status: 404 })
+            : undefined,
+        ),
+      )
+      await escrever('radiohead')
+      expect(
+        await screen.findByRole(
+          'button',
+          { name: 'Tentar de novo' },
+          { timeout: 5000 },
+        ),
+      ).toBeInTheDocument()
+      expect(titulos()).toEqual(DE_ESTUDIO)
+    })
+
+    it('sem a discografia, ficam os conhecidos, e dá para tentar de novo', async () => {
+      let falhar = true
+      comDiscografia(() => falhar)
+      const usuario = await escrever('radiohead')
+      const tentar = await screen.findByRole(
+        'button',
+        { name: 'Tentar de novo' },
+        { timeout: 5000 },
+      )
+      expect(screen.getByRole('dialog')).toHaveTextContent(
+        'A Discoteca não conseguiu trazer todos os discos de Radiohead.',
+      )
+      expect(titulos()).toContain('OK Computer')
+      falhar = false
+      await usuario.click(tentar)
+      await waitFor(() => expect(titulos()).toEqual(DE_ESTUDIO))
+    })
+
+    it('o disco escolhido abre o registro dele', async () => {
+      comDiscografia()
+      servidor.use(
+        http.get(`https://musicbrainz.org/ws/2/release-group/${OK}`, () =>
+          HttpResponse.json(okComputer),
+        ),
+        http.get(`https://musicbrainz.org/ws/2/artist/${RADIOHEAD}`, () =>
+          HttpResponse.json(buscaRadiohead.artists[0]),
+        ),
+      )
+      const usuario = await escrever('radiohead')
+      await waitFor(() => expect(titulos()).toEqual(DE_ESTUDIO))
+      await usuario.click(screen.getByRole('button', { name: /^OK Computer/ }))
+      await usuario.click(
+        await screen.findByRole('button', { name: 'Salvar escuta' }),
+      )
+      await waitFor(async () =>
+        expect(await banco.escutas.toArray()).toEqual([
+          expect.objectContaining({ albumId: OK }),
+        ]),
+      )
+    })
   })
 
   it('na página de um disco, já abre nele', async () => {

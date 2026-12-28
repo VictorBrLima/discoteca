@@ -57,6 +57,16 @@ const paginaDe = (r: ResultadoDaBusca) =>
 
 /** Pausa na digitação antes de consultar o MusicBrainz. */
 export const PAUSA_MS = 200
+/** O texto depois da pausa na digitação; vazio enquanto se digita. */
+export function useTextoParado(texto: string): string {
+  const [parado, setParado] = useState(texto)
+  useEffect(() => {
+    const relogio = setTimeout(() => setParado(texto), PAUSA_MS)
+    return () => clearTimeout(relogio)
+  }, [texto])
+  return parado === texto ? texto : ''
+}
+
 /** Resultados locais por aba; os do MusicBrainz vêm abaixo, até 25. */
 export const LIMITE_LOCAIS = 8
 /** Sem resposta do MusicBrainz depois disto, o aviso diz que está demorando. */
@@ -97,12 +107,18 @@ export function useBusca(
   {
     semFonte = false,
     aguardar = false,
+    soNomeIgual = false,
     maximoDeLocais = LIMITE_LOCAIS,
   }: {
     /** Outro tipo já respondeu ao texto: a fonte de fora não é consultada. */
     semFonte?: boolean
     /** Ainda não se sabe se a fonte de fora é precisa. */
     aguardar?: boolean
+    /**
+     * Só interessa o artista com o nome igual ao texto: um parecido não
+     * dispensa a fonte, e nem o disco com esse nome nem as fotos se procuram.
+     */
+    soNomeIgual?: boolean
     maximoDeLocais?: number
   } = {},
 ): EstadoDaBusca {
@@ -226,8 +242,10 @@ export function useBusca(
     () =>
       aba === 'artistas' &&
       consulta !== null &&
-      daDiscoteca.some((r) => nomeResponde(consulta, r.nome)),
-    [aba, consulta, daDiscoteca],
+      daDiscoteca.some((r) =>
+        (soNomeIgual ? nomeIgual : nomeResponde)(consulta, r.nome),
+      ),
+    [aba, consulta, daDiscoteca, soNomeIgual],
   )
   const dispensada = semFonte || (conhecido && pediuOutros !== textoLimpo)
 
@@ -312,7 +330,9 @@ export function useBusca(
     aba,
     // As faixas do disco também vêm da fonte.
     texto:
-      ativa && emDia && !(semFonte && aba === 'musicas') ? textoEstavel : '',
+      ativa && emDia && !soNomeIgual && !(semFonte && aba === 'musicas')
+        ? textoEstavel
+        : '',
     albuns: albunsConhecidos,
     nomeDoArtista,
     procurarNaFonte:
@@ -382,7 +402,7 @@ export function useBusca(
   // a fonte, os do índice sem foto já foram procurados ao gerá-lo.
   const mbidsSemFoto = useMemo(
     () =>
-      emDia && (remotos || dispensada) && !discos.buscando
+      !soNomeIgual && emDia && (remotos || dispensada) && !discos.buscando
         ? semFotos.flatMap((r) =>
             r.aba === 'artistas' &&
             !r.foto &&
@@ -391,7 +411,15 @@ export function useBusca(
               : [],
           )
         : [],
-    [emDia, remotos, dispensada, discos.buscando, semFotos, artistasDoIndice],
+    [
+      soNomeIgual,
+      emDia,
+      remotos,
+      dispensada,
+      discos.buscando,
+      semFotos,
+      artistasDoIndice,
+    ],
   )
   const { data: fotos } = useQuery({
     queryKey: ['fotos', mbidsSemFoto],

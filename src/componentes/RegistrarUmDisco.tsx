@@ -23,7 +23,7 @@ import { retratoDoDisco } from '../dominio/registro'
 import { retratoDoAlbum } from '../telas/album/retratoDoAlbum'
 import { useFontesDaBusca } from './busca/fontes'
 import { TentarDeNovo } from './busca/BotaoDaBusca'
-import { useBusca } from './busca/useBusca'
+import { useDiscosParaEscolher } from './busca/useDiscosParaEscolher'
 import { Capa } from './Capa'
 import { FECHAR_DIALOGO } from './estilos'
 import { FOLHA_NO_CELULAR, tocouFora } from './folha'
@@ -32,9 +32,6 @@ import { RegistrarEscuta, type EscutaAberta } from './RegistrarEscuta'
 import { ContextoDoRegistroDeEscuta, type Troca } from './registroDeEscuta'
 import { useCelular } from './useCelular'
 import { modoDoRegistro, useEscutaAoEntrar } from './useEscutaAoEntrar'
-
-/** Quantos álbuns a lista do diálogo mostra. */
-const RESULTADOS = 8
 
 /** Guarda os dois diálogos, fora das telas que os pedem. */
 export function ProvedorDoRegistroDeEscuta({
@@ -166,11 +163,16 @@ function EscolherDisco({
   const [alta, setAlta] = useState(false)
   const { musicbrainz } = useFontesDaBusca()
   const consultas = useQueryClient()
-  const { resultados, buscandoRemotos, erroRemoto, semInternet, tentarDeNovo } =
-    useBusca(texto, 'albuns', true)
-  const albuns = resultados
-    .filter((r) => r.aba === 'albuns')
-    .slice(0, RESULTADOS)
+  const {
+    discos,
+    artista,
+    completando,
+    faltaram,
+    buscando,
+    falhou,
+    semInternet,
+    tentarDeNovo,
+  } = useDiscosParaEscolher(texto)
   const semTexto = !texto.trim()
 
   // Montado = aberto, como o diálogo de escuta.
@@ -201,18 +203,24 @@ function EscolherDisco({
     }
   }
 
-  const dica = 'Digite o nome do disco. O artista junto ajuda a achar.'
+  const dica = 'Digite o nome do disco ou do artista.'
   const situacao = semTexto
     ? dica
     : semInternet
       ? 'Sem internet: conecte-se para buscar'
-      : albuns.length === 0
-        ? buscandoRemotos
+      : discos.length === 0
+        ? buscando
           ? 'Buscando…'
-          : erroRemoto
+          : falhou
             ? 'A Discoteca não conseguiu buscar agora.'
             : 'Nenhum disco com esse nome.'
-        : undefined
+        : completando
+          ? `Buscando os outros discos de ${artista}…`
+          : faltaram
+            ? `A Discoteca não conseguiu trazer todos os discos de ${artista}.`
+            : falhou && !buscando
+              ? 'A Discoteca não conseguiu trazer todos os discos.'
+              : undefined
 
   return (
     <dialog
@@ -259,7 +267,7 @@ function EscolherDisco({
       <p role="status" className="mt-3 min-h-6 text-sm text-tinta-suave">
         {erro ?? situacao}
       </p>
-      {!semTexto && albuns.length === 0 && !buscandoRemotos && erroRemoto && (
+      {!semTexto && !buscando && falhou && (
         <TentarDeNovo aoTocar={tentarDeNovo} className="mt-2" />
       )}
       {semTexto && (
@@ -268,11 +276,11 @@ function EscolherDisco({
           aoEscolher={(retrato) => void aoEscolher(retrato)}
         />
       )}
-      {albuns.length > 0 && (
+      {discos.length > 0 && (
         <ul
           className={`-mx-2 mt-1 min-[760px]:max-h-[min(420px,50vh)] min-[760px]:overflow-y-auto ${alta ? 'max-[760px]:pb-[40dvh]' : ''}`}
         >
-          {albuns.map((album) => (
+          {discos.map((album) => (
             <LinhaDoDisco
               key={album.mbid}
               albumId={album.mbid}

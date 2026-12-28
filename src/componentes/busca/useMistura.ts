@@ -3,18 +3,18 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ErroApi } from '../../api'
 import { useBanco } from '../../dados/contextoBanco'
 import { TRILHAS } from '../../dados/trilhas/catalogo'
 import { casar, prepararConsulta, type Consulta } from '../../dominio/busca'
 import {
   ehOProcurado,
+  LETRAS_PARA_RELACIONAR,
   porRelevancia,
   qualidadeDoNome,
   type Achado,
 } from '../../dominio/relevancia'
-import { anoDe } from '../../dominio/datas'
 import { normalizar } from '../../dominio/texto'
 import {
   useBuscaDeListas,
@@ -27,6 +27,7 @@ import {
   type AchadoDaBusca,
 } from './achados'
 import {
+  albumDaTrilha,
   DISCOS_DAS_TRILHAS,
   jornadaDaBusca,
   listaDaBusca,
@@ -45,10 +46,8 @@ import {
   type ResultadoDeArtista,
   type ResultadoDeMusica,
 } from './resultados'
-import { PAUSA_MS, useBusca, type EstadoDaBusca } from './useBusca'
+import { useBusca, useTextoParado, type EstadoDaBusca } from './useBusca'
 
-/** Com menos que isto, "r" traria os discos do primeiro artista com R. */
-const LETRAS_PARA_RELACIONAR = 3
 /** Quantos discos, músicas e trilhas do artista entram na lista misturada. */
 const RELACIONADOS_POR_TIPO = 3
 const MAXIMO_DE_LOCAIS = 25
@@ -77,16 +76,6 @@ export interface Mistura {
   tentarDeNovo: () => void
   /** As listas e as pessoas, que vêm da comunidade. */
   comunidade: ReturnType<typeof useBuscaDeListas>[]
-}
-
-/** O texto depois da pausa na digitação; vazio enquanto se digita. */
-function useTextoParado(texto: string): string {
-  const [parado, setParado] = useState(texto)
-  useEffect(() => {
-    const relogio = setTimeout(() => setParado(texto), PAUSA_MS)
-    return () => clearTimeout(relogio)
-  }, [texto])
-  return parado === texto ? texto : ''
 }
 
 const SEM_COLECOES = { jornadas: [], listas: [], itens: [] }
@@ -125,17 +114,6 @@ function intercalar<T>(grupos: ReadonlyArray<readonly T[]>): T[] {
     grupos.flatMap((g) => (i < g.length ? [g[i]] : [])),
   ).flat()
 }
-
-/** Um disco de trilha, como o do índice. */
-const albumDaTrilha = (d: (typeof DISCOS_DAS_TRILHAS)[number]) =>
-  albumDoIndice({
-    mbid: d.albumId,
-    nome: d.titulo,
-    nomeSemAcentos: '',
-    artista: d.artista,
-    artistaMbid: d.artistaId,
-    ano: anoDe(d.data),
-  })
 
 type DoArtista = ResultadoDeAlbum | ResultadoDeMusica
 const maisOuvidosPrimeiro = (a: DoArtista, b: DoArtista) =>

@@ -133,3 +133,54 @@ export function variar<T extends Pick<Achado, 'tipo'>>(
   }
   return emOrdem.filter((achado) => escolhidas.has(achado))
 }
+
+/** Com menos que isto, "r" traria os discos do primeiro artista com R. */
+export const LETRAS_PARA_RELACIONAR = 3
+
+/**
+ * De quem são os discos que o texto pede (decisão 0110). `exato` diz que o
+ * texto é o nome inteiro; antes disso, o começo do nome já aponta alguém.
+ */
+export function artistaDoTexto<T extends { nome: string }>(
+  consulta: Consulta,
+  artistas: readonly T[],
+): { artista: T; exato: boolean } | undefined {
+  const comQualidade = (procurada: number) =>
+    artistas.find(
+      ({ nome }) => qualidadeDoNome(consulta, { nome }) === procurada,
+    )
+  const exato = comQualidade(0)
+  if (exato) return { artista: exato, exato: true }
+  if (consulta.termos.join(' ').length < LETRAS_PARA_RELACIONAR) return
+  const comeca = comQualidade(PELO_NOME)
+  return comeca && { artista: comeca, exato: false }
+}
+
+type DiscoDaEscolha = Pick<
+  Achado,
+  'nome' | 'artista' | 'posicao' | 'doUsuario'
+> & { mbid: string }
+
+/**
+ * Os discos para escolher qual se ouviu (decisão 0110): primeiro os conhecidos
+ * que respondem pelo nome, depois os do artista, na ordem dada, e o resto. Com
+ * o nome inteiro do artista, só um disco de nome igual passa na frente dos
+ * dele. O limite é dos que vieram pelo nome; os do artista entram todos.
+ */
+export function discosParaEscolher<T extends DiscoDaEscolha>(
+  consulta: Consulta,
+  porNome: readonly T[],
+  doArtista: readonly T[],
+  { exato, limite }: { exato: boolean; limite: number },
+): T[] {
+  const dele = new Set(doArtista.map((d) => d.mbid))
+  const outros = porNome.filter((d) => !dele.has(d.mbid)).slice(0, limite)
+  const naFrente = (d: T) =>
+    (d.posicao !== undefined || d.doUsuario === true) &&
+    (!exato || qualidadeDoNome(consulta, { nome: d.nome }) === 0)
+  return [
+    ...outros.filter(naFrente),
+    ...doArtista,
+    ...outros.filter((d) => !naFrente(d)),
+  ]
+}
