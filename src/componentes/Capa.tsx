@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { enderecoDaCapa } from './busca/resultados'
+import { Imagem } from './Imagem'
 import { Iniciais } from './Iniciais'
 
 interface Props {
@@ -39,7 +40,7 @@ export function Capa({
       />
     )
   return (
-    <img
+    <Imagem
       src={enderecoDaCapa(releaseGroup, grande ? 500 : 250)}
       alt={rotulo ?? ''}
       // A grande é a imagem principal da página, logo no alto.
@@ -47,12 +48,13 @@ export function Capa({
       fetchPriority={grande ? 'high' : undefined}
       decoding="async"
       onError={() => setFalhou(true)}
-      // A pequena, que a tela de antes já baixou, fica atrás até a grande vir.
+      // A pequena, que a tela de antes já baixou, fica atrás até a grande vir;
+      // sem ela, o degradê.
       style={
         grande
           ? {
-              backgroundImage: `url("${enderecoDaCapa(releaseGroup, 250)}")`,
-              backgroundSize: 'cover',
+              backgroundImage: `url("${enderecoDaCapa(releaseGroup, 250)}"), var(--degrade, none)`,
+              backgroundSize: 'cover, 250% 100%',
             }
           : undefined
       }
