@@ -14,7 +14,7 @@ import { textoDaNota } from '../../dominio/registro'
 const ACAO = `${BOTAO_SECUNDARIO} min-h-12 justify-center px-2! no-underline`
 
 /**
- * O disco da vez no celular (decisão 0094): a capa entre a do disco anterior e
+ * O disco da vez no celular (decisão 0095): a capa entre a do disco anterior e
  * a do próximo da linha do tempo, que saem pelas bordas da tela.
  */
 export function DiscoEntreOsVizinhos({

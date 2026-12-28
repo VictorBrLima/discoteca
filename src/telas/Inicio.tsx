@@ -140,7 +140,7 @@ export function Inicio() {
       item.tipo === 'disco' ? item.retrato.artistaId : item.artistaId,
     ),
   ])
-  // No celular, a capa do disco da vez encosta no topo (decisão 0094).
+  // No celular, a capa do disco da vez encosta no topo (decisão 0095).
   const naCapa = celular && emAndamento.length > 0
   return (
     <>

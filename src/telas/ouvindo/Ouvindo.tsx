@@ -132,7 +132,7 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
             </p>
           </div>
           <div className="mt-5 grid gap-3 max-[760px]:contents">
-            {/* No celular, o amarelo é do Registrar escuta (decisão 0094). */}
+            {/* No celular, o amarelo é do Registrar escuta (decisão 0095). */}
             <Escutar
               disco={disco}
               pedida={pedida}

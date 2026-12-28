@@ -32,7 +32,7 @@ export function NotasDoArtista({ registro }: { registro: RegistroDoArtista }) {
 }
 
 /**
- * No celular (decisão 0094), a média num botão, que abre as três barras; sem
+ * No celular (decisão 0095), a média num botão, que abre as três barras; sem
  * disco para comparar, só o número. A crítica só é pedida ao abrir.
  */
 export function MediaNoCelular({ registro }: { registro: RegistroDoArtista }) {

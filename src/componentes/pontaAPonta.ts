@@ -1,4 +1,4 @@
-// A imagem de ponta a ponta das telas do celular (decisões 0086 e 0094).
+// A imagem de ponta a ponta das telas do celular (decisões 0086 e 0095).
 
 /** Por cima da margem lateral do `conteudo`. */
 export const SANGRA = 'max-[760px]:-mx-[clamp(16px,3.4vw,48px)]'

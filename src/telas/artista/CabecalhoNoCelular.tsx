@@ -1,4 +1,4 @@
-// O alto da página do artista no celular (decisão 0094): na Visão geral, a
+// O alto da página do artista no celular (decisão 0095): na Visão geral, a
 // foto de ponta a ponta; nas outras abas, uma linha com o nome.
 
 import type { ReactNode } from 'react'

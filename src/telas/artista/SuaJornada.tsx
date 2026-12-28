@@ -58,7 +58,7 @@ export function SuaJornada({
   )
 }
 
-/** A jornada na Visão geral do celular (decisão 0094): uma linha, sem os sulcos. */
+/** A jornada na Visão geral do celular (decisão 0095): uma linha, sem os sulcos. */
 export function SuaJornadaNoCelular({
   mbid,
   jornada,

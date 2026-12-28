@@ -112,7 +112,7 @@ export function SeuRegistro({
     </button>
   )
 
-  // No celular, numa fila no centro, com a média num botão (decisão 0094).
+  // No celular, numa fila no centro, com a média num botão (decisão 0095).
   if (celular)
     return (
       <div className="mt-4 flex flex-wrap justify-center gap-2">

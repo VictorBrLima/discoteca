@@ -6,7 +6,7 @@ import { useFotoDoArtista } from './useFotoDoArtista'
 /** A linha com o autor da foto, no fim da página do artista. */
 export const ID_DO_CREDITO = 'credito-da-foto'
 
-/** O "···" do artista no celular (decisão 0094); sem nada a oferecer, some. */
+/** O "···" do artista no celular (decisão 0095); sem nada a oferecer, some. */
 export function MaisDoArtista({
   mbid,
   nome,

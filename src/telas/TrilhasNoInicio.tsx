@@ -7,7 +7,7 @@ import { CartaoDaTrilha, TrilhaEmPe } from './trilhas/CartaoDaTrilha'
 
 /**
  * As trilhas de gênero no Início (Fase 5): as começadas primeiro. No celular,
- * em duas colunas e, com alguma começada, só as da pessoa (decisão 0094).
+ * em duas colunas e, com alguma começada, só as da pessoa (decisão 0095).
  */
 export function TrilhasNoInicio() {
   const lidas = useTrilhasLidas(TRILHAS)

@@ -16,7 +16,7 @@ function proporcaoDaFaixa(): number {
 }
 
 /**
- * A foto do artista de ponta a ponta, no celular (decisão 0094), com o rosto
+ * A foto do artista de ponta a ponta, no celular (decisão 0095), com o rosto
  * no meio (decisão 0081). Sem foto, as iniciais no LP.
  */
 export function FotoNaFaixa({

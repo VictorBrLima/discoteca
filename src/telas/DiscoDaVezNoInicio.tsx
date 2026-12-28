@@ -20,7 +20,7 @@ import type { JornadaEmAndamento } from './jornadasDoInicio'
 const A_VISTA = 4
 
 /**
- * O alto do Início no celular (decisão 0094): o próximo disco da jornada
+ * O alto do Início no celular (decisão 0095): o próximo disco da jornada
  * mexida por último, com a capa de ponta a ponta, e as outras em linhas.
  */
 export function DiscoDaVezNoInicio({

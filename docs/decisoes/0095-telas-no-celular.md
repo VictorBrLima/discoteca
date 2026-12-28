@@ -1,4 +1,4 @@
-# 0094. As telas do celular
+# 0095. As telas do celular
 
 28 dez 2026 · aceita · muda, só no celular, a [0029](0029-ouvindo-agora.md), a [0032](0032-inicio-em-duas-colunas.md), a [0044](0044-faixa-da-trilha-completa.md), a [0046](0046-cabecalhos-e-termos-do-mockup.md) e a [0052](0052-artista-album-e-jornada-sem-repeticao.md)
 

@@ -325,7 +325,7 @@ describe('a Biblioteca em abas', () => {
   })
 })
 
-describe('as telas (decisão 0094)', () => {
+describe('as telas (decisão 0095)', () => {
   const RADIOHEAD = 'a74b1b7f-71a5-4011-9441-d0b5e4122711'
   const DISCOS = [
     { id: 'aa1', titulo: 'Pablo Honey', data: '1993-02-22' },

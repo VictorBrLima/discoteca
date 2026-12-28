@@ -35,7 +35,7 @@ interface PropsDoCabecalho {
 
 /**
  * Cabeçalho em faixa do DESIGN.md: Voltar, o LP, o nome e as abas; no celular,
- * a foto de ponta a ponta (decisão 0094).
+ * a foto de ponta a ponta (decisão 0095).
  */
 export function CabecalhoDoArtista({
   mbid,
