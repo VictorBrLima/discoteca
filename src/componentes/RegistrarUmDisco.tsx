@@ -24,7 +24,7 @@ import { retratoDoAlbum } from '../telas/album/retratoDoAlbum'
 import { useFontesDaBusca } from './busca/fontes'
 import { useBusca } from './busca/useBusca'
 import { Capa } from './Capa'
-import { BOTAO_PRIMARIO, BOTAO_SECUNDARIO, FECHAR_DIALOGO } from './estilos'
+import { BOTAO_PRIMARIO, BOTAO_REGISTRAR, FECHAR_DIALOGO } from './estilos'
 import { FOLHA_NO_CELULAR, tocouFora } from './folha'
 import { IconeBuscar, IconeFechar, IconeRegistrar } from './icones'
 import { RegistrarEscuta, type EscutaAberta } from './RegistrarEscuta'
@@ -46,7 +46,7 @@ const RESULTADOS = 8
 export function BotaoRegistrarUmaEscuta({
   primario,
 }: {
-  /** Falso com o Escutar das jornadas à vista: um amarelo por tela. */
+  /** Falso com o Escutar das jornadas à vista: aí o contorno, e não o cheio. */
   primario: boolean
 }) {
   const registro = useRegistroDeEscuta()
@@ -54,7 +54,7 @@ export function BotaoRegistrarUmaEscuta({
     <button
       type="button"
       onClick={() => registro?.escolherDisco()}
-      className={`${primario ? BOTAO_PRIMARIO : BOTAO_SECUNDARIO} min-h-12 w-full justify-center`}
+      className={`${primario ? BOTAO_PRIMARIO : BOTAO_REGISTRAR} min-h-12 w-full justify-center`}
     >
       <IconeRegistrar />
       Registrar escuta

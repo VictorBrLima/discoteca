@@ -6,7 +6,8 @@ A crítica por aplicação (28 dez 2026) deu ao computador a menor nota do site.
 
 ## Decisão
 
-- **Registrar fica no topo de toda tela,** na cor de destaque, com contorno e o disco com um + no selo. Num disco ou em Ouvindo agora, já abre nele. O amarelo cheio continua sendo da ação da tela.
+- **Registrar fica no topo de toda tela,** em amarelo cheio, com o disco com um + no selo. Num disco ou em Ouvindo agora, já abre nele.
+- **Nas telas, Registrar escuta tem contorno e texto na cor de destaque** (pedido da usuária, no mesmo dia: destacado em todas), ao lado do Escutar, que segue cheio. Quando a escuta é a ação da vez, como num disco em Ouvindo, ele também é cheio.
 - **Os dois diálogos são os do celular:** "Na sua vez", a capa do disco, Trocar, o X no lugar de Cancelar e Salvar escuta na largura toda. Só a folha que sobe do pé é do celular; no computador, o foco já abre no campo.
 - **O disco com um + é o símbolo de registrar em toda largura,** também na reescuta.
 - **Corrigir o link do Spotify vai para um menu "···"** no fim da linha de botões do disco. A linha do link só aparece sozinha quando importa: a pessoa colou um link, ou não há onde escutar a edição.

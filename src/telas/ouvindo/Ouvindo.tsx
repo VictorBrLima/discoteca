@@ -13,7 +13,7 @@ import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { Capa } from '../../componentes/Capa'
 import {
   BOTAO_PRIMARIO,
-  BOTAO_SECUNDARIO,
+  BOTAO_REGISTRAR,
   LINK,
 } from '../../componentes/estilos'
 import { NaoEncontrado } from '../../componentes/NaoEncontrado'
@@ -167,7 +167,7 @@ function Disco({ id, album }: { id: string; album: AlbumMB }) {
             <button
               type="button"
               onClick={registrar}
-              className={`${celular ? BOTAO_PRIMARIO : BOTAO_SECUNDARIO} justify-center max-[760px]:min-h-12 max-[760px]:flex-1`}
+              className={`${celular ? BOTAO_PRIMARIO : BOTAO_REGISTRAR} justify-center max-[760px]:min-h-12 max-[760px]:flex-1`}
             >
               <IconeRegistrar />
               {jaOuviu ? 'Registrar reescuta' : 'Registrar escuta'}

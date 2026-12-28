@@ -2170,9 +2170,11 @@ describe('Concluir depois do login (decisão 0070)', () => {
 
   it('guardar o link abre o campo quando as edições chegam', async () => {
     voltarDoLogin({ tipo: 'link' })
-    expect(
-      await screen.findByRole('textbox', { name: 'Link do álbum no Spotify' }),
-    ).toHaveFocus()
+    // O foco vem num efeito, depois de o campo entrar na tela.
+    const campo = await screen.findByRole('textbox', {
+      name: 'Link do álbum no Spotify',
+    })
+    await waitFor(() => expect(campo).toHaveFocus())
   })
 
   it('o ♥ de quem já o tinha na conta continua', async () => {

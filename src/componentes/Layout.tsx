@@ -272,7 +272,7 @@ function EtiquetaQA() {
 
 /**
  * O Registrar do topo do computador (decisão 0096): o mesmo da barra do
- * celular, com contorno. O amarelo cheio fica para a ação da tela. Até 1100px,
+ * celular, no amarelo cheio, para se achar em qualquer tela. Até 1100px,
  * o nome desce para baixo do ícone, e a busca ganha o espaço.
  */
 function RegistrarNoTopo() {
@@ -283,7 +283,7 @@ function RegistrarNoTopo() {
       aria-haspopup="dialog"
       title="Registrar escuta"
       onClick={() => registro?.registrar()}
-      className="ml-1 inline-flex min-h-11 flex-none items-center gap-2 rounded-md border border-destaque px-3 tipo-rotulo text-destaque transition-colors hover:bg-superficie max-[1100px]:flex-col max-[1100px]:justify-center max-[1100px]:gap-0.5 max-[1100px]:border-transparent max-[1100px]:px-1.5"
+      className="mx-1 inline-flex min-h-11 flex-none items-center gap-2 rounded-md bg-primario px-3.5 tipo-rotulo text-primario-tinta transition-colors hover:bg-primario-hover max-[1100px]:flex-col max-[1100px]:justify-center max-[1100px]:gap-0.5 max-[1100px]:px-2"
     >
       <IconeRegistrar />
       <span className="max-[1100px]:text-xs max-[1100px]:leading-none">

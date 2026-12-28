@@ -8,6 +8,7 @@ import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { AvisoErro } from '../../componentes/AvisoErro'
 import { useAvisar } from '../../componentes/avisos'
 import { Capa } from '../../componentes/Capa'
+import { BOTAO_REGISTRAR } from '../../componentes/estilos'
 import { IconeRegistrar } from '../../componentes/icones'
 import { Escutar } from '../../componentes/Escutar'
 import {
@@ -405,7 +406,11 @@ function DiscoDaVez({
           </div>
           <div className="flex flex-wrap items-start gap-3">
             <Escutar disco={disco} seguinte={jornada.seguinte} />
-            <button type="button" onClick={registrar} className={SECUNDARIO}>
+            <button
+              type="button"
+              onClick={registrar}
+              className={BOTAO_REGISTRAR}
+            >
               <IconeRegistrar />
               Registrar escuta
             </button>
