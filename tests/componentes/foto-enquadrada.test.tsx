@@ -24,8 +24,14 @@ it('a chave é a mesma que o script grava, com acento e tudo', () => {
 })
 
 it.each([
-  ['na foto redonda', <FotoDoArtista nome="Criolo" foto={COM_ROSTO} />],
-  ['no LP', <FotoComoLP nome="Criolo" foto={COM_ROSTO} largura={44} />],
+  [
+    'na foto redonda',
+    <FotoDoArtista key="foto" nome="Criolo" foto={COM_ROSTO} />,
+  ],
+  [
+    'no LP',
+    <FotoComoLP key="lp" nome="Criolo" foto={COM_ROSTO} largura={44} />,
+  ],
 ])('%s, o corte põe o rosto no meio e pede a foto maior', (_, elemento) => {
   const img = imagem(elemento)
   expect(img).toHaveStyle({

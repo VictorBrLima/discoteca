@@ -30,7 +30,8 @@ export function FotoEnquadrada({
 }: Props) {
   const corte = useCorte(foto)
   // Pedir a foto antes do corte a faria pular de lugar.
-  if (corte === undefined) return <Esqueleto className={className} />
+  if (corte === undefined)
+    return <Esqueleto className={`flex-none ${className}`} />
   const ampliacao = corte ? 1000 / corte.lado : 1
   return (
     <span

@@ -21,6 +21,7 @@ segundo: a primeira carga leva perto de uma hora, sem contar o Explorar.
 
 import argparse
 import hashlib
+import http.client
 import json
 import math
 import re
@@ -130,10 +131,11 @@ def baixar(arquivo, destino, fim):
                 destino.write_bytes(abrir(url).read())
                 return True
             except urllib.error.HTTPError as erro:
-                if erro.code != 429:
+                # 4xx: a foto é menor que essa largura, ou não existe.
+                if erro.code != 429 and erro.code < 500:
                     break
                 time.sleep(int(erro.headers.get("Retry-After") or 10))
-            except OSError:
+            except (OSError, http.client.HTTPException):
                 time.sleep(3)
     return False
 
@@ -251,7 +253,10 @@ def gravar(cortes):
     linhas = ",\n".join(
         f'  "{c}": {json.dumps(v)}' for c, v in sorted(cortes.items())
     )
-    SAIDA.write_text("{\n" + linhas + "\n}\n")
+    # Troca de uma vez: interrompido no meio, o arquivo não fica pela metade.
+    novo = SAIDA.with_suffix(".tmp")
+    novo.write_text("{\n" + linhas + "\n}\n")
+    novo.replace(SAIDA)
 
 
 def main():
