@@ -9,6 +9,10 @@ import {
   LIMITE_DO_NOME_DA_LISTA,
 } from '../dominio/colecoes'
 import type { DiscoDaDiscografia } from '../dominio/jornada'
+import {
+  conferirJornada,
+  type DadosDaJornada,
+} from '../dominio/jornadasProprias'
 import { moverNaLista } from '../dominio/perfil'
 import {
   diaValido,
@@ -29,6 +33,7 @@ import type {
   ItemDaBiblioteca,
   ItemDeLista,
   Jornada,
+  JornadaPropria,
   Lista,
   ModoDaJornada,
   Nota,
@@ -218,6 +223,16 @@ export interface Registro {
     nome: string,
     faixas: readonly FaixaParaGuardar[],
   ): Promise<{ lista: Lista; desfazer: Desfazer }>
+  /**
+   * Cria uma jornada da pessoa (decisão 0083) ou, com o id, troca o que ela
+   * tem; recusa sem nome ou com menos de dois discos.
+   */
+  guardarJornadaPropria(
+    dados: DadosDaJornada,
+    id?: string,
+  ): Promise<{ jornada: JornadaPropria; desfazer: Desfazer }>
+  /** Apaga só a jornada; escutas e notas ficam. */
+  apagarJornadaPropria(id: string): Promise<Desfazer>
   /** Segue ou deixa de seguir o artista (Fase 6). */
   alternarSeguir(
     artistaId: string,
@@ -1127,6 +1142,58 @@ export function criarRegistro(
         return i === -1 ? atuais : moverNaLista(atuais, i, sentido)
       }),
 
+    async guardarJornadaPropria(rascunho, id) {
+      const { jornadasProprias } = banco
+      const conferida = conferirJornada(rascunho)
+      if ('recusa' in conferida) throw new RecusaDoRegistro(conferida.recusa)
+      const instante = agora().toISOString()
+      const { jornada, antes } = await banco.transaction(
+        'rw',
+        jornadasProprias,
+        async () => {
+          const antes =
+            id === undefined ? undefined : await jornadasProprias.get(id)
+          // Outra aba, ou outro aparelho, pode ter apagado a jornada.
+          if (id !== undefined && !antes)
+            throw new RecusaDoRegistro(JORNADA_SUMIU)
+          const jornada: JornadaPropria = {
+            id: id ?? novoId(),
+            ...conferida.dados,
+            criadoEm: antes?.criadoEm ?? instante,
+            alteradoEm: instante,
+          }
+          await jornadasProprias.put(jornada)
+          return { jornada, antes }
+        },
+      )
+      garantirPersistencia()
+      const desfazer = () =>
+        banco.transaction('rw', jornadasProprias, async () => {
+          // Editada depois, a jornada já é de uma ação mais nova.
+          const atual = await jornadasProprias.get(jornada.id)
+          if (atual?.alteradoEm !== instante) return
+          if (antes) await jornadasProprias.put(antes)
+          else await jornadasProprias.delete(jornada.id)
+        })
+      return { jornada, desfazer }
+    },
+
+    async apagarJornadaPropria(id) {
+      const { jornadasProprias } = banco
+      const antes = await banco.transaction(
+        'rw',
+        jornadasProprias,
+        async () => {
+          const atual = await jornadasProprias.get(id)
+          await jornadasProprias.delete(id)
+          return atual
+        },
+      )
+      return async () => {
+        if (antes) await jornadasProprias.put(antes)
+      }
+    },
+
     async alternarSeguir(artistaId, nome) {
       const { seguidos } = banco
       const antes = await banco.transaction('rw', seguidos, async () => {
@@ -1236,6 +1303,7 @@ export function criarRegistro(
         anotacoes,
         listas,
         itensLista,
+        banco.jornadasProprias,
       ]
       const porAlbum = new Map(retratos.map((r) => [r.albumId, r]))
       await banco.transaction('rw', tabelas, async () => {
@@ -1259,6 +1327,14 @@ export function criarRegistro(
           .filter((item) => porAlbum.has(item.albumId))
           .modify((item) => {
             item.retrato.album = porAlbum.get(item.albumId)!
+          })
+        await banco.jornadasProprias
+          .filter((j) => j.discos.some((d) => porAlbum.has(d.albumId)))
+          .modify((j) => {
+            j.discos = j.discos.map((d) => ({
+              ...d,
+              ...porAlbum.get(d.albumId),
+            }))
           })
         await listas
           .filter(
@@ -1292,6 +1368,7 @@ const discoGuardado = (d: DiscoDaDiscografia): DiscoDaDiscografia => ({
 })
 
 const ESCUTA_SUMIU = 'Esta escuta não existe mais.'
+const JORNADA_SUMIU = 'Esta jornada não existe mais.'
 const LISTA_SUMIU = 'Esta lista não existe mais.'
 const LINK_INVALIDO =
   'Cole o link de um álbum do Spotify, como https://open.spotify.com/album/…'

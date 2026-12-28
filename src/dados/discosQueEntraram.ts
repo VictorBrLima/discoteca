@@ -55,6 +55,7 @@ async function guardadosDoArtista(
       (i) => i.retrato.album,
     ),
     ...(await listas.toArray()).flatMap((l) => l.discos ?? []),
+    ...(await banco.jornadasProprias.toArray()).flatMap((j) => j.discos),
   ]
   const jornada = await banco.jornadas.get(artistaId)
   return new Map([
@@ -146,6 +147,7 @@ async function trocar(
     itensLista,
     linksSpotify,
     jornadas,
+    jornadasProprias,
     rankings,
     revelacoes,
     buscasAbertas,
@@ -185,6 +187,7 @@ async function trocar(
     itensLista,
     linksSpotify,
     jornadas,
+    jornadasProprias,
     rankings,
     revelacoes,
     buscasAbertas,
@@ -298,6 +301,16 @@ async function trocar(
           d.albumId !== de ? [d] : jaTem ? [] : [para],
         )
         l.alteradoEm = logoDepois(l.alteradoEm)
+      })
+    await jornadasProprias
+      .filter((j) => j.discos.some((d) => d.albumId === de))
+      .modify((j) => {
+        const jaTem = j.discos.some((d) => d.albumId === id)
+        j.discos = j.discos.flatMap((d) =>
+          // O motivo é da pessoa e fica.
+          d.albumId !== de ? [d] : jaTem ? [] : [{ ...d, ...para }],
+        )
+        j.alteradoEm = logoDepois(j.alteradoEm)
       })
     await jornadas
       .filter((j) => j.discos.some((d) => d.id === de))

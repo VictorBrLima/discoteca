@@ -46,13 +46,14 @@ function useTemDadosLocais(): boolean {
   const banco = useBanco()
   return (
     useLiveQuery(async () => {
-      const [escutas, jornadas, biblioteca, favoritas] = await Promise.all([
+      const totais = await Promise.all([
         banco.escutas.count(),
         banco.jornadas.count(),
+        banco.jornadasProprias.count(),
         banco.biblioteca.count(),
         banco.favoritas.count(),
       ])
-      return escutas + jornadas + biblioteca + favoritas > 0
+      return totais.some((n) => n > 0)
     }, [banco]) ?? false
   )
 }
