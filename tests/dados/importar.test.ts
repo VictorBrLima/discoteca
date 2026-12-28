@@ -214,6 +214,15 @@ describe('importarBackup (histórias 85 e 86)', () => {
     expect(lido.dados.jornadasProprias).toEqual([])
   })
 
+  it('a jornada começada pelo link de alguém volta com o crédito (0107)', async () => {
+    await encher()
+    const [jornada] = await banco.jornadasProprias.toArray()
+    const de = { codigo: 'a1', autor: 'Bia' }
+    await banco.jornadasProprias.update(jornada.id, { de })
+    const lido = lerBackup((await exportarBackup(banco)).conteudo)
+    expect(lido.dados.jornadasProprias[0]).toMatchObject({ de })
+  })
+
   it('recusa uma jornada com o mesmo disco duas vezes', async () => {
     await encher()
     const { conteudo } = await exportarBackup(banco)

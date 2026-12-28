@@ -16,6 +16,8 @@ export interface Previa {
   descricao: string
   imagem?: string
   tipo: 'website' | 'music.album' | 'profile'
+  /** Sem o que vem depois do endereço, a página não diz nada. */
+  foraDoGoogle?: true
 }
 
 /** O que a prévia lê do índice da busca (src/api/indice.ts). */
@@ -132,6 +134,17 @@ export function paginasComPrevia(
       tipo: 'website',
     },
     {
+      // A mesma para todo link de jornada (decisão 0107): o site é de arquivos
+      // prontos, e não sabe o nome de cada uma.
+      rota: 'jornada',
+      arquivo: 'jornada.html',
+      titulo: 'Uma jornada para você ouvir',
+      descricao:
+        'Discos escolhidos por alguém, um depois do outro. Abra para ver o caminho e começar.',
+      tipo: 'website',
+      foraDoGoogle: true,
+    },
+    {
       // Numa pasta, e não em trilhas.html: já existe a pasta das trilhas.
       rota: 'trilhas/',
       arquivo: 'trilhas/index.html',
@@ -199,7 +212,9 @@ export function marcasDaPrevia(
     `<title>${escapar(rota ? `${titulo} · Discoteca` : titulo)}</title>`,
     `<meta name="description" content="${escapar(descricao)}" />`,
     `<link rel="canonical" href="${endereco}" />`,
-    ...(indexar ? [] : ['<meta name="robots" content="noindex" />']),
+    ...(indexar && !previa.foraDoGoogle
+      ? []
+      : ['<meta name="robots" content="noindex" />']),
     og('site_name', 'Discoteca'),
     og('locale', 'pt_BR'),
     og('type', tipo),

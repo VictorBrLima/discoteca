@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Roda os scripts do Supabase num Postgres temporário e confere as regras das
 # correções, de quem vê cada publicação, dos cinco discos, dos comentários, do
-# catálogo e da busca nas listas.
+# catálogo, da busca nas listas e do link das jornadas.
 # Precisa do Postgres instalado; não toca no servidor de verdade.
 #   bash scripts/testar-sql.sh
 set -euo pipefail
@@ -52,4 +52,9 @@ for _ in 1 2; do
   rodar -o /dev/null -f "$raiz/supabase/busca.sql" 2>"$pasta/avisos" || { cat "$pasta/avisos"; exit 1; }
 done
 rodar -o /dev/null -f "$raiz/supabase/testes/busca.sql"
+# Duas vezes também.
+for _ in 1 2; do
+  rodar -o /dev/null -f "$raiz/supabase/jornadas.sql" 2>"$pasta/avisos" || { cat "$pasta/avisos"; exit 1; }
+done
+rodar -o /dev/null -f "$raiz/supabase/testes/jornadas.sql"
 echo "SQL: tudo certo"

@@ -9,6 +9,7 @@ import {
 import { ComunidadeFalsa } from '../dados/comunidadeFalsa'
 import { ConversaFalsa } from '../dados/conversaFalsa'
 import { CorrecoesFalsas } from '../dados/correcoesFalsas'
+import { JornadasFalsas } from '../dados/jornadasFalsas'
 import { ServidorFalso } from '../dados/servidorFalso'
 
 export const ANA: Usuario = {
@@ -23,6 +24,7 @@ export function contaFalsa(
   comunidade = new ComunidadeFalsa(),
   correcoes = new CorrecoesFalsas(),
   conversa = new ConversaFalsa(),
+  jornadas = new JornadasFalsas(),
 ) {
   let usuario = dentro
   const ouvintes = new Set<(u: Usuario | null) => void>()
@@ -50,6 +52,7 @@ export function contaFalsa(
     comunidade,
     correcoes,
     conversa,
+    jornadas,
   } satisfies ServicoDeConta
-  return { servico, servidor, comunidade, correcoes, conversa }
+  return { servico, servidor, comunidade, correcoes, conversa, jornadas }
 }

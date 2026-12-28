@@ -205,6 +205,7 @@ const FORMAS: Record<NomeDaTabela, Forma> = {
     ordem: um('lancamento', 'propria'),
     montada: opcional(um(true)),
     fraseDaOrdem: opcional(texto),
+    de: opcional(objeto({ codigo: id, autor: texto })),
     ...alterado,
   },
   trilhas: {

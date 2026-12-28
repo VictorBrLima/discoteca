@@ -22,6 +22,7 @@ import {
   IconeLink,
   IconeWhatsApp,
 } from '../../componentes/icones'
+import { oQueManda } from '../../componentes/oQueManda'
 import { useAmbiente } from '../../contextoAmbiente'
 import type { Nota, RetratoDeAlbum } from '../../dados/banco'
 import { nomeDoArquivo } from '../../dominio/cartaz'
@@ -52,18 +53,6 @@ const FUNDOS: readonly (readonly [Fundo, string])[] = [
 ]
 /** Puxar a alça para baixo mais que isto fecha a folha. */
 const PUXAR_PARA_FECHAR = 70
-
-/**
- * O que o navegador sabe mandar: a imagem; só texto, como o Firefox do
- * Android; ou nada, como o navegador de dentro de outros apps, onde sobra o
- * link do WhatsApp.
- */
-function oQueManda(): 'imagem' | 'link' | 'whatsapp' {
-  // Com conteúdo, porque um arquivo vazio pode ser recusado.
-  const teste = new File(['disco'], 'disco.png', { type: 'image/png' })
-  if (navigator.canShare?.({ files: [teste] })) return 'imagem'
-  return typeof navigator.share === 'function' ? 'link' : 'whatsapp'
-}
 
 /** Montado = aberto. */
 export function CompartilharDisco({

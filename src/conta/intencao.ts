@@ -12,6 +12,7 @@ import type {
 import type { FaixaParaGuardar } from '../dados/registro'
 import type { Modo } from '../dominio/tipos'
 import { rotaDoEndereco } from '../enderecos'
+import type { JornadaRecebida } from './jornadas'
 
 /** O que uma jornada precisa para começar, sem nada para ler depois. */
 export type JornadaAComecar = Pick<
@@ -43,6 +44,8 @@ export type Intencao =
   /** As duas da abertura do app instalado (decisão 0105). */
   | { tipo: 'jornadas'; jornadas: JornadaAComecar[] }
   | { tipo: 'escolher-artistas' }
+  /** A do link, inteira: o login não a pede de novo (decisão 0107). */
+  | { tipo: 'jornada-recebida'; recebida: JornadaRecebida }
 
 /** Passado este prazo, o login começou por outro motivo. */
 const VALIDADE = 60 * 60 * 1000

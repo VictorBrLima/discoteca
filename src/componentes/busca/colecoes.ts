@@ -16,7 +16,7 @@ import {
   tamanhoDaLista,
 } from '../../dominio/colecoes'
 import { anoDe } from '../../dominio/datas'
-import { discosNaOrdem } from '../../dominio/jornadasProprias'
+import { creditoDaJornada, discosNaOrdem } from '../../dominio/jornadasProprias'
 import { discosEmOrdem, type Trilha } from '../../dominio/trilhas'
 import { juntar } from '../metaDoArtista'
 import { albumDoIndice } from './resultados'
@@ -63,7 +63,10 @@ export const jornadaDaBusca = (jornada: JornadaPropria): ColecaoDaBusca => ({
   aba: 'jornadas',
   mbid: jornada.id,
   nome: jornada.nome,
-  meta: juntar(['Criada por você', contarOsDiscos(jornada.discos.length)]),
+  meta: juntar([
+    creditoDaJornada(jornada),
+    contarOsDiscos(jornada.discos.length),
+  ]),
   endereco: `/jornadas/${jornada.id}`,
   discos: discosNaOrdem(jornada),
   doUsuario: true,
