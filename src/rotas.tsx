@@ -218,6 +218,14 @@ export function criarRoteador(base = '/') {
                     handle: { tela: () => 'correcoes' } satisfies ManejoDaRota,
                   },
                   {
+                    path: 'completar/:mbid/:parte?',
+                    lazy: async () => ({
+                      Component: (
+                        await import('./telas/completar/CompletarArtista')
+                      ).CompletarArtista,
+                    }),
+                  },
+                  {
                     path: 'configuracoes',
                     lazy: async () => ({
                       Component: (await import('./telas/Configuracoes'))

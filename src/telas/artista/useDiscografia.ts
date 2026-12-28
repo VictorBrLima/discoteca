@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useFontesDaBusca } from '../../componentes/busca/fontes'
+import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
+import { comDatasDaComunidade } from '../../dominio/completarArtista'
 import { discosDaDiscografia } from '../../dominio/discografia'
 
 /**
@@ -10,6 +12,7 @@ import { discosDaDiscografia } from '../../dominio/discografia'
 export function useDiscografia(mbid: string, ativa = true) {
   const { musicbrainz } = useFontesDaBusca()
   const consultas = useQueryClient()
+  const { doDisco } = useMapaDeCorrecoes()
   return useQuery({
     queryKey: ['discografia', mbid],
     enabled: ativa,
@@ -26,7 +29,12 @@ export function useDiscografia(mbid: string, ativa = true) {
           ).dado,
       }),
     select: (r) => ({
-      discos: discosDaDiscografia(r.dado.grupos),
+      // A data que a comunidade confirmou, num disco da loja (decisão 0083).
+      discos: discosDaDiscografia(
+        r.dado.daLoja
+          ? comDatasDaComunidade(r.dado.grupos, (id) => doDisco(id).data)
+          : r.dado.grupos,
+      ),
       total: r.dado.total,
       /** A página do artista na Apple, se os discos vieram de lá (0080). */
       daLoja: r.dado.daLoja,

@@ -167,10 +167,79 @@ select teste.igual('a dona continua', papel, 'dono') from public.eu_nas_correcoe
 select teste.entrar(2);
 select teste.igual('deixou de ser adm', papel, null) from public.eu_nas_correcoes('qa');
 
+-- Completar o artista (decisão 0083).
+reset role;
+create function teste.completar(campo text, valor jsonb, foto text default null,
+  prova text default 'https://exemplo.com/prova', disco text default null)
+returns uuid language sql as $$
+  select public.sugerir_correcao('dev', coalesce(disco, teste.disco(90)),
+    '{"titulo":"Alguém","artista":"Alguém"}', campo, valor, prova, null,
+    teste.disco(90), foto)
+$$;
+grant execute on all functions in schema teste to anon, authenticated;
+set role authenticated;
+select teste.entrar(3);
+select teste.recusa('biografia curta', $$select teste.completar('artista_bio', '{"texto":"curta"}')$$, 'invalida');
+reset role;
+select teste.igual('biografia no limite, com parágrafos', char_length(
+  privado.paragrafos(repeat(repeat('a', 9) || E'\n', 149) || repeat('a', 10), 80, 1500)), 1649);
+set role authenticated;
+select teste.entrar(3);
+select teste.completar('artista_bio', jsonb_build_object('texto',
+  repeat('a  b ', 20) || E'\r\n \n\n' || 'fim ')) as bio \gset
+select teste.igual('biografia com parágrafos', valor ->> 'texto',
+  trim(repeat('a b ', 20)) || E'\n\nfim') from public.minhas_correcoes where id = :'bio';
+select teste.igual('de quem são', artista_id, teste.disco(90)) from public.minhas_correcoes where id = :'bio';
+select teste.recusa('data que não existe', $$select teste.completar('artista_inicio', '{"data":"1980-02-30"}')$$, 'invalida');
+select teste.recusa('mês que não existe', $$select teste.completar('artista_inicio', '{"data":"1980-13"}')$$, 'invalida');
+select teste.recusa('data que não chegou', $$select teste.completar('artista_inicio', '{"data":"2999"}')$$, 'invalida');
+select teste.completar('artista_inicio', '{"data":"1980-02"}') as inicio \gset
+select teste.recusa('data de disco que não é da loja', $$select teste.completar('disco_data', '{"data":"2014"}', disco => teste.disco(1))$$, 'invalida');
+select teste.completar('disco_data', '{"data":"2014-05-10"}', disco => 'a991e000-0001-4000-8000-000000000001') as data \gset
+select teste.recusa('campo do disco com artista', $$select teste.completar('genero', '{"nome":"MPB"}')$$, 'invalida');
+select teste.recusa('foto sem arquivo', $$select teste.completar('artista_foto', '{"origem":"propria","credito":"Bia"}')$$, 'invalida');
+select teste.recusa('foto que não é JPEG', $$select teste.completar('artista_foto', '{"origem":"propria","credito":"Bia"}', 'R0lGODlh')$$, 'invalida');
+select teste.recusa('foto que não é base64', $$select teste.completar('artista_foto', '{"origem":"propria","credito":"Bia"}', '***')$$, 'invalida');
+select teste.recusa('licença sem página', $$select teste.completar('artista_foto', '{"origem":"livre","credito":"Bia"}', '/9j/4AAQ')$$, 'invalida');
+select teste.recusa('foto em outro campo', $$select teste.completar('artista_origem', '{"nome":"Brasília"}', '/9j/4AAQ')$$, 'invalida');
+select teste.completar('artista_foto', '{"origem":"propria","credito":"Bia"}', '/9j/4AAQ', null) as foto \gset
+select teste.igual('quem enviou vê a foto', public.foto_da_correcao(:'foto'), '/9j/4AAQ');
+select teste.recusa('a tabela das fotos é fechada', 'select * from public.fotos_de_artistas', 'permission denied');
+select teste.entrar(2);
+select teste.igual('os outros ainda não', public.foto_da_correcao(:'foto'), null);
+select teste.entrar(1);
+select teste.igual('o adm confere a foto', public.foto_da_correcao(:'foto'), '/9j/4AAQ');
+select public.decidir_correcao(:'foto', true);
+set role anon;
+select teste.entrar(0);
+select teste.igual('aceita, vale sem conta', public.foto_da_correcao(:'foto'), '/9j/4AAQ');
+set role authenticated;
+select teste.entrar(1);
+select public.desfazer_correcao(:'foto', 'Não é o artista.');
+select teste.igual('desfeita, a foto some', public.foto_da_correcao(:'foto'), null);
+select teste.entrar(3);
+select teste.completar('artista_foto', '{"origem":"livre","credito":"Rui","url":"https://exemplo.com/foto"}', '/9j/4AAQ', null) as livre \gset
+select teste.igual('a licença é a prova', prova, 'https://exemplo.com/foto') from public.minhas_correcoes where id = :'livre';
+select teste.entrar(1);
+select public.decidir_correcao(:'livre', false, 'Sem licença.');
+select teste.igual('recusada, a foto some', public.foto_da_correcao(:'livre'), null);
+select teste.entrar(3);
+select teste.completar('artista_foto', '{"origem":"propria","credito":"Bia"}', '/9j/4AAQ', null) as foto \gset
+select teste.entrar(1);
+select public.decidir_correcao(:'foto', true);
+select public.decidir_correcao(:'bio', true);
+select teste.entrar(3);
+select public.apagar_conta('dev');
+select teste.igual('a foto de quem saiu vai junto', public.foto_da_correcao(:'foto'), null);
+select teste.igual('a biografia fica', count(*)::int, 1) from public.correcoes_aceitas where ambiente = 'dev';
+reset role;
+delete from public.correcoes where ambiente = 'dev';
+set role authenticated;
+
 -- O limite.
 select teste.entrar(3);
-select teste.sugerir(n) from generate_series(10, 29) n;
-select teste.recusa('vinte à espera', 'select teste.sugerir(30)', 'limite');
+select teste.sugerir(n) from generate_series(10, 59) n;
+select teste.recusa('cinquenta à espera', 'select teste.sugerir(60)', 'limite');
 
 -- Denúncias.
 insert into public.registros (ambiente, tabela, chave, dados, alterado_em)

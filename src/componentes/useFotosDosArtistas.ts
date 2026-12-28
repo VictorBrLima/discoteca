@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useFotosDaComunidade } from '../conta/useCorrecoes'
 import { useFontesDaBusca } from './busca/fontes'
 
 /** Quantos artistas vão em cada consulta: o endereço tem limite de tamanho. */
@@ -10,6 +11,7 @@ const POR_CONSULTA = 50
  */
 export function useFotosDosArtistas(ids: readonly string[]) {
   const { wikidata } = useFontesDaBusca()
+  const daComunidade = useFotosDaComunidade(ids)
   const { data, isLoading } = useQuery({
     queryKey: ['fotos-dos-artistas', ids],
     queryFn: async ({ signal }) => {
@@ -30,5 +32,8 @@ export function useFotosDosArtistas(ids: readonly string[]) {
     // Marcar mais um artista não apaga as fotos que já estão na tela.
     placeholderData: keepPreviousData,
   })
-  return { fotos: data, carregando: isLoading }
+  // A da comunidade só entra onde a fonte não tem nenhuma (decisão 0083).
+  const fotos =
+    daComunidade.size > 0 ? new Map([...daComunidade, ...(data ?? [])]) : data
+  return { fotos, carregando: isLoading }
 }

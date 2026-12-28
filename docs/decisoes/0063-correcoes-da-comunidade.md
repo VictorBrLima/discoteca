@@ -33,4 +33,4 @@ Os dados dos discos vêm de fontes abertas e às vezes erram: falta o link do Sp
 
 - **Votação para aceitar.** Com pouca gente, nada passaria; com muita, um grupo combinado passaria qualquer coisa.
 - **Editar direto, com histórico.** O erro ficaria no ar até alguém ver.
-- **Copiar os dados do MusicBrainz para corrigir aqui.** A Discoteca ficaria com uma versão só dela, que ninguém mais aproveita.
+- **Copiar os dados do MusicBrainz para corrigir aqui.** (A [0083](0083-completar-o-artista.md) passou a aceitar o que falta num artista.) A Discoteca ficaria com uma versão só dela, que ninguém mais aproveita.

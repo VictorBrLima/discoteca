@@ -1,8 +1,11 @@
+import { Link } from 'react-router'
 import { ErroApi } from '../../api'
 import type { ArtistaMB } from '../../api/musicbrainz'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { Artigo } from '../../componentes/Artigo'
 import { AvisoErro } from '../../componentes/AvisoErro'
+import { LINK } from '../../componentes/estilos'
+import { useMapaDeCorrecoes } from '../../conta/useCorrecoes'
 import { idDaAba } from './abas'
 import { useBiografia } from './useBiografia'
 
@@ -23,6 +26,7 @@ function focarAba() {
  */
 export function Biografia({ mbid, artista }: Props) {
   const consulta = useBiografia(mbid, artista)
+  const { bio } = useMapaDeCorrecoes().doArtista(mbid)
 
   let conteudo
   if (consulta.error instanceof ErroApi)
@@ -36,6 +40,28 @@ export function Biografia({ mbid, artista }: Props) {
   else if (consulta.data === undefined)
     conteudo = (
       <EscolhendoODisco texto="Carregando a biografia…" className="py-10" />
+    )
+  else if (consulta.data === null && bio)
+    // Sem artigo, a que alguém escreveu aqui (decisão 0083).
+    conteudo = (
+      <div className="max-w-[68ch]">
+        {bio.texto.split('\n\n').map((paragrafo, i) => (
+          <p key={i} className="break-words not-first:mt-4">
+            {paragrafo}
+          </p>
+        ))}
+        <p className="mt-6 text-sm text-tinta-suave">
+          Texto da comunidade
+          {bio.arroba && (
+            <>
+              , por{' '}
+              <Link to={`/pessoa/${bio.arroba}`} className={`${LINK} py-[3px]`}>
+                @{bio.arroba}
+              </Link>
+            </>
+          )}
+        </p>
+      </div>
     )
   else if (consulta.data === null)
     conteudo = (
