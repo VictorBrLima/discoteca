@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { Confirmar } from '../../componentes/Confirmar'
 import { BOTAO_SECUNDARIO } from '../../componentes/estilos'
-import { Iniciais } from '../../componentes/Iniciais'
+import { FotoDaPessoa } from '../../componentes/FotoDaPessoa'
 import { useConta, useSincronizacao } from '../../conta/useConta'
 import type { EstadoDoSincronizador } from '../../conta/sincronizador'
 import { useAmbiente } from '../../contextoAmbiente'
@@ -65,20 +65,11 @@ export function SuaConta() {
   return (
     <SecaoDasConfiguracoes id="conta-titulo" titulo="Sua conta">
       <div className="flex items-center gap-4">
-        {usuario.foto ? (
-          <img
-            src={usuario.foto}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="size-12 flex-none rounded-full bg-superficie object-cover"
-          />
-        ) : (
-          <Iniciais
-            texto={usuario.nome ?? usuario.email ?? '?'}
-            redondo
-            className="size-12 flex-none"
-          />
-        )}
+        <FotoDaPessoa
+          nome={usuario.nome ?? usuario.email ?? '?'}
+          foto={usuario.foto}
+          className="size-12"
+        />
         <div className="min-w-0">
           {usuario.nome && <p className="font-semibold">{usuario.nome}</p>}
           <p className="break-all text-tinta-suave">{usuario.email}</p>

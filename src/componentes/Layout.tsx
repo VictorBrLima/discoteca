@@ -9,7 +9,6 @@ import {
 } from 'react'
 import {
   Link,
-  NavLink,
   Outlet,
   useLocation,
   useMatches,
@@ -40,17 +39,16 @@ import {
   IconeBiblioteca,
   IconeBuscar,
   IconeDiario,
-  IconeEngrenagem,
   IconeInicio,
   IconeLista,
   IconeMusica,
-  IconePessoa,
   IconeRegistrar,
 } from './icones'
 import { BOTAO_PRIMARIO } from './estilos'
 import { FaixaQA } from './FaixaQA'
 import { FaixasDoApp } from './FaixasDoApp'
 import { Logotipo } from './Logotipo'
+import { MenuDoPerfil } from './MenuDoPerfil'
 import { useRegistroDeEscuta } from './registroDeEscuta'
 import { ProvedorDoRegistroDeEscuta } from './RegistrarUmDisco'
 import { useCelular } from './useCelular'
@@ -199,8 +197,8 @@ export function Layout() {
                       </>
                     )}
                   </nav>
-                  {/* O Perfil (Fase 2) e as Configurações, com o nome embaixo do
-                ícone (decisões 0084 e 0096). */}
+                  {/* O Perfil (Fase 2) e as Configurações, num menu só
+                (decisão 0100). */}
                   <div
                     data-no-topo
                     className="-mr-1.5 -ml-2 flex flex-none max-[760px]:ml-auto"
@@ -215,18 +213,7 @@ export function Layout() {
                         Entrar
                       </button>
                     ) : (
-                      <>
-                        <AtalhoDoTopo
-                          para="/perfil"
-                          nome="Perfil"
-                          icone={<IconePessoa />}
-                        />
-                        <AtalhoDoTopo
-                          para="/configuracoes"
-                          nome="Configurações"
-                          icone={<IconeEngrenagem />}
-                        />
-                      </>
+                      <MenuDoPerfil />
                     )}
                   </div>
                 </div>
@@ -290,35 +277,6 @@ function RegistrarNoTopo() {
         Registrar
       </span>
     </button>
-  )
-}
-
-/**
- * O Perfil e as Configurações, no canto do topo. De 760 a 900px, onde o nome
- * tiraria a busca da tela, é só o ícone.
- */
-function AtalhoDoTopo({
-  para,
-  nome,
-  icone,
-}: {
-  para: string
-  nome: string
-  icone: ReactNode
-}) {
-  return (
-    <NavLink
-      to={para}
-      title={nome}
-      className={({ isActive }) =>
-        `relative inline-flex h-11 min-w-11 flex-none flex-col items-center justify-center gap-1 rounded-md px-1.5 no-underline transition-colors hover:bg-superficie hover:text-tinta ${isActive ? 'text-tinta after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-destaque' : 'text-tinta-suave'}`
-      }
-    >
-      {icone}
-      <span className="text-xs leading-none font-semibold min-[760px]:max-[900px]:sr-only">
-        {nome}
-      </span>
-    </NavLink>
   )
 }
 

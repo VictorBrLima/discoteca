@@ -22,7 +22,11 @@ test('a escuta entra no Diário, sai no backup e volta na importação', async (
   await expect(editar).toHaveCount(1)
 
   // O Perfil (Fase 2) já mostra a primeira escuta.
-  await page.getByRole('link', { name: 'Perfil' }).click()
+  const doTopo = async (opcao: string) => {
+    await page.getByRole('button', { name: 'Perfil e configurações' }).click()
+    await page.getByRole('menuitem', { name: opcao }).click()
+  }
+  await doTopo('Perfil')
   await expect(
     page
       .getByRole('region', { name: 'O que você ouviu' })
@@ -30,7 +34,7 @@ test('a escuta entra no Diário, sai no backup e volta na importação', async (
   ).toBeVisible()
   await page.getByRole('link', { name: 'Diário', exact: true }).click()
 
-  await page.getByRole('link', { name: 'Configurações' }).click()
+  await doTopo('Configurações')
   await page.getByRole('tab', { name: 'Backup' }).click()
   const baixado = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Exportar backup' }).click()
@@ -41,7 +45,7 @@ test('a escuta entra no Diário, sai no backup e volta na importação', async (
   await page.getByRole('button', { name: /Excluir/ }).click()
   await expect(editar).toHaveCount(0)
 
-  await page.getByRole('link', { name: 'Configurações' }).click()
+  await doTopo('Configurações')
   await page.getByRole('tab', { name: 'Backup' }).click()
   await page.getByLabel('Arquivo de backup').setInputFiles(backup)
   await page.getByRole('button', { name: 'Substituir tudo' }).click()
