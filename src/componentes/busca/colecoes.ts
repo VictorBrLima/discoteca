@@ -15,6 +15,7 @@ import {
   discosDaLista,
   tamanhoDaLista,
 } from '../../dominio/colecoes'
+import { anoDe } from '../../dominio/datas'
 import type { JornadaPublica } from '../../conta/jornadas'
 import {
   creditoDaJornada,
@@ -23,6 +24,7 @@ import {
 } from '../../dominio/jornadasProprias'
 import { discosEmOrdem, type Trilha } from '../../dominio/trilhas'
 import { juntar } from '../metaDoArtista'
+import { albumDoIndice } from './resultados'
 
 export type AbaDeColecao = 'trilhas' | 'jornadas' | 'listas' | 'pessoas'
 
@@ -146,3 +148,14 @@ export const DISCOS_DAS_TRILHAS = [
     TRILHAS.flatMap((t) => t.discos).map((d) => [d.albumId, d]),
   ).values(),
 ]
+
+/** Um disco de trilha, como o do índice. */
+export const albumDaTrilha = (d: (typeof DISCOS_DAS_TRILHAS)[number]) =>
+  albumDoIndice({
+    mbid: d.albumId,
+    nome: d.titulo,
+    nomeSemAcentos: '',
+    artista: d.artista,
+    artistaMbid: d.artistaId,
+    ano: anoDe(d.data),
+  })

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { prepararConsulta } from '../../src/dominio/busca'
 import {
+  artistaDoTexto,
+  discosParaEscolher,
   ehOProcurado,
   porRelevancia,
   variar,
@@ -135,5 +137,70 @@ describe('a variedade das sugestões', () => {
 
   it('sem outros tipos, o mesmo enche a lista', () => {
     expect(variar(de('artistas', 6), 5)).toHaveLength(5)
+  })
+})
+
+describe('os discos para escolher no registro (0111)', () => {
+  const artistas = [
+    { nome: 'Blur' },
+    { nome: 'Blue' },
+    { nome: 'Blue Öyster Cult' },
+  ]
+  const quem = (texto: string) =>
+    artistaDoTexto(prepararConsulta(texto)!, artistas)
+
+  it('o nome inteiro passa na frente do começo de outro nome', () => {
+    expect(quem('blue')).toEqual({ artista: { nome: 'Blue' }, exato: true })
+  })
+
+  it('o começo do nome aponta alguém a partir de três letras', () => {
+    expect(quem('bl')).toBeUndefined()
+    expect(quem('blu')).toEqual({ artista: { nome: 'Blur' }, exato: false })
+  })
+
+  it('um nome só parecido não é o artista', () => {
+    expect(quem('blurr')).toBeUndefined()
+  })
+
+  const disco = (mbid: string, nome: string, posicao?: number) => ({
+    mbid,
+    nome,
+    posicao,
+  })
+  const ids = (texto: string, exato: boolean, limite = 8) =>
+    discosParaEscolher(
+      prepararConsulta(texto)!,
+      [
+        disco('famoso', 'Blue', 40),
+        disco('dele-1', 'Blue', 90),
+        disco('palavra', 'Kind of Blue', 60),
+        disco('de fora', 'Blue'),
+      ],
+      [disco('dele-0', 'All Rise'), disco('dele-1', 'Blue')],
+      { exato, limite },
+    ).map((d) => d.mbid)
+
+  it('com o nome do artista, só o disco famoso de nome igual vem antes dos dele', () => {
+    expect(ids('blue', true)).toEqual([
+      'famoso',
+      'dele-0',
+      'dele-1',
+      'palavra',
+      'de fora',
+    ])
+  })
+
+  it('com o começo do nome, os discos que respondem pelo nome vêm antes', () => {
+    expect(ids('blu', false)).toEqual([
+      'famoso',
+      'palavra',
+      'dele-0',
+      'dele-1',
+      'de fora',
+    ])
+  })
+
+  it('o limite corta os que vieram pelo nome, e não os do artista', () => {
+    expect(ids('blue', true, 1)).toEqual(['famoso', 'dele-0', 'dele-1'])
   })
 })

@@ -21,7 +21,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Crítica, estudo, "Na época" | `telas/album/{Critica,Estudo,NaEpoca}.tsx` | `dominio/{critica,estudo,epoca}.ts`, `dados/opiniao.ts` | fase-1 "Opinião primeiro"; 0013, 0027, 0028 |
 | Nota, escuta, resenha, ♥ | `componentes/{SuaNota,Estrelas,DialogoDeEscuta,MenuDeSituacao}.tsx` | `dados/registro.ts`, `dominio/registro.ts` | fase-1 "Registro"; 0003, 0009, 0019, 0045, 0047, 0058, 0082 |
 | Ouvindo agora | `telas/ouvindo/` | `dominio/faixas.ts` | 0029, 0047, 0048, 0095, 0097, 0102 |
-| Topo, barra do celular e registro de escuta | `componentes/{Layout,MenuDoPerfil,RegistrarUmDisco,RegistrarEscuta,DialogoDeEscuta}.tsx`, `componentes/useCelular.ts` | `dominio/naSuaVez.ts` | 0019, 0032, 0082, 0093, 0096, 0097 |
+| Topo, barra do celular e registro de escuta | `componentes/{Layout,MenuDoPerfil,RegistrarUmDisco,RegistrarEscuta,DialogoDeEscuta}.tsx`, `componentes/useCelular.ts` | `dominio/naSuaVez.ts` | 0019, 0032, 0082, 0093, 0096, 0097, 0111 |
 | Biblioteca (as quatro abas em `DaBiblioteca.tsx`), Diário | `telas/biblioteca/`, `telas/diario/` | `dominio/{biblioteca,diario}.ts` | 0026, 0030, 0093, 0098 |
 | Músicas e listas (abas da Biblioteca) | `telas/musicas/` (pôr na lista, em `adicionar/`) | `dados/consultasDasListas.ts`, `dominio/{colecoes,musicas}.ts` | 0025, 0065, 0083, 0090, 0092, 0098 |
 | Perfil, Números | `telas/perfil/`, `telas/numeros/` | `dominio/{perfil,numeros}.ts` | fase-2, fase-3; 0065, 0075 |
