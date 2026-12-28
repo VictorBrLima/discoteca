@@ -1527,6 +1527,35 @@ describe('o + das faixas (histórias 40 e 41, decisão 0025)', () => {
     await fechado()
   })
 
+  it('a primeira lista aparece antes de a criação terminar: o foco fica no painel e o Esc fecha', async () => {
+    const usuario = abrirApp(`/album/${OK_COMPUTER}`)
+    await usuario.click(await mais('Let Down'))
+    const nome = within(await painel()).getByRole('textbox', {
+      name: 'Nome da lista',
+    })
+    // A consulta ao vivo vê a lista gravada, e só depois a criação responde.
+    const transacao = banco.transaction.bind(banco) as (
+      ...args: unknown[]
+    ) => Promise<unknown>
+    let responder = () => {}
+    const resposta = new Promise<void>((ok) => (responder = ok))
+    vi.spyOn(banco, 'transaction').mockImplementation(((...args: unknown[]) =>
+      transacao(...args).then(async (valor) => {
+        await resposta
+        return valor
+      })) as never)
+    await usuario.type(nome, 'Calmas{Enter}')
+
+    expect(await marca('Calmas')).toBeChecked()
+    expect(screen.queryByText(/criada com Let Down/)).toBeNull()
+    responder()
+    await screen.findByText('Lista Calmas criada com Let Down.')
+    expect(screen.getByRole('button', { name: 'Nova lista' })).toHaveFocus()
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: /^Listas de / })).toBeNull()
+    expect(await mais('Let Down')).toHaveFocus()
+  })
+
   it('com listas, Nova lista abre o campo ali mesmo e depois devolve o foco', async () => {
     await criar('Calmas')
     const usuario = abrirApp(`/album/${OK_COMPUTER}`)

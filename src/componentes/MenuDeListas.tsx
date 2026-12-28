@@ -3,7 +3,7 @@
 // do usuário, para marcar uma ou várias, e "Nova lista" no fim. Caixas de
 // marcação, e não role="menu", que não aceita o campo do nome.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ItemDeLista, Lista, RetratoDeAlbum } from '../dados/banco'
 import { useListasDoUsuario } from '../dados/consultasDasListas'
 import { useRegistro } from '../dados/contextoBanco'
@@ -182,8 +182,9 @@ function ListasDoMenu({
   useEffect(() => {
     grupo.current?.querySelector('input')?.focus()
   }, [])
-  // Criada a lista, o campo some, e o foco fica no painel.
-  useEffect(() => {
+  // Criada a lista, o campo some, e o foco fica no painel. No layout, para o
+  // foco não passar pelo body, de onde o Esc não chega ao painel.
+  useLayoutEffect(() => {
     if (comCampo || !criou.current) return
     criou.current = false
     novaLista.current?.focus()
@@ -212,9 +213,10 @@ function ListasDoMenu({
 
   /** Devolve a mensagem de erro, se a lista não foi criada. */
   async function criar(nome: string): Promise<string | undefined> {
+    // Antes da gravação: a leitura ao vivo pode trazer a lista antes do await.
+    criou.current = true
     try {
       const { lista, desfazer } = await criarCom(nome)
-      criou.current = true
       setCriando(false)
       avisar({
         texto: `Lista ${lista.nome} criada com ${titulo}.`,
@@ -222,6 +224,7 @@ function ListasDoMenu({
         muda: MUDA,
       })
     } catch (falha) {
+      criou.current = false
       return textoDaFalha(falha, 'Não deu para criar a lista. Tente de novo.')
     }
   }
