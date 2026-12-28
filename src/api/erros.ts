@@ -7,7 +7,7 @@ export type Fonte =
   | 'Wikipedia'
   | 'Wikidata'
   | 'ListenBrainz'
-  /** Os discos de quem não os tem no MusicBrainz (decisão 0079). */
+  /** Os discos de quem não os tem no MusicBrainz (decisão 0080). */
   | 'Apple Music'
   /** Arquivos do próprio app, como o índice de busca. */
   | 'Discoteca'

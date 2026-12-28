@@ -1,4 +1,4 @@
-// Os discos da Apple, para quem não tem nenhum no MusicBrainz (decisão 0079).
+// Os discos da Apple, para quem não tem nenhum no MusicBrainz (decisão 0080).
 // Aqui eles tomam a forma das respostas do MusicBrainz, com ids próprios, e o
 // resto do app não precisa saber de onde vieram.
 

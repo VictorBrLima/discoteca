@@ -1,4 +1,4 @@
-// O MusicBrainz, completado pela Apple (decisão 0079). Quem tem discos no
+// O MusicBrainz, completado pela Apple (decisão 0080). Quem tem discos no
 // MusicBrainz não muda em nada; quem não tem nenhum recebe os da loja, na
 // mesma forma. As telas falam só com isto.
 

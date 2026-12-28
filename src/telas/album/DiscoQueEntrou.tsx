@@ -5,7 +5,7 @@ import { useDiscosQueEntraram } from '../artista/useDiscosQueEntraram'
 
 /**
  * Num disco da Apple: se ele já entrou no MusicBrainz, leva as notas e a
- * página para o disco de lá (decisão 0079). O endereço antigo segue valendo.
+ * página para o disco de lá (decisão 0080). O endereço antigo segue valendo.
  */
 export function DiscoQueEntrou({
   id,

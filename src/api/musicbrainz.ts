@@ -155,7 +155,7 @@ export interface DiscografiaMB {
   grupos: GrupoDaDiscografiaMB[]
   /** Pode passar de `grupos.length`: a leitura para em LIMITE_DA_DISCOGRAFIA. */
   total: number
-  /** Os discos vieram da Apple (decisão 0079): a página do artista lá. */
+  /** Os discos vieram da Apple (decisão 0080): a página do artista lá. */
   daLoja?: string
 }
 

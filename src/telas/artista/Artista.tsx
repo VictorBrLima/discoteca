@@ -171,7 +171,7 @@ const COM_DISCOS: ReadonlySet<Aba> = new Set([
   'jornada',
 ])
 
-/** De onde vieram os discos, com o selo que as capas pedem (decisão 0079). */
+/** De onde vieram os discos, com o selo que as capas pedem (decisão 0080). */
 function DiscosDaApple({ pagina, nome }: { pagina: string; nome?: string }) {
   return (
     <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-linha pb-4">

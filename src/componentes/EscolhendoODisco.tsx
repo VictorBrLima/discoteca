@@ -12,7 +12,7 @@ const FRASES = [
 ]
 const TROCA = 2400
 
-/** No lugar das frases, para quem chega antes de todo mundo (0079). */
+/** No lugar das frases, para quem chega antes de todo mundo (0080). */
 const NA_PRIMEIRA_VISITA = {
   artista: [
     'Você é a primeira pessoa a abrir este artista na Discoteca.',

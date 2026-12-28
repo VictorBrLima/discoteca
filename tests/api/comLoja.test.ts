@@ -69,7 +69,7 @@ function fontes(vantagemMs?: number) {
   return { apple, mb: comLoja(criarMusicBrainz(cliente), apple, vantagemMs) }
 }
 
-describe('a discografia completada pela Apple (0079)', () => {
+describe('a discografia completada pela Apple (0080)', () => {
   it('quem não tem disco no MusicBrainz recebe os da loja', async () => {
     const { mb, apple } = fontes()
     const { dado } = await mb.discografia(ALBERTO)

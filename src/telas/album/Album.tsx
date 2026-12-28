@@ -85,7 +85,7 @@ function PaginaDoAlbum({ id }: { id: string }) {
   )
   const daApple = ehDaLoja(id)
   // Num disco da Apple, vale o artista de quem o guardou: o do endereço aberto
-  // direto foi achado só pelo nome (decisão 0079).
+  // direto foi achado só pelo nome (decisão 0080).
   const autor = (conhecido ?? album)?.['artist-credit']?.[0]?.artist
   const registro = useRegistro()
   // O diálogo de escuta abre pela situação da faixa e pelo registro abaixo.

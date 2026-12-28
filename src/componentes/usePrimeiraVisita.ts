@@ -8,7 +8,7 @@ const ESPERA_MS = 500
 
 /**
  * Ninguém abriu este artista ou disco na Discoteca ainda, e a espera é maior
- * (decisão 0079). Falso até o servidor dizer; o pedido é o mesmo dos discos.
+ * (decisão 0080). Falso até o servidor dizer; o pedido é o mesmo dos discos.
  */
 export function usePrimeiraVisita(pedido: PedidoDePacote | undefined): boolean {
   const { catalogo } = useFontesDaBusca()

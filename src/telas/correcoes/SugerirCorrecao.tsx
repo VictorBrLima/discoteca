@@ -82,7 +82,7 @@ export function SugerirCorrecao({
     'edicao',
     'critica',
     ...(trilhas.length > 0 ? (['trilha'] as const) : []),
-    // Um disco da Apple não tem página lá (decisão 0079).
+    // Um disco da Apple não tem página lá (decisão 0080).
     ...(ehDaLoja(disco.id) ? [] : (['musicbrainz'] as const)),
   ]
 

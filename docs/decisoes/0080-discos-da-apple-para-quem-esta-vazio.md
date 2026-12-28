@@ -1,4 +1,4 @@
-# 0079. Discos da Apple para quem não tem nenhum no MusicBrainz
+# 0080. Discos da Apple para quem não tem nenhum no MusicBrainz
 
 28 dez 2026 · aceita · completa a [0017](0017-pagina-do-artista.md) e a [0077](0077-catalogo-no-servidor.md)
 

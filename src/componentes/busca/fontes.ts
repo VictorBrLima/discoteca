@@ -78,7 +78,7 @@ export interface FontesDaBusca {
   listenbrainz: ListenBrainz
   /** Os nomes guardados no servidor (decisão 0077); sem ele, ausente. */
   catalogo?: Pick<Catalogo, 'buscar'> & Partial<Pick<Catalogo, 'aindaNaoTem'>>
-  /** As capas dos discos da Apple (decisão 0079). */
+  /** As capas dos discos da Apple (decisão 0080). */
   apple?: Pick<Apple, 'capa'>
   /** Onde está a capa de cada disco; sem isto, no Cover Art Archive. */
   capas?: Capas

@@ -19,7 +19,7 @@ const ALBERTO_SALGADO = '68b2a83f-6a7c-4a90-bee8-028784ab59c9'
 
 /** O corpo gravado para o endereço; undefined quando não há. */
 function resposta({ hostname, pathname, searchParams }: URL) {
-  // Os discos de quem não os tem no MusicBrainz (decisão 0079).
+  // Os discos de quem não os tem no MusicBrainz (decisão 0080).
   if (hostname === 'itunes.apple.com')
     return gravada(
       pathname === '/search'

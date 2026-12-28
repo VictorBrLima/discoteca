@@ -1,4 +1,4 @@
-// Os discos de quem não tem nenhum no MusicBrainz (decisão 0079): a busca
+// Os discos de quem não tem nenhum no MusicBrainz (decisão 0080): a busca
 // pública da loja da Apple, sem chave e com CORS aberto. São cerca de 20
 // pedidos por minuto para cada pessoa.
 

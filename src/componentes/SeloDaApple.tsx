@@ -1,6 +1,6 @@
 /**
  * O selo oficial "Ouvir no Apple Music", que tem de acompanhar as capas de lá
- * (decisão 0079). O desenho é da Apple e não se altera: 40px de altura.
+ * (decisão 0080). O desenho é da Apple e não se altera: 40px de altura.
  */
 export function SeloDaApple({
   href,

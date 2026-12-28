@@ -1,4 +1,4 @@
-// Um disco que veio da Apple e depois entrou no MusicBrainz (decisão 0079):
+// Um disco que veio da Apple e depois entrou no MusicBrainz (decisão 0080):
 // tudo o que a pessoa guardou passa para o disco de lá. O id da escuta não
 // muda, e o que ela publicou continua no ar.
 

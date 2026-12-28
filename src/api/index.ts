@@ -40,7 +40,7 @@ export const cliente = criarCliente({
   },
 })
 
-/** As capas dos discos da Apple (decisão 0079). */
+/** As capas dos discos da Apple (decisão 0080). */
 export const apple = criarApple(cliente, cache)
 export const musicbrainz = comLoja(criarMusicBrainz(cliente), apple)
 export const listenbrainz = criarListenBrainz(cliente)

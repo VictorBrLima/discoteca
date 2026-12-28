@@ -28,7 +28,7 @@ export function useDiscografia(mbid: string, ativa = true) {
     select: (r) => ({
       discos: discosDaDiscografia(r.dado.grupos),
       total: r.dado.total,
-      /** A página do artista na Apple, se os discos vieram de lá (0079). */
+      /** A página do artista na Apple, se os discos vieram de lá (0080). */
       daLoja: r.dado.daLoja,
     }),
   })

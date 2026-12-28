@@ -40,7 +40,7 @@ function CapaDoArquivo(props: Props) {
 }
 
 /**
- * A Apple só deixa mostrar a capa perto do selo que leva a ela (decisão 0079):
+ * A Apple só deixa mostrar a capa perto do selo que leva a ela (decisão 0080):
  * onde ele não está, vale a capa gerada.
  */
 function CapaDaApple(props: Props) {

@@ -6,7 +6,7 @@ import type { DiscoDoArtista } from '../../dominio/discografia'
 
 /**
  * Leva para o MusicBrainz o que a pessoa guardou nos discos da Apple que já
- * entraram lá (decisão 0079). `aoTerminar` vem depois da troca.
+ * entraram lá (decisão 0080). `aoTerminar` vem depois da troca.
  */
 export function useDiscosQueEntraram(
   artistaId: string,
