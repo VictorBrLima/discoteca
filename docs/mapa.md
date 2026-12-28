@@ -13,6 +13,7 @@ Os caminhos partem de `src/`. Os testes espelham as pastas em `tests/`; os núme
 | Busca | `componentes/busca/` | `dominio/{busca,descricaoDoArtista}.ts`, `api/indice.ts` | fase-1 "Busca"; 0007, 0031, 0075, 0078 |
 | Artista | `telas/artista/` | `dominio/{artista,discografia,biografia,carreira}.ts` | fase-1 "Artista", fase-4; 0017, 0023, 0041, 0046, 0052, 0054, 0057 |
 | Jornada | `telas/artista/{Jornada,SuaJornada,EscolhaDoModo}.tsx`, `telas/album/JornadaDoAlbum.tsx` | `dominio/jornada.ts`, `dados/consultasDaJornada.ts` | fase-1 "Jornada"; 0021, 0040, 0050, 0051, 0056 |
+| Jornadas criadas pela pessoa | `telas/jornadas/` (`GradeDaOrdem.tsx` tem o arrastar), `telas/jornadasDoInicio.ts` | `dominio/jornadasProprias.ts`, `dados/consultasDasJornadasProprias.ts` | 0089 |
 | Álbum | `telas/album/` | `dominio/{edicoes,faixas,fichaDoDisco,ondeOuvir}.ts`, `dados/consultasDoAlbum.ts` | fase-1 "Álbum"; 0020, 0024, 0046, 0047, 0055, 0064, 0074, 0079 |
 | Crítica, estudo, "Na época" | `telas/album/{Critica,Estudo,NaEpoca}.tsx` | `dominio/{critica,estudo,epoca}.ts`, `dados/opiniao.ts` | fase-1 "Opinião primeiro"; 0013, 0027, 0028 |
 | Nota, escuta, resenha, ♥ | `componentes/{SuaNota,Estrelas,DialogoDeEscuta,MenuDeSituacao}.tsx` | `dados/registro.ts`, `dominio/registro.ts` | fase-1 "Registro"; 0003, 0009, 0019, 0045, 0047, 0058, 0082 |

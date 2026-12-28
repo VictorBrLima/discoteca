@@ -277,6 +277,7 @@ Além das entregas, duas issues preparam o caminho: a direção visual em `DESIG
   | `/biblioteca` | Biblioteca |
   | `/minhas-musicas` | Minhas Músicas |
   | `/listas` e `/listas/<id>` | Listas |
+  | `/jornadas/nova`, `/jornadas/<id>` e `/jornadas/<id>/editar` | Jornadas criadas pela pessoa ([0089](decisoes/0089-jornadas-proprias.md)) |
   | `/diario?ano=<ano>` | Diário |
   | `/configuracoes` | Configurações |
 

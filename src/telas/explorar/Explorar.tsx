@@ -16,6 +16,7 @@ import { nomeDaDecada } from '../../dominio/trilhas'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 import { AvisosNovos } from '../comunidade/AvisosNovos'
 import { useServicoDaComunidade } from '../comunidade/useComunidade'
+import { SuasJornadas } from '../jornadas/SuasJornadas'
 import { CartaoDaTrilha } from '../trilhas/CartaoDaTrilha'
 import { Etiqueta, EtiquetaDoGenero, Etiquetas } from './Etiquetas'
 import { NesteDia } from './NesteDia'
@@ -67,6 +68,8 @@ export function Explorar() {
           </Porta>
         )}
       </ul>
+
+      <SuasJornadas />
 
       <section aria-labelledby="explorar-trilhas" className="mt-12">
         <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
