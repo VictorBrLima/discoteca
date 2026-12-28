@@ -16,7 +16,7 @@ O ListenBrainz não tem ranking por país. A Apple Music publica os mais tocados
 1. **O Em alta por país vem de um arquivo gerado por dia.** O workflow `publicar.yml` ganhou um horário diário (9h UTC). Ele roda `scripts/gerar-em-alta.mjs`, que lê o feed da Apple Music de Brasil, Portugal, Estados Unidos e Reino Unido e acha cada álbum no MusicBrainz. Depois grava `dados/em-alta.json` no site e no QA.
    - A geração roda só no horário diário e no disparo manual, para não atrasar cada push.
    - Antes, toda publicação baixa o arquivo já publicado, que fica como reserva. O passo não derruba a publicação: se falhar, o site sai com o arquivo do dia anterior (ou sem nenhum, e a seção avisa).
-   - O script desiste depois de 5 falhas seguidas do MusicBrainz.
+   - O script desiste depois de 5 falhas seguidas do MusicBrainz. (Mudou na [0106](0106-em-alta-que-nao-para.md): ele reaproveita o arquivo publicado e tenta de novo.)
    - Ele usa a identificação genérica da Discoteca.
    - Um álbum vale quando o título e o artista batem com o MusicBrainz. O artista pode ser o primeiro do crédito ou o nome inteiro, para duplas como "Henrique & Juliano". O que não é achado fica de fora, e a posição mostra o lugar original no ranking.
 2. **O mundo continua no ListenBrainz** ("Em alta na semana"), como no Início.

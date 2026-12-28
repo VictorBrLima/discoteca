@@ -100,14 +100,35 @@ export function escolherGrupo(
     )[0]
 }
 
-/** Falhas seguidas no MusicBrainz que encerram a geração. */
+/** Falhas seguidas no MusicBrainz que encerram uma passada. */
 export const FALHAS_SEGUIDAS = 5
+
+/** Quantas vezes a geração volta ao que faltou, e a pausa antes de cada volta. */
+export const PASSADAS = 3
+export const PAUSA_MS = 5 * 60_000
+
+/**
+ * Depois disto a geração não faz pedidos novos ao MusicBrainz: o passo do
+ * workflow é cortado aos 25 minutos.
+ */
+export const PRAZO_MS = 20 * 60_000
+
+/** Com menos artistas que isto, um país incompleto fica com a lista anterior. */
+const MINIMO_POR_PAIS = 6
+
+/** O arquivo do site, com o que ainda falta para a próxima geração do dia. */
+export interface EmAltaGerado extends EmAltaPorPais {
+  /** Álbuns e rankings que não responderam; zero quando está completo. */
+  faltam: number
+}
 
 export interface Dependencias {
   obter: (url: string, init?: RequestInit) => Promise<Response>
   esperar: (ms: number) => Promise<void>
   agora: () => Date
   avisar: (mensagem: string) => void
+  /** Recebe o resultado de cada passada, mesmo incompleto. */
+  gravar: (emAlta: EmAltaGerado) => Promise<void>
 }
 
 async function json(
@@ -116,10 +137,15 @@ async function json(
   tentativas = 4,
 ): Promise<unknown> {
   for (let i = 0; i < tentativas; i++) {
-    const r = await obter(url, {
-      headers: { 'User-Agent': UA, Accept: 'application/json' },
-    })
-    if (r.ok) return r.json()
+    try {
+      const r = await obter(url, {
+        headers: { 'User-Agent': UA, Accept: 'application/json' },
+        signal: AbortSignal.timeout(15_000),
+      })
+      if (r.ok) return await r.json()
+    } catch {
+      // Conexão recusada ou sem resposta: conta como uma tentativa.
+    }
     // O MusicBrainz recusa com 503 quando está ocupado: espera mais a
     // cada vez (2, 4 e 8 s) e tenta de novo.
     if (i < tentativas - 1) await esperar(2000 * 2 ** i)
@@ -144,75 +170,194 @@ async function porGrupos(
     for (const album of albuns) {
       const dele = grupos.get(album.artistaId)
       if (dele) album.grupos = dele
+      else delete album.grupos
     }
   } catch (erro) {
-    // Sem os grupos, a lista ainda separa por artista.
+    // Sem os grupos do dia, valem os do arquivo anterior ou só o artista.
     dep.avisar((erro as Error).message)
   }
 }
 
-/** Lê os rankings e acha cada álbum no MusicBrainz, a 1 req/s. */
-export async function gerarEmAlta(dep: Dependencias): Promise<EmAltaPorPais> {
-  const achados = new Map<string, AlbumEmAltaNoPais | null>()
-  let falhas = 0
-  const paises: EmAltaPorPais['paises'] = []
-  for (const { codigo, nome } of PAISES) {
-    let itens: ItemDaApple[]
-    try {
-      const feed = (await json(
-        dep,
-        `https://rss.marketingtools.apple.com/api/v2/${codigo}/music/most-played/${POR_PAIS}/albums.json`,
-      )) as { feed?: { results?: ItemDaApple[] } }
-      itens = feed.feed?.results ?? []
-    } catch (erro) {
-      dep.avisar(`${nome}: ${(erro as Error).message}`)
-      continue
-    }
-    const albuns: AlbumEmAltaNoPais[] = []
-    for (const [i, item] of itens.entries()) {
-      const chave = `${comparavel(item.name)}|${comparavel(item.artistName)}`
-      if (!achados.has(chave)) {
-        const titulo = limparTitulo(item.name)
-        const consulta = `releasegroup:"${titulo.replace(/"/g, '')}" AND artist:"${primeiroArtista(item.artistName).replace(/"/g, '')}"`
-        let grupo: GrupoDaBusca | undefined
-        try {
-          const busca = (await json(
-            dep,
-            `https://musicbrainz.org/ws/2/release-group?fmt=json&limit=10&query=${encodeURIComponent(consulta)}`,
-          )) as { 'release-groups'?: GrupoDaBusca[] }
-          grupo = escolherGrupo(
-            busca['release-groups'] ?? [],
-            item.name,
-            item.artistName,
-          )
-          falhas = 0
-        } catch (erro) {
-          dep.avisar((erro as Error).message)
-          // Fora do ar, o MusicBrainz não volta em minutos: melhor parar.
-          if (++falhas >= FALHAS_SEGUIDAS)
-            throw new Error('o MusicBrainz não está respondendo')
-        }
-        await dep.esperar(1100)
-        const credito = grupo?.['artist-credit']?.[0]
-        achados.set(
-          chave,
-          grupo && credito
-            ? {
-                posicao: 0,
-                albumId: grupo.id,
-                titulo: grupo.title,
-                artista: credito.name,
-                artistaId: credito.artist.id,
-              }
-            : null,
-        )
-      }
-      const achado = achados.get(chave)
-      if (achado) albuns.push({ ...achado, posicao: i + 1 })
-    }
-    paises.push({ codigo, nome, albuns })
+const chaveDe = (item: ItemDaApple) =>
+  `${comparavel(item.name)}|${comparavel(item.artistName)}`
+
+/** O álbum da Apple no arquivo publicado antes, para não procurar de novo. */
+function noAnterior(
+  anterior: EmAltaPorPais | undefined,
+  item: ItemDaApple,
+): AlbumEmAltaNoPais | undefined {
+  const titulo = comparavel(limparTitulo(item.name))
+  const aceitos = [
+    comparavel(primeiroArtista(item.artistName)),
+    comparavel(item.artistName),
+  ]
+  return anterior?.paises
+    .flatMap((p) => p.albuns)
+    .find(
+      (a) =>
+        comparavel(a.titulo) === titulo &&
+        aceitos.includes(comparavel(a.artista)),
+    )
+}
+
+/** Procura um álbum no MusicBrainz; `null` quando ele não está lá. */
+async function procurar(
+  dep: Dependencias,
+  item: ItemDaApple,
+): Promise<AlbumEmAltaNoPais | null> {
+  const titulo = limparTitulo(item.name).replace(/"/g, '')
+  const artista = primeiroArtista(item.artistName).replace(/"/g, '')
+  const consulta = `releasegroup:"${titulo}" AND artist:"${artista}"`
+  const busca = (await json(
+    dep,
+    `https://musicbrainz.org/ws/2/release-group?fmt=json&limit=10&query=${encodeURIComponent(consulta)}`,
+  )) as { 'release-groups'?: GrupoDaBusca[] }
+  const grupo = escolherGrupo(
+    busca['release-groups'] ?? [],
+    item.name,
+    item.artistName,
+  )
+  const credito = grupo?.['artist-credit']?.[0]
+  if (!grupo || !credito) return null
+  return {
+    posicao: 0,
+    albumId: grupo.id,
+    titulo: grupo.title,
+    artista: credito.name,
+    artistaId: credito.artist.id,
   }
-  if (paises.length === 0) throw new Error('nenhum ranking respondeu')
-  await porGrupos(dep, paises)
-  return { geradoEm: dep.agora().toISOString(), paises }
+}
+
+const quantosArtistas = (albuns: readonly AlbumEmAltaNoPais[]) =>
+  new Set(albuns.map((a) => a.artistaId)).size
+
+/** O dia em Brasília: é o do horário da geração, e não vira às 21h como o UTC. */
+const diaEmBrasilia = (data: Date) =>
+  data.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
+
+/** O arquivo publicado já é o de hoje e não falta nada nele. */
+export function completoHoje(
+  anterior: (EmAltaPorPais & { faltam?: number }) | undefined,
+  agora: Date,
+): boolean {
+  return (
+    !!anterior &&
+    !anterior.faltam &&
+    diaEmBrasilia(new Date(anterior.geradoEm)) === diaEmBrasilia(agora)
+  )
+}
+
+/**
+ * Lê os rankings e acha cada álbum: primeiro no arquivo publicado, depois no
+ * MusicBrainz, a 1 req/s. O que não respondeu fica para a passada seguinte, e
+ * cada passada grava o que já tem (decisão 0106).
+ */
+export async function gerarEmAlta(
+  dep: Dependencias,
+  anterior?: EmAltaPorPais,
+): Promise<EmAltaGerado> {
+  const inicio = dep.agora().getTime()
+  const passou = (ms: number) => dep.agora().getTime() - inicio >= ms
+  const rankings = new Map<string, ItemDaApple[]>()
+  const achados = new Map<string, AlbumEmAltaNoPais | null>()
+
+  async function lerRankings() {
+    for (const { codigo, nome } of PAISES) {
+      if (rankings.has(codigo)) continue
+      try {
+        const feed = (await json(
+          dep,
+          `https://rss.marketingtools.apple.com/api/v2/${codigo}/music/most-played/${POR_PAIS}/albums.json`,
+        )) as { feed?: { results?: ItemDaApple[] } }
+        const itens = feed.feed?.results ?? []
+        if (itens.length === 0) throw new Error('ranking vazio')
+        rankings.set(codigo, itens)
+        for (const item of itens) {
+          const publicado = noAnterior(anterior, item)
+          if (publicado) achados.set(chaveDe(item), publicado)
+        }
+      } catch (erro) {
+        dep.avisar(`${nome}: ${(erro as Error).message}`)
+      }
+    }
+  }
+
+  async function procurarOsQueFaltam() {
+    let falhas = 0
+    for (const item of [...rankings.values()].flat()) {
+      if (achados.has(chaveDe(item))) continue
+      if (passou(PRAZO_MS)) return
+      try {
+        achados.set(chaveDe(item), await procurar(dep, item))
+        falhas = 0
+      } catch (erro) {
+        dep.avisar((erro as Error).message)
+        if (++falhas >= FALHAS_SEGUIDAS) {
+          dep.avisar('o MusicBrainz não está respondendo')
+          return
+        }
+      }
+      await dep.esperar(1100)
+    }
+  }
+
+  async function montar(): Promise<EmAltaGerado> {
+    const semResposta = new Set<string>()
+    let faltam = 0
+    let geradoEm = dep.agora().toISOString()
+    const paises: EmAltaPorPais['paises'] = []
+    for (const { codigo, nome } of PAISES) {
+      const antes = anterior?.paises.find((p) => p.codigo === codigo)
+      const itens = rankings.get(codigo)
+      const albuns: AlbumEmAltaNoPais[] = []
+      let incompleto = !itens
+      if (!itens) faltam++
+      for (const [i, item] of (itens ?? []).entries()) {
+        const achado = achados.get(chaveDe(item))
+        if (achado) albuns.push({ ...achado, posicao: i + 1 })
+        if (achado === undefined) {
+          incompleto = true
+          semResposta.add(chaveDe(item))
+        }
+      }
+      // Uma lista de ontem vale mais que uma de hoje com um ou dois discos. A
+      // data do arquivo passa a ser a dela, para não prometer o que não tem.
+      if (
+        anterior &&
+        antes &&
+        incompleto &&
+        quantosArtistas(albuns) <
+          Math.min(MINIMO_POR_PAIS, quantosArtistas(antes.albuns))
+      ) {
+        paises.push({
+          codigo,
+          nome,
+          albuns: antes.albuns.map((a) => ({ ...a })),
+        })
+        geradoEm = anterior.geradoEm
+      } else if (itens) paises.push({ codigo, nome, albuns })
+    }
+    await porGrupos(dep, paises)
+    return { geradoEm, faltam: faltam + semResposta.size, paises }
+  }
+
+  let emAlta: EmAltaGerado | undefined
+  for (let passada = 1; passada <= PASSADAS; passada++) {
+    await lerRankings()
+    await procurarOsQueFaltam()
+    if (rankings.size > 0) {
+      emAlta = await montar()
+      // Sem nenhum álbum, o arquivo publicado (ou nenhum) vale mais.
+      if (emAlta.paises.some((p) => p.albuns.length > 0))
+        await dep.gravar(emAlta)
+      if (emAlta.faltam === 0) break
+    }
+    if (passada === PASSADAS || passou(PRAZO_MS - PAUSA_MS)) break
+    dep.avisar('voltando ao que faltou em alguns minutos')
+    await dep.esperar(PAUSA_MS)
+  }
+  if (!emAlta) throw new Error('nenhum ranking respondeu')
+  if (emAlta.paises.every((p) => p.albuns.length === 0))
+    throw new Error('nenhum álbum foi achado')
+  return emAlta
 }
