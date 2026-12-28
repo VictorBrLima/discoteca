@@ -1,7 +1,9 @@
 // Quando sincronizar (docs/fase-8.md, F8-2): ao entrar, logo depois de cada
 // gravação (com uma espera curta, para juntar as próximas), ao voltar a
 // conexão, ao voltar ao app e a cada 5 minutos com ele aberto. Uma rodada por
-// vez; um pedido no meio de uma rodada vira mais uma no fim dela.
+// vez; um pedido no meio de uma rodada vira mais uma no fim dela. Em segundo
+// plano só termina o que a pessoa acabou de gravar: uma aba que o celular para
+// no meio de uma rodada segura o banco para as outras (decisão 0107).
 
 import Dexie from 'dexie'
 import type { BancoDoUsuario } from '../dados/banco'
@@ -27,6 +29,7 @@ export const INTERVALO_MS = 5 * 60 * 1000
 
 /** Lido a cada vez: a conexão muda no meio da rodada. */
 const semRede = () => navigator.onLine === false
+const escondido = () => document.visibilityState === 'hidden'
 
 export class Sincronizador {
   private estado: EstadoDoSincronizador = { situacao: 'sincronizando' }
@@ -67,23 +70,24 @@ export class Sincronizador {
     this.parado = false
     const prefixo = `idb://${this.banco.name}/`
     const aoGravar = (partes: Record<string, unknown>) => {
+      // Escondido, quem gravou foi outra aba, e ela mesma sincroniza.
+      if (escondido()) return
       // As gravações da própria rodada também pedem uma: ela não acha nada
       // novo e não grava, e o ciclo para ali.
       if (Object.keys(partes).some((p) => p.startsWith(prefixo)))
         this.pedirLogo()
     }
     Dexie.on('storagemutated', aoGravar)
-    const aoVoltarARede = () => void this.agora()
-    const aoVoltarAoApp = () => {
-      if (document.visibilityState === 'visible') void this.agora()
+    const seAVista = () => {
+      if (!escondido()) void this.agora()
     }
-    window.addEventListener('online', aoVoltarARede)
-    document.addEventListener('visibilitychange', aoVoltarAoApp)
-    const intervalo = setInterval(() => void this.agora(), INTERVALO_MS)
+    window.addEventListener('online', seAVista)
+    document.addEventListener('visibilitychange', seAVista)
+    const intervalo = setInterval(seAVista, INTERVALO_MS)
     this.desligar.push(
       () => Dexie.on('storagemutated').unsubscribe(aoGravar),
-      () => window.removeEventListener('online', aoVoltarARede),
-      () => document.removeEventListener('visibilitychange', aoVoltarAoApp),
+      () => window.removeEventListener('online', seAVista),
+      () => document.removeEventListener('visibilitychange', seAVista),
       () => clearInterval(intervalo),
       () => clearTimeout(this.espera),
     )
