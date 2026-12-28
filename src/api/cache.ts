@@ -112,6 +112,14 @@ export class Cache {
     )
   }
 
+  /** As chaves guardadas, no prazo ou não, com um destes começos. */
+  chavesQueComecamCom(inicios: readonly string[]): Promise<string[]> {
+    return this.banco.respostas
+      .where('chave')
+      .startsWithAnyOf([...inicios])
+      .primaryKeys()
+  }
+
   /** A resposta mais recente de um tipo, qualquer que seja a URL. */
   async lerDoTipo<T>(tipo: TipoDeDado): Promise<T | undefined> {
     // Poucas respostas por tipo: percorrer a tabela dispensa um índice

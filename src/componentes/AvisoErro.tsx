@@ -1,4 +1,5 @@
 import type { ErroApi } from '../api'
+import { useConectado } from '../pwa/conexao'
 import { IconeAlerta } from './icones'
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 
 /** Faixa de aviso de erro do DESIGN.md (história 89). */
 export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
+  const conectado = useConectado()
   if (temDado) {
     return (
       <div
@@ -28,9 +30,12 @@ export function AvisoErro({ erro, temDado, aoTentarDeNovo }: Props) {
   // Sem nada salvo, "Mostrando o que já estava salvo" não seria verdade.
   const semRede = erro.tipo === 'sem-rede'
   const titulo = semRede ? 'Sem internet.' : erro.message
-  const detalhe = semRede
-    ? 'Este conteúdo ainda não foi salvo neste aparelho.'
-    : undefined
+  // Só quando o aparelho sabe da falta é que ele percebe a volta.
+  const detalhe = !semRede
+    ? undefined
+    : conectado
+      ? 'Este conteúdo ainda não foi salvo neste aparelho.'
+      : 'Este conteúdo ainda não foi salvo neste aparelho. Ele abre sozinho quando a conexão voltar.'
 
   return (
     <div role="alert" className="flex max-w-[60ch] items-start gap-3 py-6">

@@ -190,7 +190,7 @@ function EscolherDisco({
   const [alta, setAlta] = useState(false)
   const { musicbrainz } = useFontesDaBusca()
   const consultas = useQueryClient()
-  const { resultados, buscandoRemotos, erroRemoto } = useBusca(
+  const { resultados, buscandoRemotos, erroRemoto, semInternet } = useBusca(
     texto,
     'albuns',
     true,
@@ -226,13 +226,15 @@ function EscolherDisco({
   const dica = 'Digite o nome do disco. O artista junto ajuda a achar.'
   const situacao = semTexto
     ? dica
-    : albuns.length === 0
-      ? buscandoRemotos
-        ? 'Buscando…'
-        : erroRemoto
-          ? 'A Discoteca não conseguiu buscar agora. Tente de novo.'
-          : 'Nenhum disco com esse nome.'
-      : undefined
+    : semInternet
+      ? 'Sem internet. Só dá para escolher um disco salvo neste aparelho.'
+      : albuns.length === 0
+        ? buscandoRemotos
+          ? 'Buscando…'
+          : erroRemoto
+            ? 'A Discoteca não conseguiu buscar agora. Tente de novo.'
+            : 'Nenhum disco com esse nome.'
+        : undefined
 
   return (
     <dialog

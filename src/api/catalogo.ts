@@ -3,6 +3,7 @@
 // que falta; quem grava é a função atualizar-catalogo (src/api/pacote.ts).
 
 import type { TipoDeDado } from './cache'
+import { semInternet } from './conexao'
 import { dormir } from './tempo'
 
 /** Tudo de um artista ou de um disco, que o servidor guarda numa linha só. */
@@ -84,7 +85,8 @@ export function criarCatalogo({
     funcao: string,
     corpo: unknown,
   ): Promise<T | null | undefined> {
-    if (Date.now() < descansaAte) return undefined
+    // Sem conexão não é falha do servidor: ao voltar, ele não descansa.
+    if (semInternet() || Date.now() < descansaAte) return undefined
     const controle = new AbortController()
     const demora = new AbortController()
     try {
@@ -103,7 +105,7 @@ export function criarCatalogo({
       })
       return await Promise.race([pedido, prazo])
     } catch {
-      descansaAte = Date.now() + DESCANSO_MS
+      if (!semInternet()) descansaAte = Date.now() + DESCANSO_MS
       return undefined
     } finally {
       demora.abort()
@@ -128,6 +130,8 @@ export function criarCatalogo({
           salvoEm: Date.parse(r.atualizado_em),
         },
     )
+    // O que não se perguntou por falta de conexão se pergunta quando ela volta.
+    if (semInternet()) return pacote
     recentes.set(nome, { ate: agora + REPETIDO_MS, pacote })
     return pacote
   }

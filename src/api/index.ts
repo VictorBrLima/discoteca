@@ -13,6 +13,7 @@ import { criarIndice } from './indice'
 import indiceAtual from './indice-atual.json'
 import { criarListenBrainz } from './listenbrainz'
 import { criarMusicBrainz } from './musicbrainz'
+import { criarSalvos } from './salvos'
 import { criarWikidata } from './wikidata'
 import { criarWikipedia } from './wikipedia'
 
@@ -46,6 +47,9 @@ export const musicbrainz = comLoja(criarMusicBrainz(cliente), apple)
 export const listenbrainz = criarListenBrainz(cliente)
 export const wikidata = criarWikidata(cliente)
 export const wikipedia = criarWikipedia(cliente)
+
+/** O que abre sem internet. */
+export const salvos = criarSalvos(cache)
 
 // O arquivo do índice sai de scripts/gerar-indice.mjs; a base faz o mesmo
 // código baixar de /, /discoteca/qa/ ou /discoteca/.

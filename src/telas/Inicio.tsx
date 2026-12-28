@@ -18,6 +18,7 @@ import { PARA_COMECAR_O_DIARIO } from './apresentacao/irPara'
 import { Apresentacao } from './apresentacao/porDemanda'
 import { BuscarUmArtista } from './BuscarUmArtista'
 import { ContinueSuaJornada } from './ContinueSuaJornada'
+import { ConviteParaInstalar } from './ConviteParaInstalar'
 import { DiscoDaVezNoInicio } from './DiscoDaVezNoInicio'
 import { JornadasCompletas } from './JornadasCompletas'
 import { jornadasDoInicio } from './jornadasDoInicio'
@@ -163,6 +164,9 @@ export function Inicio() {
             <BotaoRegistrarUmaEscuta primario={emAndamento.length === 0} />
           </div>
           {naCapa && lembrete}
+          {/* Abaixo do primeiro bloco: o navegador pode oferecer a instalação
+              com a tela já aberta. Uma faixa por vez. */}
+          {!lembrar && <ConviteParaInstalar escutas={escutas.length} />}
           {fileiras('')}
           <UltimasResenhas escutas={escutas} />
           <Recomendados escutas={escutas} conhecidos={conhecidos} />

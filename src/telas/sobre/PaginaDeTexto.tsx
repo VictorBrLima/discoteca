@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { LINK } from '../../componentes/estilos'
+import { Voltar } from '../../componentes/Voltar'
 import { useTituloDaPagina } from '../../tituloDaPagina'
 
 /** Onde falar com quem cuida da Discoteca. É público: a página avisa. */
@@ -18,7 +19,8 @@ export function PaginaDeTexto({
   useTituloDaPagina(titulo)
   return (
     <article className="max-w-[44rem]">
-      <h1 tabIndex={-1} className="tipo-display outline-none">
+      <Voltar />
+      <h1 tabIndex={-1} className="mt-6 tipo-display outline-none">
         {titulo}
       </h1>
       <p className="mt-5 text-lg leading-relaxed">{abertura}</p>

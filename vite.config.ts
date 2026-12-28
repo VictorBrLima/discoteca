@@ -26,6 +26,23 @@ function exigirConta(mode: string) {
     )
 }
 
+const iconeDoAtalho = (nome: string) => ({
+  src: `atalho-${nome}.png`,
+  sizes: '192x192',
+  type: 'image/png',
+})
+
+function imagemDaInstalacao(nome: string, label: string) {
+  const larga = nome === 'computador'
+  return {
+    src: `instalar/${nome}.jpg`,
+    sizes: larga ? '1280x800' : '780x1560',
+    type: 'image/jpeg',
+    form_factor: larga ? ('wide' as const) : ('narrow' as const),
+    label,
+  }
+}
+
 export default defineConfig(({ mode }) => {
   exigirConta(mode)
   return {
@@ -74,6 +91,30 @@ export default defineConfig(({ mode }) => {
                 type: 'image/png',
                 purpose: 'maskable',
               },
+            ],
+            // Quem segura o ícone do app (decisão 0099); src/componentes/
+            // useAtalhoDoIcone.ts lê o endereço.
+            shortcuts: [
+              {
+                name: 'Registrar escuta',
+                short_name: 'Registrar',
+                url: './?atalho=registrar',
+                icons: [iconeDoAtalho('registrar')],
+              },
+              {
+                name: 'Buscar',
+                url: './explorar?atalho=buscar',
+                icons: [iconeDoAtalho('buscar')],
+              },
+            ],
+            // O que o Android e o Chrome mostram ao instalar; tiradas por
+            // scripts/imagens-do-app.mjs.
+            screenshots: [
+              imagemDaInstalacao('inicio', 'O próximo disco da sua jornada'),
+              imagemDaInstalacao('jornada', 'Os discos na ordem em que saíram'),
+              imagemDaInstalacao('album', 'Sua nota, sua resenha e as faixas'),
+              imagemDaInstalacao('busca', 'Artistas, álbuns e músicas'),
+              imagemDaInstalacao('computador', 'A Discoteca no computador'),
             ],
           },
           injectManifest: {

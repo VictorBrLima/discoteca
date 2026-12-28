@@ -197,6 +197,8 @@ export interface Configuracao {
     | 'curtidasVistasAte'
     | 'correcoesVistasAte'
     | 'pushAtivo'
+    // O "Agora não" do convite para instalar (decisão 0099).
+    | 'conviteParaInstalar'
     // Fase 10: a playlist de cada lista (vai com a pessoa); o que este
     // aparelho já levou às Curtidas e a última versão de cada playlist.
     | 'playlistsDoSpotify'

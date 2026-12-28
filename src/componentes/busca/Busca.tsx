@@ -12,7 +12,7 @@ import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { useRegistro } from '../../dados/contextoBanco'
 import type { BuscaAberta, RetratoDaBusca } from '../../dados/banco'
-import { IconeFechar } from '../icones'
+import { IconeFechar, IconeSemRede } from '../icones'
 import { LinhaDeResultado } from './LinhaDeResultado'
 import {
   enderecoDoResultado,
@@ -122,11 +122,8 @@ export function Busca({
   const [usada, setUsada] = useState(false)
   const [ativa, setAtiva] = useState(-1)
 
-  const { resultados, buscandoRemotos, erroRemoto, demorando } = useBusca(
-    texto,
-    aba,
-    usada,
-  )
+  const { resultados, buscandoRemotos, erroRemoto, demorando, semInternet } =
+    useBusca(texto, aba, usada)
 
   // A barra leva à busca de qualquer tela, menos enquanto se escreve ou com um
   // diálogo aberto.
@@ -419,6 +416,16 @@ export function Busca({
             </div>
 
             <div className="p-2">
+              {semInternet && (
+                <p
+                  role="status"
+                  className="m-1 mb-2 flex items-start gap-3 rounded-md border border-linha px-3 py-2.5 tipo-pequeno"
+                >
+                  <IconeSemRede className="mt-0.5 size-5 flex-none text-tinta-suave" />
+                  Sem internet. A busca completa precisa de conexão; por
+                  enquanto, aparece o que está salvo neste aparelho.
+                </p>
+              )}
               {!temTexto && (
                 <p className="px-3 py-4 tipo-pequeno text-tinta-suave">
                   {abaAtual.vazio}
@@ -484,7 +491,9 @@ export function Busca({
                 !erroRemoto &&
                 resultados.length === 0 && (
                   <p className="px-3 py-4 tipo-pequeno text-tinta-suave">
-                    Nada encontrado para “{texto.trim()}”.
+                    {semInternet
+                      ? `Nada salvo neste aparelho para “${texto.trim()}”.`
+                      : `Nada encontrado para “${texto.trim()}”.`}
                   </p>
                 )}
             </div>
