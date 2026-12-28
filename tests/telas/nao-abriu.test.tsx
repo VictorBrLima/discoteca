@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { ambienteDoModo } from '../../src/ambiente'
@@ -39,7 +39,8 @@ it('sem o arquivo da tela, recarrega uma vez, e depois só oferece tentar de nov
   const falha = 'Failed to fetch dynamically imported module: /assets/x.js'
   const { unmount } = abrirComFalha(falha)
   await screen.findByRole('heading', { name: 'Esta tela não abriu' })
-  expect(recarregar).toHaveBeenCalledTimes(1)
+  // O recarregamento sai de um efeito, que pode rodar depois do título.
+  await waitFor(() => expect(recarregar).toHaveBeenCalledTimes(1))
   unmount()
 
   abrirComFalha(falha)
