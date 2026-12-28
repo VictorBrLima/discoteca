@@ -12,7 +12,8 @@ import {
   useCorrecoesDecididas,
   useFilaDeCorrecoes,
 } from '../../conta/useCorrecoes'
-import { LinhaDaCorrecao } from './LinhaDaCorrecao'
+import { nomeDaCorrecao } from '../../dominio/correcoes'
+import { InformacoesDoArtista, LinhaDaCorrecao } from './LinhaDaCorrecao'
 import { PedirMotivo } from './PedirMotivo'
 import { useFazer } from './useFazer'
 
@@ -35,6 +36,16 @@ function Quem({ correcao }: { correcao: CorrecaoNaFila }) {
   )
 }
 
+/** As de um artista enviadas pela mesma pessoa ficam juntas, na da mais antiga. */
+function juntarPorArtista(fila: readonly CorrecaoNaFila[]): CorrecaoNaFila[][] {
+  const grupos = new Map<string, CorrecaoNaFila[]>()
+  for (const c of fila) {
+    const chave = c.artistaId ? `${c.artistaId} ${c.arroba ?? ''}` : c.id
+    grupos.set(chave, [...(grupos.get(chave) ?? []), c])
+  }
+  return [...grupos.values()]
+}
+
 export function Fila() {
   const fila = useFilaDeCorrecoes()
   const decididas = useCorrecoesDecididas()
@@ -49,6 +60,41 @@ export function Fila() {
   if (!fila.data || !decididas.data)
     return <EscolhendoODisco texto="Carregando…" className="py-8" />
 
+  const botoes = (c: CorrecaoNaFila) =>
+    c.minha ? (
+      <p className="text-sm text-tinta-suave">
+        A sugestão é sua: outra pessoa precisa responder.
+      </p>
+    ) : (
+      <>
+        <button
+          type="button"
+          disabled={ocupado}
+          aria-label={`Aceitar ${nomeDaCorrecao(c)}`}
+          onClick={() =>
+            void fazer(
+              (s) => s.decidir(c.id, true),
+              c.artistaId
+                ? `Informação de ${c.retrato.titulo} aceita. Já vale para todos.`
+                : `Correção em ${c.retrato.titulo} aceita. Já vale para todos.`,
+            )
+          }
+          className={`${BOTAO_SECUNDARIO} disabled:opacity-60`}
+        >
+          Aceitar
+        </button>
+        <button
+          type="button"
+          disabled={ocupado}
+          aria-label={`Recusar ${nomeDaCorrecao(c)}`}
+          onClick={() => setPedindo({ acao: 'recusar', correcao: c })}
+          className={BOTAO_FANTASMA}
+        >
+          Recusar
+        </button>
+      </>
+    )
+
   return (
     <>
       {fila.data.length === 0 ? (
@@ -58,45 +104,22 @@ export function Fila() {
         />
       ) : (
         <ul>
-          {fila.data.map((c) => (
-            <LinhaDaCorrecao
-              key={c.id}
-              correcao={c}
-              quem={<Quem correcao={c} />}
-            >
-              {c.minha ? (
-                <p className="text-sm text-tinta-suave">
-                  A sugestão é sua: outra pessoa precisa responder.
-                </p>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    disabled={ocupado}
-                    aria-label={`Aceitar a correção em ${c.retrato.titulo}`}
-                    onClick={() =>
-                      void fazer(
-                        (s) => s.decidir(c.id, true),
-                        `Correção em ${c.retrato.titulo} aceita. Já vale para todos.`,
-                      )
-                    }
-                    className={`${BOTAO_SECUNDARIO} disabled:opacity-60`}
-                  >
-                    Aceitar
-                  </button>
-                  <button
-                    type="button"
-                    disabled={ocupado}
-                    aria-label={`Recusar a correção em ${c.retrato.titulo}`}
-                    onClick={() => setPedindo({ acao: 'recusar', correcao: c })}
-                    className={BOTAO_FANTASMA}
-                  >
-                    Recusar
-                  </button>
-                </>
-              )}
-            </LinhaDaCorrecao>
-          ))}
+          {juntarPorArtista(fila.data).map((grupo) => {
+            const [c] = grupo
+            const quem = <Quem correcao={c} />
+            return c.artistaId ? (
+              <InformacoesDoArtista
+                key={c.id}
+                correcoes={grupo}
+                quem={quem}
+                botoes={botoes}
+              />
+            ) : (
+              <LinhaDaCorrecao key={c.id} correcao={c} quem={quem}>
+                {botoes(c)}
+              </LinhaDaCorrecao>
+            )
+          })}
         </ul>
       )}
       {decididas.data.length > 0 && (
@@ -115,7 +138,7 @@ export function Fila() {
                   <button
                     type="button"
                     disabled={ocupado}
-                    aria-label={`Desfazer a correção em ${c.retrato.titulo}`}
+                    aria-label={`Desfazer ${nomeDaCorrecao(c)}`}
                     onClick={() =>
                       setPedindo({ acao: 'desfazer', correcao: c })
                     }
@@ -133,8 +156,8 @@ export function Fila() {
         <PedirMotivo
           titulo={
             pedindo.acao === 'recusar'
-              ? `Recusar a correção em ${pedindo.correcao.retrato.titulo}?`
-              : `Desfazer a correção em ${pedindo.correcao.retrato.titulo}?`
+              ? `Recusar ${nomeDaCorrecao(pedindo.correcao)}?`
+              : `Desfazer ${nomeDaCorrecao(pedindo.correcao)}?`
           }
           texto={
             pedindo.acao === 'recusar'

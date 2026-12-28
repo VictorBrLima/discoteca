@@ -34,6 +34,7 @@ function falha(erro: unknown): never {
 interface LinhaDaCorrecao {
   id: string
   album_id: string
+  artista_id?: string | null
   retrato: { titulo: string; artista: string }
   campo: Correcao['campo']
   valor: unknown
@@ -56,6 +57,7 @@ const correcaoDe = (l: LinhaDaCorrecao): MinhaCorrecao => ({
   ...({ campo: l.campo, valor: l.valor } as Correcao),
   id: l.id,
   albumId: l.album_id,
+  artistaId: l.artista_id ?? undefined,
   retrato: l.retrato,
   prova: l.prova,
   comentario: l.comentario ?? undefined,
@@ -135,7 +137,10 @@ export function criarCorrecoes(
       }
     },
 
-    async sugerir({ albumId, retrato, campo, valor, prova, comentario }) {
+    async sugerir(
+      { albumId, artistaId, retrato, campo, valor, prova, comentario },
+      foto,
+    ) {
       await chamar('sugerir_correcao', {
         p_ambiente: ambiente,
         p_album_id: albumId,
@@ -144,8 +149,13 @@ export function criarCorrecoes(
         p_valor: valor,
         p_prova: prova,
         p_comentario: comentario ?? null,
+        // Só ao completar um artista: sem o SQL novo, as outras continuam.
+        ...(artistaId && { p_artista_id: artistaId }),
+        ...(foto && { p_foto: foto }),
       })
     },
+
+    foto: (id) => chamar<string | null>('foto_da_correcao', { p_id: id }),
 
     retirar: (id) => chamar('retirar_correcao', { p_id: id }),
 
