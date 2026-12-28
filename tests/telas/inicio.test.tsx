@@ -27,6 +27,7 @@ import { discosDaDiscografia } from '../../src/dominio/discografia'
 import { hojeLocal } from '../../src/dominio/registro'
 import { criarRoteador } from '../../src/rotas'
 import { gruposDaRadiohead } from '../fixtures/musicbrainz/discografia-radiohead-completa'
+import emAltaAlbuns from '../fixtures/listenbrainz/em-alta-albuns.json'
 import parecidosRadiohead from '../fixtures/listenbrainz/parecidos-radiohead.json'
 import albumOkComputer from '../fixtures/musicbrainz/album-ok-computer.json'
 import buscaOkComputer from '../fixtures/musicbrainz/busca-album-ok-computer.json'
@@ -198,7 +199,7 @@ const ouvir = async (ids: string[]) => {
 }
 /** As seções do Início, na ordem da tela, pelo primeiro título de cada uma. */
 const nomesDasSecoes = async () => {
-  await screen.findByRole('region', { name: 'Em alta no Brasil' })
+  await screen.findByRole('region', { name: 'Em alta' })
   // As trilhas leem o banco e podem chegar depois das outras.
   await screen.findByRole('region', { name: 'Trilhas de gênero' })
   return screen
@@ -584,7 +585,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Recomendados para você',
       'Trilhas de gênero',
       'Jornada completa',
-      'Em alta no Brasil',
+      'Em alta',
       'Lançamentos dos seus artistas',
     ])
   })
@@ -614,7 +615,7 @@ describe('Quero ouvir (história 79, decisão 0026)', () => {
       'Quero ouvir',
       'Recomendados para você',
       'Trilhas de gênero',
-      'Em alta no Brasil',
+      'Em alta',
       'Lançamentos dos seus artistas',
     ])
   })
@@ -677,19 +678,46 @@ describe('Início em duas colunas (F1-16, decisão 0032)', () => {
     expect(
       recomendados.getAllByText('Porque você ouviu Radiohead'),
     ).toHaveLength(6)
-    const emAlta = within(
-      screen.getByRole('region', { name: 'Em alta no Brasil' }),
-    )
-    // Cinco discos, sem o segundo do mesmo artista.
+    const emAlta = within(screen.getByRole('region', { name: 'Em alta' }))
+    // Seis discos, sem o segundo do mesmo artista, numerados sem pular.
     expect(
       (await emAlta.findAllByRole('listitem')).map((li) => li.textContent),
     ).toEqual([
-      expect.stringContaining('Disco 1'),
-      expect.stringContaining('Disco 3'),
-      expect.stringContaining('Disco 4'),
-      expect.stringContaining('Disco 5'),
-      expect.stringContaining('Disco 6'),
+      '1Disco 1Artista 1',
+      '2Disco 3Artista 3',
+      '3Disco 4Artista 4',
+      '4Disco 5Artista 5',
+      '5Disco 6Artista 6',
+      '6Disco 7Artista 7',
     ])
+  })
+
+  it('Em alta: o Mundo troca a lista, com a fonte dela', async () => {
+    servidor.use(
+      http.get(
+        'https://api.listenbrainz.org/1/stats/sitewide/release-groups',
+        () => HttpResponse.json(emAltaAlbuns),
+      ),
+    )
+    await comResenha()
+    abrir()
+    const emAlta = within(
+      await screen.findByRole('region', { name: 'Em alta' }),
+    )
+    expect(emAlta.getByRole('button', { name: 'Brasil' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(emAlta.getByText(/na Apple Music/)).toBeInTheDocument()
+    await userEvent.click(emAlta.getByRole('button', { name: 'Mundo' }))
+    expect(
+      emAlta
+        .getAllByRole('button', { pressed: true })
+        .map((b) => b.textContent),
+    ).toEqual(['Mundo'])
+    expect(await emAlta.findAllByText('BTS')).toHaveLength(1)
+    expect(emAlta.getAllByRole('listitem')[0]).toHaveTextContent(/^1/)
+    expect(emAlta.getByText(/por quem usa o ListenBrainz/)).toBeInTheDocument()
   })
 
   it('recomendados: o disco mais ouvido de cada artista; sem disco, a foto dele', async () => {

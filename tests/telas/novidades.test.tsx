@@ -103,7 +103,7 @@ const ARQUIVO = {
       nome: 'Brasil',
       albuns: [
         {
-          posicao: 1,
+          posicao: 3,
           albumId: 'g-br-1',
           titulo: 'Disco Brasileiro',
           artista: 'Artista BR',
@@ -111,14 +111,14 @@ const ARQUIVO = {
           grupos: ['grupo-br'],
         },
         {
-          posicao: 2,
+          posicao: 4,
           albumId: 'g-br-2',
           titulo: 'Outro da Mesma',
           artista: 'Artista BR',
           artistaId: 'art-br',
         },
         {
-          posicao: 3,
+          posicao: 7,
           albumId: 'g-br-3',
           titulo: 'Disco do Grupo',
           artista: 'Grupo BR',
@@ -187,6 +187,8 @@ describe('Novidades (Fase 6)', () => {
         .map((b) => b.textContent),
     ).toEqual(['Brasil'])
     expect(emAlta.getAllByRole('listitem')).toHaveLength(1)
+    // O 3º da Apple é o primeiro que a Discoteca tem (decisão 0104).
+    expect(emAlta.getByRole('listitem')).toHaveTextContent(/^1º/)
     expect(emAlta.getByText(/na Apple Music no Brasil/)).toBeInTheDocument()
     expect(emAlta.getByText(/Atualizado em 22 de dezembro/)).toBeInTheDocument()
     await usuario.click(emAlta.getByRole('button', { name: 'Portugal' }))
