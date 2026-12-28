@@ -6,8 +6,8 @@ import {
   Fragment,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
-  useState,
   type ReactNode,
   type Ref,
 } from 'react'
@@ -19,7 +19,7 @@ import { useFontesDaBusca } from '../../componentes/busca/fontes'
 import { EscolhendoODisco } from '../../componentes/EscolhendoODisco'
 import { EsqueletoDeFaixas } from '../../componentes/Esqueleto'
 import { CoracaoDaFaixa } from '../../componentes/CoracaoDaFaixa'
-import { BOTAO_SECUNDARIO, LINK } from '../../componentes/estilos'
+import { LINK } from '../../componentes/estilos'
 import { MenuDeListas } from '../../componentes/MenuDeListas'
 import { useAlternarFavorita } from '../../componentes/useAlternarFavorita'
 import { useEdicaoDoAlbum } from '../../componentes/useEdicaoDoAlbum'
@@ -49,10 +49,10 @@ import { favoritasNaEdicao } from '../../dominio/favoritas'
 
 /**
  * Até quantas faixas a lista do Álbum mostra inteira no computador, e quantas
- * ficam à vista nas maiores: cortar uma ou duas não compensa o botão.
+ * ficam à vista, no mínimo, nas maiores: rolar por uma ou duas não compensa.
  */
-const FAIXAS_SEM_CORTE = 16
-const FAIXAS_A_VISTA = 12
+const FAIXAS_SEM_ROLAGEM = 12
+const FAIXAS_A_VISTA = 10
 
 export function Faixas({
   disco,
@@ -99,7 +99,7 @@ export function Faixas({
   return (
     <section
       aria-labelledby={`${id}-titulo`}
-      className={`max-w-[40rem] min-w-0 ${grande ? 'tela-fixa:flex tela-fixa:max-h-full tela-fixa:flex-col' : 'row-span-2 scroll-mt-28 max-[1180px]:row-span-1'}`}
+      className={`max-w-[40rem] min-w-0 ${grande ? 'tela-fixa:flex tela-fixa:max-h-full tela-fixa:flex-col' : 'row-span-2 scroll-mt-28 max-[1180px]:row-span-1 min-[1180px]:flex min-[1180px]:flex-col min-[1180px]:self-stretch'}`}
     >
       <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id={`${id}-titulo`} className="tipo-headline">
@@ -199,19 +199,13 @@ function ListaDeFaixas({
 }) {
   const alternar = useAlternarFavorita()
   const total = discos.reduce((n, d) => n + d.faixas.length, 0)
-  const longa = !grande && total > FAIXAS_SEM_CORTE
-  const [aberta, setAberta] = useState(false)
+  const rola = !grande && total > FAIXAS_SEM_ROLAGEM
+  const lista = useAlturaMinima(rola, edicaoId)
   const destacada = useRef<HTMLLIElement>(null)
   const jaVista = useRef<string>(null)
   const idDaDestacada = discos
     .flatMap((d) => d.faixas)
     .find((f) => f.gravacaoId === pedida)?.faixaId
-  // A faixa do endereço nunca fica atrás do botão.
-  const escondida =
-    discos
-      .flatMap((d) => d.faixas)
-      .findIndex((f) => f.faixaId === idDaDestacada) >= FAIXAS_A_VISTA
-  const cortada = longa && !aberta && !escondida
 
   // Uma vez por endereço: trocar de edição depois não puxa a página de volta.
   useEffect(() => {
@@ -232,96 +226,103 @@ function ListaDeFaixas({
   })
 
   return (
-    // No Álbum, a lista não rola por dentro: as longas são cortadas no
-    // computador, com o botão que mostra o resto (decisão 0074). Em Ouvindo
-    // agora, a altura que sobrar.
+    // No Álbum, a lista longa rola por dentro no computador (decisão 0079). Em
+    // duas colunas, ela fica fora do fluxo: quem dá a altura é a coluna de Sua
+    // escuta, e nunca menos de dez faixas. No celular, todas: uma lista que
+    // rola dentro da página prende o dedo. Em Ouvindo agora, a altura que sobrar.
     <div
-      className={`relative border-y border-linha ${grande ? 'tela-fixa:min-h-0 tela-fixa:overflow-y-auto' : ''}`}
+      className={
+        grande
+          ? 'tela-fixa:flex tela-fixa:min-h-0 tela-fixa:flex-col'
+          : rola
+            ? 'min-[1180px]:relative min-[1180px]:min-h-(--altura-minima) min-[1180px]:flex-1'
+            : ''
+      }
     >
-      {discos.map((disco, i) => {
-        const id = `${rotuladaPor}-${disco.disco}`
-        const antes = discos
-          .slice(0, i)
-          .reduce((n, d) => n + d.faixas.length, 0)
-        const foraDaVista = (lugar: number) =>
-          cortada && lugar >= FAIXAS_A_VISTA
-        return (
-          <div
-            key={disco.disco}
-            className={foraDaVista(antes) ? 'min-[760px]:hidden' : ''}
-          >
-            {discos.length > 1 && (
-              <h3
-                id={id}
-                className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? 'tela-fixa:sticky tela-fixa:top-0 tela-fixa:z-10 tela-fixa:bg-fundo' : 'z-10 bg-fundo min-[760px]:sticky min-[760px]:top-[85px]'}`}
-              >
-                Disco {disco.disco}
-              </h3>
-            )}
-            <ol aria-labelledby={discos.length > 1 ? id : rotuladaPor}>
-              {disco.faixas.map((faixa, j) => {
-                const aqui = faixa.faixaId === idDaDestacada
-                const paraOBanco = paraGuardar(disco.disco, faixa)
-                const daFaixa = anotadas.get(faixa.faixaId) ?? []
-                return (
-                  <LinhaDaFaixa
-                    key={faixa.faixaId}
-                    ref={aqui ? destacada : undefined}
-                    faixa={faixa}
-                    destacada={aqui}
-                    grande={grande}
-                    escondida={foraDaVista(antes + j)}
-                    favorita={favoritas.has(faixa.faixaId)}
-                    aoAlternar={() =>
-                      void alternar(paraOBanco, favoritas.get(faixa.faixaId))
-                    }
-                    anotacao={grande ? undefined : daFaixa[0]?.texto}
-                  >
-                    <AnotacaoDaFaixa
-                      faixa={paraOBanco}
-                      onde={
-                        discos.length > 1
-                          ? `Disco ${disco.disco}, faixa ${faixa.numero}`
-                          : `Faixa ${faixa.numero}`
+      <div
+        ref={lista}
+        className={`relative border-y border-linha ${grande ? 'tela-fixa:min-h-0 tela-fixa:overflow-y-auto' : ''} ${rola ? 'min-[760px]:max-h-(--altura-minima) min-[760px]:overflow-y-auto min-[1180px]:absolute min-[1180px]:inset-x-0 min-[1180px]:top-0 min-[1180px]:max-h-full' : ''}`}
+      >
+        {discos.map((disco) => {
+          const id = `${rotuladaPor}-${disco.disco}`
+          return (
+            <div key={disco.disco}>
+              {discos.length > 1 && (
+                <h3
+                  id={id}
+                  className={`border-b border-linha py-2 text-sm font-semibold text-tinta-suave ${grande ? 'tela-fixa:sticky tela-fixa:top-0 tela-fixa:z-10 tela-fixa:bg-fundo' : `z-10 bg-fundo min-[760px]:sticky ${rola ? 'min-[760px]:top-0' : 'min-[760px]:top-[85px]'}`}`}
+                >
+                  Disco {disco.disco}
+                </h3>
+              )}
+              <ol aria-labelledby={discos.length > 1 ? id : rotuladaPor}>
+                {disco.faixas.map((faixa) => {
+                  const aqui = faixa.faixaId === idDaDestacada
+                  const paraOBanco = paraGuardar(disco.disco, faixa)
+                  const daFaixa = anotadas.get(faixa.faixaId) ?? []
+                  return (
+                    <LinhaDaFaixa
+                      key={faixa.faixaId}
+                      ref={aqui ? destacada : undefined}
+                      faixa={faixa}
+                      destacada={aqui}
+                      grande={grande}
+                      favorita={favoritas.has(faixa.faixaId)}
+                      aoAlternar={() =>
+                        void alternar(paraOBanco, favoritas.get(faixa.faixaId))
                       }
-                      guardadas={daFaixa}
-                    />
-                    <MenuDeListas
-                      faixa={paraOBanco}
-                      listas={listas}
-                      itens={nasListas.get(faixa.faixaId) ?? []}
-                    />
-                  </LinhaDaFaixa>
-                )
-              })}
-            </ol>
-          </div>
-        )
-      })}
-      {longa && !escondida && (
-        <div className="border-t border-linha/60 py-3 max-[760px]:hidden">
-          <button
-            type="button"
-            aria-expanded={aberta}
-            onClick={(evento) => {
-              const botao = evento.currentTarget
-              setAberta(!aberta)
-              // Encolher a lista deixaria o botão, com o foco, fora da janela.
-              if (aberta)
-                requestAnimationFrame(() =>
-                  botao.scrollIntoView({ block: 'nearest' }),
-                )
-            }}
-            className={`scroll-mt-28 ${BOTAO_SECUNDARIO}`}
-          >
-            {aberta
-              ? `Ver só as ${FAIXAS_A_VISTA} primeiras`
-              : `Ver as ${total} faixas`}
-          </button>
-        </div>
-      )}
+                      anotacao={grande ? undefined : daFaixa[0]?.texto}
+                    >
+                      <AnotacaoDaFaixa
+                        faixa={paraOBanco}
+                        onde={
+                          discos.length > 1
+                            ? `Disco ${disco.disco}, faixa ${faixa.numero}`
+                            : `Faixa ${faixa.numero}`
+                        }
+                        guardadas={daFaixa}
+                      />
+                      <MenuDeListas
+                        faixa={paraOBanco}
+                        listas={listas}
+                        itens={nasListas.get(faixa.faixaId) ?? []}
+                      />
+                    </LinhaDaFaixa>
+                  )
+                })}
+              </ol>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
+}
+
+/**
+ * A altura das primeiras faixas e de metade da seguinte, que mostra que há
+ * mais. É medida porque um título de duas linhas ou uma anotação muda a linha.
+ */
+function useAlturaMinima(rola: boolean, edicaoId: string) {
+  const lista = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const elemento = lista.current
+    const caixa = elemento?.parentElement
+    if (!rola || !elemento || !caixa) return
+    const medir = () => {
+      const seguinte = elemento.querySelectorAll('li')[FAIXAS_A_VISTA]
+      if (!seguinte) return
+      const altura = seguinte.offsetTop + seguinte.offsetHeight / 2
+      caixa.style.setProperty('--altura-minima', `${altura}px`)
+    }
+    medir()
+    // Sem ResizeObserver (navegador antigo), fica a primeira medida.
+    if (typeof ResizeObserver === 'undefined') return
+    const observador = new ResizeObserver(medir)
+    for (const disco of elemento.children) observador.observe(disco)
+    return () => observador.disconnect()
+  }, [rola, edicaoId])
+  return lista
 }
 
 /** O algarismo tabular alarga também os dois-pontos: eles ficam de fora. */
@@ -341,7 +342,6 @@ function LinhaDaFaixa({
   faixa,
   destacada,
   grande,
-  escondida,
   favorita,
   aoAlternar,
   anotacao,
@@ -351,8 +351,6 @@ function LinhaDaFaixa({
   faixa: Faixa
   destacada: boolean
   grande: boolean
-  /** Atrás do botão que mostra a lista toda, no computador. */
-  escondida: boolean
   favorita: boolean
   aoAlternar: () => void
   /** No Álbum, o começo do texto aparece embaixo da linha. */
@@ -366,7 +364,7 @@ function LinhaDaFaixa({
       aria-current={destacada || undefined}
       // Até 480px a duração desce para baixo do título, que não caberia ao lado
       // dos três botões.
-      className={`grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[480px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''} ${escondida ? 'min-[760px]:hidden' : ''}`}
+      className={`grid grid-cols-[2rem_minmax(0,1fr)_auto_auto] items-center gap-x-2 border-linha/60 pl-2 max-[480px]:grid-cols-[2rem_minmax(0,1fr)_auto] max-[340px]:grid-cols-[1.25rem_minmax(0,1fr)_auto] max-[340px]:gap-x-1.5 max-[340px]:pl-1 not-first:border-t ${destacada ? 'bg-superficie outline-2 -outline-offset-2 outline-sulco-atual' : ''}`}
     >
       <span className="text-sm text-tinta-suave tabular-nums max-[480px]:row-span-2">
         {faixa.numero}
